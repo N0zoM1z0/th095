@@ -16,8 +16,8 @@ separate validation.
 
 ## Current Windows i386 link audit
 
-The normal build at `d330ef8` uses the same 88 game objects and 270
-archive members in both links. The second link reverses the game objects
+The SEM-525 normal build uses the same 88 game objects and 270 archive
+members in both links. The second link reverses the game objects
 and preserves the library order. The section comparison checks all 919
 game code sections, 843 initialized sections, and the table that
 registers 15 game initializers and the CRT cookie initializer. Its
@@ -35,8 +35,8 @@ All 172 imports retain their DLL and symbol or ordinal, and 127 IAT
 slots move. The game object scan finds six in-range immediates, all
 uses of the mask `0x00400000`.
 
-Both layouts complete the three built-in replays in Wine. At all 8,127
-input indices in each layout, the sampled score, position, RNG and
+The earlier `d330ef8` layouts completed the three built-in replays in Wine.
+At all 8,127 input indices in each layout, the sampled score, position, RNG and
 camera fields agree with the retail traces. Demo0 starts its integer
 stage timer at index 30 in both layouts and at index 27 in retail, before
 the first photo at index 275. The three-tick offset exceeds the earlier
@@ -48,9 +48,10 @@ both timers start.
 A separate normal COFF comparison covers 678 units with the retail
 instruction layout. It checks 3,471 writable references, 2,554 known
 calls and 758 floating literals. The PhotoStage store now follows the
-same window byte as WinMain in both links. The link checks and binary
-digests are under `.analysis/pi/photo-capture-redraw/`. Runtime traces
-are under `build/position-independence/photo-capture-redraw-audit/`.
+same window byte as WinMain in both links. The earlier artifacts are
+under `.analysis/pi/photo-capture-redraw/` and
+`build/position-independence/photo-capture-redraw-audit/`. SEM-525's link
+checks and PE/map digests are under `.analysis/pi/loose-replay/`.
 
 
 ## Checking a storage owner
@@ -354,6 +355,23 @@ the retail reference. The new PE comparison covers 927 game code
 sections and 11,500 code relocations. All 639 initialized-data relocations,
 8,755 library relocations and 172 imports also pass. The traces are under
 `build/position-independence/photo-overlay-owner/demo-{regular,reordered}/`.
+
+## Loose-file playback through Replay Browser
+
+[SEM-525](SEMANTIC_HISTORY.md#sem-525--give-replay-playback-its-selection-storage)
+reuses the bundled scene 3-6 replay as numbered file `th95_01.rpy` in a
+private test directory. In Wine, keyboard input opens Replay Browser, selects
+the disk file, and confirms the return after the result appears. The
+source flag stays on the loose-file lane. The original and both link orders
+reach 52,930 points and six photos, release the playback manager after
+confirmation, and return to the browser.
+
+Both links match retail on all 26 compared fields at each of 2,712 input
+indices, including position and camera float bits, RNG, photo and input
+history. The separately sampled stage timer starts at index 28 in retail
+and the reversed link, and index 29 in the regular link. It has a few
+isolated one-sample differences in addition to that start phase. The PE/map
+pairs and live traces are under `build/position-independence/loose-replay/`.
 
 ## ANM preload and replay startup
 

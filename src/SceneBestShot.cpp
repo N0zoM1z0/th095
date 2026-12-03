@@ -2,7 +2,7 @@
 
 #include "Checksum.hpp"
 #include "Decompress.hpp"
-#include "FileSystem.hpp"
+#include "Global.hpp"
 
 #include <stdio.h>
 #include <stdlib.h>

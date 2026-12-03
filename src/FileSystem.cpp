@@ -1,4 +1,4 @@
-#include "FileSystem.hpp"
+#include "Global.hpp"
 #include "Main.hpp"
 
 #include <stdlib.h>
@@ -6,9 +6,6 @@
 
 namespace th095
 {
-
-// Replay playback selects either the loose replay file or archive-backed lane.
-DIFFABLE_STATIC(ReplayPlaybackSource, g_ReplayUsesArchive);
 
 static __forceinline void EnterFileSystemCriticalSection(i32 id)
 {

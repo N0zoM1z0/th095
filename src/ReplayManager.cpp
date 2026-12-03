@@ -4,9 +4,9 @@
 #include "AsciiManager.hpp"
 #include "ControllerInputSlot.hpp"
 #include "Decompress.hpp"
-#include "FileSystem.hpp"
 #include "FileSystemApi.hpp"
 #include "GameplayGlobals.hpp"
+#include "ReplayPlayback.hpp"
 #include "Rng.hpp"
 #include "SceneData.hpp"
 #include "SupervisorRuntime.hpp"
@@ -22,6 +22,8 @@ namespace th095
 {
 
 DIFFABLE_STATIC(ReplayManager *, g_ReplayManager);
+ReplayPlaybackSource g_ReplayUsesArchive;
+char g_SelectedReplayPath[0x100];
 
 namespace ReplayFile
 {

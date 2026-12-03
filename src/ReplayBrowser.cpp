@@ -3,6 +3,7 @@
 #include "ControllerInputSlot.hpp"
 #include "FrontEndController.hpp"
 #include "ReplayManager.hpp"
+#include "ReplayPlayback.hpp"
 #include "SceneSelect.hpp"
 #include "SoundPlayer.hpp"
 
@@ -12,8 +13,6 @@
 
 namespace th095
 {
-
-char g_SelectedReplayPath[0x100];
 
 // Target 0x004BDECC remembers the browser cursor.
 DIFFABLE_STATIC(i32, g_ReplayBrowserSelection);

@@ -20785,3 +20785,27 @@ The direct canonical ANM call probe in the same TU remains a negative
 result. Calling through the constructed `AnmVmId` changes the target
 0x313-byte main-menu selection routine to 0x580 bytes with pinned VC7.1.
 The existing POD call boundary was left in place.
+
+### SEM-525 — give replay playback its selection storage
+
+`ReplayManager.cpp` defines the selected path and the loose-file/archive
+source in both builds. The title and browser still publish the selection;
+`PhotoGameTaskView::InitializeSubsystems` passes the path to the replay
+factory. `LoadReplay` chooses the file or archive lane. The selection
+outlives the active manager. The browser's remembered cursor remains in
+`ReplayBrowser.cpp`; the file API owns neither value.
+
+All 51 affected strict units pass. The path moves from `0x004D65C0` to
+`0x004DBC38`, and the source moves from `0x004D66C4` to `0x004DBD3C`.
+Nineteen linked operands follow the path, source and cursor. The 256-byte
+path buffer stays disjoint from the active task slot, source and cursor.
+Both links also pass the game and library code, initialized-data,
+initializer and import comparisons. The archive selection fixture agrees
+with retail on demo rotation and reset paths.
+
+The [loose-file run](POSITION_INDEPENDENCE.md#loose-file-playback-through-replay-browser)
+reaches the result screen naturally in all three executables. Each returns
+to the browser after confirmation. The two rebuilt links agree with retail
+on 26 fields at every one of 2,712 indices. The stage timer was sampled
+separately because it starts with the title teardown. See
+`.analysis/pi/loose-replay/` for the comparisons.

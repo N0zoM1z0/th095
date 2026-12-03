@@ -2,12 +2,11 @@
 #include "FrontEndController.hpp"
 #include "SceneSelect.hpp"
 #include "FrontEndGlobals.hpp"
-#include "ReplayBrowser.hpp"
+#include "ReplayPlayback.hpp"
 #include "SoundPlayer.hpp"
 #include "ZunMath.hpp"
 #include "GameplayGlobals.hpp"
 #include "ControllerInputSlot.hpp"
-#include "FileSystem.hpp"
 #include "PhotoGameTask.hpp"
 
 #include <d3d8.h>

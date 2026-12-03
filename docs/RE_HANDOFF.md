@@ -12,6 +12,13 @@ Generate progress from the ledgers with
 
 ## Current checkpoint
 
+- SEM-525 gives replay playback its path and source storage. Fifty-one
+  affected strict units pass and all nineteen path/source/cursor operands
+  follow their destinations in both links. The current game, library and
+  import audits pass. Both layouts play a loose file from Replay Browser
+  through the result and return, matching retail on 26 fields at every
+  input index. See `.analysis/pi/loose-replay/` and
+  `build/position-independence/loose-replay/`.
 - SEM-524 gives title attract mode one zero-initialized owner. Four strict
   units pass; all eleven operands follow the two fields in both link orders.
   The menu fixture checks both idle resets and rotation against retail. See
@@ -42,14 +49,16 @@ Generate progress from the ledgers with
 
 ## Where to resume
 
-- For PI, the archive cycle and the function-level Replay Browser fixtures
-  exercise different paths. A complete loose-file replay launched through the
-  browser in both link orders would extend the live coverage beyond attract
-  mode.
+- For PI, extend live coverage beyond the three bundled tapes: record and
+  save a replay in retail, then play it in both link orders. The existing
+  loose-file recipe covers load, natural completion and return, but does
+  not exercise the original writer or the user's replay-save menu.
 - For matching, start from the `GetInput` comparison and existing negative
   probes. Promote a new result only after reproducing the full extent and
   relocations through a canonical unit.
-- For semantic work, review the remaining sites listed in
+- For semantic work, the loose-file run reaches result state 7. Review the
+  non-recording result producers and the shared dispatch of states 7–10,
+  then review the remaining sites listed in
   `config/semantic-profile-selector-debt.txt`. Scene Select, Options and
   Main still have emission-specific paths. ANM preload keeps separate
   production synchronization for the observed postload race. Check any

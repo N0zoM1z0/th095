@@ -4,7 +4,7 @@
 #include "AsciiManager.hpp"
 #include "Background.hpp"
 #include "ControllerInputSlot.hpp"
-#include "FileSystem.hpp"
+#include "FileSystemApi.hpp"
 #include "FrontEndController.hpp"
 #include "PhotoFront.hpp"
 #include "PhotoCardInfo.hpp"
@@ -17,8 +17,8 @@
 #include "SoundPlayer.hpp"
 #include "ScoreData.hpp"
 #include "PhotoGamePlayer.hpp"
-#include "ReplayBrowser.hpp"
 #include "ReplayManager.hpp"
+#include "ReplayPlayback.hpp"
 #include "ResultScreen.hpp"
 #include "GameplayGlobals.hpp"
 
