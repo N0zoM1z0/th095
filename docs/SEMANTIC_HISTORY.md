@@ -20809,3 +20809,24 @@ to the browser after confirmation. The two rebuilt links agree with retail
 on 26 fields at every one of 2,712 indices. The stage timer was sampled
 separately because it starts with the title teardown. See
 `.analysis/pi/loose-replay/` for the comparisons.
+
+### SEM-526 — name the non-recording result states
+
+The result screen's four-byte state is zero while it waits for pause input
+or a completion flag. Outside record mode, the death and photo-completion
+initializers publish 7 and 9 respectively. The two-choice menu confirms
+both into 8. After eight ticks, the exit handler clears the state and
+requests retry or a return to the front end. The same handler accepts 10,
+but the target evidence does not establish a writer for it.
+
+Both profiles use the same state names without changing storage or
+emission ownership. All 23 exact units in `ResultScreen.cpp` pass,
+including the update's complete switch tables and relocations. Both normal
+links retain the preceding checkpoint's mapped sections byte for byte.
+Retail and both layouts agree on 24 initializer and 48 result-transition
+cases, including a fixture that starts directly in state 10. Ten replay
+configuration-copy cases also preserve the adjacent timer and task flags
+in both links. The live check records and saves a new tape on retail,
+then plays it to completion in retail and both linked products. See
+[the replay evidence](POSITION_INDEPENDENCE.md#fresh-recording-and-save)
+and `.analysis/pi/result-playback-state/`.

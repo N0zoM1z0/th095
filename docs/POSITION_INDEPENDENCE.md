@@ -8,11 +8,19 @@ object order, inspecting the new addresses and exercising the affected paths.
 [ReC98 definition](https://rec98.nmlgc.net/faq#pi-what)
 [TH08 acceptance checks](https://github.com/N0zoM1z0/th08/blob/55e4aad7/docs/POSITION_INDEPENDENCE.md)
 
-The current product under test is the normal VC7.1 i386 PE. A symbolic COFF
-relocation can resolve to an absolute address in that PE. Check that the linker
-recomputes it when the symbol moves. Target ABI member offsets and serialized
-file offsets have separate layout contracts. ASLR and native 64-bit ports have
-separate validation.
+The product under test is the normal VC7.1 Windows i386 PE. A symbolic COFF
+relocation can resolve to an absolute address in that PE; the linker must
+recompute it when the symbol moves. Target ABI member offsets and serialized
+file offsets have separate layout contracts. ASLR and future port products
+are not part of this link-time test.
+
+The TH08 checks have direct counterparts here: the two maps and COFF audit
+check [symbol destinations and initial data](#current-windows-i386-link-audit);
+[the ANM, replay and EnemyInf cases](#shared-storage-and-reset-boundaries) check
+shared storage and copy limits; and the [archive](#complete-attract-mode-cycle)
+and [disk](#loose-file-playback-through-replay-browser) paths exercise both
+link layouts against retail. The semantic batches replay their affected
+exact units separately.
 
 ## Current Windows i386 link audit
 
@@ -51,7 +59,9 @@ calls and 758 floating literals. The PhotoStage store now follows the
 same window byte as WinMain in both links. The earlier artifacts are
 under `.analysis/pi/photo-capture-redraw/` and
 `build/position-independence/photo-capture-redraw-audit/`. SEM-525's link
-checks and PE/map digests are under `.analysis/pi/loose-replay/`.
+checks and PE/map digests are under `.analysis/pi/loose-replay/`. SEM-526
+recompiled `ResultScreen.cpp`; its two linked images retain those mapped
+sections and addresses byte for byte.
 
 
 ## Checking a storage owner
@@ -372,6 +382,47 @@ history. The separately sampled stage timer starts at index 28 in retail
 and the reversed link, and index 29 in the regular link. It has a few
 isolated one-sample differences in addition to that start phase. The PE/map
 pairs and live traces are under `build/position-independence/loose-replay/`.
+
+### Fresh recording and save
+
+SEM-526 records a new scene 1-1 run through the unmodified retail menus.
+The player moves, takes a photo, and reaches the death result. The replay
+is saved through the numbered slot and name-entry screens. Retail and
+both reconstructed links then open that same file from Replay Browser.
+All 26 gameplay and input fields agree through all 3,179 input indices.
+Each reaches the same result (one photo, zero points) and returns to the
+browser after confirmation. The two rebuilt links start the separate
+stage timer at index 33, compared with 35 in this retail run. The
+recording, trace comparison and PE/map hashes are under
+`.analysis/pi/result-playback-state/` and
+`build/position-independence/result-playback-state/`. In the other
+direction, the reversed build saves a second, independently seeded run.
+Retail plays all 3,180 indices from that file, reaches the recorded score
+and photo count, and returns to the browser.
+
+### Shared storage and reset boundaries
+
+The ANM manager slot is the only writable base address with two symbol
+names in the exact relocation ledger. Its comparison-only Scene Select
+name is absent from the normal PE maps. All 360 ANM manager operands in the
+13 affected normal clients follow the one slot in `AnmManager.obj`, from
+`0x004BDFE0` to `0x004F4248` under reversal.
+
+`ReplayManager::Initialize` copies exactly `0xC8` configuration bytes
+between the decoded replay input header at `+0x18` and the active photo task
+at `+0x34`.
+Playback does not overwrite the adjacent task flags at `+0xFC` or write a
+second task. The ten snapshot cases in
+`.analysis/pi/result-playback-state/check-replay-snapshot.py` check both
+copy directions, load-only, and failed-load behavior against retail and
+both links. The current links also agree with retail in all 1,312
+`GetInput` cases. That function remains unmatched at the byte level.
+
+The EnemyInf constructor runs at different addresses in the two links.
+It initializes the same `0x26AE30` bytes as retail, preserves canaries on
+both sides of the allocation, and leaves the independently relocated
+effect-manager pointer untouched. See
+`.analysis/pi/result-playback-state/check-enemy-reset.py`.
 
 ## ANM preload and replay startup
 

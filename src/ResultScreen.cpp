@@ -445,7 +445,7 @@ void __fastcall InitializeReplayResultScreen(ResultScreen *resultScreen)
     }
     else
     {
-        resultScreen->state = 7;
+        resultScreen->state = RESULT_SCREEN_NON_RECORD_DEATH_MENU;
         resultScreen->anm->InitializeVm(GetResultVm(resultScreen, 19), 19);
         resultScreen->anm->InitializeVm(GetResultVm(resultScreen, 20), 20);
         resultScreen->replayCursor.Set(1);
@@ -514,7 +514,7 @@ void __fastcall InitializePhotoResultScreen(ResultScreen *resultScreen)
     }
     else
     {
-        resultScreen->state = 9;
+        resultScreen->state = RESULT_SCREEN_NON_RECORD_PHOTO_MENU;
         resultScreen->anm->InitializeVm(GetResultVm(resultScreen, 19), 19);
         resultScreen->anm->InitializeVm(GetResultVm(resultScreen, 20), 20);
         InitializePhotoExtraCursorPhase(&resultScreen->replayCursor);
@@ -757,7 +757,7 @@ ChainCallbackResult ResultScreen::Update()
 
     switch (this->state)
     {
-    case 0:
+    case RESULT_SCREEN_INACTIVE:
         if (GetPressedButtons(8) != 0)
         {
             InitializeGameResultScreen(this);
@@ -814,7 +814,7 @@ ChainCallbackResult ResultScreen::Update()
         if (this->stateTimer >= 8)
         {
             g_AnmGameSpeed = this->savedGameSpeed;
-            this->state = 0;
+            this->state = RESULT_SCREEN_INACTIVE;
             switch (this->replayCursor.GetCurrent())
             {
             case 0:
@@ -873,7 +873,7 @@ ChainCallbackResult ResultScreen::Update()
         if (this->stateTimer >= 8)
         {
             g_AnmGameSpeed = this->savedGameSpeed;
-            this->state = 0;
+            this->state = RESULT_SCREEN_INACTIVE;
             switch (this->replayCursor.GetCurrent())
             {
             case 0:
@@ -923,7 +923,7 @@ ChainCallbackResult ResultScreen::Update()
         if (this->stateTimer >= 8)
         {
             g_AnmGameSpeed = 1.0f;
-            this->state = 0;
+            this->state = RESULT_SCREEN_INACTIVE;
             switch (this->replayCursor.GetCurrent())
             {
             case 0:
@@ -975,7 +975,7 @@ ChainCallbackResult ResultScreen::Update()
         if (this->stateTimer >= 8)
         {
             g_AnmGameSpeed = 1.0f;
-            this->state = 0;
+            this->state = RESULT_SCREEN_INACTIVE;
             g_ResultSaveData->WriteBestShotData();
             switch (this->replayCursor.GetCurrent())
             {
@@ -1004,15 +1004,15 @@ ChainCallbackResult ResultScreen::Update()
         }
         break;
 
-    case 7:
-    case 9:
+    case RESULT_SCREEN_NON_RECORD_DEATH_MENU:
+    case RESULT_SCREEN_NON_RECORD_PHOTO_MENU:
         if (this->UpdateCursor(19) != 0)
         {
             break;
         }
         if (GetPressedButtons(0x1002) != 0)
         {
-            this->SetState(8);
+            this->SetState(RESULT_SCREEN_NON_RECORD_EXIT);
             switch (this->replayCursor.GetCurrent())
             {
             case 0:
@@ -1025,12 +1025,12 @@ ChainCallbackResult ResultScreen::Update()
         }
         break;
 
-    case 8:
-    case 10:
+    case RESULT_SCREEN_NON_RECORD_EXIT:
+    case RESULT_SCREEN_STATE_10:
         if (this->stateTimer >= 8)
         {
             g_AnmGameSpeed = 1.0f;
-            this->state = 0;
+            this->state = RESULT_SCREEN_INACTIVE;
             switch (this->replayCursor.GetCurrent())
             {
             case 0:

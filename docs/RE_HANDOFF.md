@@ -12,6 +12,12 @@ Generate progress from the ledgers with
 
 ## Current checkpoint
 
+- SEM-526 names the non-recording result states. All 23 strict ResultScreen
+  units pass and both links retain the mapped bytes of SEM-525. A new
+  retail recording was saved through the game's menus and replayed in
+  retail and both link orders: 26 fields agree at every one of 3,179 input
+  indices. The same links pass the shared ANM slot, replay copy boundary,
+  and input fixtures. See `.analysis/pi/result-playback-state/`.
 - SEM-525 gives replay playback its path and source storage. Fifty-one
   affected strict units pass and all nineteen path/source/cursor operands
   follow their destinations in both links. The current game, library and
@@ -49,16 +55,14 @@ Generate progress from the ledgers with
 
 ## Where to resume
 
-- For PI, extend live coverage beyond the three bundled tapes: record and
-  save a replay in retail, then play it in both link orders. The existing
-  loose-file recipe covers load, natural completion and return, but does
-  not exercise the original writer or the user's replay-save menu.
+- For later PI changes, keep the replay and link comparisons scoped to
+  the affected owners. The current validation covers both archive and
+  loose-file playback plus the in-game replay writer. Add different live
+  scenarios when changes touch code those replays do not exercise.
 - For matching, start from the `GetInput` comparison and existing negative
   probes. Promote a new result only after reproducing the full extent and
   relocations through a canonical unit.
-- For semantic work, the loose-file run reaches result state 7. Review the
-  non-recording result producers and the shared dispatch of states 7–10,
-  then review the remaining sites listed in
+- For semantic work, review the remaining sites listed in
   `config/semantic-profile-selector-debt.txt`. Scene Select, Options and
   Main still have emission-specific paths. ANM preload keeps separate
   production synchronization for the observed postload race. Check any
@@ -72,10 +76,9 @@ Generate progress from the ledgers with
   expansion saves and photos, the pinned toolchain, `ghidra-project/`, and
   this game's Wine prefix. The expansion has its own
   [development guide](../expansions/gogai/DEVELOPMENT.md).
-- The current exact objects are under `build/matching/`. The regular PE
-  and map are in `build/whole-validation/`; the reversed PE and map are
-  in `build/position-independence/`. Keep the comparison recipes and
-  runtime traces if they are needed for the next batch. Scratch compiler
+- The current exact objects are under `build/matching/`. The current pair
+  of normal PEs and maps is in `build/position-independence/result-playback-state/`.
+  Keep the comparison recipes and runtime traces needed for the next batch. Scratch compiler
   debug databases and caches are reproducible.
 - Leave the user-owned untracked `config/runtime-scenarios.json`,
   `droid.resume.txt`, and `scripts/runtime-diff.py` untouched. The old
