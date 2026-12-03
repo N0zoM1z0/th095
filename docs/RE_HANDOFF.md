@@ -12,6 +12,10 @@ Generate progress from the ledgers with
 
 ## Current checkpoint
 
+- SEM-524 gives title attract mode one zero-initialized owner. Four strict
+  units pass; all eleven operands follow the two fields in both link orders.
+  The menu fixture checks both idle resets and rotation against retail. See
+  `.analysis/pi/title-anm-calls/` and `build/position-independence/title-attract-state/`.
 - ECL helpers, enemy animation and timers use the shared TH095 headers in both
   builds. SEM-523 retires the unused inherited ANM, ECL and Supervisor layouts.
   The six affected exact units pass, and the regular and reversed links
@@ -38,6 +42,10 @@ Generate progress from the ledgers with
 
 ## Where to resume
 
+- For PI, the archive cycle and the function-level Replay Browser fixtures
+  exercise different paths. A complete loose-file replay launched through the
+  browser in both link orders would extend the live coverage beyond attract
+  mode.
 - For matching, start from the `GetInput` comparison and existing negative
   probes. Promote a new result only after reproducing the full extent and
   relocations through a canonical unit.

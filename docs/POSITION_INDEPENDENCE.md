@@ -329,6 +329,13 @@ first advancement of the stage timer.
 The sampler and traces are `.analysis/pi/demo-cycle-trace.py` and
 `build/position-independence/demo-cycle-{retail,regular,reordered}/trace.json`.
 
+[SEM-524](SEMANTIC_HISTORY.md#sem-524--share-title-attract-mode-state)
+checks the title state that schedules these replays. Both zero-initialized
+fields move with `g_TitleAttractState` from `0x004D4498` to `0x004DDE60`.
+All eleven linked operands retain their field destinations. The focused
+fixture checks the idle threshold, input and title-entry resets, and the
+0 → 1 → 2 → 0 rotation against retail.
+
 A second demo0 sample compared startup after SEM-376. Retail, regular and
 reordered links first advance the stage timer at replay indices 27, 26 and
 28 respectively. Each advances on the index where the active menu clears,

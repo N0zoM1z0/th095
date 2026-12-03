@@ -70,8 +70,17 @@ typedef char FrontEndUpdateLocalsSizeIs3C[
 #define TH095_FRONT_ANM_MANAGER g_AnmManager
 #endif
 
-DIFFABLE_STATIC(i32, g_MainMenuDemoWaitFrames); // 0x004CA2FC
-DIFFABLE_STATIC(i32, g_DemoReplayIndex);
+// Returning to the title resets the idle counter, not the demo rotation.
+struct TitleAttractState
+{
+    i32 idleFrames;
+    i32 nextDemoIndex;
+};
+
+TitleAttractState g_TitleAttractState;
+
+static const i32 TITLE_ATTRACT_IDLE_FRAMES = 1800;
+static const i32 TITLE_ATTRACT_DEMO_COUNT = 3;
 
 static __forceinline u16 FrontEndInputAnd(u16 input, u16 mask)
 {
@@ -175,7 +184,7 @@ ChainCallbackResult FrontEndControllerView::Update()
         }
         locals.surface->UnlockRect();
         locals.surface->Release();
-        g_MainMenuDemoWaitFrames = 0;
+        g_TitleAttractState.idleFrames = 0;
 
         if (g_ReplayUsesArchive == REPLAY_PLAYBACK_SOURCE_LOOSE_FILE)
         {
@@ -532,18 +541,18 @@ ChainCallbackResult FrontEndControllerView::UpdateMainMenu()
 
     if (FrontEndInputAnd(g_ControllerInputSlots[0].current, TH_BUTTON_DEMO_INTERRUPT) != 0)
     {
-        g_MainMenuDemoWaitFrames = 0;
+        g_TitleAttractState.idleFrames = 0;
     }
     else
     {
-        g_MainMenuDemoWaitFrames++;
-        if (g_MainMenuDemoWaitFrames >= 1800)
+        g_TitleAttractState.idleFrames++;
+        if (g_TitleAttractState.idleFrames >= TITLE_ATTRACT_IDLE_FRAMES)
         {
-            g_MainMenuDemoWaitFrames = 0;
+            g_TitleAttractState.idleFrames = 0;
             g_ReplayUsesArchive = REPLAY_PLAYBACK_SOURCE_ARCHIVE;
-            sprintf(g_SelectedReplayPath, "demo/demo%d.rpy", g_DemoReplayIndex);
-            g_DemoReplayIndex++;
-            g_DemoReplayIndex %= 3;
+            sprintf(g_SelectedReplayPath, "demo/demo%d.rpy", g_TitleAttractState.nextDemoIndex);
+            g_TitleAttractState.nextDemoIndex++;
+            g_TitleAttractState.nextDemoIndex %= TITLE_ATTRACT_DEMO_COUNT;
             this->requestedState = FRONT_END_REQUESTED_STATE_START_REPLAY;
             FrontEndResetTimer(&this->stateTimer);
             this->state = 0;

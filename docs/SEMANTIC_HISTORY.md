@@ -20759,3 +20759,29 @@ All six affected exact units pass, including the integer resolver’s
 switch tables and the enemy animation call relocations. Both link
 orders retain their mapped bytes. Evidence is under
 `.analysis/pi/canonical-ecl-anm/`.
+
+### SEM-524 — share title attract mode state
+
+The title owns two process-lifetime counters in `FrontEndController.cpp`.
+`Update` clears the idle count on entry without resetting the demo index.
+`UpdateMainMenu` clears the count on demo-interrupt input or starts an archive
+replay after 1,800 idle updates. It formats the current demo's path before
+advancing the index modulo three. Both profiles define the same
+`TitleAttractState`; the grouping follows the two adjacent dwords, not a
+recovered original declaration.
+
+Attested references identify six uses of retail `0x004CA2FC` and five of
+`0x004CA300`. All four strict units in `FrontEndController.cpp` pass. In the
+reversed link, the state moves from `0x004D4498` to `0x004DDE60` and all
+eleven operands follow the two fields. The changed object's six code
+sections, all 264 relocations, and three initialized sections agree with
+both links. The retail and both linked images start with zeroes and agree on
+the two reset paths and rotation through demos 0, 1, 2, then 0 again. Under
+Wine, both orders start demo0 from the title and match retail's gameplay and
+capture samples at indices 0–360, including the first photo. See
+`.analysis/pi/title-anm-calls/` for the recipes and comparison logs.
+
+The direct canonical ANM call probe in the same TU remains a negative
+result. Calling through the constructed `AnmVmId` changes the target
+0x313-byte main-menu selection routine to 0x580 bytes with pinned VC7.1.
+The existing POD call boundary was left in place.
