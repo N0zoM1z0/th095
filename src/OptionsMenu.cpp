@@ -1,4 +1,5 @@
 #include "OptionsMenu.hpp"
+#include "AnmManager.hpp"
 #include "Controller.hpp"
 #include "FrontEndController.hpp"
 #include "SceneSelect.hpp"
@@ -37,11 +38,16 @@ static __forceinline void OptionsCreateInitialVm(
 }
 
 
+static __forceinline AnmVm *FindOptionsVm(FrontEndControllerView *menu, i32 index)
+{
+    // The Scene Select call boundary keeps the POD handle for VC7.1.
+    // GetVm still returns the real AnmVm; the menu does not own its storage.
+    return reinterpret_cast<AnmVm *>(SCENE_DETAIL_MANAGER->GetVm(menu->vmIds[index]));
+}
+
 __forceinline void FrontEndControllerView::SetOptionDigitSprite(i32 vmIndex, i32 digit)
 {
-    reinterpret_cast<SceneAnmLoadedView *>(this->sceneAnm)->SetSprite(
-        OPTIONS_LOOKUP_VM(vmIndex),
-        digit + 0x66);
+    this->sceneAnm->SetSprite(FindOptionsVm(this, vmIndex), digit + 0x66);
 }
 
 __forceinline void FrontEndControllerView::UpdateButton00Sprites()
@@ -52,11 +58,9 @@ __forceinline void FrontEndControllerView::UpdateButton00Sprites()
         i32 tensSprite;
     } digits;
     digits.tensSprite = this->optionsButtonMapping.shotButton / 10 + 0x66;
-    reinterpret_cast<SceneAnmLoadedView *>(this->sceneAnm)->SetSprite(
-        OPTIONS_LOOKUP_VM(0x74), digits.tensSprite);
+    this->sceneAnm->SetSprite(FindOptionsVm(this, 0x74), digits.tensSprite);
     digits.onesSprite = this->optionsButtonMapping.shotButton % 10 + 0x66;
-    reinterpret_cast<SceneAnmLoadedView *>(this->sceneAnm)->SetSprite(
-        OPTIONS_LOOKUP_VM(0x75), digits.onesSprite);
+    this->sceneAnm->SetSprite(FindOptionsVm(this, 0x75), digits.onesSprite);
 }
 
 __forceinline void FrontEndControllerView::UpdateButton02Sprites()
@@ -67,11 +71,9 @@ __forceinline void FrontEndControllerView::UpdateButton02Sprites()
         i32 tensSprite;
     } digits;
     digits.tensSprite = this->optionsButtonMapping.bombButton / 10 + 0x66;
-    reinterpret_cast<SceneAnmLoadedView *>(this->sceneAnm)->SetSprite(
-        OPTIONS_LOOKUP_VM(0x72), digits.tensSprite);
+    this->sceneAnm->SetSprite(FindOptionsVm(this, 0x72), digits.tensSprite);
     digits.onesSprite = this->optionsButtonMapping.bombButton % 10 + 0x66;
-    reinterpret_cast<SceneAnmLoadedView *>(this->sceneAnm)->SetSprite(
-        OPTIONS_LOOKUP_VM(0x73), digits.onesSprite);
+    this->sceneAnm->SetSprite(FindOptionsVm(this, 0x73), digits.onesSprite);
 }
 
 __forceinline void FrontEndControllerView::UpdateButton06Sprites()
@@ -82,32 +84,30 @@ __forceinline void FrontEndControllerView::UpdateButton06Sprites()
         i32 tensSprite;
     } digits;
     digits.tensSprite = this->optionsButtonMapping.menuButton / 10 + 0x66;
-    reinterpret_cast<SceneAnmLoadedView *>(this->sceneAnm)->SetSprite(
-        OPTIONS_LOOKUP_VM(0x76), digits.tensSprite);
+    this->sceneAnm->SetSprite(FindOptionsVm(this, 0x76), digits.tensSprite);
     digits.onesSprite = this->optionsButtonMapping.menuButton % 10 + 0x66;
-    reinterpret_cast<SceneAnmLoadedView *>(this->sceneAnm)->SetSprite(
-        OPTIONS_LOOKUP_VM(0x77), digits.onesSprite);
+    this->sceneAnm->SetSprite(FindOptionsVm(this, 0x77), digits.onesSprite);
 }
 
 __forceinline void FrontEndControllerView::UpdateBgmVolumeSprites(i32 value)
 {
     if (value >= 100)
     {
-        OPTIONS_SHOW_VM(0x7a);
+        FindOptionsVm(this, 0x7a)->drawEnabled = 1;
         this->SetOptionDigitSprite(0x7a, (value / 100) % 10);
     }
     else
     {
-        OPTIONS_HIDE_VM(0x7a);
+        FindOptionsVm(this, 0x7a)->drawEnabled = 0;
     }
     if (value >= 10)
     {
-        OPTIONS_SHOW_VM(0x7b);
+        FindOptionsVm(this, 0x7b)->drawEnabled = 1;
         this->SetOptionDigitSprite(0x7b, (value / 10) % 10);
     }
     else
     {
-        OPTIONS_HIDE_VM(0x7b);
+        FindOptionsVm(this, 0x7b)->drawEnabled = 0;
     }
     this->SetOptionDigitSprite(0x7c, value % 10);
 }
@@ -116,21 +116,21 @@ __forceinline void FrontEndControllerView::UpdateSfxVolumeSprites(i32 value)
 {
     if (value >= 100)
     {
-        OPTIONS_SHOW_VM(0x7e);
+        FindOptionsVm(this, 0x7e)->drawEnabled = 1;
         this->SetOptionDigitSprite(0x7e, (value / 100) % 10);
     }
     else
     {
-        OPTIONS_HIDE_VM(0x7e);
+        FindOptionsVm(this, 0x7e)->drawEnabled = 0;
     }
     if (value >= 10)
     {
-        OPTIONS_SHOW_VM(0x7f);
+        FindOptionsVm(this, 0x7f)->drawEnabled = 1;
         this->SetOptionDigitSprite(0x7f, (value / 10) % 10);
     }
     else
     {
-        OPTIONS_HIDE_VM(0x7f);
+        FindOptionsVm(this, 0x7f)->drawEnabled = 0;
     }
     this->SetOptionDigitSprite(0x80, value % 10);
 }
@@ -462,9 +462,5 @@ options_finish:
 
     return CHAIN_CALLBACK_RESULT_CONTINUE;
 }
-
-#undef OPTIONS_HIDE_VM
-#undef OPTIONS_SHOW_VM
-#undef OPTIONS_LOOKUP_VM
 
 } // namespace th095

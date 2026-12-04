@@ -20830,3 +20830,26 @@ in both links. The live check records and saves a new tape on retail,
 then plays it to completion in retail and both linked products. See
 [the replay evidence](POSITION_INDEPENDENCE.md#fresh-recording-and-save)
 and `.analysis/pi/result-playback-state/`.
+
+### SEM-527 — share Options digit VM access
+
+`UpdateOptionsMenu @ 0x0044E4B0` now writes `AnmVm::drawEnabled` for the
+optional volume digits and uses `AnmLoaded::SetSprite @ 0x00439E30` for
+both volume and joystick-binding digits in both builds. The real VM still
+belongs to ANM; Options stores only its handle. The Options-only selector
+and adapter are gone. One local lookup binds the existing Scene Select POD
+call to the canonical VM pointer; the VM-creation path still uses the
+existing comparison return declaration.
+
+Separate pinned probes preserve the target extent for the typed bitfield and
+for the canonical sprite call. Changing only the lookup to take the
+constructed `AnmVmId` grows the body from `0x2777` to `0x2C91`; changing
+only the creation return type gives `0x2813`. The final Options unit passes
+all 10,103 bytes and 372 relocations. Thirty sprite call relocations change
+to the canonical symbol at the same target and offsets.
+
+The normal object retains its reference symbols, types and addends, though
+inlining moves some call sites. Both cached-object relinks verify all 54
+lookup and 30 sprite destinations; both match retail on the 27 Options
+cases, including neighboring VM flags, digits, bindings, and exit. The
+serial probes, replay and normal checks are in `.analysis/options-vm-shared/`.
