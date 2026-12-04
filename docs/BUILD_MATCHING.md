@@ -2369,8 +2369,20 @@ EBP access. Its inherited reproduction uses an unused local and offers no
 natural temporary-lowering precedent. Discarded ternaries, identical arms,
 inline aggregate/reference arguments and a helper-local `optimize("g", on)`
 also did not yield a micro-probe that reserves the extra frame without using
-it. The pragma on the caller changes its real local allocation instead. See
-`.analysis/controller-get-input/c2-temps/`.
+it. The pragma on the caller changes its real local allocation instead.
+
+TH09 does provide a positive control with natural source: pinned `/O2`
+rebuilds of `DrawInner` and `DrawInnerFlippedX` match all 1,067 bytes and
+91 relocation destinations each. The listings name two `tv` values sharing
+`EBP-0x0C` even though neither value has a final operand there. Removing the
+viewport rejection from the probe removes the reservation; removing color
+mixing does not. Reducing the bound comparisons to a standalone probe, or
+compiling those comparisons under `/Od`, does not retain an unused tail.
+In TH095, turning off global optimization inside the `/O2` GetInput gives
+exactly the `/Od` body and all 22 relocations, including the shallow frame.
+Size tuning keeps that shallow frame while changing instructions. See the
+adjacent listings under `build/controller-get-input/adjacent/` and the
+profile controls in `.analysis/controller-get-input/c2-temps/`.
 
 TH09's exact long OR expression compiles to 2,011 bytes here and removes the
 target's repeated accumulator stores. Keeping those stores in a comma
@@ -2379,9 +2391,13 @@ with shifts and uses VC7.1 build 6030 with `/GL`. Adding `/GL` to TH095's
 3077 Controller-only compile and linking with the otherwise unchanged normal
 object set leaves the entire 2,655-byte nonrelocation shape, `0x11C` frame
 and first-key EAX unchanged. Further typed mask/return and buffer conversion
-probes do not reproduce the target register phase and frame either. No source
-or exact ledger changed; all seven existing Controller units replayed with no
-relocation retags.
+probes do not reproduce the target register phase and frame either. Passing
+`inputIndex` through an inline poller by value, pointer or reference, and
+extracting the shared history update into an inline helper, preserve the
+baseline code and all relocations. So do a reference-returning snapshot
+reader and mutating key-merge templates returning the accumulated mask.
+No source or exact ledger changed; all seven existing Controller units
+replayed with no relocation retags.
 
 ### ANM x87 frontend exhaustion and exact closure (2026-09-08)
 
