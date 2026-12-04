@@ -81,7 +81,7 @@
         enemy->shootOffset.z = 0.0f;
         break;
 
-    case 109:
+    case ECL_OPCODE_SET_PHOTO_TARGET_SLOT:
         if (ECL_READ_INT(0) >= 0)
         {
             g_PhotoEnemyManager->photoTargets[ECL_READ_INT(0)] =
@@ -102,28 +102,28 @@
             static_cast<u8>(ECL_READ_INT(0));
         break;
 
-    case 106:
+    case ECL_OPCODE_PLAY_POSITIONED_SOUND:
         g_SoundPlayer.PlaySoundPositionedByIdx(
             static_cast<SoundIdx>(ECL_READ_INT(0)),
             enemy->position.x);
         break;
 
-    case 112:
+    case ECL_OPCODE_SET_CAPTURE_SUBROUTINE:
         enemy->photoCaptureEclSubroutineId =
             instruction->operands[0].lowWord;
         break;
 
-    case 108:
+    case ECL_OPCODE_SET_SUBROUTINE_SLOT:
         enemy->eclSubroutineIds[ECL_READ_INT(1)] =
             static_cast<i16>(ECL_READ_INT(0));
         break;
 
-    case 107:
+    case ECL_OPCODE_CALL_REGISTERED_SUBROUTINE:
         enemy->pendingEclSubroutineIndex =
             static_cast<i16>(ECL_READ_INT(0));
-        goto enter_subroutine;
+        goto enter_registered_subroutine;
 
-enter_subroutine:
+enter_registered_subroutine:
         enemy->activeEclContext->currentInstr =
             reinterpret_cast<EclRawInstruction *>(
                 reinterpret_cast<u8 *>(instruction) + instruction->nextOffset);

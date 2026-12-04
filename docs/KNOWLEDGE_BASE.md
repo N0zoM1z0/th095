@@ -756,6 +756,14 @@ starts bullet despawn before retiring laser nodes and emitting particles at
 12-unit intervals. This is also the cleanup pair used by the photo-limit
 transition. See [SEM-538](SEMANTIC_HISTORY.md#sem-538--name-prepared-shot-and-projectile-cleanup-opcodes).
 
+**Registered ECL calls (SEM-540).** Opcode 107 and pending timeline requests
+use the slot table written by 108. Call-stack suppression prevents saving the
+caller but does not suppress the depth advance on this path. Opcode 109
+clears the remembered target slot without erasing its cached index; opcode
+112 takes the raw signed low halfword for the capture-triggered call.
+[SEM-540](SEMANTIC_HISTORY.md#sem-540--name-ecl-positioned-sound-slot-calls-and-photo-registration)
+records the target and normal executions.
+
 **ECL interactions (SEM-535).** Opcodes 77/78 write X and Y, leaving each
 size record's Z alone. Opcode 79 replaces the six controlled bits; 80 and
 81 apply or clear only the selected bits, across both control words. Opcode

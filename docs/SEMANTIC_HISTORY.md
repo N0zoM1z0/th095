@@ -21057,3 +21057,19 @@ CardInf bodies. Retail and both normal links agree on 24 session cases,
 including a null factory result, repeated finish and the actual finishing
 method's state, VM interrupts and separate global lifetime. Evidence is in
 `.analysis/ecl-card-session-opcodes/`.
+
+### SEM-540 — name ECL positioned sound, slot calls and photo registration
+
+Opcode 106 sends the resolved sound command and the enemy's local X to the
+sound player. Opcode 108 writes a signed subroutine ID into an explicit slot,
+and 107 calls through that table. Pending requests from the enemy timeline
+enter the same path. Opcode 109 publishes a photo target or clears its
+remembered slot; clearing keeps the cached slot number. Opcode 112 writes the
+raw signed low halfword for the capture-triggered call, regardless of flags.
+TH095 advances past 110 and 111 without their adjacent-game behavior.
+
+The 179 cases exercise literal and resolved inputs, pending calls, stack
+suppression and saturation, target publication and removal, and the raw
+capture ID. Retail and both normal links agree. Exact and independently
+compiled normal RunEcl cover all 27,747 bytes and 647 relocations; 166 private
+labels changed spelling. Evidence is in `.analysis/ecl-target-dispatch-opcodes/`.

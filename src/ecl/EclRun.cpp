@@ -72,7 +72,7 @@ restart_context:
     for (;;)
     {
         if (enemy->pendingEclSubroutineIndex >= 0)
-            goto enter_subroutine;
+            goto enter_registered_subroutine;
 
 low_redispatch_instruction:
         enemy->worldPosition = enemy->position + enemy->positionOffset;

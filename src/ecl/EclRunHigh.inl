@@ -35,6 +35,20 @@ enum EclPhotoCardOpcode
     ECL_OPCODE_FINISH_PHOTO_CARD_SESSION = 105,
 };
 
+const i16 ECL_OPCODE_PLAY_POSITIONED_SOUND = 106;
+
+enum EclRegisteredSubroutineOpcode
+{
+    ECL_OPCODE_CALL_REGISTERED_SUBROUTINE = 107,
+    ECL_OPCODE_SET_SUBROUTINE_SLOT = 108,
+};
+
+enum EclPhotoTargetOpcode
+{
+    ECL_OPCODE_SET_PHOTO_TARGET_SLOT = 109,
+    ECL_OPCODE_SET_CAPTURE_SUBROUTINE = 112,
+};
+
 struct SpawnAtOffsetOperands
 {
     i32 subroutineId; // Raw even when operand flag 0 is set.
