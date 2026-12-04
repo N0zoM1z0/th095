@@ -1,27 +1,32 @@
 #include "FrontEndController.hpp"
 
 #ifdef TH095_MATCH_EXACT
-#include "SceneControllerDrawExact.inl"
+// Retail forwards unconditionally. Update breaks the Chain while the worker
+// is active.
+// VC7.1 /Od still emits code for a conditional with a constant-false test.
+#define APPLY_TITLE_LOAD_GATE(controller)
 #else
+// RT-001: while loading is pending, keep the other Chain jobs running without
+// entering Update. A failed load leaves the pending bit set; forward it.
+#define APPLY_TITLE_LOAD_GATE(controller) \
+    if ((controller)->flagBits.titleLoadIncomplete && !(controller)->flagBits.titleLoadFailed) \
+    { \
+        return CHAIN_CALLBACK_RESULT_CONTINUE; \
+    }
+#endif
 
 namespace th095
 {
 
 ChainCallbackResult __fastcall FrontEndControllerView::OnUpdate(void *argument)
 {
-    FrontEndControllerView *controller = static_cast<FrontEndControllerView *>(argument);
-    // The loading worker sets the failure bit without clearing the pending bit.
-    // Update handles that failure before using the title resources.
-    if (controller->flagBits.titleLoadIncomplete && !controller->flagBits.titleLoadFailed)
-    {
-        return CHAIN_CALLBACK_RESULT_CONTINUE;
-    }
-    return controller->Update();
+    APPLY_TITLE_LOAD_GATE(static_cast<const FrontEndControllerView *>(argument))
+    return static_cast<FrontEndControllerView *>(argument)->Update();
 }
 
 } // namespace th095
 
-#endif // TH095_MATCH_EXACT
+#undef APPLY_TITLE_LOAD_GATE
 
 #include "AsciiManager.hpp"
 #include "FrontEndLocalTime.hpp"

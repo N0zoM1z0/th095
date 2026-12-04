@@ -21344,3 +21344,21 @@ reuse, wait, cancellation and synchronous-load cases plus two service
 paths with retail. Two normal-only synchronous failure cases verify the
 NULL return and balanced lock operations. Evidence is in
 `.analysis/anm-postload-boundary/`.
+
+### SEM-558 — share title update dispatch after the load gate
+
+`OnUpdate` now has one forwarding body. The existing profile choice is
+limited to the pending-load check. When pending and active, retail reaches
+`Update`, returns `BREAK`, and skips the following calc job. Normal returns
+`CONTINUE` at the gate and allows that job to run. A failed load sets the
+failure bit without clearing the pending bit and is forwarded immediately.
+The fixture also stages a pending load with an inactive worker: normal
+still defers, so substituting the shared active word would change the gate.
+
+The three `SceneControllerDraw.cpp` exact units pass. VC7.1 `/Od` retains
+code for a constant-false guard (30 bytes rather than the 19-byte retail
+thunk), so the exact gate expands to no statement. Normal `OnUpdate`
+shrinks from 64 to 56 bytes and preserves its call destination. Both normal
+links pass the actual calc-chain check, worker publication and callback
+forwarding cases, and six ready initializations through the wrapper. The
+draw bodies are unchanged. Evidence is in `.analysis/title-load-gate/`.
