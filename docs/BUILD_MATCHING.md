@@ -2516,10 +2516,12 @@ C2 drops their stores and uses before lowering and matches 2,662 bytes and
 22 relocations. Replacing `break` with `continue` reaches the condition and
 retains both homes. A skipped `for` increment behaves like the skipped
 `do` condition. The tested condition is diagnostic; a maintained version
-would need a real continuation path. The two keyboard mapping rows do not
-provide one: the target copies them between the configuration and slot
+would need a real continuation path. The two TH095 keyboard mapping rows do
+not provide one: the target copies them between the configuration and slot
 arrays, but `GetInput` uses fixed key codes and `GetControllerInput` reads
-only the joystick row. The bypass, assumption and early return all reach
+only the joystick row.
+
+The bypass, assumption and early return all reach
 `0x107B0B1F` from `0x107B3233` with an already-terminating IR node;
 the live `continue` control never unlinks the selector expressions there.
 An actually reachable scan stays in the output even when the caller ignores
@@ -2530,6 +2532,23 @@ inline rejection function also keeps both stores: they precede the
 assumption, even though the call itself disappears. See
 `c2-trace/selector-delete-parent.py` and `c2-temps/{implicit-transfer,
 slot-binding-xrefs,live-scan-loop,precondition-flow,invalid-slot-call-edges}.py`.
+
+TH09's exact `SampleNetworkInput` has a full/left/right layout switch for
+each keyboard backend. Recompiling it with `/Od` keeps `side` at
+`EBP-0x12C` and places the live selectors at `-0x130/-0x134`. Forcing full
+layout with `true` or an inline constant return still emits both selectors;
+using `/O2` removes them along with the tail. A private unconditional
+transfer around both real switches keeps the untouched eight-byte tail and
+changes register phase: C2 makes 76 scratch requests per bypassed switch
+before discarding the corresponding nodes. Jumping into the full-layout
+case moves those phase changes to either side of the case as its position
+changes. In a TH095 cross-probe, putting the Win32 full case first and the
+DirectInput full case in the middle preserves the `0x124` frame and matches
+the first 40 key loads, but not the acquisitions, final ten key loads, or
+history register schedule. TH095's only direct `GetKeyboardState` calls
+are its poller and reset loop, and its poller has no split-layout behavior.
+See `c2-temps/{th09-network-layout-selector,layout-label-phases}.py`,
+`c2-trace/full-{only,bypass}-od-full-*.trace`, and `adjacent-keyboard-imports.py`.
 
 In the same profile, constant backend template arguments do not make
 `switch` remove either key map. Logical dispatch removes the unselected map
