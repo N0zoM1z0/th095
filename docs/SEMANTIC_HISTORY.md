@@ -21214,3 +21214,18 @@ calls to the canonical methods and pass 51 retail cases, including the
 18 screen-positioned creations and both 154-handle exit loops. The update
 coordinator's remaining handle lookups still use the existing Scene Select
 boundary. Evidence is in `.analysis/title-menu-anm-shared/`.
+
+### SEM-550 — use the canonical VM type at front-end lookup sites
+
+The POD-handle lookup declaration now returns `AnmVm *` directly. Options,
+Scene Select and Scene Detail no longer cast its result, and the exact
+header no longer declares any VM, sprite or loaded-ANM fields. The lookup
+still takes the controller's stored handle by value and targets the same
+`AnmManager::GetVm @ 0x00445110`.
+
+All 33 strict units in the ten-source include closure pass. The 128
+lookup relocations keep their target address. All 33 normal COFF bodies
+and reference sites are unchanged, as are the linked `.text` and writable
+data in both link orders. The images agree with retail on 27 Options, 48
+detail, 36 preview, 54 visibility and eight pending-texture cases.
+Evidence is in `.analysis/scene-canonical-vm/`.

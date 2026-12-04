@@ -1,6 +1,6 @@
 # TH095 reconstruction handoff
 
-Continue on `semantic-readable` from semantic checkpoint SEM-549. The target
+Continue on `semantic-readable` from semantic checkpoint SEM-550. The target
 is the original Japanese TH095 v1.02a at `resources/th095.exe`, pinned by
 `config/target.toml`.
 Use [Factory's runtime](SHARED_TOOLS.md), VC7.1 build 3077, and the [bounded
@@ -23,9 +23,10 @@ workflow](RE_WORKFLOW.md). Get live totals with
 ## Next bounded task
 
 [SEM-549](SEMANTIC_HISTORY.md#sem-549--share-title-menu-anm-call-sites)
-removes both title ANM selectors. The other front-end POD call sites still
-need comparison; check the handle lookup and interrupt methods before
-changing the shared declaration. The split in `SceneControllerDraw.cpp`
+removes both title ANM selectors. [SEM-550](SEMANTIC_HISTORY.md#sem-550--use-the-canonical-vm-type-at-front-end-lookup-sites)
+removes the old VM and sprite layouts. Next try sharing the remaining
+front-end POD calls: keep the stored handle's trivial representation and
+separately check creation, lookup, and interrupt emission. The split in `SceneControllerDraw.cpp`
 is the RT-001 pending-load guard, not a drawing difference: retail returns
 `BREAK` with its worker active, normal returns `CONTINUE` without calling
 Update while pending. Preserve it unless timing and Chain evidence supports
@@ -40,8 +41,8 @@ Result Screen state 10 still has no established writer.
   `scripts/runtime-diff.py` are separate work. The SEM-341 stash is historical;
   do not apply it on top of this source.
 - Current normal PE/map pairs are in
-  `build/position-independence/title-menu-anm-shared/{regular,reordered}/`.
-  `.analysis/title-menu-anm-shared/build-normal.py` layers the current title,
+  `build/position-independence/scene-canonical-vm/{regular,reordered}/`.
+  `.analysis/scene-canonical-vm/build-normal.py` layers the current title,
   photo, ECL and input objects over the base normal cache.
   A bare `--link-only` on the base cache omits those updates. If caches are
   absent, build a fresh normal object set with `python3 scripts/build-whole.py`

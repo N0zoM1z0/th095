@@ -59,7 +59,7 @@ struct SceneSelectShallowLocals
 // Keep the lookup expression at each call site: wrapping it in an inline
 // function changes VC7.1 temporary allocation. The POD call returns the
 // canonical VM, so the rest of this update uses AnmVm directly.
-#define SCENE_MENU_VM(handle) (reinterpret_cast<AnmVm *>(SCENE_DETAIL_MANAGER->GetVm(handle)))
+#define SCENE_MENU_VM(handle) (SCENE_DETAIL_MANAGER->GetVm(handle))
 
 static __forceinline void FreeSceneOwned(void *Block)
 {

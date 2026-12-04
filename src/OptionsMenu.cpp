@@ -42,7 +42,7 @@ static __forceinline AnmVm *FindOptionsVm(FrontEndControllerView *menu, i32 inde
 {
     // The Scene Select call boundary keeps the POD handle for VC7.1.
     // GetVm still returns the real AnmVm; the menu does not own its storage.
-    return reinterpret_cast<AnmVm *>(SCENE_DETAIL_MANAGER->GetVm(menu->vmIds[index]));
+    return SCENE_DETAIL_MANAGER->GetVm(menu->vmIds[index]);
 }
 
 __forceinline void FrontEndControllerView::SetOptionDigitSprite(i32 vmIndex, i32 digit)

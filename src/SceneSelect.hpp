@@ -19,11 +19,6 @@
 namespace th095
 {
 
-
-typedef AnmLoadedSprite SceneLoadedSpriteView;
-typedef AnmVm SceneAnmVmView;
-typedef AnmManager SceneAnmManagerView;
-
 inline AnmVm *SceneAnmVmId::GetVm()
 {
     AnmVmId id = *this;
@@ -59,8 +54,8 @@ extern u32 g_SceneLockedInitialColor;
 
 void __fastcall LoadSceneSelectionAssets(void *unused);
 
-void __cdecl SceneWriteText(SceneAnmManagerView *manager,
-                            SceneAnmVmView *vm, u32 color, u32 shadowColor,
+void __cdecl SceneWriteText(AnmManager *manager,
+                            AnmVm *vm, u32 color, u32 shadowColor,
                             const char *text);
 
 } // namespace th095

@@ -8,9 +8,7 @@ namespace th095
 
 static __forceinline AnmVm *FindDetailVm(FrontEndControllerView *menu, i32 index)
 {
-    // The stored handle still uses the Scene Select POD call boundary;
-    // the returned VM belongs to the canonical ANM manager.
-    return reinterpret_cast<AnmVm *>(SCENE_DETAIL_MANAGER->GetVm(menu->vmIds.values[index]));
+    return SCENE_DETAIL_MANAGER->GetVm(menu->vmIds.values[index]);
 }
 
 inline void FrontEndControllerView::SetDetailDigitSpriteInline(

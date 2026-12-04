@@ -11,8 +11,8 @@ namespace th095
 // scratch buffer.
 DIFFABLE_STATIC_ARRAY(u8, 0x40, g_SceneTextBuffer);
 
-void __cdecl SceneWriteText(SceneAnmManagerView *manager,
-                            SceneAnmVmView *vm, u32 color, u32 shadowColor,
+void __cdecl SceneWriteText(AnmManager *manager,
+                            AnmVm *vm, u32 color, u32 shadowColor,
                             const char *text)
 {
     manager->DrawTextLeft(vm, color, shadowColor, "%s", text);
