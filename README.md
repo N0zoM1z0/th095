@@ -121,8 +121,9 @@ to builds, headless analysis and other heavy jobs; run them serially.
 The [artifact retention rules](docs/RE_WORKFLOW.md#handoff-and-artifact-retention)
 explain what to retain and what can be regenerated.
 
-Provision pinned tools with `scripts/bootstrap-tools.sh` if they are missing.
-Start a reconstruction session with:
+Use the [shared Factory runtime](docs/SHARED_TOOLS.md) for Ghidra, JDK, and
+Wine. `scripts/bootstrap-tools.sh` is the standalone installer; do not run it
+over a Factory-provisioned checkout. Start a reconstruction session with:
 
 ```bash
 python3 scripts/verify-target.py

@@ -62,11 +62,11 @@ At a later historical checkpoint, canonical ABI and production-owner repairs
 had reduced that to 239 unique names across 258 diagnostics while all 88
 objects compiled. Those counts are archaeology, not current state: the
 production graph now links with zero unresolved symbols. Always read the
-freshly generated report and `docs/WHOLE_BUILD_TODO.md` rather than copying an
+latest build report and [handoff](RE_HANDOFF.md) rather than copying an
 intermediate checkpoint forward.
 
-This is a source/link-coherence failure, not a loss of existing function-level
-exact credit. Repair it by moving real declarations and definitions into
+An unresolved symbol is a source/link-coherence failure, not a loss of existing
+function-level exact credit. Repair it by moving declarations and definitions into
 production-linked translation units, one target-address family at a time, and
 replaying every affected exact unit. Do not use duplicate shims, fake globals,
 `/FORCE:UNRESOLVED`, or arbitrary linker aliases to manufacture an executable.

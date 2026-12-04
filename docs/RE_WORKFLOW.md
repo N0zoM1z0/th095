@@ -16,12 +16,11 @@ python3 scripts/report-reconstruction-status.py --summary
 python3 scripts/validate-tracking.py --require-target
 ```
 
-Then attest the private Ghidra program with
-`python3 scripts/ghidra.py check`. The wrapper compares it
-with `config/target.toml` and six mapped `.text` samples; every headless
-query and GPT-web `ghidra_call` operation repeats the same attestation. If
-either file or Ghidra attestation fails, stop. Do not substitute a localized,
-earlier, Steam, or patched executable.
+Before relying on Ghidra, attest the private program with
+`python3 scripts/ghidra.py check`. Every headless query and GPT-web
+`ghidra_call` repeats the identity and mapped-byte checks. A failed file
+attestation stops target work; a failed project attestation bars use of that
+project. Do not substitute a localized, earlier, Steam, or patched executable.
 
 ## Host resource limits
 
@@ -89,11 +88,11 @@ function body.
 
 ## Handoff and artifact retention
 
-Before handoff, commit the stable bounded batch and replace RE_HANDOFF.md with
-its source commit, validation results, unresolved boundaries, next bounded lane
-and protected working-tree paths. Keep accepted findings in KNOWLEDGE_BASE.md
-and SEMANTIC_HISTORY.md rather than accumulating another session diary in the
-live handoff. Regenerate progress from the ledgers.
+Before handoff, commit the stable bounded batch and update `RE_HANDOFF.md`
+with the source checkpoint, relevant verification, next bounded task, and
+protected local work. Put durable findings in `KNOWLEDGE_BASE.md` or
+`SEMANTIC_HISTORY.md`; keep the live handoff short. Regenerate progress when
+its ledgers change.
 
 If a semantic batch is unfinished, distinguish its working tree from the last
 accepted source. Save its patch, base revision and input hashes privately;

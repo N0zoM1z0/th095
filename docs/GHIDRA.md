@@ -6,15 +6,18 @@ project is re-attested against the canonical executable before analysis.
 
 ## Pinned installation
 
-The public bootstrap installs Ghidra 12.1.3 and Temurin JDK 21 below the ignored
-`.tools/` directory:
+On this checkout, [Factory](SHARED_TOOLS.md) supplies Ghidra 12.1.3 and JDK 21.
+The wrapper resolves them without a global `JAVA_HOME` or a local duplicate.
+To inspect the selection without opening the project:
 
 ```bash
-scripts/bootstrap-tools.sh
-source scripts/tool-env.sh
+./scripts/shared_runtime.py --describe ghidra
+./scripts/shared_runtime.py java -- -version
 ```
 
-Versions, URLs, and SHA-256 checksums live in `config/tools.lock.toml`.
+`scripts/bootstrap-tools.sh` installs a separate copy and is for standalone
+checkouts, not Factory-managed ones. Versions and hashes live in
+`config/tools.lock.toml`.
 
 ## Initial import
 

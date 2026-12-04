@@ -1,9 +1,10 @@
 # Documentation guide
 
 Start with [RE_HANDOFF.md](RE_HANDOFF.md) for the accepted source revision,
-current validation, next bounded task and local recovery instructions. Run its
-preflight before changing reconstruction state. The tagged playable Windows
-i386 baseline and the latest semantic source revision have separate validation.
+current validation, next bounded task, and retained local inputs. Follow the
+[workflow preflight](RE_WORKFLOW.md#session-preflight) before changing
+reconstruction state. The tagged playable Windows i386 baseline and later
+source checkpoints have separate validation.
 
 ## Current references
 

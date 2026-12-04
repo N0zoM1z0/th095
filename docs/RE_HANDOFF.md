@@ -1,56 +1,50 @@
 # TH095 reconstruction handoff
 
-Continue on `main`. The latest source checkpoint makes `Controller::GetInput`
-exact. The only target is the original Japanese TH095 v1.02a
-`resources/th095.exe`, SHA-256
-`bb54f6fc54f0eeffaec416ca9f64aef32b5f59b7427fa5a6579f6538e0eddc07`.
-Use Factory's shared runtime and pinned VC7.1 build 3077. Follow the
-[workflow](RE_WORKFLOW.md) for preflight, resource limits and affected replay.
-Read the [semantic index](SEMANTIC_INDEX.md) and [source map](SOURCE_MAP.md)
-for ownership. Get current totals from
+Continue on `main` from source checkpoint `00b1d5c`. The target is the original
+Japanese TH095 v1.02a at `resources/th095.exe`, pinned by `config/target.toml`.
+Use [Factory's runtime](SHARED_TOOLS.md), VC7.1 build 3077, and the [bounded
+workflow](RE_WORKFLOW.md). Get live totals with
 `python3 scripts/report-reconstruction-status.py --summary`.
 
-## What passed
+## Accepted baseline
 
-- The normal Windows i386 product passed the [link-time PI audit](POSITION_INDEPENDENCE.md)
-  in regular and reversed object order. The audit covers game and library
-  relocations, initialization, imports, shared storage, and copy bounds.
-  These are link-time checks, not ASLR or a native port.
-- SEM-524–526 share the title attract state, move the replay path and source
-  into `ReplayManager.cpp`, and name the non-recording result states.
-  The affected replays passed 4, 51 and 23 strict units respectively. SEM-526
-  leaves the mapped sections of both normal PEs unchanged from SEM-525.
-- The original and both link orders play a fresh retail-recorded tape through
-  all 3,179 input indices with matching gameplay and input fields. Retail
-  also plays a tape saved by the reversed link. The stage timer is sampled
-  separately because its first tick depends on when the title clears.
-  See [the replay evidence](POSITION_INDEPENDENCE.md#fresh-recording-and-save).
-- `Controller::GetInput @ 0x00419AE0` matches all 2,662 bytes and 22
-  relocations. The [shared input implementation](BUILD_MATCHING.md#getinput-canonical-exact-closure)
-  passed all eight Controller units. Both normal link orders passed 1,312
-  retail comparison cases and the two-device joystick checks.
+- Every confirmed authored function is exact. The last one,
+  [`Controller::GetInput`](BUILD_MATCHING.md#getinput-canonical-exact-closure),
+  passed its complete 2,662-byte comparison and all 22 relocations. All eight
+  Controller units passed. Both normal link orders passed the 1,312-case retail
+  input comparison and the two-device joystick checks.
+- The [full Windows i386 link-order audit](POSITION_INDEPENDENCE.md#current-windows-i386-link-audit)
+  is from SEM-525. SEM-526 left the mapped sections unchanged and tested
+  [fresh recording and replay](POSITION_INDEPENDENCE.md#fresh-recording-and-save).
+  The later Controller change was checked in scope, not by repeating that full
+  audit. Link-time movement is not ASLR or a native port.
 
-## Where to resume
+## Next bounded task
 
-- For subsequent semantic work, pick one split from
-  `config/semantic-profile-selector-debt.txt`. Options and Scene Select still
-  have ANM emission adapters; inspect the earlier pinned probes before changing
-  their call shapes. The normal ANM preload lock handles an observed race.
-  Result state 10 has a known consumer but no established writer.
+Resume [semantic reconstruction](SEMANTIC_RECONSTRUCTION.md). One candidate is
+`src/OptionsMenuVmEmission.hpp`: check whether its VM lookup and visibility
+writes can share the canonical ANM calls without changing emission. Start with
+[SEM-487](SEMANTIC_HISTORY.md#sem-487--run-options-on-the-allocated-front-end-controller)
+and the [source map](SOURCE_MAP.md), then compare `OptionsMenu.cpp` and exercise
+the normal menu path. Treat Scene Select as a separate batch and do not add or
+widen a profile selector. The ANM preload lock addresses an observed race;
+Result Screen state 10 still has no established writer.
 
-## Local inputs and caches
+## Retained local inputs
 
-- Keep `resources/th095.exe`, `resources/private/` (including expansion saves
-  and photos), this game's Wine prefix, `ghidra-project/`, and the pinned tools.
-  Do not touch the untracked `config/runtime-scenarios.json`, `droid.resume.txt`,
-  or `scripts/runtime-diff.py`. The old SEM-341 stash is historical; do not
-  apply it over the current source.
-- Current normal PEs and maps: `build/position-independence/controller-get-input/`.
-  `.analysis/controller-get-input/build-and-check-production.py` relinks the
-  new Controller object with the base normal cache and the SEM-525/526
-  updates. A bare `--link-only` on the base cache would omit those updates.
-- Strict objects are under `build/matching/`. Keep the PI recipes and reports
-  in `.analysis/pi/loose-replay/` and `.analysis/pi/result-playback-state/`,
-  and their traces and private replay inputs under `build/position-independence/`.
-  Runtime launchers stage their own executable copies; use the retained PE/map
-  pairs, not old copies inside the trace directories.
+- Preserve `resources/th095.exe`, `resources/private/`, `th095.cfg`, the private
+  Ghidra project, the game-specific Wine prefix, and the pinned tools. The
+  untracked `config/runtime-scenarios.json`, `droid.resume.txt`, and
+  `scripts/runtime-diff.py` are separate work. The SEM-341 stash is historical;
+  do not apply it on top of this source.
+- Current normal PE/map pairs are in
+  `build/position-independence/controller-get-input/{regular,reordered}/`.
+  The local recipe `.analysis/controller-get-input/build-and-check-production.py`
+  uses the base normal objects and the SEM-525/526 updates. A bare `--link-only`
+  on the older cache omits those updates. If caches are absent, build a fresh
+  normal object set with `python3 scripts/build-whole.py` and the resource limits.
+- Canonical objects live in `build/matching/`. The Controller evidence is
+  under `.analysis/controller-get-input/`; PI recipes, traces, and private
+  replay inputs are retained. Old probe intermediates and redundant historic
+  `*-before` executables were pruned; do not use those paths as the current
+  baseline.

@@ -24,8 +24,8 @@ exact units separately.
 
 ## Current Windows i386 link audit
 
-The SEM-525 normal build uses the same 88 game objects and 270 archive
-members in both links. The second link reverses the game objects
+The last full audit was on the SEM-525 normal build. It uses the same 88 game
+objects and 270 archive members in both links. The second link reverses the game objects
 and preserves the library order. The section comparison checks all 919
 game code sections, 843 initialized sections, and the table that
 registers 15 game initializers and the CRT cookie initializer. Its

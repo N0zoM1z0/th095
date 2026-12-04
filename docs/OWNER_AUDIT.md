@@ -20,8 +20,8 @@ The audit kept target storage identity separate from C++ view names. It:
 3. traced the corresponding production definition, accessor, constructor,
    publication, teardown, and clear paths;
 4. supplemented the exact-unit inventory with a complete target-disassembly
-   review of the sole non-exact authored function,
-   `Controller::GetInput @ 0x00419AE0`;
+   review of `Controller::GetInput @ 0x00419AE0`, which was outside the
+   exact ledger at the time;
 5. re-attested Ghidra before bounded xref/disassembly queries and checked the
    high-risk publication/clear sites against the verified target; and
 6. audited Chain registration/cut ownership for the process-lifetime managers

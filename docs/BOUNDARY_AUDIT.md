@@ -151,10 +151,9 @@ from authored credit and restores 2 real instruction bytes, for a net -190 in
 both the authored total and exact authored bytes. It neither adds nor removes
 an exact function.
 
-Current credit is **693/697 functions** and **333,284/339,148 bytes**
-(99.426112% and 98.270961%). Another 2,473 authored bytes must become exact to
-reach 99% bytes at this denominator. The 2,662-byte GetInput remains sufficient
-in size to cross that threshold, but it is not yet exact.
+At this checkpoint, the corrections left 693 of 697 authored functions and
+333,284 of 339,148 authored bytes exact. See [generated progress](PROGRESS.md)
+for the live totals.
 
 The session cold-built and strictly replayed 48 Main, 24 ResultScreen,
 14 AnmManager, and 7 Controller units: **93/93 exact**. Cold rebuilding exposed
@@ -165,13 +164,14 @@ and comparison sizes were not changed to hide differences. The reason for the
 old label drift was not established; do not attribute it to a particular edit
 without a controlled pre-edit compilation.
 
-## Remaining hard functions and fresh negative controls
+## Historical GetInput and x87 negative controls
 
-GetInput still produces 2,655 bytes versus the target's 2,662. A fresh canonical
-Controller compilation has 579 matching mnemonics and all 212 EBP-relative
-operands aligned. Its frame is `0x11C` rather than `0x124`; the first Win32 key
-result uses EAX rather than EDX. Register chronology changes again across the
-DirectInput path. Structural signatures are a diagnostic, not exact credit.
+At the time of this audit, `GetInput` compiled to 2,655 bytes versus retail's
+2,662. All 579 mnemonics and all 212 EBP-relative operands lined up, but the
+frame was `0x11C` rather than `0x124` and the first Win32 key result used EAX
+rather than EDX. The DirectInput path introduced a separate register shift.
+The [later exact implementation](BUILD_MATCHING.md#getinput-canonical-exact-closure)
+reproduces both the frame and the key-load registers.
 
 A read-only TH08 reference inspection found its unused
 `KEYBOARD_KEY_PRESSED2` macro (`keyboardState[key] & 0x800`). Testing that source
@@ -201,9 +201,9 @@ Fresh natural-C++ x87 controls were also compiled with pinned VC7.1, common
 `/Og` profiles. A cosine/sine pair emits `__CIcos`/`__CIsin` calls under `/Od`
 and separate FCOS/FSIN under `/Og`, not FSINCOS. A floor call and a finite-domain
 nearest-even expression retain `_floor` calls in both tested profiles; neither
-emits the required bare FRNDINT sequence. These results keep DrawInner, Draw2D,
-and ProjectCameraFacingQuad open. They are not a proof that all possible
-natural-C++ formulations have been exhausted.
+emits the required bare FRNDINT sequence. These controls preceded the
+[authorized x87 closure](BUILD_MATCHING.md#anm-x87-frontend-exhaustion-and-exact-closure-2026-09-08)
+for `DrawInner`, `Draw2D`, and `ProjectCameraFacingQuad`.
 
 Raw executables, objects, compiler files, and private reports must remain untracked.
 

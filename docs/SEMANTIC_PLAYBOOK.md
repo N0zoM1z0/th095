@@ -184,7 +184,7 @@ The batch can close while the subsystem remains open. Say so plainly.
 ## 11. Common failure modes
 
 - Chasing the next `unknown` name without closing an owner or protocol.
-- Treating `696/696 exact` as validation of normal-only bodies.
+- Treating exact replay as validation of a separately selected normal body.
 - Copying TH08 names or layouts into TH095 because the games look related.
 - Promoting a decompiler type or auto-name into source without target dataflow.
 - Adding a new view instead of reconciling the real aggregate.
