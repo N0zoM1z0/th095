@@ -2414,10 +2414,13 @@ profile controls in `.analysis/controller-get-input/c2-temps/`.
 TH09's exact long OR expression compiles to 2,011 bytes here and removes the
 target's repeated accumulator stores. Keeping those stores in a comma
 expression produces the original 2,655 bytes. TH10's exact poller packs keys
-with shifts and uses VC7.1 build 6030 with `/GL`. Adding `/GL` to TH095's
-3077 Controller-only compile and linking with the otherwise unchanged normal
-object set leaves the entire 2,655-byte nonrelocation shape, `0x11C` frame
-and first-key EAX unchanged. Further typed mask/return and buffer conversion
+with shifts and uses VC7.1 build 6030 with `/GL`. A pinned-linker control
+identifies Rich products `0x0063/0x0064` as LTCG C/C++, versus native
+`0x005F/0x0060`. TH10 records `0x0064` at 6030; neither retail TH095 nor TH09
+records either LTCG product. Adding `/GL` to TH095's 3077 Controller-only
+compile and linking with the unchanged normal object set leaves the entire
+2,655-byte nonrelocation shape, `0x11C` frame and first-key EAX unchanged.
+See `c2-temps/rich-codegen-classes.py`. Further typed mask/return and buffer conversion
 probes do not reproduce the target register phase and frame either. Passing
 `inputIndex` through an inline poller by value, pointer or reference, and
 extracting the shared history update into an inline helper, preserve the
@@ -2639,7 +2642,9 @@ status-to-float comparison instead allocates one eight-byte home via the
 same allocator. Its `fild` still reads that home, like the exact
 `Rng::GetRandomF32`. Branching solely to `__assume(0)` on an unsigned-to-float
 range check still emits both stores, `fild`, and `fcomp`; it does not behave
-like the narrow integer assumption. In a scan of target bodies with an
+like the narrow integer assumption. MMX capture-report probes realign the
+frame and retain MMX instructions even when the report's result is ignored
+(`c2-temps/mmx-capture-reports.py`). In a scan of target bodies with an
 immediate register-argument home, GetInput was the only one with a wholly
 untouched dword below that home. See `c2-temps/{axis-projection,
 unsigned-conversion,conversion-assume-edge,postparameter-holes}.py` and
