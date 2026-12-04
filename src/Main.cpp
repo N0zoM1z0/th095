@@ -6,9 +6,6 @@
 #include "Controller.hpp"
 #include "FrontEndController.hpp"
 #include "PhotoGameTask.hpp"
-#ifndef DIFFBUILD
-#include "ReplayManager.hpp"
-#endif
 #include "ResultScreen.hpp"
 #include "SoundPlayer.hpp"
 #include "SupervisorViewportSlot.hpp"
@@ -29,28 +26,6 @@ using namespace th095;
 
 namespace th095
 {
-
-#ifdef DIFFBUILD
-#define TH095_GAME_COLOR_MODE_32_BIT 0
-#define TH095_GAME_COLOR_MODE_16_BIT 1
-#define TH095_GAME_COLOR_MODE_COUNT 2
-#else
-#define TH095_GAME_COLOR_MODE_32_BIT GAME_COLOR_MODE_32_BIT
-#define TH095_GAME_COLOR_MODE_16_BIT GAME_COLOR_MODE_16_BIT
-#define TH095_GAME_COLOR_MODE_COUNT GAME_COLOR_MODE_COUNT
-#endif
-
-#ifdef DIFFBUILD
-#define TH095_GAME_MUSIC_MODE_DISABLED 0
-#define TH095_GAME_MUSIC_MODE_WAV 1
-#define TH095_GAME_MUSIC_MODE_MIDI 2
-#define TH095_GAME_MUSIC_MODE_COUNT 3
-#else
-#define TH095_GAME_MUSIC_MODE_DISABLED GAME_MUSIC_MODE_DISABLED
-#define TH095_GAME_MUSIC_MODE_WAV GAME_MUSIC_MODE_WAV
-#define TH095_GAME_MUSIC_MODE_MIDI GAME_MUSIC_MODE_MIDI
-#define TH095_GAME_MUSIC_MODE_COUNT GAME_MUSIC_MODE_COUNT
-#endif
 
 DIFFABLE_STATIC(GameWindow, g_GameWindow);
 // Target 0x004C45E4 is a zero-initialized process-lifetime HANDLE slot.  The
@@ -542,20 +517,20 @@ i32 GameWindow::InitD3DRendering()
         if (g_Supervisor.config.options.force16BitTextures)
         {
             presentParameters.BackBufferFormat = D3DFMT_R5G6B5;
-            g_Supervisor.config.colorMode16bit = TH095_GAME_COLOR_MODE_16_BIT;
+            g_Supervisor.config.colorMode16bit = GAME_COLOR_MODE_16_BIT;
         }
         else
         {
             if (g_Supervisor.config.colorMode16bit == 0xff)
             {
                 presentParameters.BackBufferFormat = D3DFMT_X8R8G8B8;
-                g_Supervisor.config.colorMode16bit = TH095_GAME_COLOR_MODE_32_BIT;
+                g_Supervisor.config.colorMode16bit = GAME_COLOR_MODE_32_BIT;
                 g_GameErrorContext.Log(
                     "\x8f\x89\x89\xf1\x8b\x4e\x93\xae\x81\x41\x89\xe6\x96\xca\x82\xf0\x20"
                     "\x33\x32\x42\x69\x74\x73\x20\x82\xc5\x8f\x89\x8a\xfa\x89\xbb\x82\xb5"
                     "\x82\xdc\x82\xb5\x82\xbd\r\n");
             }
-            else if (g_Supervisor.config.colorMode16bit == TH095_GAME_COLOR_MODE_32_BIT)
+            else if (g_Supervisor.config.colorMode16bit == GAME_COLOR_MODE_32_BIT)
             {
                 presentParameters.BackBufferFormat = D3DFMT_X8R8G8B8;
             }
@@ -1230,11 +1205,11 @@ void Supervisor::DeleteCriticalSections()
 void GameConfiguration::Initialize()
 {
     memset(this, 0, sizeof(GameConfiguration));
-    this->colorMode16bit = TH095_GAME_COLOR_MODE_32_BIT;
+    this->colorMode16bit = GAME_COLOR_MODE_32_BIT;
     this->version = 0x95001;
     this->padXAxis = 600;
     this->padYAxis = 600;
-    this->musicMode = TH095_GAME_MUSIC_MODE_WAV;
+    this->musicMode = GAME_MUSIC_MODE_WAV;
     this->playSounds = 1;
     this->windowed = 0;
     this->frameskipConfig = 0;
@@ -1282,11 +1257,11 @@ i32 Supervisor::LoadConfig(char *configFile)
         {
             ReadFile(bgmHandle, bgmBuffer, 16, &bytesRead, NULL);
             CloseHandle(bgmHandle);
-            g_Supervisor.config.musicMode = TH095_GAME_MUSIC_MODE_WAV;
+            g_Supervisor.config.musicMode = GAME_MUSIC_MODE_WAV;
         }
         else
         {
-            g_Supervisor.config.musicMode = TH095_GAME_MUSIC_MODE_MIDI;
+            g_Supervisor.config.musicMode = GAME_MUSIC_MODE_MIDI;
             utils::DebugPrint(
                 "\x77\x61\x76\x65\x20\x83\x66\x81\x5b\x83\x5e\x82\xaa\x96\xb3\x82\xa2"
                 "\x82\xcc\x82\xc5\x81\x41\x6d\x69\x64\x69\x20\x82\xc9\x82\xb5\x82\xdc"
@@ -1297,7 +1272,7 @@ i32 Supervisor::LoadConfig(char *configFile)
     {
         g_Supervisor.config = *(GameConfiguration *)configFileBuffer;
         free(configFileBuffer);
-        if (g_Supervisor.config.colorMode16bit >= TH095_GAME_COLOR_MODE_COUNT || g_Supervisor.config.musicMode >= TH095_GAME_MUSIC_MODE_COUNT ||
+        if (g_Supervisor.config.colorMode16bit >= GAME_COLOR_MODE_COUNT || g_Supervisor.config.musicMode >= GAME_MUSIC_MODE_COUNT ||
             g_Supervisor.config.playSounds >= 2 || g_Supervisor.config.windowed >= 2 ||
             g_Supervisor.config.frameskipConfig >= 3 || g_Supervisor.config.effectQuality >= 3 ||
             g_Supervisor.config.version != 0x95001 || fileSize != sizeof(GameConfiguration))
@@ -1391,13 +1366,13 @@ i32 Supervisor::LoadMusic(i32 preloadSlot, char *path)
 #define wavPath locals.wavPath
 #define extension locals.extension
 
-    if (g_Supervisor.config.musicMode == TH095_GAME_MUSIC_MODE_MIDI)
+    if (g_Supervisor.config.musicMode == GAME_MUSIC_MODE_MIDI)
     {
         if (g_Supervisor.midiOutput != NULL)
             g_Supervisor.midiOutput->ReadFileData(preloadSlot, path);
         return 0;
     }
-    else if (g_Supervisor.config.musicMode == TH095_GAME_MUSIC_MODE_WAV)
+    else if (g_Supervisor.config.musicMode == GAME_MUSIC_MODE_WAV)
     {
         strcpy(wavPath, path);
         extension = strrchr(wavPath, '.');
@@ -1416,7 +1391,7 @@ i32 Supervisor::PlayMusic(i32 musicIndex, i32 unused)
 {
     MidiOutput *midiOutput;
 
-    if (g_Supervisor.config.musicMode == TH095_GAME_MUSIC_MODE_MIDI)
+    if (g_Supervisor.config.musicMode == GAME_MUSIC_MODE_MIDI)
     {
         if (g_Supervisor.midiOutput != NULL)
         {
@@ -1427,7 +1402,7 @@ i32 Supervisor::PlayMusic(i32 musicIndex, i32 unused)
         }
         return 0;
     }
-    else if (g_Supervisor.config.musicMode == TH095_GAME_MUSIC_MODE_WAV)
+    else if (g_Supervisor.config.musicMode == GAME_MUSIC_MODE_WAV)
     {
         if (g_Supervisor.config.options.preloadMusic)
             g_SoundPlayer.QueueCommand(SOUNDPLAYER_COMMAND_RELEASE_BGM, 0, "dummy");
@@ -1439,12 +1414,12 @@ i32 Supervisor::PlayMusic(i32 musicIndex, i32 unused)
 // FUNCTION: TH095 0x00425390.
 i32 Supervisor::StopAudio()
 {
-    if (g_Supervisor.config.musicMode == TH095_GAME_MUSIC_MODE_MIDI)
+    if (g_Supervisor.config.musicMode == GAME_MUSIC_MODE_MIDI)
     {
         if (g_Supervisor.midiOutput != NULL)
             g_Supervisor.midiOutput->StopPlayback();
     }
-    else if (g_Supervisor.config.musicMode == TH095_GAME_MUSIC_MODE_WAV)
+    else if (g_Supervisor.config.musicMode == GAME_MUSIC_MODE_WAV)
     {
         if (g_Supervisor.config.options.preloadMusic)
             g_SoundPlayer.QueueCommand(SOUNDPLAYER_COMMAND_RELEASE_BGM, 0, "dummy");
@@ -1463,13 +1438,13 @@ i32 Supervisor::FadeOutMusic(f32 durationSeconds)
 {
     f32 fadeTime;
 
-    if (g_Supervisor.config.musicMode == TH095_GAME_MUSIC_MODE_MIDI)
+    if (g_Supervisor.config.musicMode == GAME_MUSIC_MODE_MIDI)
     {
         if (g_Supervisor.midiOutput != NULL)
             g_Supervisor.midiOutput->SetFadeOut(
                 (u32)(1000.0f * durationSeconds));
     }
-    else if (g_Supervisor.config.musicMode == TH095_GAME_MUSIC_MODE_WAV)
+    else if (g_Supervisor.config.musicMode == GAME_MUSIC_MODE_WAV)
     {
         if (g_AnmGameSpeed == 0.0f)
             fadeTime = durationSeconds;

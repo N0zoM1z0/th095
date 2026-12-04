@@ -21248,3 +21248,18 @@ format in normal. Both link orders bind all 558 adapter calls and 450 ANM
 manager loads to their canonical destinations. Retail and both normal images
 agree on 282 focused title, scene, Options, Help, Music Room and replay
 browser cases. Evidence is in `.analysis/front-end-shared-handles/`.
+
+### SEM-552 — share Supervisor display and music configuration values
+
+D3D initialization, configuration defaults and validation, and the music
+routing methods now refer directly to `GameColorMode.hpp` and
+`GameMusicMode.hpp`. The old numeric `DIFFBUILD` aliases and the unused
+conditional `ReplayManager.hpp` include are gone. The byte fields at
+`GameConfiguration +0xAC/+0xAD` and their on-disk values are unchanged.
+
+All 48 Main exact units pass. The normal Main object preserves all 48
+instruction extents and relocation sites; both normal link orders preserve
+their prior executable code and writable data sections. Evidence is in
+`.analysis/main-config-modes/`. The two Main routes now use identical mode
+expressions; the DirectInput property callback and static declarations are
+the next differences to isolate.
