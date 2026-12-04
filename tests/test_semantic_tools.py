@@ -278,7 +278,7 @@ class SemanticProtocolGuardTests(unittest.TestCase):
         header = (ROOT / "src" / "PhotoCardInfo.hpp").read_text(encoding="utf-8")
         self.assertNotIn("TH095_MATCH_EXACT", header)
         self.assertNotIn("DIFFBUILD", header)
-        self.assertIn("sizeof(PhotoCardInfoView) == 0x68", header)
+        self.assertIn("sizeof(PhotoCardInfo) == 0x68", header)
         self.assertIn("PHOTO_CARD_INFO_STATE_FINISHING = 1", header)
         stage = (ROOT / "src" / "PhotoStage.cpp").read_text(encoding="utf-8")
         self.assertNotIn("PhotoStageRuntimeView", stage)

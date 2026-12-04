@@ -424,7 +424,7 @@ enter_registered_subroutine:
     {
         if (g_PhotoEnemyManager->eclPhotoCardSession)
             g_PhotoEnemyManager->eclPhotoCardSession->Destroy();
-        g_PhotoEnemyManager->eclPhotoCardSession = PhotoCardInfoView::Create(
+        g_PhotoEnemyManager->eclPhotoCardSession = PhotoCardInfo::Create(
             reinterpret_cast<char *>(instruction->operands));
         if (!g_PhotoEnemyManager->eclPhotoCardSession)
             return ZUN_ERROR;

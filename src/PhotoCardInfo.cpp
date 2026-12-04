@@ -13,10 +13,10 @@
 namespace th095
 {
 
-DIFFABLE_STATIC(PhotoCardInfoView *, g_PhotoCardInfo);
+DIFFABLE_STATIC(PhotoCardInfo *, g_PhotoCardInfo);
 
 static __forceinline void CreatePhotoCardBackgroundVm(
-    PhotoCardInfoView *cardInfo)
+    PhotoCardInfo *cardInfo)
 {
     Float3 position;
     position.x = 0.0f;
@@ -27,7 +27,7 @@ static __forceinline void CreatePhotoCardBackgroundVm(
 }
 
 static __forceinline void CreatePhotoCardTextVm(
-    PhotoCardInfoView *cardInfo)
+    PhotoCardInfo *cardInfo)
 {
     Float3 position;
     position.x = 0.0f;
@@ -38,15 +38,15 @@ static __forceinline void CreatePhotoCardTextVm(
 }
 
 // FUNCTION: TH095 0x00408610.
-PhotoCardInfoView::PhotoCardInfoView()
+PhotoCardInfo::PhotoCardInfo()
 {
     utils::DebugPrint("initialize CardInf\n");
-    memset(this, 0, sizeof(PhotoCardInfoView));
+    memset(this, 0, sizeof(PhotoCardInfo));
     g_PhotoCardInfo = this;
 }
 
 // FUNCTION: TH095 0x00408670.
-i32 PhotoCardInfoView::Initialize(char *encodedText)
+i32 PhotoCardInfo::Initialize(char *encodedText)
 {
     for (i32 index = 0; index < 0x30; ++index)
     {
@@ -65,7 +65,7 @@ i32 PhotoCardInfoView::Initialize(char *encodedText)
 }
 
 // FUNCTION: TH095 0x00408760.
-PhotoCardInfoView::~PhotoCardInfoView()
+PhotoCardInfo::~PhotoCardInfo()
 {
     utils::DebugPrint("shutdown CardInf\n");
     g_Chain.Cut(this->calcChain);
@@ -78,7 +78,7 @@ PhotoCardInfoView::~PhotoCardInfoView()
 }
 
 // FUNCTION: TH095 0x004087D0.
-i32 PhotoCardInfoView::BeginFinishing()
+i32 PhotoCardInfo::BeginFinishing()
 {
     g_AnmManager->SetInterrupt(
         *reinterpret_cast<AnmVmId *>(&this->backgroundVmId), 1);
@@ -91,25 +91,23 @@ i32 PhotoCardInfoView::BeginFinishing()
 }
 
 // FUNCTION: TH095 0x00408850.
-PhotoCardInfoView *__fastcall PhotoCardInfoView::Create(char *encodedText)
+PhotoCardInfo *__fastcall PhotoCardInfo::Create(char *encodedText)
 {
     ChainElem *elem;
-    PhotoCardInfoView *cardInfo;
+    PhotoCardInfo *cardInfo;
 
-    cardInfo = new PhotoCardInfoView();
+    cardInfo = new PhotoCardInfo();
     if (cardInfo->Initialize(encodedText) != 0)
     {
         goto failure;
     }
 
-    elem = g_Chain.CreateElem(
-        reinterpret_cast<ChainCallback>(PhotoCardInfoView::OnUpdate));
+    elem = g_Chain.CreateElem(PhotoCardInfo::OnUpdate);
     elem->arg = cardInfo;
     g_Chain.AddToCalcChain(elem, 0x10);
     cardInfo->calcChain = elem;
 
-    elem = g_Chain.CreateElem(
-        reinterpret_cast<ChainCallback>(PhotoCardInfoView::OnDraw));
+    elem = g_Chain.CreateElem(PhotoCardInfo::OnDraw);
     elem->arg = cardInfo;
     g_Chain.AddToDrawChain(elem, 0x13);
     cardInfo->drawChain = elem;
@@ -125,9 +123,9 @@ failure:
 }
 
 // FUNCTION: TH095 0x00408990.
-void PhotoCardInfoView::Destroy()
+void PhotoCardInfo::Destroy()
 {
-    PhotoCardInfoView *cardInfo = this;
+    PhotoCardInfo *cardInfo = this;
     if (cardInfo != NULL)
     {
         delete cardInfo;
@@ -136,14 +134,14 @@ void PhotoCardInfoView::Destroy()
 }
 
 // FUNCTION: TH095 0x004089F0.
-i32 PhotoCardInfoView::Update()
+ChainCallbackResult PhotoCardInfo::Update()
 {
     switch (this->state)
     {
     case PHOTO_CARD_INFO_STATE_FINISHING:
         if (this->timer > 0x28)
         {
-            return 0;
+            return CHAIN_CALLBACK_RESULT_CONTINUE_AND_REMOVE_JOB;
         }
         break;
     }
@@ -165,14 +163,14 @@ i32 PhotoCardInfoView::Update()
         {
             g_AnmManager->GetVm(
                 *reinterpret_cast<AnmVmId *>(&this->backgroundVmId))
-                ->flagsWord &= ~2u;
+                ->drawEnabled = 0;
         }
         if (g_AnmManager->GetVm(
                 *reinterpret_cast<AnmVmId *>(&this->textVmId)) != NULL)
         {
             g_AnmManager->GetVm(
                 *reinterpret_cast<AnmVmId *>(&this->textVmId))
-                ->flagsWord &= ~2u;
+                ->drawEnabled = 0;
         }
     }
     else
@@ -182,14 +180,14 @@ i32 PhotoCardInfoView::Update()
         {
             g_AnmManager->GetVm(
                 *reinterpret_cast<AnmVmId *>(&this->backgroundVmId))
-                ->flagsWord |= 2;
+                ->drawEnabled = 1;
         }
         if (g_AnmManager->GetVm(
                 *reinterpret_cast<AnmVmId *>(&this->textVmId)) != NULL)
         {
             g_AnmManager->GetVm(
                 *reinterpret_cast<AnmVmId *>(&this->textVmId))
-                ->flagsWord |= 2;
+                ->drawEnabled = 1;
         }
 
         if (g_RuntimePlayerOwner->playerPosition.y < 64.0f)
@@ -219,37 +217,37 @@ i32 PhotoCardInfoView::Update()
             ->color1.a = alpha;
     }
     this->timer.Tick();
-    return 1;
+    return CHAIN_CALLBACK_RESULT_CONTINUE;
 }
 
 // FUNCTION: TH095 0x00408C50.
-i32 PhotoCardInfoView::Draw()
+ChainCallbackResult PhotoCardInfo::Draw()
 {
-    return 1;
+    return CHAIN_CALLBACK_RESULT_CONTINUE;
 }
 
 // FUNCTION: TH095 0x00408C60.
-i32 __fastcall PhotoCardInfoView::OnUpdate(PhotoCardInfoView *cardInfo)
+ChainCallbackResult __fastcall PhotoCardInfo::OnUpdate(void *argument)
 {
     if (g_RuntimeGlobalStateOwner->gameplayLoadActive != 0)
     {
-        return 1;
+        return CHAIN_CALLBACK_RESULT_CONTINUE;
     }
     if (g_RuntimeGlobalStateOwner->photoTransitionActive != 0)
     {
-        return 1;
+        return CHAIN_CALLBACK_RESULT_CONTINUE;
     }
-    return cardInfo->Update();
+    return static_cast<PhotoCardInfo *>(argument)->Update();
 }
 
 // FUNCTION: TH095 0x00408CB0.
-i32 __fastcall PhotoCardInfoView::OnDraw(PhotoCardInfoView *cardInfo)
+ChainCallbackResult __fastcall PhotoCardInfo::OnDraw(void *argument)
 {
     if (g_RuntimeGlobalStateOwner->gameplayLoadActive != 0)
     {
-        return 1;
+        return CHAIN_CALLBACK_RESULT_CONTINUE;
     }
-    return cardInfo->Draw();
+    return static_cast<PhotoCardInfo *>(argument)->Draw();
 }
 
 } // namespace th095

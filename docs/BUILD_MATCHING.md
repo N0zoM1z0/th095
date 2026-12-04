@@ -403,7 +403,7 @@ residual can reflect a misplaced shared semantic tail, so compare branch
   decompiler reports a 132-byte local: target pseudocode may absorb allocator
   spacing into an array extent. Verify authored array size independently, then
   solve physical homes with a real local rather than inert bytes.
-- `PhotoCardInfoView::Initialize @ 0x00408670` distinguishes binary layout from
+- `PhotoCardInfo::Initialize @ 0x00408670` distinguishes binary layout from
   compiler-visible C++ member semantics. CardInf stores two four-byte POD VM
   handles, not the shared nontrivial `AnmVmId` type: using the latter would add
   member construction to the independently exact CardInf constructor. Dedicated

@@ -3631,16 +3631,16 @@ def check_photo_card_info_owner() -> None:
     header = (SRC / "PhotoCardInfo.hpp").read_text(encoding="utf-8")
     if any(name in header for name in PROFILE_NAMES):
         fail("canonical PhotoCardInfo.hpp must not select a build profile")
-    if len(re.findall(r"\bstruct\s+PhotoCardInfoView\s*\{", header)) != 1:
+    if len(re.findall(r"\bstruct\s+PhotoCardInfo\s*\{", header)) != 1:
         fail("PhotoCardInfo.hpp must define exactly one canonical CardInf owner")
     required_layout = (
-        "sizeof(PhotoCardInfoView) == 0x68",
-        "offsetof(PhotoCardInfoView, state) == 0x0c",
-        "offsetof(PhotoCardInfoView, timer) == 0x10",
-        "offsetof(PhotoCardInfoView, text) == 0x20",
-        "offsetof(PhotoCardInfoView, calcChain) == 0x60",
-        "offsetof(PhotoCardInfoView, drawChain) == 0x64",
-        "DIFFABLE_EXTERN(PhotoCardInfoView *, g_PhotoCardInfo)",
+        "sizeof(PhotoCardInfo) == 0x68",
+        "offsetof(PhotoCardInfo, state) == 0x0c",
+        "offsetof(PhotoCardInfo, timer) == 0x10",
+        "offsetof(PhotoCardInfo, text) == 0x20",
+        "offsetof(PhotoCardInfo, calcChain) == 0x60",
+        "offsetof(PhotoCardInfo, drawChain) == 0x64",
+        "DIFFABLE_EXTERN(PhotoCardInfo *, g_PhotoCardInfo)",
     )
     for fact in required_layout:
         if fact not in header:
@@ -3661,7 +3661,7 @@ def check_photo_card_info_owner() -> None:
         )
         if include not in text:
             fail(f"{path.relative_to(SRC)} must consume canonical CardInf owner")
-        if re.search(r"\bstruct\s+PhotoCardInfoView\s*\{", text):
+        if re.search(r"\bstruct\s+PhotoCardInfo\s*\{", text):
             fail(f"{path.relative_to(SRC)} restored a duplicate CardInf projection")
 
     stage = (SRC / "PhotoStage.cpp").read_text(encoding="utf-8")
@@ -3671,7 +3671,7 @@ def check_photo_card_info_owner() -> None:
         fail("PhotoStage.cpp lost canonical CardInf text access")
 
     enemy_manager = (SRC / "PhotoEnemyManagerLayout.hpp").read_text(encoding="utf-8")
-    if "PhotoCardInfoView *eclPhotoCardSession" not in enemy_manager:
+    if "PhotoCardInfo *eclPhotoCardSession" not in enemy_manager:
         fail("EnemyInf lost its typed ECL-held CardInf session handle")
 
 

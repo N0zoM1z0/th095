@@ -21393,3 +21393,18 @@ keeping their original relative order preserves executable code and
 writable data in both links. The linked constructor fixture agrees with
 retail on every byte of the `0x26AE30` allocation and the published manager
 pointer. Evidence is in `.analysis/enemy-timeline-emission/`.
+
+### SEM-561 — give CardInf its owning type and Chain callbacks
+
+`PhotoCardInfo` names the 0x68 allocation; EnemyInf's ECL session pointer
+still does not own it. The factory now registers the actual
+`ChainCallbackResult (void *)` callbacks without casts. The update names
+`CONTINUE_AND_REMOVE_JOB` at the finishing timeout and writes
+`AnmVm::drawEnabled` instead of masking the flags word.
+
+All 179 exact units in the 18-source include closure pass. Normal code and
+relocation destinations are unchanged except for symbol spelling; both
+links preserve executable code and writable data and register the two
+canonical callbacks. Retail and both links agree on the card lifecycle,
+192 presentation updates through `OnUpdate`, seven callback-gate checks,
+and 24 ECL session cases. Evidence is in `.analysis/photo-card-typed/`.

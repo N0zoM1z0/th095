@@ -10,7 +10,7 @@ namespace th095
 {
 
 class ChainElem;
-struct PhotoCardInfoView;
+struct PhotoCardInfo;
 struct PhotoEnemyEclManagerView;
 struct PhotoEnemyTimelineInstruction;
 
@@ -43,7 +43,7 @@ struct PhotoEnemyManagerView
     PhotoEnemyView *photoTargets[8];           // +0x26ae00
     ChainElem *calcChain;                      // +0x26ae20
     ChainElem *drawChain;                      // +0x26ae24
-    PhotoCardInfoView *eclPhotoCardSession;    // +0x26ae28
+    PhotoCardInfo *eclPhotoCardSession;    // +0x26ae28
     i32 activeEnemyCount;                      // +0x26ae2c
 
     PhotoEnemyManagerView();
