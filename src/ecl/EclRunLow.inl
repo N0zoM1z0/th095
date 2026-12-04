@@ -25,6 +25,18 @@ void __fastcall ConfigureRelativeMotion(
 namespace EclRunLow
 {
 
+// Values stored in the signed 16-bit instruction opcode field.
+enum EclControlFlowOpcode
+{
+    ECL_OPCODE_TERMINATE = 1,
+    ECL_OPCODE_SET_SECONDARY_TIME = 2,
+    ECL_OPCODE_NOP = 3,
+    ECL_OPCODE_JUMP = 4,
+    ECL_OPCODE_DECREMENT_AND_JUMP_IF_POSITIVE = 5,
+    ECL_OPCODE_CALL = 52,
+    ECL_OPCODE_RETURN = 53,
+};
+
 // These are script values, not new storage for the signed 16-bit wire opcode.
 // Compound operations read operand 0; three-operand operations read 1 and 2.
 enum EclArithmeticOpcode
@@ -129,22 +141,23 @@ EclRawInstruction *__fastcall CompareOperands(
     f32 lhsFloat;
     f32 rhsFloat;
 
-    case 1:
+    case ECL_OPCODE_TERMINATE:
         return ZUN_ERROR;
 
-    case 2:
+    case ECL_OPCODE_SET_SECONDARY_TIME:
         context->secondaryTime = ReadInt(enemy, instruction, 0);
         break;
 
-    case 3:
+    case ECL_OPCODE_NOP:
         break; // dispatch-table entry is the ordinary advance path
 
-    case 5:
+    case ECL_OPCODE_DECREMENT_AND_JUMP_IF_POSITIVE:
         --*WriteInt(enemy, instruction, 2);
         if (ReadInt(enemy, instruction, 2) <= 0)
             goto low_advance_instruction;
+        // A positive counter takes the same raw time and byte displacement as JUMP.
 
-    case 4:
+    case ECL_OPCODE_JUMP:
         context->time = RawInt(instruction, 0);
         instruction = reinterpret_cast<EclRawInstruction *>(
             reinterpret_cast<u8 *>(instruction) + RawInt(instruction, 1));
@@ -301,13 +314,14 @@ EclRawInstruction *__fastcall CompareOperands(
         break;
     }
 
-    case 52:
+    case ECL_OPCODE_CALL:
         CallSubOnEnemy(enemy, instruction, RawInt(instruction, 0));
         goto restart_context;
 
-    case 53:
+    case ECL_OPCODE_RETURN:
         if (!PopEclContext(enemy, instruction))
             goto restart_context;
+        // An exhausted child stack is retired instead of restoring a caller.
         goto low_select_next_context;
 
     case 54:

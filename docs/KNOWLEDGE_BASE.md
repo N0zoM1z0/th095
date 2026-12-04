@@ -715,6 +715,15 @@ and magnitude in 2/3. The signed 16-bit wire opcode and operand flags are
 unchanged. [SEM-530](SEMANTIC_HISTORY.md#sem-530--name-ecl-assignment-arithmetic-and-geometry-opcodes)
 records the retail and normal operand fixtures and complete exact comparison.
 
+**Low ECL control flow (SEM-531).** Opcode 2 assigns the secondary timer;
+positive time stalls later records while the main timer's decrement and tick
+cancel at unit game speed. Opcode 5 decrements operand 2 and takes opcode 4's
+jump only if the result is still positive. The jump takes a raw replacement
+time and signed byte displacement relative to the current record. Opcode 52
+reads a raw subroutine index and switches parameter banks; opcode 53 restores
+the saved caller or frees the exhausted child slot. [SEM-531](SEMANTIC_HISTORY.md#sem-531--name-ecl-control-flow-opcodes)
+records the target and both linked executions.
+
 | ID | Class | Durable fact | Evidence |
 | --- | --- | --- | --- |
 | ECL-001 | exact | `EclManager::RunEcl` at `0x00408E70` reproduces its complete 0x69D3-byte authored body. The canonical comparison extends to 0x6C63 and reproduces all 647 relocation fields. | `ecl-manager-run-ecl`; pinned VC7.1 build 3077 |

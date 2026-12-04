@@ -20908,3 +20908,20 @@ relocations, including both switch tables. It changes 166 private label
 names, not their offsets, types, or destinations. The independently compiled
 normal object matches the same complete target extent and relocation
 destinations. Evidence is in `.analysis/ecl-arithmetic-opcodes/`.
+
+### SEM-531 — name ECL control-flow opcodes
+
+The shared `RunEcl` switch names termination, the secondary-time write, the
+no-op, both jumps, call and return (1–5, 52–53). The decrement opcode tests the
+updated counter and falls through to the ordinary jump only while it is
+positive. The jump's time and signed byte displacement stay raw even when the
+operand flags are set. Call reads a raw subroutine index and switches to the
+callee's parameters; return restores the saved context, or releases the child
+if its stack is exhausted. The named comparison branches 40–51 are unchanged.
+
+Retail and both linked normal layouts agree on 41 control-flow cases,
+including forward/backward jumps, direct and resolved countdowns, caller
+parameter restoration, and child return at slots 0, 5 and 15. Exact and
+independently compiled normal `RunEcl` compare all 27,747 bytes and 647
+relocations, including both tables. Only 166 compiler-private relocation
+names changed. Evidence is in `.analysis/ecl-control-flow-opcodes/`.
