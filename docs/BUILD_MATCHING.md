@@ -2511,9 +2511,11 @@ C2 drops their stores and uses before lowering and matches 2,662 bytes and
 22 relocations. Replacing `break` with `continue` reaches the condition and
 retains both homes. A skipped `for` increment behaves like the skipped
 `do` condition. The tested condition is diagnostic; a maintained version
-would need a real shared loop whose continuation logic is used elsewhere.
-See `c2-temps/implicit-transfer.py` and the paired `temp-flow-flags` traces
-for `deferred-do-condition-all-return` and `deferred-do-condition-continue-instead`.
+would need a real continuation path. The two keyboard mapping rows do not
+provide one: the target copies them between the configuration and slot
+arrays, but `GetInput` uses fixed key codes and `GetControllerInput` reads
+only the joystick row. See `c2-temps/{implicit-transfer,slot-binding-xrefs}.py`
+and the paired `temp-flow-flags` traces for the return and continue controls.
 
 In the same profile, constant backend template arguments do not make
 `switch` remove either key map. Logical dispatch removes the unselected map
@@ -2566,8 +2568,14 @@ bypassed-switch control leaves the expected eight-byte gap, but none of the
 109 live status-return forms does. See `c2-temps/{late-constant-mask,
 retry-loop-residue,static-dispatch-residue,micro-return-spills}.py`.
 Discarded inline call arguments either vanish before stack allocation or
-retain their merge stores. An ignored intrinsic `memcmp` also vanishes
-without a frame change. Explicit `__fastcall` on the seven Controller APIs
+retain their merge stores. Equal literal key-code arms fold before either
+selector is allocated. The same constants returned by inline getters leave
+both merge homes live, even when both arms call the same getter. Moving the
+capture into a comma expression does not change that allocation. See
+`c2-temps/{equal-status-joins,capture-use-edge}.py`.
+
+An ignored intrinsic `memcmp` also vanishes without a frame change.
+Explicit `__fastcall` on the seven Controller APIs
 leaves their bytes and relocations unchanged when the TU defaults to `/Gd`
 or `/Gz` instead of `/Gr`; changing the inline helpers' conventions does not
 change the result. See `c2-temps/{discarded-report-arguments,
@@ -2590,11 +2598,19 @@ four bytes emits a realigning prologue absent in retail. See
 A floating comparison of two key samples allocates two backend dwords below
 `inputIndex` through `0x10702F58`, but emits their stores and x87 loads.
 Returning the arithmetic value without comparing it removes both the stores
-and the reservation when the caller ignores the result. Similarly, an inline
-history increment returning `inputBitIndex++` keeps the store of the old
-index even when the caller discards it. Widening the returned or ignored
-value can reach `0x124`, but still accesses the extra homes. See
-`c2-temps/{axis-projection,postfix-history}.py`.
+and the reservation when the caller ignores the result. An unsigned Win32
+status-to-float comparison instead allocates one eight-byte home via the
+same allocator. Its `fild` still reads that home, like the exact
+`Rng::GetRandomF32`. In a scan of target bodies with an immediate ECX/EDX
+home, GetInput was the only one with a wholly untouched dword below that
+home, even when looking for holes above the deepest access. See
+`c2-temps/{axis-projection,unsigned-conversion,postparameter-holes}.py`
+and `c2-trace/backend-temp-origin.py`.
+
+An inline history increment returning `inputBitIndex++` keeps the store
+of the old index even when the caller discards it. Widening the returned
+or ignored value can reach `0x124`, but still accesses the extra homes.
+See `c2-temps/postfix-history.py`.
 
 ### ANM x87 frontend exhaustion and exact closure (2026-09-08)
 
