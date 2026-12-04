@@ -2448,6 +2448,20 @@ See `c2-temps/reachability.py`, `c2-temps/combined-private-compare.json`, and
 `c2-trace/combined-private-control-stack-cursor.log` under
 `.analysis/controller-get-input/`.
 
+An unreachable-edge guard gives a second way to reproduce the register
+schedule. At each of the three key boundaries, two narrow checks branching
+only to `__assume(0)` disappear but advance the scratch cursor. All 22
+relocation records agree with the full diagnostic, and the only remaining
+byte difference is again the frame at `+0x5`. A wide guard reaches `0x124`
+only with target-absent stores; short-circuiting its wide operand removes both
+the stores and the reservation. This distinguishes pruning a reachable test
+from pruning a whole block that already owns temporaries. In the same profile,
+constant backend template arguments do not make `switch` remove either key
+map, and the logical-dispatch form removes the unselected map but leaves
+literal tests. The actual joystick setter's discarded scalar return also
+leaves the baseline unchanged when inlined without its runtime binding guard.
+See `c2-temps/{eliminated-guards,specialized-keymaps,joystick-precedents}.py`.
+
 SDK C-interface controls compiled through both `/TC` and `/TP` have identical
 bodies and relocation records in their diagnostic carrier. They both retain
 the baseline `0x11C` frame and Win32 EAX start, so changing the frontend dialect
