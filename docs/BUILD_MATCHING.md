@@ -2520,8 +2520,11 @@ the live `continue` control never unlinks the selector expressions there.
 An actually reachable scan stays in the output even when the caller ignores
 its result. A direct slot-range assumption leaves the shallow frame;
 giving the same check a switch or a wide comparison keeps the resulting
-stack stores. See `c2-trace/selector-delete-parent.py` and
-`c2-temps/{implicit-transfer,slot-binding-xrefs,live-scan-loop,precondition-flow}.py`.
+stack stores. Passing two conditional diagnostic values to a `noreturn`
+inline rejection function also keeps both stores: they precede the
+assumption, even though the call itself disappears. See
+`c2-trace/selector-delete-parent.py` and `c2-temps/{implicit-transfer,
+slot-binding-xrefs,live-scan-loop,precondition-flow,invalid-slot-call-edges}.py`.
 
 In the same profile, constant backend template arguments do not make
 `switch` remove either key map. Logical dispatch removes the unselected map
@@ -2600,8 +2603,11 @@ An ignored intrinsic `memcmp` also vanishes without a frame change.
 Explicit `__fastcall` on the seven Controller APIs
 leaves their bytes and relocations unchanged when the TU defaults to `/Gd`
 or `/Gz` instead of `/Gr`; changing the inline helpers' conventions does not
-change the result. See `c2-temps/{discarded-report-arguments,
-intrinsic-buffer-residue,controller-explicit-abi}.py`.
+change the result. Changing the slot parameter to another 32-bit scalar
+or an enum preserves the same `0x11C` frame and bytes with signed dispatch
+retained; a 16-bit parameter stores CX instead of ECX. See
+`c2-temps/{discarded-report-arguments,intrinsic-buffer-residue,
+controller-explicit-abi,slot-abi-representations}.py`.
 
 SDK C-interface controls compiled through both `/TC` and `/TP` have identical
 bodies and relocation records in their diagnostic carrier. They both retain
@@ -2644,7 +2650,10 @@ Extracting the DirectInput path and returning its existing `HRESULT` keeps
 the one-byte residual. Returning early from the two real reacquisition
 paths also keeps `0x11C`, but changes the register schedule. A `switch` on
 the same `HRESULT` retains a selector store in `0x120`, even if it still
-uses two distinct reacquisition calls. See `c2-temps/dinput-return-frontier.py`.
+uses two distinct reacquisition calls. The joystick retry loops in the
+same TU accept an ordinary `for` or a direct status identity, but moving
+those live checks to guarded `do` loops changes the emitted branches.
+See `c2-temps/{dinput-return-frontier,joystick-loop-frontier}.py`.
 
 ### ANM x87 frontend exhaustion and exact closure (2026-09-08)
 
