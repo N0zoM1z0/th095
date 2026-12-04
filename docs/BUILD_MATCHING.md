@@ -2722,10 +2722,22 @@ conditional report before Skip reproduce all 2,662 bytes and 22 anchored
 relocations without split layouts or API-status phase wrappers.
 
 The actual joystick setter independently matches with its decoding factored
-into `KeyAction`. Sharing that decoder with the optional reports changes
-the poller's allocation or phase; directly using the compile-time report
-policy for the setter adds a return join and grows it from 118 to 124
-bytes. A single ternary return with assumptions in its arms still leaves result
+into `KeyAction`. Two newer private probes call that same decoder inside
+ordinary conditional reports in the poller instead of using switches. Both
+match `GetInput` and leave all seven neighboring bodies unchanged.
+`GetControllerInput` stores the Shoot setter's returned mask at `0x00419752`
+but never reads that home. The return computation is target-observed even
+though the caller does not use the value.
+
+Using the optional wrapper itself in the real setter still changes code:
+the returned-value form adds a join and grows the body from 118 to 124
+bytes. The void-accumulator form can keep all stack homes and the
+poller's `0x124` frame, but one discarded request rotates the setter's
+registers. Putting pointer constraints inside the shared helper can fix
+the active setter while making the disabled caller store a null pointer
+in its frame. See `shared-key-result.py` (`report-store`, `void-merge`) and
+`shared-key-result-up-bool-if-compare.json` under `c2-temps/`.
+A single ternary return with assumptions in its arms still leaves result
 stores in the true specialization (130 bytes or more). Imperative returns
 can restore the setter's 118-byte length, but the allocation trace shows
 why they do not match: the inline result replaces the second backend
