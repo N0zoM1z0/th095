@@ -419,7 +419,7 @@ enter_subroutine:
         PhotoEffectManagerView::DrawSecondary(g_PhotoEffectManager);
         break;
 
-    case 104:
+    case ECL_OPCODE_BEGIN_PHOTO_CARD_SESSION:
     {
         if (g_PhotoEnemyManager->eclPhotoCardSession)
             g_PhotoEnemyManager->eclPhotoCardSession->Destroy();
@@ -440,11 +440,11 @@ enter_subroutine:
         break;
     }
 
-    case 105:
+    case ECL_OPCODE_FINISH_PHOTO_CARD_SESSION:
     {
         if (g_PhotoEnemyManager->eclPhotoCardSession)
         {
-            g_PhotoEnemyManager->eclPhotoCardSession->Show();
+            g_PhotoEnemyManager->eclPhotoCardSession->BeginFinishing();
             g_PhotoEnemyManager->eclPhotoCardSession = 0;
             g_Background->StopSpellBackground();
             TH095_ECL_ANM_MARK_DELETE(

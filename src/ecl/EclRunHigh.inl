@@ -29,6 +29,12 @@ enum EclProjectileOpcode
     ECL_OPCODE_SET_BULLET_PATTERN_SOUNDS = 103,
 };
 
+enum EclPhotoCardOpcode
+{
+    ECL_OPCODE_BEGIN_PHOTO_CARD_SESSION = 104,
+    ECL_OPCODE_FINISH_PHOTO_CARD_SESSION = 105,
+};
+
 struct SpawnAtOffsetOperands
 {
     i32 subroutineId; // Raw even when operand flag 0 is set.

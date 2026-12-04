@@ -78,7 +78,7 @@ PhotoCardInfoView::~PhotoCardInfoView()
 }
 
 // FUNCTION: TH095 0x004087D0.
-i32 PhotoCardInfoView::Show()
+i32 PhotoCardInfoView::BeginFinishing()
 {
     g_AnmManager->SetInterrupt(
         *reinterpret_cast<AnmVmId *>(&this->backgroundVmId), 1);

@@ -38,7 +38,7 @@ struct PhotoCardInfoView
     ~PhotoCardInfoView();
 
     i32 Initialize(char *encodedText);
-    i32 Show();
+    i32 BeginFinishing();
     static PhotoCardInfoView *__fastcall Create(char *encodedText);
     void Destroy();
     i32 Update();

@@ -21038,3 +21038,22 @@ writes XY only; the fixture does not assign meaning to its untouched Z.
 Retail and both normal links agree on 82 cases. Exact and normal RunEcl
 preserve all 27,747 bytes and 647 relocation destinations; only the private
 labels change. Evidence is in `.analysis/ecl-projectile-opcodes/`.
+
+### SEM-539 — name the ECL photo-card session lifecycle
+
+Opcode 104 replaces the EnemyInf session handle and starts its background
+and attached VM only if the card factory succeeds. Opcode 105 starts
+finishing, clears the session handle, stops the background and releases the
+attached VM. It does not destroy CardInf or clear the published global.
+`PhotoCardInfoView::BeginFinishing` replaces the misleading `Show` name at
+`0x004087D0`; it sends both VM interrupts, sets the finishing state, resets
+the timer and restores the clear color. A second finish with no current
+session does nothing.
+
+All 27 exact units in the CardInf header closure pass. RunEcl's call at
+the same offset now names `BeginFinishing`; private labels are renumbered.
+The independent normal comparison covers the full RunEcl extent and all ten
+CardInf bodies. Retail and both normal links agree on 24 session cases,
+including a null factory result, repeated finish and the actual finishing
+method's state, VM interrupts and separate global lifetime. Evidence is in
+`.analysis/ecl-card-session-opcodes/`.
