@@ -7,8 +7,8 @@
 namespace th095
 {
 
-// Fieldless ABI adapter for Main and MainExact. Midi.hpp is
-// the sole layout/behavior owner, but MainExact.inl defines target-emission
+// Fieldless ABI adapter for Main. Midi.hpp is
+// the sole layout/behavior owner, but Main.cpp defines target-emission
 // MidiTimer types that cannot coexist with that complete graph. Keep this
 // shared declaration canonical in signatures and deliberately empty in state.
 class MidiOutput

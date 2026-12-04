@@ -132,9 +132,9 @@ X/Y values and compares them against signed thresholds and their negations;
 this corroborates the axis client without proving real hardware calibration.
 
 The target also copies context into EBP-0x1C at 0x00423C76, then never reads that
-slot or passes it with the 24-byte range. MainExact.inl retains this existing
-copy. The normal SupervisorControllerCallback.inl has no context local and
-explicitly discards the parameter. Both wrappers include the same axis core.
+slot or passes it with the 24-byte range. `SupervisorControllerCallbackEmission.inl`
+retains that write. Normal `SupervisorControllerCallback.inl` discards the
+parameter without storing it. Both wrappers include the same axis core.
 A minimal pinned VC7.1 probe proves SDK naming preserves all 109 legacy bytes,
 while removing the copy emits 104 bytes, a four-byte smaller frame and different
 volatile-register allocation. The actual normal Main object reproduces that
@@ -142,9 +142,8 @@ same change. An instruction/CFG oracle verifies the two functions after only
 that copy/frame removal and pre-call volatile-register permutation; branch
 successors, COM arguments, return ABI, relocation identities and addends agree.
 
-This is explicit existing wrapper/emission debt, not full-body convergence or
-an exact claim for the normal 104-byte function. No new inert local, selector,
-owner layout or adapter is introduced; one duplicate unused copy is removed.
+SEM-553 reduces Main's existing profile split to this wrapper. The normal
+104-byte body keeps its independent CFG and behavior checks.
 
 ## Ownership and build boundary
 
@@ -159,8 +158,8 @@ or release is added. Both callbacks select the global controller, independently
 of the setup receiver; contexts remain unused.
 No canonical Supervisor layout, COM ownership model or real OS backend is newly
 accepted by fixture layouts. Exact and normal production use the same three
-bodies and one axis core. The axis wrappers and surrounding declarations remain
-separate emission/layout debt.
+bodies and one axis core. The axis wrapper is the only remaining Main body
+selected by profile.
 
 ## Independent oracles
 

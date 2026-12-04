@@ -1,6 +1,9 @@
 #ifdef TH095_MATCH_EXACT
-#include "MainExact.inl"
+#define SUPERVISOR_AXIS_CALLBACK_BODY "SupervisorControllerCallbackEmission.inl"
 #else
+#define SUPERVISOR_AXIS_CALLBACK_BODY "SupervisorControllerCallback.inl"
+#endif
+
 #include "AnmManager.hpp"
 #include "AsciiManager.hpp"
 #include "Controller.hpp"
@@ -1014,7 +1017,8 @@ i32 Supervisor::RegisterChain()
 #include "SupervisorEnumGameControllers.inl"
 
 // FUNCTION: TH095 0x00423C70.
-#include "SupervisorControllerCallback.inl"
+#include SUPERVISOR_AXIS_CALLBACK_BODY
+#undef SUPERVISOR_AXIS_CALLBACK_BODY
 
 // FUNCTION: TH095 0x00423CE0.
 void Supervisor::StartInputWorker()
@@ -1493,5 +1497,3 @@ void Supervisor::SetRenderState(D3DRENDERSTATETYPE state, i32 value)
 }
 
 #include "SupervisorLoadingVms.inl"
-
-#endif // TH095_MATCH_EXACT

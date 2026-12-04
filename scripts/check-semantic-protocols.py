@@ -778,14 +778,14 @@ def check_sound_player_consumer_owners() -> None:
             fail(f"SoundPlayer lost canonical lifecycle field: {name}")
         if f"offsetof(SoundPlayer, {name}) == {offset}" not in header:
             fail(f"SoundPlayer lost lifecycle offset assertion: {name}")
-    main_header = (SRC / "MainExact.hpp").read_text(encoding="utf-8")
-    main_body = (SRC / "MainExact.inl").read_text(encoding="utf-8")
+    main_header = (SRC / "Main.hpp").read_text(encoding="utf-8")
+    main_body = (SRC / "Main.cpp").read_text(encoding="utf-8")
     if '#include "SoundPlayer.hpp"' not in main_header:
-        fail("MainExact.hpp lost the canonical SoundPlayer")
+        fail("Main.hpp lost the canonical SoundPlayer")
     if re.search(r"\bstruct\s+SoundPlayer\b|SupervisorSoundPlayerView", main_header + main_body):
-        fail("MainExact restored a separate SoundPlayer declaration")
+        fail("Main restored a separate SoundPlayer declaration")
     if re.search(r"g_SoundPlayer\.QueueCommand\(\s*\d", main_body):
-        fail("MainExact restored a numeric BGM command")
+        fail("Main restored a numeric BGM command")
     implementation = (SRC / "SoundPlayer.cpp").read_text(encoding="utf-8")
     for retired in (
         "workerThreadHandle",
@@ -867,11 +867,11 @@ def check_game_error_context_owner() -> None:
         fail("GameErrorContext.hpp must expose one canonical struct declaration")
     if re.search(r"\bclass\s+GameErrorContext\b", header):
         fail("GameErrorContext.hpp restored its selected class declaration")
-    main_exact = (SRC / "MainExact.hpp").read_text(encoding="utf-8")
-    if '#include "GameErrorContext.hpp"' not in main_exact:
-        fail("MainExact.hpp lost the canonical GameErrorContext")
-    if re.search(r"\b(?:struct|class)\s+GameErrorContext\b|g_GameErrorContextCursor", main_exact):
-        fail("MainExact.hpp restored a separate GameErrorContext declaration")
+    main_header = (SRC / "Main.hpp").read_text(encoding="utf-8")
+    if '#include "GameErrorContext.hpp"' not in main_header:
+        fail("Main.hpp lost the canonical GameErrorContext")
+    if re.search(r"\b(?:struct|class)\s+GameErrorContext\b|g_GameErrorContextCursor", main_header):
+        fail("Main.hpp restored a separate GameErrorContext declaration")
     if "DIFFABLE_STATIC(GameErrorContext, g_GameErrorContext);" not in global_source:
         fail("Global.cpp lost canonical GameErrorContext storage ownership")
     for path in sorted(SRC.rglob("*")):
@@ -902,7 +902,7 @@ def check_file_system_api_owner() -> None:
 
     if "namespace FileSystem\n{" not in header:
         fail("FileSystemApi.hpp lost the canonical FileSystem namespace API")
-    for name in ("Main.hpp", "MainExact.hpp", "Global.hpp"):
+    for name in ("Main.hpp", "Global.hpp"):
         caller = (SRC / name).read_text(encoding="utf-8")
         if '#include "FileSystemApi.hpp"' not in caller:
             fail(f"{name} lost the shared FileSystem API")
@@ -1019,11 +1019,10 @@ def check_midi_output_owner() -> None:
     owner = (SRC / "Midi.hpp").read_text(encoding="utf-8")
     api = (SRC / "MidiOutputApi.hpp").read_text(encoding="utf-8")
     main_header = (SRC / "Main.hpp").read_text(encoding="utf-8")
-    main_exact = (SRC / "MainExact.hpp").read_text(encoding="utf-8")
     supervisor_runtime = (SRC / "SupervisorRuntime.hpp").read_text(
         encoding="utf-8"
     )
-    main_exact_body = (SRC / "MainExact.inl").read_text(encoding="utf-8")
+    main_body = (SRC / "Main.cpp").read_text(encoding="utf-8")
     manifest = (ROOT / "config" / "match-units.toml").read_text(
         encoding="utf-8"
     )
@@ -1053,7 +1052,6 @@ def check_midi_output_owner() -> None:
 
     for path, text in (
         ("Main.hpp", main_header),
-        ("MainExact.hpp", main_exact),
     ):
         if '#include "MidiOutputApi.hpp"' not in text:
             fail(f"{path} no longer routes through the shared MidiOutput API")
@@ -1062,10 +1060,10 @@ def check_midi_output_owner() -> None:
     if '#include "MidiOutputApi.hpp"' in supervisor_runtime or "class MidiOutput;" not in supervisor_runtime:
         fail("SupervisorRuntime must use a forward declaration of MidiOutput")
     if (
-        "struct MidiTimer" not in main_exact_body
-        or "struct DummyMidiTimer : MidiTimer" not in main_exact_body
+        "struct MidiTimer" not in main_body
+        or "struct DummyMidiTimer : MidiTimer" not in main_body
     ):
-        fail("MainExact lost the target-emission MIDI timer boundary")
+        fail("Main lost the target-emission MIDI timer boundary")
 
     retired_identities = (
         "?ReadFileData@MidiOutput@th095@@QAEHHPAD@Z",
@@ -1096,7 +1094,7 @@ def supervisor_header_source(name: str, overrides: dict[str, str] | None = None)
     """Resolve the one explicit primary-Supervisor declaration include."""
     changed = {} if overrides is None else overrides
     text = changed.get(name, (SRC / name).read_text(encoding="utf-8"))
-    if name in ("Main.hpp", "MainExact.hpp", "SupervisorLifecycle.cpp"):
+    if name in ("Main.hpp", "SupervisorLifecycle.cpp"):
         if text.count('#include "SupervisorRuntime.hpp"') != 1:
             fail(f"{name} lost the canonical Supervisor declaration route")
         text += "\n" + changed.get("SupervisorRuntime.hpp", (SRC / "SupervisorRuntime.hpp").read_text(encoding="utf-8"))
@@ -1105,7 +1103,7 @@ def supervisor_header_source(name: str, overrides: dict[str, str] | None = None)
 
 def check_supervisor_declaration_owner(overrides: dict[str, str] | None = None) -> None:
     changed = {} if overrides is None else overrides
-    for name in ("Main.hpp", "MainExact.hpp", "SupervisorLifecycle.cpp"):
+    for name in ("Main.hpp", "SupervisorLifecycle.cpp"):
         source = source_without_comments(changed.get(name, (SRC / name).read_text(encoding="utf-8")))
         if source.count('#include "SupervisorRuntime.hpp"') != 1:
             fail(f"{name} lost the canonical Supervisor declaration include")
@@ -1118,8 +1116,8 @@ def check_supervisor_declaration_owner(overrides: dict[str, str] | None = None) 
                  "sizeof(Supervisor) == 0x7bc", "extern Supervisor g_Supervisor;"):
         if fact not in owner:
             fail(f"primary Supervisor lost its declaration contract: {fact}")
-    exact = changed.get("MainExact.inl", (SRC / "MainExact.inl").read_text(encoding="utf-8"))
-    if "loadingVmsHaveBeenSetup" in owner + exact:
+    main = changed.get("Main.cpp", (SRC / "Main.cpp").read_text(encoding="utf-8"))
+    if "loadingVmsHaveBeenSetup" in owner + main:
         fail("primary Supervisor restored the old loading-state spelling")
     lifecycle = changed.get("SupervisorLifecycle.cpp", (SRC / "SupervisorLifecycle.cpp").read_text(encoding="utf-8"))
     if lifecycle.count("DIFFABLE_STATIC(Supervisor, g_Supervisor);") != 1:
@@ -1131,9 +1129,7 @@ def check_replay_scan_worker_owner(owner_text: str | None = None) -> None:
         SRC / "ReplayScanWorker.hpp"
     ).read_text(encoding="utf-8")
     main_header = supervisor_header_source("Main.hpp")
-    main_exact_header = supervisor_header_source("MainExact.hpp")
     main_body = (SRC / "Main.cpp").read_text(encoding="utf-8")
-    main_exact_body = (SRC / "MainExact.inl").read_text(encoding="utf-8")
     runtime_header = (SRC / "SupervisorRuntime.hpp").read_text(encoding="utf-8")
     lifecycle = supervisor_header_source("SupervisorLifecycle.cpp")
     worker_body = (SRC / "ReplayScanWorker.cpp").read_text(encoding="utf-8")
@@ -1210,7 +1206,6 @@ def check_replay_scan_worker_owner(owner_text: str | None = None) -> None:
 
     for path, text in (
         ("Main.hpp", main_header),
-        ("MainExact.hpp", main_exact_header),
         ("SupervisorRuntime.hpp", runtime_header),
         ("SupervisorLifecycle.cpp", lifecycle),
         ("ReplayScanWorker.cpp", worker_body),
@@ -1224,10 +1219,6 @@ def check_replay_scan_worker_owner(owner_text: str | None = None) -> None:
         fail("Main Supervisor lost the primary embedded ReplayScanWorker")
     if "ReplayScanWorker secondaryReplayScanWorker;" not in main_header:
         fail("Main Supervisor lost the distinct secondary ReplayScanWorker")
-    if "ReplayScanWorker replayScanWorker;" not in main_exact_header:
-        fail("MainExact no longer embeds the canonical primary worker")
-    if "ReplayScanWorker secondaryReplayScanWorker;" not in main_exact_header:
-        fail("MainExact no longer embeds the canonical secondary worker")
     if "ReplayScanWorker replayScanWorker;" not in lifecycle:
         fail("Supervisor lifecycle lost its canonical primary worker")
     if "ReplayScanWorker secondaryReplayScanWorker;" not in lifecycle:
@@ -1257,7 +1248,7 @@ def check_replay_scan_worker_owner(owner_text: str | None = None) -> None:
         "replayScanWorker.stopRequested",
         "replayScanStopRequested",
     )
-    worker_corpus = "\n".join((worker_body, shared, main_exact_body, anm_preload))
+    worker_corpus = "\n".join((worker_body, shared, main_body, anm_preload))
     for field_use in retired_field_uses:
         if field_use in worker_corpus:
             fail(f"worker logic restored a legacy field: {field_use}")
@@ -1285,8 +1276,7 @@ def check_game_configuration_owner(overrides: dict[str, str] | None = None) -> N
     changed = {} if overrides is None else overrides
     owner = changed.get("GameConfiguration.hpp", (SRC / "GameConfiguration.hpp").read_text(encoding="utf-8"))
     main_header = supervisor_header_source("Main.hpp")
-    main_exact_header = supervisor_header_source("MainExact.hpp")
-    main_exact_body = (SRC / "MainExact.inl").read_text(encoding="utf-8")
+    main_body = (SRC / "Main.cpp").read_text(encoding="utf-8")
     runtime_header = changed.get("SupervisorRuntime.hpp", (SRC / "SupervisorRuntime.hpp").read_text(encoding="utf-8"))
     lifecycle = supervisor_header_source("SupervisorLifecycle.cpp")
     manifest = (ROOT / "config" / "match-units.toml").read_text(
@@ -1341,7 +1331,6 @@ def check_game_configuration_owner(overrides: dict[str, str] | None = None) -> N
 
     for path, text in (
         ("Main.hpp", main_header),
-        ("MainExact.hpp", main_exact_header),
         ("SupervisorRuntime.hpp", runtime_header),
         ("SupervisorLifecycle.cpp", lifecycle),
     ):
@@ -1349,7 +1338,6 @@ def check_game_configuration_owner(overrides: dict[str, str] | None = None) -> N
             fail(f"{path} no longer routes through the GameConfiguration owner")
     for path, text in (
         ("Main.hpp", main_header),
-        ("MainExact.hpp", main_exact_header),
         ("SupervisorRuntime.hpp", runtime_header),
     ):
         for name in ("GameConfiguration",) + canonical_types:
@@ -1386,12 +1374,12 @@ def check_game_configuration_owner(overrides: dict[str, str] | None = None) -> N
         fail("Supervisor configuration construction policy became profile-selected")
 
     retired_fields = ("unknown0b2", "unknown0b3", "unknown0b4")
-    source_corpus = "\n".join((owner, main_header, main_exact_header, main_exact_body))
+    source_corpus = "\n".join((owner, main_header, main_body))
     for field in retired_fields:
         if field in source_corpus:
             fail(f"exact configuration logic restored a raw assignment field: {field}")
     for index in range(3):
-        if f"this->controllerAssignments[{index}] = {index};" not in main_exact_body:
+        if f"this->controllerAssignments[{index}] = {index};" not in main_body:
             fail("GameConfiguration::Initialize lost canonical controller assignments")
 
     if manifest.count("?Initialize@GameConfiguration@th095@@QAEXXZ") != 5:
@@ -1402,7 +1390,6 @@ def check_game_configuration_owner(overrides: dict[str, str] | None = None) -> N
 def check_supervisor_flags_owner(owner_text: str | None = None) -> None:
     owner = owner_text if owner_text is not None else (SRC / "SupervisorFlags.hpp").read_text(encoding="utf-8")
     main_header = supervisor_header_source("Main.hpp")
-    main_exact_header = supervisor_header_source("MainExact.hpp")
     runtime_header = (SRC / "SupervisorRuntime.hpp").read_text(encoding="utf-8")
     lifecycle = supervisor_header_source("SupervisorLifecycle.cpp")
     main_body = (SRC / "Main.cpp").read_text(encoding="utf-8")
@@ -1451,7 +1438,6 @@ def check_supervisor_flags_owner(owner_text: str | None = None) -> None:
 
     for path, text in (
         ("Main.hpp", main_header),
-        ("MainExact.hpp", main_exact_header),
         ("SupervisorRuntime.hpp", runtime_header),
         ("SupervisorLifecycle.cpp", lifecycle),
     ):
@@ -1466,7 +1452,7 @@ def check_supervisor_flags_owner(owner_text: str | None = None) -> None:
         "u32 unknown9 : 1;",
     )
     canonical_corpus = "\n".join(
-        (main_header, main_exact_header, runtime_header, lifecycle)
+        (main_header, runtime_header, lifecycle)
     )
     for token in retired_tokens:
         if token in canonical_corpus:
@@ -1480,12 +1466,12 @@ def check_supervisor_flags_owner(owner_text: str | None = None) -> None:
             fail(f"Supervisor lifecycle lost canonical flag use: {fact}")
 
     startup = source_without_comments((SRC / "SupervisorStartup.inl").read_text(encoding="utf-8"))
-    for path in ("Main.cpp", "MainExact.inl"):
-        text = source_without_comments((SRC / path).read_text(encoding="utf-8"))
-        if '#include "SupervisorStartup.inl"' in text:
-            text += startup
-        if "g_Supervisor.flags.unknownBit8 = 0;" not in text or "scoreBackupPending" in text:
-            fail(f"{path} restored an unproved bit-8 business name")
+    path = "Main.cpp"
+    text = source_without_comments((SRC / path).read_text(encoding="utf-8"))
+    if '#include "SupervisorStartup.inl"' in text:
+        text += startup
+    if "g_Supervisor.flags.unknownBit8 = 0;" not in text or "scoreBackupPending" in text:
+        fail(f"{path} restored an unproved bit-8 business name")
     for path in ("Background.cpp", "BackgroundLifecycle.cpp", "EnemyManagerUpdate.cpp"):
         text = source_without_comments((SRC / path).read_text(encoding="utf-8"))
         if any(name in text for name in ("BackgroundSupervisorFlagsView", "PhotoEnemySupervisorFlagsView")):
@@ -1514,10 +1500,8 @@ def check_supervisor_flags_owner(owner_text: str | None = None) -> None:
 def check_screenshot_bitmap_header_owner() -> None:
     owner = (SRC / "ScreenshotBitmapFileHeader.hpp").read_text(encoding="utf-8")
     main_header = supervisor_header_source("Main.hpp")
-    main_exact_header = supervisor_header_source("MainExact.hpp")
     runtime_header = (SRC / "SupervisorRuntime.hpp").read_text(encoding="utf-8")
     main_body = (SRC / "Main.cpp").read_text(encoding="utf-8")
-    main_exact_body = (SRC / "MainExact.inl").read_text(encoding="utf-8")
 
     if any(name in owner for name in PROFILE_NAMES):
         fail("screenshot bitmap header owner must be profile-independent")
@@ -1555,7 +1539,6 @@ def check_screenshot_bitmap_header_owner() -> None:
 
     for path, text in (
         ("Main.hpp", main_header),
-        ("MainExact.hpp", main_exact_header),
         ("SupervisorRuntime.hpp", runtime_header),
     ):
         if '#include "ScreenshotBitmapFileHeader.hpp"' not in text:
@@ -1579,18 +1562,16 @@ def check_screenshot_bitmap_header_owner() -> None:
         "FileSystem::WriteToOpenFile(&g_Supervisor.screenshotFileHeader,",
         "sizeof(g_Supervisor.screenshotFileHeader));",
     )
-    for path, text in (("Main.cpp", main_body), ("MainExact.inl", main_exact_body)):
-        for fact in producer_facts + consumer_facts:
-            if fact not in text:
-                fail(f"{path} lost screenshot header producer/consumer: {fact}")
+    path, text = ("Main.cpp", main_body)
+    for fact in producer_facts + consumer_facts:
+        if fact not in text:
+            fail(f"{path} lost screenshot header producer/consumer: {fact}")
 
 
 
 def check_game_window_startup_policy_owner(owner_text: str | None = None) -> None:
     main_header = (SRC / "Main.hpp").read_text(encoding="utf-8")
-    main_exact_header = (SRC / "MainExact.hpp").read_text(encoding="utf-8")
     main_body = (SRC / "Main.cpp").read_text(encoding="utf-8")
-    main_exact_body = (SRC / "MainExact.inl").read_text(encoding="utf-8")
 
     canonical_fields = (
         "u8 startupPathDiffersFromExecutable;",
@@ -1606,11 +1587,11 @@ def check_game_window_startup_policy_owner(owner_text: str | None = None) -> Non
     )
     owner_path = SRC / "GameWindow.hpp"
     owner = owner_path.read_text(encoding="utf-8") if owner_text is None else owner_text
-    for path, text in (("Main.hpp", main_header), ("MainExact.hpp", main_exact_header)):
-        if '#include "GameWindow.hpp"' not in text:
-            fail(f"{path} no longer routes through the GameWindow owner")
-        if re.search(r"\b(?:struct|class)\s+GameWindow\s*\{", text):
-            fail(f"{path} restored a private GameWindow declaration")
+    path, text = ("Main.hpp", main_header)
+    if '#include "GameWindow.hpp"' not in text:
+        fail(f"{path} no longer routes through the GameWindow owner")
+    if re.search(r"\b(?:struct|class)\s+GameWindow\s*\{", text):
+        fail(f"{path} restored a private GameWindow declaration")
     start = owner.find("struct GameWindow")
     if start < 0:
         fail("GameWindow.hpp lost the canonical GameWindow declaration")
@@ -1647,29 +1628,29 @@ def check_game_window_startup_policy_owner(owner_text: str | None = None) -> Non
         ("LOWPOWER", "savedLowPowerActive"),
         ("POWEROFF", "savedPowerOffActive"),
     )
-    for path, text in (("Main.cpp", main_body), ("MainExact.inl", main_exact_body)):
-        for fact in path_facts:
+    path, text = ("Main.cpp", main_body)
+    for fact in path_facts:
+        if fact not in text:
+            fail(f"{path} lost startup-path mismatch protocol: {fact}")
+    for action, field in power_fields:
+        get_fact = (
+            f"SystemParametersInfoA(SPI_GET{action}ACTIVE, 0, "
+            f"&g_GameWindow.{field}, 0);"
+        )
+        disable_fact = (
+            f"SystemParametersInfoA(SPI_SET{action}ACTIVE, 0, NULL, "
+            "SPIF_SENDCHANGE);"
+        )
+        restore_fact = (
+            f"SystemParametersInfoA(SPI_SET{action}ACTIVE, "
+            f"g_GameWindow.{field}, NULL, SPIF_SENDCHANGE);"
+        )
+        for fact in (get_fact, disable_fact, restore_fact):
             if fact not in text:
-                fail(f"{path} lost startup-path mismatch protocol: {fact}")
-        for action, field in power_fields:
-            get_fact = (
-                f"SystemParametersInfoA(SPI_GET{action}ACTIVE, 0, "
-                f"&g_GameWindow.{field}, 0);"
-            )
-            disable_fact = (
-                f"SystemParametersInfoA(SPI_SET{action}ACTIVE, 0, NULL, "
-                "SPIF_SENDCHANGE);"
-            )
-            restore_fact = (
-                f"SystemParametersInfoA(SPI_SET{action}ACTIVE, "
-                f"g_GameWindow.{field}, NULL, SPIF_SENDCHANGE);"
-            )
-            for fact in (get_fact, disable_fact, restore_fact):
-                if fact not in text:
-                    fail(f"{path} lost saved power-policy lifecycle: {fact}")
-        for field in historical_fields:
-            if re.search(rf"(?:\.|->){field}\b", text):
-                fail(f"{path} restored historical GameWindow field {field}")
+                fail(f"{path} lost saved power-policy lifecycle: {fact}")
+    for field in historical_fields:
+        if re.search(rf"(?:\.|->){field}\b", text):
+            fail(f"{path} restored historical GameWindow field {field}")
 
     for alias in (
         "#define startupPathDiffersFromExecutable",
@@ -1687,7 +1668,6 @@ def check_supervisor_viewport_configuration_owner() -> None:
     slots_path = SRC / "SupervisorViewportSlot.hpp"
     slots = slots_path.read_text(encoding="utf-8")
     main_header = supervisor_header_source("Main.hpp")
-    main_exact_header = supervisor_header_source("MainExact.hpp")
     runtime_header = (SRC / "SupervisorRuntime.hpp").read_text(encoding="utf-8")
     viewport_source = (SRC / "SupervisorViewport.cpp").read_text(encoding="utf-8")
     background_source = (SRC / "Background.cpp").read_text(encoding="utf-8")
@@ -1746,7 +1726,6 @@ def check_supervisor_viewport_configuration_owner() -> None:
     )
     for path, text in (
         ("Main.hpp", main_header),
-        ("MainExact.hpp", main_exact_header),
         ("SupervisorRuntime.hpp", runtime_header),
     ):
         if '#include "SupervisorViewportConfiguration.hpp"' not in text:
@@ -1984,15 +1963,12 @@ def check_background_viewport_owner(overrides: dict[str, str] | None = None) -> 
 
 def check_screenshot_worker_token_owner() -> None:
     main_header = supervisor_header_source("Main.hpp")
-    main_exact_header = supervisor_header_source("MainExact.hpp")
     runtime_header = (SRC / "SupervisorRuntime.hpp").read_text(encoding="utf-8")
     lifecycle = supervisor_header_source("SupervisorLifecycle.cpp")
     main_body = (SRC / "Main.cpp").read_text(encoding="utf-8")
-    main_exact_body = (SRC / "MainExact.inl").read_text(encoding="utf-8")
 
     for path, text in (
         ("Main.hpp", main_header),
-        ("MainExact.hpp", main_exact_header),
         ("SupervisorRuntime.hpp", runtime_header),
     ):
         if "u32 screenshotWorkerToken;" not in text:
@@ -2019,12 +1995,12 @@ def check_screenshot_worker_token_owner() -> None:
         "g_Supervisor.screenshotWorkerToken =",
         "_beginthread((void (__cdecl *)(void *))Supervisor::ScreenshotThread,",
     )
-    for path, text in (("Main.cpp", main_body), ("MainExact.inl", main_exact_body)):
-        for fact in producer_consumer_facts:
-            if fact not in text:
-                fail(f"{path} lost screenshot worker-token protocol: {fact}")
-        if re.search(r"(?:\.|->)screenshotThread\b", text):
-            fail(f"{path} restored the thread-object field spelling")
+    path, text = ("Main.cpp", main_body)
+    for fact in producer_consumer_facts:
+        if fact not in text:
+            fail(f"{path} lost screenshot worker-token protocol: {fact}")
+    if re.search(r"(?:\.|->)screenshotThread\b", text):
+        fail(f"{path} restored the thread-object field spelling")
     if "#define screenshotWorkerToken" in main_body:
         fail("Main.cpp restored the DIFFBUILD screenshot-token alias")
 
@@ -2034,10 +2010,8 @@ def check_supervisor_state_owner() -> None:
     owner_path = SRC / "SupervisorState.hpp"
     owner = owner_path.read_text(encoding="utf-8")
     main_header = supervisor_header_source("Main.hpp")
-    main_exact_header = supervisor_header_source("MainExact.hpp")
     runtime_header = (SRC / "SupervisorRuntime.hpp").read_text(encoding="utf-8")
     main_body = (SRC / "Main.cpp").read_text(encoding="utf-8")
-    main_exact_body = (SRC / "MainExact.inl").read_text(encoding="utf-8")
 
     if any(name in owner for name in PROFILE_NAMES):
         fail("canonical SupervisorState owner must be profile-independent")
@@ -2060,7 +2034,6 @@ def check_supervisor_state_owner() -> None:
 
     for path, text in (
         ("Main.hpp", main_header),
-        ("MainExact.hpp", main_exact_header),
         ("SupervisorRuntime.hpp", runtime_header),
     ):
         if '#include "SupervisorState.hpp"' not in text:
@@ -2088,10 +2061,10 @@ def check_supervisor_state_owner() -> None:
             if retired in text:
                 fail(f"{path} restored retired scene-handshake name: {retired}")
 
-    for path, text in (("Main.cpp", main_body), ("MainExact.inl", main_exact_body)):
-        for retired in ("wantedState", "currentState", "previousState"):
-            if retired in text:
-                fail(f"{path} restored retired scene-handshake access: {retired}")
+    path, text = ("Main.cpp", main_body)
+    for retired in ("wantedState", "currentState", "previousState"):
+        if retired in text:
+            fail(f"{path} restored retired scene-handshake access: {retired}")
     if "#define activeSceneState" in main_body:
         fail("Main.cpp restored DIFFBUILD scene-handshake aliases")
 
@@ -2115,14 +2088,14 @@ def check_supervisor_state_owner() -> None:
     )
     render_body = (SRC / "GameWindowRender.inl").read_text(encoding="utf-8")
     scene_state = (SRC / "SupervisorSceneState.inl").read_text(encoding="utf-8")
-    for path, text in (("Main.cpp", main_body), ("MainExact.inl", main_exact_body)):
-        if '#include "GameWindowRender.inl"' in text:
-            text += render_body
-        if '#include "SupervisorSceneState.inl"' in text:
-            text += scene_state
-        for constant in constants:
-            if constant not in text:
-                fail(f"{path} lost canonical Supervisor state route: {constant}")
+    path, text = ("Main.cpp", main_body)
+    if '#include "GameWindowRender.inl"' in text:
+        text += render_body
+    if '#include "SupervisorSceneState.inl"' in text:
+        text += scene_state
+    for constant in constants:
+        if constant not in text:
+            fail(f"{path} lost canonical Supervisor state route: {constant}")
 
 
 
@@ -2130,10 +2103,8 @@ def check_supervisor_startup_phase_owner() -> None:
     owner_path = SRC / "SupervisorStartupState.hpp"
     owner = owner_path.read_text(encoding="utf-8")
     main_header = supervisor_header_source("Main.hpp")
-    main_exact_header = supervisor_header_source("MainExact.hpp")
     runtime_header = (SRC / "SupervisorRuntime.hpp").read_text(encoding="utf-8")
     main_body = (SRC / "Main.cpp").read_text(encoding="utf-8")
-    main_exact_body = (SRC / "MainExact.inl").read_text(encoding="utf-8")
 
     if any(name in owner for name in PROFILE_NAMES):
         fail("canonical Supervisor startup-phase owner must be profile-independent")
@@ -2158,7 +2129,6 @@ def check_supervisor_startup_phase_owner() -> None:
 
     for path, text in (
         ("Main.hpp", main_header),
-        ("MainExact.hpp", main_exact_header),
         ("SupervisorRuntime.hpp", runtime_header),
     ):
         if '#include "SupervisorStartupState.hpp"' not in text:
@@ -2176,16 +2146,16 @@ def check_supervisor_startup_phase_owner() -> None:
     render_body = (SRC / "GameWindowRender.inl").read_text(encoding="utf-8")
     added_body = (SRC / "SupervisorAddedCallback.inl").read_text(encoding="utf-8")
     startup_body = (SRC / "SupervisorStartup.inl").read_text(encoding="utf-8")
-    for path, text in (("Main.cpp", main_body), ("MainExact.inl", main_exact_body)):
-        if '#include "GameWindowRender.inl"' in text:
-            text += render_body
-        if '#include "SupervisorAddedCallback.inl"' in text:
-            text += added_body
-        if '#include "SupervisorStartup.inl"' in text:
-            text += startup_body
-        for constant in constants:
-            if constant not in text:
-                fail(f"{path} lost canonical Supervisor startup phase: {constant}")
+    path, text = ("Main.cpp", main_body)
+    if '#include "GameWindowRender.inl"' in text:
+        text += render_body
+    if '#include "SupervisorAddedCallback.inl"' in text:
+        text += added_body
+    if '#include "SupervisorStartup.inl"' in text:
+        text += startup_body
+    for constant in constants:
+        if constant not in text:
+            fail(f"{path} lost canonical Supervisor startup phase: {constant}")
     if "TH095_SUPERVISOR_STARTUP_" in main_body:
         fail("Main.cpp restored profile-selected startup numeric aliases")
 
@@ -2195,10 +2165,8 @@ def check_supervisor_fog_cache_owner() -> None:
     owner_path = SRC / "SupervisorFogState.hpp"
     owner = owner_path.read_text(encoding="utf-8")
     main_header = supervisor_header_source("Main.hpp")
-    main_exact_header = supervisor_header_source("MainExact.hpp")
     runtime_header = (SRC / "SupervisorRuntime.hpp").read_text(encoding="utf-8")
     main_body = (SRC / "Main.cpp").read_text(encoding="utf-8")
-    main_exact_body = (SRC / "MainExact.inl").read_text(encoding="utf-8")
 
     if any(name in owner for name in PROFILE_NAMES):
         fail("canonical Supervisor fog-cache owner must be profile-independent")
@@ -2223,7 +2191,6 @@ def check_supervisor_fog_cache_owner() -> None:
 
     for path, text in (
         ("Main.hpp", main_header),
-        ("MainExact.hpp", main_exact_header),
         ("SupervisorRuntime.hpp", runtime_header),
     ):
         if '#include "SupervisorFogState.hpp"' not in text:
@@ -2239,12 +2206,12 @@ def check_supervisor_fog_cache_owner() -> None:
         "SUPERVISOR_FOG_CACHE_INVALID",
     )
     render_body = (SRC / "GameWindowRender.inl").read_text(encoding="utf-8")
-    for path, text in (("Main.cpp", main_body), ("MainExact.inl", main_exact_body)):
-        if '#include "GameWindowRender.inl"' in text:
-            text += render_body
-        for constant in constants:
-            if constant not in text:
-                fail(f"{path} lost canonical Supervisor fog-cache state: {constant}")
+    path, text = ("Main.cpp", main_body)
+    if '#include "GameWindowRender.inl"' in text:
+        text += render_body
+    for constant in constants:
+        if constant not in text:
+            fail(f"{path} lost canonical Supervisor fog-cache state: {constant}")
     if "TH095_SUPERVISOR_FOG_" in main_body:
         fail("Main.cpp restored profile-selected fog numeric aliases")
 
@@ -2838,16 +2805,19 @@ def check_supervisor_axis_range(overrides: dict[str, str] | None = None) -> None
         return source_without_comments(changed.get(name, (SRC / name).read_text(encoding="utf-8")))
     normal_route = source("Main.cpp")
     normal = source("SupervisorControllerCallback.inl")
-    exact = source("MainExact.inl")
+    exact = source("SupervisorControllerCallbackEmission.inl")
     core = source("SupervisorControllerAxisRange.inl")
     include = '#include "SupervisorControllerAxisRange.inl"'
-    if normal_route.count('#include "SupervisorControllerCallback.inl"') != 1 or "Supervisor::ControllerCallback(" in normal_route:
-        fail("normal Main lost its canonical axis callback")
+    if (normal_route.count('#include SUPERVISOR_AXIS_CALLBACK_BODY') != 1
+        or '#define SUPERVISOR_AXIS_CALLBACK_BODY "SupervisorControllerCallback.inl"' not in normal_route
+        or '#define SUPERVISOR_AXIS_CALLBACK_BODY "SupervisorControllerCallbackEmission.inl"' not in normal_route
+        or "Supervisor::ControllerCallback(" in normal_route):
+        fail("Main lost its axis callback route")
     if normal.count(include) != 1 or exact.count(include) != 1:
         fail("axis callback wrappers lost the shared semantic core")
     if "callbackContext" in normal or "(void)context;" not in normal:
         fail("normal axis callback restored unused context storage")
-    if any(profile in normal + core for profile in PROFILE_NAMES):
+    if any(profile in normal + exact + core for profile in PROFILE_NAMES):
         fail("axis callback restored profile-selected semantics")
     expected = """
         if ((object->dwType & DIDFT_AXIS) != 0)
@@ -2875,10 +2845,10 @@ def check_supervisor_input_selection(overrides: dict[str, str] | None = None) ->
     bodies = {}
     for function, name in (("InitializeInput", "SupervisorInitializeInput.inl"),
                            ("EnumGameControllersCb", "SupervisorEnumGameControllers.inl")):
-        for route in ("Main.cpp", "MainExact.inl"):
-            source = source_without_comments(changed.get(route, (SRC / route).read_text(encoding="utf-8")))
-            if source.count(f'#include "{name}"') != 1 or f"Supervisor::{function}(" in source:
-                fail(f"{route} lost shared input {function}")
+        route = "Main.cpp"
+        source = source_without_comments(changed.get(route, (SRC / route).read_text(encoding="utf-8")))
+        if source.count(f'#include "{name}"') != 1 or f"Supervisor::{function}(" in source:
+            fail(f"{route} lost shared input {function}")
         body = source_without_comments(changed.get(name, (SRC / name).read_text(encoding="utf-8")))
         if any(profile in body for profile in PROFILE_NAMES):
             fail("input selection restored profile-selected behavior")
@@ -2900,10 +2870,10 @@ def check_supervisor_input_selection(overrides: dict[str, str] | None = None) ->
 
 def check_supervisor_input_setup_boundary(overrides: dict[str, str] | None = None) -> None:
     changed = {} if overrides is None else overrides
-    for name in ("Main.cpp", "MainExact.inl"):
-        source = source_without_comments(changed.get(name, (SRC / name).read_text(encoding="utf-8")))
-        if source.count('#include "SupervisorSetupDInput.inl"') != 1 or "i32 Supervisor::SetupDInput()" in source:
-            fail(f"{name} lost the shared DirectInput setup body")
+    name = "Main.cpp"
+    source = source_without_comments(changed.get(name, (SRC / name).read_text(encoding="utf-8")))
+    if source.count('#include "SupervisorSetupDInput.inl"') != 1 or "i32 Supervisor::SetupDInput()" in source:
+        fail(f"{name} lost the shared DirectInput setup body")
     body = source_without_comments(changed.get("SupervisorSetupDInput.inl",
         (SRC / "SupervisorSetupDInput.inl").read_text(encoding="utf-8")))
     if any(name in body for name in PROFILE_NAMES):
@@ -2943,20 +2913,20 @@ def check_supervisor_fps_boundary(overrides: dict[str, str] | None = None) -> No
                  "sizeof(g_FpsClockAnomalyCount) == 4", "sizeof(g_LastFpsTimestamp) == 8"):
         if fact not in state:
             fail(f"FPS state lost its independent fixed-width storage: {fact}")
-    for name in ("Main.hpp", "MainExact.hpp"):
-        header = read(name)
-        if '#include "SupervisorFpsState.hpp"' not in header or "sizeof(Supervisor) == 0x7bc" not in header:
-            fail(f"{name} lost the independent FPS state / Supervisor boundary")
-        owner = braced_body_after(header, header.index("struct Supervisor"), "Supervisor")
-        if re.search(r"\b(?:fpsClockAnomalyCount|lastFpsTimestamp)\b", owner):
-            fail(f"{name} appended independent FPS globals to Supervisor")
-    for name in ("Main.cpp", "MainExact.inl"):
-        source = read(name)
-        for included in ("SupervisorCalculateFps.inl", "SupervisorFinalizeFrame.inl"):
-            if source.count(f'#include "{included}"') != 1:
-                fail(f"{name} lost one shared FPS emission route")
-        if "void Supervisor::CalculateFps()" in source or "Supervisor::FinalizeFrame(Supervisor *s)" in source:
-            fail(f"{name} restored a duplicate FPS body")
+    name = "Main.hpp"
+    header = read(name)
+    if '#include "SupervisorFpsState.hpp"' not in header or "sizeof(Supervisor) == 0x7bc" not in header:
+        fail(f"{name} lost the independent FPS state / Supervisor boundary")
+    owner = braced_body_after(header, header.index("struct Supervisor"), "Supervisor")
+    if re.search(r"\b(?:fpsClockAnomalyCount|lastFpsTimestamp)\b", owner):
+        fail(f"{name} appended independent FPS globals to Supervisor")
+    name = "Main.cpp"
+    source = read(name)
+    for included in ("SupervisorCalculateFps.inl", "SupervisorFinalizeFrame.inl"):
+        if source.count(f'#include "{included}"') != 1:
+            fail(f"{name} lost one shared FPS emission route")
+    if "void Supervisor::CalculateFps()" in source or "Supervisor::FinalizeFrame(Supervisor *s)" in source:
+        fail(f"{name} restored a duplicate FPS body")
     main = read("Main.cpp")
     if "i32 g_FpsClockAnomalyCount;" not in main or "f64 g_LastFpsTimestamp;" not in main:
         fail("Main lost ownership of the two FPS globals")
@@ -3012,17 +2982,16 @@ def check_game_window_render_boundary(header_text: str | None = None, render_tex
     for name, included_owner in (
         ("GameWindow.hpp", "GameWindowRenderResult.hpp"),
         ("Main.hpp", "GameWindow.hpp"),
-        ("MainExact.hpp", "GameWindow.hpp"),
     ):
         source = source_without_comments((SRC / name).read_text(encoding="utf-8"))
         if f'#include "{included_owner}"' not in source or marker in source:
             fail(f"{name} lost the canonical render result include route")
-    for name in ("Main.cpp", "MainExact.inl"):
-        source = source_without_comments((SRC / name).read_text(encoding="utf-8"))
-        if source.count('#include "GameWindowRender.inl"') != 1 or "RenderResult GameWindow::Render()" in source:
-            fail(f"{name} lost the shared Render body")
-        if "TH095_RENDER_STOP_REPLAY_SCAN" in source:
-            fail(f"{name} restored the wrong render stop selector")
+    name = "Main.cpp"
+    source = source_without_comments((SRC / name).read_text(encoding="utf-8"))
+    if source.count('#include "GameWindowRender.inl"') != 1 or "RenderResult GameWindow::Render()" in source:
+        fail(f"{name} lost the shared Render body")
+    if "TH095_RENDER_STOP_REPLAY_SCAN" in source:
+        fail(f"{name} restored the wrong render stop selector")
     render = source_without_comments(render_text if render_text is not None else
         (SRC / "GameWindowRender.inl").read_text(encoding="utf-8"))
     if any(name in render for name in PROFILE_NAMES) or "ThreadClose(" in render:
@@ -3092,14 +3061,14 @@ def check_worker_thread_start_boundary(header_text: str | None = None, body_text
         fail("normal worker bypasses the typed CRT transport")
     if '(unsigned (' in normal or 'reinterpret_cast' in normal:
         fail("normal worker restored an incompatible callback cast")
-    for name in ("Main.hpp", "MainExact.hpp", "SupervisorRuntime.hpp", "Main.cpp", "MainExact.inl"):
+    for name in ("Main.hpp", "SupervisorRuntime.hpp", "Main.cpp"):
         source = supervisor_header_source(name)
         for callback, body in (
             ("InitializeInput", "SupervisorInitializeInput.inl"),
             ("StartupThread", "SupervisorStartup.inl"),
         ):
             declaration = source
-            if name in ("Main.cpp", "MainExact.inl"):
+            if name == "Main.cpp":
                 if source.count(f'#include "{body}"') != 1:
                     fail(f"{name} lost the shared {callback} worker body")
                 declaration = (SRC / body).read_text(encoding="utf-8")
@@ -3146,7 +3115,7 @@ def check_primary_worker_signal_bindings(overrides: dict[str, str] | None = None
     word = r"(?:\b(?:this|worker)->(?:exitSignal|active)\b|(?:g_Supervisor|supervisor->)\.?replayScanWorker\.(?:exitSignal|active)\b)"
     read = re.compile(r"ReadWorkerSignal\(\s*[\w.]+\s*,\s*" + word + r"\s*\)")
     write = re.compile(r"WriteWorkerSignal\(\s*" + word + r"\s*,\s*[01]\s*\)")
-    for name in ("ReplayScanWorkerBehavior.inl", "Main.cpp", "MainExact.inl",
+    for name in ("ReplayScanWorkerBehavior.inl", "Main.cpp", "SupervisorOnUpdate.inl",
                  "AnmPreload.cpp", "SceneSelectAssets.cpp",
                  "ReplayBrowser.cpp", "HelpMenu.cpp",
                  "PhotoGameTask.cpp", "FrontEndController.cpp", "FrontEndLifecycle.cpp"):
@@ -4365,7 +4334,7 @@ def check_anm_alignment(source_text: dict[str, str] | None = None) -> None:
 def check_anm_blend_mode(source_text: dict[str, str] | None = None) -> None:
     overrides = source_text or {}
     names = ("AnmBlendMode.hpp", "AnmManager.hpp", "AnmManager.cpp",
-             "AnmDrawCore.cpp", "Main.cpp", "MainExact.inl", "SupervisorOnUpdate.inl",
+             "AnmDrawCore.cpp", "Main.cpp", "SupervisorOnUpdate.inl",
              "ScreenEffectDraw.cpp")
     texts = {name: source_without_comments(overrides.get(
         name, (SRC / name).read_text(encoding="utf-8"))) for name in names}
@@ -4404,7 +4373,7 @@ def check_anm_blend_mode(source_text: dict[str, str] | None = None) -> None:
         "AnmManager.hpp": ["ANM_BLEND_CACHE_INVALIDATED"],
         "AnmManager.cpp": ["ANM_BLEND_ALPHA"],
         "AnmDrawCore.cpp": ["vm->blendMode", "vm->blendMode"],
-        "Main.cpp": [], "MainExact.inl": [], "SupervisorOnUpdate.inl": [],
+        "Main.cpp": [], "SupervisorOnUpdate.inl": [],
         "ScreenEffectDraw.cpp": [],
     }
     for name, expected in expected_writes.items():
@@ -4438,7 +4407,7 @@ def check_anm_blend_mode(source_text: dict[str, str] | None = None) -> None:
 def check_anm_draw_path(source_text: dict[str, str] | None = None) -> None:
     overrides = source_text or {}
     names = ("AnmDrawPath.hpp", "AnmManager.hpp", "AnmManager.cpp",
-             "AnmDrawCore.cpp", "Main.cpp", "MainExact.inl", "SupervisorOnUpdate.inl",
+             "AnmDrawCore.cpp", "Main.cpp", "SupervisorOnUpdate.inl",
              "ScreenEffectDraw.cpp")
     texts = {name: source_without_comments(overrides.get(
         name, (SRC / name).read_text(encoding="utf-8"))) for name in names}
@@ -4472,7 +4441,7 @@ def check_anm_draw_path(source_text: dict[str, str] | None = None) -> None:
         "AnmManager.cpp": ["ANM_DRAW_PATH_INITIAL"],
         "AnmDrawCore.cpp": ["ANM_DRAW_PATH_BUFFERED_QUADS", "ANM_DRAW_PATH_STREAMED_QUAD",
                             "ANM_DRAW_PATH_IMMEDIATE_VERTICES", "ANM_DRAW_PATH_IMMEDIATE_VERTICES"],
-        "Main.cpp": [], "MainExact.inl": [], "SupervisorOnUpdate.inl": [],
+        "Main.cpp": [], "SupervisorOnUpdate.inl": [],
         "ScreenEffectDraw.cpp": [],
     }
     for name, text in texts.items():
@@ -4483,9 +4452,9 @@ def check_anm_draw_path(source_text: dict[str, str] | None = None) -> None:
             writes = [value.removeprefix("th095::").strip() for value in writes]
             if writes != expected_writes[name]:
                 fail(f"{name}: draw-path writers must use the closed named domain")
-    for name in ("Main.cpp", "MainExact.inl"):
-        if texts[name].count('#include "SupervisorOnUpdate.inl"') != 1 or "Supervisor::OnUpdate(void *arg)" in texts[name]:
-            fail(f"{name}: frame update must use the shared callback")
+    name = "Main.cpp"
+    if texts[name].count('#include "SupervisorOnUpdate.inl"') != 1 or "Supervisor::OnUpdate(void *arg)" in texts[name]:
+        fail(f"{name}: frame update must use the shared callback")
     update = texts["SupervisorOnUpdate.inl"]
     invalidate = "g_AnmManager->InvalidateDrawPath();"
     if update.count(invalidate) != 1 or not re.search(
@@ -4510,7 +4479,7 @@ def check_anm_draw_path(source_text: dict[str, str] | None = None) -> None:
 
 def check_anm_batch_vertices(source_text: dict[str, str] | None = None) -> None:
     overrides = source_text or {}
-    names = ("AnmVertex.hpp", "Main.hpp", "MainExact.hpp", "AnmManager.hpp", "AnmManager.cpp", "AnmDrawCore.cpp")
+    names = ("AnmVertex.hpp", "Main.hpp", "AnmManager.hpp", "AnmManager.cpp", "AnmDrawCore.cpp")
     texts = {name: source_without_comments(overrides.get(name, (SRC / name).read_text(encoding="utf-8"))) for name in names}
     owner = texts["AnmVertex.hpp"]
     if re.search(r"\b(?:TH095_MATCH_EXACT|DIFFBUILD)\b", owner):
@@ -4532,9 +4501,9 @@ def check_anm_batch_vertices(source_text: dict[str, str] | None = None) -> None:
             fail("ANM batch restored the duplicate flat vertex declaration")
         if name != "AnmVertex.hpp" and re.search(r"(?:struct\s+AnmVertex|union\s+ZunColor)\s*\{", source):
             fail("ANM batch restored a second canonical wire/color owner")
-    for name in ("Main.hpp", "MainExact.hpp"):
-        if '#include "AnmVertex.hpp"' not in texts[name]:
-            fail("Main lost the shared ANM batch wire declaration")
+    name = "Main.hpp"
+    if '#include "AnmVertex.hpp"' not in texts[name]:
+        fail("Main lost the shared ANM batch wire declaration")
     manager = texts["AnmManager.hpp"]
     if re.search(r"AnmVertex\s+vertexBuffer\[0x20000\]", manager) is None:
         fail("ANM batch lost its target vertex-buffer representation")

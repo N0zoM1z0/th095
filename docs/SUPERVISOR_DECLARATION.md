@@ -1,9 +1,9 @@
 # Primary Supervisor declaration boundary
 
-SupervisorRuntime.hpp is the single full Supervisor declaration used by
-Main.hpp, MainExact.hpp, runtime clients and SupervisorLifecycle.cpp. The two
-Main headers retain their separate surrounding APIs. MainExact's legacy
-SoundPlayer, logger, Controller and FileSystem declarations remain separate.
+`SupervisorRuntime.hpp` is the single full Supervisor declaration used by
+`Main.hpp`, runtime clients and `SupervisorLifecycle.cpp`. Both builds now
+enter through the same Main header and use the canonical sound, logging,
+controller and file APIs.
 
 The canonical owner keeps Win32 pack(4), the 0x7BC extent and all 29 distinct
 prior target assertions. The configuration member uses the existing fieldless
@@ -110,7 +110,8 @@ Supervisor declaration.
 The lifecycle partial parent and SupervisorViewportLifecycle are retired. The
 shared fieldless configuration construction policy remains necessary under the
 pinned compiler. SEM-523 retires the unused 0x364 declaration. The remaining
-work includes bounded emission projections, MainExact’s surrounding APIs
-and the native parent layout.
+work includes bounded emission projections and the native parent layout.
+SEM-553 shares the Main translation unit except for the DirectInput property
+callback's compiler-emission wrapper.
 
 SEM-345 records primary-header convergence; SEM-346 records lifetime convergence.

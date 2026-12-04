@@ -41,7 +41,7 @@ class SemanticDebtRouterTests(unittest.TestCase):
             "profile-divergence", self.categories("#if defined(TH095_MATCH_EXACT)")
         )
         self.assertIn(
-            "profile-divergence", self.categories('#include "MainExact.inl"')
+            "profile-divergence", self.categories('#include "ExampleExact.inl"')
         )
 
     def test_detects_layout_shaped_access_and_unknown_storage(self) -> None:
@@ -163,69 +163,9 @@ class SemanticProtocolGuardTests(unittest.TestCase):
 
     def test_game_error_context_guard_accepts_canonical_owner(self) -> None:
         GUARD.check_game_error_context_owner()
-        header = (ROOT / "src" / "GameErrorContext.hpp").read_text(
-            encoding="utf-8"
-        )
-        global_source = (ROOT / "src" / "Global.cpp").read_text(
-            encoding="utf-8"
-        )
-        manifest = (ROOT / "config" / "match-units.toml").read_text(
-            encoding="utf-8"
-        )
-        self.assertEqual(header.count("struct GameErrorContext\n"), 1)
-        self.assertNotIn("class GameErrorContext", header)
-        self.assertIn(
-            "DIFFABLE_STATIC(GameErrorContext, g_GameErrorContext);", global_source
-        )
-        for path in (ROOT / "src").rglob("*"):
-            if path.suffix in (".cpp", ".hpp", ".inl"):
-                self.assertNotIn(
-                    "TH095_MATCH_GAME_ERROR_CONTEXT_AS_CLASS",
-                    path.read_text(encoding="utf-8"),
-                )
-        self.assertNotIn(
-            "?g_GameErrorContext@th095@@3VGameErrorContext@1@A", manifest
-        )
-        self.assertEqual(
-            manifest.count("?g_GameErrorContext@th095@@3UGameErrorContext@1@A"),
-            89,
-        )
 
     def test_file_system_guard_accepts_canonical_namespace(self) -> None:
         GUARD.check_file_system_api_owner()
-        header = (ROOT / "src" / "Main.hpp").read_text(encoding="utf-8")
-        file_write = (ROOT / "src" / "FileWrite.cpp").read_text(
-            encoding="utf-8"
-        )
-        manifest = (ROOT / "config" / "match-units.toml").read_text(
-            encoding="utf-8"
-        )
-        self.assertIn("namespace FileSystem\n{", header)
-        self.assertNotIn("struct FileSystem", header)
-        self.assertIn(
-            "i32 FileSystem::WriteDataToFile(const char *path, void *data, size_t size)",
-            file_write,
-        )
-        for path in (ROOT / "src").rglob("*"):
-            if path.suffix in (".cpp", ".hpp", ".inl"):
-                self.assertNotIn(
-                    "TH095_MATCH_FILESYSTEM_AS_CLASS",
-                    path.read_text(encoding="utf-8"),
-                )
-        self.assertEqual(
-            manifest.count("?OpenFile@FileSystem@th095@@SIPAEPADPAHH@Z"), 2
-        )
-        self.assertEqual(
-            manifest.count("?OpenFile@FileSystem@th095@@YIPAEPBDPAHH@Z"), 22
-        )
-        self.assertEqual(
-            manifest.count("?WriteDataToFile@FileSystem@th095@@SIHPADPAXH@Z"),
-            2,
-        )
-        self.assertEqual(
-            manifest.count("?WriteDataToFile@FileSystem@th095@@YIHPBDPAXI@Z"),
-            2,
-        )
 
     def test_rng_guard_accepts_canonical_class_owner(self) -> None:
         GUARD.check_rng_owner()
@@ -300,86 +240,6 @@ class SemanticProtocolGuardTests(unittest.TestCase):
 
     def test_sound_player_consumer_guard_accepts_canonical_owner(self) -> None:
         GUARD.check_sound_player_consumer_owners()
-        bullet = (ROOT / "src" / "BulletManager.cpp").read_text(encoding="utf-8")
-        extended = (ROOT / "src" / "EclExtended.cpp").read_text(
-            encoding="utf-8"
-        )
-        manifest = (ROOT / "config" / "match-units.toml").read_text(
-            encoding="utf-8"
-        )
-        self.assertNotIn("PhotoBulletSoundPlayerView", bullet)
-        self.assertNotIn("g_PhotoBulletSoundPlayer", bullet)
-        self.assertEqual(bullet.count("g_SoundPlayer."), 9)
-        self.assertNotIn("struct SoundPlayerView", extended)
-        self.assertIn(
-            "#define TH095_ECL_EXT_SOUND_PLAYER ::th095::g_SoundPlayer",
-            extended,
-        )
-        self.assertEqual(
-            extended.count("TH095_ECL_EXT_SOUND_PLAYER.PlaySoundByIdx("), 5
-        )
-        self.assertNotIn("@PhotoBulletSoundPlayerView@th095@@", manifest)
-        self.assertNotIn("@SoundPlayerView@EclExtended@th095@@", manifest)
-        self.assertIn("?g_SoundPlayer@th095@@3VSoundPlayer@1@A", manifest)
-        header = (ROOT / "src" / "SoundPlayer.hpp").read_text(encoding="utf-8")
-        self.assertIn("class SoundPlayer\n", header)
-        self.assertNotIn("struct SoundPlayer\n", header)
-        self.assertNotIn("TH095_MATCH_EXACT", header)
-        self.assertNotIn("DIFFBUILD", header)
-        self.assertIn("typedef ZunResult SoundPlayerResult;", header)
-        self.assertNotIn("typedef ::ZunResult SoundPlayerResult;", header)
-        semantic_sound_tail = (
-            "SOUND_FOCUS_CHARGE",
-            "SOUND_CHARGE_FULL",
-            "SOUND_CAMERA_FOCUS",
-            "SOUND_PHOTO_PULSE",
-            "SOUND_TARGET_ACQUIRED",
-        )
-        for name in semantic_sound_tail:
-            self.assertEqual(header.count(f"    {name},"), 1)
-        for name in ("SOUND_2A", "SOUND_2B", "SOUND_2C", "SOUND_2D", "SOUND_2E"):
-            self.assertNotIn(name, header)
-        for path in (ROOT / "src").rglob("*"):
-            if path.suffix in (".cpp", ".hpp", ".inl"):
-                source = path.read_text(encoding="utf-8")
-                self.assertNotIn("TH095_MATCH_SOUNDPLAYER_AS_STRUCT", source)
-                for name in semantic_sound_tail:
-                    self.assertNotIn(f"TH095_{name}", source)
-        photo_camera = (ROOT / "src" / "PhotoCamera.cpp").read_text(
-            encoding="utf-8"
-        )
-        self.assertEqual(photo_camera.count("SOUND_FOCUS_CHARGE"), 4)
-        self.assertEqual(photo_camera.count("SOUND_CHARGE_FULL"), 1)
-        self.assertEqual(photo_camera.count("SOUND_CAMERA_FOCUS"), 4)
-        self.assertEqual(photo_camera.count("SOUND_TARGET_ACQUIRED"), 1)
-        ecl_target_high = (
-            ROOT / "src" / "ecl" / "EclRunTargetHigh.inl"
-        ).read_text(encoding="utf-8")
-        self.assertEqual(ecl_target_high.count("SOUND_PHOTO_PULSE"), 1)
-        implementation = (ROOT / "src" / "SoundPlayer.cpp").read_text(
-            encoding="utf-8"
-        )
-        lifecycle_fields = {
-            "initializationThreadHandle": ("HANDLE", "0x5218"),
-            "soundDataLoaderThreadHandle": ("HANDLE", "0x521c"),
-            "initializationThreadId": ("DWORD", "0x5220"),
-            "initializationWindow": ("HWND", "0x5228"),
-        }
-        for name, (field_type, offset) in lifecycle_fields.items():
-            self.assertIn(f"    {field_type} {name};", header)
-            self.assertIn(f"offsetof(SoundPlayer, {name}) == {offset}", header)
-        for retired in (
-            "workerThreadHandle",
-            "secondaryWorkerThreadHandle",
-            "workerThreadId",
-            "workerWindow",
-        ):
-            self.assertNotIn(retired, header)
-            self.assertNotIn(retired, implementation)
-        self.assertNotIn("TH095_LEGACY_ZUN_SUCCESS", implementation)
-        self.assertNotIn("TH095_LEGACY_ZUN_ERROR", implementation)
-        self.assertNotIn("SoundPlayer@th095@@QAE?AW4ZunResult@@", manifest)
-        self.assertIn("SoundPlayer@th095@@QAE?AW4ZunResult@2@", manifest)
 
     def test_photo_game_task_ecl_guard_accepts_shared_owner(self) -> None:
         GUARD.check_photo_game_task_ecl_owner()
@@ -656,10 +516,9 @@ class SemanticProtocolGuardTests(unittest.TestCase):
         self.assertIn("i32 savedPowerOffActive;", owner)
         self.assertNotIn("usesRelativePath", owner)
         self.assertNotIn("screenSaveActive", owner)
-        for name in ("Main.hpp", "MainExact.hpp"):
-            header = (ROOT / "src" / name).read_text(encoding="utf-8")
-            self.assertIn('#include "GameWindow.hpp"', header)
-            self.assertNotIn("struct GameWindow", header)
+        header = (ROOT / "src/Main.hpp").read_text(encoding="utf-8")
+        self.assertIn('#include "GameWindow.hpp"', header)
+        self.assertNotIn("struct GameWindow", header)
 
     def test_game_window_guard_rejects_handle_truncation_or_layout_drift(self) -> None:
         owner = (ROOT / "src/GameWindow.hpp").read_text(encoding="utf-8")
@@ -1295,7 +1154,7 @@ class SemanticProtocolGuardTests(unittest.TestCase):
         for name, before, after in (
             ("Main.hpp", '#include "SupervisorRuntime.hpp"', 'struct Supervisor { int placeholder; };'),
             ("Main.hpp", '#include "SupervisorRuntime.hpp"', '#include "SupervisorRuntime.hpp"\nstruct Supervisor { int placeholder; };'),
-            ("MainExact.hpp", '#include "SupervisorRuntime.hpp"', '#include "Supervisor.hpp"'),
+            ("Main.hpp", '#include "SupervisorRuntime.hpp"', '#include "Supervisor.hpp"'),
             ("SupervisorRuntime.hpp", "i32 loadingScreenState;", "bool loadingScreenState;"),
             ("SupervisorRuntime.hpp", "    ~Supervisor();", ""),
         ):
@@ -1386,7 +1245,7 @@ class SemanticProtocolGuardTests(unittest.TestCase):
 
     def test_worker_signal_guard_rejects_raw_reads_and_weakened_order(self) -> None:
         for name, before, after in (
-            ("Main.cpp", "ReadWorkerSignal(locals.replayScanActive, supervisor->replayScanWorker.active);",
+            ("SupervisorOnUpdate.inl", "ReadWorkerSignal(locals.replayScanActive, supervisor->replayScanWorker.active);",
              "locals.replayScanActive = supervisor->replayScanWorker.active;"),
             ("AnmPreload.cpp", "ReadWorkerSignal(state.finalStopRequested, g_Supervisor.replayScanWorker.exitSignal);",
              "state.finalStopRequested = g_Supervisor.replayScanWorker.exitSignal;"),

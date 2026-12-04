@@ -21263,3 +21263,19 @@ their prior executable code and writable data sections. Evidence is in
 `.analysis/main-config-modes/`. The two Main routes now use identical mode
 expressions; the DirectInput property callback and static declarations are
 the next differences to isolate.
+
+### SEM-553 — share Main across exact and normal builds
+
+`Main.cpp` and `Main.hpp` replace the parallel `MainExact` sources. Both
+builds now use the same window, startup, frame, configuration and audio
+bodies and the same typed globals. Main's existing selector is confined to
+the DirectInput property callback: its emission wrapper retains the
+unused context write at `0x00423C76`, while normal omits it. Both wrappers
+use the same range packet, device receiver and HRESULT handling.
+
+All 48 Main exact units pass. The 25 refreshed private label names retain
+their destinations. The normal object preserves all 48 code extents and
+relocation sites; both link orders preserve executable code and writable
+data. The native input fixture passes 694 cases. Protocol checks and 41
+focused guard tests pass after redirecting the single-source checks.
+Evidence is in `.analysis/main-shared-body/`.
