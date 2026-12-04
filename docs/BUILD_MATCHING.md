@@ -2551,13 +2551,18 @@ transfer around both real switches keeps the untouched eight-byte tail and
 changes register phase: C2 makes 76 scratch requests per bypassed switch
 before discarding the corresponding nodes. Jumping into the full-layout
 case moves those phase changes to either side of the case as its position
-changes. In a TH095 cross-probe, putting the Win32 full case first and the
-DirectInput full case in the middle preserves the `0x124` frame and matches
-the first 40 key loads, but not the acquisitions, final ten key loads, or
-history register schedule. TH095's only direct `GetKeyboardState` calls
-are its poller and reset loop, and its poller has no split-layout behavior.
-See `c2-temps/{th09-network-layout-selector,layout-label-phases}.py`,
-`c2-trace/full-{only,bypass}-od-full-*.trace`, and `adjacent-keyboard-imports.py`.
+changes. The TH095 cross-probe puts the Win32 full case first and the
+DirectInput full case in the middle. Equivalent key-mask expressions in the
+skipped cases can reproduce the entire retail schedule: the traced runs of
+2, 45, 23, and 26 discarded scratch requests rotate the three-register
+cursor by 2, 0, 2, and 2. Two such probes match all 2,662 bytes and 22
+anchored relocations without separate phase wrappers, preserve the seven
+neighboring Controller bodies, and agree with the isolated compile. This
+shows how the same two switches can account for both the frame and phase.
+TH095 has no observed split-layout behavior, so the bypassed maps remain
+diagnostics. See `c2-temps/{th09-network-layout-selector,layout-label-phases}.py`,
+`c2-temps/layout-compose-pair-or-scaled-two-compare.json`, and
+`c2-trace/compose-pair-or-scaled-two.trace`.
 
 In the same profile, constant backend template arguments do not make
 `switch` remove either key map. Logical dispatch removes the unselected map
@@ -2688,7 +2693,13 @@ status-to-float comparison instead allocates one eight-byte home via the
 same allocator. Its `fild` still reads that home, like the exact
 `Rng::GetRandomF32`. Branching solely to `__assume(0)` on an unsigned-to-float
 range check still emits both stores, `fild`, and `fcomp`; it does not behave
-like the narrow integer assumption. MMX capture-report probes realign the
+like the narrow integer assumption. Moving the slot tests into the
+argument of `__assume` instead preserves the one-byte-off control exactly,
+even with conditional capacities or an inline switch. An optional action
+report on the real key merge also falls short: an imperative return is
+shallow, and the ternary reserves two dwords but writes both. See
+`c2-temps/{assumed-input-domain,optional-key-report-policy}.py`.
+MMX capture-report probes realign the
 frame and retain MMX instructions even when the report's result is ignored
 (`c2-temps/mmx-capture-reports.py`). In a scan of target bodies with an
 immediate register-argument home, GetInput was the only one with a wholly
