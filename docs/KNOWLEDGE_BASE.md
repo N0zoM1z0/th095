@@ -705,6 +705,16 @@ collapsed/standalone production-storage claims as current guidance.
 
 ## Reconstructed ECL VM
 
+**Arithmetic opcodes (SEM-530).** In TH095 `RunEcl @ 0x00408E70`, opcodes
+6–34 and 37–39 are assignment, arithmetic and geometry. Compound arithmetic
+reads the destination value; three-operand arithmetic reads operands 1/2
+and writes 0. The signed integer remainder and floating `fmod` retain the
+dividend's sign. Opcodes 8/9 draw one word from the primary RNG and choose
+sign from bit 0. Opcode 38 writes X and Y to operands 0/1 from the angle
+and magnitude in 2/3. The signed 16-bit wire opcode and operand flags are
+unchanged. [SEM-530](SEMANTIC_HISTORY.md#sem-530--name-ecl-assignment-arithmetic-and-geometry-opcodes)
+records the retail and normal operand fixtures and complete exact comparison.
+
 | ID | Class | Durable fact | Evidence |
 | --- | --- | --- | --- |
 | ECL-001 | exact | `EclManager::RunEcl` at `0x00408E70` reproduces its complete 0x69D3-byte authored body. The canonical comparison extends to 0x6C63 and reproduces all 647 relocation fields. | `ecl-manager-run-ecl`; pinned VC7.1 build 3077 |

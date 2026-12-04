@@ -25,6 +25,44 @@ void __fastcall ConfigureRelativeMotion(
 namespace EclRunLow
 {
 
+// These are script values, not new storage for the signed 16-bit wire opcode.
+// Compound operations read operand 0; three-operand operations read 1 and 2.
+enum EclArithmeticOpcode
+{
+    ECL_OPCODE_SET_INT = 6,
+    ECL_OPCODE_SET_FLOAT = 7,
+    ECL_OPCODE_SET_INT_RANDOM_SIGN = 8,
+    ECL_OPCODE_SET_FLOAT_RANDOM_SIGN = 9,
+    ECL_OPCODE_INT_ADD_ASSIGN = 10,
+    ECL_OPCODE_INT_SUBTRACT_ASSIGN = 11,
+    ECL_OPCODE_INT_MULTIPLY_ASSIGN = 12,
+    ECL_OPCODE_INT_DIVIDE_ASSIGN = 13,
+    ECL_OPCODE_INT_REMAINDER_ASSIGN = 14,
+    ECL_OPCODE_FLOAT_ADD_ASSIGN = 15,
+    ECL_OPCODE_FLOAT_SUBTRACT_ASSIGN = 16,
+    ECL_OPCODE_FLOAT_MULTIPLY_ASSIGN = 17,
+    ECL_OPCODE_FLOAT_DIVIDE_ASSIGN = 18,
+    ECL_OPCODE_FLOAT_REMAINDER_ASSIGN = 19,
+    ECL_OPCODE_INT_ADD = 20,
+    ECL_OPCODE_INT_SUBTRACT = 21,
+    ECL_OPCODE_INT_MULTIPLY = 22,
+    ECL_OPCODE_INT_DIVIDE = 23,
+    ECL_OPCODE_INT_REMAINDER = 24,
+    ECL_OPCODE_FLOAT_ADD = 25,
+    ECL_OPCODE_FLOAT_SUBTRACT = 26,
+    ECL_OPCODE_FLOAT_MULTIPLY = 27,
+    ECL_OPCODE_FLOAT_DIVIDE = 28,
+    ECL_OPCODE_FLOAT_REMAINDER = 29,
+    ECL_OPCODE_INT_INCREMENT = 30,
+    ECL_OPCODE_INT_DECREMENT = 31,
+    ECL_OPCODE_FLOAT_SINE = 32,
+    ECL_OPCODE_FLOAT_COSINE = 33,
+    ECL_OPCODE_POINT_ANGLE = 34,
+    ECL_OPCODE_NORMALIZE_ANGLE = 37,
+    ECL_OPCODE_POLAR_TO_CARTESIAN = 38,
+    ECL_OPCODE_POINT_DISTANCE = 39,
+};
+
 // Opcodes 79-81 use these bits in their first operand.
 enum EclEnemyControlOperand
 {
@@ -112,61 +150,105 @@ EclRawInstruction *__fastcall CompareOperands(
             reinterpret_cast<u8 *>(instruction) + RawInt(instruction, 1));
         goto low_redispatch_instruction;
 
-    case 6:
+    case ECL_OPCODE_SET_INT:
         *WriteInt(enemy, instruction, 0) = ReadInt(enemy, instruction, 1);
         break;
-    case 7:
+    case ECL_OPCODE_SET_FLOAT:
         *WriteFloat(enemy, instruction, 0) = ReadFloat(1);
         break;
-    case 8:
+    case ECL_OPCODE_SET_INT_RANDOM_SIGN:
         *WriteInt(enemy, instruction, 0) =
             (g_Rng.GetRandomU16() & 1U ? 1 : -1) * ReadInt(enemy, instruction, 1);
         break;
-    case 9:
+    case ECL_OPCODE_SET_FLOAT_RANDOM_SIGN:
         *WriteFloat(enemy, instruction, 0) =
             (g_Rng.GetRandomU16() & 1U ? 1.0f : -1.0f) *
             ReadFloat(1);
         break;
 
-    case 10: *WriteInt(enemy, instruction, 0) += ReadInt(enemy, instruction, 1); break;
-    case 15: *WriteFloat(enemy, instruction, 0) += ReadFloat(1); break;
-    case 11: *WriteInt(enemy, instruction, 0) -= ReadInt(enemy, instruction, 1); break;
-    case 16: *WriteFloat(enemy, instruction, 0) -= ReadFloat(1); break;
-    case 12: *WriteInt(enemy, instruction, 0) *= ReadInt(enemy, instruction, 1); break;
-    case 17: *WriteFloat(enemy, instruction, 0) *= ReadFloat(1); break;
-    case 13: *WriteInt(enemy, instruction, 0) /= ReadInt(enemy, instruction, 1); break;
-    case 18: *WriteFloat(enemy, instruction, 0) /= ReadFloat(1); break;
-    case 14: *WriteInt(enemy, instruction, 0) %= ReadInt(enemy, instruction, 1); break;
-    case 19:
+    case ECL_OPCODE_INT_ADD_ASSIGN:
+        *WriteInt(enemy, instruction, 0) += ReadInt(enemy, instruction, 1);
+        break;
+    case ECL_OPCODE_FLOAT_ADD_ASSIGN:
+        *WriteFloat(enemy, instruction, 0) += ReadFloat(1);
+        break;
+    case ECL_OPCODE_INT_SUBTRACT_ASSIGN:
+        *WriteInt(enemy, instruction, 0) -= ReadInt(enemy, instruction, 1);
+        break;
+    case ECL_OPCODE_FLOAT_SUBTRACT_ASSIGN:
+        *WriteFloat(enemy, instruction, 0) -= ReadFloat(1);
+        break;
+    case ECL_OPCODE_INT_MULTIPLY_ASSIGN:
+        *WriteInt(enemy, instruction, 0) *= ReadInt(enemy, instruction, 1);
+        break;
+    case ECL_OPCODE_FLOAT_MULTIPLY_ASSIGN:
+        *WriteFloat(enemy, instruction, 0) *= ReadFloat(1);
+        break;
+    case ECL_OPCODE_INT_DIVIDE_ASSIGN:
+        *WriteInt(enemy, instruction, 0) /= ReadInt(enemy, instruction, 1);
+        break;
+    case ECL_OPCODE_FLOAT_DIVIDE_ASSIGN:
+        *WriteFloat(enemy, instruction, 0) /= ReadFloat(1);
+        break;
+    case ECL_OPCODE_INT_REMAINDER_ASSIGN:
+        *WriteInt(enemy, instruction, 0) %= ReadInt(enemy, instruction, 1);
+        break;
+    case ECL_OPCODE_FLOAT_REMAINDER_ASSIGN:
         *WriteFloat(enemy, instruction, 0) =
             fmodf(ReadFloat(0),
                   ReadFloat(1));
         break;
 
-    case 20: *WriteInt(enemy, instruction, 0) = ReadInt(enemy, instruction, 1) + ReadInt(enemy, instruction, 2); break;
-    case 25: *WriteFloat(enemy, instruction, 0) = ReadFloat(1) + ReadFloat(2); break;
-    case 21: *WriteInt(enemy, instruction, 0) = ReadInt(enemy, instruction, 1) - ReadInt(enemy, instruction, 2); break;
-    case 26: *WriteFloat(enemy, instruction, 0) = ReadFloat(1) - ReadFloat(2); break;
-    case 22: *WriteInt(enemy, instruction, 0) = ReadInt(enemy, instruction, 1) * ReadInt(enemy, instruction, 2); break;
-    case 27: *WriteFloat(enemy, instruction, 0) = ReadFloat(1) * ReadFloat(2); break;
-    case 23: *WriteInt(enemy, instruction, 0) = ReadInt(enemy, instruction, 1) / ReadInt(enemy, instruction, 2); break;
-    case 28: *WriteFloat(enemy, instruction, 0) = ReadFloat(1) / ReadFloat(2); break;
-    case 24: *WriteInt(enemy, instruction, 0) = ReadInt(enemy, instruction, 1) % ReadInt(enemy, instruction, 2); break;
-    case 29:
+    case ECL_OPCODE_INT_ADD:
+        *WriteInt(enemy, instruction, 0) = ReadInt(enemy, instruction, 1) + ReadInt(enemy, instruction, 2);
+        break;
+    case ECL_OPCODE_FLOAT_ADD:
+        *WriteFloat(enemy, instruction, 0) = ReadFloat(1) + ReadFloat(2);
+        break;
+    case ECL_OPCODE_INT_SUBTRACT:
+        *WriteInt(enemy, instruction, 0) = ReadInt(enemy, instruction, 1) - ReadInt(enemy, instruction, 2);
+        break;
+    case ECL_OPCODE_FLOAT_SUBTRACT:
+        *WriteFloat(enemy, instruction, 0) = ReadFloat(1) - ReadFloat(2);
+        break;
+    case ECL_OPCODE_INT_MULTIPLY:
+        *WriteInt(enemy, instruction, 0) = ReadInt(enemy, instruction, 1) * ReadInt(enemy, instruction, 2);
+        break;
+    case ECL_OPCODE_FLOAT_MULTIPLY:
+        *WriteFloat(enemy, instruction, 0) = ReadFloat(1) * ReadFloat(2);
+        break;
+    case ECL_OPCODE_INT_DIVIDE:
+        *WriteInt(enemy, instruction, 0) = ReadInt(enemy, instruction, 1) / ReadInt(enemy, instruction, 2);
+        break;
+    case ECL_OPCODE_FLOAT_DIVIDE:
+        *WriteFloat(enemy, instruction, 0) = ReadFloat(1) / ReadFloat(2);
+        break;
+    case ECL_OPCODE_INT_REMAINDER:
+        *WriteInt(enemy, instruction, 0) = ReadInt(enemy, instruction, 1) % ReadInt(enemy, instruction, 2);
+        break;
+    case ECL_OPCODE_FLOAT_REMAINDER:
         *WriteFloat(enemy, instruction, 0) =
             fmodf(ReadFloat(1),
                   ReadFloat(2));
         break;
-    case 30: ++*WriteInt(enemy, instruction, 0); break;
-    case 31: --*WriteInt(enemy, instruction, 0); break;
-    case 32: *WriteFloat(enemy, instruction, 0) = sinf(ReadFloat(1)); break;
-    case 33: *WriteFloat(enemy, instruction, 0) = cosf(ReadFloat(1)); break;
-    case 34:
+    case ECL_OPCODE_INT_INCREMENT:
+        ++*WriteInt(enemy, instruction, 0);
+        break;
+    case ECL_OPCODE_INT_DECREMENT:
+        --*WriteInt(enemy, instruction, 0);
+        break;
+    case ECL_OPCODE_FLOAT_SINE:
+        *WriteFloat(enemy, instruction, 0) = sinf(ReadFloat(1));
+        break;
+    case ECL_OPCODE_FLOAT_COSINE:
+        *WriteFloat(enemy, instruction, 0) = cosf(ReadFloat(1));
+        break;
+    case ECL_OPCODE_POINT_ANGLE:
         *WriteFloat(enemy, instruction, 0) = atan2f(ReadFloat(4) - ReadFloat(2),
                   ReadFloat(3) - ReadFloat(1));
         break;
 
-    case 37:
+    case ECL_OPCODE_NORMALIZE_ANGLE:
         *WriteFloat(enemy, instruction, 0) =
             AddNormalizeAngle(ReadFloat(0), 0.0f);
         break;
@@ -179,14 +261,14 @@ EclRawInstruction *__fastcall CompareOperands(
         InstallInterpolationSlot(enemy, instruction);
         break;
 
-    case 38:
+    case ECL_OPCODE_POLAR_TO_CARTESIAN:
         rhsFloat = AddNormalizeAngle(ReadFloat(2), 0.0f);
         magnitude = ReadFloat(3);
         *WriteFloat(enemy, instruction, 0) = cosf(rhsFloat) * magnitude;
         *WriteFloat(enemy, instruction, 1) = sinf(rhsFloat) * magnitude;
         break;
 
-    case 39:
+    case ECL_OPCODE_POINT_DISTANCE:
         angle = ReadFloat(1) - ReadFloat(3);
         lhsFloat = ReadFloat(2) - ReadFloat(4);
         *WriteFloat(enemy, instruction, 0) =

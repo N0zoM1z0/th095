@@ -20889,3 +20889,22 @@ and leaves the three helper bodies unchanged. Both normal link orders
 resolve all 38 lookups and 32 sprite calls and agree with retail on 48 cases
 covering blank and populated dates, score digits and attempt visibility.
 Evidence is in `.analysis/scene-detail-vm-shared/`.
+
+### SEM-530 — name ECL assignment, arithmetic and geometry opcodes
+
+`ecl/EclRunLow.inl` names the 32 target-proven opcodes at 6–34 and 37–39
+without changing the signed 16-bit instruction field. The names separate
+compound operations from three-operand forms, identify signed remainder
+rather than nonnegative modulo, and distinguish point angle, distance,
+and the two-output polar conversion. Opcodes 35/36 belong to interpolation
+and are outside this batch. TH08 corroborates the naming convention; TH095
+execution supplies the mapping and operand behavior.
+
+A retail fixture checks all 32 values for literal and resolved operands,
+neighboring writes, and the RNG step on each random-sign opcode. The same
+360 cases agree bit for bit across retail and both normal link orders.
+Exact replay of `RunEcl @ 0x00408E70` compares all 27,747 bytes and 647
+relocations, including both switch tables. It changes 166 private label
+names, not their offsets, types, or destinations. The independently compiled
+normal object matches the same complete target extent and relocation
+destinations. Evidence is in `.analysis/ecl-arithmetic-opcodes/`.

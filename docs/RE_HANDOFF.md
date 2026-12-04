@@ -1,6 +1,6 @@
 # TH095 reconstruction handoff
 
-Continue on `semantic-readable` from semantic checkpoint SEM-529. The target
+Continue on `semantic-readable` from semantic checkpoint SEM-530. The target
 is the original Japanese TH095 v1.02a at `resources/th095.exe`, pinned by
 `config/target.toml`.
 Use [Factory's runtime](SHARED_TOOLS.md), VC7.1 build 3077, and the [bounded
@@ -22,14 +22,13 @@ workflow](RE_WORKFLOW.md). Get live totals with
 
 ## Next bounded task
 
-Options, Scene Select update and Scene Detail now use canonical VM fields and
-sprite calls. [SEM-529](SEMANTIC_HISTORY.md#sem-529--use-canonical-anm-calls-for-scene-detail-digits)
-removed the last front-end detail visibility macros; the Scene Select POD
-handle call boundary still affects VC7.1. Next recover the assignment and
-arithmetic opcode names in `src/ecl/EclRunLow.inl` from the TH095 dispatcher
-and operand behavior. Preserve literal script values and the complete switch
-extent. The ANM preload lock addresses an observed race; Result Screen state
-10 still has no established writer.
+[SEM-530](SEMANTIC_HISTORY.md#sem-530--name-ecl-assignment-arithmetic-and-geometry-opcodes)
+names 32 arithmetic and geometry opcodes without changing their script values
+or switch destinations. Next distinguish the low ECL control-flow opcodes
+(1–5 and 52–53): verify timer writes, counter expiration, signed relative
+jumps, and context restart/return. The POD handle call boundary still affects
+VC7.1 in front-end consumers. The ANM preload lock addresses an observed race;
+Result Screen state 10 still has no established writer.
 
 ## Retained local inputs
 
@@ -39,9 +38,9 @@ extent. The ANM preload lock addresses an observed race; Result Screen state
   `scripts/runtime-diff.py` are separate work. The SEM-341 stash is historical;
   do not apply it on top of this source.
 - Current normal PE/map pairs are in
-  `build/position-independence/scene-detail-vm-shared/{regular,reordered}/`.
-  `.analysis/scene-detail-vm-shared/build-normal.py` layers SEM-525/526,
-  Controller, Options, Scene Select update and Scene Detail on the base normal objects.
+  `build/position-independence/ecl-arithmetic-opcodes/{regular,reordered}/`.
+  `.analysis/ecl-arithmetic-opcodes/build-normal.py` layers SEM-525/526,
+  Controller, front-end VM changes and ECL arithmetic on the base normal objects.
   A bare `--link-only` on the base cache omits those updates. If caches are
   absent, build a fresh normal object set with `python3 scripts/build-whole.py`
   and the resource limits.
