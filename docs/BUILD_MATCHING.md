@@ -2430,7 +2430,15 @@ the temporary's defining stores. See `c2-trace/*-discard-order.log` and the
 SDK C-interface controls compiled through both `/TC` and `/TP` have identical
 bodies and relocation records in their diagnostic carrier. They both retain
 the baseline `0x11C` frame and Win32 EAX start, so changing the frontend dialect
-alone is not a route to the missing phase or frame.
+alone is not a route to the missing phase or frame. Passing the DirectInput
+method by member-pointer reference reaches `0x124` only by materializing the
+receiver and virtual thunk; it moves the argument home to `-0x124` and changes
+the call destination. The `/GS` and `/RTCs` controls also reach `0x124`, but
+emit protection code and change the local layout. Disabling stack runtime
+checks at the function restores its baseline frame. Aligning the real keyboard
+buffer beyond four bytes emits a realigning prologue absent in retail. See
+`c2-temps/{frame-profile,member-pointers}.py` under
+`.analysis/controller-get-input/`.
 
 ### ANM x87 frontend exhaustion and exact closure (2026-09-08)
 
