@@ -2157,8 +2157,10 @@ compares retail and both normal link layouts with synthetic keyboard API
 and controller-dispatch responses. All 1,312 cases agree on the returned
 mask, controller-dispatch arguments and the full three-slot input history.
 The fixture covers both keyboard APIs, DirectInput reacquisition paths and
-repeat-count boundaries. See
-`.analysis/controller-get-input/verify-published-semantics.py`.
+repeat-count boundaries. A memory watch on the retail frame covers all 579
+instructions across those cases, with no read or write overlapping
+`[EBP-0x124, EBP-0x11C)`, including stack accesses not expressed relative to
+EBP. See `.analysis/controller-get-input/{verify-published-semantics,retail-stack-tail}.py`.
 
 With the same Controller source and pinned flags, replacing `/Zi` with
 `/Z7`, `/Zd` or omitting debug information produces identical GetInput
@@ -2360,7 +2362,14 @@ through `0x10702F58` twice, to put backend temporaries `tv78` and `tv325`
 below `inputIndex`. Both temporaries are written and read, and the first
 Win32 key still gets EAX. The prologue constructor at `0x1077AFD7` consumes
 the already computed `0x11C` or `0x124`; it does not add the eight bytes.
-See `.analysis/controller-get-input/c2-trace/*-stack-cursor.log` and the
+A write watch on `0x108A9218` shows the same path in the complete Controller
+TU: after the function reset, every depth change comes from the generic
+allocator, including the two extra requests in the private exact control.
+The unoptimized watermark commit sees `-0x124` already allocated (its saved
+watermark is `-0x11C`). `/RTC1` reaches `0x124` through a separate guard-slot
+path and emits check code; `/O2` uses a different allocation path. See
+`c2-temps/stack-cursor-writers.py` and `c2-trace/{frame-writes,cursor-watermark}.py`.
+See also `.analysis/controller-get-input/c2-trace/*-stack-cursor.log` and the
 assembly listings under `build/controller-get-input/c2-trace/`.
 
 The four-byte gap in `GameWindow::Present @ 0x00420920` has a natural
