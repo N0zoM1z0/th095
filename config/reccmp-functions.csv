@@ -525,7 +525,7 @@ th095::EclRunLow::InstallInterpolationSlot,0x004117F0,function
 th095::EclRunLow::CompareOperands,0x00411A00,function
 th095::EclRunLow::CallSubOnEnemy,0x00411F70,function
 th095::EclRunLow::PopEclContext,0x00412060,function
-th095::EclRunLow::SetPrimaryAnmScripts,0x00412190,function
+th095::EclRunLow::SetEnemyAnmScripts,0x00412190,function
 th095::EclRunLow::BeginBoundaryAwareMove,0x00412200,function
 th095::EclRunLow::StartTimedPolarDisplacement,0x00412490,function
 th095::EclExtended::SpawnDeathPhotoVms,0x00413380,function

@@ -20942,3 +20942,21 @@ and position restoration. Both exact and independently compiled normal RunEcl
 match all 27,747 bytes and 647 relocation destinations, including both tables.
 Only the 166 private label spellings changed. Evidence is in
 `.analysis/ecl-interpolation-opcodes/`.
+
+### SEM-533 — name the enemy animation opcodes and shared script setter
+
+Opcodes 54/58 start a script immediately and select the primary or alternate
+bank. Opcodes 55/59 install six consecutive script numbers; 56/60 resolve six
+separate operands. Both forms write the same compact enemy record and reset
+the cached direction. The helper at `0x00412190` is now `SetEnemyAnmScripts`,
+not a primary-only setter. Opcode 62 plays the special slot from the current
+bank without changing the selection. Values 57 and 61 leave these fields
+unchanged; the alternate resource's non-null publisher remains unknown.
+
+The eleven exact units in RunEcl and EclDependencies pass, including both
+RunEcl tables. Four relocations name the renamed setter at the same target and
+166 private labels are renumbered. The normal RunEcl object independently
+matches the full target extent and relocations; the ten normal dependencies
+retain their emitted bodies and references. Retail and both link orders pass
+118 cases for opcode dispatch, bank selection, and the independent direction
+update consumer. Evidence is in `.analysis/ecl-enemy-anm-opcodes/`.

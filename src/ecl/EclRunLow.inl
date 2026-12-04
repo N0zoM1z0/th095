@@ -94,6 +94,19 @@ enum EclInterpolationEasing
     ECL_INTERPOLATION_OUT_QUARTIC = 6,
 };
 
+// Both banks use the same six enemy script slots. Only the resource
+// selected by alternateAnmBank differs.
+enum EclEnemyAnmOpcode
+{
+    ECL_OPCODE_PLAY_PRIMARY_ANM = 54,
+    ECL_OPCODE_SET_PRIMARY_ANM_SEQUENCE = 55,
+    ECL_OPCODE_SET_PRIMARY_ANM_SCRIPTS = 56,
+    ECL_OPCODE_PLAY_ALTERNATE_ANM = 58,
+    ECL_OPCODE_SET_ALTERNATE_ANM_SEQUENCE = 59,
+    ECL_OPCODE_SET_ALTERNATE_ANM_SCRIPTS = 60,
+    ECL_OPCODE_PLAY_SPECIAL_ANM = 62,
+};
+
 // Opcodes 79-81 use these bits in their first operand.
 enum EclEnemyControlOperand
 {
@@ -113,10 +126,10 @@ void __fastcall CallSubOnEnemy(PhotoEnemyView *enemy,
                                EclRawInstruction *instruction, i32 rawSubId);
 i32 __fastcall PopEclContext(PhotoEnemyView *enemy,
                              EclRawInstruction *instruction);
-void __fastcall SetPrimaryAnmScripts(
+void __fastcall SetEnemyAnmScripts(
     PhotoEnemyView *enemy, EclRawInstruction *instruction,
-    i32 script0, i32 script1, i32 script2, i32 script3, i32 script4,
-    i32 script5);
+    i32 idleInitial, i32 moveLeft, i32 moveRight, i32 idleFromLeft,
+    i32 idleFromRight, i32 special);
 
 // The target helper at 0x00412200 receives the enemy in ECX and
 // the current instruction in EDX.
@@ -343,54 +356,49 @@ EclRawInstruction *__fastcall CompareOperands(
         // An exhausted child stack is retired instead of restoring a caller.
         goto low_select_next_context;
 
-    case 54:
-        g_PhotoEnemyManager->enemyAnm
-            ->SetAndExecuteScriptIdx(
-            &enemy->vm,
-            ReadInt(enemy, instruction, 0));
+    case ECL_OPCODE_PLAY_PRIMARY_ANM:
+        g_PhotoEnemyManager->enemyAnm->SetAndExecuteScriptIdx(
+            &enemy->vm, ReadInt(enemy, instruction, 0));
         enemy->control.alternateAnmBank = 0;
         break;
-    case 55:
+    case ECL_OPCODE_SET_PRIMARY_ANM_SEQUENCE:
         lhsInt = ReadInt(enemy, instruction, 0);
-        SetPrimaryAnmScripts(enemy, instruction, lhsInt, lhsInt + 1,
-                             lhsInt + 2, lhsInt + 3, lhsInt + 4,
-                             lhsInt + 5);
+        SetEnemyAnmScripts(enemy, instruction, lhsInt, lhsInt + 1,
+                           lhsInt + 2, lhsInt + 3, lhsInt + 4, lhsInt + 5);
         enemy->control.alternateAnmBank = 0;
         break;
-    case 56:
-        SetPrimaryAnmScripts(enemy, instruction,
-                             ReadInt(enemy, instruction, 0),
-                             ReadInt(enemy, instruction, 1),
-                             ReadInt(enemy, instruction, 2),
-                             ReadInt(enemy, instruction, 3),
-                             ReadInt(enemy, instruction, 4),
-                             ReadInt(enemy, instruction, 5));
+    case ECL_OPCODE_SET_PRIMARY_ANM_SCRIPTS:
+        SetEnemyAnmScripts(enemy, instruction,
+                           ReadInt(enemy, instruction, 0),
+                           ReadInt(enemy, instruction, 1),
+                           ReadInt(enemy, instruction, 2),
+                           ReadInt(enemy, instruction, 3),
+                           ReadInt(enemy, instruction, 4),
+                           ReadInt(enemy, instruction, 5));
         enemy->control.alternateAnmBank = 0;
         break;
-    case 58:
-        g_PhotoEnemyManager->unknown4dfc
-            ->SetAndExecuteScriptIdx(
-            &enemy->vm,
-            ReadInt(enemy, instruction, 0));
+    case ECL_OPCODE_PLAY_ALTERNATE_ANM:
+        g_PhotoEnemyManager->unknown4dfc->SetAndExecuteScriptIdx(
+            &enemy->vm, ReadInt(enemy, instruction, 0));
         enemy->control.alternateAnmBank = 1;
         break;
-    case 59:
+    case ECL_OPCODE_SET_ALTERNATE_ANM_SEQUENCE:
         lhsInt = ReadInt(enemy, instruction, 0);
-        SetPrimaryAnmScripts(enemy, instruction, lhsInt, lhsInt + 1, lhsInt + 2,
-                             lhsInt + 3, lhsInt + 4, lhsInt + 5);
+        SetEnemyAnmScripts(enemy, instruction, lhsInt, lhsInt + 1,
+                           lhsInt + 2, lhsInt + 3, lhsInt + 4, lhsInt + 5);
         enemy->control.alternateAnmBank = 1;
         break;
-    case 60:
-        SetPrimaryAnmScripts(enemy, instruction,
-                             ReadInt(enemy, instruction, 0),
-                             ReadInt(enemy, instruction, 1),
-                             ReadInt(enemy, instruction, 2),
-                             ReadInt(enemy, instruction, 3),
-                             ReadInt(enemy, instruction, 4),
-                             ReadInt(enemy, instruction, 5));
+    case ECL_OPCODE_SET_ALTERNATE_ANM_SCRIPTS:
+        SetEnemyAnmScripts(enemy, instruction,
+                           ReadInt(enemy, instruction, 0),
+                           ReadInt(enemy, instruction, 1),
+                           ReadInt(enemy, instruction, 2),
+                           ReadInt(enemy, instruction, 3),
+                           ReadInt(enemy, instruction, 4),
+                           ReadInt(enemy, instruction, 5));
         enemy->control.alternateAnmBank = 1;
         break;
-    case 62:
+    case ECL_OPCODE_PLAY_SPECIAL_ANM:
         if (!enemy->control.alternateAnmBank)
         {
             g_PhotoEnemyManager->enemyAnm

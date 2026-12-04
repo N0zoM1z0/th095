@@ -208,7 +208,7 @@ address,name,module,confidence,evidence
 0x00411A00,th095::EclRunLow::CompareOperands,EclManager,exact,Canonical exact 1334-byte comparison helper plus 48-byte compiler switch table
 0x00411F70,th095::EclRunLow::CallSubOnEnemy,EclManager,exact,Canonical exact 228-byte ECL subroutine-call helper
 0x00412060,th095::EclRunLow::PopEclContext,EclManager,exact,Canonical exact 281-byte ECL context-pop helper
-0x00412190,th095::EclRunLow::SetPrimaryAnmScripts,EclManager,exact,Canonical exact 112-byte primary ANM script-set helper
+0x00412190,th095::EclRunLow::SetEnemyAnmScripts,EclManager,exact,Canonical exact 112-byte enemy ANM script-set helper
 0x00412200,th095::EclRunLow::BeginBoundaryAwareMove,EclManager,exact,Canonical exact 645-byte boundary-aware randomized movement helper
 0x00412490,th095::EclRunLow::StartTimedPolarDisplacement,EclManager,exact,Canonical exact 471-byte timed polar displacement helper
 0x00413380,th095::EclExtended::SpawnDeathPhotoVms,EclManager,exact,"Exact ECL extended entry 0: one script-0x123 VM plus thirty-two script-0x122 VMs, sound 0x12, and game speed 0.25"

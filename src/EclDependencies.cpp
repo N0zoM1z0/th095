@@ -281,22 +281,17 @@ int __fastcall PopEclContext(PhotoEnemyView *enemy, EclRawInstruction *instructi
 }
 
 // FUNCTION: TH095 0x00412190; TH08 0x00421DE0 is the source-shape oracle.
-void __fastcall SetPrimaryAnmScripts(
+void __fastcall SetEnemyAnmScripts(
     PhotoEnemyView *enemy, EclRawInstruction *instruction,
-    i32 script0, i32 script1, i32 script2, i32 script3, i32 script4, i32 script5)
+    i32 idleInitial, i32 moveLeft, i32 moveRight, i32 idleFromLeft,
+    i32 idleFromRight, i32 special)
 {
-    enemy->anmScripts.idleInitial =
-        static_cast<i16>(script0);
-    enemy->anmScripts.moveLeft =
-        static_cast<i16>(script1);
-    enemy->anmScripts.moveRight =
-        static_cast<i16>(script2);
-    enemy->anmScripts.idleFromLeft =
-        static_cast<i16>(script3);
-    enemy->anmScripts.idleFromRight =
-        static_cast<i16>(script4);
-    enemy->anmScripts.special =
-        static_cast<i16>(script5);
+    enemy->anmScripts.idleInitial = static_cast<i16>(idleInitial);
+    enemy->anmScripts.moveLeft = static_cast<i16>(moveLeft);
+    enemy->anmScripts.moveRight = static_cast<i16>(moveRight);
+    enemy->anmScripts.idleFromLeft = static_cast<i16>(idleFromLeft);
+    enemy->anmScripts.idleFromRight = static_cast<i16>(idleFromRight);
+    enemy->anmScripts.special = static_cast<i16>(special);
     enemy->anmDirection = 0xff;
 }
 
