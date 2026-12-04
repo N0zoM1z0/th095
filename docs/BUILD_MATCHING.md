@@ -2625,10 +2625,18 @@ home, even when looking for holes above the deepest access. See
 `c2-temps/{axis-projection,unsigned-conversion,postparameter-holes}.py`
 and `c2-trace/backend-temp-origin.py`.
 
-An inline history increment returning `inputBitIndex++` keeps the store
-of the old index even when the caller discards it. Widening the returned
-or ignored value can reach `0x124`, but still accesses the extra homes.
-See `c2-temps/postfix-history.py`.
+An inline history increment returning `inputBitIndex++` keeps the old-index
+store even when the caller discards the result. Unlike the live postfix
+address argument in `PhotoStageStateView::Build`, returning an unused
+`&heldFrames[index++]` drops the pointer computation but retains the
+postfix spill. Advancing first and returning the previous element's
+address leaves `0x11C` again. See `c2-temps/{postfix-history,postfix-address-cursor}.py`.
+
+Extracting the DirectInput path and returning its existing `HRESULT` keeps
+the one-byte residual. Returning early from the two real reacquisition
+paths also keeps `0x11C`, but changes the register schedule. A `switch` on
+the same `HRESULT` retains a selector store in `0x120`, even if it still
+uses two distinct reacquisition calls. See `c2-temps/dinput-return-frontier.py`.
 
 ### ANM x87 frontend exhaustion and exact closure (2026-09-08)
 
