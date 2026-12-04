@@ -32,12 +32,12 @@ for ownership. Get current totals from
   The maintained body passes 1,312 linked behavior cases. The latest
   [C2 probes](BUILD_MATCHING.md#getinput-observe-the-vc71-backend-directly)
   reproduce the register schedule with input helpers whose conditional returns
-  disappear. Only the frame immediate differs. Both a `goto` bypass and an
-  assumption at the entry to an impossible arm reproduce the entire retail
-  function in probes: C2 drops two compiler-generated selector homes after
-  frame sizing. The remaining work is to find that late deletion in real input
-  control flow, not to retain a synthetic unreachable arm. Keep replay scoped
-  to `Controller.cpp`; the seven existing units passed.
+  disappear. Only the frame immediate differs. The latest full-TU diagnostic
+  reproduces the entire retail function by putting two merges in a `do` loop
+  condition that every body path exits before reaching. A live `continue`
+  retains those merges. Look for an existing shared input loop with a real
+  continuation condition rather than adding an unused retry or handler.
+  Keep replay scoped to `Controller.cpp`; the seven existing units passed.
 - For subsequent semantic work, pick one split from
   `config/semantic-profile-selector-debt.txt`. Options and Scene Select still
   have ANM emission adapters; inspect the earlier pinned probes before changing

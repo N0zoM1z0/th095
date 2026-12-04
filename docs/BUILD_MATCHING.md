@@ -2504,6 +2504,17 @@ constant and type-range guards leave the switch bodies in the output. See
 `c2-temps/folded-dispatch-edges.py` and the paired `temp-flow-flags` traces
 for `assert-guarded-handler-same-load-count` and `assert-after-handler`.
 
+An early exit from an inlined `do` loop can leave the same tail without
+an explicit `goto` or `__assume`. In the probe, the two merge temporaries
+belong to the loop condition itself; when all body paths return or break,
+C2 drops their stores and uses before lowering and matches 2,662 bytes and
+22 relocations. Replacing `break` with `continue` reaches the condition and
+retains both homes. A skipped `for` increment behaves like the skipped
+`do` condition. The tested condition is diagnostic; a maintained version
+would need a real shared loop whose continuation logic is used elsewhere.
+See `c2-temps/implicit-transfer.py` and the paired `temp-flow-flags` traces
+for `deferred-do-condition-all-return` and `deferred-do-condition-continue-instead`.
+
 In the same profile, constant backend template arguments do not make
 `switch` remove either key map. Logical dispatch removes the unselected map
 but leaves literal tests. The joystick setter's discarded scalar return also
@@ -2579,8 +2590,11 @@ four bytes emits a realigning prologue absent in retail. See
 A floating comparison of two key samples allocates two backend dwords below
 `inputIndex` through `0x10702F58`, but emits their stores and x87 loads.
 Returning the arithmetic value without comparing it removes both the stores
-and the reservation when the caller ignores the result. See
-`c2-temps/axis-projection.py`.
+and the reservation when the caller ignores the result. Similarly, an inline
+history increment returning `inputBitIndex++` keeps the store of the old
+index even when the caller discards it. Widening the returned or ignored
+value can reach `0x124`, but still accesses the extra homes. See
+`c2-temps/{axis-projection,postfix-history}.py`.
 
 ### ANM x87 frontend exhaustion and exact closure (2026-09-08)
 
