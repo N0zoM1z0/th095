@@ -21,7 +21,7 @@
             enemy, reinterpret_cast<EclShotInstruction *>(instruction));
         break;
 
-    case 101:
+    case ECL_OPCODE_SET_BULLET_TRANSFORM:
     {
         PhotoBulletTransformRecord *slot =
             &enemy->bulletSpawnDescriptor.transforms[ECL_READ_INT(0)];
@@ -61,14 +61,15 @@
         enemy->control.deferShotInstruction = 0;
         break;
 
-    case 99:
+    case ECL_OPCODE_SPAWN_PREPARED_BULLET_PATTERN:
+        // This path uses local position and keeps the prepared descriptor.
         AssignEclShotPosition(enemy->bulletSpawnDescriptor.position,
                               enemy->position + enemy->shootOffset);
         g_PhotoBulletManager->SpawnBulletPattern(
             &enemy->bulletSpawnDescriptor);
         break;
 
-    case 100:
+    case ECL_OPCODE_SET_SHOT_OFFSET_XY:
         enemy->shootOffset.x =
             (instruction->operandFlags & 1U)
                 ? TH095_ECL_RESOLVE_FLOAT(enemy, instruction->operands[0])
@@ -274,7 +275,7 @@ enter_subroutine:
             static_cast<i16>(ECL_READ_INT(0));
         break;
 
-    case 103:
+    case ECL_OPCODE_SET_BULLET_PATTERN_SOUNDS:
         if (ECL_READ_INT(0) >= 0)
         {
             enemy->bulletSpawnDescriptor.spawnSound = ECL_READ_INT(0);
@@ -413,7 +414,7 @@ enter_subroutine:
         break;
     }
 
-    case 102:
+    case ECL_OPCODE_DESPAWN_BULLETS_AND_LASERS:
         g_PhotoBulletManager->DespawnAllBullets();
         PhotoEffectManagerView::DrawSecondary(g_PhotoEffectManager);
         break;

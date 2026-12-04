@@ -20,6 +20,15 @@ enum EclEnemyPopulationOpcode
     ECL_OPCODE_RESET_NON_PHOTO_TARGETS = 85,
 };
 
+enum EclProjectileOpcode
+{
+    ECL_OPCODE_SPAWN_PREPARED_BULLET_PATTERN = 99,
+    ECL_OPCODE_SET_SHOT_OFFSET_XY = 100,
+    ECL_OPCODE_SET_BULLET_TRANSFORM = 101,
+    ECL_OPCODE_DESPAWN_BULLETS_AND_LASERS = 102,
+    ECL_OPCODE_SET_BULLET_PATTERN_SOUNDS = 103,
+};
+
 struct SpawnAtOffsetOperands
 {
     i32 subroutineId; // Raw even when operand flag 0 is set.

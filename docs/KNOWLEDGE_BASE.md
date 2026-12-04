@@ -749,6 +749,13 @@ them again against the active context. Setting an interval of zero leaves the
 timer storage unchanged, and disabling deferral does not clear the cache.
 See [SEM-537](SEMANTIC_HISTORY.md#sem-537--share-the-ecl-shot-opcode-vocabulary).
 
+**Prepared shots and cleanup (SEM-538).** Opcode 99 replaces only the
+prepared descriptor's position, using local position plus shot offset, and
+bypasses the ordinary dispatcher's life and proximity checks. Opcode 102
+starts bullet despawn before retiring laser nodes and emitting particles at
+12-unit intervals. This is also the cleanup pair used by the photo-limit
+transition. See [SEM-538](SEMANTIC_HISTORY.md#sem-538--name-prepared-shot-and-projectile-cleanup-opcodes).
+
 **ECL interactions (SEM-535).** Opcodes 77/78 write X and Y, leaving each
 size record's Z alone. Opcode 79 replaces the six controlled bits; 80 and
 81 apply or clear only the selected bits, across both control words. Opcode

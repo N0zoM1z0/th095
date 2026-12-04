@@ -21021,3 +21021,20 @@ normal RunEcl independently matches the complete target extent. Retail and
 both link orders agree on 276 cases covering all nine modes, literal and
 resolved operands, cached records, deferred operand resolution, and cadence
 at full and half speed. Evidence is in `.analysis/ecl-shot-opcodes/`.
+
+### SEM-538 — name prepared-shot and projectile cleanup opcodes
+
+Opcodes 99–103 now distinguish a prepared-pattern spawn, the XY shot offset,
+transform-table writes, projectile cleanup and pattern sounds. Prepared spawn
+changes only the descriptor position, using local position plus the offset;
+it bypasses the ordinary shot handler's life and proximity checks. Opcode 102
+first requests bullet despawn, then retires lasers through the existing
+secondary-effect path, which emits particles along the beam.
+
+The fixtures exercise the real bullet despawn loop and both laser retirement
+methods, including the reserved final bullet slot, already retired lasers,
+and the particle sample boundary. In the particle call the angle helper
+writes XY only; the fixture does not assign meaning to its untouched Z.
+Retail and both normal links agree on 82 cases. Exact and normal RunEcl
+preserve all 27,747 bytes and 647 relocation destinations; only the private
+labels change. Evidence is in `.analysis/ecl-projectile-opcodes/`.
