@@ -2627,7 +2627,9 @@ the caller's allocation behavior: branch returns leave no extra frame, and
 rejected for inlining: even with a late definition of the nonthrowing reader,
 GetInput's Win32 IAT relocation becomes a direct call to the wrapper. A
 linked `/GL /LTCG` micro-probe keeps that call out of line as well, including
-when the helper is built with `/O2`. See `c2-temps/{status-carriers,
+when the helper is built with `/O2`. Moving the catch into `GetInput` does
+not help: even a try body containing only a key load and mask merge retains
+the EH registration and handler relocations (`pure-key-exception-edges.py`). See `c2-temps/{status-carriers,
 live-dinput-status,ltcg-status-carriers,late-exception-edges,ltcg-exception-edges}.py`.
 
 Factoring the two real keyboard paths into inline helpers still reproduces
@@ -2724,7 +2726,11 @@ into `KeyAction`. Sharing that decoder with the optional reports changes
 the poller's allocation or phase; directly using the compile-time report
 policy for the setter adds a return join and grows it from 118 to 124
 bytes. A single ternary return with assumptions in its arms still leaves result
-stores in the true specialization (130 bytes or more). A deferred void
+stores in the true specialization (130 bytes or more). Imperative returns
+can restore the setter's 118-byte length, but the allocation trace shows
+why they do not match: the inline result replaces the second backend
+conditional slot with a named home *before* both register formals. The
+poller also loses the tail on this path (`shared-key-result.py return-shape`). A deferred void
 receiver preserves the real 118-byte setter, but it does not supply the
 retail frame: binding literal masks by reference reaches `0x124` with
 three live word stores and a moved `inputIndex`. Passing masks by value
