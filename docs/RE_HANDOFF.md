@@ -33,10 +33,11 @@ for ownership. Get current totals from
   [C2 probes](BUILD_MATCHING.md#getinput-observe-the-vc71-backend-directly)
   reproduce the full retail body and all 22 relocations in private Controller
   objects using compile-time optional key reports, without a split-layout
-  path. The newest probes share a factored key decoder with the real
-  joystick setter and keep its 118 bytes exact. Applying the same optional
-  wrapper to the setter still changes its emitted code. Seek a report
-  implementation with a real use in both callers.
+  path. A newer probe shares the entire bound-key operation with the
+  exact joystick setter and uses a fixed/configured dispatcher in the
+  poller. Both bodies match, but the configurable keyboard arm has no
+  observed retail use. Seek a source path that explains the dispatcher
+  without adding a mode solely for code generation.
   Keep replay scoped to `Controller.cpp`; the seven existing units passed.
 - For subsequent semantic work, pick one split from
   `config/semantic-profile-selector-debt.txt`. Options and Scene Select still

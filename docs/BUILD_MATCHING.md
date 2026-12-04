@@ -2729,6 +2729,17 @@ match `GetInput` and leave all seven neighboring bodies unchanged.
 but never reads that home. The return computation is target-observed even
 though the caller does not use the value.
 
+A fixed-versus-configured binding probe shares the entire bound-key merge,
+not just the decoder, with the exact joystick setter. The poller and all
+seven neighboring functions match when the setter calls the bound operation
+directly and the poller selects the fixed arm. Choosing the bound arm through
+the same dispatcher shifts the setter's first merge by one register request.
+The fixed-only control reproduces the current `0x11C` body: the dispatcher
+accounts for the otherwise untouched tail and the phase shifts. This is still
+a private diagnostic; no retail keyboard caller selects its configurable arm.
+See `c2-temps/fixed-and-bound-key-merge.py` (`command` mode) and
+`c2-temps/fixed-and-bound-layered-required-caller-compare.json`.
+
 Using the optional wrapper itself in the real setter still changes code:
 the returned-value form adds a join and grows the body from 118 to 124
 bytes. The void-accumulator form can keep all stack homes and the
