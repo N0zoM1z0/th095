@@ -21446,3 +21446,20 @@ preserve executable code and writable data, and agree with retail on 384
 charge cases and 20 draw/lookup cases. The focus-effect call reaches the
 canonical callee with the retail return slot and the player's world
 position. Evidence is in `.analysis/photo-world-return/`.
+
+### SEM-564 — name the FrontInf owner
+
+`PhotoFrontManager::Create` allocates FrontInf's 0x10D4 bytes and registers
+its two Chain nodes. The constructor publishes the same object at
+`0x004BDDC4`; destruction cuts the nodes, marks its ANM VMs for deletion
+and clears that slot. GameTask owns the allocated object. PhotoStage
+borrows the loaded ANM through the published pointer. The canonical type
+now names that manager rather than a view. The factory reads its locals
+directly instead of hiding them behind macros.
+
+All 345 exact units across 21 affected sources pass without private
+label changes. Both normal links preserve executable code and writable
+data and agree with retail on six lifetime, 180 stage marker, and 108
+initialization, update and draw cases. The constructor, destructor and
+PhotoStage use the same relocated slot in each link. Evidence is in
+`.analysis/photo-front-owner/`.

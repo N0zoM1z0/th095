@@ -256,7 +256,7 @@ void PhotoStageSlot::Build(
     g_PhotoStageState->flags &= ~PHOTO_STAGE_PLAYER_PASSED;
 
     {
-        // PhotoFrontManagerView::Initialize independently proves the same
+        // PhotoFrontManager::Initialize independently proves the same
         // target 0x108 shallow-to-hidden-this allocation phase on the first
         // direct display-VM initialization.  In this larger body VC7.1 needs
         // the phase split into two source allocation classes: a single

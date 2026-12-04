@@ -10413,7 +10413,7 @@ relocations = [
   { offset = 0xE4, type = "DIR32", symbol = "?g_RuntimePlayerOwner@th095@@3PAUPhotoGameUpdateView@1@A", target = 0x004C4E70 },
   { offset = 0x141, type = "DIR32", symbol = "__real@42a00000", target = 0x00495374 },
   { offset = 0x147, type = "DIR32", symbol = "__real@43c80000", target = 0x00496644 },
-  { offset = 0x164, type = "DIR32", symbol = "?g_PhotoFrontManager@th095@@3PAUPhotoFrontManagerView@1@A", target = 0x004BDDC4 },
+  { offset = 0x164, type = "DIR32", symbol = "?g_PhotoFrontManager@th095@@3PAUPhotoFrontManager@1@A", target = 0x004BDDC4 },
   { offset = 0x16F, type = "REL32", symbol = "?CreateVmAtScreen@AnmLoaded@th095@@QAE?AUAnmVmId@2@HPAUFloat3@2@@Z", target = 0x00444FA0 },
   { offset = 0x1BB, type = "REL32", symbol = "?PhotoToScreen@th095@@YIPAUFloat3@1@PAU21@PBU21@@Z", target = 0x004186D0 },
   { offset = 0x1D3, type = "REL32", symbol = "__ftol2", target = 0x00485664 },
@@ -10514,10 +10514,10 @@ relocations = [
   { offset = 0xFAB, type = "DIR32", symbol = "__real@3ecccccd", target = 0x00496638 },
   { offset = 0xFB1, type = "DIR32", symbol = "__real@40000000", target = 0x00495338 },
   { offset = 0xFE0, type = "REL32", symbol = "?Rotate@th095@@YIXPAUFloat3@1@0M@Z", target = 0x0041B600 },
-  { offset = 0x102E, type = "DIR32", symbol = "?g_PhotoFrontManager@th095@@3PAUPhotoFrontManagerView@1@A", target = 0x004BDDC4 },
+  { offset = 0x102E, type = "DIR32", symbol = "?g_PhotoFrontManager@th095@@3PAUPhotoFrontManager@1@A", target = 0x004BDDC4 },
   { offset = 0x1039, type = "REL32", symbol = "?CreateVmAtScreen@AnmLoaded@th095@@QAE?AUAnmVmId@2@HPAUFloat3@2@@Z", target = 0x00444FA0 },
   { offset = 0x1050, type = "DIR32", symbol = "__real@40c00000", target = 0x00495928 },
-  { offset = 0x1066, type = "DIR32", symbol = "?g_PhotoFrontManager@th095@@3PAUPhotoFrontManagerView@1@A", target = 0x004BDDC4 },
+  { offset = 0x1066, type = "DIR32", symbol = "?g_PhotoFrontManager@th095@@3PAUPhotoFrontManager@1@A", target = 0x004BDDC4 },
   { offset = 0x1071, type = "REL32", symbol = "?CreateVmAtScreen@AnmLoaded@th095@@QAE?AUAnmVmId@2@HPAUFloat3@2@@Z", target = 0x00444FA0 },
   { offset = 0x1076, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
   { offset = 0x113E, type = "DIR32", symbol = "__real@42000000", target = 0x00495440 },
@@ -11853,7 +11853,7 @@ relocations = [
   { offset = 0x10F, type = "DIR32", symbol = "?g_ResultSaveData@th095@@3PAUResultSaveDataView@1@A", target = 0x004C4E78 },
   { offset = 0x12E, type = "DIR32", symbol = "?g_ResultSaveData@th095@@3PAUResultSaveDataView@1@A", target = 0x004C4E78 },
   { offset = 0x13E, type = "REL32", symbol = "?Create@Background@th095@@SIPAU12@XZ", target = 0x004024A0 },
-  { offset = 0x15E, type = "REL32", symbol = "?Create@PhotoFrontManagerView@th095@@SIPAU12@XZ", target = 0x00417410 },
+  { offset = 0x15E, type = "REL32", symbol = "?Create@PhotoFrontManager@th095@@SIPAU12@XZ", target = 0x00417410 },
   { offset = 0x180, type = "REL32", symbol = "?Create@PhotoBulletManagerView@th095@@SIPAU12@XZ", target = 0x00404F80 },
   { offset = 0x1A2, type = "REL32", symbol = "?Create@PhotoStageStateView@th095@@SIPAU12@XZ", target = 0x0042ABC0 },
   { offset = 0x1C4, type = "REL32", symbol = "?Create@PhotoGameUpdateView@th095@@SIPAU12@XZ", target = 0x0042EFB0 },
@@ -11918,7 +11918,7 @@ relocations = [
   { offset = 0x8, type = "DIR32", symbol = "??_C@_0BG@PHJLBOCI@shitdown?5GameTaskInf?6?$AA@", target = 0x00495690 },
   { offset = 0xD, type = "REL32", symbol = "?DebugPrint@utils@th095@@YAXPADZZ", target = 0x00412180 },
   { offset = 0x1A, type = "REL32", symbol = "?Destroy@Background@th095@@SIXPAU12@@Z", target = 0x00402620 },
-  { offset = 0x25, type = "REL32", symbol = "?Destroy@PhotoFrontManagerView@th095@@QAEXXZ", target = 0x00417550 },
+  { offset = 0x25, type = "REL32", symbol = "?Destroy@PhotoFrontManager@th095@@QAEXXZ", target = 0x00417550 },
   { offset = 0x30, type = "REL32", symbol = "?Destroy@PhotoBulletManagerView@th095@@QAEXXZ", target = 0x004050C0 },
   { offset = 0x3B, type = "REL32", symbol = "?Destroy@PhotoGameUpdateView@th095@@QAEXXZ", target = 0x0042F130 },
   { offset = 0x46, type = "REL32", symbol = "?Destroy@ReplayManager@th095@@SIXPAU12@@Z", target = 0x004347D0 },
@@ -12102,12 +12102,12 @@ relocations = [
 source = "src/PhotoFront.cpp"
 object = "build/matching/PhotoFront.obj"
 profile = ["/MT", "/EHsc", "/Gs", "/DNDEBUG", "/Zi", "/Gy", "/GF", "/Oi", "/Gr", "/Od", "/Ob1", "/I", "src"]
-functions = ["th095::PhotoFrontManagerView::PhotoFrontManagerView"]
-symbol = "??0PhotoFrontManagerView@th095@@QAE@XZ"
+functions = ["th095::PhotoFrontManager::PhotoFrontManager"]
+symbol = "??0PhotoFrontManager@th095@@QAE@XZ"
 target_address = 0x00417070
 size = 0x79
 relocations = [
-  { offset = 0x6, type = "DIR32", symbol = "__ehhandler$??0PhotoFrontManagerView@th095@@QAE@XZ", target = 0x00493586 },
+  { offset = 0x6, type = "DIR32", symbol = "__ehhandler$??0PhotoFrontManager@th095@@QAE@XZ", target = 0x00493586 },
   { offset = 0xC, type = "DIR32", symbol = "__except_list", target = 0x00000000 },
   { offset = 0x14, type = "DIR32", symbol = "__except_list", target = 0x00000000 },
   { offset = 0x1E, type = "DIR32", symbol = "??1AnmVm@th095@@QAE@XZ", target = 0x0041CBE0 },
@@ -12115,7 +12115,7 @@ relocations = [
   { offset = 0x33, type = "REL32", symbol = "??_L@YGXPAXIHP6EX0@Z1@Z", target = 0x004855ED },
   { offset = 0x3F, type = "DIR32", symbol = "??_C@_0BF@HFKEJHK@initialize?5FrontInf?6?$AA@", target = 0x004955C0 },
   { offset = 0x44, type = "REL32", symbol = "?DebugPrint@utils@th095@@YAXPADZZ", target = 0x00412180 },
-  { offset = 0x5C, type = "DIR32", symbol = "?g_PhotoFrontManager@th095@@3PAUPhotoFrontManagerView@1@A", target = 0x004BDDC4 },
+  { offset = 0x5C, type = "DIR32", symbol = "?g_PhotoFrontManager@th095@@3PAUPhotoFrontManager@1@A", target = 0x004BDDC4 },
   { offset = 0x70, type = "DIR32", symbol = "__except_list", target = 0x00000000 },
 ]
 
@@ -12123,8 +12123,8 @@ relocations = [
 source = "src/PhotoFront.cpp"
 object = "build/matching/PhotoFront.obj"
 profile = ["/MT", "/EHsc", "/Gs", "/DNDEBUG", "/Zi", "/Gy", "/GF", "/Oi", "/Gr", "/Od", "/Ob1", "/I", "src"]
-functions = ["th095::PhotoFrontManagerView::Initialize"]
-symbol = "?Initialize@PhotoFrontManagerView@th095@@QAEHXZ"
+functions = ["th095::PhotoFrontManager::Initialize"]
+symbol = "?Initialize@PhotoFrontManager@th095@@QAEHXZ"
 target_address = 0x004170F0
 size = 0x209
 relocations = [
@@ -12189,12 +12189,12 @@ relocations = [
 source = "src/PhotoFront.cpp"
 object = "build/matching/PhotoFront.obj"
 profile = ["/MT", "/EHsc", "/Gs", "/DNDEBUG", "/Zi", "/Gy", "/GF", "/Oi", "/Gr", "/Od", "/Ob1", "/I", "src"]
-functions = ["th095::PhotoFrontManagerView::~PhotoFrontManagerView"]
-symbol = "??1PhotoFrontManagerView@th095@@QAE@XZ"
+functions = ["th095::PhotoFrontManager::~PhotoFrontManager"]
+symbol = "??1PhotoFrontManager@th095@@QAE@XZ"
 target_address = 0x00417360
 size = 0xA1
 relocations = [
-  { offset = 0x6, type = "DIR32", symbol = "__ehhandler$??1PhotoFrontManagerView@th095@@QAE@XZ", target = 0x00493586 },
+  { offset = 0x6, type = "DIR32", symbol = "__ehhandler$??1PhotoFrontManager@th095@@QAE@XZ", target = 0x00493586 },
   { offset = 0xC, type = "DIR32", symbol = "__except_list", target = 0x00000000 },
   { offset = 0x14, type = "DIR32", symbol = "__except_list", target = 0x00000000 },
   { offset = 0x24, type = "DIR32", symbol = "??_C@_0BD@LCCNLJIA@shitdown?5FrontInf?6?$AA@", target = 0x0049561C },
@@ -12205,7 +12205,7 @@ relocations = [
   { offset = 0x54, type = "REL32", symbol = "?Cut@Chain@th095@@QAEXPAVChainElem@2@@Z", target = 0x00419160 },
   { offset = 0x64, type = "DIR32", symbol = "?g_AnmManager@th095@@3PAUAnmManager@1@A", target = 0x004CA1B8 },
   { offset = 0x69, type = "REL32", symbol = "?MarkVmsForDeletion@AnmManager@th095@@QAEXPAUAnmLoaded@2@@Z", target = 0x00445270 },
-  { offset = 0x6F, type = "DIR32", symbol = "?g_PhotoFrontManager@th095@@3PAUPhotoFrontManagerView@1@A", target = 0x004BDDC4 },
+  { offset = 0x6F, type = "DIR32", symbol = "?g_PhotoFrontManager@th095@@3PAUPhotoFrontManager@1@A", target = 0x004BDDC4 },
   { offset = 0x7F, type = "DIR32", symbol = "??1AnmVm@th095@@QAE@XZ", target = 0x0041CBE0 },
   { offset = 0x8F, type = "REL32", symbol = "??_M@YGXPAXIHP6EX0@Z@Z", target = 0x0048558D },
   { offset = 0x99, type = "DIR32", symbol = "__except_list", target = 0x00000000 },
@@ -12215,28 +12215,28 @@ relocations = [
 source = "src/PhotoFront.cpp"
 object = "build/matching/PhotoFront.obj"
 profile = ["/MT", "/EHsc", "/Gs", "/DNDEBUG", "/Zi", "/Gy", "/GF", "/Oi", "/Gr", "/Od", "/Ob1", "/I", "src"]
-functions = ["th095::PhotoFrontManagerView::Create"]
-symbol = "?Create@PhotoFrontManagerView@th095@@SIPAU12@XZ"
+functions = ["th095::PhotoFrontManager::Create"]
+symbol = "?Create@PhotoFrontManager@th095@@SIPAU12@XZ"
 target_address = 0x00417410
 size = 0x13C
 relocations = [
-  { offset = 0x6, type = "DIR32", symbol = "__ehhandler$?Create@PhotoFrontManagerView@th095@@SIPAU12@XZ", target = 0x0049359B },
+  { offset = 0x6, type = "DIR32", symbol = "__ehhandler$?Create@PhotoFrontManager@th095@@SIPAU12@XZ", target = 0x0049359B },
   { offset = 0xC, type = "DIR32", symbol = "__except_list", target = 0x00000000 },
   { offset = 0x14, type = "DIR32", symbol = "__except_list", target = 0x00000000 },
   { offset = 0x21, type = "REL32", symbol = "??2@YAPAXI@Z", target = 0x00485654 },
-  { offset = 0x3C, type = "REL32", symbol = "??0PhotoFrontManagerView@th095@@QAE@XZ", target = 0x00417070 },
-  { offset = 0x63, type = "REL32", symbol = "?Initialize@PhotoFrontManagerView@th095@@QAEHXZ", target = 0x004170F0 },
-  { offset = 0x6E, type = "DIR32", symbol = "?OnUpdate@PhotoFrontManagerView@th095@@SI?AW4ChainCallbackResult@2@PAX@Z", target = 0x00417970 },
+  { offset = 0x3C, type = "REL32", symbol = "??0PhotoFrontManager@th095@@QAE@XZ", target = 0x00417070 },
+  { offset = 0x63, type = "REL32", symbol = "?Initialize@PhotoFrontManager@th095@@QAEHXZ", target = 0x004170F0 },
+  { offset = 0x6E, type = "DIR32", symbol = "?OnUpdate@PhotoFrontManager@th095@@SI?AW4ChainCallbackResult@2@PAX@Z", target = 0x00417970 },
   { offset = 0x73, type = "DIR32", symbol = "?g_Chain@th095@@3VChain@1@A", target = 0x004BE3C8 },
   { offset = 0x78, type = "REL32", symbol = "?CreateElem@Chain@th095@@QAEPAVChainElem@2@P6I?AW4ChainCallbackResult@2@PAX@Z@Z", target = 0x004190B0 },
   { offset = 0x8F, type = "DIR32", symbol = "?g_Chain@th095@@3VChain@1@A", target = 0x004BE3C8 },
   { offset = 0x94, type = "REL32", symbol = "?AddToCalcChain@Chain@th095@@QAEHPAVChainElem@2@H@Z", target = 0x00418A20 },
-  { offset = 0xA5, type = "DIR32", symbol = "?OnDraw@PhotoFrontManagerView@th095@@SI?AW4ChainCallbackResult@2@PAX@Z", target = 0x004179A0 },
+  { offset = 0xA5, type = "DIR32", symbol = "?OnDraw@PhotoFrontManager@th095@@SI?AW4ChainCallbackResult@2@PAX@Z", target = 0x004179A0 },
   { offset = 0xAA, type = "DIR32", symbol = "?g_Chain@th095@@3VChain@1@A", target = 0x004BE3C8 },
   { offset = 0xAF, type = "REL32", symbol = "?CreateElem@Chain@th095@@QAEPAVChainElem@2@P6I?AW4ChainCallbackResult@2@PAX@Z@Z", target = 0x004190B0 },
   { offset = 0xC6, type = "DIR32", symbol = "?g_Chain@th095@@3VChain@1@A", target = 0x004BE3C8 },
   { offset = 0xCB, type = "REL32", symbol = "?AddToDrawChain@Chain@th095@@QAEHPAVChainElem@2@H@Z", target = 0x00418B30 },
-  { offset = 0xFC, type = "REL32", symbol = "??1PhotoFrontManagerView@th095@@QAE@XZ", target = 0x00417360 },
+  { offset = 0xFC, type = "REL32", symbol = "??1PhotoFrontManager@th095@@QAE@XZ", target = 0x00417360 },
   { offset = 0x10F, type = "REL32", symbol = "??3@YAXPAX@Z", target = 0x0048564F },
   { offset = 0x134, type = "DIR32", symbol = "__except_list", target = 0x00000000 },
 ]
@@ -12245,12 +12245,12 @@ relocations = [
 source = "src/PhotoFront.cpp"
 object = "build/matching/PhotoFront.obj"
 profile = ["/MT", "/EHsc", "/Gs", "/DNDEBUG", "/Zi", "/Gy", "/GF", "/Oi", "/Gr", "/Od", "/Ob1", "/I", "src"]
-functions = ["th095::PhotoFrontManagerView::Destroy"]
-symbol = "?Destroy@PhotoFrontManagerView@th095@@QAEXXZ"
+functions = ["th095::PhotoFrontManager::Destroy"]
+symbol = "?Destroy@PhotoFrontManager@th095@@QAEXXZ"
 target_address = 0x00417550
 size = 0x5F
 relocations = [
-  { offset = 0x2B, type = "REL32", symbol = "??1PhotoFrontManagerView@th095@@QAE@XZ", target = 0x00417360 },
+  { offset = 0x2B, type = "REL32", symbol = "??1PhotoFrontManager@th095@@QAE@XZ", target = 0x00417360 },
   { offset = 0x3E, type = "REL32", symbol = "??3@YAXPAX@Z", target = 0x0048564F },
 ]
 
@@ -12258,8 +12258,8 @@ relocations = [
 source = "src/PhotoFront.cpp"
 object = "build/matching/PhotoFront.obj"
 profile = ["/MT", "/EHsc", "/Gs", "/DNDEBUG", "/Zi", "/Gy", "/GF", "/Oi", "/Gr", "/Od", "/Ob1", "/I", "src"]
-functions = ["th095::PhotoFrontManagerView::Update"]
-symbol = "?Update@PhotoFrontManagerView@th095@@QAE?AW4ChainCallbackResult@2@XZ"
+functions = ["th095::PhotoFrontManager::Update"]
+symbol = "?Update@PhotoFrontManager@th095@@QAE?AW4ChainCallbackResult@2@XZ"
 target_address = 0x004175B0
 size = 0x369
 relocations = [
@@ -12293,8 +12293,8 @@ relocations = [
 source = "src/PhotoFront.cpp"
 object = "build/matching/PhotoFront.obj"
 profile = ["/MT", "/EHsc", "/Gs", "/DNDEBUG", "/Zi", "/Gy", "/GF", "/Oi", "/Gr", "/Od", "/Ob1", "/I", "src"]
-functions = ["th095::PhotoFrontManagerView::Draw"]
-symbol = "?Draw@PhotoFrontManagerView@th095@@QAE?AW4ChainCallbackResult@2@XZ"
+functions = ["th095::PhotoFrontManager::Draw"]
+symbol = "?Draw@PhotoFrontManager@th095@@QAE?AW4ChainCallbackResult@2@XZ"
 target_address = 0x00417920
 size = 0x50
 relocations = [
@@ -12306,26 +12306,26 @@ relocations = [
 source = "src/PhotoFront.cpp"
 object = "build/matching/PhotoFront.obj"
 profile = ["/MT", "/EHsc", "/Gs", "/DNDEBUG", "/Zi", "/Gy", "/GF", "/Oi", "/Gr", "/Od", "/Ob1", "/I", "src"]
-functions = ["th095::PhotoFrontManagerView::OnUpdate"]
-symbol = "?OnUpdate@PhotoFrontManagerView@th095@@SI?AW4ChainCallbackResult@2@PAX@Z"
+functions = ["th095::PhotoFrontManager::OnUpdate"]
+symbol = "?OnUpdate@PhotoFrontManager@th095@@SI?AW4ChainCallbackResult@2@PAX@Z"
 target_address = 0x00417970
 size = 0x2D
 relocations = [
   { offset = 0x8, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
-  { offset = 0x25, type = "REL32", symbol = "?Update@PhotoFrontManagerView@th095@@QAE?AW4ChainCallbackResult@2@XZ", target = 0x004175B0 },
+  { offset = 0x25, type = "REL32", symbol = "?Update@PhotoFrontManager@th095@@QAE?AW4ChainCallbackResult@2@XZ", target = 0x004175B0 },
 ]
 
 [units.photo-front-on-draw]
 source = "src/PhotoFront.cpp"
 object = "build/matching/PhotoFront.obj"
 profile = ["/MT", "/EHsc", "/Gs", "/DNDEBUG", "/Zi", "/Gy", "/GF", "/Oi", "/Gr", "/Od", "/Ob1", "/I", "src"]
-functions = ["th095::PhotoFrontManagerView::OnDraw"]
-symbol = "?OnDraw@PhotoFrontManagerView@th095@@SI?AW4ChainCallbackResult@2@PAX@Z"
+functions = ["th095::PhotoFrontManager::OnDraw"]
+symbol = "?OnDraw@PhotoFrontManager@th095@@SI?AW4ChainCallbackResult@2@PAX@Z"
 target_address = 0x004179A0
 size = 0x2D
 relocations = [
   { offset = 0x8, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
-  { offset = 0x25, type = "REL32", symbol = "?Draw@PhotoFrontManagerView@th095@@QAE?AW4ChainCallbackResult@2@XZ", target = 0x00417920 },
+  { offset = 0x25, type = "REL32", symbol = "?Draw@PhotoFrontManager@th095@@QAE?AW4ChainCallbackResult@2@XZ", target = 0x00417920 },
 ]
 
 [units.photo-bullet-spawn-pattern]

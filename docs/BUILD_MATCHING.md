@@ -513,7 +513,7 @@ configuration with an inline constructor that calls `Initialize`; flattening
 either member removes the target's temporary pointer home. The canonical
 `photo-game-task-constructor` unit enforces all 148 bytes and three relocations.
 
-`PhotoFrontManagerView::Initialize @ 0x004170F0` is the positive repeated-phase
+`PhotoFrontManager::Initialize @ 0x004170F0` is the positive repeated-phase
 exception for a large compiler-local reservation. Its target `0x134` frame has
 all shallow VM-id/CreateVm homes within `EBP-0x04..-0x28`, then no EBP/ESP
 references anywhere in `EBP-0x2C..-0x130` (`0x108` bytes), followed by hidden
@@ -1270,7 +1270,7 @@ The target has no EBP/ESP references anywhere in `EBP-0x38..-0x13C`, a full
 `0x108` interval.  Its shallow semantic locals end at `-0x34`, outer `this` is
 at `-0x140`, and all 92 genuine per-emission `AnmVm *` homes occupy the deeper
 lane.  The current policy-clean source emits all 2,234 target mnemonics but is
-gapless at frame `0x1A8`.  `PhotoFrontManagerView::Initialize` independently
+gapless at frame `0x1A8`.  `PhotoFrontManager::Initialize` independently
 repeats this exact shallow-to-hidden-`this` `0x108` boundary and is now an exact
 positive oracle, so the reservation size/boundary is independently attested.
 However, Build still needs a correct semantic source placement: a plain phase on
@@ -1716,7 +1716,7 @@ The earlier `PhotoStageDisplayView::Build @ 0x0042C5C0` hidden-receiver barrier 
 
 The closing source uses the real counter side effect directly in the indexed lvalue: `&g_PhotoStageState->displayVms[displayVmCount++]`. No extra pointer local is introduced. VC7.1 now emits the target `compute pointer -> spill -> reload -> call` sequence at every emission while classifying all 92 spill values as compiler `tv` homes. The resulting physical order is exactly `this @ EBP-0x140`, then the 92 pointer homes at `-0x144..-0x2B0`. The final hand-written emission must use the same postfix-index source shape; converting only the macro call sites leaves four comparable bytes wrong.
 
-The remaining `0x108` shallow-to-hidden-`this` interval is not licensed by Build alone. Exact `PhotoFrontManagerView::Initialize` independently repeats the same target boundary and already binds it to the first real direct `InitializeVm` frontend. Build adds an important VC7.1 allocation-class refinement: one monolithic `0x108` class, a `0x104` class, `0x100`, and `0xFC` controls all preserve the 8,560-byte extent but retain the wrong receiver/value ordering. Splitting the proven interval into `0x100` plus one four-byte class immediately before the first real display emission yields the exact target class ordering without changing emitted semantics. This is a compiler-phase reproduction backed by the independent FrontInf target, not a general license for frame padding.
+The remaining `0x108` shallow-to-hidden-`this` interval is not licensed by Build alone. Exact `PhotoFrontManager::Initialize` independently repeats the same target boundary and already binds it to the first real direct `InitializeVm` frontend. Build adds an important VC7.1 allocation-class refinement: one monolithic `0x108` class, a `0x104` class, `0x100`, and `0xFC` controls all preserve the 8,560-byte extent but retain the wrong receiver/value ordering. Splitting the proven interval into `0x100` plus one four-byte class immediately before the first real display emission yields the exact target class ordering without changing emitted semantics. This is a compiler-phase reproduction backed by the independent FrontInf target, not a general license for frame padding.
 
 The canonical `photo-stage-display-build` unit replays all 8,560 authored bytes, 7,288/7,288 non-relocation comparable bytes, all 2,234 target mnemonics, and all 318 relocations. A cold replay from the same rebuilt `PhotoStage.obj` keeps `photo-stage-update`, `photo-stage-update-callback`, `photo-stage-save-photo`, `photo-stage-display-vm`, and `photo-stage-capture-pixels` exact.
 

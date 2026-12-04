@@ -409,7 +409,7 @@ i32 PhotoGameTaskView::InitializeSubsystems()
     {
         return ZUN_ERROR;
     }
-    this->front = PhotoFrontManagerView::Create();
+    this->front = PhotoFrontManager::Create();
     if (this->front == NULL)
     {
         return ZUN_ERROR;

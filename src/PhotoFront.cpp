@@ -28,7 +28,7 @@ struct PhotoFrontUpdateLocals
     i32 alpha;
 };
 
-PhotoFrontManagerView *g_PhotoFrontManager; // Retail 0x004BDDC4
+PhotoFrontManager *g_PhotoFrontManager; // Retail 0x004BDDC4
 
 i32 LoadPhotoFrontAnm()
 {
@@ -53,14 +53,14 @@ i32 ReleasePhotoFrontAnm()
     return ZUN_SUCCESS;
 }
 
-PhotoFrontManagerView::PhotoFrontManagerView()
+PhotoFrontManager::PhotoFrontManager()
 {
     utils::DebugPrint("initialize FrontInf\n");
-    memset(this, 0, sizeof(PhotoFrontManagerView));
+    memset(this, 0, sizeof(PhotoFrontManager));
     g_PhotoFrontManager = this;
 }
 
-PhotoFrontManagerView::~PhotoFrontManagerView()
+PhotoFrontManager::~PhotoFrontManager()
 {
     utils::DebugPrint("shitdown FrontInf\n");
     g_Chain.Cut(this->calcChain);
@@ -69,13 +69,13 @@ PhotoFrontManagerView::~PhotoFrontManagerView()
     g_PhotoFrontManager = NULL;
 }
 
-static __forceinline void PhotoFrontInitializeFirstVmPhase(PhotoFrontManagerView *front)
+static __forceinline void PhotoFrontInitializeFirstVmPhase(PhotoFrontManager *front)
 {
     u8 compilerStorage[0x108];
     front->frontAnm->InitializeVm(&front->vms[0], 4);
 }
 
-i32 PhotoFrontManagerView::Initialize()
+i32 PhotoFrontManager::Initialize()
 {
     PhotoAnmVmId vmIds[4];
 
@@ -125,48 +125,43 @@ i32 PhotoFrontManagerView::Initialize()
     return ZUN_SUCCESS;
 }
 
-PhotoFrontManagerView *PhotoFrontManagerView::Create()
+PhotoFrontManager *PhotoFrontManager::Create()
 {
     struct
     {
-        PhotoFrontManagerView *front;
+        PhotoFrontManager *front;
         ChainElem *elem;
     } locals;
 
-#define front locals.front
-#define elem locals.elem
-
-    front = new PhotoFrontManagerView();
-    if (front->Initialize() != ZUN_SUCCESS)
+    locals.front = new PhotoFrontManager();
+    if (locals.front->Initialize() != ZUN_SUCCESS)
     {
         goto failure;
     }
 
-    elem = g_Chain.CreateElem(PhotoFrontManagerView::OnUpdate);
-    elem->arg = front;
-    g_Chain.AddToCalcChain(elem, 0x11);
-    front->calcChain = elem;
+    locals.elem = g_Chain.CreateElem(PhotoFrontManager::OnUpdate);
+    locals.elem->arg = locals.front;
+    g_Chain.AddToCalcChain(locals.elem, 0x11);
+    locals.front->calcChain = locals.elem;
 
-    elem = g_Chain.CreateElem(PhotoFrontManagerView::OnDraw);
-    elem->arg = front;
-    g_Chain.AddToDrawChain(elem, 0x14);
-    front->drawChain = elem;
-    return front;
+    locals.elem = g_Chain.CreateElem(PhotoFrontManager::OnDraw);
+    locals.elem->arg = locals.front;
+    g_Chain.AddToDrawChain(locals.elem, 0x14);
+    locals.front->drawChain = locals.elem;
+    return locals.front;
 
 failure:
-    if (front != NULL)
+    if (locals.front != NULL)
     {
-        delete front;
-        front = NULL;
+        delete locals.front;
+        locals.front = NULL;
     }
-#undef elem
-#undef front
     return NULL;
 }
 
-void PhotoFrontManagerView::Destroy()
+void PhotoFrontManager::Destroy()
 {
-    PhotoFrontManagerView *front = this;
+    PhotoFrontManager *front = this;
     if (front != NULL)
     {
         delete front;
@@ -174,7 +169,7 @@ void PhotoFrontManagerView::Destroy()
     }
 }
 
-ChainCallbackResult PhotoFrontManagerView::Update()
+ChainCallbackResult PhotoFrontManager::Update()
 {
     PhotoFrontUpdateLocals locals;
 
@@ -273,7 +268,7 @@ ChainCallbackResult PhotoFrontManagerView::Update()
     return CHAIN_CALLBACK_RESULT_CONTINUE;
 }
 
-ChainCallbackResult PhotoFrontManagerView::Draw()
+ChainCallbackResult PhotoFrontManager::Draw()
 {
     u32 vmIndex;
 
@@ -287,22 +282,22 @@ ChainCallbackResult PhotoFrontManagerView::Draw()
     return CHAIN_CALLBACK_RESULT_CONTINUE;
 }
 
-ChainCallbackResult __fastcall PhotoFrontManagerView::OnUpdate(void *argument)
+ChainCallbackResult __fastcall PhotoFrontManager::OnUpdate(void *argument)
 {
     if (g_RuntimeGlobalStateOwner->gameplayLoadActive != 0)
     {
         return CHAIN_CALLBACK_RESULT_CONTINUE;
     }
-    return static_cast<PhotoFrontManagerView *>(argument)->Update();
+    return static_cast<PhotoFrontManager *>(argument)->Update();
 }
 
-ChainCallbackResult __fastcall PhotoFrontManagerView::OnDraw(void *argument)
+ChainCallbackResult __fastcall PhotoFrontManager::OnDraw(void *argument)
 {
     if (g_RuntimeGlobalStateOwner->gameplayLoadActive != 0)
     {
         return CHAIN_CALLBACK_RESULT_CONTINUE;
     }
-    return static_cast<PhotoFrontManagerView *>(argument)->Draw();
+    return static_cast<PhotoFrontManager *>(argument)->Draw();
 }
 
 } // namespace th095

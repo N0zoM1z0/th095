@@ -14,7 +14,7 @@ struct Background;
 struct PhotoBulletManagerView;
 struct PhotoEffectManager;
 struct PhotoEnemyManagerView;
-struct PhotoFrontManagerView;
+struct PhotoFrontManager;
 struct PhotoGameUpdateView;
 struct PhotoItemManagerView;
 struct PhotoStageStateView;
@@ -31,7 +31,7 @@ struct PhotoCompletionStateTaskView
 struct PhotoGameTaskView
 {
     Background *background;                 // +0x000
-    PhotoFrontManagerView *front;            // +0x004
+    PhotoFrontManager *front;            // +0x004
     PhotoBulletManagerView *bullets;         // +0x008
     PhotoGameUpdateView *player;             // +0x00c
     ReplayManager *replay;                   // +0x010
