@@ -2415,6 +2415,18 @@ A switch storing its selector keeps the store even when every label leads to
 the same body. See `phase-cursor/` and `c2-trace/logical-all-three.trace` under
 `.analysis/controller-get-input/`.
 
+A hardware watchpoint shows that the first discarded load is unlinked by
+`0x10796C9F`, on the `0x10793AE6` path. The frame decision at `0x10775120`
+precedes this cleanup. The discarded-`bool` control reserves one byte at
+`EBP-0x11D` and rounds the frame to `0x120`; a discarded wide operand reserves
+eight bytes after `inputIndex` and reaches `0x124`. The wide shift retains a
+helper call, but pure wide addition also retains both stores after the
+comparisons disappear. Deep integer expressions that force scratch spills
+retain their stack stores too. The cleanup can leave an already allocated
+frame and delete pure register work, but these probes do not show it deleting
+the temporary's defining stores. See `c2-trace/*-discard-order.log` and the
+`phase-cursor/` lowering controls.
+
 SDK C-interface controls compiled through both `/TC` and `/TP` have identical
 bodies and relocation records in their diagnostic carrier. They both retain
 the baseline `0x11C` frame and Win32 EAX start, so changing the frontend dialect
