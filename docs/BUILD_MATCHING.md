@@ -2542,9 +2542,13 @@ whether either Up binding is active, reacquisition reports readiness before
 window close, and the last gameplay-key update reports gameplay activity.
 The caller ignores these return values. The helper side effects remain, the
 return branches disappear, and all 22 fields and 2,573/2,574 comparable
-bytes agree. Only `+0x5` still differs. Widening the capture return alone
-leaves the frame unchanged, while routing it through `switch` retains a
-selector store and changes the body. See
+bytes agree. Only `+0x5` still differs. Replacing each diagnostic return
+with ordinary live key-mask expressions did not preserve this schedule:
+operand order and threshold tests change registers, but not to retail's
+sequence. See `c2-temps/ordinary-mask-boundaries.py`.
+
+Widening the capture return alone leaves the frame unchanged. Routing it
+through `switch` retains a selector store and changes the body. See
 `c2-temps/conditional-return-paths.py` and `branch-status-live-conditions-compare.json`.
 
 The remaining gap is not a return-width or cross-TU inlining choice. Chained
@@ -2633,11 +2637,13 @@ Returning the arithmetic value without comparing it removes both the stores
 and the reservation when the caller ignores the result. An unsigned Win32
 status-to-float comparison instead allocates one eight-byte home via the
 same allocator. Its `fild` still reads that home, like the exact
-`Rng::GetRandomF32`. In a scan of target bodies with an immediate ECX/EDX
-home, GetInput was the only one with a wholly untouched dword below that
-home, even when looking for holes above the deepest access. See
-`c2-temps/{axis-projection,unsigned-conversion,postparameter-holes}.py`
-and `c2-trace/backend-temp-origin.py`.
+`Rng::GetRandomF32`. Branching solely to `__assume(0)` on an unsigned-to-float
+range check still emits both stores, `fild`, and `fcomp`; it does not behave
+like the narrow integer assumption. In a scan of target bodies with an
+immediate register-argument home, GetInput was the only one with a wholly
+untouched dword below that home. See `c2-temps/{axis-projection,
+unsigned-conversion,conversion-assume-edge,postparameter-holes}.py` and
+`c2-trace/backend-temp-origin.py`.
 
 An inline history increment returning `inputBitIndex++` keeps the old-index
 store even when the caller discards the result. Unlike the live postfix
