@@ -742,6 +742,13 @@ world position, and pass raw subroutine IDs even with operand flag 0 set.
 Opcode 85 walks all 128 compact slots, deactivating non-photo targets without
 restarting the retained targets. See [SEM-536](SEMANTIC_HISTORY.md#sem-536--name-ecl-enemy-spawn-and-reset-opcodes).
 
+**ECL shot cadence (SEM-537).** Opcode 86 is the first of nine consecutive
+shot opcodes; subtracting it produces the BulletInf aim mode. Deferral copies
+the `0x2C` record, not the resolved operands. The cadence consumer resolves
+them again against the active context. Setting an interval of zero leaves the
+timer storage unchanged, and disabling deferral does not clear the cache.
+See [SEM-537](SEMANTIC_HISTORY.md#sem-537--share-the-ecl-shot-opcode-vocabulary).
+
 **ECL interactions (SEM-535).** Opcodes 77/78 write X and Y, leaving each
 size record's Z alone. Opcode 79 replaces the six controlled bits; 80 and
 81 apply or clear only the selected bits, across both control words. Opcode

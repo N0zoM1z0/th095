@@ -21006,3 +21006,18 @@ Retail and both normal links agree on 63 cases covering both spawn forms and
 the reset traversal. Exact and normal RunEcl comparisons preserve all 27,747
 bytes and 647 relocation destinations, with 166 private label spellings
 updated. Evidence is in `.analysis/ecl-spawn-reset-opcodes/`.
+
+### SEM-537 — share the ECL shot opcode vocabulary
+
+`EclShotOpcode.hpp` names 86–94 in BulletInf aim-mode order. The immediate
+and deferred dispatcher subtracts the same named first opcode to obtain the
+mode. Opcodes 95/96 select a shot interval and zero or randomize its phase
+only when nonzero. Opcodes 97/98 toggle deferral without altering the cached
+record or cadence. The script wire fields and `0x2C` cached extent are unchanged.
+
+Both affected exact units pass, including all of RunEcl's tables and
+relocations. The normal shot dispatcher emits the same code and references;
+normal RunEcl independently matches the complete target extent. Retail and
+both link orders agree on 276 cases covering all nine modes, literal and
+resolved operands, cached records, deferred operand resolution, and cadence
+at full and half speed. Evidence is in `.analysis/ecl-shot-opcodes/`.

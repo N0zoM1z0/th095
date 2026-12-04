@@ -5,6 +5,7 @@
 #include "PhotoGamePlayer.hpp"
 #include "EclInstruction.hpp"
 #include "ecl/EclOperands.hpp"
+#include "ecl/EclShotOpcode.hpp"
 
 namespace th095
 {
@@ -37,7 +38,7 @@ void __fastcall DispatchShotInstruction(PhotoEnemyView *enemy, EclShotInstructio
     descriptor->bulletType = (instruction->header.operandFlags & 1)
         ? EclOperands::ResolveInt(enemy, packed)
         : packed;
-    descriptor->aimMode = instruction->header.opcode - 0x56;
+    descriptor->aimMode = instruction->header.opcode - ECL_OPCODE_SHOOT_FAN_AIMED;
     descriptor->count1 = (instruction->header.operandFlags & 4)
         ? EclOperands::ResolveInt(enemy, args->count1)
         : args->count1;

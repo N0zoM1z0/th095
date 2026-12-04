@@ -1,14 +1,14 @@
 // TH095 target-order high opcode body.  This file is included lexically
 // inside PhotoEnemyEclManagerView::RunEcl so VC7 owns one shared frame and jump table.
-    case 86:
-    case 87:
-    case 88:
-    case 89:
-    case 90:
-    case 91:
-    case 92:
-    case 93:
-    case 94:
+    case ECL_OPCODE_SHOOT_FAN_AIMED:
+    case ECL_OPCODE_SHOOT_FAN:
+    case ECL_OPCODE_SHOOT_CIRCLE_AIMED:
+    case ECL_OPCODE_SHOOT_CIRCLE:
+    case ECL_OPCODE_SHOOT_OFFSET_CIRCLE_AIMED:
+    case ECL_OPCODE_SHOOT_OFFSET_CIRCLE:
+    case ECL_OPCODE_SHOOT_RANDOM_ANGLE:
+    case ECL_OPCODE_SHOOT_RANDOM_SPEED:
+    case ECL_OPCODE_SHOOT_RANDOM:
         if (enemy->life <= 0)
             break;
         if (enemy->control.deferShotInstruction)
@@ -40,13 +40,13 @@
         break;
     }
 
-    case 95:
+    case ECL_OPCODE_SET_SHOT_INTERVAL:
         enemy->shootIntervalFrames = ECL_READ_INT(0);
         if (enemy->shootIntervalFrames != 0)
             InitializeEclTargetTimer(&enemy->shootIntervalTimer);
         break;
 
-    case 96:
+    case ECL_OPCODE_SET_SHOT_INTERVAL_RANDOM_PHASE:
         enemy->shootIntervalFrames = ECL_READ_INT(0);
         if (enemy->shootIntervalFrames != 0)
             enemy->shootIntervalTimer =
@@ -54,10 +54,10 @@
                     enemy->shootIntervalFrames);
         break;
 
-    case 97:
+    case ECL_OPCODE_ENABLE_SHOT_DEFERRAL:
         enemy->control.deferShotInstruction = 1;
         break;
-    case 98:
+    case ECL_OPCODE_DISABLE_SHOT_DEFERRAL:
         enemy->control.deferShotInstruction = 0;
         break;
 

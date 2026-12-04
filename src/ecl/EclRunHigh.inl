@@ -2,6 +2,7 @@
 
 #include "../PhotoStraightLaserArgs.hpp"
 #include "../PhotoRotatingLaserArgs.hpp"
+#include "EclShotOpcode.hpp"
 
 // Helpers and lexical operand access for the TH095 high handlers.
 namespace th095
