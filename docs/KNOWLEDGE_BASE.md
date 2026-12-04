@@ -737,6 +737,11 @@ nonpositive duration, while its timed path takes the same absolute angle as
 its timer. The named motion handlers use the existing compact enemy fields;
 see [SEM-534](SEMANTIC_HISTORY.md#sem-534--name-enemy-movement-opcodes).
 
+**ECL population (SEM-536).** Spawn opcodes 83/84 use local position, not
+world position, and pass raw subroutine IDs even with operand flag 0 set.
+Opcode 85 walks all 128 compact slots, deactivating non-photo targets without
+restarting the retained targets. See [SEM-536](SEMANTIC_HISTORY.md#sem-536--name-ecl-enemy-spawn-and-reset-opcodes).
+
 **ECL interactions (SEM-535).** Opcodes 77/78 write X and Y, leaving each
 size record's Z alone. Opcode 79 replaces the six controlled bits; 80 and
 81 apply or clear only the selected bits, across both control words. Opcode

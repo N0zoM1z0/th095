@@ -227,7 +227,7 @@ enter_subroutine:
                       ECL_READ_INT(0));
         break;
 
-    case 83:
+    case ECL_OPCODE_SPAWN_ENEMY_AT_SELF:
         if (enemy->life > 0)
         {
             g_PhotoEnemyManager->SpawnWithContext(
@@ -238,34 +238,34 @@ enter_subroutine:
         }
         break;
 
-    case 84:
+    case ECL_OPCODE_SPAWN_ENEMY_AT_OFFSET:
         if (enemy->life > 0)
         {
-            SpawnPacketSmall packet;
+            SpawnAtOffsetOperands packet;
             PhotoEnemyView *spawned;
             {
                 Float3 position;
                 memcpy(&packet, instruction->operands, sizeof(packet));
                 position.x = (instruction->operandFlags & (1U << 1))
-                    ? enemy->ResolveFloat(packet.position.x)
-                    : packet.position.x;
+                    ? enemy->ResolveFloat(packet.offset.x)
+                    : packet.offset.x;
                 position.y = (instruction->operandFlags & (1U << 2))
-                    ? enemy->ResolveFloat(packet.position.y)
-                    : packet.position.y;
+                    ? enemy->ResolveFloat(packet.offset.y)
+                    : packet.offset.y;
                 position.z = (instruction->operandFlags & (1U << 3))
-                    ? enemy->ResolveFloat(packet.position.z)
-                    : packet.position.z;
+                    ? enemy->ResolveFloat(packet.offset.z)
+                    : packet.offset.z;
                 position += enemy->position;
                 spawned =
-                g_PhotoEnemyManager->SpawnWithContext(
-                    packet.eclSubroutineId, &position, 10, 0, 0,
-                    &enemy->activeEclContext->scriptState);
+                    g_PhotoEnemyManager->SpawnWithContext(
+                        packet.subroutineId, &position, 10, 0, 0,
+                        &enemy->activeEclContext->scriptState);
             }
             (void)spawned;
         }
         break;
 
-    case 85:
+    case ECL_OPCODE_RESET_NON_PHOTO_TARGETS:
         PhotoEnemyManagerView::ResetNonPhotoTargets(g_PhotoEnemyManager);
         break;
 

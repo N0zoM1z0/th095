@@ -1,6 +1,6 @@
 # TH095 reconstruction handoff
 
-Continue on `semantic-readable` from semantic checkpoint SEM-535. The target
+Continue on `semantic-readable` from semantic checkpoint SEM-536. The target
 is the original Japanese TH095 v1.02a at `resources/th095.exe`, pinned by
 `config/target.toml`.
 Use [Factory's runtime](SHARED_TOOLS.md), VC7.1 build 3077, and the [bounded
@@ -22,9 +22,9 @@ workflow](RE_WORKFLOW.md). Get live totals with
 
 ## Next bounded task
 
-TH095 dispatch now names the implemented opcodes through 82. Next distinguish
-83–85's spawn and reset paths, then follow the shot family from RunEcl's
-86–94 dispatch through the cached instruction and aim mode. Keep unproved
+TH095 dispatch now names the implemented opcodes through 85. Next follow
+the shot family from RunEcl's 86–94 dispatch through the cached instruction,
+aim-mode translation, and cadence path. Keep unproved
 control bits and the non-null publisher for EnemyInf `+0x4DFC` unknown.
 The POD handle boundary still affects VC7.1 in front-end consumers. The ANM
 preload lock addresses an observed race; Result Screen state 10 still has no
@@ -38,8 +38,8 @@ established writer.
   `scripts/runtime-diff.py` are separate work. The SEM-341 stash is historical;
   do not apply it on top of this source.
 - Current normal PE/map pairs are in
-  `build/position-independence/ecl-interaction-opcodes/{regular,reordered}/`.
-  `.analysis/ecl-interaction-opcodes/build-normal.py` layers SEM-525/526,
+  `build/position-independence/ecl-spawn-reset-opcodes/{regular,reordered}/`.
+  `.analysis/ecl-spawn-reset-opcodes/build-normal.py` layers SEM-525/526,
   Controller, front-end VM changes and ECL naming on the base normal objects.
   A bare `--link-only` on the base cache omits those updates. If caches are
   absent, build a fresh normal object set with `python3 scripts/build-whole.py`

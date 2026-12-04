@@ -12,12 +12,19 @@ namespace EclRunHigh
 void __fastcall DispatchShotInstruction(
     PhotoEnemyView *enemy, EclShotInstruction *instruction);
 
-struct SpawnPacketSmall
+enum EclEnemyPopulationOpcode
 {
-    i32 eclSubroutineId;
-    Float3 position;
+    ECL_OPCODE_SPAWN_ENEMY_AT_SELF = 83,
+    ECL_OPCODE_SPAWN_ENEMY_AT_OFFSET = 84,
+    ECL_OPCODE_RESET_NON_PHOTO_TARGETS = 85,
 };
-C_ASSERT(sizeof(SpawnPacketSmall) == 0x10);
+
+struct SpawnAtOffsetOperands
+{
+    i32 subroutineId; // Raw even when operand flag 0 is set.
+    Float3 offset;
+};
+C_ASSERT(sizeof(SpawnAtOffsetOperands) == 0x10);
 
 // The two effect packets have distinct profile-independent owners.  Do not
 // merge their overlapping prefixes: PhotoStraightLaserSpawnArgs is 0x28 and

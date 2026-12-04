@@ -20992,3 +20992,17 @@ Retail and both normal links pass 16 size-write cases, 792 mask cases, and
 RunEcl match the full 27,747-byte extent and all 647 relocation destinations;
 166 private label spellings change. Evidence is in
 `.analysis/ecl-interaction-opcodes/`.
+
+### SEM-536 — name ECL enemy spawn and reset opcodes
+
+Opcode 83 spawns at the caller's local position; 84 adds three independently
+resolved offsets. Both require positive caller life, pass the raw subroutine
+ID regardless of operand flags, and pass the caller's script state to
+`SpawnWithContext`. The 16-byte opcode-84 payload now names its offset fields.
+Opcode 85 does not check caller life: it walks the manager pool and deactivates
+slots that are not photo targets, without restarting the photo targets' ECL.
+
+Retail and both normal links agree on 63 cases covering both spawn forms and
+the reset traversal. Exact and normal RunEcl comparisons preserve all 27,747
+bytes and 647 relocation destinations, with 166 private label spellings
+updated. Evidence is in `.analysis/ecl-spawn-reset-opcodes/`.
