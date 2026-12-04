@@ -21425,3 +21425,24 @@ relocations reach `AnmLoaded::CreateVm`, and the factory registers the two
 canonical callbacks. Both links match retail on 48 initialization, 56
 completion-timer and four draw-gate cases. Evidence is in
 `.analysis/photo-front-typed/`.
+
+### SEM-563 — use canonical ANM calls in the photo camera
+
+The camera calls `AnmManager` directly for lookup, interrupt, deletion and
+ordinary positioning. These manager calls pass a handle by value; unlike
+`AnmVmId::GetVm`, a lookup miss does not clear the camera's stored handle.
+The viewfinder uses `AnmVm::drawEnabled`, and PlayerInf stores a real
+`AnmLoaded *` rather than a view alias. Only the translation units that
+need the `CreateVm` emission adapter include it.
+
+The focus effect still uses a caller-provided slot for the world-VM
+return. Discarding a POD return placed it at `EBP-0x10` rather than the
+retail `EBP-4` and displaced three other locals. Assigning that return
+added a copy and grew `UpdateCharge` from 982 to 987 bytes. The renamed
+fieldless adapter still calls `AnmLoaded::CreateVmAtWorld`.
+
+All 282 exact units across 22 affected sources pass. Both normal links
+preserve executable code and writable data, and agree with retail on 384
+charge cases and 20 draw/lookup cases. The focus-effect call reaches the
+canonical callee with the retail return slot and the player's world
+position. Evidence is in `.analysis/photo-world-return/`.

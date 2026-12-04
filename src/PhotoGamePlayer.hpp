@@ -86,7 +86,7 @@ typedef char PhotoPlayerFrameStateSizeIs34[
 struct PhotoGameUpdateView
 {
     PhotoPlayerMode mode;
-    PhotoAnmLoadedView *effectAnm;
+    AnmLoaded *effectAnm;
     AnmVm effectVm;
     PhotoPlayerMovementDirection movementState;
     PhotoPlayerCameraTrackingMode cameraTrackingMode;

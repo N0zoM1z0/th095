@@ -2,7 +2,6 @@
 #define TH095_PHOTO_CAMERA_HPP
 
 #include "AnmManager.hpp"
-#include "PhotoAnmCreateVmEmission.hpp"
 #include "PhotoAnmVmId.hpp"
 #include "PhotoCameraMode.hpp"
 #include "PhotoScoreBreakdown.hpp"
@@ -13,11 +12,6 @@ namespace th095
 struct PhotoBulletView;
 // Compiler-only four-byte equality temporary; this is not handle storage.
 struct PhotoAnmVmIdValue;
-
-typedef AnmLoaded PhotoAnmLoadedView;
-
-typedef char PhotoAnmLoadedViewSizeIs1C[
-    (sizeof(PhotoAnmLoadedView) == 0x1c) ? 1 : -1];
 
 enum PhotoCameraChargeUiState
 {

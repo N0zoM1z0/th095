@@ -1,19 +1,19 @@
-// Compiler-emission adapter for PhotoCamera's script-0x124 spawn only.  The
-// canonical storage and semantic receiver is AnmLoaded; spelling the call as
-// CreateVmAtWorld makes VC7 construct a non-target AnmVmId return temporary.
-// Both decorations resolve to the canonical target at 0x00445060.
+// UpdateCharge passes its own return slot for the focus effect (script 0x124).
+// VC7.1 puts a discarded POD return in a different stack slot; assigning it
+// instead adds a copy. Keep the supplied slot and bind canonical
+// AnmLoaded::CreateVmAtWorld at 0x00445060.
 namespace th095
 {
 
-struct PhotoAnmSpawnerView
+struct PhotoWorldVmEmissionAdapter
 {
-    void SpawnInto(PhotoAnmVmId *output, i32 script, Float3 *position);
+    void CreateVmAtWorldInto(PhotoAnmVmId *output, i32 script, Float3 *position);
 };
 
 } // namespace th095
 
-#pragma comment(linker, "/alternatename:?SpawnInto@PhotoAnmSpawnerView@th095@@QAEXPAUPhotoAnmVmId@2@HPAUFloat3@2@@Z=?CreateVmAtWorld@AnmLoaded@th095@@QAE?AUAnmVmId@2@HPAUFloat3@2@@Z")
+#pragma comment(linker, "/alternatename:?CreateVmAtWorldInto@PhotoWorldVmEmissionAdapter@th095@@QAEXPAUPhotoAnmVmId@2@HPAUFloat3@2@@Z=?CreateVmAtWorld@AnmLoaded@th095@@QAE?AUAnmVmId@2@HPAUFloat3@2@@Z")
 
 #define TH095_PHOTO_BULLET_SPAWN_WORLD(anm, output, script, position) \
-    reinterpret_cast<::th095::PhotoAnmSpawnerView *>(anm)->SpawnInto( \
+    reinterpret_cast<::th095::PhotoWorldVmEmissionAdapter *>(anm)->CreateVmAtWorldInto( \
         output, script, position)

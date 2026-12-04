@@ -596,13 +596,13 @@ def check_photo_bullet_owner() -> None:
     )
     if "TH095_MATCH_EXACT" in camera_emission or "DIFFBUILD" in camera_emission:
         fail("PhotoCamera bullet emission adapter must not contain a second profile split")
-    if len(re.findall(r"\bstruct\s+PhotoAnmSpawnerView\s*\{", camera_emission)) != 1:
+    if len(re.findall(r"\bstruct\s+PhotoWorldVmEmissionAdapter\s*\{", camera_emission)) != 1:
         fail("PhotoCamera bullet emission adapter must define one fieldless receiver")
-    adapter_start = camera_emission.index("struct PhotoAnmSpawnerView")
+    adapter_start = camera_emission.index("struct PhotoWorldVmEmissionAdapter")
     adapter_body = braced_body_after(
-        camera_emission, adapter_start, "PhotoAnmSpawnerView"
+        camera_emission, adapter_start, "PhotoWorldVmEmissionAdapter"
     )
-    if "void SpawnInto(PhotoAnmVmId *output, i32 script, Float3 *position);" not in adapter_body:
+    if "void CreateVmAtWorldInto(PhotoAnmVmId *output, i32 script, Float3 *position);" not in adapter_body:
         fail("PhotoCamera bullet emission adapter lost its compiler-proved call ABI")
     for owner_token in (
         "unknown0000",
@@ -621,7 +621,7 @@ def check_photo_bullet_owner() -> None:
             )
     required_camera_alias = (
         "/alternatename:"
-        "?SpawnInto@PhotoAnmSpawnerView@th095@@"
+        "?CreateVmAtWorldInto@PhotoWorldVmEmissionAdapter@th095@@"
         "QAEXPAUPhotoAnmVmId@2@HPAUFloat3@2@@Z="
         "?CreateVmAtWorld@AnmLoaded@th095@@"
         "QAE?AUAnmVmId@2@HPAUFloat3@2@@Z"
@@ -689,7 +689,7 @@ def check_photo_bullet_owner() -> None:
         "?SetPhotoArea@Background@th095@@QAEXPBUFloat3@2@0@Z",
         "?CountNearbyTargets@PhotoBulletManagerView@th095@@QAEHPAUPhotoBulletVector@2@M@Z",
         "?CapturePhotoTargets@PhotoBulletManagerView@th095@@QAEPAUPhotoBulletView@2@PAUPhotoBulletVector@2@0@Z",
-        "?SpawnInto@PhotoAnmSpawnerView@th095@@QAEXPAUPhotoAnmVmId@2@HPAUFloat3@2@@Z",
+        "?CreateVmAtWorldInto@PhotoWorldVmEmissionAdapter@th095@@QAEXPAUPhotoAnmVmId@2@HPAUFloat3@2@@Z",
         "?CalculatePhotoScore@PhotoCameraState@th095@@QAEHPAUPhotoBulletView@2@PAUPhotoScoreBreakdownView@2@HH@Z",
     )
     for symbol in required_manifest:
@@ -3702,12 +3702,16 @@ def check_photo_camera_state_owner() -> None:
     if "typedef AnmVmId PhotoAnmVmId;" in handle:
         fail("PhotoCamera restored constructor-bearing AnmVmId storage")
 
-    if "typedef AnmLoaded PhotoAnmLoadedView;" not in header:
-        fail("Photo ANM receiver lost the canonical AnmLoaded owner")
-    if "struct PhotoAnmLoadedView" in header:
-        fail("PhotoCamera restored the duplicated ANM receiver layout")
-    if '#include "PhotoAnmCreateVmEmission.hpp"' not in header:
-        fail("PhotoCamera lost its named CreateVm emission boundary")
+    player = (SRC / "PhotoGamePlayer.hpp").read_text(encoding="utf-8")
+    if "AnmLoaded *effectAnm;" not in player:
+        fail("PlayerInf must store the canonical loaded ANM pointer")
+    for owner in (header, player):
+        if "PhotoAnmLoadedView" in owner or '#include "PhotoAnmCreateVmEmission.hpp"' in owner:
+            fail("Photo owner headers must not expose ANM proxies or emission declarations")
+    for filename in ("PhotoCamera.cpp", "PhotoGame.cpp", "PhotoFront.cpp"):
+        caller = (SRC / filename).read_text(encoding="utf-8")
+        if '#include "PhotoAnmCreateVmEmission.hpp"' not in caller:
+            fail(f"{filename} lost its direct CreateVm emission include")
     emission = (SRC / "PhotoAnmCreateVmEmission.hpp").read_text(encoding="utf-8")
     adapter_start = emission.index("struct PhotoAnmCreateVmEmissionAdapter")
     adapter_body = braced_body_after(
@@ -3807,10 +3811,10 @@ def check_photo_camera_state_owner() -> None:
         if retired in source:
             fail(f"PhotoCamera restored duplicate ANM manager ABI: {retired}")
     for fact in (
-        "static __forceinline const AnmVmId &PhotoAnmId(const i32 &value)",
-        "g_AnmManager->GetVm(PhotoAnmId(id))",
-        "g_AnmManager->SetInterrupt(PhotoAnmId(id), (interrupt))",
-        "g_AnmManager->MarkVmForDeletion(PhotoAnmId(id))",
+        "static __forceinline const AnmVmId &PhotoAnmId(const PhotoAnmVmId &id)",
+        "g_AnmManager->GetVm(PhotoAnmId(",
+        "g_AnmManager->SetInterrupt(",
+        "g_AnmManager->MarkVmForDeletion(",
         "g_AnmManager->SetPosition(",
         "struct PhotoAnmCreatedPositionEmissionAdapter",
         "?SetPosition@PhotoAnmCreatedPositionEmissionAdapter@th095@@",

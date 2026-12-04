@@ -1,5 +1,6 @@
 #include "ControllerInputSlot.hpp"
 #include "PhotoGamePlayer.hpp"
+#include "PhotoAnmCreateVmEmission.hpp"
 #include "Global.hpp"
 #include "PhotoStage.hpp"
 #include "PhotoBulletManager.hpp"
@@ -110,8 +111,7 @@ PhotoGameUpdateView::~PhotoGameUpdateView()
     g_Chain.Cut(this->drawPlayerChain);
     g_Chain.Cut(this->drawCameraChain);
     g_RuntimePlayerOwner = NULL;
-    g_AnmManager->MarkVmsForDeletion(
-        reinterpret_cast<AnmLoaded *>(this->effectAnm));
+    g_AnmManager->MarkVmsForDeletion(this->effectAnm);
     if (this->movementConfig != NULL)
     {
         PhotoPlayerMovementConfigView *movementConfig = this->movementConfig;
@@ -127,8 +127,7 @@ static __forceinline void PhotoGameSetStateTimerPhase(ZunTimer *timer)
 
 i32 PhotoGameUpdateView::Initialize()
 {
-    this->effectAnm = reinterpret_cast<PhotoAnmLoadedView *>(
-        g_AnmManager->PreloadAnm(7, "player.anm"));
+    this->effectAnm = g_AnmManager->PreloadAnm(7, "player.anm");
     if (this->effectAnm == NULL)
     {
         g_GameErrorContext.Log(

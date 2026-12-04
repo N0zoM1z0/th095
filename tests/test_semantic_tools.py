@@ -93,7 +93,7 @@ class SemanticProtocolGuardTests(unittest.TestCase):
         emission = (ROOT / "src" / "PhotoCameraBulletEmission.inl").read_text(
             encoding="utf-8"
         )
-        self.assertIn("struct PhotoAnmSpawnerView", emission)
+        self.assertIn("struct PhotoWorldVmEmissionAdapter", emission)
         self.assertIn("#define TH095_PHOTO_BULLET_SPAWN_WORLD", emission)
         self.assertIn("/alternatename:", emission)
         self.assertIn("0x00445060", emission)
