@@ -2417,9 +2417,11 @@ expression produces the original 2,655 bytes. TH10's exact poller packs keys
 with shifts and uses VC7.1 build 6030 with `/GL`. A pinned-linker control
 identifies Rich products `0x0063/0x0064` as LTCG C/C++, versus native
 `0x005F/0x0060`. TH10 records `0x0064` at 6030; neither retail TH095 nor TH09
-records either LTCG product. Adding `/GL` to TH095's 3077 Controller-only
-compile and linking with the unchanged normal object set leaves the entire
-2,655-byte nonrelocation shape, `0x11C` frame and first-key EAX unchanged.
+records either LTCG product. The mixed Rich records are not per-function
+attributions: for example, the pinned SDK's `User32.lib` and `WinMM.lib`
+already supply `0x005D` objects at builds 2067 and 2179 respectively. Adding
+`/GL` to TH095's 3077 Controller-only compile and linking with the unchanged
+normal object set leaves the entire 2,655-byte nonrelocation shape, `0x11C` frame and first-key EAX unchanged.
 See `c2-temps/rich-codegen-classes.py`. Further typed mask/return and buffer conversion
 probes do not reproduce the target register phase and frame either. Passing
 `inputIndex` through an inline poller by value, pointer or reference, and
@@ -2612,6 +2614,11 @@ an untouched eight bytes. See `c2-temps/{equal-status-joins,capture-use-edge,
 micro-alias-lowering}.py`.
 
 An ignored intrinsic `memcmp` also vanishes without a frame change.
+Using `__noop` for conditional diagnostic arguments leaves the function
+bytes and relocations unchanged; passing the same arguments to an empty
+inline function still emits their two merge stores. See
+`c2-temps/intrinsic-diagnostic-erasure.py`.
+
 Explicit `__fastcall` on the seven Controller APIs
 leaves their bytes and relocations unchanged when the TU defaults to `/Gd`
 or `/Gz` instead of `/Gr`; changing the inline helpers' conventions does not
