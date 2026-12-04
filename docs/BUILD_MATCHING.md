@@ -2366,10 +2366,22 @@ assembly listings under `build/controller-get-input/c2-trace/`.
 An explicit-frame scan of the current target finds one smaller gap of this
 kind: `GameWindow::Present @ 0x00420920` has four bytes below its deepest
 EBP access. Its inherited reproduction uses an unused local and offers no
-natural temporary-lowering precedent. Discarded ternaries, identical arms,
-inline aggregate/reference arguments and a helper-local `optimize("g", on)`
-also did not yield a micro-probe that reserves the extra frame without using
-it. The pragma on the caller changes its real local allocation instead.
+natural temporary-lowering precedent in build 3077. TH07's `Present`, though,
+shows the same four-byte gap with only a live pathname buffer and loop index:
+its receipt-bound `/Od /GL` object links to the `0x10C` frame, and the linked
+PDB locates the two named locals at `-0x108` and `-0x04`. TH08's corresponding
+body reserves `0x108` with no gap. Porting the TH07 status test and raw HOME
+edge check into a private build-3077 `Present` probe does not retain the gap.
+The direct comparison when removing TH095's unused local differs only at the
+frame immediate and keeps all 19 COFF relocation records. The TH07 case is
+worth isolating under its VC7.0 `/Od /GL` profile, rather than treating it as
+another inert-local example. See `c2-temps/adjacent-frames-vc70.log` and
+`c2-temps/present-control.py`.
+
+Discarded ternaries, identical arms, inline aggregate/reference arguments,
+and a helper-local `optimize("g", on)` did not leave unused frame space in
+the GetInput probes. The pragma on the caller changes its real local
+allocation instead.
 
 TH09 does provide a positive control with natural source: pinned `/O2`
 rebuilds of `DrawInner` and `DrawInnerFlippedX` match all 1,067 bytes and
