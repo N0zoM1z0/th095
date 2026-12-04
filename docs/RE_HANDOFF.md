@@ -1,6 +1,6 @@
 # TH095 reconstruction handoff
 
-Continue on `semantic-readable` from semantic checkpoint SEM-540. The target
+Continue on `semantic-readable` from semantic checkpoint SEM-541. The target
 is the original Japanese TH095 v1.02a at `resources/th095.exe`, pinned by
 `config/target.toml`.
 Use [Factory's runtime](SHARED_TOOLS.md), VC7.1 build 3077, and the [bounded
@@ -22,10 +22,11 @@ workflow](RE_WORKFLOW.md). Get live totals with
 
 ## Next bounded task
 
-TH095 dispatch names the implemented opcodes through 112. Next recover the
-life, completion timer and scheduled-call commands at 113–116. Trace the
-consumers of 116's second store before naming the destination. Keep unproved
-control bits and the non-null publisher for EnemyInf `+0x4DFC` unknown.
+TH095 dispatch names the implemented opcodes through 116 and the two related
+state commands 128/139. No reader of the timer payload at `+0x2CA4/+0x2CA8`
+has been established. Next recover 117–121: child-context replacement,
+immediate versus per-frame callbacks, the unproved bit write, and script time.
+Keep the non-null publisher for EnemyInf `+0x4DFC` unknown.
 The POD handle boundary still affects VC7.1 in front-end consumers. The ANM
 preload lock addresses an observed race; Result Screen state 10 still has no
 established writer.
@@ -38,8 +39,8 @@ established writer.
   `scripts/runtime-diff.py` are separate work. The SEM-341 stash is historical;
   do not apply it on top of this source.
 - Current normal PE/map pairs are in
-  `build/position-independence/ecl-target-dispatch-opcodes/{regular,reordered}/`.
-  `.analysis/ecl-target-dispatch-opcodes/build-normal.py` layers SEM-525/526,
+  `build/position-independence/ecl-timed-state-opcodes/{regular,reordered}/`.
+  `.analysis/ecl-timed-state-opcodes/build-normal.py` layers SEM-525/526,
   Controller, front-end VM changes and ECL naming on the base normal objects.
   A bare `--link-only` on the base cache omits those updates. If caches are
   absent, build a fresh normal object set with `python3 scripts/build-whole.py`

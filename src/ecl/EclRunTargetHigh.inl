@@ -141,14 +141,14 @@ enter_registered_subroutine:
         enemy->pendingEclSubroutineIndex = -1;
         goto restart_context;
 
-    case 113:
+    case ECL_OPCODE_SET_ALL_LIFE_VALUES:
         enemy->phaseStartingLife =
             enemy->life =
                 enemy->maximumLife =
                     ECL_READ_INT(0);
         break;
 
-    case 114:
+    case ECL_OPCODE_SET_COMPLETION_COUNTDOWN:
     {
         g_RuntimeGlobalStateOwner->completion.timer =
             g_RuntimeGlobalStateOwner->completion.completionActive =
@@ -156,15 +156,16 @@ enter_registered_subroutine:
         break;
     }
 
-    case 115:
+    case ECL_OPCODE_SCHEDULE_CALL_AT_PHOTO_INDEX:
         enemy->eclSchedule.photoIndices[ECL_READ_INT(0)] =
             ECL_READ_INT(1);
         enemy->eclSchedule.calls[ECL_READ_INT(0)].rawValue =
             ECL_READ_INT(2);
         break;
 
-    case 116:
+    case ECL_OPCODE_STORE_PAIR_AND_RESET_ECL_TIMER:
     {
+        // No reader of the two stored words has been established in TH095.
         enemy->pendingCallbackFrame = ECL_READ_INT(0);
         enemy->unknown2ca8 =
             ECL_READ_INT(1);
@@ -296,7 +297,7 @@ enter_registered_subroutine:
             instruction->operands[0].lowByte;
         break;
 
-    case 128:
+    case ECL_OPCODE_COPY_CAPTURE_ID_AND_RESET_ECL_TIMER:
     {
         enemy->unknown2ca8 =
             enemy->photoCaptureEclSubroutineId;
@@ -386,7 +387,7 @@ enter_registered_subroutine:
             enemy->minimumPlayerDistanceSquared;
         break;
 
-    case 139:
+    case ECL_OPCODE_SET_PHASE_STARTING_LIFE:
         enemy->phaseStartingLife = ECL_READ_INT(0);
         break;
 

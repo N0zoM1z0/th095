@@ -21073,3 +21073,20 @@ suppression and saturation, target publication and removal, and the raw
 capture ID. Retail and both normal links agree. Exact and independently
 compiled normal RunEcl cover all 27,747 bytes and 647 relocations; 166 private
 labels changed spelling. Evidence is in `.analysis/ecl-target-dispatch-opcodes/`.
+
+### SEM-541 — name ECL life, countdown and timed state commands
+
+Opcode 113 writes current, maximum and phase-starting life; 139 changes
+only phase-starting life. Opcode 114 writes the signed value to both the
+active task's completion gate and countdown. Opcode 115 schedules on a
+photo index; the consumer retires the threshold, passes the signed low
+halfword to context initialization, and resets the child and shot state.
+The two slot-index expressions remain independently resolved.
+
+Opcodes 116 and 128 reset the same ECL timer, but only 128 copies the capture
+ID. The names describe the writes rather than claiming a callback action:
+no reader of the words at `+0x2CA4/+0x2CA8` has been established. Retail and
+both normal layouts agree on 237 cases, including thresholds below, equal to,
+and above the current photo index, signed call IDs, and the active-task gate.
+Exact and independently compiled normal RunEcl preserve all 27,747 bytes and
+647 relocation destinations. Evidence is in `.analysis/ecl-timed-state-opcodes/`.
