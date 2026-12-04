@@ -145,20 +145,26 @@ low_advance_instruction:
                 progress = static_cast<f32>(entry->timer) / entry->duration;
                 switch (entry->easing)
                 {
-                case 1: progress = progress * progress; break;
-                case 2: progress = progress * progress * progress; break;
-                case 3: progress = progress * progress * progress * progress; break;
-                case 4:
+                case ECL_INTERPOLATION_IN_QUADRATIC:
+                    progress = progress * progress;
+                    break;
+                case ECL_INTERPOLATION_IN_CUBIC:
+                    progress = progress * progress * progress;
+                    break;
+                case ECL_INTERPOLATION_IN_QUARTIC:
+                    progress = progress * progress * progress * progress;
+                    break;
+                case ECL_INTERPOLATION_OUT_QUADRATIC:
                     progress = 1.0f - progress;
                     progress = progress * progress;
                     progress = 1.0f - progress;
                     break;
-                case 5:
+                case ECL_INTERPOLATION_OUT_CUBIC:
                     progress = 1.0f - progress;
                     progress = progress * progress * progress;
                     progress = 1.0f - progress;
                     break;
-                case 6:
+                case ECL_INTERPOLATION_OUT_QUARTIC:
                     progress = 1.0f - progress;
                     progress = progress * progress * progress * progress;
                     progress = 1.0f - progress;
@@ -169,9 +175,9 @@ low_advance_instruction:
                 if (entry->timer >= entry->duration)
                     entry->callback = 0;
 
-                if (entry->affectedVariable == 10026.0f ||
-                    entry->affectedVariable == 10027.0f ||
-                    entry->affectedVariable == 10028.0f)
+                if (entry->affectedVariable == static_cast<f32>(EclOperands::ECL_ENEMY_POSITION_X) ||
+                    entry->affectedVariable == static_cast<f32>(EclOperands::ECL_ENEMY_POSITION_Y) ||
+                    entry->affectedVariable == static_cast<f32>(EclOperands::ECL_ENEMY_POSITION_Z))
                     restorePosition = 1;
             }
         }

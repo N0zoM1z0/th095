@@ -724,6 +724,13 @@ reads a raw subroutine index and switches parameter banks; opcode 53 restores
 the saved caller or frees the exhausted child slot. [SEM-531](SEMANTIC_HISTORY.md#sem-531--name-ecl-control-flow-opcodes)
 records the target and both linked executions.
 
+**ECL interpolation (SEM-532).** In the scheduled interpolation bank, a
+matching destination does not override an earlier empty slot. An unhandled
+32-bit easing value leaves progress linear; it is not masked to three bits.
+Position writes restore all three coordinates after the callbacks, but only
+X/Y deltas update velocity. See [SEM-532](SEMANTIC_HISTORY.md#sem-532--name-ecl-interpolation-opcodes-and-easing)
+for the slot and frame fixtures.
+
 | ID | Class | Durable fact | Evidence |
 | --- | --- | --- | --- |
 | ECL-001 | exact | `EclManager::RunEcl` at `0x00408E70` reproduces its complete 0x69D3-byte authored body. The canonical comparison extends to 0x6C63 and reproduces all 647 relocation fields. | `ecl-manager-run-ecl`; pinned VC7.1 build 3077 |

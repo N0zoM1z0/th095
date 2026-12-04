@@ -20925,3 +20925,20 @@ parameter restoration, and child return at slots 0, 5 and 15. Exact and
 independently compiled normal `RunEcl` compare all 27,747 bytes and 647
 relocations, including both tables. Only 166 compiler-private relocation
 names changed. Evidence is in `.analysis/ecl-control-flow-opcodes/`.
+
+### SEM-532 — name ECL interpolation opcodes and easing
+
+Opcode 35 writes the interpolated value immediately; opcode 36 installs a
+callback in the first empty slot or the first matching destination, whichever
+comes first. A full bank with no match is unchanged. Callback indices 0–6 use
+the linear callback and index 7 uses Hermite, independently of the easing word.
+The VM now names both opcodes and its six easing curves; every other easing
+value leaves progress linear. It uses the existing coordinate selector names
+when restoring the saved position and publishing the XY velocity delta.
+
+Retail and both normal links pass 305 cases for literal and resolved operands,
+slot replacement, callback completion, easing (including unhandled values)
+and position restoration. Both exact and independently compiled normal RunEcl
+match all 27,747 bytes and 647 relocation destinations, including both tables.
+Only the 166 private label spellings changed. Evidence is in
+`.analysis/ecl-interpolation-opcodes/`.

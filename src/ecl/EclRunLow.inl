@@ -75,6 +75,25 @@ enum EclArithmeticOpcode
     ECL_OPCODE_POINT_DISTANCE = 39,
 };
 
+enum EclInterpolationOpcode
+{
+    ECL_OPCODE_INTERPOLATE_VALUE = 35,
+    ECL_OPCODE_INSTALL_INTERPOLATION = 36,
+};
+
+// ECL interpolation slots store a full signed word. Values other than 1–6
+// leave progress unmodified; this is not the compact enemy movement field.
+enum EclInterpolationEasing
+{
+    ECL_INTERPOLATION_LINEAR = 0,
+    ECL_INTERPOLATION_IN_QUADRATIC = 1,
+    ECL_INTERPOLATION_IN_CUBIC = 2,
+    ECL_INTERPOLATION_IN_QUARTIC = 3,
+    ECL_INTERPOLATION_OUT_QUADRATIC = 4,
+    ECL_INTERPOLATION_OUT_CUBIC = 5,
+    ECL_INTERPOLATION_OUT_QUARTIC = 6,
+};
+
 // Opcodes 79-81 use these bits in their first operand.
 enum EclEnemyControlOperand
 {
@@ -266,11 +285,11 @@ EclRawInstruction *__fastcall CompareOperands(
             AddNormalizeAngle(ReadFloat(0), 0.0f);
         break;
 
-    case 35:
+    case ECL_OPCODE_INTERPOLATE_VALUE:
         ApplyInterpolationOperation(enemy, instruction);
         break;
 
-    case 36:
+    case ECL_OPCODE_INSTALL_INTERPOLATION:
         InstallInterpolationSlot(enemy, instruction);
         break;
 
