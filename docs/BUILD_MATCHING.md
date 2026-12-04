@@ -2389,6 +2389,12 @@ formal moves with it because these slots are allocated before `inputIndex`,
 not in the target's post-parameter class. The keyboard register schedule is
 unchanged. See `c2-temps/{th07-present,present-control,abandoned-inline}.py`
 and `c2-trace/mark-real-callee-inline-full-stack-cursor.log`.
+Moving the inline definition after `GetInput` does not limit the aborted
+attempt to the forward declaration. The complete COFF body and relocation
+records agree with the earlier-definition probe; C2 still allocates three
+344-byte records and their four-byte companions before `inputIndex`.
+Suppressing the inline attempt leaves the phase-only `0x11C` frame,
+not a partial reservation (`c2-temps/late-inline-callee.py`).
 
 Discarded ternaries, identical arms, inline aggregate/reference arguments,
 and a helper-local `optimize("g", on)` did not leave unused frame space in
