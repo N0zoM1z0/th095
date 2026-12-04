@@ -21408,3 +21408,20 @@ links preserve executable code and writable data and register the two
 canonical callbacks. Retail and both links agree on the card lifecycle,
 192 presentation updates through `OnUpdate`, seven callback-gate checks,
 and 24 ECL session cases. Evidence is in `.analysis/photo-card-typed/`.
+
+### SEM-562 — type the HUD callbacks and their ANM handles
+
+FrontInf registers `OnUpdate` and `OnDraw` as real `ChainCallback` values.
+The timer's five- and ten-second transitions name their observed interrupts
+without assigning a meaning to either ANM animation. Initialization uses the
+existing POD-return `CreateVm` adapter for the four stored handles and calls
+`PhotoAnmVmId::SetInterrupt` for a restart. Assigning the constructed
+`AnmVmId` directly to the stored handle instead enlarged the initializer
+from 521 to 546 bytes under VC7.1.
+
+All 27 exact units across the three include consumers pass. Normal code
+and writable data remain unchanged in both links. The four new adapter
+relocations reach `AnmLoaded::CreateVm`, and the factory registers the two
+canonical callbacks. Both links match retail on 48 initialization, 56
+completion-timer and four draw-gate cases. Evidence is in
+`.analysis/photo-front-typed/`.

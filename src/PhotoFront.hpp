@@ -3,11 +3,10 @@
 #include <stddef.h>
 
 #include "AnmManager.hpp"
+#include "Chain.hpp"
 
 namespace th095
 {
-
-class ChainElem;
 
 struct PhotoFrontManagerView
 {
@@ -22,10 +21,10 @@ struct PhotoFrontManagerView
     static PhotoFrontManagerView *Create();
     void Destroy();
     i32 Initialize();
-    i32 Update();
-    i32 Draw();
-    static i32 __fastcall OnUpdate(PhotoFrontManagerView *front);
-    static i32 __fastcall OnDraw(PhotoFrontManagerView *front);
+    ChainCallbackResult Update();
+    ChainCallbackResult Draw();
+    static ChainCallbackResult __fastcall OnUpdate(void *argument);
+    static ChainCallbackResult __fastcall OnDraw(void *argument);
 };
 
 typedef char PhotoFrontManagerSizeIs10D4[
