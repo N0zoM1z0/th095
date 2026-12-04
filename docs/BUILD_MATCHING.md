@@ -2449,7 +2449,13 @@ of their dispatch instructions. All seven `inputIndex` operands stay at
 `EBP-0x11C`. The object differs from the baseline only at the frame immediate;
 the same selectors on a reachable path emit both stores. Constant `if` guards
 are not equivalent to the bypass in this compiler: the tested forms still
-emit the guarded switches.
+emit the guarded switches. The selector stores and uses of both controls
+are still on the active IR chain when C2 records the frame. Before instruction
+selection, `0x107B0B1F` walks the statements after the bypass and relinks the
+chain at `0x10741F7A` and `0x107742A9`. The cursor remains `-0x124`. The
+reachable control retains both stores and uses through selection. This is
+whole-statement pruning, not a dead-store optimization of the selector's
+definition. See `c2-trace/temp-flow-flags.py` and `temp-flow-watch.py`.
 
 Combining the bypass with the three phase controls reproduces all 2,662 bytes
 in both the isolated and full Controller objects: 2,574 comparable bytes and
