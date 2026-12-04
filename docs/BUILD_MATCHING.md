@@ -2427,6 +2427,27 @@ frame and delete pure register work, but these probes do not show it deleting
 the temporary's defining stores. See `c2-trace/*-discard-order.log` and the
 `phase-cursor/` lowering controls.
 
+Whole-block elimination can leave both target-shaped slots behind under
+`/Od`. A diagnostic `goto` bypasses two switches: C2 allocates their selectors
+at `EBP-0x120/-0x124` through `0x10702F58`, but emits neither store nor any
+of their dispatch instructions. All seven `inputIndex` operands stay at
+`EBP-0x11C`. The object differs from the baseline only at the frame immediate;
+the same selectors on a reachable path emit both stores. Constant `if` guards
+are not equivalent to the bypass in this compiler: the tested forms still
+emit the guarded switches.
+
+Combining the bypass with the three phase controls reproduces all 2,662 bytes
+in both the isolated and full Controller objects: 2,574 comparable bytes and
+22 fields resolved against the global ledger, the matched controller callee,
+and the retail Win32 IAT. The diagnostic establishes that the stack and
+register effects can coexist in stock build 3077. Its bypassed switches and
+discarded predicates are not source candidates. Look for a real input
+control-flow shape that loses an entire compiler-generated path after
+allocation, rather than a dead-value pass that drops individual stack stores.
+See `c2-temps/reachability.py`, `c2-temps/combined-private-compare.json`, and
+`c2-trace/combined-private-control-stack-cursor.log` under
+`.analysis/controller-get-input/`.
+
 SDK C-interface controls compiled through both `/TC` and `/TP` have identical
 bodies and relocation records in their diagnostic carrier. They both retain
 the baseline `0x11C` frame and Win32 EAX start, so changing the frontend dialect

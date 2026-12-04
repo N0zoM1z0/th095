@@ -30,13 +30,13 @@ for ownership. Get current totals from
 
 - `Controller::GetInput @ 0x00419AE0` is the only unmatched authored function.
   The maintained body passes 1,312 linked behavior cases. The latest
-  [C2 trace](BUILD_MATCHING.md#getinput-observe-the-vc71-backend-directly)
-  explains the baseline's first keyboard register and identifies a control
-  that allocates two post-parameter temporaries. The frame is decided before
-  prologue emission; the control still materializes both slots. Look for a
-  real source expression whose temporary is eliminated after allocation,
-  rather than adding storage or changing global build flags. Keep replay
-  scoped to `Controller.cpp`; the seven existing units passed.
+  [C2 probes](BUILD_MATCHING.md#getinput-observe-the-vc71-backend-directly)
+  now reproduce all 2,662 bytes and 22 relocations in a private diagnostic:
+  C2 retains the stack space for a bypassed block and removes six scratch
+  requests after register allocation. No maintained source uses those dead
+  expressions. Look for a real input control-flow shape that triggers both
+  effects. Keep replay scoped to `Controller.cpp`; the seven existing units
+  passed.
 - For subsequent semantic work, pick one split from
   `config/semantic-profile-selector-debt.txt`. Options and Scene Select still
   have ANM emission adapters; inspect the earlier pinned probes before changing
