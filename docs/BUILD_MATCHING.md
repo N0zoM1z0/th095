@@ -2363,20 +2363,23 @@ the already computed `0x11C` or `0x124`; it does not add the eight bytes.
 See `.analysis/controller-get-input/c2-trace/*-stack-cursor.log` and the
 assembly listings under `build/controller-get-input/c2-trace/`.
 
-An explicit-frame scan of the current target finds one smaller gap of this
-kind: `GameWindow::Present @ 0x00420920` has four bytes below its deepest
-EBP access. Its inherited reproduction uses an unused local and offers no
-natural temporary-lowering precedent in build 3077. TH07's `Present`, though,
-shows the same four-byte gap with only a live pathname buffer and loop index:
-its receipt-bound `/Od /GL` object links to the `0x10C` frame, and the linked
-PDB locates the two named locals at `-0x108` and `-0x04`. TH08's corresponding
-body reserves `0x108` with no gap. Porting the TH07 status test and raw HOME
-edge check into a private build-3077 `Present` probe does not retain the gap.
-The direct comparison when removing TH095's unused local differs only at the
-frame immediate and keeps all 19 COFF relocation records. The TH07 case is
-worth isolating under its VC7.0 `/Od /GL` profile, rather than treating it as
-another inert-local example. See `c2-temps/adjacent-frames-vc70.log` and
-`c2-temps/present-control.py`.
+The four-byte gap in `GameWindow::Present @ 0x00420920` has a natural
+precedent in both VC7 releases. TH07's `Present` keeps `0x10C` with or without
+`/GL`; removing `AnmManager::ReleaseSurfaces` or disabling inline attempts
+with `/Ob0` or `inline_depth(0)` removes the extra dword, while removing any
+other individual reset-arm action leaves it. The call to `ReleaseSurfaces`
+remains out of line throughout. Under TH095's pinned 3077 profile, making the
+real `ReleaseSurfaces` definition inline also lets a private `Present` build
+omit `presentScratch` and still match all 231 bytes and 19 relocations. The
+production `Present` source was not changed in this Controller investigation.
+
+This mechanism does not directly solve `GetInput`: marking its real
+`GetControllerInput` callee inline leaves the three calls out of line but
+imports 348 bytes of locals per attempt. The frame becomes `0x530`; the
+formal moves with it because these slots are allocated before `inputIndex`,
+not in the target's post-parameter class. The keyboard register schedule is
+unchanged. See `c2-temps/{th07-present,present-control,abandoned-inline}.py`
+and `c2-trace/mark-real-callee-inline-full-stack-cursor.log`.
 
 Discarded ternaries, identical arms, inline aggregate/reference arguments,
 and a helper-local `optimize("g", on)` did not leave unused frame space in
@@ -2473,6 +2476,17 @@ map, and the logical-dispatch form removes the unselected map but leaves
 literal tests. The actual joystick setter's discarded scalar return also
 leaves the baseline unchanged when inlined without its runtime binding guard.
 See `c2-temps/{eliminated-guards,specialized-keymaps,joystick-precedents}.py`.
+
+Imperative conditional returns can reproduce the phase without `__assume`
+or bare discarded expressions. In the three-wrapper control, capture reports
+whether either Up binding is active, reacquisition reports readiness before
+window close, and the last gameplay-key update reports gameplay activity.
+The caller ignores these return values. The helper side effects remain, the
+return branches disappear, and all 22 fields and 2,573/2,574 comparable
+bytes agree. Only `+0x5` still differs. Widening the capture return alone
+leaves the frame unchanged, while routing it through `switch` retains a
+selector store and changes the body. See
+`c2-temps/conditional-return-paths.py` and `branch-status-live-conditions-compare.json`.
 
 SDK C-interface controls compiled through both `/TC` and `/TP` have identical
 bodies and relocation records in their diagnostic carrier. They both retain

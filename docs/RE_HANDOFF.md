@@ -31,12 +31,13 @@ for ownership. Get current totals from
 - `Controller::GetInput @ 0x00419AE0` is the only unmatched authored function.
   The maintained body passes 1,312 linked behavior cases. The latest
   [C2 probes](BUILD_MATCHING.md#getinput-observe-the-vc71-backend-directly)
-  now reproduce all 2,662 bytes and 22 relocations in a private diagnostic:
-  C2 retains the stack space for a bypassed block and removes six scratch
-  requests after register allocation. No maintained source uses those dead
-  expressions. Look for a real input control-flow shape that triggers both
-  effects. Keep replay scoped to `Controller.cpp`; the seven existing units
-  passed.
+  reproduce the register schedule with input helpers whose conditional return
+  branches disappear. That body is one byte short of exact: the frame
+  immediate. Abandoned inline attempts explain `Present`'s unused dword in
+  both VC7 releases, but the real Controller callee's imported locals move
+  `inputIndex` instead of reserving space after it. Seek a discarded
+  compiler-generated temporary in the post-parameter class. Keep replay scoped
+  to `Controller.cpp`; the seven existing units passed.
 - For subsequent semantic work, pick one split from
   `config/semantic-profile-selector-debt.txt`. Options and Scene Select still
   have ANM emission adapters; inspect the earlier pinned probes before changing
