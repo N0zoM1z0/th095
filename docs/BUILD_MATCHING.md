@@ -2519,9 +2519,13 @@ and the paired `temp-flow-flags` traces for the return and continue controls.
 
 In the same profile, constant backend template arguments do not make
 `switch` remove either key map. Logical dispatch removes the unselected map
-but leaves literal tests. The joystick setter's discarded scalar return also
-leaves the baseline unchanged when inlined without its runtime binding guard.
-See `c2-temps/{eliminated-guards,specialized-keymaps,joystick-precedents}.py`.
+but leaves literal tests. The target's two joystick setters each have two
+conditional dwords below their register-argument homes, and both are read.
+Specializing the byte-state setter on fixed key and mask without its runtime
+binding guard makes its ignored native return disappear without changing the
+GetInput frame. A logical return at the same sites reaches `0x124`, but still
+emits both merge stores on all tested CPU tuning settings. See
+`c2-temps/{eliminated-guards,specialized-keymaps,reused-digital-binding}.py`.
 
 Imperative conditional returns can reproduce the phase without `__assume`
 or bare discarded expressions. In the three-wrapper control, capture reports
@@ -2553,11 +2557,13 @@ stores to it. Using the conditional capture result to select the activity
 report reserves the full `0x124` frame while preserving `inputIndex`;
 both compiler-generated merge homes are accessed. Casting both arms of a
 mask-returning conditional to `void` removes the stores and the reservation
-together. A stateless reader policy leaves an unused named home instead and
+together. Likewise, inline pad dispatch returning the merged mask still leaves `0x11C`.
+Reporting which directions changed caches a live before-mask and moves the
+formal instead. A stateless reader policy leaves an unused named home and
 moves `inputIndex` to `-0x120`, even if the surrounding poller's index is
 passed by reference. The tested C2 compatibility flags, traced through
 `_InvokeCompilerPass`, do not change either allocation behavior. See
-`c2-temps/{backend-join-results,input-policies,backend-option-guards}.py`.
+`c2-temps/{backend-join-results,pad-commit-status,input-policies,backend-option-guards}.py`.
 
 Returning the Up mask from an inline constant getter delays folding enough
 for two real selector homes after `inputIndex`. Unlike the literal mask,
@@ -2592,8 +2598,12 @@ ordinary local allocation; `/RTCs` rebuilds the frame after the ordinary
 pass and guards the buffer through `0x10804482`. Both reach `0x124`, but
 change local homes and emit extra code. Disabling stack checks at the
 function restores its baseline frame. Aligning the keyboard buffer beyond
-four bytes emits a realigning prologue absent in retail. See
-`c2-trace/allocation-sites.py` and `c2-temps/{frame-profile,member-pointers}.py`.
+four bytes emits a realigning prologue absent in retail. `/ZI` reserves
+an untouched tail by a separate route: `0x108162CF` adds `0x40` before frame
+sizing, yielding `0x15C`. It requires disabling `/Ob1` and moves the actual
+`inputIndex` home to `-0x04` in the maintained source. `/Gm` and `/Z7` leave
+ordinary code unchanged. See `c2-trace/{allocation-sites,debug-frame-reserve}.py`
+and `c2-temps/{frame-profile,member-pointers,backend-option-guards}.py`.
 
 A floating comparison of two key samples allocates two backend dwords below
 `inputIndex` through `0x10702F58`, but emits their stores and x87 loads.
