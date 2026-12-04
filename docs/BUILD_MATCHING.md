@@ -2389,10 +2389,15 @@ allocation instead.
 TH09 does provide a positive control with natural source: pinned `/O2`
 rebuilds of `DrawInner` and `DrawInnerFlippedX` match all 1,067 bytes and
 91 relocation destinations each. The listings name two `tv` values sharing
-`EBP-0x0C` even though neither value has a final operand there. Removing the
-viewport rejection from the probe removes the reservation; removing color
-mixing does not. Reducing the bound comparisons to a standalone probe, or
-compiling those comparisons under `/Od`, does not retain an unused tail.
+`EBP-0x0C` even though neither value has a final operand there. In a traced
+isolated `DrawInner` build, C2 first allocates through `-0x20`, resets the
+cursor, then rebuilds the frame through the optimized allocator returning at
+`0x10790F2A`. The exact three slots end at `-0x0C`; only `-0x04/-0x08` are
+used. Cutting the viewport test removes this second allocation entirely.
+This is a different allocator from GetInput's `/Od` selector controls.
+Removing color mixing does not remove the residue. Reducing the bounds to a
+standalone probe, or compiling those comparisons under `/Od`, also fails to
+retain it.
 In TH095, turning off global optimization inside the `/O2` GetInput gives
 exactly the `/Od` body and all 22 relocations, including the shallow frame.
 Size tuning keeps that shallow frame while changing instructions. See the
@@ -2455,7 +2460,12 @@ selection, `0x107B0B1F` walks the statements after the bypass and relinks the
 chain at `0x10741F7A` and `0x107742A9`. The cursor remains `-0x124`. The
 reachable control retains both stores and uses through selection. This is
 whole-statement pruning, not a dead-store optimization of the selector's
-definition. See `c2-trace/temp-flow-flags.py` and `temp-flow-watch.py`.
+definition. Zero-retry `for`/`while` forms and a repeated validation of
+`S_OK` inside the success arm do not create such a bypass under `/Od`: the
+tested forms still lower the status-body operations. An exhaustive `bool`
+selector also retains its store even with an unreachable default. See
+`c2-trace/temp-flow-flags.py`, `temp-flow-watch.py`, and
+`c2-temps/{retry-loop-residue,validated-path-residue,switch-closed-domain}.py`.
 
 Combining the bypass with the three phase controls reproduces all 2,662 bytes
 in both the isolated and full Controller objects: 2,574 comparable bytes and
