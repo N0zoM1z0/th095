@@ -2516,6 +2516,19 @@ allocation behavior: branch returns leave no extra frame, and `switch`
 returns keep their selector store. See `c2-temps/{status-carriers,
 live-dinput-status,ltcg-status-carriers}.py`.
 
+Factoring the two real keyboard paths into inline helpers still reproduces
+that one-byte residual with imperative dispatch. A conditional call to two
+`void` helpers reserves a dword *after* `inputIndex`, but emits two zero
+stores to it. Using the conditional capture result to select the activity
+report reserves the full `0x124` frame while preserving `inputIndex`;
+both compiler-generated merge homes are accessed. Casting both arms of a
+mask-returning conditional to `void` removes the stores and the reservation
+together. A stateless reader policy leaves an unused named home instead and
+moves `inputIndex` to `-0x120`, even if the surrounding poller's index is
+passed by reference. The tested C2 compatibility flags, traced through
+`_InvokeCompilerPass`, do not change either allocation behavior. See
+`c2-temps/{backend-join-results,input-policies,backend-option-guards}.py`.
+
 SDK C-interface controls compiled through both `/TC` and `/TP` have identical
 bodies and relocation records in their diagnostic carrier. They both retain
 the baseline `0x11C` frame and Win32 EAX start, so changing the frontend dialect
