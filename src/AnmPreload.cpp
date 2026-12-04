@@ -36,19 +36,9 @@ const D3DFORMAT g_TextureFormatD3D8Mapping[6] = {
 const u32 g_TextureFormatBytesPerPixel[6] = {4, 4, 2, 2, 3, 2};
 
 #if !defined(DIFFBUILD) && !defined(TH095_MATCH_EXACT)
-// Runnable builds use Supervisor critical section 6 as the startup-worker
-// serialization domain.  A Wine/GDB trace caught StartupThread and the main
-// thread entering PostloadAnmEntry for the same ascii.anm slot and entry: the
-// synchronous LoadAnm loop publishes postloadEntryNumber, which is also
-// the main thread's asynchronous ServicePreloadedAnims work signal.  The two
-// consumers then created and alpha-processed the same texture concurrently;
-// one reached SetPriority after the other had replaced/released its texture.
-//
-// The original function bodies remain untouched in DIFFBUILD and
-// TH095_MATCH_EXACT.  Production reuses critical section 6 because it already
-// owns replay/startup-worker launch and close.  Only postload consumption is
-// serialized: PreloadAnm's worker wait is deliberately outside this lock, or
-// it would deadlock while waiting for the main thread to service its entry.
+// RT-007: LoadAnm and ServicePreloadedAnims can both postload the same
+// entry. Serialize the consumers with Supervisor lock 6. PreloadAnm's wait
+// must remain outside this lock so the main thread can complete the entry.
 static __forceinline void EnterAnmPostloadCriticalSection()
 {
     g_Supervisor.EnterCriticalSectionWrapper(6);
@@ -58,8 +48,15 @@ static __forceinline void LeaveAnmPostloadCriticalSection()
 {
     g_Supervisor.LeaveCriticalSectionWrapper(6);
 }
-#endif
 
+// PostloadAnmEntry can return NULL if texture creation fails.
+#define ANM_POSTLOAD_PENDING(anm) ((anm) != NULL && (anm)->postloadEntryNumber != 0)
+#else
+// Retail neither locks the consumers nor rechecks the pointer in this loop.
+static __forceinline void EnterAnmPostloadCriticalSection() {}
+static __forceinline void LeaveAnmPostloadCriticalSection() {}
+#define ANM_POSTLOAD_PENDING(anm) ((anm)->postloadEntryNumber != 0)
+#endif
 // FUNCTION: TH095 0x00442E10.
 i32 AnmManager::CreateTextureFromFile(
     AnmTextureEntryView *entry, i32 format, i32 colorKey)
@@ -144,26 +141,19 @@ AnmLoaded *AnmManager::LoadAnm(i32 anmIdx, const char *filename)
 {
     utils::DebugPrint("::loadAnim : %s\n", filename);
     AnmLoaded *anm = this->ReadAnmEntries(anmIdx, filename);
-#if !defined(DIFFBUILD) && !defined(TH095_MATCH_EXACT)
     EnterAnmPostloadCriticalSection();
-#endif
     if (anm != NULL)
     {
         anm->postloadEntryNumber = 1;
-#if defined(DIFFBUILD) || defined(TH095_MATCH_EXACT)
-        while (anm->postloadEntryNumber != 0)
-#else
-        while (anm != NULL && anm->postloadEntryNumber != 0)
-#endif
+        while (ANM_POSTLOAD_PENDING(anm))
         {
             anm = this->PostloadAnmEntry(anm);
         }
     }
-#if !defined(DIFFBUILD) && !defined(TH095_MATCH_EXACT)
     LeaveAnmPostloadCriticalSection();
-#endif
     return anm;
 }
+#undef ANM_POSTLOAD_PENDING
 
 // FUNCTION: TH095 0x00443070.
 AnmLoaded *AnmManager::ReadAnmEntries(
@@ -557,9 +547,7 @@ ZunResult AnmManager::ServicePreloadedAnims()
 {
     u32 i;
 
-#if !defined(DIFFBUILD) && !defined(TH095_MATCH_EXACT)
     EnterAnmPostloadCriticalSection();
-#endif
     for (i = 0; i < 13; i++)
     {
         if (this->slots[i].releasePending != 0)
@@ -570,16 +558,12 @@ ZunResult AnmManager::ServicePreloadedAnims()
         else if (this->slots[i].loaded.postloadEntryNumber != 0 &&
                  this->PostloadAnmEntry(&this->slots[i].loaded) == NULL)
         {
-#if !defined(DIFFBUILD) && !defined(TH095_MATCH_EXACT)
             LeaveAnmPostloadCriticalSection();
-#endif
             return ZUN_ERROR;
         }
     }
 
-#if !defined(DIFFBUILD) && !defined(TH095_MATCH_EXACT)
     LeaveAnmPostloadCriticalSection();
-#endif
     return ZUN_SUCCESS;
 }
 

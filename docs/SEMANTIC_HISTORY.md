@@ -21328,3 +21328,19 @@ The linked check resolves all 17 preview/music call sites and the wrapper's
 renderer call, compares 36 preview and 14 Music Room cases with retail,
 and checks three decoded percentage labels in each normal link.
 Evidence is in `.analysis/scene-preview-literal/`.
+
+### SEM-557 — isolate ANM postload build policy
+
+One file-top branch now selects postload locking and the loop's null
+check. `LoadAnm` and `ServicePreloadedAnims` no longer contain profile
+conditionals. Normal still serializes both consumers under Supervisor
+lock 6 and stops when a postload fails. The asynchronous `PreloadAnm`
+wait stays outside the lock. The retail-shaped branch emits no lock and
+retains retail's original loop condition.
+
+All 13 exact units pass. Normal code, relocation sites and linked writable
+data are unchanged in both orders. The linked fixture compares 216 read,
+reuse, wait, cancellation and synchronous-load cases plus two service
+paths with retail. Two normal-only synchronous failure cases verify the
+NULL return and balanced lock operations. Evidence is in
+`.analysis/anm-postload-boundary/`.
