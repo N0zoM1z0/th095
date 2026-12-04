@@ -32,10 +32,11 @@ for ownership. Get current totals from
   The maintained body passes 1,312 linked behavior cases. The latest
   [C2 probes](BUILD_MATCHING.md#getinput-observe-the-vc71-backend-directly)
   reproduce the full retail body and all 22 relocations in private Controller
-  objects by bypassing two layout switches adapted from TH09. The skipped
-  code accounts for both the untouched stack tail and the register shifts;
-  no TH095 split-layout behavior has been found. Seek a real TH095 source
-  path with the same allocation and pruning rather than adding inactive maps.
+  objects by bypassing two layout switches. Both TH09's fixed alternate maps
+  and TH095's stored keyboard rows work in that diagnostic, so the result
+  does not distinguish their source provenance. No TH095 split-layout
+  behavior has been found. Seek a live TH095 source path that accounts for
+  the same temporary allocation and pruning.
   Keep replay scoped to `Controller.cpp`; the seven existing units passed.
 - For subsequent semantic work, pick one split from
   `config/semantic-profile-selector-debt.txt`. Options and Scene Select still

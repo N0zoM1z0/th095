@@ -2559,10 +2559,20 @@ cursor by 2, 0, 2, and 2. Two such probes match all 2,662 bytes and 22
 anchored relocations without separate phase wrappers, preserve the seven
 neighboring Controller bodies, and agree with the isolated compile. This
 shows how the same two switches can account for both the frame and phase.
-TH095 has no observed split-layout behavior, so the bypassed maps remain
-diagnostics. See `c2-temps/{th09-network-layout-selector,layout-label-phases}.py`,
-`c2-temps/layout-compose-pair-or-scaled-two-compare.json`, and
-`c2-trace/compose-pair-or-scaled-two.trace`.
+The slot constructors at TH095 `0x0041BC00` and TH09 `0x0042B010`
+initialize identical nine-word keyboard rows at `+0x6A` and `+0x7C`, though
+their joystick rows differ. A third private exact probe uses these real
+TH095 rows in the bypassed cases instead of TH09's hard-coded left/right
+maps. It reproduces the same body and relocations in the complete and
+isolated objects. Its four pruned groups make 2, 72, 38 and 30 requests,
+but the last group advances the cursor 38 steps: eight requests skip one
+register. Request count alone does not give the phase. The two different
+bypassed maps yielding the same body also mean the byte comparison cannot
+identify which map, if either, was in the source.
+
+See `key-row-lineage.py`, `c2-temps/{th09-network-layout-selector,layout-label-phases,slot-key-map-frontier}.py`,
+`c2-temps/mapped-right-command-and-axis-slot-key-map-frontier-compare.json`,
+and `c2-trace/mapped-right-command-and-axis.trace`.
 
 In the same profile, constant backend template arguments do not make
 `switch` remove either key map. Logical dispatch removes the unselected map
