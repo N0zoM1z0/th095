@@ -2394,6 +2394,13 @@ isolated `DrawInner` build, C2 first allocates through `-0x20`, resets the
 cursor, then rebuilds the frame through the optimized allocator returning at
 `0x10790F2A`. The exact three slots end at `-0x0C`; only `-0x04/-0x08` are
 used. Cutting the viewport test removes this second allocation entirely.
+TH09's `CalcItemBoxCollision` reaches the same allocator in its exact
+121-byte `/O2` build, but for two 12-byte position vectors. The planar
+check leaves a `z` member untouched at the bottom of the frame; changing
+to two XY-only vectors reduces the reservation from `0x18` to `0x10`.
+An authored-ledger scan of TH09 and TH10 found no other eight-byte tail
+in a complete decode with this EBP prologue. See
+`c2-temps/{th09-collision-frame,adjacent-frames}.py`.
 This is a different allocator from GetInput's `/Od` selector controls.
 Removing color mixing does not remove the residue. Reducing the bounds to a
 standalone probe, or compiling those comparisons under `/Od`, also fails to
@@ -2561,12 +2568,19 @@ the baseline `0x11C` frame and Win32 EAX start, so changing the frontend dialect
 alone is not a route to the missing phase or frame. Passing the DirectInput
 method by member-pointer reference reaches `0x124` only by materializing the
 receiver and virtual thunk; it moves the argument home to `-0x124` and changes
-the call destination. The `/GS` and `/RTCs` controls also reach `0x124`, but
-emit protection code and change the local layout. Disabling stack runtime
-checks at the function restores its baseline frame. Aligning the real keyboard
-buffer beyond four bytes emits a realigning prologue absent in retail. See
-`c2-temps/{frame-profile,member-pointers}.py` under
-`.analysis/controller-get-input/`.
+the call destination. `/GS` puts its cookie before the keyboard buffer via
+ordinary local allocation; `/RTCs` rebuilds the frame after the ordinary
+pass and guards the buffer through `0x10804482`. Both reach `0x124`, but
+change local homes and emit extra code. Disabling stack checks at the
+function restores its baseline frame. Aligning the keyboard buffer beyond
+four bytes emits a realigning prologue absent in retail. See
+`c2-trace/allocation-sites.py` and `c2-temps/{frame-profile,member-pointers}.py`.
+
+A floating comparison of two key samples allocates two backend dwords below
+`inputIndex` through `0x10702F58`, but emits their stores and x87 loads.
+Returning the arithmetic value without comparing it removes both the stores
+and the reservation when the caller ignores the result. See
+`c2-temps/axis-projection.py`.
 
 ### ANM x87 frontend exhaustion and exact closure (2026-09-08)
 
