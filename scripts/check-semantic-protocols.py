@@ -2768,8 +2768,7 @@ def check_scene_queue_word_access(overrides: dict[str, str] | None = None) -> No
     for name in ("SceneValueQueue.hpp", "SceneValueQueue.inl", "ScenePreviewDataQueue.hpp",
                  "ScenePreviewDataQueue.inl", "ScenePreviewDataPublish.inl", "ScenePreviewDataPublishNull.inl",
                  "SceneSelectAssets.cpp", "SceneSelectController.cpp",
-                 "SceneSelectControllerExact.inl", "SceneSelectUpdate.cpp",
-                 "FrontEndController.cpp"):
+                 "SceneSelectUpdate.cpp", "FrontEndController.cpp"):
         text = source(name)
         spans = []
         for match in api.finditer(text):

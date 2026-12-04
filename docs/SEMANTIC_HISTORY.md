@@ -21312,3 +21312,19 @@ in each of the three vtables. Collision, spawn and saved-rectangle fixtures
 agree with retail. The four expansion sources take the new type names, but
 their shared overlay fails to apply at the same upstream hunks before and
 after the rename. Evidence is in `.analysis/photo-effect-owners/`.
+
+### SEM-556 — share the scene preview text call boundary
+
+Scene Select now uses the same `SceneWriteText` call sites in both builds,
+removing the alternate preview include. At all 15 sites in
+`BuildScenePreviewText @ 0x0044BEA0`, retail's direct
+`AnmManager::DrawTextLeft` call and the wrapper declaration pass the same
+five stack arguments. Exact replay keeps target `0x00443CE0` at every site.
+Normal routes through the literal `%s` wrapper already shared by Music Room.
+
+All six exact preview units pass. The normal bodies and wrapper are
+unchanged and both link orders preserve executable code and writable data.
+The linked check resolves all 17 preview/music call sites and the wrapper's
+renderer call, compares 36 preview and 14 Music Room cases with retail,
+and checks three decoded percentage labels in each normal link.
+Evidence is in `.analysis/scene-preview-literal/`.

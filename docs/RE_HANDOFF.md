@@ -1,6 +1,6 @@
 # TH095 reconstruction handoff
 
-Continue on `semantic-readable` from semantic checkpoint SEM-555. The target
+Continue on `semantic-readable` from semantic checkpoint SEM-556. The target
 is the original Japanese TH095 v1.02a at `resources/th095.exe`, pinned by
 `config/target.toml`.
 Use [Factory's runtime](SHARED_TOOLS.md), VC7.1 build 3077, and the [bounded
@@ -24,12 +24,12 @@ workflow](RE_WORKFLOW.md). Get live totals with
 
 [SEM-553](SEMANTIC_HISTORY.md#sem-553--share-main-across-exact-and-normal-builds)
 shares all Main bodies apart from the proved DirectInput emission wrapper.
-[SEM-555](SEMANTIC_HISTORY.md#sem-555--name-the-owning-photo-effect-hierarchy)
-names the manager, sentinel and concrete laser owners. Next check whether the
-preview text calls can share the `SceneWriteText` boundary used by Music Room.
-Preserve literal text in normal and check the retail call sites independently.
-The RT-001 title-load guard and the ANM preload lock address observed runtime
-failures; Result Screen state 10 still has no established writer.
+[SEM-556](SEMANTIC_HISTORY.md#sem-556--share-the-scene-preview-text-call-boundary)
+shares the Scene Select and Music Room text calls. Next check whether the
+ANM preload split can be narrowed to the locking boundary without changing
+worker/device ownership or the supported normal schedule. Keep the RT-001
+title-load guard unless a shared replacement passes the normal failure and
+pending-worker checks. Result Screen state 10 still has no established writer.
 
 ## Retained local inputs
 
@@ -39,8 +39,8 @@ failures; Result Screen state 10 still has no established writer.
   `scripts/runtime-diff.py` are separate work. The SEM-341 stash is historical;
   do not apply it on top of this source.
 - Current normal PE/map pairs are in
-  `build/position-independence/photo-effect-owners/{regular,reordered}/`.
-  `.analysis/photo-effect-owners/build-normal.py` layers the current Main,
+  `build/position-independence/scene-preview-literal/{regular,reordered}/`.
+  `.analysis/scene-preview-literal/build-normal.py` layers the current Main,
   front-end, photo, ECL and input objects over the base normal cache.
   A bare `--link-only` on the base cache omits those updates. If caches are
   absent, build a fresh normal object set with `python3 scripts/build-whole.py`

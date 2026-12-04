@@ -13,4 +13,3 @@
 1	src/Main.cpp	#ifndef DIFFBUILD
 1	src/ReplayScanWorker.cpp	#ifdef TH095_MATCH_EXACT
 1	src/SceneControllerDraw.cpp	#ifdef TH095_MATCH_EXACT
-1	src/SceneSelectController.cpp	#ifdef TH095_MATCH_EXACT

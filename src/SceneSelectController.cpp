@@ -1,8 +1,6 @@
-#ifdef TH095_MATCH_EXACT
-#include "SceneSelectControllerExact.inl"
-#else
 #include "SceneSelect.hpp"
 #include "AnmManager.hpp"
+#include "FrontEndController.hpp"
 
 namespace th095
 {
@@ -11,25 +9,18 @@ namespace th095
 // scratch buffer.
 DIFFABLE_STATIC_ARRAY(u8, 0x40, g_SceneTextBuffer);
 
+// Retail passes the decoded string as the DrawTextLeft format argument. The
+// call sites have the same five stack arguments through this literal-text
+// wrapper, which keeps decoded text out of the format position in normal play.
 void __cdecl SceneWriteText(AnmManager *manager,
-                            AnmVm *vm, u32 color, u32 shadowColor,
-                            const char *text)
+                           AnmVm *vm, u32 color, u32 shadowColor,
+                           const char *text)
 {
     manager->DrawTextLeft(vm, color, shadowColor, "%s", text);
 }
 
 #define DRAW_SCENE_PREVIEW_TEXT(vm, textColor, text) \
     SceneWriteText(g_AnmManager, vm, textColor, 0, text)
-
-} // namespace th095
-
-#endif // TH095_MATCH_EXACT
-
-#include "AnmManager.hpp"
-#include "FrontEndController.hpp"
-
-namespace th095
-{
 
 enum ScenePreviewMessageSlot
 {
