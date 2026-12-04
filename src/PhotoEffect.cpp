@@ -33,7 +33,7 @@ extern i32 __fastcall GetPhotoBulletScriptBase(i32 type);
 Float3 *__fastcall PhotoToScreen(Float3 *output, const Float3 *position);
 
 static inline i32 PhotoEffectIsOutsidePlayfield(
-    PhotoEffectVector *position, f32 width, f32 height)
+    Float3 *position, f32 width, f32 height)
 {
     return width + position->x <= -192.0f ||
            position->x - width >= 192.0f ||
@@ -42,7 +42,7 @@ static inline i32 PhotoEffectIsOutsidePlayfield(
 }
 
 static inline i32 PhotoEffectEndpointIsOutsidePlayfield(
-    PhotoEffectVector *position, f32 width, f32 height)
+    Float3 *position, f32 width, f32 height)
 {
     return position->x + width <= -192.0f ||
            position->x - width >= 192.0f ||
@@ -78,15 +78,13 @@ i32 PhotoStraightLaserView::Update()
 
     Float3 endpoint;
     endpoint.FromAngleMagnitude(this->angle, this->length);
-    endpoint += *reinterpret_cast<Float3 *>(&this->position);
+    endpoint += this->position;
 
     if (PhotoEffectIsOutsidePlayfield(
             &this->position, this->width, this->width))
     {
         if (PhotoEffectEndpointIsOutsidePlayfield(
-                reinterpret_cast<PhotoEffectVector *>(&endpoint),
-                this->width,
-                this->width))
+                &endpoint, this->width, this->width))
         {
             return 1;
         }
@@ -96,7 +94,7 @@ i32 PhotoStraightLaserView::Update()
     {
         Float3 collisionOrigin;
         collisionOrigin.FromAngleMagnitude(this->angle, 8.0f);
-        collisionOrigin += *reinterpret_cast<Float3 *>(&this->position);
+        collisionOrigin += this->position;
 
         if (g_RuntimePlayerOwner->CalcLaserHitbox(
                 &collisionOrigin,
@@ -168,8 +166,7 @@ i32 PhotoStraightLaserView::Initialize(void *args)
     {
         this->tailOffset = 0.0f;
     }
-    reinterpret_cast<Float3 *>(&this->velocity)
-        ->FromAngleMagnitude(this->angle, this->speed);
+    this->velocity.FromAngleMagnitude(this->angle, this->speed);
     return 0;
 }
 
@@ -213,8 +210,7 @@ i32 PhotoRotatingLaserView::Update()
                sizeof(this->position));
     }
 
-    *reinterpret_cast<Float3 *>(&this->position) +=
-        this->spawn.velocity * g_AnmGameSpeed;
+    this->position += this->spawn.velocity * g_AnmGameSpeed;
 
     switch (this->state)
     {
@@ -272,7 +268,7 @@ i32 PhotoRotatingLaserView::Update()
     {
         Float3 collisionOrigin;
         collisionOrigin.FromAngleMagnitude(this->angle, 8.0f);
-        collisionOrigin += *reinterpret_cast<Float3 *>(&this->position);
+        collisionOrigin += this->position;
 
         if (g_RuntimePlayerOwner->CalcLaserHitbox(
                 &collisionOrigin,
@@ -368,7 +364,7 @@ i32 PhotoStraightLaserView::DespawnWithParticles()
     Float3 secondaryStep;
     secondaryStep.FromAngleMagnitude(this->angle, 6.0f);
     Float3 secondaryStartPosition =
-        *reinterpret_cast<Float3 *>(&this->position) + secondaryStep;
+        this->position + secondaryStep;
     Float3 secondaryPosition = secondaryStartPosition;
     secondaryStep += secondaryStep;
 
@@ -394,7 +390,7 @@ i32 PhotoRotatingLaserView::DespawnWithParticles()
     Float3 secondaryStep;
     secondaryStep.FromAngleMagnitude(this->angle, 6.0f);
     Float3 secondaryStartPosition =
-        *reinterpret_cast<Float3 *>(&this->position) + secondaryStep;
+        this->position + secondaryStep;
     Float3 secondaryPosition = secondaryStartPosition;
     secondaryStep += secondaryStep;
 
@@ -441,7 +437,7 @@ i32 PhotoStraightLaserView::CheckCollision(
     {
     f32 bufferLocal04;
     Float3 preloadBufferLocal03 =
-        *reinterpret_cast<Float3 *>(&this->position);
+        this->position;
     bufferLocal04 = 6.0f;
     u8 hits[256];
     memset(hits, 0, sizeof(hits));
@@ -453,7 +449,7 @@ i32 PhotoStraightLaserView::CheckCollision(
     step.z = 0.0f;
     step.FromAngleMagnitude(this->angle, 6.0f);
     sample =
-        *reinterpret_cast<Float3 *>(&this->position) + step;
+        this->position + step;
     step += step;
 
     while (bufferLocal04 + 6.0f < this->length)
@@ -506,7 +502,7 @@ i32 PhotoStraightLaserView::CheckCollision(
 
         if (sampleIndex != 0)
         {
-            *reinterpret_cast<Float3 *>(&this->position) +=
+            this->position +=
                 step * static_cast<f32>(sampleIndex);
             this->length -= static_cast<f32>(sampleIndex) * 12.0f;
             this->spawn.maximumLength = this->length;
@@ -588,7 +584,7 @@ i32 PhotoRotatingLaserView::CheckCollision(
     {
     f32 bufferLocal04;
     Float3 preloadBufferLocal03 =
-        *reinterpret_cast<Float3 *>(&this->position);
+        this->position;
     bufferLocal04 = 6.0f;
     u8 hits[256];
     memset(hits, 0, sizeof(hits));
@@ -600,7 +596,7 @@ i32 PhotoRotatingLaserView::CheckCollision(
     step.z = 0.0f;
     step.FromAngleMagnitude(this->angle, 6.0f);
     sample =
-        *reinterpret_cast<Float3 *>(&this->position) + step;
+        this->position + step;
     step += step;
 
     while (bufferLocal04 + 6.0f < this->length)
@@ -1029,10 +1025,8 @@ i32 PhotoEffectManagerView::CountPhotoTargets(
 {
     PhotoEffectBaseView *effect = this->listRoot.next;
     i32 count = 0;
-    this->collisionPosition =
-        *reinterpret_cast<PhotoEffectVector *>(position);
-    this->collisionSize =
-        *reinterpret_cast<PhotoEffectVector *>(size);
+    this->collisionPosition = *position;
+    this->collisionSize = *size;
 
     while (effect != NULL)
     {
@@ -1057,8 +1051,8 @@ i32 __fastcall PhotoEffectManagerView::CheckCollisionStored(
         if (effect->state != PHOTO_EFFECT_STATE_RETIRED)
         {
             count += effect->CheckCollision(
-                reinterpret_cast<Float3 *>(&manager->collisionPosition),
-                reinterpret_cast<Float3 *>(&manager->collisionSize),
+                &manager->collisionPosition,
+                &manager->collisionSize,
                 1);
         }
         effect = next;

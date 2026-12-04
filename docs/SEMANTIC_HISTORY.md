@@ -21279,3 +21279,19 @@ relocation sites; both link orders preserve executable code and writable
 data. The native input fixture passes 694 cases. Protocol checks and 41
 focused guard tests pass after redirecting the single-source checks.
 Evidence is in `.analysis/main-shared-body/`.
+
+### SEM-554 — use the canonical vector for laser motion and capture bounds
+
+The laser position and velocity at `+0x1C/+0x28` and the manager's saved
+capture rectangle at `+0x5C/+0x68` now use `Float3`. This removes the
+parallel `PhotoEffectVector` and every cast between those representations.
+Movement and collision keep their existing arithmetic order. The target
+count caller still copies both input vectors; the later collision traversal
+reads the manager's copy.
+
+All 106 exact units in the seven-source include closure pass. All 106
+normal code extents and relocation sites are unchanged, as are executable
+code and writable data in both link orders. Retail and both links agree
+on 16 laser collision cases, six rotating spawn/capacity cases and eight
+stored-rectangle cases that overwrite the input vectors before collision.
+Evidence is in `.analysis/photo-effect-vector/`.

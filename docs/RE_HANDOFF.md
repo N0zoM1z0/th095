@@ -1,6 +1,6 @@
 # TH095 reconstruction handoff
 
-Continue on `semantic-readable` from semantic checkpoint SEM-553. The target
+Continue on `semantic-readable` from semantic checkpoint SEM-554. The target
 is the original Japanese TH095 v1.02a at `resources/th095.exe`, pinned by
 `config/target.toml`.
 Use [Factory's runtime](SHARED_TOOLS.md), VC7.1 build 3077, and the [bounded
@@ -24,8 +24,10 @@ workflow](RE_WORKFLOW.md). Get live totals with
 
 [SEM-553](SEMANTIC_HISTORY.md#sem-553--share-main-across-exact-and-normal-builds)
 shares all Main bodies apart from the proved DirectInput emission wrapper.
-Next audit the remaining profile boundaries and the real owners still named
-`*View`, starting with the shared photo-effect hierarchy. Preserve the
+[SEM-554](SEMANTIC_HISTORY.md#sem-554--use-the-canonical-vector-for-laser-motion-and-capture-bounds)
+removes the laser vector overlay. Next audit the real owners still named
+`*View`, starting with the photo-effect hierarchy, and the remaining profile
+boundaries. Preserve the
 front-end literal-text call and RT-001 title-load guard unless the replacement
 passes their normal behavior checks. The ANM preload lock addresses an observed
 race; Result Screen state 10 still has no established writer.
@@ -38,8 +40,8 @@ race; Result Screen state 10 still has no established writer.
   `scripts/runtime-diff.py` are separate work. The SEM-341 stash is historical;
   do not apply it on top of this source.
 - Current normal PE/map pairs are in
-  `build/position-independence/main-shared-body/{regular,reordered}/`.
-  `.analysis/main-shared-body/build-normal.py` layers the current Main,
+  `build/position-independence/photo-effect-vector/{regular,reordered}/`.
+  `.analysis/photo-effect-vector/build-normal.py` layers the current Main,
   front-end, photo, ECL and input objects over the base normal cache.
   A bare `--link-only` on the base cache omits those updates. If caches are
   absent, build a fresh normal object set with `python3 scripts/build-whole.py`

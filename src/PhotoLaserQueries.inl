@@ -28,7 +28,7 @@ i32 TH095_PHOTO_LASER_TYPE::CountPhotoTargets(
         stepTarget.z = 0.0f;
         stepTarget.FromAngleMagnitude(this->angle, 6.0f);
         sampleTarget =
-            *reinterpret_cast<Float3 *>(&this->position) + stepTarget;
+            this->position + stepTarget;
         stepTarget += stepTarget;
 
         while (bufferLocal04 + 6.0f < this->length)
@@ -67,7 +67,7 @@ i32 TH095_PHOTO_LASER_TYPE::CountNearbyTargets(
 {
     Float3 nearbyLocal;
     Float3 nearbyDifference =
-        *position - *reinterpret_cast<Float3 *>(&this->position);
+        *position - this->position;
     Float3 nearbyDelta = nearbyDifference;
     Rotate(&nearbyLocal, &nearbyDelta, -this->angle);
 

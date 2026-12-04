@@ -1,5 +1,6 @@
 #pragma once
 
+#include "ZunMath.hpp"
 #include "ZunTimer.hpp"
 #include "inttypes.hpp"
 
@@ -9,7 +10,6 @@
 namespace th095
 {
 
-struct Float3;
 struct AnmLoaded;
 class ChainElem;
 
@@ -33,42 +33,6 @@ enum PhotoEffectState
 typedef char PhotoEffectStateSizeIs4[
     (sizeof(PhotoEffectState) == sizeof(i32)) ? 1 : -1];
 
-struct PhotoEffectVector
-{
-    f32 x;
-    f32 y;
-    f32 z;
-
-    PhotoEffectVector()
-    {
-    }
-
-    PhotoEffectVector(f32 x, f32 y, f32 z)
-    {
-        this->x = x;
-        this->y = y;
-        this->z = z;
-    }
-
-    PhotoEffectVector operator*(f32 scalar) const
-    {
-        return PhotoEffectVector(
-            this->x * scalar,
-            this->y * scalar,
-            this->z * scalar);
-    }
-
-    void operator+=(const PhotoEffectVector &other)
-    {
-        this->x += other.x;
-        this->y += other.y;
-        this->z += other.z;
-    }
-};
-
-typedef char PhotoEffectVectorSizeIsC[
-    (sizeof(PhotoEffectVector) == 0x0c) ? 1 : -1];
-
 struct PhotoEffectBaseView
 {
     PhotoEffectBaseView()
@@ -91,8 +55,8 @@ struct PhotoEffectBaseView
     PhotoEffectBaseView *next;              // +0x08
     PhotoEffectState state;                 // +0x0c
     ZunTimer timer;                         // +0x10
-    PhotoEffectVector position;             // +0x1c
-    PhotoEffectVector velocity;             // +0x28
+    Float3 position;                        // +0x1c
+    Float3 velocity;                        // +0x28
     f32 angle;                              // +0x34
     f32 length;                             // +0x38
     f32 width;                              // +0x3c
@@ -109,6 +73,9 @@ typedef char PhotoEffectBaseListFields[
     (offsetof(PhotoEffectBaseView, next) == 0x08 &&
      offsetof(PhotoEffectBaseView, state) == 0x0c &&
      offsetof(PhotoEffectBaseView, id) == 0x4c) ? 1 : -1];
+typedef char PhotoEffectMotionAt1C[
+    (offsetof(PhotoEffectBaseView, position) == 0x1c &&
+     offsetof(PhotoEffectBaseView, velocity) == 0x28) ? 1 : -1];
 
 struct PhotoEffectManagerView
 {
@@ -116,8 +83,8 @@ struct PhotoEffectManagerView
     PhotoEffectBaseView *last;              // +0x50
     i32 effectCount;                        // +0x54
     i32 nextId;                             // +0x58
-    PhotoEffectVector collisionPosition;    // +0x5c
-    PhotoEffectVector collisionSize;        // +0x68
+    Float3 collisionPosition;               // +0x5c
+    Float3 collisionSize;                   // +0x68
     AnmLoaded *anm;                         // +0x74
     ChainElem *calcChain;                   // +0x78
     ChainElem *drawChain;                   // +0x7c
@@ -155,6 +122,9 @@ typedef char PhotoEffectManagerLastAt50[
     (offsetof(PhotoEffectManagerView, last) == 0x50) ? 1 : -1];
 typedef char PhotoEffectManagerNextIdAt58[
     (offsetof(PhotoEffectManagerView, nextId) == 0x58) ? 1 : -1];
+typedef char PhotoEffectManagerBoundsAt5C[
+    (offsetof(PhotoEffectManagerView, collisionPosition) == 0x5c &&
+     offsetof(PhotoEffectManagerView, collisionSize) == 0x68) ? 1 : -1];
 typedef char PhotoEffectManagerAnmAt74[
     (offsetof(PhotoEffectManagerView, anm) == 0x74) ? 1 : -1];
 
