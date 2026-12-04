@@ -21163,3 +21163,18 @@ quadrants, coincident aim, literal/resolved inputs, and the raw follow bit.
 The test compares the complete straight and rotating spawn packets. Exact
 and normal RunEcl preserve all 27,747 bytes and 647 relocation destinations.
 Evidence is in `.analysis/ecl-laser-opcodes/`.
+
+### SEM-547 — complete the ECL dispatch names with world-VM commands
+
+Opcode 150 spawns a VM from the primary enemy ANM at world position plus
+shot offset and discards the handle. Opcode 151 saves the returned handle
+in one of the two indexed slots; 152 queues a signed halfword interrupt
+only if lookup succeeds. Opcode 158 freezes position following for the
+separate attached VM, not execution of the embedded enemy VM.
+
+Retail and both normal layouts agree on 104 cases, including failed spawn,
+zero and stale handles, and the real EnemyInf update's follow path. The full
+exact and normal RunEcl comparisons pass. A direct audit of the verified
+158-entry retail table finds 148 named cases, including explicit no-op 3;
+57, 61, 110, 111, 122, 123, 125, 127, 129 and 134 share the advance path.
+Evidence is in `.analysis/ecl-world-vm-opcodes/`.

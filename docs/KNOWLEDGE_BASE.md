@@ -803,6 +803,12 @@ velocity operands. Opcode 157 raises the length extension speed from 2 to 5,
 not the velocity. The follow bit in all rotating packets uses raw operand 10.
 See [SEM-546](SEMANTIC_HISTORY.md#sem-546--name-straight-and-rotating-ecl-laser-opcodes).
 
+**ECL dispatch (SEM-547).** All 148 explicit cases in the 158-entry table
+now have names, including no-op 3. The other ten values share the advance
+path. Opcode 158 stops the attached VM's position following; the EnemyInf
+update still executes the embedded VM. See
+[SEM-547](SEMANTIC_HISTORY.md#sem-547--complete-the-ecl-dispatch-names-with-world-vm-commands).
+
 **ECL interactions (SEM-535).** Opcodes 77/78 write X and Y, leaving each
 size record's Z alone. Opcode 79 replaces the six controlled bits; 80 and
 81 apply or clear only the selected bits, across both control words. Opcode

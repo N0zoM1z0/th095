@@ -218,14 +218,14 @@
             ECL_READ_FLOAT_BITS(0);
         break;
 
-    case 150:
+    case ECL_OPCODE_SPAWN_ENEMY_VM_AT_WORLD:
     {
         Float3 position = enemy->worldPosition + enemy->shootOffset;
         g_PhotoEnemyManager->enemyAnm->CreateVmAtWorld(ECL_READ_INT(0), &position);
         break;
     }
 
-    case 151:
+    case ECL_OPCODE_STORE_ENEMY_WORLD_VM_HANDLE:
     {
         Float3 position = enemy->worldPosition + enemy->shootOffset;
         enemy->anmHandles[ECL_READ_INT(0)] =
@@ -234,7 +234,7 @@
         break;
     }
 
-    case 152:
+    case ECL_OPCODE_INTERRUPT_STORED_ENEMY_VM:
     {
         AnmVm *vm = TH095_ECL_ANM_GET_VM(
             enemy->anmHandles[ECL_READ_INT(0)].value);
@@ -243,7 +243,7 @@
         break;
     }
 
-    case 158:
+    case ECL_OPCODE_SET_ATTACHED_VM_FOLLOW_FROZEN:
     {
         enemy->secondaryControl.freezeAttachedVm =
             ECL_READ_INT(0);

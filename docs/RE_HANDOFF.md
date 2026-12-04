@@ -1,6 +1,6 @@
 # TH095 reconstruction handoff
 
-Continue on `semantic-readable` from semantic checkpoint SEM-546. The target
+Continue on `semantic-readable` from semantic checkpoint SEM-547. The target
 is the original Japanese TH095 v1.02a at `resources/th095.exe`, pinned by
 `config/target.toml`.
 Use [Factory's runtime](SHARED_TOOLS.md), VC7.1 build 3077, and the [bounded
@@ -22,10 +22,11 @@ workflow](RE_WORKFLOW.md). Get live totals with
 
 ## Next bounded task
 
-TH095 dispatch names all implemented handlers except 150–152 and 158. Check
-the world-VM and handle commands, including failed lookup and the attached
-VM freeze consumer. The timer payload
-at `+0x2CA4/+0x2CA8` and the non-null publisher of EnemyInf `+0x4DFC` remain unknown.
+All explicit TH095 ECL dispatch cases are named. [SEM-547](SEMANTIC_HISTORY.md#sem-547--complete-the-ecl-dispatch-names-with-world-vm-commands)
+reconciles the case names with the retail table. Next replace the misleading
+`DrawSecondary` names in the shared photo-effect cleanup path. Opcode 102
+and the photo-limit transition both retire lasers and request particles, not
+a secondary draw. Keep the virtual slot order and lifetime behavior.
 The POD handle boundary still affects VC7.1 in front-end consumers. The ANM
 preload lock addresses an observed race; Result Screen state 10 still has no
 established writer.
@@ -38,8 +39,8 @@ established writer.
   `scripts/runtime-diff.py` are separate work. The SEM-341 stash is historical;
   do not apply it on top of this source.
 - Current normal PE/map pairs are in
-  `build/position-independence/ecl-laser-opcodes/{regular,reordered}/`.
-  `.analysis/ecl-laser-opcodes/build-normal.py` layers SEM-525/526,
+  `build/position-independence/ecl-world-vm-opcodes/{regular,reordered}/`.
+  `.analysis/ecl-world-vm-opcodes/build-normal.py` layers SEM-525/526,
   Controller, front-end VM changes and ECL naming on the base normal objects.
   A bare `--link-only` on the base cache omits those updates. If caches are
   absent, build a fresh normal object set with `python3 scripts/build-whole.py`

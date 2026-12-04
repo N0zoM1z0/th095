@@ -108,6 +108,14 @@ enum EclLaserOpcode
     ECL_OPCODE_SPAWN_MOVING_ROTATING_LASER_FAST_EXTENSION = 157,
 };
 
+enum EclWorldVmOpcode
+{
+    ECL_OPCODE_SPAWN_ENEMY_VM_AT_WORLD = 150,
+    ECL_OPCODE_STORE_ENEMY_WORLD_VM_HANDLE = 151,
+    ECL_OPCODE_INTERRUPT_STORED_ENEMY_VM = 152,
+    ECL_OPCODE_SET_ATTACHED_VM_FOLLOW_FROZEN = 158,
+};
+
 struct SpawnAtOffsetOperands
 {
     i32 subroutineId; // Raw even when operand flag 0 is set.
