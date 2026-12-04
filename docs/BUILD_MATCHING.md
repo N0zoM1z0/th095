@@ -2529,6 +2529,15 @@ passed by reference. The tested C2 compatibility flags, traced through
 `_InvokeCompilerPass`, do not change either allocation behavior. See
 `c2-temps/{backend-join-results,input-policies,backend-option-guards}.py`.
 
+Returning the Up mask from an inline constant getter delays folding enough
+for two real selector homes after `inputIndex`. Unlike the literal mask,
+these two assignments still branch, store the chosen values, and read them
+back. An inline constant retry policy and a dense constant status switch
+likewise retain their handler bodies. In a smaller fastcall probe, the
+bypassed-switch control leaves the expected eight-byte gap, but none of the
+109 live status-return forms does. See `c2-temps/{late-constant-mask,
+retry-loop-residue,static-dispatch-residue,micro-return-spills}.py`.
+
 SDK C-interface controls compiled through both `/TC` and `/TP` have identical
 bodies and relocation records in their diagnostic carrier. They both retain
 the baseline `0x11C` frame and Win32 EAX start, so changing the frontend dialect
