@@ -21482,3 +21482,19 @@ and both links agree on factory/teardown and subsystem setup, 540 update
 and 80 draw cases, nine actual calc-chain runs, 22 countdown cases and 24
 ECL countdown writes. The Win32 shake client passed 171 checks. Evidence
 is in `.analysis/photo-game-task-owner/`.
+
+### SEM-566 — name the ItemInf pool and its homing phase
+
+`PhotoItemManager` owns 150 inline `PhotoChargeItem` objects. Both builds
+register real Chain callbacks and share the launch delay and homing
+threshold. The float at item `+0x2E4` is the homing speed: each frame it
+scales the unit vector toward the player, then grows toward eight. Spawn
+keeps its unused first argument. Grouping its scan index and item pointer
+preserves the retail frame without the identifier-bucket macro.
+
+All 346 exact units across 22 affected sources pass without private label
+changes. Both normal links preserve executable code and writable data.
+Retail and both links agree on four lifetime, 70 capture-to-spawn, 384
+pickup and 96 callback/draw cases. Both factories register the typed
+callbacks; all ten ItemInf references reach the published slot. Evidence
+is in `.analysis/photo-item-callbacks/`.

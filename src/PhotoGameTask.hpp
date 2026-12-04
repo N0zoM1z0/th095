@@ -16,7 +16,7 @@ struct PhotoEffectManager;
 struct PhotoEnemyManagerView;
 struct PhotoFrontManager;
 struct PhotoGameUpdateView;
-struct PhotoItemManagerView;
+struct PhotoItemManager;
 struct PhotoStageStateView;
 struct ReplayManager;
 struct ResultScreen;
@@ -37,7 +37,7 @@ struct PhotoGameTask
     ReplayManager *replay;                   // +0x010
     PhotoEnemyManagerView *enemies;          // +0x014
     PhotoStageStateView *photoOverlay;        // +0x018
-    PhotoItemManagerView *items;             // +0x01c
+    PhotoItemManager *items;                // +0x01c
     ResultScreen *pause;                     // +0x020
     PhotoEffectManager *lasers;              // +0x024
     ZunTimer stageTimer;                     // +0x028

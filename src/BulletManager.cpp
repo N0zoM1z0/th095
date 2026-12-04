@@ -182,7 +182,7 @@ void PhotoBulletManagerView::Destroy()
 }
 
 // Stock VC7.1 assigns this real late VM initialization the same 0x2C
-// allocation phase independently proven by exact PhotoItemManagerView::Spawn.
+// allocation phase independently proven by exact PhotoItemManager::Spawn.
 // Bounded controls that also include draw-bucket and transform-sound publication
 // are byte-identical, so the phase owner is the InitializeVm frontend itself.
 static __forceinline void PhotoBulletSpawnVmSetupPhase(

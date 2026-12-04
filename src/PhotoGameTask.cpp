@@ -432,7 +432,7 @@ i32 PhotoGameTask::InitializeSubsystems()
     {
         return ZUN_ERROR;
     }
-    this->items = PhotoItemManagerView::Create();
+    this->items = PhotoItemManager::Create();
     if (this->items == NULL)
     {
         return ZUN_ERROR;
