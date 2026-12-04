@@ -2723,9 +2723,18 @@ The actual joystick setter independently matches with its decoding factored
 into `KeyAction`. Sharing that decoder with the optional reports changes
 the poller's allocation or phase; directly using the compile-time report
 policy for the setter adds a return join and grows it from 118 to 124
-bytes. The exact disabled-policy probes therefore do not yet have an
-exact active consumer of the same reporting path. See
-`c2-temps/{assumed-input-domain,optional-key-receiver,shared-key-result}.py`
+bytes. A single ternary return with assumptions in its arms still leaves result
+stores in the true specialization (130 bytes or more). A deferred void
+receiver preserves the real 118-byte setter, but it does not supply the
+retail frame: binding literal masks by reference reaches `0x124` with
+three live word stores and a moved `inputIndex`. Passing masks by value
+or referencing static constants removes those stores and the reservation
+together. Eager receivers instead keep the mask computation in the poller. Gating
+only the pressed-bit mask preserves the real setter too, but the disabled
+poller still emits the conditional-result stores even with a zero pressed
+bit. A compiler-constant no-report policy must suppress those stores
+without suppressing their allocation.
+See `c2-temps/{optional-key-receiver,shared-key-result,key-report-receiver-types}.py`
 and `c2-temps/mixed-conditional-optional-key-receiver-compare.json`.
 MMX capture-report probes realign the
 frame and retain MMX instructions even when the report's result is ignored
