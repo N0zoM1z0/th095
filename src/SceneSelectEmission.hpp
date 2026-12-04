@@ -83,8 +83,6 @@ inline void SceneAnmVmIdArray::SetInterrupt(i32 index, i32 interrupt)
 // the preview slots to the ANM manager in the pinned comparison build.
 #define SCENE_MENU_AUX_HANDLE(stored) (reinterpret_cast<AnmVmId &>(stored))
 
-#define SCENE_DETAIL_SHOW(vm) ((vm)->flagsWord |= 2)
-#define SCENE_DETAIL_HIDE(vm) ((vm)->flagsWord &= ~2)
 #define SCENE_DETAIL_MANAGER g_SceneAnmManager
 
 typedef char SceneAnmVmGlyphSizeAt2C0[

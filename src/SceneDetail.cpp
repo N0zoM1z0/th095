@@ -1,3 +1,4 @@
+#include "AnmManager.hpp"
 #include "FrontEndController.hpp"
 #include "FrontEndLocalTime.hpp"
 #include "SceneSelect.hpp"
@@ -5,21 +6,27 @@
 namespace th095
 {
 
+static __forceinline AnmVm *FindDetailVm(FrontEndControllerView *menu, i32 index)
+{
+    // The stored handle still uses the Scene Select POD call boundary;
+    // the returned VM belongs to the canonical ANM manager.
+    return reinterpret_cast<AnmVm *>(SCENE_DETAIL_MANAGER->GetVm(menu->vmIds.values[index]));
+}
+
 inline void FrontEndControllerView::SetDetailDigitSpriteInline(
     i32 vmIndex, i32 spriteIndex)
 {
-    reinterpret_cast<SceneAnmLoadedView *>(this->sceneAnm)->SetSprite(
-        SCENE_DETAIL_MANAGER->GetVm(this->vmIds.values[vmIndex]), spriteIndex);
+    this->sceneAnm->SetSprite(FindDetailVm(this, vmIndex), spriteIndex);
 }
 
 inline void FrontEndControllerView::ShowDetailDigitInline(i32 vmIndex)
 {
-    SCENE_DETAIL_SHOW(SCENE_DETAIL_MANAGER->GetVm(this->vmIds.values[vmIndex]));
+    FindDetailVm(this, vmIndex)->drawEnabled = 1;
 }
 
 inline void FrontEndControllerView::HideDetailDigitInline(i32 vmIndex)
 {
-    SCENE_DETAIL_HIDE(SCENE_DETAIL_MANAGER->GetVm(this->vmIds.values[vmIndex]));
+    FindDetailVm(this, vmIndex)->drawEnabled = 0;
 }
 
 

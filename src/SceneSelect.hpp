@@ -50,8 +50,6 @@ inline void SceneAnmVmIdArray::SetInterrupt(i32 index, i32 interrupt)
 }
 
 #define SCENE_MENU_AUX_HANDLE(stored) (stored)
-#define SCENE_DETAIL_SHOW(vm) ((vm)->drawEnabled = 1)
-#define SCENE_DETAIL_HIDE(vm) ((vm)->drawEnabled = 0)
 #define SCENE_DETAIL_MANAGER g_AnmManager
 
 extern u8 g_SceneTextBuffer[0x40];

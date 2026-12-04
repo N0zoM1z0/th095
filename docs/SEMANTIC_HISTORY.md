@@ -20872,3 +20872,20 @@ operands or changing their target. The normal update's bytes and complete
 reference graph match the previous normal object. Cached-object relinks in
 both orders match retail on 36 preview, 54 visibility/stale-handle and eight
 pending texture cases. Evidence is in `.analysis/scene-select-vm-shared/`.
+
+### SEM-529 — use canonical ANM calls for scene detail digits
+
+Scene Detail uses `AnmLoaded::SetSprite` and `AnmVm::drawEnabled` in both
+builds. The controller still owns the handle slots, not the ANM resources.
+An inline lookup keeps the Scene Select POD call and returns the real VM.
+The last `SCENE_DETAIL_SHOW` and `SCENE_DETAIL_HIDE` definitions are gone.
+
+Direct call-site casts shortened `UpdateSelectedSceneDetails @ 0x0044C670`
+from 2,278 to 2,206 bytes. The inline lookup preserves all four Scene Detail
+units; 32 sprite relocations now name `AnmLoaded::SetSprite @ 0x00439E30` at
+the same offsets. All 33 exact units in the two changed headers' include
+closure pass. The separate normal build changes inlining in the main method
+and leaves the three helper bodies unchanged. Both normal link orders
+resolve all 38 lookups and 32 sprite calls and agree with retail on 48 cases
+covering blank and populated dates, score digits and attempt visibility.
+Evidence is in `.analysis/scene-detail-vm-shared/`.
