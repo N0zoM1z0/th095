@@ -2,8 +2,9 @@
 #define TH095_PHOTO_GAME_TASK_HPP
 
 #include "Main.hpp"
-#include "PhotoGameTaskState.hpp"
+#include "PhotoGameTaskOwner.hpp"
 #include "ReplayManagerMode.hpp"
+#include "SupervisorMemberConstruction.hpp"
 #include "ZunTimer.hpp"
 
 namespace th095
@@ -12,7 +13,7 @@ namespace th095
 struct Background;
 struct PhotoBulletManagerView;
 struct PhotoEffectManagerView;
-struct PhotoEnemyManagerTaskView;
+struct PhotoEnemyManagerView;
 struct PhotoFrontManagerView;
 struct PhotoGameUpdateView;
 struct PhotoItemManagerView;
@@ -26,8 +27,7 @@ struct PhotoCompletionStateTaskView
     ZunTimer timer;
 };
 
-// Canonical layout of the live photography task. Exact-only source emission
-// stays isolated in PhotoGameTaskExact.inl; consumers share this owner.
+// The active photography task and its owned subsystem pointers.
 struct PhotoGameTaskView
 {
     Background *background;                 // +0x000
@@ -35,13 +35,13 @@ struct PhotoGameTaskView
     PhotoBulletManagerView *bullets;         // +0x008
     PhotoGameUpdateView *player;             // +0x00c
     ReplayManager *replay;                   // +0x010
-    PhotoEnemyManagerTaskView *enemies;      // +0x014
+    PhotoEnemyManagerView *enemies;          // +0x014
     PhotoStageStateView *photoOverlay;        // +0x018
     PhotoItemManagerView *items;             // +0x01c
     ResultScreen *pause;                     // +0x020
     PhotoEffectManagerView *lasers;          // +0x024
     ZunTimer stageTimer;                     // +0x028
-    GameConfiguration runtimeConfig;        // +0x034
+    GameConfigurationConstructionAdapter runtimeConfig;        // +0x034
     union
     {
         u32 flags;                           // +0x0fc
@@ -86,7 +86,7 @@ typedef char PhotoGameTaskSizeIs124[
 typedef char PhotoGameTaskConfigAt34[
     (offsetof(PhotoGameTaskView, runtimeConfig) == 0x34) ? 1 : -1];
 typedef char PhotoGameTaskFlagsAtFC[
-    (offsetof(PhotoGameTaskView, flags) == PHOTO_GAME_TASK_FLAGS_OFFSET) ? 1 : -1];
+    (offsetof(PhotoGameTaskView, flags) == 0xfc) ? 1 : -1];
 typedef char PhotoGameTaskCompletionAt104[
     (offsetof(PhotoGameTaskView, completion) == 0x104) ? 1 : -1];
 typedef char PhotoGameTaskCompletionActiveAt104[

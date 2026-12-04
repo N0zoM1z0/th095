@@ -13,7 +13,7 @@ address,name,module,confidence,evidence
 0x00407620,th095::PhotoBulletView::UpdateHorizontalWrap,BulletManager,exact,Canonical TH095 horizontal wrap transform update
 0x004076E0,th095::PhotoBulletView::UpdateVerticalWrap,BulletManager,exact,Canonical TH095 vertical wrap transform update
 0x00401C10,th095::AnmVm::Initialize,AnmVm,exact,Canonical anm-vm-initialize VC7.1 comparison
-0x00408E70,th095::EclManager::RunEcl,EclManager,exact,Canonical 0x69D3 authored body and 0x6C63 COFF extent with 647 replayed relocations
+0x00408E70,th095::PhotoEnemyEclManagerView::RunEcl,EclManager,exact,Canonical 0x69D3 authored body and 0x6C63 COFF extent with 647 replayed relocations
 0x00418720,th095::GameConfiguration::Initialize,Main,exact,Canonical 200-byte config initialization and controller-mapping serialization
 0x00420240,WinMain,Main,high,CRT call and complete TH095 application lifecycle
 0x00420770,th095::GameWindow::Render,Main,exact,Canonical main-render VC7.1 relocation replay
@@ -32,8 +32,8 @@ address,name,module,confidence,evidence
 0x00424D30,th095::Supervisor::LoadConfig,Supervisor,exact,Canonical 200-byte config load validation and fallback unit
 0x00425890,th095::Supervisor::InitializeCriticalSections,Supervisor,exact,Canonical main-initialize-critical-sections VC7.1 comparison
 0x004258D0,th095::Supervisor::DeleteCriticalSections,Supervisor,exact,Canonical main-delete-critical-sections VC7.1 comparison
-0x004354B0,th095::ResultSaveDataLifecycleView::ResultSaveDataLifecycleView,ScoreData,exact,Exact 69-byte save-data constructor; target-strict OpenFile producer phase plus four relocation destinations
-0x00435580,th095::ResultSaveDataLifecycleView::~ResultSaveDataLifecycleView,ScoreData,exact,Exact 109-byte save-data destructor; two owned-buffer snapshots and two bounded free frontend phases
+0x004354B0,th095::ResultSaveDataView::ResultSaveDataView,ScoreData,exact,Exact 69-byte save-data constructor; target-strict OpenFile producer phase plus four relocation destinations
+0x00435580,th095::ResultSaveDataView::~ResultSaveDataView,ScoreData,exact,Exact 109-byte save-data destructor; two owned-buffer snapshots and two bounded free frontend phases
 0x00437790,th095::SoundPlayer::Initialize,SoundPlayer,high,Creates TH095 sound worker thread
 0x004377F0,th095::SoundPlayer::RequestThreadStop,SoundPlayer,medium,Writes sound worker shutdown state 2
 0x00437810,th095::SoundPlayer::JoinThread,SoundPlayer,high,Waits for and closes sound worker handles
@@ -52,16 +52,16 @@ address,name,module,confidence,evidence
 0x00441DA0,th095::Float3::FromAngleMagnitude,ZunMath,exact,Canonical relocation-free fsincos vector helper
 0x00441DC0,th095::AnmManager::AnmManager,AnmManager,exact,Canonical anm-manager-constructor VC7.1 comparison with 88 relocations
 0x004421B0,th095::AnmManager::~AnmManager,AnmManager,exact,Canonical anm-manager-destructor VC7.1 comparison with 8 relocations
-0x0041BB00,th095::ReplayBrowserExitSignal::Request,ReplayBrowser,exact,Canonical replay-browser-exit-signal VC7.1 comparison
-0x0044DCA0,th095::ReplayBrowserView::Update,ReplayBrowser,exact,Canonical exact 2054-byte replay-browser update with 77 relocations
+0x0041BB00,th095::ReplayScanWorker::RequestExit,ReplayScanWorker,exact,Canonical replay-scan-worker-request-exit VC7.1 comparison
+0x0044DCA0,th095::FrontEndControllerView::UpdateReplayBrowser,ReplayBrowser,exact,Canonical exact 2054-byte replay-browser update with 77 relocations
 0x00450C30,th095::LoadReplayBrowserEntries,ReplayBrowser,high,Complete built-in and user replay enumeration callback
-0x00450E20,th095::ReplayBrowserView::LoadReplaySlot,ReplayBrowser,exact,Canonical replay-browser-load-slot VC7.1 comparison with 19 relocations
+0x00450E20,th095::FrontEndControllerView::LoadReplaySlot,ReplayBrowser,exact,Canonical replay-browser-load-slot VC7.1 comparison with 19 relocations
 0x0041BAE0,th095::ReplayScanWorker::~ReplayScanWorker,ReplayScanWorker,exact,Canonical replay-scan-worker destructor VC7.1 comparison
 0x0041BB20,th095::ReplayScanWorker::Stop,ReplayScanWorker,exact,Canonical replay-scan-worker stop VC7.1 comparison with three relocations
 0x0041BBA0,th095::ReplayScanWorker::Start,ReplayScanWorker,exact,Canonical replay-scan-worker start VC7.1 comparison with two relocations
-0x004255B0,th095::SceneSupervisorView::StartReplayScan,Supervisor,exact,Canonical Supervisor replay-scan launch VC7.1 comparison with five relocations
-0x00425640,th095::SceneSupervisorView::StopReplayScan,Supervisor,exact,Canonical Supervisor replay-scan stop VC7.1 comparison
-0x0044E4B0,th095::OptionsMenuView::Update,OptionsMenu,exact,Canonical 10103-byte options/key-configuration state machine with 372 replayed relocations
+0x004255B0,th095::Supervisor::StartReplayScan,Supervisor,exact,Canonical Supervisor replay-scan launch VC7.1 comparison with five relocations
+0x00425640,th095::Supervisor::StopReplayScan,Supervisor,exact,Canonical Supervisor replay-scan stop VC7.1 comparison
+0x0044E4B0,th095::FrontEndControllerView::UpdateOptionsMenu,OptionsMenu,exact,Canonical 10103-byte options/key-configuration state machine with 372 replayed relocations
 0x004193A0,th095::Controller::GetJoystickCaps,Controller,exact,Canonical controller-get-joystick-caps VC7.1 comparison with seven relocations
 0x00419410,th095::Controller::GetControllerInput,Controller,exact,Canonical controller-get-controller-input VC7.1 comparison with 37 relocations
 0x00419820,th095::Controller::SetButtonFromDirectInputJoystate,Controller,exact,Canonical relocation-free DirectInput button mapper comparison
@@ -74,45 +74,45 @@ address,name,module,confidence,evidence
 0x0041A960,th095::FileSystem::OpenFile,FileSystem,exact,Canonical file-system-open-file VC7.1 comparison with 37 relocations
 0x0041ABA0,th095::FileSystem::CheckIfFileAlreadyExists,FileSystem,exact,Canonical file-system-check-exists VC7.1 comparison with 14 relocations
 0x00450F60,th095::SceneValueQueue::Pop,SceneSelect,high,Complete shared sixteen-entry queue pop with a two-byte callee-saved-register residual
-0x00450FC0,th095::MusicRoomView::UpdateMusicRoom,MusicRoom,exact,Canonical exact 2872-byte Music Room update/parser with 76 relocations
+0x00450FC0,th095::FrontEndControllerView::UpdateMusicRoom,MusicRoom,exact,Canonical exact 2872-byte Music Room update/parser with 76 relocations
 0x00451B00,th095::SkipMusicCommentLine,MusicRoom,exact,Canonical relocation-free music-room-skip-comment-line comparison
 0x00451B90,th095::ReadMusicCommentLine,MusicRoom,exact,Canonical relocation-free music-room-read-comment-line comparison
-0x00451C80,th095::HelpMenuView::UpdateHelpMenu,HelpMenu,exact,Canonical exact 2358-byte Help update; 2378-byte compare extent includes five-entry switch table
+0x00451C80,th095::FrontEndControllerView::UpdateHelpMenu,HelpMenu,exact,Canonical exact 2358-byte Help update; 2378-byte compare extent includes five-entry switch table
 0x004525D0,th095::LoadHelpAnm,HelpMenu,exact,Canonical help-menu-load-anm comparison with four relocations
-0x00445E40,th095::SceneSelectControllerView::OnUpdate,FrontEndController,exact,Canonical ownership wrapper targeting the shared update state machine
-0x00445E60,th095::SceneSelectControllerView::OnDraw,FrontEndController,exact,Canonical ownership wrapper targeting the shared draw path
-0x00445E80,th095::SceneSelectControllerView::Update,FrontEndController,high,Shared front-end dispatcher identified by exact wrapper and complete target call graph
-0x00446A50,th095::SceneSelectControllerView::UpdateMainMenu,FrontEndController,exact,Shared-controller state 1 target with title-menu transitions and six-row VM setup
-0x00447750,th095::SceneSelectControllerView::CloseMainMenu,FrontEndController,exact,Canonical twenty-VM main-menu close interrupt sequence
-0x004479E0,th095::SceneSelectControllerView::UpdateMainMenuSelection,FrontEndController,exact,Canonical eighteen-VM main-menu selection interrupt sequence
-0x00447D00,th095::SceneSelectControllerView::UpdateSceneSelect,SceneSelect,high,Shared-controller state 2 target and root of the TH095 scene-selection cluster
-0x00452630,th095::SceneSelectControllerView::Draw,FrontEndController,high,Complete scene-result and replay-browser text renderer with exact 19-call topology
-0x004362A0,th095::SceneSaveDataView::LoadScenePreviewTexture,SceneSelect,high,Target-local selected-scene thumbnail upload into an ANM texture
-0x00442B90,th095::SceneAnmManagerView::LoadTexture,AnmTexture,exact,Canonical file-or-embedded texture upload with seven relocations
-0x00442CA0,th095::SceneAnmManagerView::LoadTextureRegion,AnmTexture,exact,Canonical 354-byte partial texture upload with seven relocations
-0x00442510,th095::SceneAnmManagerView::ApplyTextureAlphaBleed,AnmTexture,exact,Canonical 1292-byte three-format alpha bleed with 43-byte switch-table tail and 18 relocations
+0x00445E40,th095::FrontEndControllerView::OnUpdate,FrontEndController,exact,Canonical ownership wrapper targeting the shared update state machine
+0x00445E60,th095::FrontEndControllerView::OnDraw,FrontEndController,exact,Canonical ownership wrapper targeting the shared draw path
+0x00445E80,th095::FrontEndControllerView::Update,FrontEndController,high,Shared front-end dispatcher identified by exact wrapper and complete target call graph
+0x00446A50,th095::FrontEndControllerView::UpdateMainMenu,FrontEndController,exact,Shared-controller state 1 target with title-menu transitions and six-row VM setup
+0x00447750,th095::FrontEndControllerView::CloseMainMenu,FrontEndController,exact,Canonical twenty-VM main-menu close interrupt sequence
+0x004479E0,th095::FrontEndControllerView::UpdateMainMenuSelection,FrontEndController,exact,Canonical eighteen-VM main-menu selection interrupt sequence
+0x00447D00,th095::FrontEndControllerView::UpdateSceneSelect,SceneSelect,high,Shared-controller state 2 target and root of the TH095 scene-selection cluster
+0x00452630,th095::FrontEndControllerView::Draw,FrontEndController,high,Complete scene-result and replay-browser text renderer with exact 19-call topology
+0x004362A0,th095::ResultSaveDataView::LoadScenePreviewTexture,SceneSelect,high,Target-local selected-scene thumbnail upload into an ANM texture
+0x00442B90,th095::AnmManager::LoadTexture,AnmTexture,exact,Canonical file-or-embedded texture upload with seven relocations
+0x00442CA0,th095::AnmManager::LoadTextureRegion,AnmTexture,exact,Canonical 354-byte partial texture upload with seven relocations
+0x00442510,th095::AnmManager::ApplyTextureAlphaBleed,AnmTexture,exact,Canonical 1292-byte three-format alpha bleed with 43-byte switch-table tail and 18 relocations
 0x00442A50,th095::AccumulateArgb8888Neighbor,AnmTexture,exact,Canonical ARGB8888 neighbor color accumulator
 0x00442AB0,th095::AccumulateArgb1555Neighbor,AnmTexture,exact,Canonical ARGB1555 neighbor color accumulator
 0x0041C570,th095::AccumulateArgb4444Neighbor,AnmTexture,exact,Canonical ARGB4444 neighbor color accumulator
 0x00418100,th095::PhotoGameTaskView::Update,PhotoGameTask,exact,Canonical TH095 game-task runtime coordinator with twenty-eight replayed relocations
 0x00418420,th095::PhotoGameTaskView::DrawHud,PhotoGameTask,exact,Canonical TH095 photography HUD with thirty-six replayed relocations
 0x00442B40,th095::GetAnmFormat,AnmTexture,exact,Canonical forced-16-bit texture format downgrade
-0x00443C70,th095::AnmTextManagerView::DrawTextInner,AnmText,exact,Canonical TH095 large-glyph text dispatch with three relocations
-0x00443CE0,th095::AnmTextManagerView::DrawTextLeft,AnmText,exact,Exact left-aligned variadic ANM text renderer with TH08 var_order frame restored
-0x00443DD0,th095::AnmTextManagerView::DrawTextRight,AnmText,exact,Exact right-aligned variadic ANM text renderer with loaded-sprite width placement
-0x00443F80,th095::AnmTextManagerView::DrawTextCentered,AnmText,exact,Exact centered variadic ANM text renderer
+0x00443C70,th095::AnmManager::DrawTextInner,AnmText,exact,Canonical TH095 large-glyph text dispatch with three relocations
+0x00443CE0,th095::AnmManager::DrawTextLeft,AnmText,exact,Exact left-aligned variadic ANM text renderer with TH08 var_order frame restored
+0x00443DD0,th095::AnmManager::DrawTextRight,AnmText,exact,Exact right-aligned variadic ANM text renderer with loaded-sprite width placement
+0x00443F80,th095::AnmManager::DrawTextCentered,AnmText,exact,Exact centered variadic ANM text renderer
 0x0041C8F0,th095::TextHelperView::RenderTextToTextureBold,TextRenderer,exact,Canonical 560-byte persistent-font memory-to-D3D renderer with 25 relocations
 0x0041C1E0,th095::TextRenderBufferView::ApplyAlphaBleed,TextRenderer,exact,Exact text-buffer alpha bleed with semantic case-local aggregate and target scalar allocation
 0x0041C600,th095::TextRenderBufferView::InvertAlpha,TextRenderer,exact,Canonical three-format text-buffer alpha inversion
-0x004453B0,th095::SceneTextureEntryView::Clear,AnmTexture,exact,Canonical relocation-free D3D texture clear comparison
+0x004453B0,th095::AnmTextureEntryView::Clear,AnmTexture,exact,Canonical relocation-free D3D texture clear comparison
 0x0044D0A0,th095::LoadSceneSelectionAssets,SceneSelect,exact,Asynchronous mission thumbnail face and preview-text producer
-0x00435E90,th095::SceneSaveDataView::LoadBestShotForScene,BestShot,high,Best-shot record reset disk decode decompression and checksum validator
+0x00435E90,th095::ResultSaveDataView::LoadBestShotForScene,BestShot,high,Best-shot record reset disk decode decompression and checksum validator
 0x0041BA80,th095::CalculateAlignedChecksum,Checksum,exact,Canonical relocation-free aligned additive checksum comparison
 0x00456220,th095::DecompressData,Compression,exact,"Exact MSB-first LZSS decoder with 8 KiB ring, discarded input checksum, and target trailing-bit fetch semantics"
 0x0042AD60,th095::PhotoStageStateView::Update,PhotoStage,high,Complete TH095 capture and stage-display state machine
 0x0042C3E0,th095::UpdatePhotoStage,PhotoStage,exact,Canonical photo-stage update-chain wrapper
 0x0042C450,th095::PhotoStageStateView::SavePhoto,PhotoStage,exact,Canonical capture-state initializer and display dispatch
-0x0042C5C0,th095::PhotoStageDisplayView::Build,PhotoStage,high,Complete TH095 flag-driven photograph HUD builder
+0x0042C5C0,th095::PhotoStageSlot::Build,PhotoStage,high,Complete TH095 flag-driven photograph HUD builder
 0x0042E730,th095::InitializePhotoStageDisplayVm,PhotoStage,exact,Canonical photo-HUD VM initializer
 0x0042E7B0,th095::PhotoStageStateView::CapturePhotoPixels,PhotoStage,exact,Canonical best-shot texture pixel copy
 0x00405850,th095::PhotoBulletView::Deactivate,BulletManager,exact,Canonical relocation-free 107-byte inactive transition
@@ -155,14 +155,14 @@ address,name,module,confidence,evidence
 0x00444390,th095::AnmManager::ReleaseSurface,AnmManager,exact,Canonical 206-byte surface and deferred-data releaser
 0x00444460,th095::AnmManager::CopySurfaceToBackbuffer,AnmManager,exact,Canonical 445-byte lazy render-target and CopyRects path with 11 relocations
 0x00421D00,th095::AnmManager::TakeScreenshots,AnmManager,exact,Canonical 249-byte capture-request dispatcher with two relocations
-0x00444620,th095::AnmManagerCaptureView::CaptureToTexture,AnmManager,exact,Canonical 319-byte indexed texture-entry capture with four relocations
-0x00444760,th095::AnmManagerCaptureView::CaptureToSurface,AnmManager,exact,Canonical 537-byte primary/secondary surface capture with 15 relocations
-0x00444C80,th095::AnmManagerDrawLayerView::DrawLayer,AnmManager,exact,Exact nine-layer ANM draw traversal with target nested PhotoGameTask gate
-0x00444D10,th095::AnmManagerVmLifecycleView::AddVm,AnmManager,high,Complete intrusive VM tail insertion and nonzero id allocation; exact-sized compiler-local residual only
-0x00444E00,th095::AnmManagerVmLifecycleView::RemoveVm,AnmManager,exact,Canonical 226-byte intrusive unlink and inline VM destruction with two relocations
+0x00444620,th095::AnmManager::CaptureToTexture,AnmManager,exact,Canonical 319-byte indexed texture-entry capture with four relocations
+0x00444760,th095::AnmManager::CaptureToSurface,AnmManager,exact,Canonical 537-byte primary/secondary surface capture with 15 relocations
+0x00444C80,th095::AnmManager::DrawLayer,AnmManager,exact,Exact nine-layer ANM draw traversal with target nested PhotoGameTask gate
+0x00444D10,th095::AnmManager::AddVm,AnmManager,high,Complete intrusive VM tail insertion and nonzero id allocation
+0x00444E00,th095::AnmManager::RemoveVm,AnmManager,exact,Canonical 226-byte intrusive unlink and inline VM destruction with two relocations
 0x00444EF0,th095::AnmLoaded::CreateVm,AnmManager,high,Complete render-mode VM creation with all nine target relocations
-0x00444FA0,th095::AnmLoadedPositionView::CreateVmAtScreen,AnmManager,high,Complete screen-space VM creation with all nine target relocations
-0x00445060,th095::AnmLoadedPositionView::CreateVmAtWorld,AnmManager,high,Complete TH095 world-space VM creation through PhotoToScreen with all ten target relocations
+0x00444FA0,th095::AnmLoaded::CreateVmAtScreen,AnmManager,high,Complete screen-space VM creation with all nine target relocations
+0x00445060,th095::AnmLoaded::CreateVmAtWorld,AnmManager,high,Complete TH095 world-space VM creation through PhotoToScreen with all ten target relocations
 0x00444980,th095::AnmManager::OnUpdate,AnmManager,exact,Canonical 19-byte update callback with one relocation
 0x004449A0,th095::AnmManager::DrawLayer0,AnmManager,exact,Canonical 21-byte layer-zero callback with one relocation
 0x004449C0,th095::AnmManager::DrawLayer1,AnmManager,exact,Canonical 21-byte layer-one callback with one relocation
@@ -173,15 +173,15 @@ address,name,module,confidence,evidence
 0x00444A60,th095::AnmManager::DrawLayer6,AnmManager,exact,Canonical 66-byte counter-reset layer callback with five relocations
 0x00444AB0,th095::AnmManager::DrawLayer7,AnmManager,exact,Canonical 33-byte viewport-selecting layer callback with three relocations
 0x00444AE0,th095::AnmManager::DrawLayer8,AnmManager,exact,Canonical 33-byte viewport-selecting layer callback with three relocations
-0x00444B10,th095::AnmManagerUpdateView::UpdateVms,AnmManager,exact,Exact 358-byte nine-layer VM execution deletion and draw-list rebuild; target OR accumulator reproduced by bounded inline helper
-0x00445440,th095::FrontEndLifecycleView::FrontEndLifecycleView,FrontEndController,exact,Canonical full-size construction of timers cursors queues and singleton state
-0x004456F0,th095::FrontEndLifecycleView::Initialize,FrontEndController,exact,Canonical title ANM mission-message sound and photo-resource initialization
-0x00445980,th095::FrontEndLifecycleView::LoadThread,FrontEndController,exact,Canonical capture-aware asynchronous front-end loader
-0x00445A50,th095::FrontEndLifecycleView::LoadResources,FrontEndController,exact,Canonical ordered TH095 photo resource preload chain
-0x00445AA0,th095::FrontEndLifecycleView::~FrontEndLifecycleView,FrontEndController,high,Complete front-end replay chain message queue and preview-data cleanup
-0x00445CA0,th095::FrontEndLifecycleView::ReleaseResources,FrontEndController,exact,Canonical title ANM slot release helper
-0x00445CC0,th095::FrontEndLifecycleView::Create,FrontEndController,exact,Canonical controller allocation chain registration and worker startup
-0x00445DE0,th095::FrontEndLifecycleView::Destroy,FrontEndController,exact,Canonical front-end deleting wrapper
+0x00444B10,th095::AnmManager::UpdateVms,AnmManager,exact,Exact 358-byte nine-layer VM execution deletion and draw-list rebuild; target OR accumulator reproduced by bounded inline helper
+0x00445440,th095::FrontEndControllerView::FrontEndControllerView,FrontEndController,exact,Canonical full-size construction of timers cursors queues and singleton state
+0x004456F0,th095::FrontEndControllerView::Initialize,FrontEndController,exact,Canonical title ANM mission-message sound and photo-resource initialization
+0x00445980,th095::FrontEndControllerView::LoadThread,FrontEndController,exact,Canonical capture-aware asynchronous front-end loader
+0x00445A50,th095::FrontEndControllerView::LoadResources,FrontEndController,exact,Canonical ordered TH095 photo resource preload chain
+0x00445AA0,th095::FrontEndControllerView::~FrontEndControllerView,FrontEndController,high,Complete front-end replay chain message queue and preview-data cleanup
+0x00445CA0,th095::ReleaseFrontEndAnms,FrontEndController,exact,Canonical title ANM slot release helper
+0x00445CC0,th095::FrontEndControllerView::Create,FrontEndController,exact,Canonical controller allocation chain registration and worker startup
+0x00445DE0,th095::FrontEndControllerView::Destroy,FrontEndController,exact,Canonical front-end deleting wrapper
 0x0043EA20,th095::AnmManager::SetRenderStateForVm3D,AnmManager,exact,Canonical blend color-mixing and texture-factor state helper
 0x0043EC20,th095::AnmManager::SetRenderStateForVm,AnmManager,exact,Canonical two-dimensional blend-state helper
 0x0043ECD0,th095::AnmManager::DrawInner,AnmManager,high,Complete seven-caller screen-space quad culling and batching hub
@@ -284,17 +284,17 @@ address,name,module,confidence,evidence
 0x0041B090,th095::FileSystem::CloseWriteFile,FileSystem,exact,Exact shared handle close releasing critical section 2 and decrementing its active-count byte
 0x0041B0F0,th095::GameErrorContext::Log,Main,exact,Exact variadic 8 KiB buffered logger under critical section 3 with VC7 intrinsic strlen/strcpy expansion
 0x0041B280,th095::GameErrorContext::Fatal,Main,exact,Exact 512-byte variadic fatal logger; appends to shared 8 KiB context and sets showMessageBox
-0x0042A940,th095::PhotoStageSlotLifetimeView::PhotoStageSlotLifetimeView,PhotoOverlay,exact,Exact compiler vector construction of the two six-AnmVm groups at slot offsets +0x0000/+0x10C8
-0x0042A9C0,th095::PhotoStageSlotLifetimeView::~PhotoStageSlotLifetimeView,PhotoOverlay,exact,Exact reverse compiler vector destruction of the two six-AnmVm groups in one 0x2214 slot lifetime view
-0x0042A8A0,th095::PhotoOverlayManagerView::PhotoOverlayManagerView,PhotoOverlay,exact,Exact PhotoInf construction: eleven slot lifetime views and eighty display VMs precede the 0x25730 clear and stage singleton publication
-0x0042AA30,th095::PhotoOverlayManagerView::Initialize,PhotoOverlay,exact,Exact photo.anm preload into +0x2571C with Japanese corruption diagnostic and scoreMultiplier=1.0
-0x0042AAF0,th095::PhotoOverlayManagerView::~PhotoOverlayManagerView,PhotoOverlay,exact,"Exact PhotoInf teardown: cut calc/draw Chains, mark owned ANM VMs, clear singleton, destroy eighty VMs and eleven slot views"
-0x0042ABC0,th095::PhotoOverlayManagerView::Create,PhotoOverlay,exact,"Exact 0x25730 factory with calc priority 8, draw priority 0x1A, live manager/chain aggregate, and explicit failure cleanup"
-0x0042AD00,th095::PhotoOverlayManagerView::Destroy,PhotoOverlay,exact,Exact safe-delete wrapper using the target-visible manager pointer home and nulling source shape
+0x0042A940,th095::PhotoStageSlot::PhotoStageSlot,PhotoOverlay,exact,Exact compiler vector construction of the two six-AnmVm groups at slot offsets +0x0000/+0x10C8
+0x0042A9C0,th095::PhotoStageSlot::~PhotoStageSlot,PhotoOverlay,exact,Exact reverse compiler vector destruction of the two six-AnmVm groups in one 0x2214 slot lifetime view
+0x0042A8A0,th095::PhotoStageStateView::PhotoStageStateView,PhotoOverlay,exact,Exact PhotoInf construction: eleven slot lifetime views and eighty display VMs precede the 0x25730 clear and stage singleton publication
+0x0042AA30,th095::PhotoStageStateView::Initialize,PhotoOverlay,exact,Exact photo.anm preload into +0x2571C with Japanese corruption diagnostic and scoreMultiplier=1.0
+0x0042AAF0,th095::PhotoStageStateView::~PhotoStageStateView,PhotoOverlay,exact,"Exact PhotoInf teardown: cut calc/draw Chains, mark owned ANM VMs, clear singleton, destroy eighty VMs and eleven slot views"
+0x0042ABC0,th095::PhotoStageStateView::Create,PhotoOverlay,exact,"Exact 0x25730 factory with calc priority 8, draw priority 0x1A, live manager/chain aggregate, and explicit failure cleanup"
+0x0042AD00,th095::PhotoStageStateView::Destroy,PhotoOverlay,exact,Exact safe-delete wrapper using the target-visible manager pointer home and nulling source shape
 0x0042C410,th095::DrawPhotoStage,PhotoOverlay,exact,"Exact draw-chain shell: gameplay viewport 1, photography suppression bit 2 gate, then PhotoInf Draw"
 0x0042AA90,th095::LoadPhotoAnm,PhotoOverlay,exact,Exact slot-9 photo.anm preload helper with target Japanese corruption diagnostic
 0x0041B920,th095::ReadResultHelpLine,ResultScreen,exact,Exact CR/LF-skipping Shift-JIS line reader with lead-byte ranges 0x81..0x9F and 0xE0..0xFC
-0x004353B0,th095::ReplayInputSource::Update,ReplayManager,exact,"Exact replay-input history update at +0x2C..+0x58; held threshold 26, subtract-8 repeat cadence, pressed/released masks"
+0x004353B0,th095::ControllerInputSlotView::UpdateReplayHistory,ReplayManager,exact,"Exact replay-input history update at +0x2C..+0x58; held threshold 26, subtract-8 repeat cadence, pressed/released masks"
 0x00436760,th095::ScreenEffect::Clear,ScreenEffect,exact,Exact double clear/present/reset helper for the shared D3D8 target and depth buffer
 0x00436820,th095::ScreenEffect::SetViewport,ScreenEffect,exact,"Exact full-window 640x480 viewport setup, ANM flush, and clear path; independently anchored by exact Main caller"
 0x004368A0,th095::ScreenEffect::CalcFadeIn,ScreenEffect,exact,Exact 255-to-0 fade update using timer subFrame/current and target-visible timer-times-255 x87 operand order
@@ -336,7 +336,7 @@ address,name,module,confidence,evidence
 0x00426350,th095::Supervisor::Supervisor,Supervisor,exact,Exact global Supervisor 0x7BC-prefix member lifecycle and reset
 0x00426450,th095::Supervisor::~Supervisor,Supervisor,exact,Exact reverse destruction of the two Supervisor worker members
 0x00402330,th095::Background::~Background,Background,exact,Exact BackgroundInf teardown with three ownership-call homes and automatic 3+8 AnmVm vector destruction
-0x0042C220,th095::PhotoOverlayManagerView::Draw,PhotoOverlay,exact,Exact 80 display-VM plus 11x6 score-colored overlay draw; target repeats indexed VM expressions instead of hoisting a pointer
+0x0042C220,th095::PhotoStageStateView::Draw,PhotoOverlay,exact,Exact 80 display-VM plus 11x6 score-colored overlay draw; target repeats indexed VM expressions instead of hoisting a pointer
 0x00455BF0,th095::CPbgFile::ReadWholeFile,PbgFile,exact,Exact whole-file read with TH095 malloc/free path and fully live 12-byte read-state aggregate
 0x00452E50,th095::PbgArchiveEntry::PbgArchiveEntry,PbgArchive,exact,Exact archive-entry filename-null constructor used by AllocEntries vector construction
 0x0041CE60,th095::PhotoItemManagerView::Update,PhotoItem,exact,"Exact 150-slot PhotoItem update with semantic bounds/vector state, shared tick path, and source-local vector/charge helpers"
@@ -382,7 +382,7 @@ address,name,module,confidence,evidence
 0x00455920,th095::CPbgFile::Open,PbgFile,exact,Canonical 330-byte VC7.1 file-open unit with all four relocations replayed
 0x00455890,th095::CPbgFile::scalar deleting destructor,PbgFile,exact,IDA target wrapper calls CPbgFile destructor and conditionally operator delete from flag bit 0
 0x00455DE0,th095::IPbgFile::scalar deleting destructor,PbgFile,exact,IDA target wrapper publishes IPbgFile vtable and conditionally operator delete from flag bit 0
-0x0042AAD0,th095::ReleaseResultAnm,PhotoOverlay,exact,Canonical 20-byte slot-nine ANM release helper; unique Supervisor::DeletedCallback relocation
+0x0042AAD0,th095::ReleasePhotoAnm,PhotoOverlay,exact,Canonical 20-byte slot-nine ANM release helper; unique Supervisor::DeletedCallback relocation
 0x00455080,th095::PbgArchiveEntry::vector deleting destructor,PbgArchive,exact,IDA target compiler wrapper performs vector/scalar PbgArchiveEntry destruction and conditional delete
 0x00412180,th095::utils::DebugPrint,Utils,exact,Canonical 5-byte empty release-build body plus 119 exact caller relocations and TH08 non-DEBUG source ancestry
 0x00455580,th095::PbgArchive::AllocEntries,PbgArchive,exact,Canonical 524-byte entry-array decoder with ten relocations; TH08 SeekPastString/DeleteArray source ancestry

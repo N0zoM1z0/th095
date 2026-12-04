@@ -2,13 +2,15 @@
 
 > Historical checkpoint: the artifact hash, size, and runtime scenarios in
 > this document describe the 2026-09-10 production source. Later semantic-owner
-> work changed the normal executable. Use `RE_HANDOFF.md` for the current build
-> checkpoint; do not transfer this page's runtime credit to newer artifacts.
+> work changed the normal executable. Use `RE_HANDOFF.md` for the latest
+> source-revision receipt; do not transfer this page's runtime credit to newer
+> artifacts. The generated executable and reports at `build/whole-validation/`
+> were cleared on 2026-09-26 and must be regenerated for a new check.
 
 This document records the completed production-build lane and the checks that
 must remain green. Whole-image byte equality is not a goal. The 696 accepted
 function-level exact results remain independently governed by canonical
-match-unit comparisons. The next phase is semantic reconstruction; future
+match-unit comparisons. Semantic reconstruction is now active; future
 Windows x86-64, native Linux, and Web/WASM game ports follow it and are tracked
 separately in `docs/ROADMAP.md`.
 
@@ -52,12 +54,12 @@ This establishes practical startup, short-gameplay, retry, and result-return
 validation, not exhaustive coverage of every menu, scene, replay, or audio
 path.
 
-Use only the Japanese assets from:
+For another local run, use the directory containing the verified Japanese
+assets. `/path/to/original-japanese-th095-data` is an English placeholder for
+that host-specific directory, not the historical installation path.
 
-`/mnt/d/Entertainment/Game/Touhou/[th095] 东方文花帖 (汉化版+日文版)`
-
-The directory's `th095.exe` matches the canonical target hash. Never use the
-localized `th095c.*` files. Copy `th095.cfg` and `scoreth095.dat` and symlink
+The validated Japanese `th095.exe` matches the canonical target hash. Never use
+the localized `th095c.*` files. Copy `th095.cfg` and `scoreth095.dat` and symlink
 the read-only `th095.dat`/`thbgm.dat` archives into a temporary run directory
 so validation cannot modify the source installation.
 
@@ -100,10 +102,9 @@ so validation cannot modify the source installation.
 - Title menu routing: row 2 opens Music Room/state 8 and row 3 opens
   Options/state 7. The source block order and private-label manifest preserve
   both target code order and linked jump-table meaning.
-- LZSS dictionary ownership: exact-facing `Lzss::m_Dict` and
-  `g_DecompressionRing` both resolve to target `0x004E24A8`. Production tree
-  helpers now use that shared ring instead of a duplicate zeroed array, so
-  saved replay streams round-trip and can be scanned immediately.
+- The LZSS encoder, tree helpers and decoder share the
+  `g_LzssDictionary` ring at retail `0x004E24A8` in both builds. This
+  binding preserves replay stream round trips.
 
 The complete relocation-equivalence and Chain-lifetime review is in
 `docs/OWNER_AUDIT.md`, and issue-level history is in

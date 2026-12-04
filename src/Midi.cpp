@@ -5,7 +5,7 @@
 
 #include "Global.hpp"
 #include "Midi.hpp"
-#include "Supervisor.hpp"
+#include "SupervisorRuntime.hpp"
 #include "utils.hpp"
 
 // MidiOutput's retail ABI uses the global ZunResult enum in both exact and
@@ -63,7 +63,7 @@ BOOL MidiDevice::OpenDevice(UINT uDeviceId)
 
     this->deviceId = uDeviceId;
 
-    return midiOutOpen(&handle, uDeviceId, (DWORD_PTR)g_Supervisor.hwndGameWindow, NULL, CALLBACK_WINDOW) !=
+    return midiOutOpen(&handle, uDeviceId, reinterpret_cast<DWORD_PTR>(g_Supervisor.gameWindow), NULL, CALLBACK_WINDOW) !=
            MMSYSERR_NOERROR;
 }
 
@@ -292,7 +292,11 @@ MidiResult MidiOutput::ParseFile(int fileIdx)
     locals.parseFileData = currentCursor;
     if (currentCursor == NULL)
     {
-        utils::DebugPrint("Midi File not loaded\n");
+        utils::DebugPrint(
+            "\x65\x72\x72\x6f\x72\x20\x3a\x20\x82\xdc\x82\xbe\x4d\x49\x44\x49"
+            "\x82\xaa\x93\xc7\x82\xdd\x8d\x9e\x82\xdc\x82\xea\x82\xc4\x82\xa2"
+            "\x82\xc8\x82\xa2\x82\xcc\x82\xc9\x8d\xc4\x90\xb6\x82\xb5\x82\xe6"
+            "\x82\xa4\x82\xc6\x82\xb5\x82\xc4\x82\xa2\x82\xe9\x0d\x0a");
         return ZUN_ERROR;
     }
 

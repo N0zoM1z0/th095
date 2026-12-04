@@ -2,6 +2,10 @@
 #define TH095_ANM_MANAGER_HPP
 
 #include "Main.hpp"
+#include "AnmQuadVertex.hpp"
+#include "AnmDrawPath.hpp"
+#include "AnmBlendMode.hpp"
+#include "AnmAlignment.hpp"
 #include "AnmVmId.hpp"
 #include "Rng.hpp"
 #include "ZunResult.hpp"
@@ -39,7 +43,6 @@ enum AnmInterpMode
     ANM_INTERP_EASE_OUT_QUARTIC = 6
 };
 
-#if !defined(TH095_MATCH_EXACT) && !defined(DIFFBUILD)
 enum AnmVmDrawMode
 {
     ANM_VM_DRAW_MODE_AXIS_ALIGNED_ROUNDED = 0,
@@ -54,7 +57,8 @@ enum AnmVmDrawMode
     ANM_VM_DRAW_MODE_GENERATED_VERTEX_STRIP = 9,
     ANM_VM_DRAW_MODE_PULSING_RADIAL_TRAIL = 10
 };
-#endif
+
+enum { ANM_VM_DRAW_LAYER_COUNT = 9 };
 
 enum AnmOpcode
 {
@@ -124,10 +128,10 @@ enum AnmOpcode
     ANM_OP_FLIP_Y = 62,
     ANM_OP_STOP = 63,
     ANM_OP_INTERRUPT_LABEL = 64,
-    ANM_OP_RENDER_STATE = 65,
+    ANM_OP_ALIGNMENT = 65,
     ANM_OP_BLEND_MODE = 66,
     ANM_OP_RENDER_MODE = 67,
-    ANM_OP_RENDER_BYTE = 68,
+    ANM_OP_DRAW_LAYER = 68,
     ANM_OP_STOP_HIDE = 69,
     ANM_OP_U_SCROLL = 70,
     ANM_OP_V_SCROLL = 71,
@@ -148,28 +152,6 @@ enum AnmOpcode
     ANM_OP_UNIT_SPEED = 86,
     ANM_OP_ALTERNATE_RNG = 87
 };
-
-union ZunColor
-{
-    u32 color;
-    struct
-    {
-        u8 b;
-        u8 g;
-        u8 r;
-        u8 a;
-    };
-};
-
-struct AnmVertex
-{
-    Float3 position;
-    f32 rhw;
-    ZunColor diffuse;
-    Float2 uv;
-};
-
-typedef char AnmVertexSizeIs1C[(sizeof(AnmVertex) == 0x1c) ? 1 : -1];
 
 struct PulsingRadialTrailData
 {
@@ -238,7 +220,7 @@ struct AnmLoaded
 
     void LoadSprite(i32 spriteIdx, AnmLoadedSprite *loadedSprite);
     ZunResult SetSprite(struct AnmVm *vm, i32 spriteIdx);
-    AnmVmId CreateVm(i32 scriptIndex, i32 renderMode);
+    AnmVmId CreateVm(i32 scriptIndex, i32 drawLayer);
     void InitializeVm(struct AnmVm *vm, i32 scriptIndex);
     AnmVmId CreateVmAtScreen(i32 scriptIndex, Float3 *position);
     AnmVmId CreateVmAtWorld(i32 scriptIndex, Float3 *position);
@@ -274,27 +256,15 @@ struct AnmVmBase
 {
     void SetBlendModeAdditive()
     {
-        this->blendMode = 1;
+        this->blendMode = ANM_BLEND_ADDITIVE;
     }
 
-#if defined(TH095_MATCH_EXACT)
-    u8 unknown000[0x0c];
-#else
     AnmVm *next;                    // +0x000
     AnmVm *nextInDrawLayer;         // +0x004
     AnmVm *previous;                // +0x008
-#endif
-    u32 renderMode;                 // +0x00c
-#if defined(TH095_MATCH_EXACT)
-    u8 unknown010[4];
-#else
-    i32 id;                         // +0x010
-#endif
-#if defined(TH095_MATCH_EXACT) || defined(DIFFBUILD)
-    void *generatedVertices;        // +0x014
-#else
-    void *ownedRenderData;          // +0x014; render-mode-owned allocation
-#endif
+    u32 drawLayer;                  // +0x00c
+    AnmVmIdStorage id;              // +0x010
+    void *ownedRenderData;          // +0x014
     Float3 rotation;                // +0x018
     Float3 angleVel;                // +0x024
     Float2 scale;                   // +0x030
@@ -343,7 +313,7 @@ struct AnmVmBase
             u32 drawEnabled : 1;
             u32 updateRotation : 1;
             u32 updateScale : 1;
-            u32 blendMode : 2;
+            u32 blendMode : 2; // AnmBlendMode, physical bits 4..5.
             u32 unknownFlags6 : 2;
             u32 useAlternatePosition : 1;
             u32 flip : 2;
@@ -354,24 +324,12 @@ struct AnmVmBase
             u32 useSecondaryColor : 1;
             u32 unknownFlag16 : 1;
             u32 scriptDisabled : 1;
-            u32 renderStateA : 2;
-            u32 renderStateB : 2;
+            u32 alignmentX : 2; // AnmAlignment, physical bits 18..19.
+            u32 alignmentY : 2; // AnmAlignment, physical bits 20..21.
             u32 renderModeBits : 4;
-#if defined(TH095_MATCH_EXACT)
-            u32 unknownFlag26 : 1;
-#else
             u32 pendingDeletion : 1;
-#endif
-#if defined(DIFFBUILD) || defined(TH095_MATCH_EXACT)
-            u32 flag27 : 1;
-#else
             u32 rotateWithBulletAngle : 1;
-#endif
-#if defined(DIFFBUILD) || defined(TH095_MATCH_EXACT)
-            u32 flag28 : 1;
-#else
             u32 bypassPhotoGameSuppression : 1;
-#endif
             u32 useUnitSpeed : 1;
             u32 useAlternateRng : 1;
             u32 unknownFlag31 : 1;
@@ -438,19 +396,11 @@ struct AnmVm : AnmVmBase
 
     ~AnmVm()
     {
-#if defined(TH095_MATCH_EXACT) || defined(DIFFBUILD)
-        if (this->generatedVertices != NULL)
-        {
-            void *generatedVertices = this->generatedVertices;
-            free(generatedVertices);
-        }
-#else
         if (this->ownedRenderData != NULL)
         {
             void *ownedRenderData = this->ownedRenderData;
             free(ownedRenderData);
         }
-#endif
     }
 
     void Initialize();
@@ -478,14 +428,12 @@ typedef char AnmVmAnmFileAt230[(offsetof(AnmVm, anmFile) == 0x230) ? 1 : -1];
 typedef char AnmVmCurrentInstructionAt240[(offsetof(AnmVm, currentInstruction) == 0x240) ? 1 : -1];
 typedef char AnmVmLoadedSpriteAt244[(offsetof(AnmVm, loadedSprite) == 0x244) ? 1 : -1];
 typedef char AnmVmSizeIs2CC[(sizeof(AnmVm) == 0x2cc) ? 1 : -1];
-#ifndef TH095_MATCH_EXACT
 typedef char AnmVmNextAt0[(offsetof(AnmVm, next) == 0x0) ? 1 : -1];
 typedef char AnmVmNextInDrawLayerAt4[
     (offsetof(AnmVm, nextInDrawLayer) == 0x4) ? 1 : -1];
 typedef char AnmVmPreviousAt8[(offsetof(AnmVm, previous) == 0x8) ? 1 : -1];
-typedef char AnmVmRenderModeAtC[(offsetof(AnmVm, renderMode) == 0xc) ? 1 : -1];
+typedef char AnmVmDrawLayerAtC[(offsetof(AnmVm, drawLayer) == 0xc) ? 1 : -1];
 typedef char AnmVmIdAt10[(offsetof(AnmVm, id) == 0x10) ? 1 : -1];
-#endif
 
 inline void AnmLoaded::SetAndExecuteScriptIdx(
     AnmVm *vm, i32 scriptIndex)
@@ -498,19 +446,6 @@ inline void AnmLoaded::SetAndExecuteScriptIdx(
 ZunResult __fastcall UpdatePulsingRadialTrail(AnmVm *vm);
 ZunResult __fastcall DrawPulsingRadialTrail(AnmVm *vm);
 
-struct VertexDiffuseXyzrhw
-{
-    VertexDiffuseXyzrhw()
-    {
-    }
-
-    f32 x;
-    f32 y;
-    f32 z;
-    f32 w;
-    u32 diffuse;
-};
-
 struct VertexTex1Xyzrhw
 {
     f32 x;
@@ -519,29 +454,6 @@ struct VertexTex1Xyzrhw
     f32 w;
     f32 u;
     f32 v;
-};
-
-// Historical exact-facing type name for the 0x18-byte prefix of an AnmVm.
-// The target does not allocate a separate list node: these fields overlay the
-// VM itself and participate in its lifecycle and per-frame draw-layer chains.
-struct AnmVmListNode
-{
-    AnmVmListNode *next;
-#if defined(TH095_MATCH_EXACT)
-    AnmVm *vm;
-    AnmVmListNode *previous;
-    u8 unknown00c[8];
-#else
-    AnmVmListNode *nextInDrawLayer;  // +0x04
-    AnmVmListNode *previous;         // +0x08
-    u32 renderMode;                  // +0x0c
-    i32 id;                          // +0x10
-#endif
-#if defined(TH095_MATCH_EXACT) || defined(DIFFBUILD)
-    void *generatedVertices;
-#else
-    void *ownedRenderData;
-#endif
 };
 
 struct AnmRawEntryView;
@@ -576,11 +488,15 @@ struct AnmPreloadSlot
 {
     AnmLoaded loaded;
     i32 releasePending;
-    u8 path[0x100];
+    char path[0x100];
 };
 
 typedef char AnmPreloadSlotSizeIs120[
     (sizeof(AnmPreloadSlot) == 0x120) ? 1 : -1];
+typedef char AnmPreloadSlotFields[
+    (offsetof(AnmPreloadSlot, loaded) == 0 &&
+     offsetof(AnmPreloadSlot, releasePending) == 0x1c &&
+     offsetof(AnmPreloadSlot, path) == 0x20) ? 1 : -1];
 
 struct AnmManager
 {
@@ -599,89 +515,53 @@ struct AnmManager
     i32 scriptsExecutedThisFrame;           // +0x000014
     i32 renderStateChangesThisFrame;        // +0x000018
     i32 flushesThisFrame;                   // +0x00001c
-    union
-    {
-        struct
-        {
-            i32 unknown020;
-            i32 unknown024;
-        };
-        Float2 screenShakeOffset;
-    };
-    u8 unknown028[4];
+    Float2 screenShakeOffset; // +0x20: applied viewport shake, consumed by DrawInner.
+    i32 vmsProcessedThisFrame;      // +0x28
     AnmPreloadSlot slots[13];                // +0x00002c
     D3DXMATRIX cachedWorldMatrix;             // +0x000ecc
     AnmVm primaryVm;                         // +0x000f0c
     u8 unknown11d8[4];
     IDirect3DSurface8 *surfaces[32];         // +0x0011dc
-#if defined(DIFFBUILD) || defined(TH095_MATCH_EXACT)
-    u8 unknown125c[0x175c - 0x125c];
-#else
     IDirect3DSurface8 *surfaceRestoreCopies[32]; // +0x00125c
-    u8 unknown12dc[0x100];                   // +0x0012dc
+    u8 *deferredSurfaceData[32];             // +0x0012dc
+    i32 deferredSurfaceDataSizes[32];        // +0x00135c
     D3DXIMAGE_INFO surfaceInfo[32];           // +0x0013dc
-#endif
     u32 currentTextureFactor;                // +0x00175c
     IDirect3DTexture8 *currentTexture;       // +0x001760
-    u8 currentBlendMode;                     // +0x001764
+    u8 cachedBlendMode;                     // +0x001764
     u8 currentColorOp;                       // +0x001765
-    u8 currentVertexShader;                  // +0x001766
+    u8 cachedDrawPath;                       // +0x001766: AnmDrawPath hint.
     u8 disableZWrite;                        // +0x001767
-    u8 cameraMode;                           // +0x001768
+    u8 cameraMode;                           // +0x001768: legacy name; no consumer established.
     u8 unknown1769[3];
     void *currentSprite;                     // +0x00176c
     IDirect3DVertexBuffer8 *quadVertexBuffer;// +0x001770
-    VertexDiffuseXyzrhw untexturedVertices[4];// +0x001774
+    AnmQuadVertex quadVertices[4];// +0x001774
     i32 spritesToDraw;                       // +0x0017c4
-    VertexTex1DiffuseXyzrhw vertexBuffer[0x20000]; // +0x0017c8
-    VertexTex1DiffuseXyzrhw *vertexBufferEndPtr;   // +0x3817c8
-    VertexTex1DiffuseXyzrhw *vertexBufferStartPtr; // +0x3817cc
-    union
-    {
-        u8 unknown3817d0[0x44];
-        struct
-        {
-            i32 captureSourceX;
-            i32 captureSourceY;
-            i32 captureSourceWidth;
-            i32 captureSourceHeight;
-            i32 captureDestinationX;
-            i32 captureDestinationY;
-            i32 captureDestinationWidth;
-            i32 captureDestinationHeight;
-#if defined(DIFFBUILD) || defined(TH095_MATCH_EXACT)
-            i32 captureFlags;
-#else
-            i32 textureCaptureEntryIndex;
-#endif
-#if defined(DIFFBUILD) || defined(TH095_MATCH_EXACT)
-            u8 unknown3817f4[0x20];
-#else
-            i32 surfaceCaptureSourceX;
-            i32 surfaceCaptureSourceY;
-            i32 surfaceCaptureSourceWidth;
-            i32 surfaceCaptureSourceHeight;
-            i32 surfaceCaptureDestinationX;
-            i32 surfaceCaptureDestinationY;
-            i32 surfaceCaptureDestinationWidth;
-            i32 surfaceCaptureDestinationHeight;
-#endif
-        };
-    };
-#if defined(DIFFBUILD) || defined(TH095_MATCH_EXACT)
-    AnmVmListNode *vmListHead;               // +0x381814
-    AnmVmListNode *vmListTail;               // +0x381818
-    AnmVm preallocatedVms[9];                // +0x38181c
-#else
+    AnmVertex vertexBuffer[0x20000]; // +0x0017c8
+    AnmVertex *vertexBufferEndPtr;   // +0x3817c8
+    AnmVertex *vertexBufferStartPtr; // +0x3817cc
+    i32 captureSourceX;
+    i32 captureSourceY;
+    i32 captureSourceWidth;
+    i32 captureSourceHeight;
+    i32 captureDestinationX;
+    i32 captureDestinationY;
+    i32 captureDestinationWidth;
+    i32 captureDestinationHeight;
+    i32 textureCaptureEntryIndex;
+    i32 surfaceCaptureSourceX;
+    i32 surfaceCaptureSourceY;
+    i32 surfaceCaptureSourceWidth;
+    i32 surfaceCaptureSourceHeight;
+    i32 surfaceCaptureDestinationX;
+    i32 surfaceCaptureDestinationY;
+    i32 surfaceCaptureDestinationWidth;
+    i32 surfaceCaptureDestinationHeight;
     AnmVm *vmListHead;                       // +0x381814
     AnmVm *vmListTail;                       // +0x381818
-    AnmVm drawLayerHeads[9];                 // +0x38181c
-#endif
-#ifdef TH095_MATCH_EXACT
-    u32 unknown383148;
-#else
-    i32 nextVmId;                            // +0x383148
-#endif
+    AnmVm drawLayerHeads[ANM_VM_DRAW_LAYER_COUNT];                 // +0x38181c
+    AnmVmIdStorage nextVmId;                 // +0x383148
 
     AnmManager();
     ~AnmManager();
@@ -696,9 +576,9 @@ struct AnmManager
                         i32 scriptCount, AnmRawEntryView *rawEntry);
     i32 CreateTextureFromFile(AnmTextureEntryView *entry, i32 format,
                               i32 colorKey);
-    i32 CreateTextureFromAnm(IDirect3DTexture8 **outTexture,
+    i32 CreateTextureFromAnm(AnmTextureEntryView *entry,
                              void *textureData, i32 format);
-    i32 CreateEmptyTexture(IDirect3DTexture8 **outTexture, i32 width,
+    i32 CreateEmptyTexture(AnmTextureEntryView *entry, i32 width,
                            i32 height, i32 format);
     void ApplyTextureAlphaBleed(AnmTextureEntryView *entry);
     i32 LoadTexture(AnmTextureEntryView *entry, u8 *data, i32 size,
@@ -714,13 +594,28 @@ struct AnmManager
     void FlushVertexBuffer();
     void SetRenderStateForVm3D(AnmVm *vm);
     void SetRenderStateForVm(AnmVm *vm);
+    void DrawTextInner(IDirect3DTexture8 *texture, i32 x, i32 y, i32 width,
+                       i32 height, i32 glyphWidth, i32 glyphHeight,
+                       COLORREF textColor, COLORREF shadowColor,
+                       const char *text, f32 scaleX, f32 scaleY);
+    void DrawTextLeft(AnmVm *vm, COLORREF textColor, COLORREF shadowColor,
+                      const char *format, ...);
+    void DrawTextRight(AnmVm *vm, COLORREF textColor, COLORREF shadowColor,
+                       const char *format, ...);
+    void DrawTextCentered(AnmVm *vm, COLORREF textColor, COLORREF shadowColor,
+                          const char *format, ...);
     ZunResult DrawInner(AnmVm *vm, i32 flags);
-    ZunResult AddSpriteToDrawBuffer(VertexTex1DiffuseXyzrhw *vertices);
+    ZunResult AddSpriteToDrawBuffer(AnmVertex *vertices);
     void ReleaseSurfaces();
     void ReleaseSurface(i32 surfaceIndex);
     void CopySurfaceToBackbuffer(i32 surfaceIndex, i32 left, i32 top, i32 x, i32 y);
     void TakeScreenshots();
-    i32 RemoveVmListNode(AnmVmListNode *node);
+    void CaptureToTexture(i32 anmIndex, i32 entryIndex, i32 srcX, i32 srcY,
+                          i32 srcW, i32 srcH, i32 dstX, i32 dstY, i32 dstW, i32 dstH);
+    void CaptureToSurface(i32 surfaceIndex, i32 srcX, i32 srcY, i32 srcW,
+                          i32 srcH, i32 dstX, i32 dstY, i32 dstW, i32 dstH);
+    AnmVmId AddVm(AnmVm *vm);
+    i32 RemoveVm(AnmVm *vm);
     AnmVm *GetVm(AnmVmId id);
     void SetInterrupt(AnmVmId id, i32 interrupt);
     void MarkVmForDeletion(AnmVmId id);
@@ -731,7 +626,7 @@ struct AnmManager
     ZunResult Draw(AnmVm *vm);
     ZunResult DrawNoRotation(AnmVm *vm);
     ZunResult DrawNoRotationNoRound(AnmVm *vm);
-    void TranslateRotation(VertexTex1DiffuseXyzrhw *vertex, f32 x, f32 y,
+    void TranslateRotation(AnmVertex *vertex, f32 x, f32 y,
                            f32 sine, f32 cosine, f32 xOffset, f32 yOffset);
     ZunResult Draw2D(AnmVm *vm);
     ZunResult ProjectCameraFacingQuad(AnmVm *vm);
@@ -746,6 +641,8 @@ struct AnmManager
     ZunResult DrawVertices(AnmVm *vm, AnmVertex *vertices, i32 vertexCount);
     ZunResult DrawTriangleFan(AnmVm *vm, AnmVertex *vertices, i32 vertexCount);
 
+    i32 UpdateVms();
+    i32 DrawLayer(i32 layer);
     static void __fastcall OnUpdate(void *arg);
     static void __fastcall DrawLayer0(void *arg);
     static void __fastcall DrawLayer1(void *arg);
@@ -757,63 +654,73 @@ struct AnmManager
     static void __fastcall DrawLayer7(void *arg);
     static void __fastcall DrawLayer8(void *arg);
 
-    void ClearBlendMode() { this->currentBlendMode = 3; }
+    void SetMixColorDefault()
+    {
+        this->useMixColor = 0;
+        this->color.color = 0x80808080;
+    }
+    void SetMixColor(u32 color)
+    {
+        this->useMixColor = 1;
+        this->color.color = color;
+    }
+
+    void InvalidateBlendMode() { this->cachedBlendMode = ANM_BLEND_CACHE_INVALIDATED; }
     void ClearColorOp() { this->currentColorOp = 0xff; }
-    void ClearVertexShader() { this->currentVertexShader = 0xff; }
+    void InvalidateDrawPath() { this->cachedDrawPath = ANM_DRAW_PATH_INVALIDATED; }
     void ClearTexture() { this->currentTexture = NULL; }
     void ClearSprite() { this->currentSprite = NULL; }
     void ClearZWrite() { this->disableZWrite = 0xff; }
     void ClearCameraSettings() { this->cameraMode = 0xff; }
 };
 
-// Several exact-facing TH095 call sites historically decorate target
-// PreloadAnm @ 0x004432E0 as AnmManager::LoadAnm. Preserve that relocation
-// spelling in exact/DIFF builds while using the canonical preload API in the
-// reconstructed runtime, where loaded slots must be reused rather than
-// replacement-loaded.
-#if defined(DIFFBUILD) || defined(TH095_MATCH_EXACT)
-#define TH095_ANM_PRELOAD_COMPAT(manager, index, path) \
-    (manager)->LoadAnm((index), (path))
-#else
-#define TH095_ANM_PRELOAD_COMPAT(manager, index, path) \
-    (manager)->PreloadAnm((index), (path))
-#endif
-
-typedef char VertexDiffuseXyzrhwSizeIs14[(sizeof(VertexDiffuseXyzrhw) == 0x14) ? 1 : -1];
 typedef char VertexTex1XyzrhwSizeIs18[(sizeof(VertexTex1Xyzrhw) == 0x18) ? 1 : -1];
 typedef char AnmManagerPrimaryVmAtF0C[(offsetof(AnmManager, primaryVm) == 0xf0c) ? 1 : -1];
 typedef char AnmManagerPreloadSlotsAt2C[(offsetof(AnmManager, slots) == 0x2c) ? 1 : -1];
 typedef char AnmManagerCachedWorldMatrixAtECC[(offsetof(AnmManager, cachedWorldMatrix) == 0xecc) ? 1 : -1];
 typedef char AnmManagerSurfacesAt11DC[(offsetof(AnmManager, surfaces) == 0x11dc) ? 1 : -1];
-typedef char AnmManagerVerticesAt1774[(offsetof(AnmManager, untexturedVertices) == 0x1774) ? 1 : -1];
+typedef char AnmManagerBlendCacheAt1764[
+    (offsetof(AnmManager, cachedBlendMode) == 0x1764 &&
+     sizeof(((AnmManager *)0)->cachedBlendMode) == 1) ? 1 : -1];
+typedef char AnmManagerLegacyByteAt1768[
+    (offsetof(AnmManager, cameraMode) == 0x1768 &&
+     sizeof(((AnmManager *)0)->cameraMode) == 1) ? 1 : -1];
+typedef char AnmManagerDrawPathAt1766[
+    (offsetof(AnmManager, cachedDrawPath) == 0x1766 &&
+     sizeof(((AnmManager *)0)->cachedDrawPath) == 1) ? 1 : -1];
+typedef char AnmManagerVerticesAt1774[(offsetof(AnmManager, quadVertices) == 0x1774) ? 1 : -1];
+typedef char AnmManagerShakeAt20[
+    (offsetof(AnmManager, screenShakeOffset) == 0x20 && sizeof(Float2) == 8) ? 1 : -1];
 typedef char AnmManagerVertexBufferAt17C8[(offsetof(AnmManager, vertexBuffer) == 0x17c8) ? 1 : -1];
-#if !defined(DIFFBUILD) && !defined(TH095_MATCH_EXACT)
+typedef char AnmManagerBatchCountAt17C4[(offsetof(AnmManager, spritesToDraw) == 0x17c4) ? 1 : -1];
+typedef char AnmManagerBatchEndAt3817C8[(offsetof(AnmManager, vertexBufferEndPtr) == 0x3817c8) ? 1 : -1];
+typedef char AnmManagerBatchStartAt3817CC[(offsetof(AnmManager, vertexBufferStartPtr) == 0x3817cc) ? 1 : -1];
 typedef char AnmManagerSurfaceRestoreCopiesAt125C[
     (offsetof(AnmManager, surfaceRestoreCopies) == 0x125c) ? 1 : -1];
+typedef char AnmManagerDeferredSurfaceDataAt12DC[
+    (offsetof(AnmManager, deferredSurfaceData) == 0x12dc) ? 1 : -1];
+typedef char AnmManagerDeferredSurfaceDataSizesAt135C[
+    (offsetof(AnmManager, deferredSurfaceDataSizes) == 0x135c) ? 1 : -1];
 typedef char AnmManagerSurfaceInfoAt13DC[
     (offsetof(AnmManager, surfaceInfo) == 0x13dc) ? 1 : -1];
+typedef char AnmManagerTextureCaptureSourceAt3817D0[
+    (offsetof(AnmManager, captureSourceX) == 0x3817d0) ? 1 : -1];
 typedef char AnmManagerTextureCaptureEntryIndexAt3817F0[
     (offsetof(AnmManager, textureCaptureEntryIndex) == 0x3817f0) ? 1 : -1];
 typedef char AnmManagerSurfaceCaptureSourceAt3817F4[
     (offsetof(AnmManager, surfaceCaptureSourceX) == 0x3817f4) ? 1 : -1];
 typedef char AnmManagerSurfaceCaptureDestinationHeightAt381810[
     (offsetof(AnmManager, surfaceCaptureDestinationHeight) == 0x381810) ? 1 : -1];
-#endif
 typedef char AnmManagerVmListAt381814[(offsetof(AnmManager, vmListHead) == 0x381814) ? 1 : -1];
-#if defined(DIFFBUILD) || defined(TH095_MATCH_EXACT)
-typedef char AnmManagerPreallocatedAt38181C[
-    (offsetof(AnmManager, preallocatedVms) == 0x38181c) ? 1 : -1];
-#else
 typedef char AnmManagerDrawLayerHeadsAt38181C[
     (offsetof(AnmManager, drawLayerHeads) == 0x38181c) ? 1 : -1];
-#endif
-#ifndef TH095_MATCH_EXACT
+typedef char AnmManagerVmsProcessedAt28[
+    (offsetof(AnmManager, vmsProcessedThisFrame) == 0x28) ? 1 : -1];
 typedef char AnmManagerNextVmIdAt383148[
     (offsetof(AnmManager, nextVmId) == 0x383148) ? 1 : -1];
-#endif
 typedef char AnmManagerSizeIs38314C[(sizeof(AnmManager) == 0x38314c) ? 1 : -1];
 
-extern VertexTex1DiffuseXyzrhw g_AnmTexturedVertices[4];
+extern AnmVertex g_AnmTexturedVertices[4];
 extern VertexTex1Xyzrhw g_AnmTexturedVerticesNoDiffuse[4];
 
 extern f32 g_AnmGameSpeed;

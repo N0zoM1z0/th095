@@ -32,6 +32,28 @@ enum PhotoEnemyMovementControlMask
     PHOTO_ENEMY_MOVEMENT_MODE_MASK = 0x00000c00,
 };
 
+enum PhotoEnemyAnmBankControl
+{
+    PHOTO_ENEMY_ALTERNATE_ANM_BANK_SHIFT = 31,
+    PHOTO_ENEMY_ALTERNATE_ANM_BANK_MASK = 1U << PHOTO_ENEMY_ALTERNATE_ANM_BANK_SHIFT,
+};
+
+enum PhotoEnemyMovementBoundsControl
+{
+    PHOTO_ENEMY_CLAMP_TO_MOVEMENT_BOUNDS_MASK = 1U << 17,
+};
+
+enum PhotoEnemyPhotoTargetControl
+{
+    PHOTO_ENEMY_PHOTO_TARGET_MASK = 1U << 1,
+};
+
+enum PhotoEnemyDeferredShotControl
+{
+    PHOTO_ENEMY_DEFER_SHOT_INSTRUCTION_SHIFT = 15,
+    PHOTO_ENEMY_DEFER_SHOT_INSTRUCTION_MASK = 1U << PHOTO_ENEMY_DEFER_SHOT_INSTRUCTION_SHIFT,
+};
+
 // Shared vocabulary for the compact enemy control word at +0x2BF4.  This is
 // a four-byte value type, not a second projection of the enemy allocation.
 struct PhotoEnemyControlBits

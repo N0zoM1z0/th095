@@ -1,222 +1,123 @@
-#include "EnemyManager.hpp"
+#include "AnmManager.hpp"
 #include "GameplayGlobals.hpp"
-#include "PhotoEnemyEclAccess.hpp"
-#if !defined(TH095_MATCH_EXACT) && !defined(DIFFBUILD)
+#include "PhotoEnemyEclManager.hpp"
+#include "PhotoEnemyManagerLayout.hpp"
 #include "ecl/EclOperands.hpp"
-#endif
-#ifndef DIFFBUILD
-#include "PhotoPlayerRuntime.hpp"
-#endif
+#include "PhotoGamePlayer.hpp"
 
 namespace th095
 {
 
-#if defined(TH095_MATCH_EXACT) || defined(DIFFBUILD)
-#define TH095_ECL_CALL_PARAMETER_INT0 0x2734
-#define TH095_ECL_CALL_PARAMETER_INT1 0x2735
-#define TH095_ECL_CALL_PARAMETER_INT2 0x2736
-#define TH095_ECL_CALL_PARAMETER_INT3 0x2737
-#define TH095_ECL_CALL_PARAMETER_FLOAT0 0x2738
-#define TH095_ECL_CALL_PARAMETER_FLOAT1 0x2739
-#define TH095_ECL_CALL_PARAMETER_FLOAT2 0x273a
-#define TH095_ECL_CALL_PARAMETER_FLOAT3 0x273b
-#define TH095_ECL_RANDOM_SELECTOR(rawValue, semanticName) rawValue
-#endif
-struct EclSharedFloatOperandView
-{
-    u8 unknown000[0x168];
-    i32 intVariables[4];
-    f32 floatVariables[4];
-};
-
-struct EclFloatPhotoCounterView
-{
-    i32 value;
-
-    operator i32() const
-    {
-        return this->value;
-    }
-};
-
-struct EclFloatOperandCameraView
-{
-    u8 unknown000[0xba8];
-    EclFloatPhotoCounterView photoIndex;
-    EclFloatPhotoCounterView photosTaken;
-};
-
-struct EclFloatOperandPlayerView
-{
-    u8 unknown0000[0x1e30];
-    Float3 position;
-    EclFloatOperandCameraView camera;
-
-    f32 AngleFromPoint(Float3 *point);
-};
-
-extern PhotoEnemyEclOperandRuntimeOwner *g_EclFloatOperandRuntime;
-extern EclFloatOperandPlayerView *g_EclFloatOperandPlayer;
-
-#ifndef DIFFBUILD
-#define g_EclFloatOperandRuntime \
-    TH095_RUNTIME_GLOBAL_PTR( \
-        PhotoEnemyEclOperandRuntimeOwner, g_RuntimeEnemyManagerOwner)
-#define g_EclFloatOperandPlayer \
-    TH095_RUNTIME_GLOBAL_PTR(EclFloatOperandPlayerView, g_RuntimePlayerOwner)
-#endif
-
-#ifdef DIFFBUILD
-#define TH095_ECL_FLOAT_PLAYER_ANGLE(point) g_EclFloatOperandPlayer->AngleFromPoint(point)
-#else
-#define TH095_ECL_FLOAT_PLAYER_ANGLE(point) \
-    TH095_RUNTIME_GLOBAL_PTR(PhotoPlayerRuntimeView, g_RuntimePlayerOwner)->AngleFromPoint(point)
-#endif
-
-#ifdef DIFFBUILD
-#define TH095_ECL_FLOAT_PLAYER_POSITION (g_EclFloatOperandPlayer->position)
-#else
-#define TH095_ECL_FLOAT_PLAYER_POSITION \
-    (TH095_RUNTIME_GLOBAL_PTR(PhotoPlayerRuntimeView, g_RuntimePlayerOwner)->playerPosition)
-#endif
-
-#ifdef DIFFBUILD
-#define TH095_ECL_FLOAT_PHOTO_INDEX (g_EclFloatOperandPlayer->camera.photoIndex)
-#define TH095_ECL_FLOAT_PHOTOS_TAKEN (g_EclFloatOperandPlayer->camera.photosTaken)
-#else
-#define TH095_ECL_FLOAT_PHOTO_INDEX \
-    (TH095_RUNTIME_GLOBAL_PTR(PhotoPlayerRuntimeView, g_RuntimePlayerOwner)->camera.photoIndex)
-#define TH095_ECL_FLOAT_PHOTOS_TAKEN \
-    (TH095_RUNTIME_GLOBAL_PTR(PhotoPlayerRuntimeView, g_RuntimePlayerOwner)->camera.photosTaken)
-#endif
-
 // FUNCTION: TH095 0x004105A0.  This is the float half of TH095's operand
 // resolver pair, including photography counters and the active boss slots.
-f32 Enemy::ResolveFloat(f32 operand)
+f32 PhotoEnemyView::ResolveFloat(f32 operand)
 {
     switch ((i32)operand)
     {
-    case 0x2710: return (f32)this->activeEclContext->intVariables[0];
-    case 0x2711: return (f32)this->activeEclContext->intVariables[1];
-    case 0x2712: return (f32)this->activeEclContext->intVariables[2];
-    case 0x2713: return (f32)this->activeEclContext->intVariables[3];
-    case 0x2714: return (f32)this->activeEclContext->intVariables[4];
-    case 0x2715: return (f32)this->activeEclContext->intVariables[5];
-    case 0x2716: return (f32)this->activeEclContext->intVariables[6];
-    case 0x2717: return (f32)this->activeEclContext->intVariables[7];
+    case 0x2710: return (f32)this->activeEclContext->scriptState.intVariables[0];
+    case 0x2711: return (f32)this->activeEclContext->scriptState.intVariables[1];
+    case 0x2712: return (f32)this->activeEclContext->scriptState.intVariables[2];
+    case 0x2713: return (f32)this->activeEclContext->scriptState.intVariables[3];
+    case 0x2714: return (f32)this->activeEclContext->scriptState.intVariables[4];
+    case 0x2715: return (f32)this->activeEclContext->scriptState.intVariables[5];
+    case 0x2716: return (f32)this->activeEclContext->scriptState.intVariables[6];
+    case 0x2717: return (f32)this->activeEclContext->scriptState.intVariables[7];
 
-    case TH095_ECL_CALL_PARAMETER_INT0: return (f32)this->activeEclContext->callParameterInts[0];
-    case TH095_ECL_CALL_PARAMETER_INT1: return (f32)this->activeEclContext->callParameterInts[1];
-    case TH095_ECL_CALL_PARAMETER_INT2: return (f32)this->activeEclContext->callParameterInts[2];
-    case TH095_ECL_CALL_PARAMETER_INT3: return (f32)this->activeEclContext->callParameterInts[3];
-    case 0x2724: return (f32)this->activeEclContext->extraIntVariables[0];
-    case 0x2725: return (f32)this->activeEclContext->extraIntVariables[1];
-    case 0x2726: return (f32)this->activeEclContext->extraIntVariables[2];
-    case 0x2727: return (f32)this->activeEclContext->extraIntVariables[3];
+    case EclOperands::ECL_CALL_PARAMETER_INT0: return (f32)this->activeEclContext->scriptState.callParameters.ints[0];
+    case EclOperands::ECL_CALL_PARAMETER_INT1: return (f32)this->activeEclContext->scriptState.callParameters.ints[1];
+    case EclOperands::ECL_CALL_PARAMETER_INT2: return (f32)this->activeEclContext->scriptState.callParameters.ints[2];
+    case EclOperands::ECL_CALL_PARAMETER_INT3: return (f32)this->activeEclContext->scriptState.callParameters.ints[3];
+    case 0x2724: return (f32)this->activeEclContext->scriptState.extraIntVariables[0];
+    case 0x2725: return (f32)this->activeEclContext->scriptState.extraIntVariables[1];
+    case 0x2726: return (f32)this->activeEclContext->scriptState.extraIntVariables[2];
+    case 0x2727: return (f32)this->activeEclContext->scriptState.extraIntVariables[3];
 
-    case TH095_ECL_RANDOM_SELECTOR(0x2720, ECL_RANDOM_U31): return (f32)(g_Rng.GetRandomU32() & 0x7fffffff);
-    case TH095_ECL_RANDOM_SELECTOR(0x2721, ECL_RANDOM_F32): return g_Rng.GetRandomF32();
-    case TH095_ECL_RANDOM_SELECTOR(0x2722, ECL_RANDOM_I32): return (f32)(i32)g_Rng.GetRandomU32();
-    case TH095_ECL_RANDOM_SELECTOR(0x2723, ECL_RANDOM_F32_SIGNED): return g_Rng.GetRandomF32Signed();
-    case 0x2751: return g_Rng.GetRandomF32() * 6.2831855f - 3.1415927f;
+    case EclOperands::ECL_RANDOM_U31: return (f32)(g_Rng.GetRandomU32() & 0x7fffffff);
+    case EclOperands::ECL_RANDOM_F32: return g_Rng.GetRandomF32();
+    case EclOperands::ECL_RANDOM_I32: return (f32)(i32)g_Rng.GetRandomU32();
+    case EclOperands::ECL_RANDOM_F32_SIGNED: return g_Rng.GetRandomF32Signed();
+    case EclOperands::ECL_RANDOM_ANGLE: return g_Rng.GetRandomF32() * ZUN_2PI - ZUN_PI;
 
-    case 0x2731: return (f32)TH095_ECL_TIMER_CURRENT(this);
-    case 0x2733: return (f32)TH095_ECL_ENEMY_LIFE(this);
-    case 0x275b: return (f32)TH095_ECL_ITEM_DROP_TYPE(this);
-    case 0x275c: return (f32)TH095_ECL_ENEMY_SCORE(this);
+    case EclOperands::ECL_ENEMY_TIMER: return (f32)this->eclTimer.current;
+    case EclOperands::ECL_ENEMY_LIFE: return (f32)this->life;
+    case EclOperands::ECL_ENEMY_ITEM_DROP_TYPE: return (f32)this->itemDropType;
+    case EclOperands::ECL_ENEMY_SCORE: return (f32)this->score;
 
-    case 0x273c: return (f32)TH095_ECL_RUNTIME_SHARED_OPERANDS(g_EclFloatOperandRuntime, EclSharedFloatOperandView)->intVariables[0];
-    case 0x273d: return (f32)TH095_ECL_RUNTIME_SHARED_OPERANDS(g_EclFloatOperandRuntime, EclSharedFloatOperandView)->intVariables[1];
-    case 0x273e: return (f32)TH095_ECL_RUNTIME_SHARED_OPERANDS(g_EclFloatOperandRuntime, EclSharedFloatOperandView)->intVariables[2];
-    case 0x273f: return (f32)TH095_ECL_RUNTIME_SHARED_OPERANDS(g_EclFloatOperandRuntime, EclSharedFloatOperandView)->intVariables[3];
-    case 0x2740: return TH095_ECL_RUNTIME_SHARED_OPERANDS(g_EclFloatOperandRuntime, EclSharedFloatOperandView)->floatVariables[0];
-    case 0x2741: return TH095_ECL_RUNTIME_SHARED_OPERANDS(g_EclFloatOperandRuntime, EclSharedFloatOperandView)->floatVariables[1];
-    case 0x2742: return TH095_ECL_RUNTIME_SHARED_OPERANDS(g_EclFloatOperandRuntime, EclSharedFloatOperandView)->floatVariables[2];
-    case 0x2743: return TH095_ECL_RUNTIME_SHARED_OPERANDS(g_EclFloatOperandRuntime, EclSharedFloatOperandView)->floatVariables[3];
+    case EclOperands::ECL_MANAGER_PARAMETER_INT0: return (f32)g_PhotoEnemyManager->eclManager->callParameters.ints[0];
+    case EclOperands::ECL_MANAGER_PARAMETER_INT1: return (f32)g_PhotoEnemyManager->eclManager->callParameters.ints[1];
+    case EclOperands::ECL_MANAGER_PARAMETER_INT2: return (f32)g_PhotoEnemyManager->eclManager->callParameters.ints[2];
+    case EclOperands::ECL_MANAGER_PARAMETER_INT3: return (f32)g_PhotoEnemyManager->eclManager->callParameters.ints[3];
+    case EclOperands::ECL_MANAGER_PARAMETER_FLOAT0: return g_PhotoEnemyManager->eclManager->callParameters.floats[0];
+    case EclOperands::ECL_MANAGER_PARAMETER_FLOAT1: return g_PhotoEnemyManager->eclManager->callParameters.floats[1];
+    case EclOperands::ECL_MANAGER_PARAMETER_FLOAT2: return g_PhotoEnemyManager->eclManager->callParameters.floats[2];
+    case EclOperands::ECL_MANAGER_PARAMETER_FLOAT3: return g_PhotoEnemyManager->eclManager->callParameters.floats[3];
 
-    case 0x2718: return this->activeEclContext->floatVariables[0];
-    case 0x2719: return this->activeEclContext->floatVariables[1];
-    case 0x271a: return this->activeEclContext->floatVariables[2];
-    case 0x271b: return this->activeEclContext->floatVariables[3];
-    case 0x271c: return this->activeEclContext->floatVariables[4];
-    case 0x271d: return this->activeEclContext->floatVariables[5];
-    case 0x271e: return this->activeEclContext->floatVariables[6];
-    case 0x271f: return this->activeEclContext->floatVariables[7];
-    case TH095_ECL_CALL_PARAMETER_FLOAT0: return this->activeEclContext->callParameterFloats[0];
-    case TH095_ECL_CALL_PARAMETER_FLOAT1: return this->activeEclContext->callParameterFloats[1];
-    case TH095_ECL_CALL_PARAMETER_FLOAT2: return this->activeEclContext->callParameterFloats[2];
-    case TH095_ECL_CALL_PARAMETER_FLOAT3: return this->activeEclContext->callParameterFloats[3];
+    case 0x2718: return this->activeEclContext->scriptState.floatVariables[0];
+    case 0x2719: return this->activeEclContext->scriptState.floatVariables[1];
+    case 0x271a: return this->activeEclContext->scriptState.floatVariables[2];
+    case 0x271b: return this->activeEclContext->scriptState.floatVariables[3];
+    case 0x271c: return this->activeEclContext->scriptState.floatVariables[4];
+    case 0x271d: return this->activeEclContext->scriptState.floatVariables[5];
+    case 0x271e: return this->activeEclContext->scriptState.floatVariables[6];
+    case 0x271f: return this->activeEclContext->scriptState.floatVariables[7];
+    case EclOperands::ECL_CALL_PARAMETER_FLOAT0: return this->activeEclContext->scriptState.callParameters.floats[0];
+    case EclOperands::ECL_CALL_PARAMETER_FLOAT1: return this->activeEclContext->scriptState.callParameters.floats[1];
+    case EclOperands::ECL_CALL_PARAMETER_FLOAT2: return this->activeEclContext->scriptState.callParameters.floats[2];
+    case EclOperands::ECL_CALL_PARAMETER_FLOAT3: return this->activeEclContext->scriptState.callParameters.floats[3];
 
-    case 0x272a: return this->worldPosition.x;
-    case 0x272b: return this->worldPosition.y;
-    case 0x272c: return this->worldPosition.z;
-    case 0x272d: return TH095_ECL_FLOAT_PLAYER_POSITION.x;
-    case 0x272e: return TH095_ECL_FLOAT_PLAYER_POSITION.y;
-    case 0x272f: return TH095_ECL_FLOAT_PLAYER_POSITION.z;
-    case 0x275d: return this->activeEclContext->extraFloatVariables[0];
-    case 0x275e: return this->activeEclContext->extraFloatVariables[1];
-    case 0x275f: return this->activeEclContext->extraFloatVariables[2];
-    case 0x2760: return this->activeEclContext->extraFloatVariables[3];
-    case 0x2749: return this->movementInterpolationOrigin.x;
-    case 0x274a: return this->movementInterpolationOrigin.y;
-    case 0x274b: return this->movementInterpolationOrigin.z;
-    case 0x274e: return this->movementInterpolationDelta.x;
-    case 0x274f: return this->movementInterpolationDelta.y;
-    case 0x2750: return this->movementInterpolationDelta.z;
-    case 0x2754: return this->lastFrameDisplacement.x;
-    case 0x2755: return this->lastFrameDisplacement.y;
-    case 0x2756: return this->lastFrameDisplacement.z;
+    case EclOperands::ECL_ENEMY_POSITION_X: return this->worldPosition.x;
+    case EclOperands::ECL_ENEMY_POSITION_Y: return this->worldPosition.y;
+    case EclOperands::ECL_ENEMY_POSITION_Z: return this->worldPosition.z;
+    case EclOperands::ECL_PLAYER_POSITION_X: return g_RuntimePlayerOwner->playerPosition.x;
+    case EclOperands::ECL_PLAYER_POSITION_Y: return g_RuntimePlayerOwner->playerPosition.y;
+    case EclOperands::ECL_PLAYER_POSITION_Z: return g_RuntimePlayerOwner->playerPosition.z;
+    case 0x275d: return this->activeEclContext->scriptState.extraFloatVariables[0];
+    case 0x275e: return this->activeEclContext->scriptState.extraFloatVariables[1];
+    case 0x275f: return this->activeEclContext->scriptState.extraFloatVariables[2];
+    case 0x2760: return this->activeEclContext->scriptState.extraFloatVariables[3];
+    case EclOperands::ECL_ENEMY_INTERPOLATION_ORIGIN_X: return this->movementInterpolationOrigin.x;
+    case EclOperands::ECL_ENEMY_INTERPOLATION_ORIGIN_Y: return this->movementInterpolationOrigin.y;
+    case EclOperands::ECL_ENEMY_INTERPOLATION_ORIGIN_Z: return this->movementInterpolationOrigin.z;
+    case EclOperands::ECL_ENEMY_INTERPOLATION_DELTA_X: return this->movementInterpolationDelta.x;
+    case EclOperands::ECL_ENEMY_INTERPOLATION_DELTA_Y: return this->movementInterpolationDelta.y;
+    case EclOperands::ECL_ENEMY_INTERPOLATION_DELTA_Z: return this->movementInterpolationDelta.z;
+    case 0x2754: return this->positionDelta.x;
+    case 0x2755: return this->positionDelta.y;
+    case 0x2756: return this->positionDelta.z;
 
-    case 0x2757: return (f32)TH095_ECL_SCHEDULED_FRAME0(this);
-    case 0x2758: return (f32)TH095_ECL_SCHEDULED_FRAME1(this);
-    case 0x2759: return (f32)TH095_ECL_SCHEDULED_FRAME2(this);
-    case 0x275a: return (f32)TH095_ECL_SCHEDULED_FRAME3(this);
-    case 0x2730: return TH095_ECL_FLOAT_PLAYER_ANGLE(&this->worldPosition);
-    case 0x2765:
+    case EclOperands::ECL_SCHEDULED_PHOTO_INDEX0: return (f32)this->eclSchedule.photoIndices[0];
+    case EclOperands::ECL_SCHEDULED_PHOTO_INDEX1: return (f32)this->eclSchedule.photoIndices[1];
+    case EclOperands::ECL_SCHEDULED_PHOTO_INDEX2: return (f32)this->eclSchedule.photoIndices[2];
+    case EclOperands::ECL_SCHEDULED_PHOTO_INDEX3: return (f32)this->eclSchedule.photoIndices[3];
+    case EclOperands::ECL_ANGLE_TO_PLAYER: return g_RuntimePlayerOwner->AngleFromPoint(&this->worldPosition);
+    case EclOperands::ECL_SHOT_ANGLE_TO_PLAYER:
     {
         Float3 position = this->worldPosition + this->shootOffset;
-        return TH095_ECL_FLOAT_PLAYER_ANGLE(&position);
+        return g_RuntimePlayerOwner->AngleFromPoint(&position);
     }
 
-    case 0x2744: return this->movementAngle;
-    case 0x2745: return this->angularVelocity;
-    case 0x2746: return this->speed;
-    case 0x2747: return this->acceleration;
-    case 0x2748: return this->orbitRadius;
-    case 0x274c: return this->orbitAngle;
-    case 0x274d: return this->orbitAngularVelocity;
-    case 0x2753: return (f32)TH095_ECL_PHOTO_TARGET_SLOT(this);
-    case 0x2752: return (f32)TH095_PHOTO_ENEMY_I32(
-        this, PHOTO_ENEMY_ECL_UNKNOWN_2C50_OFFSET);
-    case 0x2732:
+    case EclOperands::ECL_ENEMY_MOVEMENT_ANGLE: return this->movementAngle;
+    case EclOperands::ECL_ENEMY_ANGULAR_VELOCITY: return this->angularVelocity;
+    case EclOperands::ECL_ENEMY_SPEED: return this->speed;
+    case EclOperands::ECL_ENEMY_ACCELERATION: return this->acceleration;
+    case EclOperands::ECL_ENEMY_ORBIT_RADIUS: return this->orbitRadius;
+    case EclOperands::ECL_ENEMY_ORBIT_ANGLE: return this->orbitAngle;
+    case EclOperands::ECL_ENEMY_ORBIT_ANGULAR_VELOCITY: return this->orbitAngularVelocity;
+    case EclOperands::ECL_PHOTO_TARGET_SLOT: return (f32)this->photoTargetSlot;
+    case 0x2752: return (f32)this->unknown2c50;
+    case EclOperands::ECL_DISTANCE_TO_PLAYER:
     {
-        Float3 delta = TH095_ECL_FLOAT_PLAYER_POSITION - this->worldPosition;
+        Float3 delta = g_RuntimePlayerOwner->playerPosition - this->worldPosition;
         return D3DXVec3Length(reinterpret_cast<D3DXVECTOR3 *>(&delta));
     }
-    case 0x2761:
-        return (f32)(i32)TH095_ECL_FLOAT_PHOTO_INDEX;
-    case 0x2764:
-        return (f32)(i32)TH095_ECL_FLOAT_PHOTOS_TAKEN;
-    case 0x2762: return TH095_ECL_RUNTIME_PHOTO_TARGET(g_EclFloatOperandRuntime, 0, Enemy)->worldPosition.x;
-    case 0x2763: return TH095_ECL_RUNTIME_PHOTO_TARGET(g_EclFloatOperandRuntime, 0, Enemy)->worldPosition.y;
+    case EclOperands::ECL_PLAYER_PHOTO_INDEX:
+        return (f32)g_RuntimePlayerOwner->camera.GetPhotoIndex();
+    case EclOperands::ECL_PLAYER_PHOTOS_TAKEN:
+        return (f32)g_RuntimePlayerOwner->camera.GetPhotosTaken();
+    case EclOperands::ECL_FIRST_PHOTO_TARGET_WORLD_X: return g_PhotoEnemyManager->photoTargets[0]->worldPosition.x;
+    case EclOperands::ECL_FIRST_PHOTO_TARGET_WORLD_Y: return g_PhotoEnemyManager->photoTargets[0]->worldPosition.y;
     default: return operand;
     }
 }
-
-#undef TH095_ECL_FLOAT_PHOTOS_TAKEN
-#undef TH095_ECL_FLOAT_PHOTO_INDEX
-#undef TH095_ECL_FLOAT_PLAYER_POSITION
-#undef TH095_ECL_PHOTO_TARGET_SLOT
-#undef TH095_PHOTO_ENEMY_U8
-#undef TH095_ECL_SCHEDULED_FRAME3
-#undef TH095_ECL_SCHEDULED_FRAME2
-#undef TH095_ECL_SCHEDULED_FRAME1
-#undef TH095_ECL_SCHEDULED_FRAME0
-#undef TH095_ECL_SCHEDULED_FRAME
-#undef TH095_ECL_ITEM_DROP_TYPE
-#undef TH095_ECL_ENEMY_SCORE
-#undef TH095_ECL_TIMER_CURRENT
-#undef TH095_ECL_ENEMY_LIFE
-#undef TH095_PHOTO_ENEMY_I32
 
 } // namespace th095

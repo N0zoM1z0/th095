@@ -137,6 +137,12 @@ python3 scripts/compare-coff-function.py \
   build/probes/Main.obj SYMBOL 0x00420770 420 --json
 ```
 
+Canonical replay also compares the payload of floating-point constants and
+VC7.1 pooled narrow strings referenced by DIR32 relocations. A string
+reference may point inside its pooled object. The comparator uses the COFF
+addend to compare the suffix reached by the instruction, including its
+terminator. See [SEM-493](SEMANTIC_HISTORY.md#sem-493--verify-and-repair-pooled-diagnostic-strings).
+
 A diagnostic `structural-exact` result is compiler-oracle evidence only. It is
 not eligible for `config/matches.csv` until every relocation and a replayable
 unit are committed.
@@ -429,7 +435,7 @@ residual can reflect a misplaced shared semantic tail, so compare branch
   ReplayBrowser rule above: move the *producer* into a helper to delay an sret;
   move the *scalar consumer/assignment* into a helper when outer srets must stay
   ahead of it.
-- `MusicRoomView::UpdateMusicRoom @ 0x00450FC0` extends those rules with a
+- `FrontEndControllerView::UpdateMusicRoom @ 0x00450FC0` extends those rules with a
   mixed-phase exact case. Build 3077 can require some `CreateVm` return objects
   to remain outer-function temporaries while fixed VM stores use a source-local
   producer helper; this places the dynamic track/description srets before the
@@ -488,7 +494,7 @@ be replaced by inert storage.
   `bulletMinimum -0x18`, `bulletMaximum -0x24`, `maximum -0x30`, `bullet -0x34`,
   `index -0x38`, and `captureVm -0x3C`.
 
-The remaining two dwords are a narrow repeated-target compiler phase, not
+  The remaining two dwords are a narrow repeated-target compiler phase, not
   generic padding. `AnmLoaded::InitializeVm @ 0x00404B80` independently has
   shallow homes through `-0x24`, no references at `-0x28/-0x2C`, and hidden
   `this @ -0x30`; Clear has shallow/compiler homes through `-0x110`, no
@@ -537,6 +543,7 @@ The final bounded check also tried direct raw and volatile `f32` lvalues for the
 
 The adjacent EnemyManager task shell adds another reusable rule. Its factory uses the same truthful two-pointer aggregate and shared failure label as the other exact manager factories. `OnUpdate @ 0x00416290` must express the bit-0/bit-2 test and bit-1 test as one short-circuit condition with one return-1 tail. VC7 evaluates helper arguments right-to-left, so spelling them `(bit0, bit2)` reproduces the target load order `bit2 -> bit0`; two separate early-return statements are seven bytes longer.
 
+
 ### Extended-ECL VC7.1 source-shape oracles
 
 The exact extended-ECL callback lane at `0x00413380..0x004149E6` adds two reusable stock-VC7.1 allocation rules. Two real pointer locals can require the opposite declaration order from runtime initialization: entries 12/13/18/19 declare the second Background VM pointer first, then assign the first VM before the second, reproducing target `EBP-0x04/-0x08` without dummy storage. Entry 6 instead uses a gapless 16-byte live aggregate ordered as player pointer, enemy pointer, VM pointer, and squared distance to reproduce `EBP-0x10..-0x04`.
@@ -546,6 +553,7 @@ Keep three negative oracles explicit. `Enemy::UpdateMovement @ 0x00412970` repro
 The second exact extended-ECL batch adds three positive source-shape oracles. Entry 5 proves that a serialized one-byte interpolation mode may originate as a live `i32` local and truncate only at the final byte store; preserving the source width is necessary for the 0x20 frame and branch encodings. Entry 8 proves that a target-observed small-structure return can be represented by a bounded out-parameter view when the compiler writes the sret directly into a real aggregate field; assigning a returned wrapper afterward adds a non-target copy. Entry 20 proves the semantic-aggregate rule at large scale: its 0x48 local aggregate contains fourteen fully live fields and, together with the fastcall homes, fills the complete 0x50 target frame. The camera-mode test must remain a force-inlined boolean helper to reproduce `sete/test`, while the X/Y floating comparisons must preserve their positive `<` source shapes to reproduce VC7.1 unordered branches.
 
 Entries 2, 3, and 4 at `0x004134A0/0x00413620/0x00413750` are additional negative oracles. Each target frame reserves the same completely instruction-unreferenced 0x2C middle region (`EBP-0x10..-0x38` in entries 2/3), despite otherwise recoverable bullet-phase behavior. The three 404-byte effect-spawn callbacks at `0x00413DF0/0x00414090/0x00414290` likewise reserve an instruction-unreferenced 0x2C region in their 0xA8 frames, in addition to storing a Spawn result that is never consumed. Do not add inert storage to promote any of these six callbacks.
+
 
 Entry 7 proves that one real 12-byte marker vector may be deliberately reused across two semantic phases: first as a movement-angle offset and then as a projected VM position. Stock VC7.1 places the accompanying `firstVm` pointer at `EBP-0x04` from its identifier hash bucket; changing only that real local identifier can move it to `EBP-0x10` without changing declaration order. Prefer a semantic identifier that naturally lands in the target bucket over compiler-jargon aliases when both are exact.
 ### TH08-to-TH095 subsystem transfer: MIDI positive oracle
@@ -588,15 +596,15 @@ When every target stack slot is live but identifier hashing permutes locals, use
 
 ### PhotoInf lifetime and replay-input source-shape oracles
 
-The exact PhotoInf lane adds three reusable VC7.1 rules. First, the semantic
-object view and the compiler lifetime view do not have to be the same C++ type.
-The target constructs each `0x2214` photograph slot from offset `+0x44` as two
-six-`AnmVm` arrays; a bounded `PhotoStageSlotLifetimeView` truthfully models
-that constructor/destructor surface without changing the higher-level logical
-slot layout used by the stage state machine.
+The target constructs each `0x2214` photograph slot from offset `+0x44` as
+two six-`AnmVm` arrays. The former nested display object introduced a
+separate constructor and destructor call in the normal build. Since
+[SEM-379](SEMANTIC_HISTORY.md#sem-379--share-the-photoinf-lifecycle-and-draw-body),
+the shared `PhotoStageSlot` declares its two arrays directly and owns the
+recorded constructor, destructor and Build.
 
 Second, logically equivalent cleanup control flow is codegen-visible under the
-pinned `/Od /Ob1` profile. `PhotoOverlayManagerView::Create @ 0x0042ABC0` needs
+pinned `/Od /Ob1` profile. `PhotoStageStateView::Create @ 0x0042ABC0` needs
 `if (Initialize() != 0) goto create_error;`: VC7.1 then keeps the target
 conditional jump followed by the two-byte jump to shared cleanup. A structured
 success-only `if` is two bytes short. The factory's `{manager, chain}` aggregate
@@ -611,11 +619,11 @@ Do not replace that alignment with explicit padding. Likewise, the exact result
 help parser must keep CR/LF tests as signed `i8` comparisons and Shift-JIS
 lead-byte range tests as unsigned `u8` comparisons.
 
-`PhotoOverlayManagerView::Draw @ 0x0042C220` is now a positive no-hoist oracle. The target keeps six scalar locals and repeatedly materializes the full slot/VM indexed address independently in each color branch and once more for `Draw()`. Hoisting an `AnmVm*` creates a seventh local and shrinks the exact 434-byte target shape to 370 bytes. Keep the repeated indexed expressions. `PhotoRuntimeView::CountPhotoTargets @ 0x004168D0` is now the positive vector-lifetime companion: a gapless 0x3C aggregate owns `{i, enemy, captureMaximum, enemyMaximum, enemyMinimum, captureMinimum, count}` from deep to shallow; the TH08 `Float3::operator/` body is force-inlined at all three half-size sites; and the final capture maximum must be written as `captureMaximum = captureMaximum + *position`, not `+=`. The non-compound form preserves two anonymous 12-byte Float3 return/copy objects, expanding the all-live frame from 0xEC to the target 0x104 without padding.
+`PhotoStageStateView::Draw @ 0x0042C220` is now a positive no-hoist oracle. The target keeps six scalar locals and repeatedly materializes the full slot/VM indexed address independently in each color branch and once more for `Draw()`. Hoisting an `AnmVm*` creates a seventh local and shrinks the exact 434-byte target shape to 370 bytes. Keep the repeated indexed expressions. `PhotoRuntimeView::CountPhotoTargets @ 0x004168D0` is now the positive vector-lifetime companion: a gapless 0x3C aggregate owns `{i, enemy, captureMaximum, enemyMaximum, enemyMinimum, captureMinimum, count}` from deep to shallow; the TH08 `Float3::operator/` body is force-inlined at all three half-size sites; and the final capture maximum must be written as `captureMaximum = captureMaximum + *position`, not `+=`. The non-compound form preserves two anonymous 12-byte Float3 return/copy objects, expanding the all-live frame from 0xEC to the target 0x104 without padding.
 
 ### Options initial-VM temporary chronology
 
-`OptionsMenuView::Update @ 0x0044E4B0` is a large positive oracle for call-site
+`FrontEndControllerView::UpdateOptionsMenu @ 0x0044E4B0` is a large positive oracle for call-site
 temporary allocation under `/Od /Ob1`. The exact source puts the complete
 `sceneAnm->CreateVm(scriptIndex, 7)` producer in a translation-unit-local
 `__forceinline` helper and calls it at both the fixed initial-VM sites and the
@@ -686,11 +694,14 @@ storage merely to claim those lifecycle bodies.
 The exact ScreenEffect lane exposes two distinct levels of source sensitivity.
 Within the ScreenEffect translation unit, `CalcFadeIn` must spell the multiply
 as `timer * 255.0f`; the commuted `255.0f * timer` expression is semantically
-identical but reverses the target x87 load chronology. Keep the timer conversion,
-comparison, and post-increment helpers `__forceinline`, but put their definitions
-in `ScreenEffect.cpp`, not in the shared header. Header-side inline definitions
-consume VC7 translation-unit compiler state and can perturb unrelated compiler-
-private labels.
+identical but reverses the target x87 load chronology. The initial match used
+force-inlined ScreenEffectTimer helpers. SEM-350's pinned controls prove that
+canonical `ZunTimer`, including its ordinary header-defined constructor and
+operators, preserves all fourteen bodies and the factory's member-construction
+phase. ScreenEffect now shares that owner and one source body; the earlier
+custom timer and blanket prohibition on shared header definitions are retired.
+Changes to compiler-private label numbers alone do not prove an emission
+boundary.
 
 A unified declaration-only `ScreenEffect` type still changed only the numeric
 names of twenty-five `$Lxxxxx`/`$failure$xxxxx` relocations owned by the existing
@@ -719,11 +730,13 @@ independently canonical in `AsciiManager::OnUpdate @ 0x00401000`,
 operands whenever the target load order is already proven. Do not generalize it
 unless the load order and target accumulator are independently proven.
 
-`g_ScreenEffectShakeX/Y @ 0x004C493C/0x004C4940` are floats, not generic ANM
-layer-6 counters. The exact layer-6 callback clears them every frame; the exact
-shake callbacks write signed amplitudes to the same addresses. Keep the shared
-global type/name aligned across translation units so relocation manifests do not
-preserve a stale semantic alias.
+The former `g_ScreenEffectShakeX/Y @ 0x004C493C/0x004C4940` identities are
+PLAYFIELD `screenShakeOffset` components at Supervisor `+0x2CC/+0x2D0`.
+ScreenEffect and the layer-six reset now use those real fields in both
+products; no independent shake globals or padded parent views remain in these
+clients. Applied ANM `+0x20/+0x24` is a separate `Float2`, copied by the viewport
+application and independently cleared before layer six. The related storage and
+ordering contract is recorded in `SCREEN_EFFECT_SHAKE.md`.
 
 ScreenEffect also provides a strong translation-unit partition oracle. The
 portable `DrawSquare` source is semantically and instruction-topology complete in
@@ -735,13 +748,22 @@ target exactly. Prefer truthful TU isolation when source ownership/compiler
 allocation phase is independently evidenced; do not replace the missing homes
 with six dummy locals.
 
+SEM-351 confirms that this isolation does not require the old partial ANM or
+Supervisor declarations. The normal full-owner source, shared Float3 and a
+proper XYZRHW/diffuse packet reproduce all 887 bytes and thirty references in
+both products. The separate exact file is retired. A scalar-flat assignment
+control emits 624 bytes; keep the genuine vector-construction/copy phases
+rather than manufacturing their stack cost. The equally sized ANM XYZ/TEX1
+carrier is a different wire contract, not a substitute selected by stride.
+
 For switch-owning functions, compare compiler tables but never credit them as
 authored code. `ScreenEffect::RegisterChain` is 598 authored bytes and owns the
 32-byte table immediately following it, so its canonical unit uses
 `compare_size=630`. Relocation review is mandatory even when every comparable
 non-relocation byte matches: the initial TH08 enum port reproduced all such bytes
-but sent switch cases 3/4 to the wrong callback targets. TH095 defines value 3 as
-full fade-out and value 4 as arcade pulse, the inverse of TH08.
+but sent switch cases 3/4 to the wrong callback targets. The canonical TH095
+factory sends value 3 to arcade pulse and value 4 to full fade-out. Its actual
+switch-table destinations, not adjacent-game enum names, establish this domain.
 
 ### Pre-body member construction as authored source ownership
 
@@ -769,6 +791,7 @@ aggregate owns the player/viewfinder pointers and half extents. Their declared
 order reproduces the target `0x78` frame and every EBP-relative home. Do not
 generalize the aggregate merely from frame size; every member here is read by
 the target scoring/control-flow pipeline.
+
 
 `Supervisor::Supervisor/~Supervisor @ 0x00426350/0x00426450` is the same pattern at a larger ownership boundary. Construction calls `GameConfiguration::Initialize @ +0x11C`, walks two empty `0xF0` viewport members, constructs a timer at `+0x3F4`, and constructs worker members at `+0x648/+0x7A0` before the TH08-ancestral `memset(0x7BC)` plus separate flag sets `0x40` and `0x100`. Both worker ctor relocations resolve to `0x00454E50`, which is byte-identical to the canonical `PbgArchive::PbgArchive` four-dword-zeroing body. Treat that as an ICF/linker-folded alias, not a second function to credit.
 
@@ -823,6 +846,7 @@ canonical unit replays all 39 relocations; all twenty pre-existing
 `EnemyManagerUpdate.obj` units remain exact after refreshing only two
 compiler-private timeline `$L` names whose solved destinations are unchanged.
 
+
 Keep the enemy's three embedded VM-id fields as four-byte POD storage. Making
 them non-trivial `AnmVmId` members adds constructor calls and expands the
 already-exact `PhotoEnemyView` constructor from 641 to 703 bytes. Likewise, do
@@ -831,6 +855,7 @@ renumbers internal `$Lxxxxx` COFF symbols in unrelated translation units even
 when their machine bytes are unchanged, invalidating reproducible relocation
 manifests. Source-local force-inline typed views preserve both the target
 object lifetime and stable symbol provenance.
+
 
 ### PhotoItem vector-lifetime and shared-tail oracle
 
@@ -1361,6 +1386,7 @@ through ordinary field/aggregate copies; none repeats the eight-byte getter
 phase.  Treat frame-10 `GetPhotoIndex()` as the current unique zero-diff owner
 hypothesis, not accepted provenance.
 
+
 The isolated VC7.1 `var_order` port is useful only as a diagnostic local-order
 oracle.  Build-3077 micro tests prove it can reorder ordinary named locals, but
 member hidden `this` is absent from the hooked `Scope::Add` list: member tests
@@ -1377,6 +1403,7 @@ placement, not an explicit hidden-receiver control.  In
 7,245/7,288 private replay unchanged and cannot solve the sole receiver
 residual.  Keep the stock VC7.1 compiler as exact-match proof; use patched
 frontends only to test ordinary-local ordering hypotheses.
+
 
 ### Residual phase attribution: SceneSelect, ANM lifecycle, and best-shot loading
 
@@ -1634,21 +1661,28 @@ definition order, and the already-recorded effect/zero/timer phase grids are
 negative.  Future probes should seek a source surface that reclassifies the
 existing conversion temporary without introducing another lexical/helper temp.
 
+
 ### AddVm: promote only the real increment receiver (2026-09-06)
 
-`AnmManagerVmLifecycleView::AddVm @ 0x00444D10` is exact for all 236 bytes.
+`AnmManager::AddVm @ 0x00444D10` is exact for all 236 bytes.
 The old source had the correct 71-mnemonic topology but VC7 placed the first
-postfix-increment receiver at `EBP-0x08` and the following zero-valued `Id()`
+postfix-increment receiver at `EBP-0x08` and the following zero-valued `AnmVmId()`
 equality temporary at `-0x04`; target uses the opposite physical order.  Do not
 rewrite the equality or materialize both values: a live two-field aggregate
 shrinks the direct compare to 231 bytes, while a separate bool helper grows it
 to 241.  Instead name only the real first receiver:
-`AnmVmLifecycleView::Id *incrementReceiver = &this->nextVmId;` followed by
+`AnmVmIdStorage *incrementReceiver = &this->nextVmId;` followed by
 `(*incrementReceiver)++`.  The named pointer takes target `-0x04`, the untouched
-compiler `Id()` temporary naturally falls to `-0x08`, and the second postfix
+compiler `AnmVmId()` temporary naturally falls to `-0x08`, and the second postfix
 increment stays at its already-correct home.  Stock VC7.1 then replays 236/236
 bytes with no relocations.  A cold rebuild preserves every one of the thirteen
 pre-existing exact lifecycle units.
+
+SEM-445 keeps the same stack homes with the constructor-free unsigned
+storage on AnmManager and AnmVm. A value-taking AnmVmId constructor emits
+242 bytes and adds a local copy between the counter and the caller's
+return slot. The existing four-byte representation copy preserves all
+236 bytes and the normal x86 return ABI.
 
 ### PhotoStage Update: current-entry interrupt phase closes the final allocation lane (2026-09-06)
 
@@ -1657,6 +1691,7 @@ pre-existing exact lifecycle units.
 Two exact `UpdatePhotoResultScreen` frontends provide independent provenance. `ResultPhotoInterruptCurrentPhase` owns an eight-byte current-photo VM-interrupt phase, while `ResultPhotoInterruptPreviousPhase` proves that an owner pointer, cursor getter, indexed VM lookup, and interrupt can share one semantic allocation phase. PhotoStage controls locate the boundary precisely: an index-only helper using `g_PhotoStageState` is one byte short because its absolute global load is shorter than target `mov eax,[ebp-this]`; a state-plus-already-computed-index helper restores the 5,309-byte extent but leaves only the getter result temporary two bytes wrong at 4,787/4,789. Putting the assignment in the call argument is identical. VM-id member and nested-game-camera getter frontends regress the allocation lane to 4,576/4,789.
 
 Cold stock-VC7.1 build 3077 now replays 4,789/4,789 comparable bytes, all 413 paired EBP operands, and all 130 relocation destinations. `UpdatePhotoStage`, `SavePhoto`, `InitializePhotoStageDisplayVm`, and `CapturePhotoPixels` remain exact from the same rebuilt translation unit.
+
 
 ### Hard-lane compiler-class boundaries: Camera, WinMain, Enemy ctor, CreateVm (2026-09-06)
 
@@ -1673,6 +1708,7 @@ For the CreateVm trio, a tagged derived constructor is a particularly useful dia
 The ABI shape is part of the proof.  A force-inlined frontend with only the live `AnmVm *` parameter, while reading `g_PhotoStageStateForPlayer->anm` and fixed script `0x24` inside the helper, retains exactly `0x2C` per call.  Four uses produce target `0x3C + 4*0x2C = 0xEC` and a 733-byte structural zero-diff body.  By contrast, two/three-argument free helpers retain an extra dword per inline phase (`0x30` each), producing frames `0x6C/0x9C/0xCC/0xFC` across one through four calls; no-argument member helpers let VC7 discard the unused phase and fall back to the natural `0x3C` frame.  This bounded matrix rules out treating `0xB0` as generic padding and pins both the repeated operation and the required one-parameter source surface.
 
 The canonical unit replays 649/649 non-relocation bytes and all 21 relocations: two `CreateVm`, four `InitializeVm`, four `SetSprite`, and the expected photo globals.  Rebuilding `PhotoGame.cpp` preserves all 22 configured exact units.  `UpdateMainState` and `Update` change only compiler-private `$L` names at unchanged relocation offsets/targets and switch-table bytes, so their manifests are refreshed without any target-address change.
+
 
 ### PhotoStage display Build: postfix pointer values close the hidden-receiver lane (2026-09-06)
 
@@ -1769,11 +1805,12 @@ refresh.
 
 ### CreateVm allocation-owner frontend closes the repeated phase (2026-09-06)
 
-`AnmLoaded::CreateVm @ 0x00444EF0`, `AnmLoadedPositionView::CreateVmAtScreen @ 0x00444FA0`, and `CreateVmAtWorld @ 0x00445060` are canonical exact for 161/180/169 authored bytes. All three retain the ordinary scalar-new topology: global `operator new`, exact `AnmVm::AnmVm @ 0x00401EB0`, constructor-failure EH cleanup, the real `vm` owner, and the original initialization/publication calls.
+`AnmLoaded::CreateVm @ 0x00444EF0`, `AnmLoaded::CreateVmAtScreen @ 0x00444FA0`, and `CreateVmAtWorld @ 0x00445060` are canonical exact for 161/180/169 authored bytes. All three retain the ordinary scalar-new topology: global `operator new`, exact `AnmVm::AnmVm @ 0x00401EB0`, constructor-failure EH cleanup, the real `vm` owner, and the original initialization/publication calls.
 
 The closing source attaches the compiler phase to the allocation frontend itself. `AnmVm` owns a class-specific `__forceinline operator new(size_t)` with target-attested `compilerStorage[0x14]` and a direct forward to global `::operator new(size)`. Stock VC7.1 inlines that frontend into each ordinary `new AnmVm`, so the operator-new relocation and EH topology stay native while only the deep hidden-`this` / constructor-result class moves to the target homes. The repo has exactly three scalar `new AnmVm` call sites, and all three independently require the same phase.
 
 The width and owner are bounded, not guessed. A no-storage class allocator leaves the deep family 0x14 shallow; `0x10` leaves every residual displacement one dword shallow, while `0x18` moves the same family one dword deep. Caller-scope `0x14` moves the allocation `$T` homes instead. A tagged derived constructor reaches the right class/frame but inserts a non-target three-byte allocation-pointer reload. A helper that itself contains `new AnmVm` is not inlined under `/Od /Ob1`. This is an allocation-owner frontend oracle, not permission for generic function-scope storage.
+
 
 ### Background stage-VM allocation frontend closes LoadStageDataInner (2026-09-06)
 
@@ -2027,6 +2064,7 @@ units, and the independent EH audit remains 81/81 exact. The remaining
 `ChainSupervisorView` names target the Supervisor family and are not Chain
 aliases.
 
+
 ### GetInput compiler-class exhaustion checkpoint (2026-09-08)
 
 `Controller::GetInput @ 0x00419AE0` remains deliberately non-exact.  The
@@ -2093,6 +2131,223 @@ at 2,567/2,574 comparable bytes with the same seven `EBP-0x124` parameter
 homes. Syntactic use therefore does not move this temporary into the target's
 post-parameter allocation class, and the empty forms remain provenance-free.
 
+
+### GetInput keyboard expression probes
+
+A fresh pinned VC7.1 build reproduces the 2,655-byte body with the same 579
+mnemonics and all 212 observed EBP displacements. The target has 2,662 bytes
+and reserves a 0x124-byte frame. In the 458 authored functions with a simple
+EBP prologue and explicit stack reservation, GetInput is the only one with
+eight bytes below its deepest directly referenced EBP slot.
+
+Nine equivalent keyboard expressions and storage forms were compiled in
+the same profile. Explicit mask comparison and reversed OR operands return
+the baseline topology and frame. An explicit OR assignment emits 2,663
+bytes with a changed mnemonic sequence and still reserves 0x11C. A named
+one-member keyboard array aggregate reserves 0x120 and moves all 212
+paired stack displacements. The other threshold, arithmetic and helper
+forms change the instruction count. The source and accepted exact count
+stay as recorded. Probe inputs and results are under
+`.analysis/controller-get-input/`.
+
+SEM-376 reran the comparison after the DirectInput device owner change.
+Both current Controller objects still produce 2,655 bytes, 579 instructions,
+22 relocations and a 0x11C-byte frame. A separate instruction-level fixture
+compares retail and both normal link layouts with synthetic keyboard API
+and controller-dispatch responses. All 1,312 cases agree on the returned
+mask, controller-dispatch arguments and the full three-slot input history.
+The fixture covers both keyboard APIs, DirectInput reacquisition paths and
+repeat-count boundaries. See
+`.analysis/controller-get-input/verify-published-semantics.py`.
+
+With the same Controller source and pinned flags, replacing `/Zi` with
+`/Z7`, `/Zd` or omitting debug information produces identical GetInput
+code and all 22 relocation records. Each reserves 0x11C and emits 2,655
+bytes. The no-debug object records the full extent in its function
+COMDAT section. The local compile results are under
+`build/controller-get-input/debug-profiles/`.
+
+SEM-390 types the Controller globals and keeps all 22 GetInput relocation
+destinations. Six additional pinned probes compare explicit keyboard array
+addresses, an explicit discard of the Win32 call result, and reversed or
+unsigned key masks. All six emit the same 2,655-byte GetInput code and
+relocations as the current source. The 0x11C frame and register schedule
+remain unchanged. See `.analysis/controller-get-input/canonical-owner/`.
+
+An instruction audit found only two address-taken locals in the retail
+body. Both instructions pass the same 256-byte keyboard buffer to the
+Win32 and DirectInput keyboard APIs. The deepest referenced slot is the
+input index at EBP-0x11C, with seven operands. Five pinned probes tested
+an array typedef, bounds-preserving inline adapters for each keyboard API
+and their combination, and initializing the HRESULT at the DirectInput
+call. Every variant emits 2,655 bytes and reserves 0x11C. The Win32
+adapter and the typedef preserve the baseline bytes and relocations.
+See `.analysis/controller-get-input/api-boundary/`.
+
+The slot and transition oracle tests seven further VC7.1 source forms.
+Taking the indexed slot address, binding a const pointer or reference, and
+negating the keyboard-availability bit all emit the baseline bytes. Changing
+the slot comparison or reordering the XOR/AND operands alters instructions
+within a 2,655-byte body. Computing the transition masks directly with AND
+and NOT emits 2,635 bytes. All variants reserve 0x11C. The current linked
+builds again agree with retail on all 1,312 input cases. See
+`.analysis/controller-get-input/slot-and-mask/`.
+
+VC7.1 can put switch-expression temporaries below the parameter. A switch
+on the keyboard backend emits 2,662 bytes and a 0x120-byte frame. Adding a
+switch on the DirectInput status emits 2,680 bytes, 584 instructions and
+a 0x124-byte frame. Both keep all seven uses of `inputIndex` at EBP-0x11C.
+The two-switch body accesses EBP-0x120 once and EBP-0x124 three times.
+Retail has 579 instructions and no access to either slot. The five other
+condition and comparison variants reserve 0x11C. The two baseline objects
+still agree on the 2,655 instruction bytes and all 22 relocations. See
+`.analysis/controller-get-input/frame-poller/` for the sources and stack
+operands.
+
+Six keyboard frontend probes test whether an inlined input boundary can
+explain the extra stack space. A buffer subscript that returns a const
+reference and a template that accumulates the key mask both produce the
+baseline bytes and relocations. Three value-returning readers allocate a
+0x150-byte frame and grow the body to 3,285 bytes. Giving the DirectInput
+wrapper a live device-pointer argument reserves 0x120 bytes and moves all
+seven input-index references to EBP-0x120. None matches the original
+instruction sequence with the original parameter home. The sources and
+stack operands are under `.analysis/controller-get-input/keyboard-frontends/`.
+
+A separate backend-boundary probe moves complete keyboard acquisition and
+mask updates into force-inlined helpers. Win32 by reference, DirectInput by
+reference, and the two together reproduce the current 2,655 bytes and all 22
+relocations. Returning the Win32 mask by value grows the body to 2,682 bytes
+and reserves 0x120. Calling Win32 through a locally bound typed reference or
+pointer emits 2,675 bytes and also reserves 0x120. The target remains 2,662
+bytes with a 0x124 frame. These probes preserve the existing production
+body. See `.analysis/controller-get-input/backend-boundaries/`.
+
+Seven further probes cover controller dispatch and the input-history tail.
+Using conditional expressions for the three controller dispatches reserves
+0x124 and keeps all seven input-index operands at EBP-0x11C. It adds nine
+live accesses to three merged button values below that slot and grows the
+body to 2,749 bytes. The target accesses none of that space. A shared
+pressed/released delta also reserves 0x124, but moves the input index and
+changes the instruction sequence. The plain bit test emits the baseline
+bytes and all 22 relocations. See
+`.analysis/controller-get-input/dispatch-and-history/`.
+
+Seven keyboard control-flow probes keep the 0x11C frame. The two
+DirectInput failure exits modeled on TH08's `Controller::GetInput`
+emit the baseline 2,655 bytes and all 22 relocations. Separating the
+backends or skipping disabled polling with a guard jump adds a jump.
+Combining both DirectInput failures into one acquisition emits 2,621 bytes.
+The existing source remains the closest observed form. See
+`.analysis/controller-get-input/keyboard-control-flow/`.
+
+Six probes vary the type of the keyboard ternary result. The three
+unsigned 32-bit forms emit the same 2,655 bytes and 22 relocations as the
+baseline. The three signed or unsigned 16-bit forms insert a register
+extension for each key test and emit 2,797 bytes in 629 instructions.
+Every variant reserves 0x11C, so narrowing the mask result leaves the
+retail stack gap unexplained. See
+`.analysis/controller-get-input/key-result-types/`.
+
+Four further pinned probes change the storage used for keyboard masks.
+Representing the high bit as a per-key byte bitfield adds two instructions
+per key and emits a 2,760-byte body. A two-byte accumulator with a live
+inlined OR operator emits 2,797 bytes with a 16-bit argument and 2,663
+bytes with a 32-bit argument. All four still reserve 0x11C. The existing
+2,655-byte source retains all 212 target stack operands, and both normal
+links pass the 1,312-case retail input comparison. See
+`.analysis/controller-get-input/key-byte-owner/`.
+
+Five pinned probes vary the qualifiers on live GetInput storage.
+Qualifying the key bytes, button accumulator, API result, or current
+history bits reproduces the 2,655-byte baseline and all 22 relocations.
+Qualifying the slot pointer itself grows the body to 2,680 bytes and
+reserves 0x128. VC7.1 rejects the pointer's `__restrict` spelling with
+C4235. The closest form still reserves 0x11C. See
+`.analysis/controller-get-input/qualifier-probes/`.
+
+Seven force-inlined helpers move the full history update, the repeat
+calculation, or the pressed and released stores into their own scopes.
+The pointer and reference forms, including variants that declare the
+repeat locals inside the helper, all reproduce the 2,655-byte baseline,
+the 0x11C frame, and all 22 relocations. Moving the history update into
+an inline scope leaves the retail stack gap and keyboard register
+schedule unexplained. See
+`.analysis/controller-get-input/history-frontends/`.
+
+Eight probes change how GetInput tests the controller assignments.
+Switching on the two fixed slots emits 2,677 bytes and reserves the
+target's 0x124 frame. All seven input-index references stay at
+EBP-0x11C, while the two new slots each receive one write and two
+comparisons. Retail has no references to those slots. Switching only the
+indexed assignment emits 2,658 bytes and a 0x120 frame. The three inlined
+predicates grow the frame to 0x12C or 0x130. See
+`.analysis/controller-get-input/assignment-dispatch/`.
+
+The matching TH09 input reader snapshots each slot assignment into a byte
+before testing and passing it to the controller reader. Applying byte
+snapshots to the two fixed TH095 slots, or to all three reads, emits
+2,682 bytes and 583 instructions with a 0x120-byte frame. Binding all
+three assignments as const references emits 2,697 bytes and 590
+instructions with a 0x128-byte frame. The TH095 target reads the
+assignment again at dispatch. Keep the repeated reads. The published
+body remains 2,655 bytes and agrees with retail on all 1,312 cases in
+both normal link layouts. The pinned probes are under
+`.analysis/controller-get-input/cached-slot-assignments/`.
+
+The backend-buffer probes use real storage for both keyboard APIs. A union
+with one array per backend emits the same 2,655 bytes and 22 relocations as
+the shared array. Declaring an array inside each branch produces a 0x21C
+frame with different stack operands. Binding one reference per backend
+produces the target's 0x124 frame and starts the Win32 mask in EDX. That
+variant moves all seven input-index accesses to EBP-0x124 and adds 54
+instructions for the two references. Retail keeps the index at EBP-0x11C.
+The pinned probes are in
+`.analysis/controller-get-input/backend-snapshots/`.
+
+Five acquisition-sequence variants leave the frame at 0x11C. Sequencing
+the Win32 call with the first key-mask update emits the same 2,655 bytes
+and 22 relocations. Assigning the first mask, putting the call in the key
+test, or grouping the first two masks emits 2,649–2,654 bytes with two
+fewer instructions. Testing the DirectInput call's status inside the
+condition moves the existing button clear before the call. The new
+variants are under `.analysis/controller-get-input/key-acquisition-sequence/`.
+The current linked layouts pass all 1,312 retail input cases.
+
+Five accumulator-control variants try guarding the OR directly or
+assigning a conditional result. Guarding every key emits 2,463 bytes.
+Guarding the first Win32 key or the first key in each backend emits
+2,651 or 2,647 bytes. All three reserve the current 0x11C frame.
+
+A conditional assignment for the first key in each backend puts
+two live temporaries below `inputIndex`. This reproduces the 0x124
+frame and keeps all seven input-index operands at EBP-0x11C, but
+emits 2,712 bytes and 585 instructions. The compiler writes each
+temporary in both arms and then reads it. Retail leaves both slots
+unused and emits 2,662 bytes and 579 instructions. The single Win32
+conditional assignment emits 2,687 bytes with a 0x120 frame.
+See `.analysis/controller-get-input/key-accumulator-branches/`.
+The current links pass all 1,312 input behavior cases.
+
+Six keyboard high-bit and value spellings leave the frame at 0x11C.
+Testing for a clear bit and reversing the ternary arms emits the same
+2,655 bytes and 22 relocations. Typing both L masks as `TouhouButton`
+does the same. A comparison against the set bit, a `bool` cast, and a
+complemented test increase the instruction count. Extracting the mask
+with a signed shift emits 2,325 bytes in 479 instructions.
+
+The paired key loads differ in register choice for all 25 Win32 keys
+and the first 15 DirectInput keys. DirectInput resumes the baseline
+register sequence at `DIK_LCONTROL @ 0x0041A163`, through the last ten
+keys. See `.analysis/controller-get-input/key-normalization/`.
+
+Splitting the two DirectInput key groups at that boundary into explicit
+scopes or inlined reference helpers preserves the baseline bytes and all
+22 relocations. Passing the mask by value and returning it emits 2,686
+bytes in 583 instructions for either key group. In both cases the frame
+grows to 0x120 and all seven input-index accesses move to its lowest slot.
+See `.analysis/controller-get-input/key-groups/`.
+
 ### ANM x87 frontend exhaustion and exact closure (2026-09-08)
 
 The three former ANM residuals are independently target-attested and now
@@ -2143,3 +2398,58 @@ units sharing `AnmDrawCore.cpp` also cold-replay exact. This exception is not a
 general assembly policy: copied target bytes, inert compiler-shaping artifacts,
 and assembly in any other function remain prohibited absent explicit user
 authorization and independent target/source-family evidence.
+
+## Scene queue words and inline argument homes (SEM-338)
+
+A compiler fence placed before a count load inside a force-inline Size helper
+can require preserving the already-evaluated queue-pointer argument. In the
+complete asset worker this changed the frame from 0x2B4 to 0x2D4 and the body
+from 3,070 to 3,181 bytes. The final semantic contract uses an atomic status
+snapshot and a separate acquire after the positive count test, before payload
+access. That removes the unnecessary pre-load fence and preserves the complete
+worker; it is not permission to omit acquisition from actual payload readers.
+
+Pop's real word-object assignment also matters: explicit scalar-field copies
+emit 93 bytes rather than target 91 under pinned VC7.1 3077. The platform word
+backend keeps each four-byte object copy between compiler barriers for that
+compiler and uses scalar atomic copies on modern backends. Exact and normal
+VC7.1 use the same binding and one owner layout. The source must still account
+for the count word copied into slot 15, with no pointer-array overrun or selected
+type. Minimal/full target, independent normal and native publication receipts
+are recorded in SEM-338.
+
+## ANM quad scalar-copy and construction oracle (SEM-352)
+
+SetupVertexBuffer's canonical Float3/Float2 owners and eight scalar UV copies
+preserve the full 682-byte target body. Replacing the UV scalars with four
+Float2 aggregate assignments emits 671 bytes. This is an ordinary source-shape
+distinction; no integer/float alias, selector, padding or adapter is required.
+Twenty copy-global identities change type while all raw function bytes,
+relocation positions/kinds/addends and physical targets stay fixed.
+
+A Float3 member also naturally emits the target's 53-byte, four-element,
+24-byte-stride CRT construction walk at 0x00494150. Its generic 35-byte
+construction helper is unchanged from the same baseline object. Neither
+receives authored credit. Whole-normal preservation must account for the one
+additional construction root rather than pretend every emitted root set is fixed.
+The copy's +0x0C word and rendering role remain unknown. See
+[the target and ownership contract](ANM_QUAD_VERTICES.md).
+
+## Shared ANM 28-byte wire and flags oracle (SEM-353)
+
+Both declaration-only and natural AnmVertex controls preserve the target.
+The existing Float3/RHW/ZunColor/Float2 declaration can replace the three flat
+copies and their scalar field paths without an emission adapter. Direct color
+members remove nine reinterpret casts. The legacy ECL first-use site must
+import the complete shared wire itself: merely adding it to Main leaves its
+inline buffer/trail element incomplete. Explicit ::ZunColor preserves the
+ancestral global-color ABI in that legacy parent.
+
+The existing normal DrawInner flags enum also works in exact output, so its
+profile selector and numeric alias layer are retired. Four existing x87
+blocks retain their instruction sequences; only working-quad member paths
+change where required. Complete bytes, addends and physical references stay
+fixed in 81 focused methods across the geometry, manager, Main and ECL objects.
+Two method decorations and the global quad decoration follow the canonical
+vertex type. This is identity maintenance, not new authored credit. See
+[the representation and boundary](ANM_VERTEX_BATCH.md).

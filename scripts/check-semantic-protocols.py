@@ -7,6 +7,7 @@ from collections import Counter
 from pathlib import Path
 import re
 import sys
+import tomllib
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -318,6 +319,51 @@ def check_anm_opcode_protocol() -> None:
         fail(f"ANM dispatch references unknown opcodes: {', '.join(unknown)}")
 
 
+def check_anm_vm_draw_modes() -> None:
+    header = SRC / "AnmManager.hpp"
+    explicit_enum(header, "AnmVmDrawMode", "ANM_VM_DRAW_MODE_", list(range(11)))
+    modes = {
+        value: name
+        for name, value in enum_entries(header, "AnmVmDrawMode", "ANM_VM_DRAW_MODE_")
+    }
+    draw = function_body(SRC / "AnmManager.cpp", "ZunResult AnmManager::Draw(AnmVm *vm)")
+    cases = re.findall(r"\bcase\s+(ANM_VM_DRAW_MODE_\w+)\s*:", draw)
+    if sorted(cases) != sorted(modes[value] for value in range(10)):
+        fail("ANM draw dispatch must name modes 0 through 9 exactly once")
+
+    for name, required in (
+        ("AnmManager.cpp", "vm->renderModeBits = ANM_VM_DRAW_MODE_GENERATED_VERTEX_STRIP;"),
+        ("PhotoEffect.cpp", "renderModeBits = ANM_VM_DRAW_MODE_2D;"),
+        ("Background.cpp", "renderModeBits == ANM_VM_DRAW_MODE_DIRECT_3D"),
+    ):
+        text = (SRC / name).read_text(encoding="utf-8")
+        if required not in text:
+            fail(f"{name} must use the shared VM draw modes")
+
+
+def check_anm_vm_draw_layers() -> None:
+    header = (SRC / "AnmManager.hpp").read_text(encoding="utf-8")
+    for fact in (
+        "ANM_OP_DRAW_LAYER = 68",
+        "ANM_VM_DRAW_LAYER_COUNT = 9",
+        "offsetof(AnmVm, nextInDrawLayer) == 0x4",
+        "offsetof(AnmVm, drawLayer) == 0xc",
+        "offsetof(AnmManager, drawLayerHeads) == 0x38181c",
+    ):
+        if fact not in header:
+            fail(f"ANM draw layers lost their canonical declaration: {fact}")
+    anm = (SRC / "AnmManager.cpp").read_text(encoding="utf-8")
+    if not re.search(r"case ANM_OP_DRAW_LAYER:\s*vm->drawLayer = currentInstr->byteArgs\[0\];", anm):
+        fail("ANM opcode 68 must write the literal draw layer")
+    lifecycle = SRC / "AnmVmLifecycle.cpp"
+    update = function_body(lifecycle, "i32 AnmManager::UpdateVms()")
+    draw = function_body(lifecycle, "i32 AnmManager::DrawLayer(i32 layer)")
+    if "layerTails[vm->drawLayer]->nextInDrawLayer = vm;" not in update:
+        fail("ANM update must rebuild each layer through the VM's draw link")
+    if "vm = this->drawLayerHeads[layer].nextInDrawLayer;" not in draw:
+        fail("ANM draw must traverse the canonical layer heads")
+
+
 def check_background_protocol() -> None:
     names = explicit_enum(
         SRC / "Background.cpp",
@@ -331,7 +377,7 @@ def check_background_protocol() -> None:
         fail("could not find Background stage opcode switch")
     dispatch_body = braced_body_after(body, switch_start, "Background stage opcode switch")
     dispatched = re.findall(
-        r"\bcase\s+TH095_(BACKGROUND_STAGE_OPCODE_[A-Z0-9_]+)\s*:", dispatch_body
+        r"\bcase\s+(BACKGROUND_STAGE_OPCODE_[A-Z0-9_]+)\s*:", dispatch_body
     )
     if len(dispatched) != 15 or set(dispatched) != set(names):
         fail("Background stage dispatch must reference every named opcode exactly once")
@@ -357,6 +403,7 @@ def check_background_owner() -> None:
         "AnmDrawCore.cpp",
         "PhotoCamera.cpp",
         "PhotoGameTask.cpp",
+        "EclExtended.cpp",
     )
     for name in direct_consumers:
         text = (SRC / name).read_text(encoding="utf-8")
@@ -373,75 +420,65 @@ def check_background_owner() -> None:
         fail("AnmDrawCore.cpp must consume the canonical Background owner")
 
     extended = (SRC / "EclExtended.cpp").read_text(encoding="utf-8")
-    if '#include "Background.hpp"' not in extended:
-        fail("normal EclExtended must consume the canonical Background owner")
-    if "ExtendedBackgroundView" in extended:
-        fail("EclExtended must not restore the retired Background observation view")
-    if "::th095::g_Background->spellBackgroundVmIds[(index)].value" not in extended:
-        fail("normal EclExtended must read spell VM handles from canonical Background")
+    if any(name in extended for name in ("ExtendedBackgroundView", "EclExactBackgroundHandleEmission")):
+        fail("EclExtended restored a retired Background projection")
+    for index in (0, 1):
+        if f"g_Background->spellBackgroundVmIds[{index}].value" not in extended:
+            fail(f"EclExtended must read spell VM handle {index} from canonical Background")
 
     ecl_run = (SRC / "ecl" / "EclRun.cpp").read_text(encoding="utf-8")
-    if '#include "BackgroundEclEmission.hpp"' not in ecl_run:
-        fail("EclRun must name its isolated Background emission adapter")
-    if '#include "Background.hpp"' not in ecl_run:
-        fail("normal EclRun must consume the canonical Background owner")
-    if (SRC / "BackgroundEclInterface.hpp").exists():
-        fail("retired BackgroundEclInterface.hpp must not be restored")
-    emission = (SRC / "ecl" / "BackgroundEclEmission.hpp").read_text(
-        encoding="utf-8"
-    )
-    if "VC7 emission adapter for EclRun only" not in emission:
-        fail("Background ECL emission adapter must state its narrow ownership")
-    if "TH095_MATCH_EXACT" in emission or "DIFFBUILD" in emission:
-        fail("Background ECL emission adapter must not contain a second profile split")
+    if '#include "../Background.hpp"' not in ecl_run:
+        fail("EclRun must consume the canonical Background owner")
+    for name in ("BackgroundEclInterface.hpp", "ecl/BackgroundEclEmission.hpp"):
+        if (SRC / name).exists():
+            fail(f"retired {name} must not be restored")
 
 
 def check_ecl_type_boundaries() -> None:
-    anm_boundary = (SRC / "ecl" / "AnmManagerEclView.hpp").read_text(
-        encoding="utf-8"
-    )
-    normal_prefix, separator, exact_suffix = anm_boundary.partition("#else")
-    if not separator or '#include "../AnmManager.hpp"' not in normal_prefix:
-        fail("normal ECL code must route to canonical AnmManager.hpp")
-    if "enum AnmOpcode" not in exact_suffix or "sizeof(AnmManager) == 0x2a2570" not in exact_suffix:
-        fail("legacy ECL ANM declarations must remain isolated in the emission branch")
-
-    supervisor_boundary = (SRC / "Supervisor.hpp").read_text(encoding="utf-8")
-    normal_prefix, separator, exact_suffix = supervisor_boundary.partition("#else")
-    if not separator or "#ifdef TH095_MAIN_HPP" not in normal_prefix:
-        fail("Supervisor compatibility header must preserve an existing canonical Main owner")
-    if "sizeof(Supervisor) == 0x364" not in exact_suffix:
-        fail("legacy Supervisor declaration must remain isolated in the emission branch")
+    for name in ("EclHelpers.cpp", "EclOperandsIntLValue.cpp", "EnemyShotAnm.cpp"):
+        if '#include "AnmManager.hpp"' not in (SRC / name).read_text(encoding="utf-8"):
+            fail(f"{name} must import the canonical ANM declaration")
 
 
 def check_ecl_extended_type_boundaries() -> None:
     extended = (SRC / "EclExtended.cpp").read_text(encoding="utf-8")
     required_normal_bindings = (
-        "typedef AnmVmId ExtendedVmHandle;",
-        "typedef AnmLoaded ExtendedAnmSpawner;",
-        "typedef Float3 ExtendedVector;",
-        "typedef ::th095::PhotoEffectManagerView ExtendedPhotoEffectManager;",
-        "typedef ::th095::PhotoBulletView ExtendedBulletView;",
-        "typedef ::th095::PhotoBulletManagerView ExtendedBulletManager;",
-        "typedef ::th095::PhotoEnemyManagerView ExtendedPhotoEnemyManagerView;",
-        "typedef ::th095::PhotoEnemyManagerView ExtendedRuntimeView;",
-        "#define TH095_EXT_PLAYER_TYPE ::th095::PhotoPlayerRuntimeView",
-        "#define TH095_EXT_PLAYER_STORAGE(player) (player)",
-        "reinterpret_cast<::th095::PhotoCameraState *>(&(camera))",
-        "TH095_EXT_PLAYER_STORAGE(g_Player)->playerPosition",
-        "TH095_EXT_PLAYER_STORAGE(g_Player)->movementScale",
+        "Float3 position;",
+        '#include "PhotoGamePlayer.hpp"',
+        "g_RuntimePlayerOwner->playerPosition",
+        "g_RuntimePlayerOwner->movementScale",
+        "g_RuntimePlayerOwner->camera.CountPhotoTargets(",
         "camera->mode == PHOTO_CAMERA_CHARGING",
     )
     for binding in required_normal_bindings:
         if binding not in extended:
             fail(f"normal EclExtended lost canonical type binding: {binding}")
 
+    for access in (
+        '#include "PhotoEffectRuntime.hpp"',
+        "g_PhotoEffectManager->listRoot.next",
+        "g_PhotoEffectManager->nextId",
+        "g_PhotoEffectManager->Spawn(",
+    ):
+        if access not in extended:
+            fail(f"EclExtended lost canonical PhotoEffect access: {access}")
+
+    for access in (
+        '#include "PhotoBulletManagerLayout.hpp"',
+        "PhotoBulletView *",
+        "g_PhotoBulletManager->bulletAnm",
+        "g_PhotoBulletManager->bullets",
+    ):
+        if access not in extended:
+            fail(f"EclExtended lost canonical BulletInf access: {access}")
+
     forbidden_normal_debt = (
         "struct AnmManagerLookupView",
+        "ExtendedBulletManager",
         "struct ExtendedVmHandle",
         "struct ExtendedAnmSpawner",
         "struct ExtendedVector",
-        "struct ExtendedPhotoEffectManager",
+        "ExtendedPhotoEffectManager",
         "struct ExtendedPhotoCameraView",
         "struct ExtendedPlayerView",
         "reinterpret_cast<AnmLoaded *>",
@@ -454,29 +491,7 @@ def check_ecl_extended_type_boundaries() -> None:
             fail(f"EclExtended restored retired normal type debt: {token}")
 
     emission_requirements = {
-        "EclExtendedAnmEmission.inl": (
-            "struct AnmManagerLookupView",
-            "struct ExtendedVmHandle",
-            "struct ExtendedAnmSpawner",
-        ),
-        "EclExtendedMathEmission.inl": ("struct ExtendedVector",),
-        "EclExtendedPhotoEffectEmission.inl": (
-            "struct ExtendedPhotoEffectManager",
-            "i32 nextId;",
-        ),
-        "EclExtendedBulletEmission.inl": (
-            "struct ExtendedBulletView",
-            "struct ExtendedBulletManager",
-            "VC7 emission adapter for EclExtended callbacks only",
-        ),
-        "EclExtendedPlayerEmission.inl": (
-            "struct ExtendedPhotoCameraView",
-            "i32 CountPhotoTargets(f32 *closestDistance, f32 *bossRate);",
-            "struct ExtendedPlayerView;",
-            "extern ExtendedPlayerView *g_Player;",
-            "reinterpret_cast<::th095::PhotoPlayerRuntimeView *>(player)",
-            "reinterpret_cast<ExtendedPhotoCameraView *>(&(camera))",
-        ),
+        "EclAnmHandleEmission.inl": ("struct EclAnmHandleEmission",),
     }
     for name, required_tokens in emission_requirements.items():
         text = (SRC / "ecl" / name).read_text(encoding="utf-8")
@@ -486,22 +501,8 @@ def check_ecl_extended_type_boundaries() -> None:
             if token not in text:
                 fail(f"{name} lost required exact-emission token: {token}")
 
-    player_emission = (
-        SRC / "ecl" / "EclExtendedPlayerEmission.inl"
-    ).read_text(encoding="utf-8")
-    for token in ("u8 unknown", "Float3 playerPosition", "f32 movementScale"):
-        if token in player_emission:
-            fail(f"EclExtended Player emission restored storage layout: {token}")
-
-    player_runtime = (SRC / "PhotoPlayerRuntime.hpp").read_text(encoding="utf-8")
-    for token in (
-        "PhotoCameraMode mode;",
-        "Float3 viewfinderPosition;",
-        "Float3 viewfinderSize;",
-        "f32 movementScale;",
-    ):
-        if token not in player_runtime:
-            fail(f"canonical Player runtime lost EclExtended field: {token}")
+    if (SRC / "ecl" / "EclExtendedPlayerEmission.inl").exists():
+        fail("retired EclExtendedPlayerEmission.inl must not be restored")
 
     camera_mode = (SRC / "PhotoCameraMode.hpp").read_text(encoding="utf-8")
     if "TH095_MATCH_EXACT" in camera_mode or "DIFFBUILD" in camera_mode:
@@ -518,22 +519,27 @@ def check_ecl_extended_type_boundaries() -> None:
 
 
 def check_photo_bullet_owner() -> None:
-    header = (SRC / "PhotoBulletManager.hpp").read_text(encoding="utf-8")
+    entry = (SRC / "PhotoBulletManager.hpp").read_text(encoding="utf-8")
+    header = (SRC / "PhotoBulletManagerLayout.hpp").read_text(encoding="utf-8")
     descriptor = (SRC / "PhotoBulletSpawnDescriptor.hpp").read_text(
         encoding="utf-8"
     )
-    if "TH095_MATCH_EXACT" in header or "DIFFBUILD" in header:
-        fail("canonical PhotoBulletManager.hpp must not select a build-profile layout")
+    if any(name in entry or name in header for name in PROFILE_NAMES):
+        fail("canonical BulletInf declaration must not select a build-profile layout")
+    if '#include "PhotoBulletManagerLayout.hpp"' not in entry:
+        fail("PhotoBulletManager.hpp must import the canonical BulletInf layout")
     if "TH095_MATCH_EXACT" in descriptor or "DIFFBUILD" in descriptor:
         fail("canonical PhotoBulletSpawnDescriptor.hpp must be profile-independent")
     if '#include "PhotoBulletSpawnDescriptor.hpp"' not in header:
-        fail("PhotoBulletManager.hpp must consume the shared spawn descriptor")
+        fail("PhotoBulletManagerLayout.hpp must consume the shared spawn descriptor")
     if len(re.findall(r"\bstruct\s+PhotoBulletSpawnDescriptor\s*\{", descriptor)) != 1:
         fail("PhotoBulletSpawnDescriptor.hpp must define exactly one descriptor")
-    if re.search(r"\bstruct\s+PhotoBulletSpawnDescriptor\s*\{", header):
-        fail("PhotoBulletManager.hpp must not restore a duplicate spawn descriptor")
-    if len(re.findall(r"\bstruct\s+PhotoBulletManagerView\s*\{", header)) != 1:
-        fail("PhotoBulletManager.hpp must define exactly one canonical BulletInf owner")
+    if re.search(r"\bstruct\s+PhotoBulletSpawnDescriptor\s*\{", entry + header):
+        fail("BulletInf must not restore a duplicate spawn descriptor")
+    if len(re.findall(r"\bstruct\s+PhotoBulletManagerView\s*\{", entry + header)) != 1:
+        fail("BulletInf must define exactly one canonical owner")
+    if "extern PhotoBulletManagerView *g_PhotoBulletManager;" not in header:
+        fail("BulletInf layout must declare the shared manager slot")
     required_layout = (
         "sizeof(PhotoBulletView) == 0x65c",
         "offsetof(PhotoBulletManagerView, bullets) == 0x4c",
@@ -552,7 +558,6 @@ def check_photo_bullet_owner() -> None:
         SRC / "PhotoGame.cpp",
         SRC / "PhotoStage.cpp",
         SRC / "EclExtended.cpp",
-        SRC / "ecl" / "EclRun.cpp",
         SRC / "EnemyShotDispatch.cpp",
         SRC / "PhotoGameTask.cpp",
         SRC / "PhotoItemManager.cpp",
@@ -560,8 +565,13 @@ def check_photo_bullet_owner() -> None:
     )
     for path in direct_consumers:
         text = path.read_text(encoding="utf-8")
-        if 'PhotoBulletManager.hpp"' not in text:
-            fail(f"{path.relative_to(SRC)} must consume canonical PhotoBulletManager.hpp")
+        if not any(f'{header_name}"' in text for header_name in (
+            "PhotoBulletManager.hpp", "PhotoBulletManagerLayout.hpp"
+        )):
+            fail(f"{path.relative_to(SRC)} must consume the canonical BulletInf layout")
+    ecl_run = (SRC / "ecl" / "EclRun.cpp").read_text(encoding="utf-8")
+    if 'PhotoBulletManagerLayout.hpp"' not in ecl_run:
+        fail("EclRun must consume the canonical BulletInf layout")
 
     camera_header = (SRC / "PhotoCamera.hpp").read_text(encoding="utf-8")
     if any(name in camera_header for name in PROFILE_NAMES):
@@ -620,14 +630,6 @@ def check_photo_bullet_owner() -> None:
         fail("PhotoCamera bullet emission adapter lost canonical link ownership")
     if "#define TH095_PHOTO_BULLET_SPAWN_WORLD" not in camera_emission:
         fail("PhotoCamera bullet spawn escaped its named emission boundary")
-
-    bullet_emission = (SRC / "PhotoBulletManagerEmission.inl").read_text(
-        encoding="utf-8"
-    )
-    if "Exact/DIFF-only receiver facade" not in bullet_emission:
-        fail("BulletInf emission adapter must state its narrow receiver role")
-    if "TH095_MATCH_EXACT" in bullet_emission or "DIFFBUILD" in bullet_emission:
-        fail("BulletInf emission adapter must not contain a second profile split")
 
     camera_source = (SRC / "PhotoCamera.cpp").read_text(encoding="utf-8")
     for include in (
@@ -688,7 +690,7 @@ def check_photo_bullet_owner() -> None:
         "?CountNearbyTargets@PhotoBulletManagerView@th095@@QAEHPAUPhotoBulletVector@2@M@Z",
         "?CapturePhotoTargets@PhotoBulletManagerView@th095@@QAEPAUPhotoBulletView@2@PAUPhotoBulletVector@2@0@Z",
         "?SpawnInto@PhotoAnmSpawnerView@th095@@QAEXPAUPhotoAnmVmId@2@HPAUFloat3@2@@Z",
-        "?CalculatePhotoScore@PhotoCameraState@th095@@QAEHPAUPhotoBulletView@2@PAHHH@Z",
+        "?CalculatePhotoScore@PhotoCameraState@th095@@QAEHPAUPhotoBulletView@2@PAUPhotoScoreBreakdownView@2@HH@Z",
     )
     for symbol in required_manifest:
         if symbol not in manifest:
@@ -776,6 +778,14 @@ def check_sound_player_consumer_owners() -> None:
             fail(f"SoundPlayer lost canonical lifecycle field: {name}")
         if f"offsetof(SoundPlayer, {name}) == {offset}" not in header:
             fail(f"SoundPlayer lost lifecycle offset assertion: {name}")
+    main_header = (SRC / "MainExact.hpp").read_text(encoding="utf-8")
+    main_body = (SRC / "MainExact.inl").read_text(encoding="utf-8")
+    if '#include "SoundPlayer.hpp"' not in main_header:
+        fail("MainExact.hpp lost the canonical SoundPlayer")
+    if re.search(r"\bstruct\s+SoundPlayer\b|SupervisorSoundPlayerView", main_header + main_body):
+        fail("MainExact restored a separate SoundPlayer declaration")
+    if re.search(r"g_SoundPlayer\.QueueCommand\(\s*\d", main_body):
+        fail("MainExact restored a numeric BGM command")
     implementation = (SRC / "SoundPlayer.cpp").read_text(encoding="utf-8")
     for retired in (
         "workerThreadHandle",
@@ -802,9 +812,7 @@ def check_sound_player_consumer_owners() -> None:
     ):
         if retired in extended:
             fail(f"EclExtended restored duplicate SoundPlayer ABI: {retired}")
-    if "#define TH095_ECL_EXT_SOUND_PLAYER ::th095::g_SoundPlayer" not in extended:
-        fail("EclExtended lost its canonical SoundPlayer route")
-    if extended.count("TH095_ECL_EXT_SOUND_PLAYER.PlaySoundByIdx(") != 5:
+    if extended.count("::th095::g_SoundPlayer.PlaySoundByIdx(") != 5:
         fail("EclExtended sound calls escaped the canonical SoundPlayer route")
 
     for retired in (
@@ -859,6 +867,11 @@ def check_game_error_context_owner() -> None:
         fail("GameErrorContext.hpp must expose one canonical struct declaration")
     if re.search(r"\bclass\s+GameErrorContext\b", header):
         fail("GameErrorContext.hpp restored its selected class declaration")
+    main_exact = (SRC / "MainExact.hpp").read_text(encoding="utf-8")
+    if '#include "GameErrorContext.hpp"' not in main_exact:
+        fail("MainExact.hpp lost the canonical GameErrorContext")
+    if re.search(r"\b(?:struct|class)\s+GameErrorContext\b|g_GameErrorContextCursor", main_exact):
+        fail("MainExact.hpp restored a separate GameErrorContext declaration")
     if "DIFFABLE_STATIC(GameErrorContext, g_GameErrorContext);" not in global_source:
         fail("Global.cpp lost canonical GameErrorContext storage ownership")
     for path in sorted(SRC.rglob("*")):
@@ -874,21 +887,27 @@ def check_game_error_context_owner() -> None:
     class_identity = "?g_GameErrorContext@th095@@3VGameErrorContext@1@A"
     if class_identity in manifest:
         fail("match manifest restored the selected GameErrorContext class identity")
-    if manifest.count(struct_identity) != 89:
+    if "g_GameErrorContextCursor" in manifest:
+        fail("match manifest restored a separate GameErrorContext cursor")
+    if manifest.count(struct_identity) != 91:
         fail("match manifest lost canonical GameErrorContext struct identities")
 
 
 def check_file_system_api_owner() -> None:
-    header = (SRC / "Main.hpp").read_text(encoding="utf-8")
+    header = (SRC / "FileSystemApi.hpp").read_text(encoding="utf-8")
     file_write = (SRC / "FileWrite.cpp").read_text(encoding="utf-8")
     manifest = (ROOT / "config" / "match-units.toml").read_text(
         encoding="utf-8"
     )
 
     if "namespace FileSystem\n{" not in header:
-        fail("Main.hpp lost the canonical FileSystem namespace API")
-    if re.search(r"\bstruct\s+FileSystem\b", header):
-        fail("Main.hpp restored the selected static-member FileSystem projection")
+        fail("FileSystemApi.hpp lost the canonical FileSystem namespace API")
+    for name in ("Main.hpp", "MainExact.hpp", "Global.hpp"):
+        caller = (SRC / name).read_text(encoding="utf-8")
+        if '#include "FileSystemApi.hpp"' not in caller:
+            fail(f"{name} lost the shared FileSystem API")
+        if re.search(r"\b(?:namespace|struct|class)\s+FileSystem\b", caller):
+            fail(f"{name} restored a separate FileSystem declaration")
     if (
         "i32 FileSystem::WriteDataToFile(const char *path, void *data, size_t size)"
         not in file_write
@@ -914,8 +933,8 @@ def check_file_system_api_owner() -> None:
         if any(source in section for source in migrated_sources)
     ]
     migrated = "".join(migrated_sections)
-    if "@FileSystem@th095@@SI" in migrated:
-        fail("shared FileSystem sources restored static-member ABI identities")
+    if "@FileSystem@th095@@SI" in manifest:
+        fail("match manifest restored FileSystem static-member ABI identities")
     expected_namespace_identities = {
         "?OpenFile@FileSystem@th095@@YIPAEPBDPAHH@Z": 6,
         "?WriteDataToFile@FileSystem@th095@@YIHPBDPAXI@Z": 1,
@@ -932,17 +951,17 @@ def check_file_system_api_owner() -> None:
         for section in re.split(r"(?=\n\[units\.)", manifest)
         if 'source = "src/Main.cpp"' in section
     )
-    frozen_main_identities = {
-        "?OpenFile@FileSystem@th095@@SIPAEPADPAHH@Z": 2,
-        "?WriteDataToFile@FileSystem@th095@@SIHPADPAXH@Z": 2,
-        "?FileExists@FileSystem@th095@@SIHPAD@Z": 2,
-        "?OpenWriteFile@FileSystem@th095@@SIHPAD@Z": 1,
-        "?WriteToOpenFile@FileSystem@th095@@SIHPAXI@Z": 3,
-        "?CloseWriteFile@FileSystem@th095@@SIHXZ": 1,
+    main_identities = {
+        "?OpenFile@FileSystem@th095@@YIPAEPBDPAHH@Z": 2,
+        "?WriteDataToFile@FileSystem@th095@@YIHPBDPAXI@Z": 2,
+        "?CheckIfFileAlreadyExists@FileSystem@th095@@YIHPBD@Z": 2,
+        "?OpenWriteFile@FileSystem@th095@@YIHPAD@Z": 1,
+        "?WriteToOpenFile@FileSystem@th095@@YIHPAXI@Z": 3,
+        "?CloseWriteFile@FileSystem@th095@@YIHXZ": 1,
     }
-    for identity, count in frozen_main_identities.items():
+    for identity, count in main_identities.items():
         if main_sections.count(identity) != count:
-            fail(f"MainExact FileSystem boundary changed unexpectedly: {identity}")
+            fail(f"Main lost a canonical FileSystem reference: {identity}")
 
 
 def check_rng_owner() -> None:
@@ -958,16 +977,17 @@ def check_rng_owner() -> None:
         fail("Rng.hpp restored the selected struct declaration")
     for definition in (
         "DIFFABLE_STATIC(Rng, g_Rng);",
-        "DIFFABLE_STATIC(Rng, g_Rng2);",
         "DIFFABLE_STATIC(Rng, g_AnmAlternateRng);",
     ):
-        if definition not in global_cpp:
-            fail(f"Global.cpp lost canonical RNG storage: {definition}")
+        if global_cpp.count(definition) != 1:
+            fail(f"Global.cpp must define RNG storage once: {definition}")
 
     for path in sorted(SRC.rglob("*")):
         if path.suffix not in (".cpp", ".hpp", ".inl"):
             continue
         text = path.read_text(encoding="utf-8")
+        if re.search(r"\bg_Rng2\b", text):
+            fail(f"{path.relative_to(SRC)} restored the alternate RNG alias")
         if "TH095_MATCH_RNG_AS_STRUCT" in text:
             fail(f"{path.relative_to(SRC)} restored the RNG declaration selector")
         if path != SRC / "Rng.hpp" and re.search(
@@ -978,6 +998,7 @@ def check_rng_owner() -> None:
     forbidden_identities = (
         "?g_Rng@th095@@3URng@1@A",
         "?g_Rng2@th095@@3URng@1@A",
+        "?g_Rng2@th095@@3VRng@1@A",
         "?g_Rng@EclExtended@th095@@3UExtendedRng@12@A",
         "?GetRandomF32@ExtendedRng@EclExtended@th095@@QAEMXZ",
     )
@@ -986,8 +1007,8 @@ def check_rng_owner() -> None:
             fail(f"match manifest restored a retired RNG identity: {identity}")
 
     canonical_identities = {
-        "?g_Rng@th095@@3VRng@1@A": 43,
-        "?g_Rng2@th095@@3VRng@1@A": 6,
+        "?g_Rng@th095@@3VRng@1@A": 45,
+        "?g_AnmAlternateRng@th095@@3VRng@1@A": 6,
     }
     for identity, count in canonical_identities.items():
         if manifest.count(identity) != count:
@@ -1033,12 +1054,13 @@ def check_midi_output_owner() -> None:
     for path, text in (
         ("Main.hpp", main_header),
         ("MainExact.hpp", main_exact),
-        ("SupervisorRuntime.hpp", supervisor_runtime),
     ):
         if '#include "MidiOutputApi.hpp"' not in text:
             fail(f"{path} no longer routes through the shared MidiOutput API")
         if re.search(r"\b(?:class|struct)\s+MidiOutput\b", text):
             fail(f"{path} restored a private MidiOutput declaration")
+    if '#include "MidiOutputApi.hpp"' in supervisor_runtime or "class MidiOutput;" not in supervisor_runtime:
+        fail("SupervisorRuntime must use a forward declaration of MidiOutput")
     if (
         "struct MidiTimer" not in main_exact_body
         or "struct DummyMidiTimer : MidiTimer" not in main_exact_body
@@ -1070,17 +1092,51 @@ def check_midi_output_owner() -> None:
             fail(f"match manifest lost canonical MidiOutput ABI: {identity}")
 
 
-def check_replay_scan_worker_owner() -> None:
-    owner = (SRC / "ReplayScanWorker.hpp").read_text(encoding="utf-8")
-    main_header = (SRC / "Main.hpp").read_text(encoding="utf-8")
-    main_exact_header = (SRC / "MainExact.hpp").read_text(encoding="utf-8")
+def supervisor_header_source(name: str, overrides: dict[str, str] | None = None) -> str:
+    """Resolve the one explicit primary-Supervisor declaration include."""
+    changed = {} if overrides is None else overrides
+    text = changed.get(name, (SRC / name).read_text(encoding="utf-8"))
+    if name in ("Main.hpp", "MainExact.hpp", "SupervisorLifecycle.cpp"):
+        if text.count('#include "SupervisorRuntime.hpp"') != 1:
+            fail(f"{name} lost the canonical Supervisor declaration route")
+        text += "\n" + changed.get("SupervisorRuntime.hpp", (SRC / "SupervisorRuntime.hpp").read_text(encoding="utf-8"))
+    return text
+
+
+def check_supervisor_declaration_owner(overrides: dict[str, str] | None = None) -> None:
+    changed = {} if overrides is None else overrides
+    for name in ("Main.hpp", "MainExact.hpp", "SupervisorLifecycle.cpp"):
+        source = source_without_comments(changed.get(name, (SRC / name).read_text(encoding="utf-8")))
+        if source.count('#include "SupervisorRuntime.hpp"') != 1:
+            fail(f"{name} lost the canonical Supervisor declaration include")
+        if re.search(r"\b(?:struct|class|union)\s+Supervisor\s*\{", source):
+            fail(f"{name} restored a duplicate primary Supervisor declaration")
+    owner = source_without_comments(changed.get("SupervisorRuntime.hpp", (SRC / "SupervisorRuntime.hpp").read_text(encoding="utf-8")))
+    if owner.count("struct Supervisor\n{") != 1 or any(profile in owner for profile in PROFILE_NAMES):
+        fail("primary Supervisor lost its single profile-independent declaration")
+    for fact in ("Supervisor();", "~Supervisor();", "i32 loadingScreenState;",
+                 "sizeof(Supervisor) == 0x7bc", "extern Supervisor g_Supervisor;"):
+        if fact not in owner:
+            fail(f"primary Supervisor lost its declaration contract: {fact}")
+    exact = changed.get("MainExact.inl", (SRC / "MainExact.inl").read_text(encoding="utf-8"))
+    if "loadingVmsHaveBeenSetup" in owner + exact:
+        fail("primary Supervisor restored the old loading-state spelling")
+    lifecycle = changed.get("SupervisorLifecycle.cpp", (SRC / "SupervisorLifecycle.cpp").read_text(encoding="utf-8"))
+    if lifecycle.count("DIFFABLE_STATIC(Supervisor, g_Supervisor);") != 1:
+        fail("Supervisor lost its lifecycle-owned global definition")
+
+
+def check_replay_scan_worker_owner(owner_text: str | None = None) -> None:
+    owner = owner_text if owner_text is not None else (
+        SRC / "ReplayScanWorker.hpp"
+    ).read_text(encoding="utf-8")
+    main_header = supervisor_header_source("Main.hpp")
+    main_exact_header = supervisor_header_source("MainExact.hpp")
     main_body = (SRC / "Main.cpp").read_text(encoding="utf-8")
     main_exact_body = (SRC / "MainExact.inl").read_text(encoding="utf-8")
     runtime_header = (SRC / "SupervisorRuntime.hpp").read_text(encoding="utf-8")
-    lifecycle = (SRC / "SupervisorLifecycle.cpp").read_text(encoding="utf-8")
-    scene_exact = (SRC / "SceneSelectExact.hpp").read_text(encoding="utf-8")
+    lifecycle = supervisor_header_source("SupervisorLifecycle.cpp")
     worker_body = (SRC / "ReplayScanWorker.cpp").read_text(encoding="utf-8")
-    worker_exact = (SRC / "ReplayScanWorkerExact.inl").read_text(encoding="utf-8")
     anm_preload = (SRC / "AnmPreload.cpp").read_text(encoding="utf-8")
     manifest = (ROOT / "config" / "match-units.toml").read_text(
         encoding="utf-8"
@@ -1089,18 +1145,58 @@ def check_replay_scan_worker_owner() -> None:
     canonical_layout = (
         "uintptr_t threadHandle;",
         "u32 threadId;",
-        "i32 exitSignal;",
-        "i32 active;",
+        "volatile i32 exitSignal;",
+        "volatile i32 active;",
+        '#include "WorkerSignalAccess.hpp"',
         "u8 unknown010[4];",
-        "void (__fastcall *threadProc)(void *);",
-        "(sizeof(ReplayScanWorker) == 0x18)",
-        "(offsetof(ReplayScanWorker, threadHandle) == 0x00)",
-        "(offsetof(ReplayScanWorker, exitSignal) == 0x08)",
-        "(offsetof(ReplayScanWorker, active) == 0x0c)",
+        "WorkerCallback threadProc;",
+        "typedef void (TH095_FASTCALL *WorkerCallback)(void *);",
+        '#include "RuntimeAbi.hpp"',
+        "sizeof(ReplayScanWorker) == 2 * sizeof(uintptr_t) + 16",
+        "offsetof(ReplayScanWorker, threadHandle) == 0",
+        "offsetof(ReplayScanWorker, threadId) == sizeof(uintptr_t)",
+        "offsetof(ReplayScanWorker, exitSignal) == sizeof(uintptr_t) + 4",
+        "offsetof(ReplayScanWorker, active) == sizeof(uintptr_t) + 8",
+        "offsetof(ReplayScanWorker, unknown010) == sizeof(uintptr_t) + 12",
+        "offsetof(ReplayScanWorker, threadProc) == sizeof(uintptr_t) + 16",
     )
     for declaration in canonical_layout:
         if declaration not in owner:
             fail(f"ReplayScanWorker owner lost canonical layout: {declaration}")
+
+    if any(token in owner for token in PROFILE_NAMES):
+        fail("worker owner restored a selected declaration/layout")
+    if worker_body.count('#include "ReplayScanWorkerBehavior.inl"') != 1:
+        fail("ReplayScanWorker.cpp must include the shared lifecycle once")
+    for binding in ("ReplayScanWorkerWin32Emission.hpp", "ReplayScanWorkerWin32.hpp"):
+        if worker_body.count(f'#include "{binding}"') != 1:
+            fail(f"ReplayScanWorker.cpp lost the {binding} API binding")
+    if re.search(r"ReplayScanWorker::(?:ReplayScanWorker|Stop|Start)\s*\(", worker_body):
+        fail("ReplayScanWorker.cpp restored a duplicate lifecycle body")
+    shared = (SRC / "ReplayScanWorkerBehavior.inl").read_text(encoding="utf-8")
+    for token in ("BeginWorkerThread(this, argument)",
+                  "WaitForSingleObject((HANDLE)this->threadHandle, 200) == WAIT_TIMEOUT",
+                  "WriteWorkerSignal(this->exitSignal, 1);",
+                  "WriteWorkerSignal(this->active, 0);", "Sleep(1);",
+                  "this->threadProc = NULL;"):
+        if token not in shared:
+            fail(f"shared worker lifecycle lost target transition: {token}")
+    if any(token in shared for token in PROFILE_NAMES):
+        fail("shared worker lifecycle restored a profile branch")
+    if "void RequestExit();" not in source_without_comments(owner):
+        fail("canonical worker lost the shared exit request API")
+    request_source = source_without_comments(shared)
+    marker = "void ReplayScanWorker::RequestExit()"
+    if marker not in request_source:
+        fail("worker request lost its canonical implementation")
+    request_body = braced_body_after(request_source, request_source.index(marker), marker)
+    if re.sub(r"\s+", "", request_body) != "WriteWorkerSignal(this->exitSignal,1);":
+        fail("worker request changed more than the exit handshake")
+    for name, receiver in (("ReplayBrowser.cpp", "g_Supervisor"),
+                           ("SceneSelectUpdate.cpp", "g_Supervisor")):
+        source = source_without_comments((SRC / name).read_text(encoding="utf-8"))
+        if f"{receiver}.replayScanWorker.RequestExit();" not in source:
+            fail(f"{name} lost its real primary-worker request receiver")
 
     declarations: list[str] = []
     for path in SRC.rglob("*"):
@@ -1117,7 +1213,6 @@ def check_replay_scan_worker_owner() -> None:
         ("MainExact.hpp", main_exact_header),
         ("SupervisorRuntime.hpp", runtime_header),
         ("SupervisorLifecycle.cpp", lifecycle),
-        ("SceneSelectExact.hpp", scene_exact),
         ("ReplayScanWorker.cpp", worker_body),
     ):
         if '#include "ReplayScanWorker.hpp"' not in text:
@@ -1133,12 +1228,14 @@ def check_replay_scan_worker_owner() -> None:
         fail("MainExact no longer embeds the canonical primary worker")
     if "ReplayScanWorker secondaryReplayScanWorker;" not in main_exact_header:
         fail("MainExact no longer embeds the canonical secondary worker")
-    if "ReplayScanWorker replayWorker;" not in lifecycle:
+    if "ReplayScanWorker replayScanWorker;" not in lifecycle:
         fail("Supervisor lifecycle lost its canonical primary worker")
-    if "ReplayScanWorker secondaryWorker;" not in lifecycle:
+    if "ReplayScanWorker secondaryReplayScanWorker;" not in lifecycle:
         fail("Supervisor lifecycle lost its canonical secondary worker")
 
     retired_source_tokens = (
+        "ReplayBrowserExitSignal",
+        "g_ReplayBrowserExitSignal",
         "TH095_REPLAY_SCAN_WORKER_DEFINED",
         "TH095_REPLAY_WORKER_EXIT_SIGNAL",
         "SupervisorInputWorkerView",
@@ -1160,10 +1257,10 @@ def check_replay_scan_worker_owner() -> None:
         "replayScanWorker.stopRequested",
         "replayScanStopRequested",
     )
-    exact_worker_corpus = "\n".join((worker_exact, main_exact_body, anm_preload))
+    worker_corpus = "\n".join((worker_body, shared, main_exact_body, anm_preload))
     for field_use in retired_field_uses:
-        if field_use in exact_worker_corpus:
-            fail(f"exact-facing worker logic restored a legacy field: {field_use}")
+        if field_use in worker_corpus:
+            fail(f"worker logic restored a legacy field: {field_use}")
 
     retired_identities = (
         "?g_SupervisorInputWorker@th095@@3USupervisorInputWorkerView@1@A",
@@ -1183,25 +1280,27 @@ def check_replay_scan_worker_owner() -> None:
             fail(f"match manifest lost canonical ReplayScanWorker ABI: {identity}")
 
 
-def check_game_configuration_owner() -> None:
-    owner = (SRC / "GameConfiguration.hpp").read_text(encoding="utf-8")
-    main_header = (SRC / "Main.hpp").read_text(encoding="utf-8")
-    main_exact_header = (SRC / "MainExact.hpp").read_text(encoding="utf-8")
+
+def check_game_configuration_owner(overrides: dict[str, str] | None = None) -> None:
+    changed = {} if overrides is None else overrides
+    owner = changed.get("GameConfiguration.hpp", (SRC / "GameConfiguration.hpp").read_text(encoding="utf-8"))
+    main_header = supervisor_header_source("Main.hpp")
+    main_exact_header = supervisor_header_source("MainExact.hpp")
     main_exact_body = (SRC / "MainExact.inl").read_text(encoding="utf-8")
-    runtime_header = (SRC / "SupervisorRuntime.hpp").read_text(encoding="utf-8")
-    lifecycle = (SRC / "SupervisorLifecycle.cpp").read_text(encoding="utf-8")
-    legacy = (SRC / "Supervisor.hpp").read_text(encoding="utf-8")
+    runtime_header = changed.get("SupervisorRuntime.hpp", (SRC / "SupervisorRuntime.hpp").read_text(encoding="utf-8"))
+    lifecycle = supervisor_header_source("SupervisorLifecycle.cpp")
     manifest = (ROOT / "config" / "match-units.toml").read_text(
         encoding="utf-8"
     )
 
     if any(name in owner for name in PROFILE_NAMES):
         fail("canonical GameConfiguration owner must be profile-independent")
+    if re.search(r"\bGameConfiguration\s*\(", source_without_comments(owner)):
+        fail("raw configuration images must not acquire Supervisor construction policy")
     required_layout = (
         "struct GameConfigOptions",
-        "struct ControllerBinding",
         "struct SerializedControllerMapping",
-        "struct ControllerMapping",
+        "ControllerButtonMapping bindings[6];",
         "struct GameConfiguration",
         "u8 unknown06c[0x38];",
         "GameColorMode colorMode16bit;",
@@ -1210,9 +1309,7 @@ def check_game_configuration_owner() -> None:
         "u8 unknown0b7[0x0d];",
         "GameConfigOptions options;",
         "(sizeof(GameConfigOptions) == 4)",
-        "(sizeof(ControllerBinding) == 0x12)",
         "(sizeof(SerializedControllerMapping) == 0x6c)",
-        "(sizeof(ControllerMapping) == 0xc4)",
         "(sizeof(GameConfiguration) == 0xc8)",
         "(offsetof(GameConfiguration, colorMode16bit) == 0xac)",
         "(offsetof(GameConfiguration, musicMode) == 0xad)",
@@ -1223,12 +1320,7 @@ def check_game_configuration_owner() -> None:
         if fact not in owner:
             fail(f"GameConfiguration owner lost canonical layout: {fact}")
 
-    canonical_types = (
-        "GameConfigOptions",
-        "ControllerBinding",
-        "SerializedControllerMapping",
-        "ControllerMapping",
-    )
+    canonical_types = ("GameConfigOptions", "SerializedControllerMapping")
     declarations: dict[str, list[str]] = {name: [] for name in canonical_types}
     configuration_declarations: list[str] = []
     for path in sorted(SRC.rglob("*")):
@@ -1244,16 +1336,8 @@ def check_game_configuration_owner() -> None:
     for name, locations in declarations.items():
         if locations != ["src/GameConfiguration.hpp"]:
             fail(f"{name} declarations are not canonical: {locations}")
-    if configuration_declarations != [
-        "src/GameConfiguration.hpp",
-        "src/Supervisor.hpp",
-    ]:
-        fail(
-            "GameConfiguration declarations must be the TH095 owner plus the "
-            f"legacy compatibility layout: {configuration_declarations}"
-        )
-    if "C_ASSERT(sizeof(GameConfiguration) == 0x3C);" not in legacy:
-        fail("legacy Supervisor.hpp lost its distinct 0x3C compatibility layout")
+    if configuration_declarations != ["src/GameConfiguration.hpp"]:
+        fail(f"GameConfiguration declarations are not canonical: {configuration_declarations}")
 
     for path, text in (
         ("Main.hpp", main_header),
@@ -1272,13 +1356,16 @@ def check_game_configuration_owner() -> None:
             if re.search(rf"\b(?:struct|class)\s+{name}\s*\{{", text):
                 fail(f"{path} restored a private {name} declaration")
 
-    adapter_start = lifecycle.find(
+    construction = changed.get("SupervisorMemberConstruction.hpp", (SRC / "SupervisorMemberConstruction.hpp").read_text(encoding="utf-8"))
+    if runtime_header.count('#include "SupervisorMemberConstruction.hpp"') != 1:
+        fail("Supervisor lost its shared member-construction policy include")
+    adapter_start = construction.find(
         "struct GameConfigurationConstructionAdapter : GameConfiguration"
     )
     if adapter_start < 0:
         fail("Supervisor lifecycle lost the named configuration construction adapter")
     adapter_body = braced_body_after(
-        lifecycle, adapter_start, "GameConfigurationConstructionAdapter"
+        construction, adapter_start, "GameConfigurationConstructionAdapter"
     )
     if "Initialize();" not in adapter_body:
         fail("configuration construction adapter no longer invokes Initialize")
@@ -1289,10 +1376,14 @@ def check_game_configuration_owner() -> None:
     )
     if forbidden_adapter_storage.search(adapter_body):
         fail("configuration construction adapter acquired duplicate storage")
-    if "(sizeof(GameConfigurationConstructionAdapter) == 0xc8)" not in lifecycle:
+    if "(sizeof(GameConfigurationConstructionAdapter) == 0xc8)" not in construction:
         fail("configuration construction adapter lost its canonical size assertion")
-    if "GameConfigurationConstructionAdapter config;" not in lifecycle:
-        fail("Supervisor lifecycle lost the construction-phase adapter member")
+    if "GameConfigurationConstructionAdapter config;" not in runtime_header:
+        fail("Supervisor lost the shared construction-phase configuration member")
+    if "using GameConfiguration::operator=;" not in construction:
+        fail("Supervisor configuration lost loaded-image assignment")
+    if any(profile in construction for profile in PROFILE_NAMES):
+        fail("Supervisor configuration construction policy became profile-selected")
 
     retired_fields = ("unknown0b2", "unknown0b3", "unknown0b4")
     source_corpus = "\n".join((owner, main_header, main_exact_header, main_exact_body))
@@ -1303,17 +1394,17 @@ def check_game_configuration_owner() -> None:
         if f"this->controllerAssignments[{index}] = {index};" not in main_exact_body:
             fail("GameConfiguration::Initialize lost canonical controller assignments")
 
-    if manifest.count("?Initialize@GameConfiguration@th095@@QAEXXZ") != 4:
+    if manifest.count("?Initialize@GameConfiguration@th095@@QAEXXZ") != 5:
         fail("match manifest lost the canonical GameConfiguration Initialize ABI")
 
 
-def check_supervisor_flags_owner() -> None:
-    owner = (SRC / "SupervisorFlags.hpp").read_text(encoding="utf-8")
-    main_header = (SRC / "Main.hpp").read_text(encoding="utf-8")
-    main_exact_header = (SRC / "MainExact.hpp").read_text(encoding="utf-8")
+
+def check_supervisor_flags_owner(owner_text: str | None = None) -> None:
+    owner = owner_text if owner_text is not None else (SRC / "SupervisorFlags.hpp").read_text(encoding="utf-8")
+    main_header = supervisor_header_source("Main.hpp")
+    main_exact_header = supervisor_header_source("MainExact.hpp")
     runtime_header = (SRC / "SupervisorRuntime.hpp").read_text(encoding="utf-8")
-    lifecycle = (SRC / "SupervisorLifecycle.cpp").read_text(encoding="utf-8")
-    legacy = (SRC / "Supervisor.hpp").read_text(encoding="utf-8")
+    lifecycle = supervisor_header_source("SupervisorLifecycle.cpp")
     main_body = (SRC / "Main.cpp").read_text(encoding="utf-8")
     controller = (SRC / "Controller.cpp").read_text(encoding="utf-8")
     front_end = (SRC / "FrontEndLifecycle.cpp").read_text(encoding="utf-8")
@@ -1323,7 +1414,6 @@ def check_supervisor_flags_owner() -> None:
     if any(name in owner for name in PROFILE_NAMES):
         fail("canonical SupervisorFlags owner must be profile-independent")
     required_layout = (
-        "u32 raw;",
         "u32 usingHardwareTL : 1;",
         "u32 lockableBackbuffer : 1;",
         "u32 using32BitGraphics : 1;",
@@ -1332,7 +1422,7 @@ def check_supervisor_flags_owner() -> None:
         "u32 forceExtraTimerStep : 1;",
         "u32 dummyMidiTimerEnabled : 1;",
         "u32 receivedCloseMsg : 1;",
-        "u32 scoreBackupPending : 1;",
+        "u32 unknownBit8 : 1;",
         "u32 resultRestartActive : 1;",
         "u32 keyboardAvailable : 1;",
         "u32 controllerAvailable : 1;",
@@ -1344,6 +1434,10 @@ def check_supervisor_flags_owner() -> None:
         if fact not in owner:
             fail(f"SupervisorFlags owner lost canonical layout: {fact}")
 
+    clean_owner = source_without_comments(owner)
+    if re.search(r"\bunion\b|\bstruct\s*\{|\bu32\s+raw\b|reinterpret_cast|scoreBackupPending", clean_owner):
+        fail("Supervisor flags restored an overlay, raw alias, or unproved bit-8 role")
+
     declarations: list[str] = []
     for path in sorted(SRC.rglob("*")):
         if path.suffix not in {".cpp", ".hpp", ".inl"}:
@@ -1351,19 +1445,9 @@ def check_supervisor_flags_owner() -> None:
         text = source_without_comments(path.read_text(encoding="utf-8"))
         if re.search(r"\b(?:struct|class)\s+SupervisorFlags\s*\{", text):
             declarations.append(path.relative_to(ROOT).as_posix())
-    if declarations != ["src/Supervisor.hpp", "src/SupervisorFlags.hpp"]:
-        fail(
-            "SupervisorFlags declarations must be the TH095 owner plus the "
-            f"legacy compatibility layout: {declarations}"
-        )
-    if "C_ASSERT(sizeof(SupervisorFlags) == 0x4);" not in legacy:
-        fail("legacy Supervisor.hpp lost its distinct four-byte flag layout")
-    legacy_start = legacy.index("struct SupervisorFlags")
-    legacy_body = braced_body_after(legacy, legacy_start, "SupervisorFlags")
-    if "d3dDevDisconnectFlag" not in legacy_body:
-        fail("legacy Supervisor flags lost their compatibility field spelling")
-    if "resultRestartActive" in legacy_body or "unknown13" in legacy_body:
-        fail("legacy Supervisor flags were silently widened to the TH095 owner")
+    if declarations != ["src/SupervisorFlags.hpp"]:
+        fail(f"SupervisorFlags must have one canonical declaration: {declarations}")
+
 
     for path, text in (
         ("Main.hpp", main_header),
@@ -1390,15 +1474,30 @@ def check_supervisor_flags_owner() -> None:
     for fact in (
         "SupervisorFlags flags;",
         "flags.dummyMidiTimerEnabled = 1;",
-        "flags.raw |= 0x100;",
+        "flags.unknownBit8 = 1;",
     ):
         if fact not in lifecycle:
             fail(f"Supervisor lifecycle lost canonical flag use: {fact}")
 
+    startup = source_without_comments((SRC / "SupervisorStartup.inl").read_text(encoding="utf-8"))
+    for path in ("Main.cpp", "MainExact.inl"):
+        text = source_without_comments((SRC / path).read_text(encoding="utf-8"))
+        if '#include "SupervisorStartup.inl"' in text:
+            text += startup
+        if "g_Supervisor.flags.unknownBit8 = 0;" not in text or "scoreBackupPending" in text:
+            fail(f"{path} restored an unproved bit-8 business name")
+    for path in ("Background.cpp", "BackgroundLifecycle.cpp", "EnemyManagerUpdate.cpp"):
+        text = source_without_comments((SRC / path).read_text(encoding="utf-8"))
+        if any(name in text for name in ("BackgroundSupervisorFlagsView", "PhotoEnemySupervisorFlagsView")):
+            fail(f"{path} restored a flags cast projection")
+        if path != "Background.cpp" and "g_Supervisor.flags.resultRestartActive" not in text:
+            fail(f"{path} lost its canonical bit-9 consumer")
+
+    scene_state = (SRC / "SupervisorSceneState.inl").read_text(encoding="utf-8")
     consumer_facts = (
-        (main_body, "g_Supervisor.flags.resultRestartActive = 1;"),
-        (controller, "g_Supervisor.flags.keyboardAvailable != 0"),
-        (controller, "g_Supervisor.flags.controllerAvailable != 0"),
+        (scene_state, "g_Supervisor.flags.resultRestartActive = 1;"),
+        (controller, "g_Supervisor.flags.keyboardAvailable"),
+        (controller, "g_Supervisor.flags.controllerAvailable"),
         (front_end, "g_Supervisor.flags.receivedCloseMsg != 0"),
         (photo_front, "g_Supervisor.flags.resultRestartActive != 0"),
         (photo_task, "g_Supervisor.flags.restartPhotoGame == 0"),
@@ -1407,12 +1506,15 @@ def check_supervisor_flags_owner() -> None:
     for text, fact in consumer_facts:
         if fact not in text:
             fail(f"canonical Supervisor flag producer/consumer was lost: {fact}")
+    if "g_FrontEndSupervisorFlags" in front_end or "TH095_FRONT_SUPERVISOR_FLAGS" in front_end:
+        fail("front-end flag access restored a Supervisor alias")
+
 
 
 def check_screenshot_bitmap_header_owner() -> None:
     owner = (SRC / "ScreenshotBitmapFileHeader.hpp").read_text(encoding="utf-8")
-    main_header = (SRC / "Main.hpp").read_text(encoding="utf-8")
-    main_exact_header = (SRC / "MainExact.hpp").read_text(encoding="utf-8")
+    main_header = supervisor_header_source("Main.hpp")
+    main_exact_header = supervisor_header_source("MainExact.hpp")
     runtime_header = (SRC / "SupervisorRuntime.hpp").read_text(encoding="utf-8")
     main_body = (SRC / "Main.cpp").read_text(encoding="utf-8")
     main_exact_body = (SRC / "MainExact.inl").read_text(encoding="utf-8")
@@ -1483,7 +1585,8 @@ def check_screenshot_bitmap_header_owner() -> None:
                 fail(f"{path} lost screenshot header producer/consumer: {fact}")
 
 
-def check_game_window_startup_policy_owner() -> None:
+
+def check_game_window_startup_policy_owner(owner_text: str | None = None) -> None:
     main_header = (SRC / "Main.hpp").read_text(encoding="utf-8")
     main_exact_header = (SRC / "MainExact.hpp").read_text(encoding="utf-8")
     main_body = (SRC / "Main.cpp").read_text(encoding="utf-8")
@@ -1501,24 +1604,39 @@ def check_game_window_startup_policy_owner() -> None:
         "lowPowerActive",
         "powerOffActive",
     )
+    owner_path = SRC / "GameWindow.hpp"
+    owner = owner_path.read_text(encoding="utf-8") if owner_text is None else owner_text
     for path, text in (("Main.hpp", main_header), ("MainExact.hpp", main_exact_header)):
-        start = text.index("struct GameWindow")
-        game_window = braced_body_after(text, start, "GameWindow")
-        if any(name in game_window for name in PROFILE_NAMES):
-            fail(f"{path} restored a profile-selected GameWindow layout")
-        for field in canonical_fields:
-            if field not in game_window:
-                fail(f"{path} lost canonical GameWindow startup state: {field}")
-        for field in historical_fields:
-            if re.search(rf"\b{field}\b", game_window):
-                fail(f"{path} restored historical GameWindow field {field}")
-        for anchor in (
-            "sizeof(GameWindow) == 0x54",
-            "offsetof(GameWindow, performanceFrequency) == 0x14",
-            "offsetof(GameWindow, currentTimestamp) == 0x34",
-        ):
-            if anchor not in text:
-                fail(f"{path} lost GameWindow layout anchor: {anchor}")
+        if '#include "GameWindow.hpp"' not in text:
+            fail(f"{path} no longer routes through the GameWindow owner")
+        if re.search(r"\b(?:struct|class)\s+GameWindow\s*\{", text):
+            fail(f"{path} restored a private GameWindow declaration")
+    start = owner.find("struct GameWindow")
+    if start < 0:
+        fail("GameWindow.hpp lost the canonical GameWindow declaration")
+    game_window = braced_body_after(owner, start, "GameWindow")
+    if any(name in owner for name in PROFILE_NAMES):
+        fail("GameWindow.hpp restored a profile-selected owner")
+    for field in canonical_fields:
+        if field not in game_window:
+            fail(f"GameWindow.hpp lost canonical GameWindow startup state: {field}")
+    for field in historical_fields:
+        if re.search(rf"\b{field}\b", game_window):
+            fail(f"GameWindow.hpp restored historical GameWindow field {field}")
+    for anchor in (
+        "#pragma pack(push, 4)",
+        "#pragma pack(pop)",
+        "HWND window;",
+        "LARGE_INTEGER performanceFrequency;",
+        "LARGE_INTEGER performanceStart;",
+        "sizeof(HWND) == sizeof(void *)",
+        "sizeof(LARGE_INTEGER) == 8",
+        "sizeof(GameWindow) == sizeof(HWND) + 0x50",
+        "offsetof(GameWindow, performanceFrequency) == sizeof(HWND) + 0x10",
+        "offsetof(GameWindow, currentTimestamp) == sizeof(HWND) + 0x30",
+    ):
+        if anchor not in owner:
+            fail(f"GameWindow.hpp lost native-width Windows layout anchor: {anchor}")
 
     path_facts = (
         "if (g_GameWindow.startupPathDiffersFromExecutable)",
@@ -1568,13 +1686,13 @@ def check_supervisor_viewport_configuration_owner() -> None:
     owner = owner_path.read_text(encoding="utf-8")
     slots_path = SRC / "SupervisorViewportSlot.hpp"
     slots = slots_path.read_text(encoding="utf-8")
-    main_header = (SRC / "Main.hpp").read_text(encoding="utf-8")
-    main_exact_header = (SRC / "MainExact.hpp").read_text(encoding="utf-8")
+    main_header = supervisor_header_source("Main.hpp")
+    main_exact_header = supervisor_header_source("MainExact.hpp")
     runtime_header = (SRC / "SupervisorRuntime.hpp").read_text(encoding="utf-8")
     viewport_source = (SRC / "SupervisorViewport.cpp").read_text(encoding="utf-8")
     background_source = (SRC / "Background.cpp").read_text(encoding="utf-8")
     anm_draw_source = (SRC / "AnmDrawCore.cpp").read_text(encoding="utf-8")
-    lifecycle_source = (SRC / "SupervisorLifecycle.cpp").read_text(encoding="utf-8")
+    lifecycle_source = supervisor_header_source("SupervisorLifecycle.cpp")
 
     if any(name in owner for name in PROFILE_NAMES):
         fail("canonical Supervisor viewport-configuration owner must be profile-independent")
@@ -1647,17 +1765,10 @@ def check_supervisor_viewport_configuration_owner() -> None:
             if stale in text:
                 fail(f"{path} restored stale Supervisor viewport storage: {stale}")
 
-    lifecycle_adapter = "struct SupervisorViewportLifecycle : SupervisorViewportConfiguration"
-    if lifecycle_adapter not in lifecycle_source:
-        fail("SupervisorLifecycle lost its fieldless viewport construction adapter")
-    lifecycle_body = braced_body_after(
-        lifecycle_source,
-        lifecycle_source.index(lifecycle_adapter),
-        "SupervisorViewportLifecycle",
-    )
-    clean_lifecycle_body = source_without_comments(lifecycle_body)
-    if re.search(r"\b(?:u8|i8|u16|i16|u32|i32|f32|f64)\b[^;]*;", clean_lifecycle_body):
-        fail("SupervisorLifecycle viewport construction adapter gained storage")
+    for path in SRC.rglob("*"):
+        if path.suffix in {".cpp", ".hpp", ".inl"} and re.search(
+                r"\bstruct\s+SupervisorViewportLifecycle\b", source_without_comments(path.read_text(encoding="utf-8"))):
+            fail("retired Supervisor viewport construction adapter was restored")
     for fact in (
         '#include "ZunTimer.hpp"',
         "ZunTimer timer;",
@@ -1668,30 +1779,29 @@ def check_supervisor_viewport_configuration_owner() -> None:
     if "struct SupervisorTimerLifecycle" in lifecycle_source:
         fail("SupervisorLifecycle restored a duplicate timer declaration")
 
-    for path, text, adapter in (
-        ("SupervisorViewport.cpp", viewport_source, "GameplayViewportConfiguration"),
-        ("Background.cpp", background_source, "BackgroundViewportConfigurationView"),
-        ("AnmDrawCore.cpp", anm_draw_source, "AnmBackgroundViewportView"),
-    ):
-        declaration = f"struct {adapter} : SupervisorViewportConfiguration"
-        if declaration not in text:
-            fail(f"{path} lost fieldless viewport emission adapter {adapter}")
-        body = braced_body_after(text, text.index(declaration), adapter)
-        if source_without_comments(body).strip():
-            fail(f"{path} viewport emission adapter {adapter} gained storage")
+    check_anm_viewport_owner()
 
     viewport_facts = (
-        "sizeof(SupervisorViewportConfiguration) == 0xf0",
-        "offsetof(SupervisorViewportView, current) == 0x3c4",
-        "configurations[TH095_SUPERVISOR_VIEWPORT_FULL_WINDOW].unknown0e4 = 1;",
-        "configurations[TH095_SUPERVISOR_VIEWPORT_PLAYFIELD].unknown0e4 = 0;",
+        "viewportConfigurations[SUPERVISOR_VIEWPORT_FULL_WINDOW].unknown0e4 = 1;",
+        "viewportConfigurations[SUPERVISOR_VIEWPORT_PLAYFIELD].unknown0e4 = 0;",
         "configuration->screenShakeOffset.x",
         "configuration->screenShakeOffset.y",
-        "this)->currentIndex = index;",
+        "this->currentViewportIndex = index;",
     )
     for fact in viewport_facts:
         if fact not in viewport_source:
             fail(f"SupervisorViewport lost canonical layout/protocol fact: {fact}")
+    for fact in (
+        "sizeof(SupervisorViewportConfiguration) == 0xf0",
+        "offsetof(SupervisorViewportConfiguration, viewMatrix) == 0x4c",
+        "offsetof(SupervisorViewportConfiguration, projectionMatrix) == 0x8c",
+        "offsetof(SupervisorViewportConfiguration, viewport) == 0xcc",
+        "offsetof(SupervisorViewportConfiguration, screenShakeOffset) == 0xe8",
+    ):
+        if fact not in owner:
+            fail(f"viewport owner lost target layout assertion: {fact}")
+    check_gameplay_viewport_owner()
+    check_background_viewport_owner()
     for overclaim in ("viewportMode", "anmViewportValue0", "anmViewportValue1"):
         if overclaim in viewport_source or overclaim in background_source:
             fail(f"viewport implementation restored unsupported field {overclaim}")
@@ -1714,11 +1824,169 @@ def check_supervisor_viewport_configuration_owner() -> None:
             fail(f"AnmDrawCore lost canonical Supervisor viewport use: {fact}")
 
 
+
+def check_anm_viewport_owner(overrides: dict[str, str] | None = None) -> None:
+    changed = {} if overrides is None else overrides
+    source = source_without_comments(changed.get("AnmDrawCore.cpp", (SRC / "AnmDrawCore.cpp").read_text(encoding="utf-8")))
+    if '#include "SupervisorRuntime.hpp"' not in source:
+        fail("ANM viewport consumers lost the canonical Supervisor declaration")
+    for retired in ("AnmBackgroundViewportView", "AnmCurrentBackgroundViewport"):
+        if retired in source:
+            fail(f"ANM viewport restored retired owner/getter {retired}")
+    start = source.find("#define g_CurrentBackgroundViewport")
+    end = source.find("static __forceinline u8 MixAnmColor", start)
+    if start < 0 or end < 0 or any(profile in source[start:end] for profile in PROFILE_NAMES):
+        fail("ANM viewport/camera aliases became profile-selected")
+    groups: list[bool] = []
+    for operation, expression in re.findall(
+        r"^\s*#\s*(if|ifdef|ifndef|elif|else|endif)\b([^\n]*)", source[:start], re.MULTILINE
+    ):
+        selected = any(profile in expression for profile in PROFILE_NAMES)
+        if operation in ("if", "ifdef", "ifndef"):
+            groups.append(selected)
+        elif operation == "elif" and groups:
+            groups[-1] = groups[-1] or selected
+        elif operation == "endif" and groups:
+            groups.pop()
+    if any(groups):
+        fail("ANM viewport/camera aliases became profile-selected")
+    block = re.sub(r"[\s\\]+", "", source[start:end])
+    for binding in (
+        "#defineg_CurrentBackgroundViewportg_Supervisor.currentViewportConfiguration",
+        "#defineg_BackgroundCameraPosition(g_Supervisor.viewportConfigurations[SUPERVISOR_VIEWPORT_PLAYFIELD].cameraPosition)",
+    ):
+        if binding not in block:
+            fail("ANM lost its active pointer or fixed PLAYFIELD camera binding")
+    if re.search(r"(?:extern|DIFFABLE_STATIC)[^;]*(?:g_CurrentBackgroundViewport|g_BackgroundCameraPosition)", source):
+        fail("ANM restored independent viewport/camera storage")
+    for name, counts in (
+        ("ProjectCameraFacingQuad", {"viewport": 2, "projectionMatrix": 2, "viewMatrix": 2, "cameraRight": 1}),
+        ("Project3DQuad", {"viewport": 4, "projectionMatrix": 4, "viewMatrix": 4}),
+    ):
+        spelling = f"ZunResult AnmManager::{name}("
+        if source.count(spelling) != 1:
+            fail(f"ANM lost canonical projection consumer {name}")
+        body = braced_body_after(source, source.index(spelling), name)
+        if any(body.count("g_CurrentBackgroundViewport->" + field) != count for field, count in counts.items()):
+            fail(f"ANM {name} lost active canonical viewport fields")
+    for name, count in (("DrawMode6", 1), ("DrawMode7", 3)):
+        spelling = f"ZunResult AnmManager::{name}("
+        body = braced_body_after(source, source.index(spelling), name)
+        if body.count("g_BackgroundCameraPosition") != count or "currentViewportConfiguration->cameraPosition" in body:
+            fail(f"ANM {name} lost its fixed PLAYFIELD distance origin")
+
+
+def check_gameplay_viewport_owner(overrides: dict[str, str] | None = None) -> None:
+    changed = {} if overrides is None else overrides
+    source = source_without_comments(changed.get("SupervisorViewport.cpp", (SRC / "SupervisorViewport.cpp").read_text(encoding="utf-8")))
+    owner = source_without_comments(changed.get("SupervisorRuntime.hpp", (SRC / "SupervisorRuntime.hpp").read_text(encoding="utf-8")))
+    if '#include "SupervisorRuntime.hpp"' not in source:
+        fail("gameplay viewport lost its canonical parent include")
+    if any(name in source for name in (*PROFILE_NAMES, "SupervisorViewportView", "GameplayViewportConfiguration")):
+        fail("gameplay viewport restored a selected body or alternate owner")
+    if "void ApplyGameplayViewport(SupervisorViewportConfiguration *configuration);" not in owner:
+        fail("Supervisor lost its canonical gameplay viewport API")
+    for name in ("InitializeViewports", "ApplyGameplayViewport", "ConfigureGameplayViewport"):
+        if source.count(f"void Supervisor::{name}(") != 1:
+            fail(f"gameplay viewport lost its canonical method owner: {name}")
+    apply = braced_body_after(source, source.index("void Supervisor::ApplyGameplayViewport("), "ApplyGameplayViewport")
+    x_store = "g_AnmManager->screenShakeOffset.x = configuration->screenShakeOffset.x;"
+    y_store = "g_AnmManager->screenShakeOffset.y = configuration->screenShakeOffset.y;"
+    if x_store not in apply or y_store not in apply or apply.index(x_store) > apply.index(y_store):
+        fail("gameplay viewport lost ordered typed screen-shake publication")
+    if apply.count("g_Supervisor.d3dDevice->SetTransform(") != 2 or "this->d3dDevice" in apply:
+        fail("gameplay matrix application lost its global device binding")
+    selection = braced_body_after(source, source.index("void Supervisor::ConfigureGameplayViewport("), "ConfigureGameplayViewport")
+    ordered = (
+        "this->currentViewportConfiguration = &this->viewportConfigurations[index];",
+        "this->ApplyGameplayViewport(this->currentViewportConfiguration);",
+        "this->d3dDevice->SetViewport(&this->currentViewportConfiguration->viewport);",
+        "this->currentViewportIndex = index;",
+    )
+    if any(fact not in selection for fact in ordered) or [selection.index(fact) for fact in ordered] != sorted(selection.index(fact) for fact in ordered):
+        fail("gameplay viewport lost receiver selection/application/publication order")
+    initializer = braced_body_after(source, source.index("void Supervisor::InitializeViewports("), "InitializeViewports")
+    if "this->" in initializer or "g_Supervisor.viewportConfigurations" not in initializer:
+        fail("viewport initialization lost its global storage binding")
+
+
+def check_background_viewport_owner(overrides: dict[str, str] | None = None) -> None:
+    changed = {} if overrides is None else overrides
+    source = source_without_comments(changed.get("Background.cpp", (SRC / "Background.cpp").read_text(encoding="utf-8")))
+    owner = source_without_comments(changed.get("SupervisorRuntime.hpp", (SRC / "SupervisorRuntime.hpp").read_text(encoding="utf-8")))
+    for retired in ("BackgroundSupervisorView", "BackgroundViewportConfigurationView", "TH095_BACKGROUND_SUPERVISOR", "TH095_BACKGROUND_CONFIGURE_RECEIVER", "g_BackgroundModeValue"):
+        if retired in source:
+            fail(f"Background viewport restored retired owner/alias {retired}")
+    if '#include "SupervisorRuntime.hpp"' not in source or "void ApplyBackgroundViewport(SupervisorViewportConfiguration *configuration);" not in owner:
+        fail("Background viewport lost its canonical Supervisor declaration/API")
+    start = source.find("#define TH095_BACKGROUND_VIEWPORT0")
+    end = source.find("f32 __stdcall CubicHermiteInterpolate", start)
+    if start < 0 or end < 0 or any(profile in source[start:end] for profile in PROFILE_NAMES):
+        fail("Background camera/current-pointer aliases became profile-selected")
+    # A selector may open before the first alias and enclose the entire block.
+    # Retain the dependency through #else/#elif until its matching #endif.
+    groups: list[bool] = []
+    for operation, expression in re.findall(
+        r"^\s*#\s*(if|ifdef|ifndef|elif|else|endif)\b([^\n]*)",
+        source[:start],
+        re.MULTILINE,
+    ):
+        selected = any(profile in expression for profile in PROFILE_NAMES)
+        if operation in ("if", "ifdef", "ifndef"):
+            groups.append(selected)
+        elif operation == "elif" and groups:
+            groups[-1] = groups[-1] or selected
+        elif operation == "endif" and groups:
+            groups.pop()
+    if any(groups):
+        fail("Background camera/current-pointer aliases became profile-selected")
+    aliases = {
+        "g_BackgroundCameraPosition": "cameraPosition",
+        "g_BackgroundCameraLookAt": "cameraLookAtOffset",
+        "g_BackgroundCameraForward": "cameraForward",
+        "g_BackgroundCameraUp": "cameraUp",
+        "g_BackgroundCameraValue0": "cameraUp.x",
+        "g_BackgroundCameraValue1": "cameraUp.y",
+        "g_BackgroundCameraValue2": "cameraUp.z",
+        "g_BackgroundWaveX": "cameraPositionOffset.x",
+        "g_BackgroundWaveY": "cameraPositionOffset.z",
+        "g_BackgroundFieldOfView": "fieldOfView",
+    }
+    for alias, field in aliases.items():
+        if f"#define {alias} (TH095_BACKGROUND_VIEWPORT0.{field})" not in source[start:end]:
+            fail(f"Background lost canonical camera field binding: {alias}")
+    if "g_Supervisor.viewportConfigurations[SUPERVISOR_VIEWPORT_PLAYFIELD]" not in source[start:end] or "g_Supervisor.currentViewportConfiguration" not in source[start:end]:
+        fail("Background lost its fixed camera slot or shared current pointer")
+    if re.search(r"(?:DIFFABLE_STATIC|extern)[^;]*(?:g_BackgroundCamera|g_BackgroundWave|g_BackgroundFieldOfView|g_CurrentBackgroundViewport)", source):
+        fail("Background restored independent camera/current-pointer storage")
+    if "g_BackgroundFieldOfView = instruction->args[0].asFloat;" not in source:
+        fail("Background FOV producer lost typed serialized-float publication")
+    bodies = {}
+    for name in ("ApplyBackgroundViewport", "ConfigureBackgroundViewport"):
+        spelling = f"void Supervisor::{name}("
+        if source.count(spelling) != 1:
+            fail(f"Background viewport lost canonical method owner: {name}")
+        body = braced_body_after(source, source.index(spelling), name)
+        if any(profile in body for profile in PROFILE_NAMES):
+            fail(f"Background viewport restored a selected method body: {name}")
+        bodies[name] = body
+    apply = bodies["ApplyBackgroundViewport"]
+    for fact in ("configuration->fieldOfView", "30.0f", "1800.0f", "D3DXVec3Cross(", "&configuration->cameraLookAtOffset", "&configuration->cameraUp", "D3DXVec3Normalize(", "g_AnmManager->screenShakeOffset.x = configuration->screenShakeOffset.x;", "g_AnmManager->screenShakeOffset.y = configuration->screenShakeOffset.y;"):
+        if fact not in apply:
+            fail(f"Background projection lost proved source contract: {fact}")
+    if apply.count("g_Supervisor.d3dDevice->SetTransform(") != 2 or "this->d3dDevice" in apply:
+        fail("Background projection lost its global transform-device binding")
+    selection = bodies["ConfigureBackgroundViewport"]
+    ordered = ("this->currentViewportConfiguration = &this->viewportConfigurations[index];", "this->ApplyBackgroundViewport(this->currentViewportConfiguration);", "this->d3dDevice->SetViewport(&this->currentViewportConfiguration->viewport);", "this->currentViewportIndex = index;")
+    if any(fact not in selection for fact in ordered) or [selection.index(fact) for fact in ordered] != sorted(selection.index(fact) for fact in ordered):
+        fail("Background selection lost receiver publication/application/index order")
+
+
 def check_screenshot_worker_token_owner() -> None:
-    main_header = (SRC / "Main.hpp").read_text(encoding="utf-8")
-    main_exact_header = (SRC / "MainExact.hpp").read_text(encoding="utf-8")
+    main_header = supervisor_header_source("Main.hpp")
+    main_exact_header = supervisor_header_source("MainExact.hpp")
     runtime_header = (SRC / "SupervisorRuntime.hpp").read_text(encoding="utf-8")
-    lifecycle = (SRC / "SupervisorLifecycle.cpp").read_text(encoding="utf-8")
+    lifecycle = supervisor_header_source("SupervisorLifecycle.cpp")
     main_body = (SRC / "Main.cpp").read_text(encoding="utf-8")
     main_exact_body = (SRC / "MainExact.inl").read_text(encoding="utf-8")
 
@@ -1737,8 +2005,8 @@ def check_screenshot_worker_token_owner() -> None:
     for fact in (
         "u32 screenshotWorkerToken;",
         "offsetof(Supervisor, screenshotWorkerToken) == 0x528",
-        "u8 unknown448[0x528 - 0x448];",
-        "u8 unknown52c[0x648 - 0x52c];",
+        "ScreenshotBitmapFileHeader screenshotFileHeader;",
+        "BITMAPINFOHEADER *screenshotInfoHeader;",
     ):
         if fact not in lifecycle:
             fail(f"SupervisorLifecycle lost screenshot-token layout fact: {fact}")
@@ -1761,13 +2029,13 @@ def check_screenshot_worker_token_owner() -> None:
         fail("Main.cpp restored the DIFFBUILD screenshot-token alias")
 
 
+
 def check_supervisor_state_owner() -> None:
     owner_path = SRC / "SupervisorState.hpp"
     owner = owner_path.read_text(encoding="utf-8")
-    main_header = (SRC / "Main.hpp").read_text(encoding="utf-8")
-    main_exact_header = (SRC / "MainExact.hpp").read_text(encoding="utf-8")
+    main_header = supervisor_header_source("Main.hpp")
+    main_exact_header = supervisor_header_source("MainExact.hpp")
     runtime_header = (SRC / "SupervisorRuntime.hpp").read_text(encoding="utf-8")
-    legacy = (SRC / "Supervisor.hpp").read_text(encoding="utf-8")
     main_body = (SRC / "Main.cpp").read_text(encoding="utf-8")
     main_exact_body = (SRC / "MainExact.inl").read_text(encoding="utf-8")
 
@@ -1787,23 +2055,8 @@ def check_supervisor_state_owner() -> None:
         text = source_without_comments(path.read_text(encoding="utf-8"))
         if re.search(r"\benum\s+SupervisorState\s*\{", text):
             declarations.append(path.relative_to(ROOT).as_posix())
-    if declarations != ["src/Supervisor.hpp", "src/SupervisorState.hpp"]:
-        fail(
-            "SupervisorState declarations must be the TH095 owner plus the "
-            f"legacy compatibility enum: {declarations}"
-        )
-
-    legacy_start = legacy.index("enum SupervisorState")
-    legacy_body = braced_body_after(legacy, legacy_start, "SupervisorState")
-    for fact in (
-        "SupervisorState_ExitGame = -1",
-        "SupervisorState_Init = 0",
-        "SupervisorState_GameManagerNextStageWeird = 12",
-    ):
-        if fact not in legacy_body:
-            fail(f"legacy Supervisor state domain lost compatibility value: {fact}")
-    if "SUPERVISOR_STATE_FRONT_END" in legacy_body:
-        fail("legacy Supervisor state domain was silently merged with TH095")
+    if declarations != ["src/SupervisorState.hpp"]:
+        fail(f"SupervisorState declarations are not canonical: {declarations}")
 
     for path, text in (
         ("Main.hpp", main_header),
@@ -1860,19 +2113,25 @@ def check_supervisor_state_owner() -> None:
         "SUPERVISOR_STATE_START_REPLAY",
         "SUPERVISOR_STATE_RETRY_PHOTO_GAME",
     )
+    render_body = (SRC / "GameWindowRender.inl").read_text(encoding="utf-8")
+    scene_state = (SRC / "SupervisorSceneState.inl").read_text(encoding="utf-8")
     for path, text in (("Main.cpp", main_body), ("MainExact.inl", main_exact_body)):
+        if '#include "GameWindowRender.inl"' in text:
+            text += render_body
+        if '#include "SupervisorSceneState.inl"' in text:
+            text += scene_state
         for constant in constants:
             if constant not in text:
                 fail(f"{path} lost canonical Supervisor state route: {constant}")
 
 
+
 def check_supervisor_startup_phase_owner() -> None:
     owner_path = SRC / "SupervisorStartupState.hpp"
     owner = owner_path.read_text(encoding="utf-8")
-    main_header = (SRC / "Main.hpp").read_text(encoding="utf-8")
-    main_exact_header = (SRC / "MainExact.hpp").read_text(encoding="utf-8")
+    main_header = supervisor_header_source("Main.hpp")
+    main_exact_header = supervisor_header_source("MainExact.hpp")
     runtime_header = (SRC / "SupervisorRuntime.hpp").read_text(encoding="utf-8")
-    legacy = (SRC / "Supervisor.hpp").read_text(encoding="utf-8")
     main_body = (SRC / "Main.cpp").read_text(encoding="utf-8")
     main_exact_body = (SRC / "MainExact.inl").read_text(encoding="utf-8")
 
@@ -1909,24 +2168,21 @@ def check_supervisor_startup_phase_owner() -> None:
         if "i32 startupThreadState;" in text:
             fail(f"{path} restored integer-only startup phase storage")
 
-    for marker in (
-        "SupervisorStartupThreadState_Idle = 0",
-        "SupervisorStartupThreadState_Running = 1",
-        "SupervisorStartupThreadState_Failed = 2",
-        "SupervisorStartupThreadState startupThreadState;",
-        "offsetof(Supervisor, startupThreadState) == 0x294",
-    ):
-        if marker not in legacy:
-            fail(f"legacy Supervisor startup domain lost compatibility fact: {marker}")
-    if "SupervisorStartupPhase" in legacy:
-        fail("legacy TH08-shaped Supervisor was silently merged with TH095")
-
     constants = (
         "SUPERVISOR_STARTUP_PHASE_IDLE",
         "SUPERVISOR_STARTUP_PHASE_RUNNING",
         "SUPERVISOR_STARTUP_PHASE_FAILED",
     )
+    render_body = (SRC / "GameWindowRender.inl").read_text(encoding="utf-8")
+    added_body = (SRC / "SupervisorAddedCallback.inl").read_text(encoding="utf-8")
+    startup_body = (SRC / "SupervisorStartup.inl").read_text(encoding="utf-8")
     for path, text in (("Main.cpp", main_body), ("MainExact.inl", main_exact_body)):
+        if '#include "GameWindowRender.inl"' in text:
+            text += render_body
+        if '#include "SupervisorAddedCallback.inl"' in text:
+            text += added_body
+        if '#include "SupervisorStartup.inl"' in text:
+            text += startup_body
         for constant in constants:
             if constant not in text:
                 fail(f"{path} lost canonical Supervisor startup phase: {constant}")
@@ -1934,13 +2190,13 @@ def check_supervisor_startup_phase_owner() -> None:
         fail("Main.cpp restored profile-selected startup numeric aliases")
 
 
+
 def check_supervisor_fog_cache_owner() -> None:
     owner_path = SRC / "SupervisorFogState.hpp"
     owner = owner_path.read_text(encoding="utf-8")
-    main_header = (SRC / "Main.hpp").read_text(encoding="utf-8")
-    main_exact_header = (SRC / "MainExact.hpp").read_text(encoding="utf-8")
+    main_header = supervisor_header_source("Main.hpp")
+    main_exact_header = supervisor_header_source("MainExact.hpp")
     runtime_header = (SRC / "SupervisorRuntime.hpp").read_text(encoding="utf-8")
-    legacy = (SRC / "Supervisor.hpp").read_text(encoding="utf-8")
     main_body = (SRC / "Main.cpp").read_text(encoding="utf-8")
     main_exact_body = (SRC / "MainExact.inl").read_text(encoding="utf-8")
 
@@ -1977,24 +2233,15 @@ def check_supervisor_fog_cache_owner() -> None:
         if "i32 fogState;" in text:
             fail(f"{path} restored integer-only fog-cache storage")
 
-    for marker in (
-        "FOG_DISABLED = 0",
-        "FOG_ENABLED = 1",
-        "FOG_UNSET = 0xff",
-        "FogState fogState;",
-        "this->fogState = FOG_UNSET;",
-    ):
-        if marker not in legacy:
-            fail(f"legacy Supervisor fog domain lost compatibility fact: {marker}")
-    if "SupervisorFogCacheState" in legacy:
-        fail("legacy TH08-shaped Supervisor was silently merged with TH095 fog cache")
-
     constants = (
         "SUPERVISOR_FOG_CACHE_DISABLED",
         "SUPERVISOR_FOG_CACHE_ENABLED",
         "SUPERVISOR_FOG_CACHE_INVALID",
     )
+    render_body = (SRC / "GameWindowRender.inl").read_text(encoding="utf-8")
     for path, text in (("Main.cpp", main_body), ("MainExact.inl", main_exact_body)):
+        if '#include "GameWindowRender.inl"' in text:
+            text += render_body
         for constant in constants:
             if constant not in text:
                 fail(f"{path} lost canonical Supervisor fog-cache state: {constant}")
@@ -2002,24 +2249,25 @@ def check_supervisor_fog_cache_owner() -> None:
         fail("Main.cpp restored profile-selected fog numeric aliases")
 
 
+
 def check_front_end_timer_owner() -> None:
     path = SRC / "FrontEndController.cpp"
     text = source_without_comments(path.read_text(encoding="utf-8"))
 
-    if text.count("typedef ZunTimer FrontEndControllerTimer;") != 1:
-        fail("FrontEnd controller lost its single canonical ZunTimer alias")
-    if "ResultScreenTimer" in text:
-        fail("FrontEnd controller restored its ResultScreenTimer projection")
-    for declaration in (
-        "FrontEndControllerTimer stateTimer;",
-        "FrontEndControllerTimer animationTimer;",
-    ):
-        if text.count(declaration) != 1:
+    header = source_without_comments(
+        (SRC / "FrontEndController.hpp").read_text(encoding="utf-8")
+    )
+    if any(name in text or name in header for name in (
+        "FrontEndControllerUpdateView", "FrontEndTimerView", "ResultScreenTimer",
+    )):
+        fail("FrontEnd controller restored a duplicate timer or update view")
+    for declaration in ("ZunTimer stateTimer;", "ZunTimer animationTimer;"):
+        if header.count(declaration) != 1:
             fail(f"FrontEnd controller timer declaration drifted: {declaration}")
 
     reset_body = function_body(
-        path,
-        "static __forceinline void FrontEndResetTimer(FrontEndControllerTimer *timer)",
+        SRC / "FrontEndTimer.hpp",
+        "static __forceinline void FrontEndResetTimer(ZunTimer *timer)",
     )
     reset_statements = (
         "timer->current = 0;",
@@ -2031,58 +2279,1019 @@ def check_front_end_timer_owner() -> None:
         fail("FrontEnd timer reset helper lost a target-observed store")
     if reset_positions != sorted(reset_positions):
         fail("FrontEnd timer reset helper lost target-observed store order")
-    if text.count("FrontEndResetTimer(&view->stateTimer);") != 11:
+    if text.count("FrontEndResetTimer(&this->stateTimer);") != 11:
         fail("FrontEnd state-timer reset consumers drifted from the shared helper")
-    if ".stateTimer.Reset()" in text:
+    help_menu = source_without_comments((SRC / "HelpMenu.cpp").read_text(encoding="utf-8"))
+    if help_menu.count("FrontEndResetTimer(&this->stateTimer);") != 4:
+        fail("Help menu lost the shared state-timer reset")
+    if ".stateTimer.Reset()" in text or "stateTimer.Reset()" in help_menu:
         fail("FrontEnd controller restored profile-sensitive ZunTimer::Reset calls")
-    if text.count("view->stateTimer.Tick();") != 1:
+    if text.count("this->stateTimer.Tick();") != 1:
         fail("FrontEnd state timer lost its canonical Tick consumer")
-    if text.count("view->animationTimer.Tick();") != 1:
+    if text.count("this->animationTimer.Tick();") != 1:
         fail("FrontEnd animation timer lost its canonical Tick consumer")
 
 
-def check_photo_enemy_owner() -> None:
-    element = (SRC / "PhotoEnemy.hpp").read_text(encoding="utf-8")
-    control = (SRC / "PhotoEnemyControl.hpp").read_text(encoding="utf-8")
-    operand_access = (SRC / "PhotoEnemyEclAccess.hpp").read_text(
-        encoding="utf-8"
+def check_scene_select_front_end_prefix_owner(
+    scene_update_text: str | None = None,
+    owner_text: str | None = None,
+) -> None:
+    owner = source_without_comments(
+        owner_text if owner_text is not None
+        else (SRC / "FrontEndController.hpp").read_text(encoding="utf-8")
     )
-    manager = (SRC / "PhotoEnemyManager.hpp").read_text(encoding="utf-8")
+    for marker in (
+        "ZunTimer stateTimer;", "ZunTimer animationTimer;",
+        "AnmLoaded *transitionAnm;", "ResultScreenReplayCursor secondaryCursor;",
+        "offsetof(FrontEndControllerView, transitionAnm) == 0x04",
+        "offsetof(FrontEndControllerView, secondaryCursor) == 0xf8",
+    ):
+        if marker not in owner:
+            fail(f"Front-end controller lost shared Scene Select field: {marker}")
+    update = source_without_comments(
+        scene_update_text if scene_update_text is not None
+        else (SRC / "SceneSelectUpdate.cpp").read_text(encoding="utf-8")
+    )
+    if "SceneSelectUpdateView" in update:
+        fail("Scene Select restored a separate update layout")
+    if (update.count("FrontEndResetTimer(&view->stateTimer);") != 1 or
+        update.count("FrontEndResetTimer(&this->stateTimer);") != 2 or
+        "stateTimer.Reset();" in update):
+        fail("Scene Select lost its shared state-timer reset")
+
+
+def check_scene_select_best_shot_record_access(
+    update_text: str | None = None,
+) -> None:
+    body = source_without_comments(
+        update_text if update_text is not None
+        else (SRC / "SceneSelectUpdate.cpp").read_text(encoding="utf-8")
+    )
+    for field in ("comment", "componentsLoaded", "width", "height"):
+        if f"].{field}" not in body:
+            fail(f"Scene Select lost typed best-shot {field} access")
+    if any(raw in body for raw in (
+        "0x316c", "0x316e", "0x3178", "0x31c9",
+        "TH095_SCENE_BEST_SHOT_",
+    )):
+        fail("Scene Select restored raw best-shot record access")
+    for name, field in (
+        ("SceneBestShot.cpp", "componentsLoaded"),
+        ("ScenePreview.cpp", "width"),
+        ("ScenePreview.cpp", "height"),
+    ):
+        body = source_without_comments((SRC / name).read_text(encoding="utf-8"))
+        if f"bestShotRecords[" not in body or f"].{field}" not in body:
+            fail(f"{name} lost independent best-shot record evidence")
+
+
+def check_scene_select_color_interpolation_owner(
+    update_text: str | None = None,
+) -> None:
+    body = source_without_comments(
+        update_text if update_text is not None
+        else (SRC / "SceneSelectUpdate.cpp").read_text(encoding="utf-8")
+    )
+    if body.count("reinterpret_cast<AnmVmColorInterpolationView *>(") != 4:
+        fail("Scene Select lost one of four shared VM color-interpolation calls")
+    if "SceneSelectColorInterpolationView" in body:
+        fail("Scene Select restored the local color-interpolation proxy")
+    if '#include "AnmVmInterpolation.hpp"' not in body:
+        fail("Scene Select lost the shared color-interpolation declaration")
+
+
+def check_scene_select_cursor_count_owner(
+    result_header_text: str | None = None,
+    cursor_header_text: str | None = None,
+) -> None:
+    header = source_without_comments(
+        result_header_text
+        if result_header_text is not None
+        else (SRC / "ResultScreen.hpp").read_text(encoding="utf-8")
+    )
+    if '#include "ResultScreenReplayCursor.hpp"' not in header:
+        fail("ResultScreen.hpp lost the canonical cursor include")
+    if re.search(r"\b(?:struct|class)\s+ResultScreenReplayCursor\s*[{:]", header):
+        fail("ResultScreen.hpp restored a duplicate cursor declaration")
+    cursor = source_without_comments(
+        cursor_header_text
+        if cursor_header_text is not None
+        else (SRC / "ResultScreenReplayCursor.hpp").read_text(encoding="utf-8")
+    )
+    if "void SetCount(i32 value) { this->count = value; }" not in cursor:
+        fail("canonical cursor lost the shared cursor-count operation")
+    if any(token in cursor for token in (
+        "TH095_MATCH_EXACT", "DIFFBUILD", "compilerStorage", "Global.hpp",
+    )):
+        fail("canonical cursor restored profile or platform dependencies")
+    body = source_without_comments(
+        (SRC / "ResultScreen.cpp").read_text(encoding="utf-8")
+    )
+    if body.count('#include "ResultScreenReplayCursor.inl"') != 1:
+        fail("ResultScreen.cpp lost the shared cursor implementation")
+    for method in ("Move", "Push", "Pop"):
+        if f"ResultScreenReplayCursor::{method}(" in body:
+            fail(f"ResultScreen.cpp restored a duplicate cursor {method} body")
+    body = source_without_comments((SRC / "SceneSelectUpdate.cpp").read_text(encoding="utf-8"))
+    for marker in (
+        "this->groupCursor.SetCount(",
+        "this->sceneCursors[initialCursorIndex].SetCount(",
+    ):
+        if marker not in body:
+            fail(f"Scene Select lost a cursor-count consumer: {marker}")
+    if "SceneSelectCursorCountSetterView" in body:
+        fail("Scene Select restored its duplicate cursor-count view")
+
+
+def check_front_end_transition_vm_owner(owner_text: str | None = None) -> None:
+    header = source_without_comments(
+        owner_text if owner_text is not None
+        else (SRC / "FrontEndController.hpp").read_text(encoding="utf-8")
+    )
+    table = source_without_comments((SRC / "SceneMenuVmIds.hpp").read_text(encoding="utf-8"))
+    for marker in (
+        "SceneAnmVmIdArray vmIds;", "SceneAnmVmId previewTextVmIds[3];",
+        "SceneAnmVmId transitionVm;", "offsetof(FrontEndControllerView, vmIds) == 0xbf4",
+        "offsetof(FrontEndControllerView, ownedMissionMessageData)",
+        "offsetof(FrontEndControllerView, previewTextVmIds) == 0xe94",
+        "offsetof(FrontEndControllerView, transitionVm) == 0x6100",
+    ):
+        if marker not in header:
+            fail(f"FrontEnd controller lost menu VM storage: {marker}")
+    if "COUNT = 0x9a" not in table or "SceneAnmVmId values[COUNT];" not in table:
+        fail("the menu VM table no longer ends before the mission data pointer")
+    if any(token in table for token in PROFILE_NAMES):
+        fail("the menu VM table became profile-selected")
+    for name in ("SceneSelect.hpp", "SceneSelectEmission.hpp"):
+        body = source_without_comments((SRC / name).read_text(encoding="utf-8"))
+        if "struct SceneSelectControllerView" in body or "SceneAnmVmIdArray vmIds;" in body:
+            fail(f"{name} restored the controller overlay")
+
+    for name, markers in (
+        (
+            "FrontEndController.cpp",
+            (
+                "this->transitionVm.SetInterrupt(1);",
+            ),
+        ),
+        (
+            "SceneSelectUpdate.cpp",
+            (
+                "this->transitionVm.SetInterrupt(3);",
+                "this->transitionVm.SetInterrupt(2);",
+            ),
+        ),
+        (
+            "ReplayBrowser.cpp",
+            (
+                "this->transitionVm.SetInterrupt(3);",
+                "this->transitionVm.SetInterrupt(2);",
+            ),
+        ),
+    ):
+        body = source_without_comments((SRC / name).read_text(encoding="utf-8"))
+        for marker in markers:
+            if marker not in body:
+                fail(f"{name} lost a transition-VM producer/consumer: {marker}")
+        if name == "FrontEndController.cpp" and body.count(
+            "SCENE_MENU_AUX_HANDLE(this->transitionVm) = this->transitionAnm->CreateVm(0, 7);"
+        ) != 3:
+            fail("FrontEnd coordinator lost one of three transition-VM creations")
+    for name in (
+        "OptionsMenu.cpp",
+        "MusicRoom.cpp",
+        "HelpMenu.cpp",
+    ):
+        body = source_without_comments((SRC / name).read_text(encoding="utf-8"))
+        for interrupt in (3, 2):
+            if f"this->transitionVm.SetInterrupt({interrupt});" not in body:
+                fail(f"{name} lost transition-VM interrupt {interrupt}")
+
+
+def check_front_end_requested_state_owner(
+    controller_text: str | None = None,
+    scene_update_text: str | None = None,
+) -> None:
+    header_path = SRC / "FrontEndGlobals.hpp"
+    expected = [
+        ("FRONT_END_REQUESTED_STATE_INITIALIZE", 0),
+        ("FRONT_END_REQUESTED_STATE_MAIN_MENU", 1),
+        ("FRONT_END_REQUESTED_STATE_SCENE_SELECT", 2),
+        ("FRONT_END_REQUESTED_STATE_REPLAY_BROWSER", 3),
+        ("FRONT_END_REQUESTED_STATE_EXIT", 4),
+        ("FRONT_END_REQUESTED_STATE_START_GAME", 5),
+        ("FRONT_END_REQUESTED_STATE_START_REPLAY", 6),
+        ("FRONT_END_REQUESTED_STATE_OPTIONS", 7),
+        ("FRONT_END_REQUESTED_STATE_MUSIC_ROOM", 8),
+        ("FRONT_END_REQUESTED_STATE_HELP", 9),
+    ]
+    if enum_entries(
+        header_path, "FrontEndRequestedState", "FRONT_END_REQUESTED_STATE_"
+    ) != expected:
+        fail("FrontEnd requested-state domain lost its explicit 0..9 mapping")
+    header = source_without_comments(header_path.read_text(encoding="utf-8"))
+    first_conditional = header.find("#if")
+    if first_conditional >= 0 and header.index("enum FrontEndRequestedState") > first_conditional:
+        fail("FrontEnd requested-state enum became profile-selected")
+    if re.search(r"^\s*#\s*define\s+FRONT_END_REQUESTED_STATE_", header, re.MULTILINE):
+        fail("FrontEnd requested-state numeric macros returned")
+
+    controller_path = SRC / "FrontEndController.cpp"
+    controller = source_without_comments(
+        controller_text
+        if controller_text is not None
+        else controller_path.read_text(encoding="utf-8")
+    )
+    owner = source_without_comments(
+        (SRC / "FrontEndController.hpp").read_text(encoding="utf-8")
+    )
+    if owner.count("FrontEndRequestedState requestedState;") != 1:
+        fail("FrontEnd coordinator lost its shared requested-state type")
+    if "i32 requestedState;" in controller or "i32 requestedState;" in owner:
+        fail("FrontEnd coordinator restored integer requested-state storage")
+    if "TH095_FRONT_END_REQUESTED_STATE_" in controller:
+        fail("FrontEnd coordinator restored selected requested-state aliases")
+    if "switch (this->requestedState)" not in controller:
+        fail("FrontEnd coordinator lost its requested-state dispatcher")
+    for name, _ in expected:
+        if f"case {name}:" not in controller:
+            fail(f"FrontEnd coordinator lost named dispatch for {name}")
+    for name in (
+        "MAIN_MENU", "SCENE_SELECT", "REPLAY_BROWSER", "EXIT",
+        "START_REPLAY", "OPTIONS", "MUSIC_ROOM", "HELP",
+    ):
+        if f"this->requestedState = FRONT_END_REQUESTED_STATE_{name};" not in controller:
+            fail(f"FrontEnd coordinator lost named publication for {name}")
+
+    scene_update = source_without_comments(
+        scene_update_text if scene_update_text is not None
+        else (SRC / "SceneSelectUpdate.cpp").read_text(encoding="utf-8")
+    )
+    if "i32 requestedState;" in scene_update:
+        fail("Scene Select restored integer requested-state storage")
+    for state in ("START_GAME", "MAIN_MENU"):
+        if f"this->requestedState = FRONT_END_REQUESTED_STATE_{state};" not in scene_update:
+            fail(f"Scene Select lost named {state} publication")
+
+
+def check_front_end_flags_owner(
+    controller_text: str | None = None,
+    scene_update_text: str | None = None,
+) -> None:
+    header_path = SRC / "FrontEndGlobals.hpp"
+    header = source_without_comments(header_path.read_text(encoding="utf-8"))
+    match = re.search(r"\bstruct\s+FrontEndControllerFlagBits\s*\{([^}]*)\}", header)
+    if match is None:
+        fail("FrontEnd controller lost its shared flag-bit owner")
+    fields = re.findall(r"\bu32\s+(\w+)\s*:\s*(\d+)\s*;", match.group(1))
+    if fields != [
+        ("titleLoadIncomplete", "1"),
+        ("titleLoadFailed", "1"),
+        ("previewPending", "1"),
+        ("showRates", "1"),
+        ("sceneDetailsVisible", "1"),
+        ("assetLoadStopRequested", "1"),
+        ("unknownFlagBits6", "26"),
+    ]:
+        fail("FrontEnd controller flag positions or unknown ranges drifted")
+    first_conditional = header.find("#if")
+    if first_conditional >= 0 and match.start() > first_conditional:
+        fail("FrontEnd controller flag owner became profile-selected")
+    if "sizeof(FrontEndControllerFlagBits) == 4" not in header:
+        fail("FrontEnd controller flag owner lost its four-byte assertion")
+
+    controller = source_without_comments(
+        controller_text
+        if controller_text is not None
+        else (SRC / "FrontEndController.cpp").read_text(encoding="utf-8")
+    )
+    owner = source_without_comments(
+        (SRC / "FrontEndController.hpp").read_text(encoding="utf-8")
+    )
+    if owner.count("FrontEndControllerFlagBits flagBits;") != 1:
+        fail("FrontEnd coordinator lost its shared flag-bit field")
+    if controller.count("this->flagBits.titleLoadFailed") != 1:
+        fail("FrontEnd coordinator lost its named load-failure consumer")
+    if "this->titleLoadFailed" in controller or "unknownFlags2" in controller:
+        fail("FrontEnd coordinator restored its selected local bitfield")
+    if "offsetof(FrontEndControllerView, flagBits) == 0x6120" not in owner:
+        fail("FrontEnd coordinator lost its flag-word offset assertion")
+
+    consumers = {
+        "FrontEndLifecycle.cpp": (
+            "flagBits.titleLoadIncomplete = 1",
+            "flagBits.titleLoadIncomplete = 0",
+            "flagBits.titleLoadFailed = 1",
+        ),
+        "SceneSelectUpdate.cpp": (
+            "flagBits.previewPending = 1",
+            "flagBits.showRates = 1 - this->flagBits.showRates",
+            "flagBits.assetLoadStopRequested = 1",
+        ),
+        "SceneControllerDraw.cpp": ("flagBits.showRates",),
+        "SceneSelectAssets.cpp": ("flagBits.assetLoadStopRequested",),
+    }
+    for name, markers in consumers.items():
+        body = source_without_comments((SRC / name).read_text(encoding="utf-8"))
+        owner = body
+        if name == "SceneSelectAssets.cpp" and "FrontEndControllerView *view;" not in body:
+            fail("asset worker lost its actual controller receiver")
+        if '#include "FrontEndController.hpp"' in body:
+            owner = (SRC / "FrontEndController.hpp").read_text(encoding="utf-8")
+        if "FrontEndControllerFlagBits flagBits;" not in owner:
+            fail(f"{name} lost shared FrontEnd flag-bit storage")
+        for marker in markers:
+            if marker not in body:
+                fail(f"{name} lost a named FrontEnd flag producer/consumer: {marker}")
+
+    scene_update = source_without_comments(
+        scene_update_text if scene_update_text is not None
+        else (SRC / "SceneSelectUpdate.cpp").read_text(encoding="utf-8")
+    )
+    if "FrontEndControllerFlagBits flagBits;" in scene_update:
+        fail("Scene Select restored a local flag-bit declaration")
+    for field in ("previewPending", "assetLoadStopRequested", "sceneDetailsVisible"):
+        for value in (0, 1):
+            if f"this->flagBits.{field} = {value};" not in scene_update:
+                fail(f"Scene Select lost named {field} = {value} transition")
+    if re.search(r"(?:view|this)->flags\s*(?:\|=|&=)", scene_update):
+        fail("Scene Select restored raw front-end flag masks")
+
+
+def check_front_end_scene_queue_owner(controller_text: str | None = None) -> None:
+    queue_fields = (
+        ("selectionQueue", "6128"),
+        ("loadedSceneQueue", "6170"),
+        ("groupPreviewDataQueue", "61b8"),
+        ("groupPreviewSizeQueue", "6200"),
+        ("scenePreviewDataQueue", "6248"),
+        ("scenePreviewSizeQueue", "6290"),
+        ("groupPreviewQueue", "62d8"),
+        ("scenePreviewQueue", "6320"),
+        ("loadedGroupQueue", "6368"),
+    )
+    owner = source_without_comments((SRC / "FrontEndController.hpp").read_text(encoding="utf-8"))
+    actual = re.findall(r"\b(SceneValueQueue|ScenePreviewDataQueue)\s+(\w+)\s*;", owner)
+    expected = [
+        ("ScenePreviewDataQueue" if field in ("groupPreviewDataQueue", "scenePreviewDataQueue")
+         else "SceneValueQueue", field)
+        for field, _ in queue_fields
+    ]
+    if actual != expected:
+        fail("FrontEnd controller lost the ordered nine-queue layout")
+    for field, offset in (*queue_fields, ("stateHistory", "63b0"), ("pendingTextures", "63cc")):
+        if f"offsetof(FrontEndControllerView, {field}) == 0x{offset}" not in owner:
+            fail(f"FrontEnd controller lost the {field} offset assertion")
+    if "SceneStateHistory stateHistory;" not in owner:
+        fail("FrontEnd controller lost its post-queue history")
+    if "FrontEndPendingTextureData pendingTextures;" not in owner:
+        fail("FrontEnd controller lost its pending texture storage")
+
+    controller = source_without_comments(
+        controller_text
+        if controller_text is not None
+        else (SRC / "FrontEndController.cpp").read_text(encoding="utf-8")
+    )
+    if "FrontEndPostQueueStateView" in controller:
+        fail("FrontEnd restored its selected post-queue projection")
+    if "FRONT_END_GROUP_PREVIEW_DATA_QUEUE" in controller:
+        fail("FrontEnd restored its selected queue access macros")
+    if re.search(r"reinterpret_cast<u8\s*\*>\(this\)\s*\+\s*0x", controller):
+        fail("FrontEnd restored raw controller offsets")
+    sequence = (
+        "this->groupPreviewDataQueue.Size()",
+        "FrontEndDrainQueueValue(&this->groupPreviewDataQueue);",
+        "this->scenePreviewDataQueue.Size()",
+        "FrontEndDrainQueueValue(&this->scenePreviewDataQueue);",
+        "WriteSceneQueueWord32(this->groupPreviewSizeQueue.words[SCENE_QUEUE_COUNT_WORD].value, 0);",
+        "WriteSceneQueueWord32(this->scenePreviewSizeQueue.words[SCENE_QUEUE_COUNT_WORD].value, 0);",
+        "WriteSceneQueueWord32(this->groupPreviewQueue.words[SCENE_QUEUE_COUNT_WORD].value, 0);",
+        "WriteSceneQueueWord32(this->scenePreviewQueue.words[SCENE_QUEUE_COUNT_WORD].value, 0);",
+        "WriteSceneQueueWord32(this->loadedGroupQueue.words[SCENE_QUEUE_COUNT_WORD].value, 0);",
+        "WriteSceneQueueWord32(this->selectionQueue.words[SCENE_QUEUE_COUNT_WORD].value, 0);",
+        "WriteSceneQueueWord32(this->loadedSceneQueue.words[SCENE_QUEUE_COUNT_WORD].value, 0);",
+        "this->pendingTextures.count = 0;",
+        "this->stateHistory.count = 0;",
+        "this->currentDisplayState = -1;",
+    )
+    positions = [controller.find(marker) for marker in sequence]
+    if any(position < 0 for position in positions) or positions != sorted(positions):
+        fail("FrontEnd Game Start cleanup lost named queue or post-queue order")
+
+
+def check_scene_value_queue_owner(
+    header_text: str | None = None, body_text: str | None = None,
+) -> None:
+    header = source_without_comments(
+        header_text if header_text is not None
+        else (SRC / "SceneValueQueue.hpp").read_text(encoding="utf-8")
+    )
+    enum_start = header.find("enum SceneQueueMetadataWord")
+    if enum_start < 0:
+        fail("raw queue lost its explicit metadata-word domain")
+    enum_body = braced_body_after(header, enum_start, "SceneQueueMetadataWord")
+    entries = [
+        (name, int(value, 0))
+        for name, value in re.findall(
+            r"\b(SCENE_QUEUE_\w+)\s*=\s*(0x[0-9a-fA-F]+|[0-9]+)", enum_body
+        )
+    ]
+    if entries != [("SCENE_QUEUE_COUNT_WORD", 16), ("SCENE_QUEUE_CAPACITY_WORD", 17)]:
+        fail("raw queue metadata words drifted from target +0x40/+0x44")
+    for marker in (
+        "i32 value;", "SCENE_QUEUE_DATA_WORD_COUNT = 16",
+        "SCENE_QUEUE_STORAGE_WORD_COUNT = 18",
+        "SceneQueueWord words[SCENE_QUEUE_STORAGE_WORD_COUNT];",
+        "sizeof(SceneQueueWord) == 4", "sizeof(SceneValueQueue) == 0x48",
+    ):
+        if marker not in header:
+            fail(f"raw queue lost its complete real-word storage: {marker}")
+    if any(token in header for token in (*PROFILE_NAMES, "Global.hpp")):
+        fail("raw queue owner restored profile/platform dependencies")
+    for path in SRC.rglob("*"):
+        if path.suffix not in (".hpp", ".cpp", ".inl"):
+            continue
+        source = source_without_comments(path.read_text(encoding="utf-8"))
+        if path.name != "SceneValueQueue.hpp" and re.search(
+            r"\bstruct\s+(?:SceneValueQueue|SceneQueueWord)\s*[{:]", source
+        ):
+            fail(f"{path.name} restored a duplicate raw-queue owner")
+        if re.search(
+            r"\bstruct\s+(?:SceneValueQueueCopyValue|SceneQueueFrontMemberView|"
+            r"FrontEndPointerQueueView)\b", source
+        ):
+            fail(f"{path.name} restored a retired queue projection")
+    owner = source_without_comments((SRC / "FrontEndController.hpp").read_text(encoding="utf-8"))
+    if '#include "SceneValueQueue.hpp"' not in owner:
+        fail("FrontEnd controller lost the canonical raw queue include")
+    source = source_without_comments((SRC / "SceneSelectController.cpp").read_text(encoding="utf-8"))
+    if source.count('#include "SceneValueQueue.inl"') != 1:
+        fail("Scene Select lost the shared Push/Pop implementation")
+    body = source_without_comments(
+        body_text if body_text is not None
+        else (SRC / "SceneValueQueue.inl").read_text(encoding="utf-8")
+    )
+    if "CopySceneQueueWord32(this->words[i], this->words[i + 1]);" not in body:
+        fail("raw queue lost its real-word copy through metadata word 16")
+    if "i < SCENE_QUEUE_DATA_WORD_COUNT" not in body or "reinterpret_cast" in body:
+        fail("raw queue restored a projected or partial shift")
+
+
+def check_scene_preview_data_queue_owner(header_text: str | None = None) -> None:
+    header = source_without_comments(
+        header_text if header_text is not None
+        else (SRC / "ScenePreviewDataQueue.hpp").read_text(encoding="utf-8")
+    )
+    for token in (
+        "uintptr_t bits;", "ScenePreviewAddressWord words[SCENE_QUEUE_STORAGE_WORD_COUNT];",
+        "i32 Size() const", "u8 *Front() const", "uintptr_t Pop();",
+        "sizeof(ScenePreviewAddressWord) == sizeof(u8 *)",
+    ):
+        if token not in header:
+            fail(f"preview data queue lost native address/metadata storage: {token}")
+    if any(token in header for token in (*PROFILE_NAMES, "Global.hpp", "i32 bits;")):
+        fail("preview data queue restored selected/truncated storage")
+    owner = source_without_comments((SRC / "FrontEndController.hpp").read_text(encoding="utf-8"))
+    for field in ("groupPreviewDataQueue", "scenePreviewDataQueue"):
+        if f"ScenePreviewDataQueue {field};" not in owner:
+            fail(f"FrontEnd controller lost the native address channel {field}")
+    source = (SRC / "SceneSelectController.cpp").read_text(encoding="utf-8")
+    if '#include "ScenePreviewDataQueue.inl"' not in source:
+        fail("Scene Select lost the shared address-word Pop")
+    source = (SRC / "SceneSelectAssets.cpp").read_text(encoding="utf-8")
+    for fragment in ("ScenePreviewDataPublish.inl", "ScenePreviewDataPublishNull.inl"):
+        if f'#include "{fragment}"' not in source:
+            fail("asset worker lost shared native address publication")
+    publish = (SRC / "ScenePreviewDataPublish.inl").read_text(encoding="utf-8")
+    if "reinterpret_cast<uintptr_t>(*value)" not in publish:
+        fail("preview address publication truncates its file buffer")
+    body = (SRC / "ScenePreviewDataQueue.inl").read_text(encoding="utf-8")
+    if ("static_cast<i32>(ReadSceneQueueAddressWord(this->words[SCENE_QUEUE_COUNT_WORD].bits)) > 0" not in body
+        or "CopySceneQueueAddressWord(this->words[i], this->words[i + 1]);" not in body
+        or "i < SCENE_QUEUE_DATA_WORD_COUNT" not in body):
+        fail("preview address Pop lost the signed full-word transition")
+
+
+def check_scene_queue_word_access(overrides: dict[str, str] | None = None) -> None:
+    """Guard explicit word accesses; not alias analysis or a queue lifetime proof."""
+    overrides = overrides or {}
+    def source(name: str) -> str:
+        return source_without_comments(overrides.get(name, (SRC / name).read_text(encoding="utf-8")))
+    access = source("SceneQueueWordAccess.hpp")
+    for token in ("static_cast<const volatile i32 &>(word)",
+                  "static_cast<const volatile uintptr_t &>(word)",
+                  "__atomic_load_n(static_cast<const volatile i32 *>(&(word)), __ATOMIC_RELAXED)",
+                  "__atomic_load_n(static_cast<const volatile uintptr_t *>(&(word)), __ATOMIC_RELAXED)",
+                  "__atomic_thread_fence(__ATOMIC_ACQUIRE)",
+                  "_MSC_VER == 1310 && defined(_M_IX86)",
+                  "(destination) = (source)",
+                  "ReadSceneQueueWord32((source).value)",
+                  "ReadSceneQueueAddressWord((source).bits)"):
+        if token not in access:
+            fail(f"scene queue word backend lost its access contract: {token}")
+    if re.search(r"__atomic_store_n\([^\n]*__ATOMIC_RELAXED", access):
+        fail("scene queue word publication lost release ordering")
+    if any(name in access for name in PROFILE_NAMES):
+        fail("scene queue word backend restored a reconstruction profile selector")
+    api = re.compile(r"\b(?:ReadSceneQueueWord32|ReadSceneQueueAddressWord|"
+                     r"WriteSceneQueueWord32|WriteSceneQueueAddressWord|"
+                     r"IncrementSceneQueueCount32|DecrementSceneQueueCount32|"
+                     r"IncrementSceneQueueAddressCount|DecrementSceneQueueAddressCount|"
+                     r"CopySceneQueueWord32|CopySceneQueueAddressWord)\s*\(")
+    for name in ("SceneValueQueue.hpp", "SceneValueQueue.inl", "ScenePreviewDataQueue.hpp",
+                 "ScenePreviewDataQueue.inl", "ScenePreviewDataPublish.inl", "ScenePreviewDataPublishNull.inl",
+                 "SceneSelectAssets.cpp", "SceneSelectController.cpp",
+                 "SceneSelectControllerExact.inl", "SceneSelectUpdate.cpp",
+                 "FrontEndController.cpp"):
+        text = source(name)
+        spans = []
+        for match in api.finditer(text):
+            depth = 1; end = match.end()
+            while depth and end < len(text):
+                if text[end] == "(": depth += 1
+                elif text[end] == ")": depth -= 1
+                end += 1
+            if depth: fail(f"{name} has an unclosed queue word access")
+            spans.append((match.start(), end))
+        for match in re.finditer(r"(?:->|\.)\s*words\[", text):
+            if not any(a <= match.start() < b for a, b in spans):
+                fail(f"{name} bypasses explicit scene queue word access")
+        for match in re.finditer(r"\bif\s*\(", text):
+            start = match.end(); depth = 1; end = start
+            while depth:
+                if text[end] == "(": depth += 1
+                elif text[end] == ")": depth -= 1
+                end += 1
+            condition = text[start:end - 1]
+            if "SCENE_QUEUE_COUNT_WORD" not in condition or not re.search(r">\s*0\s*$", condition):
+                continue
+            if not text[end:].lstrip().startswith("{"):
+                fail(f"{name} lost the queue payload acquire block")
+            body = braced_body_after(text, end, "positive scene queue count")
+            if not body.lstrip().startswith("AcquireSceneQueuePayload();"):
+                fail(f"{name} reads queue payload without its acquire fence")
+
+
+def check_supervisor_axis_range(overrides: dict[str, str] | None = None) -> None:
+    changed = {} if overrides is None else overrides
+    def source(name: str) -> str:
+        return source_without_comments(changed.get(name, (SRC / name).read_text(encoding="utf-8")))
+    normal_route = source("Main.cpp")
+    normal = source("SupervisorControllerCallback.inl")
+    exact = source("MainExact.inl")
+    core = source("SupervisorControllerAxisRange.inl")
+    include = '#include "SupervisorControllerAxisRange.inl"'
+    if normal_route.count('#include "SupervisorControllerCallback.inl"') != 1 or "Supervisor::ControllerCallback(" in normal_route:
+        fail("normal Main lost its canonical axis callback")
+    if normal.count(include) != 1 or exact.count(include) != 1:
+        fail("axis callback wrappers lost the shared semantic core")
+    if "callbackContext" in normal or "(void)context;" not in normal:
+        fail("normal axis callback restored unused context storage")
+    if any(profile in normal + core for profile in PROFILE_NAMES):
+        fail("axis callback restored profile-selected semantics")
+    expected = """
+        if ((object->dwType & DIDFT_AXIS) != 0)
+        {
+            range.diph.dwSize = sizeof(DIPROPRANGE);
+            range.diph.dwHeaderSize = sizeof(DIPROPHEADER);
+            range.diph.dwHow = DIPH_BYID;
+            range.diph.dwObj = object->dwType;
+            range.lMin = -1000;
+            range.lMax = 1000;
+            if (g_Supervisor.controllerDevices[0]->SetProperty(DIPROP_RANGE, &range.diph) < 0)
+            {
+                return DIENUM_STOP;
+            }
+        }
+        return DIENUM_CONTINUE;
+    """
+    normalize = lambda body: re.sub(r"\s+", "", body)
+    if normalize(core) != normalize(expected):
+        fail("axis type/range/global receiver or HRESULT continuation changed")
+
+
+def check_supervisor_input_selection(overrides: dict[str, str] | None = None) -> None:
+    changed = {} if overrides is None else overrides
+    bodies = {}
+    for function, name in (("InitializeInput", "SupervisorInitializeInput.inl"),
+                           ("EnumGameControllersCb", "SupervisorEnumGameControllers.inl")):
+        for route in ("Main.cpp", "MainExact.inl"):
+            source = source_without_comments(changed.get(route, (SRC / route).read_text(encoding="utf-8")))
+            if source.count(f'#include "{name}"') != 1 or f"Supervisor::{function}(" in source:
+                fail(f"{route} lost shared input {function}")
+        body = source_without_comments(changed.get(name, (SRC / name).read_text(encoding="utf-8")))
+        if any(profile in body for profile in PROFILE_NAMES):
+            fail("input selection restored profile-selected behavior")
+        bodies[function] = re.sub(r"\s+", "", body)
+    initializer = bodies["InitializeInput"]
+    ordered = ["(void)s;", "g_Supervisor.flags.keyboardAvailable=0;",
+               "g_Supervisor.flags.controllerAvailable=0;", "g_Supervisor.SetupDInput();",
+               "g_Supervisor.flags.keyboardAvailable=g_Supervisor.keyboard!=NULL;",
+               "g_Supervisor.flags.controllerAvailable=g_Supervisor.controllerDevices[0]!=NULL;"]
+    if any(token not in initializer for token in ordered) or [initializer.index(token) for token in ordered] != sorted(initializer.index(token) for token in ordered):
+        fail("input initializer changed global ownership or availability publication order")
+    callback = bodies["EnumGameControllersCb"]
+    required = ["(void)context;", "if(g_Supervisor.controllerDevices[0]==NULL)",
+                "result=g_Supervisor.directInput->CreateDevice(instance->guidInstance,&g_Supervisor.controllerDevices[0],NULL);",
+                "if(result<0){returnDIENUM_CONTINUE;}"]
+    if any(token not in callback for token in required) or not callback.endswith("returnDIENUM_STOP;}"):
+        fail("device selection changed global storage, HRESULT sign or enumeration continuation")
+
+
+def check_supervisor_input_setup_boundary(overrides: dict[str, str] | None = None) -> None:
+    changed = {} if overrides is None else overrides
+    for name in ("Main.cpp", "MainExact.inl"):
+        source = source_without_comments(changed.get(name, (SRC / name).read_text(encoding="utf-8")))
+        if source.count('#include "SupervisorSetupDInput.inl"') != 1 or "i32 Supervisor::SetupDInput()" in source:
+            fail(f"{name} lost the shared DirectInput setup body")
+    body = source_without_comments(changed.get("SupervisorSetupDInput.inl",
+        (SRC / "SupervisorSetupDInput.inl").read_text(encoding="utf-8")))
+    if any(name in body for name in PROFILE_NAMES):
+        fail("DirectInput setup restored profile-selected behavior")
+    compact = re.sub(r"\s+", "", body)
+    getter = "HINSTANCEinstance=reinterpret_cast<HINSTANCE>(GetWindowLongPtrA(this->gameWindow,GWLP_HINSTANCE));"
+    if getter not in compact or re.search(r"\bGetWindowLong(?:A|W)?\s*\(", body):
+        fail("DirectInput setup lost its native-width window-associated module handle")
+    disabled = "if(this->config.options.disableDirectInput!=0)"
+    factory = "DirectInput8Create(instance,DIRECTINPUT_VERSION,IID_IDirectInput8A,"
+    if disabled not in compact or factory not in compact or not compact.index(getter) < compact.index(disabled) < compact.index(factory):
+        fail("DirectInput setup changed retrieval/disable/factory ordering or module source")
+    if "this->directInput=NULL;" not in compact or "this->keyboard=NULL;" not in compact:
+        fail("DirectInput setup lost target failure-state clearing")
+    if "GetWindowLongPtrA" in compact[compact.index(factory):]:
+        fail("DirectInput setup re-reads the module after creation")
+    manifest = changed.get("match-units.toml")
+    if manifest is None:
+        manifest = (ROOT / "config/match-units.toml").read_text(encoding="utf-8")
+    unit = tomllib.loads(manifest)["units"]["main-setup-dinput"]
+    getters = [r for r in unit["relocations"] if r["offset"] == 0x14]
+    if len(getters) != 1 or getters[0]["symbol"] != "__imp__GetWindowLongA@8" or getters[0]["type"] != "DIR32" or getters[0]["target"] != 0x4951DC:
+        fail("DirectInput setup changed the proved x86 API import binding")
+
+
+def check_supervisor_fps_boundary(overrides: dict[str, str] | None = None) -> None:
+    """Preserve the closed FPS storage boundary and shared producer/sampler."""
+    changed = {} if overrides is None else overrides
+
+    def read(name: str) -> str:
+        return source_without_comments(supervisor_header_source(name, changed))
+
+    state = read("SupervisorFpsState.hpp")
+    if any(name in state for name in PROFILE_NAMES):
+        fail("FPS state restored a profile-selected declaration")
+    for fact in ("extern i32 g_FpsClockAnomalyCount;", "extern f64 g_LastFpsTimestamp;",
+                 "sizeof(g_FpsClockAnomalyCount) == 4", "sizeof(g_LastFpsTimestamp) == 8"):
+        if fact not in state:
+            fail(f"FPS state lost its independent fixed-width storage: {fact}")
+    for name in ("Main.hpp", "MainExact.hpp"):
+        header = read(name)
+        if '#include "SupervisorFpsState.hpp"' not in header or "sizeof(Supervisor) == 0x7bc" not in header:
+            fail(f"{name} lost the independent FPS state / Supervisor boundary")
+        owner = braced_body_after(header, header.index("struct Supervisor"), "Supervisor")
+        if re.search(r"\b(?:fpsClockAnomalyCount|lastFpsTimestamp)\b", owner):
+            fail(f"{name} appended independent FPS globals to Supervisor")
+    for name in ("Main.cpp", "MainExact.inl"):
+        source = read(name)
+        for included in ("SupervisorCalculateFps.inl", "SupervisorFinalizeFrame.inl"):
+            if source.count(f'#include "{included}"') != 1:
+                fail(f"{name} lost one shared FPS emission route")
+        if "void Supervisor::CalculateFps()" in source or "Supervisor::FinalizeFrame(Supervisor *s)" in source:
+            fail(f"{name} restored a duplicate FPS body")
+    main = read("Main.cpp")
+    if "i32 g_FpsClockAnomalyCount;" not in main or "f64 g_LastFpsTimestamp;" not in main:
+        fail("Main lost ownership of the two FPS globals")
+    sampler = read("SupervisorCalculateFps.inl")
+    if any(name in sampler for name in PROFILE_NAMES) or re.search(
+            r"(?:\.|->)(?:fpsClockAnomalyCount|lastFpsTimestamp)\b", sampler):
+        fail("FPS sampler restored a selected body or false parent member")
+    for fact in ("if (g_LastFpsTimestamp > locals.currentTime)",
+                 "if (locals.currentTime - g_LastFpsTimestamp >= 0.5)",
+                 "if (this->currentFps > 65.0f)",
+                 "if (g_FpsClockAnomalyCount == 2)",
+                 "else if (g_FpsClockAnomalyCount == 4)",
+                 "g_GameWindow.performanceFrequency.QuadPart = 0;",
+                 "if (this->currentFps > 57.0f)",
+                 "g_RuntimeGlobalStateOwner->resetFpsSample = 0;",
+                 "this->fpsFrameCount = 0;"):
+        if fact not in sampler:
+            fail(f"FPS sampler lost its target transition: {fact}")
+    producer = read("SupervisorFinalizeFrame.inl")
+    for fact in ("s->EnterCriticalSectionWrapper(5);", "s->LeaveCriticalSectionWrapper(5);",
+                 "s->fpsFrameCount += g_Supervisor.config.frameskipConfig + 1;"):
+        if fact not in producer:
+            fail(f"FPS producer lost receiver/global-config ownership: {fact}")
+    manifest = changed.get("match-units.toml")
+    if manifest is None:
+        manifest = (ROOT / "config/match-units.toml").read_text(encoding="utf-8")
+    unit = tomllib.loads(manifest)["units"]["main-calculate-fps"]
+    expected = {offset: ("?g_LastFpsTimestamp@th095@@3NA", 0x4C4E30)
+                for offset in (0x18, 0x2B, 0x34, 0x4E, 0x57, 0x60)}
+    expected.update({offset: ("?g_FpsClockAnomalyCount@th095@@3HA", 0x4C4E2C)
+                     for offset in (0xA2, 0xAB, 0xB1, 0xDE, 0x11D, 0x129)})
+    found = {r["offset"]: r for r in unit["relocations"] if r["offset"] in expected}
+    if set(found) != set(expected):
+        fail("FPS sampler lost a proved independent-global reference")
+    for offset, (symbol, target) in expected.items():
+        row = found[offset]
+        if row["type"] != "DIR32" or row["symbol"] != symbol or row["target"] != target or row.get("addend", 0) != 0:
+            fail("FPS sampler restored a false owner or changed a data destination")
+
+
+def check_game_window_render_boundary(header_text: str | None = None, render_text: str | None = None,
+                                      manifest_text: str | None = None) -> None:
+    header = source_without_comments(header_text if header_text is not None else
+        (SRC / "GameWindowRenderResult.hpp").read_text(encoding="utf-8"))
+    marker = "enum RenderResult"
+    if marker not in header: fail("render loop lost its canonical result owner")
+    body = braced_body_after(header, header.index(marker), marker)
+    values = re.findall(r"\b(RENDER_RESULT_\w+)\s*=\s*(-?\d+)", body)
+    if values != [("RENDER_RESULT_KEEP_RUNNING", "0"), ("RENDER_RESULT_EXIT_SUCCESS", "1"),
+                  ("RENDER_RESULT_RESTART", "2"), ("RENDER_RESULT_EXIT_ERROR", "-1")]:
+        fail("render/main-loop result domain drifted")
+    if "sizeof(RenderResult) == 4" not in header: fail("render result lost its four-byte ABI")
+    for name, included_owner in (
+        ("GameWindow.hpp", "GameWindowRenderResult.hpp"),
+        ("Main.hpp", "GameWindow.hpp"),
+        ("MainExact.hpp", "GameWindow.hpp"),
+    ):
+        source = source_without_comments((SRC / name).read_text(encoding="utf-8"))
+        if f'#include "{included_owner}"' not in source or marker in source:
+            fail(f"{name} lost the canonical render result include route")
+    for name in ("Main.cpp", "MainExact.inl"):
+        source = source_without_comments((SRC / name).read_text(encoding="utf-8"))
+        if source.count('#include "GameWindowRender.inl"') != 1 or "RenderResult GameWindow::Render()" in source:
+            fail(f"{name} lost the shared Render body")
+        if "TH095_RENDER_STOP_REPLAY_SCAN" in source:
+            fail(f"{name} restored the wrong render stop selector")
+    render = source_without_comments(render_text if render_text is not None else
+        (SRC / "GameWindowRender.inl").read_text(encoding="utf-8"))
+    if any(name in render for name in PROFILE_NAMES) or "ThreadClose(" in render:
+        fail("Render restored profile-selected or non-waiting close semantics")
+    for condition, result in (("if (calcChainResult == 0)", "RENDER_RESULT_EXIT_SUCCESS"),
+                              ("if (calcChainResult == -1)", "RENDER_RESULT_RESTART")):
+        if condition not in render: fail("Render lost a terminal calc-chain edge")
+        edge = braced_body_after(render, render.index(condition), condition)
+        expected = "g_Supervisor.StopReplayScan();return" + result + ";"
+        if re.sub(r"\s+", "", edge) != expected:
+            fail("Render terminal edge lost stop-before-return ordering")
+    units = tomllib.loads(manifest_text if manifest_text is not None else
+        (ROOT / "config/match-units.toml").read_text(encoding="utf-8"))["units"]
+    render_unit = units["main-render"]
+    stops = [r for r in render_unit["relocations"] if r["offset"] in (0xBA, 0xD4)]
+    if len(stops) != 2 or any(r["type"] != "REL32" or r["target"] != 0x425640 or
+        r["symbol"] != "?StopReplayScan@Supervisor@th095@@QAEXXZ" for r in stops):
+        fail("Render lost independently bound worker-stop call identities")
+    for unit in units.values():
+        for r in unit.get("relocations", []):
+            if r["symbol"] == "?ThreadClose@Supervisor@th095@@QAEXXZ" and r["target"] != 0x425150:
+                fail("direct ThreadClose identity was rebound to a different operation")
+
+
+def check_worker_thread_start_boundary(header_text: str | None = None, body_text: str | None = None) -> None:
+    header = source_without_comments(header_text if header_text is not None
+        else (SRC / "WorkerThreadStart.hpp").read_text(encoding="utf-8"))
+    body = source_without_comments(body_text if body_text is not None
+        else (SRC / "WorkerThreadStart.inl").read_text(encoding="utf-8"))
+    for token in ("WorkerCallback callback;", "void *argument;",
+                  "typedef unsigned (TH095_STDCALL *CrtWorkerEntry)(void *);"):
+        if token not in header:
+            fail(f"worker launch transport lost native typed payload: {token}")
+    if any(token in header + body for token in PROFILE_NAMES):
+        fail("worker launch transport restored a profile-selected contract")
+    entry_marker = "static unsigned TH095_STDCALL RunWorkerThread(void *argument)"
+    begin_marker = "static inline uintptr_t BeginWorkerThread(ReplayScanWorker *worker, void *argument)"
+    if entry_marker not in body or begin_marker not in body:
+        fail("worker launch transport lost its typed entry/begin")
+    entry = braced_body_after(body, body.index(entry_marker), entry_marker)
+    expected_entry = """
+        WorkerThreadStart *start = static_cast<WorkerThreadStart *>(argument);
+        WorkerCallback callback = start->callback;
+        void *userArgument = start->argument;
+        ReleaseWorkerThreadStart(start);
+        callback(userArgument);
+        return 0;
+    """
+    begin = braced_body_after(body, body.index(begin_marker), begin_marker)
+    expected_begin = """
+        if (worker->threadProc == NULL)
+            return BeginBoundWorkerThread(NULL, argument, &worker->threadId);
+        WorkerThreadStart *start = AllocateWorkerThreadStart();
+        if (start == NULL) return 0;
+        start->callback = worker->threadProc;
+        start->argument = argument;
+        uintptr_t handle = BeginBoundWorkerThread(RunWorkerThread, start, &worker->threadId);
+        if (handle == 0) ReleaseWorkerThreadStart(start);
+        return handle;
+    """
+    if re.sub(r"\s+", "", entry) != re.sub(r"\s+", "", expected_entry):
+        fail("worker entry lost snapshot/release/typed-call ordering")
+    if re.sub(r"\s+", "", begin) != re.sub(r"\s+", "", expected_begin):
+        fail("worker begin lost failure/success launch ownership")
+    normal = (SRC / "ReplayScanWorkerWin32.hpp").read_text(encoding="utf-8")
+    if '#include "WorkerThreadStart.inl"' not in normal or 'CrtWorkerEntry entry' not in normal:
+        fail("normal worker bypasses the typed CRT transport")
+    if '(unsigned (' in normal or 'reinterpret_cast' in normal:
+        fail("normal worker restored an incompatible callback cast")
+    for name in ("Main.hpp", "MainExact.hpp", "SupervisorRuntime.hpp", "Main.cpp", "MainExact.inl"):
+        source = supervisor_header_source(name)
+        for callback, body in (
+            ("InitializeInput", "SupervisorInitializeInput.inl"),
+            ("StartupThread", "SupervisorStartup.inl"),
+        ):
+            declaration = source
+            if name in ("Main.cpp", "MainExact.inl"):
+                if source.count(f'#include "{body}"') != 1:
+                    fail(f"{name} lost the shared {callback} worker body")
+                declaration = (SRC / body).read_text(encoding="utf-8")
+            if not re.search(rf"{callback}\(void \*s\)", declaration):
+                fail(f"{name} lost the shared void-pointer callback declaration")
+            if f'(void (__fastcall *)(void *))Supervisor::{callback}' in source:
+                fail(f"{name} restored a callback registration cast")
+
+
+
+def check_primary_worker_signal_bindings(overrides: dict[str, str] | None = None) -> None:
+    """Preserve the closed primary-worker bindings, not the enclosing ABI."""
+    overrides = overrides or {}
+    def source(name: str) -> str:
+        return source_without_comments(
+            overrides.get(name, (SRC / name).read_text(encoding="utf-8")))
+
+    completion = "WriteWorkerSignal(g_Supervisor.replayScanWorker.active,0);WriteWorkerSignal(g_Supervisor.replayScanWorker.exitSignal,1);"
+    for name, count in (
+        ("HelpMenu.cpp", 1),
+        ("ReplayBrowser.cpp", 1),
+        ("PhotoGameTask.cpp", 2),
+        ("FrontEndLifecycle.cpp", 2),
+        ("SceneSelectAssets.cpp", 1),
+    ):
+        if re.sub(r"\s+", "", source(name)).count(completion) != count:
+            fail(f"{name} lost ordered canonical primary-worker completion stores")
+    text = source("SceneSelectAssets.cpp")
+    marker = "static __forceinline i32 SceneSelectionAssetsExitRequested()"
+    if marker not in text:
+        fail("asset worker lost the exit-request snapshot")
+    body = braced_body_after(text, text.index(marker), marker)
+    if re.sub(r"\s+", "", body) != "i32value;ReadWorkerSignal(value,g_Supervisor.replayScanWorker.exitSignal);returnvalue;":
+        fail("asset worker restored an alias or wrong exit-request field")
+    text = source("FrontEndController.cpp")
+    marker = "static __forceinline i32 PrimaryWorkerActiveSnapshot()"
+    if marker not in text:
+        fail("front-end lost the primary-worker active snapshot")
+    body = braced_body_after(text, text.index(marker), marker)
+    if re.sub(r"\s+", "", body) != "i32active;ReadWorkerSignal(active,g_Supervisor.replayScanWorker.active);returnactive;":
+        fail("front-end reads a different primary-worker signal")
+    # Only this closed field family is covered. This is a regression guard,
+    # not C++ alias analysis or proof that the entire game is race-free.
+    word = r"(?:\b(?:this|worker)->(?:exitSignal|active)\b|(?:g_Supervisor|supervisor->)\.?replayScanWorker\.(?:exitSignal|active)\b)"
+    read = re.compile(r"ReadWorkerSignal\(\s*[\w.]+\s*,\s*" + word + r"\s*\)")
+    write = re.compile(r"WriteWorkerSignal\(\s*" + word + r"\s*,\s*[01]\s*\)")
+    for name in ("ReplayScanWorkerBehavior.inl", "Main.cpp", "MainExact.inl",
+                 "AnmPreload.cpp", "SceneSelectAssets.cpp",
+                 "ReplayBrowser.cpp", "HelpMenu.cpp",
+                 "PhotoGameTask.cpp", "FrontEndController.cpp", "FrontEndLifecycle.cpp"):
+        rest = write.sub("", read.sub("", source(name)))
+        if re.search(word, rest):
+            fail(f"{name} bypasses atomic worker signal access")
+    access = source("WorkerSignalAccess.hpp")
+    for token in ("#pragma intrinsic(_ReadWriteBarrier)",
+                  "defined(_M_IX86) || defined(_M_X64)",
+                  "(snapshot) = (word), _ReadWriteBarrier(), (snapshot)",
+                  "(word) = (value), _ReadWriteBarrier()",
+                  "__atomic_load_n(&(word), __ATOMIC_ACQUIRE)",
+                  "__atomic_store_n(&(word), (value), __ATOMIC_RELEASE)",
+                  "#error Unsupported compiler/architecture"):
+        if token not in access:
+            fail(f"worker signal backend lost its atomic/order contract: {token}")
+    if any(token in access for token in PROFILE_NAMES):
+        fail("worker signal access restored a profile-selected backend")
+    retired = re.compile(r"\b(?:g_HelpLoadComplete|g_HelpLoadActive|g_ReplayScanFinished|g_ReplayScanActive|g_PhotoLoadReady|g_PhotoLoadBusy|g_FrontEndLoadFinished|g_FrontEndLoadInProgress)\b")
+    for path in SRC.rglob("*"):
+        if path.suffix in {".cpp", ".hpp", ".inl"} and retired.search(source(path.relative_to(SRC).as_posix())):
+            fail(f"{path.relative_to(ROOT)} restored a retired worker-signal alias")
+    if retired.search((ROOT / "config/match-units.toml").read_text(encoding="utf-8")):
+        fail("match manifest restored a detached worker-signal relocation")
+
+
+def check_scene_asset_wait_protocol(cancel_text: str | None = None) -> None:
+    cancel = source_without_comments(
+        cancel_text if cancel_text is not None
+        else (SRC / "SceneSelectionAssetWaitCancellation.inl").read_text(encoding="utf-8")
+    )
+    expected = """
+        if (SceneSelectionAssetsSupervisorStopRequested() != 0) { break; }
+        if (locals.view->flagBits.assetLoadStopRequested != 0) { break; }
+        if (SceneSelectionAssetsExitRequested() != 0) { break; }
+    """
+    if re.sub(r"\s+", "", cancel) != re.sub(r"\s+", "", expected):
+        fail("asset wait lost ordered exit-only breaks into publication")
+    wait = source_without_comments((SRC / "ScenePreviewDataWait.inl").read_text(encoding="utf-8"))
+    expected_wait = '''
+        while (AssetQueueSize(&locals.view->groupPreviewDataQueue) != 0) {
+            Sleep(10);
+            #include "SceneSelectionAssetWaitCancellation.inl"
+        }
+    '''
+    if re.sub(r"\s+", "", wait) != re.sub(r"\s+", "", expected_wait):
+        fail("preview wait changed queue/sleep/cancellation order")
+    body = source_without_comments((SRC / "SceneSelectAssets.cpp").read_text(encoding="utf-8"))
+    if "FrontEndControllerView *view;" not in body:
+        fail("asset worker lost its controller owner")
+    if "return g_Supervisor.flags.receivedCloseMsg;" not in body:
+        fail("asset worker lost the typed Supervisor close flag")
+    if body.count('#include "ScenePreviewDataWait.inl"') != 2:
+        fail("asset worker lost the shared positive/negative preview wait")
+    if body.count('#include "SceneSelectionAssetWaitCancellation.inl"') != 2:
+        fail("asset worker lost shared Best Shot cancellation checks")
+    if "reinterpret_cast<u32 *>" in body:
+        fail("asset worker restored a raw close-flag projection")
+
+
+def check_front_end_pending_texture_owner(header_text: str | None = None) -> None:
+    header = source_without_comments(
+        header_text
+        if header_text is not None
+        else (SRC / "FrontEndPendingTextureData.hpp").read_text(encoding="utf-8")
+    )
+    for declaration in (
+        "i32 count;", "u8 *primaryData[3];", "i32 primarySize[3];",
+        "u8 *secondaryData[3];", "i32 secondarySize[3];",
+    ):
+        if declaration not in header:
+            fail(f"pending-texture owner lost its pointer/size contract: {declaration}")
+    if any(token in header for token in (*PROFILE_NAMES, "Global.hpp")):
+        fail("pending-texture owner restored profile or platform dependencies")
+    owner = source_without_comments((SRC / "FrontEndController.hpp").read_text(encoding="utf-8"))
+    if owner.count("FrontEndPendingTextureData pendingTextures;") != 1:
+        fail("FrontEnd controller lost its canonical pending-texture member")
+    if re.search(r"\b(?:pendingTextureCount|pendingPrimaryData|pendingSecondaryData)\b", owner):
+        fail("FrontEnd controller restored partial pending-texture storage")
+    if "offsetof(FrontEndPendingTextureData, primaryData) == 0x04" not in owner:
+        fail("FrontEnd controller lost its target pointer-layout evidence")
+    body = source_without_comments((SRC / "SceneSelectAssets.cpp").read_text(encoding="utf-8"))
+    owner = (SRC / "FrontEndController.hpp").read_text(encoding="utf-8")
+    if "FrontEndControllerView *view;" not in body:
+        fail("asset worker lost its actual pending-data receiver")
+    if "offsetof(FrontEndControllerView, pendingTextures) == 0x63cc" not in owner:
+        fail("asset worker lost its controller/pending-data layout evidence")
+    if re.search(r"reinterpret_cast<i32>\s*\(\s*FileSystem::OpenFile", body):
+        fail("asset worker restored pointer truncation at pending publication")
+    if "->pendingTextures.count++;" not in body:
+        fail("asset worker lost pending-data publication")
+    body = source_without_comments((SRC / "SceneSelectUpdate.cpp").read_text(encoding="utf-8"))
+    if body.count('#include "FrontEndPendingTextureAdvance.inl"') != 1:
+        fail("Scene Select lost the shared pending-data shift transition")
+    if "this->pendingTextures.count == 1" not in body:
+        fail("Scene Select lost its newest-pair upload gate")
+    if re.search(r"reinterpret_cast<[^>]+>\(this->pendingTextures\.", body):
+        fail("Scene Select restored integer/pointer conversion at pending consumption")
+
+
+def check_photo_enemy_owner() -> None:
+    element = (SRC / "PhotoEnemyLayout.hpp").read_text(encoding="utf-8")
+    control = (SRC / "PhotoEnemyControl.hpp").read_text(encoding="utf-8")
+    manager = (SRC / "PhotoEnemyManagerLayout.hpp").read_text(encoding="utf-8")
     if any(name in element for name in PROFILE_NAMES):
         fail("canonical PhotoEnemy.hpp must not select a build-profile layout")
     if any(name in control for name in PROFILE_NAMES):
         fail("canonical PhotoEnemyControl.hpp must be profile-independent")
-    if any(name in operand_access for name in PROFILE_NAMES):
-        fail("PhotoEnemy ECL operand access must be profile-independent")
     if any(name in manager for name in PROFILE_NAMES):
         fail("canonical PhotoEnemyManager.hpp must not select a build-profile layout")
     if len(re.findall(r"\bstruct\s+PhotoEnemyView\s*\{", element)) != 1:
         fail("PhotoEnemy.hpp must define exactly one canonical compact enemy owner")
     if len(re.findall(r"\bstruct\s+PhotoEnemyManagerView\s*\{", manager)) != 1:
-        fail("PhotoEnemyManager.hpp must define exactly one canonical EnemyInf owner")
+        fail("PhotoEnemyManagerLayout.hpp must define exactly one canonical EnemyInf owner")
+    if "extern PhotoEnemyManagerView *g_PhotoEnemyManager;" not in manager:
+        fail("EnemyInf layout must declare the shared manager slot")
     required_element_layout = (
         "sizeof(PhotoEnemyView) == 0x4cc0",
         "PhotoEnemyPositionAt28A0",
-        "PHOTO_ENEMY_ECL_POSITION_OFFSET",
+        "offsetof(PhotoEnemyView, position) == 0x28a0",
         "offsetof(PhotoEnemyView, worldPosition) == 0x28f4",
         "PhotoEnemyMovementAt2900",
-        "PHOTO_ENEMY_ECL_MOVEMENT_ANGLE_OFFSET",
-        "PHOTO_ENEMY_ECL_SPEED_OFFSET",
-        "offsetof(PhotoEnemyView, life) == PHOTO_ENEMY_ECL_LIFE_OFFSET",
+        "offsetof(PhotoEnemyView, movementAngle) == 0x2900",
+        "offsetof(PhotoEnemyView, speed) == 0x2914",
+        "offsetof(PhotoEnemyView, life) == 0x2958",
+        "offsetof(PhotoEnemyView, score) == 0x2964",
+        "offsetof(PhotoEnemyView, eclTimer) == 0x296c",
+        "PhotoEnemyEclTimerCurrentAt2974",
+        "offsetof(PhotoEnemyView, itemDropType) == 0x2bd8",
+        "offsetof(PhotoEnemyView, photoTargetSlot) == 0x2be5",
+        "offsetof(PhotoEnemyView, eclSchedule) == 0x2c54",
+        "offsetof(PhotoEnemyView, unknown2c50) == 0x2c50",
         "PhotoEnemyFlagsAt2BF4",
-        "PHOTO_ENEMY_ECL_CONTROL_OFFSET",
+        "offsetof(PhotoEnemyView, flags1) == 0x2bf4",
+        "offsetof(PhotoEnemyView, flags2) == 0x2bf8",
         "PhotoEnemyChildEclBlocksAt2CAC",
-        "PHOTO_ENEMY_ECL_CHILD_BLOCKS_OFFSET",
+        "offsetof(PhotoEnemyView, childEclBlocks) == 0x2cac",
         "PhotoEnemyAttachedVmAt4CBC",
-        "PHOTO_ENEMY_ECL_ATTACHED_VM_OFFSET",
+        "offsetof(PhotoEnemyView, attachedVmId) == 0x4cbc",
     )
     for fact in required_element_layout:
         if fact not in element:
             fail(f"canonical compact enemy layout lost assertion: {fact}")
     if '#include "PhotoBulletSpawnDescriptor.hpp"' not in element:
         fail("PhotoEnemy.hpp must consume the dependency-light bullet descriptor")
-    if '#include "PhotoEnemyEclAccess.hpp"' not in element:
-        fail("PhotoEnemy.hpp must pin the legacy ECL access boundary")
     if '#include "PhotoBulletManager.hpp"' in element:
         fail("PhotoEnemy.hpp must not import the complete BulletInf owner")
 
@@ -2090,12 +3299,12 @@ def check_photo_enemy_owner() -> None:
         "offsetof(PhotoEnemyManagerView, timelines) == 0x4cc0",
         "offsetof(PhotoEnemyManagerView, drawGroupHeads) == 0x4dc0",
         "PhotoEnemyManagerEclManagerAt4DF4",
-        "PHOTO_ENEMY_ECL_MANAGER_OFFSET",
+        "offsetof(PhotoEnemyManagerView, eclManager) == 0x4df4",
         "offsetof(PhotoEnemyManagerView, enemyAnm) == 0x4df8",
         "offsetof(PhotoEnemyManagerView, unknown4dfc) == 0x4dfc",
         "offsetof(PhotoEnemyManagerView, enemyPool) == 0x4e00",
         "PhotoEnemyManagerPhotoTargetsAt26AE00",
-        "PHOTO_ENEMY_ECL_PHOTO_TARGETS_OFFSET",
+        "offsetof(PhotoEnemyManagerView, photoTargets) == 0x26ae00",
         "offsetof(PhotoEnemyManagerView, calcChain) == 0x26ae20",
         "offsetof(PhotoEnemyManagerView, eclPhotoCardSession) == 0x26ae28",
         "sizeof(PhotoEnemyManagerView) == 0x26ae30",
@@ -2109,16 +3318,10 @@ def check_photo_enemy_owner() -> None:
         fail("EnemyInf must embed the canonical 128-element pool directly")
     if "PhotoEnemySlotStorage" in manager or "PhotoEnemySlotStorage" in element:
         fail("retired raw PhotoEnemySlotStorage must not be restored")
-    if "u8 unknown4dfc[4]" not in manager:
-        fail("EnemyInf +0x4DFC must remain opaque pending producer/lifetime proof")
+    if "AnmLoaded *unknown4dfc" not in manager:
+        fail("EnemyInf +0x4DFC must preserve the observed ANM receiver without assuming a producer")
     if "alternateEnemyAnm" in manager or "secondaryEnemyAnm" in manager:
         fail("EnemyInf +0x4DFC was named without producer/lifetime proof")
-
-    legacy = (SRC / "EnemyManager.hpp").read_text(encoding="utf-8")
-    if "Legacy TH08-shaped Enemy/ECL compatibility ABI" not in legacy:
-        fail("EnemyManager.hpp must state that its TH08-shaped manager is not TH095 EnemyInf")
-    if "PhotoEnemyManager.hpp" not in legacy:
-        fail("EnemyManager.hpp must route normal TH095 ownership to PhotoEnemyManager.hpp")
 
     direct_consumers = (
         SRC / "EnemyManagerUpdate.cpp",
@@ -2136,8 +3339,10 @@ def check_photo_enemy_owner() -> None:
     )
     for path in direct_consumers:
         text = path.read_text(encoding="utf-8")
-        if 'PhotoEnemyManager.hpp"' not in text:
-            fail(f"{path.relative_to(SRC)} must consume canonical PhotoEnemyManager.hpp")
+        if not any(f'{name}"' in text for name in (
+            "PhotoEnemyManager.hpp", "PhotoEnemyManagerLayout.hpp"
+        )):
+            fail(f"{path.relative_to(SRC)} must consume the canonical EnemyInf layout")
 
     canonical_element_consumers = (
         SRC / "EnemyManagerUpdate.cpp",
@@ -2149,7 +3354,9 @@ def check_photo_enemy_owner() -> None:
     )
     for path in canonical_element_consumers:
         text = path.read_text(encoding="utf-8")
-        if 'PhotoEnemy.hpp"' not in text and 'PhotoEnemyManager.hpp"' not in text:
+        if not any(f'{name}"' in text for name in (
+            "PhotoEnemy.hpp", "PhotoEnemyManager.hpp", "PhotoEnemyLayout.hpp"
+        )):
             fail(f"{path.relative_to(SRC)} must consume canonical PhotoEnemyView")
         if re.search(r"\bstruct\s+PhotoEnemyView\s*\{", text):
             fail(f"{path.relative_to(SRC)} must not redefine PhotoEnemyView")
@@ -2176,9 +3383,7 @@ def check_photo_enemy_owner() -> None:
                     f"{path.relative_to(SRC)} restored duplicate EnemyInf projection: "
                     f"{retired}"
                 )
-    if "extern PhotoEnemyManagerView *g_PhotoRuntime;" not in camera:
-        fail("PhotoCamera must type g_PhotoRuntime as the canonical EnemyInf owner")
-    if "g_PhotoRuntime->photoTargets" not in camera:
+    if "g_PhotoEnemyManager->photoTargets" not in camera:
         fail("PhotoCamera must consume canonical EnemyInf photoTargets")
     if "int PhotoEnemyManagerView::CountPhotoTargets(" not in runtime:
         fail("PhotoRuntime must define CountPhotoTargets on canonical EnemyInf")
@@ -2199,31 +3404,37 @@ def check_photo_enemy_owner() -> None:
                 f"{path.relative_to(ROOT)} restored the retired PhotoRuntimeView ABI"
             )
     for symbol in (
-        "?g_PhotoRuntime@th095@@3PAUPhotoEnemyManagerView@1@A",
+        "?g_PhotoEnemyManager@th095@@3PAUPhotoEnemyManagerView@1@A",
         "?CountPhotoTargets@PhotoEnemyManagerView@th095@@QAEHPBUFloat3@2@0@Z",
     ):
         if symbol not in manifest:
             fail(f"exact-unit manifest lost canonical EnemyInf ABI: {symbol}")
 
     extended = (SRC / "EclExtended.cpp").read_text(encoding="utf-8")
-    if '#include "PhotoEnemyEclAccess.hpp"' not in extended:
-        fail("EclExtended must route inherited Enemy* control access through the shared bridge")
+    callback_type = (SRC / "ecl" / "EclCallback.hpp").read_text(encoding="utf-8")
+    if "PhotoEnemyView *enemy, EclRawInstruction *instruction" not in callback_type:
+        fail("ECL extension callbacks must receive the compact enemy")
+    if "EclExtendedCallback g_EclExtendedCallbacks[22] = {" not in extended:
+        fail("EclExtended.cpp must define the 22-entry callback table")
     for retired in ("EXT_MOVEMENT_FLAGS", "reinterpret_cast<u8 *>(enemy) + 0x2bf4"):
         if retired in extended:
             fail(f"EclExtended restored raw compact-enemy control access: {retired}")
     for fact in (
-        "TH095_ECL_CONTROL_BITS(enemy).movementEasing",
+        "enemy->control.movementEasing",
         "PHOTO_ENEMY_EASING_OUT_QUADRATIC",
-        "TH095_ECL_CONTROL_BITS(enemy).movementMode",
+        "enemy->control.movementMode",
         "PHOTO_ENEMY_MOVEMENT_INTERPOLATED",
     ):
         if fact not in extended:
             fail(f"EclExtended lost canonical movement-control binding: {fact}")
 
     movement = (SRC / "EnemyMovement.cpp").read_text(encoding="utf-8")
-    if "struct Enemy : PhotoEnemyView" not in movement:
-        fail("EnemyMovement must retain only a method ABI shell over PhotoEnemyView")
-    for retired in ("u8 prefix[0x28a0]", "MovementModeProbe", "MovementEasingProbe"):
+    if "void PhotoEnemyView::UpdateMovement()" not in movement:
+        fail("EnemyMovement must implement movement on the compact enemy")
+    for retired in (
+        "struct Enemy : PhotoEnemyView", "u8 prefix[0x28a0]",
+        "MovementModeProbe", "MovementEasingProbe",
+    ):
         if retired in movement:
             fail(f"EnemyMovement restored retired compact-enemy projection: {retired}")
     explicit_enum(
@@ -2252,68 +3463,16 @@ def check_photo_enemy_owner() -> None:
     )
     for path in operand_consumers:
         text = path.read_text(encoding="utf-8")
-        if '#include "PhotoEnemyEclAccess.hpp"' not in text:
-            fail(f"{path.relative_to(SRC)} lost shared compact-enemy operand access")
         if retired_operand_views.search(text):
             fail(f"{path.relative_to(SRC)} restored a duplicate operand field view")
         if re.search(r"\bstruct\s+Ecl\w*OperandRuntimeView\b", text):
             fail(f"{path.relative_to(SRC)} restored a duplicate runtime-manager view")
-        if "PhotoEnemyEclOperandRuntimeOwner" not in text:
-            fail(f"{path.relative_to(SRC)} lost the shared opaque runtime owner")
-        if "TH095_ECL_RUNTIME_SHARED_OPERANDS" not in text:
+        if "g_PhotoEnemyManager->eclManager" not in text:
             fail(f"{path.relative_to(SRC)} bypasses the shared runtime operand path")
 
-    float_lvalue = (SRC / "EclOperandsFloatLValue.cpp").read_text(
-        encoding="utf-8"
-    )
-    if re.search(
-        r"enemy->(?:activeEclContext|position|movementInterpolation(?:Origin|Delta)|"
-        r"movementAngle|angularVelocity|speed|acceleration|orbit(?:Radius|Angle|AngularVelocity))",
-        float_lvalue,
-    ):
-        fail("ResolveFloatLValue restored a legacy Enemy compact-field access")
-
-    required_operand_offsets = (
-        "PHOTO_ENEMY_ECL_LIFE_OFFSET = 0x2958",
-        "PHOTO_ENEMY_ECL_SCORE_OFFSET = 0x2964",
-        "PHOTO_ENEMY_ECL_TIMER_CURRENT_OFFSET = 0x2974",
-        "PHOTO_ENEMY_ECL_ITEM_DROP_TYPE_OFFSET = 0x2bd8",
-        "PHOTO_ENEMY_ECL_PHOTO_TARGET_SLOT_OFFSET = 0x2be5",
-        "PHOTO_ENEMY_ECL_UNKNOWN_2C50_OFFSET = 0x2c50",
-        "PHOTO_ENEMY_ECL_SCHEDULED_FRAMES_OFFSET = 0x2c54",
-        "PHOTO_ENEMY_ECL_MANAGER_OFFSET = 0x4df4",
-        "PHOTO_ENEMY_ECL_PHOTO_TARGETS_OFFSET = 0x26ae00",
-        "PHOTO_ENEMY_ECL_CONTROL_OFFSET = 0x2bf4",
-        "PHOTO_ENEMY_ECL_CHILD_BLOCKS_OFFSET = 0x2cac",
-    )
-    for fact in required_operand_offsets:
-        if fact not in operand_access:
-            fail(f"PhotoEnemy ECL operand access lost canonical offset: {fact}")
-
-    compatibility = (SRC / "ecl" / "EnemyEclRuntimeView.hpp").read_text(
-        encoding="utf-8"
-    )
-    if re.search(r"\bstruct\s+EnemyEclRuntimeView\s*\{", compatibility):
-        fail("EnemyEclRuntimeView.hpp must not restore a duplicate enemy layout")
-    if '#include "../PhotoEnemyEclAccess.hpp"' not in compatibility:
-        fail("EnemyEclRuntimeView.hpp must route through shared compact access")
-
-    required_emission_adapters = (
-        SRC / "EnemyShotAnmEmission.hpp",
-        SRC / "EclDependenciesPhotoEnemyEmission.hpp",
-        SRC / "EclHelpersPhotoEnemyEmission.hpp",
-        SRC / "ecl" / "PhotoEnemyEclEmission.hpp",
-    )
-    for path in required_emission_adapters:
-        if not path.exists():
-            fail(f"missing named EnemyInf emission adapter: {path.relative_to(ROOT)}")
-        text = path.read_text(encoding="utf-8")
-        if any(name in text for name in PROFILE_NAMES):
-            fail(f"{path.relative_to(ROOT)} must not contain a profile selector")
-
     ecl_run = (SRC / "ecl" / "EclRun.cpp").read_text(encoding="utf-8")
-    if "PhotoEnemyManagerView *>(TH095_ECL_RUNTIME)->enemyAnm" not in ecl_run:
-        fail("normal EclRun must consume canonical EnemyInf::enemyAnm")
+    if "PhotoEnemyEclManagerView::RunEcl(PhotoEnemyView *enemy)" not in ecl_run:
+        fail("RunEcl must dispatch on the compact enemy")
     if "EclEnemyAnmRuntimeView" in ecl_run:
         fail("EclRun restored the retired normal +0x4DF8 projection")
     if "EclPhotoCardSessionRuntimeView" in ecl_run:
@@ -2329,6 +3488,8 @@ def check_photo_enemy_owner() -> None:
             "EclRunTargetPhoto.inl",
         )
     )
+    if "g_PhotoEnemyManager->enemyAnm" not in run_surfaces:
+        fail("RunEcl must consume canonical EnemyInf::enemyAnm")
     retired_run_views = (
         "EclPhotoCaptureEnemyView",
         "EclPhotoEnemyTimerView",
@@ -2356,13 +3517,15 @@ def check_photo_enemy_owner() -> None:
     restored = [name for name in retired_run_views if name in run_surfaces]
     if restored:
         fail(f"RunEcl restored compact-enemy projections: {', '.join(restored)}")
+    if "->eclSchedule.calls[ECL_READ_INT(0)].rawValue =" not in run_surfaces:
+        fail("ECL opcode 115 must store the complete scheduled call word")
     for marker in (
-        "TH095_ECL_RUNTIME_PHOTO_TARGET",
-        "TH095_ECL_SHOOT_INTERVAL_FRAMES",
-        "TH095_ECL_CHILD_BLOCK",
-        "TH095_ENEMY_ECL_CONTROL_BITS",
-        "TH095_ENEMY_ECL_SECONDARY_BITS",
-        "TH095_ECL_PHOTO_PULSE_TIMER",
+        "g_PhotoEnemyManager->photoTargets",
+        "enemy->shootIntervalFrames",
+        "enemy->childEclBlocks",
+        "enemy->control",
+        "enemy->secondaryControl",
+        "enemy->photoPulseTimer",
     ):
         if marker not in run_surfaces:
             fail(f"RunEcl lost shared compact-enemy access: {marker}")
@@ -2370,24 +3533,16 @@ def check_photo_enemy_owner() -> None:
 
 def check_photo_game_task_ecl_owner() -> None:
     header = (SRC / "PhotoGameTask.hpp").read_text(encoding="utf-8")
-    state = (SRC / "PhotoGameTaskState.hpp").read_text(encoding="utf-8")
-    extended_emission = (
-        SRC / "ecl" / "EclExtendedGlobalStateEmission.inl"
-    ).read_text(encoding="utf-8")
     mode_header = (SRC / "ReplayManagerMode.hpp").read_text(encoding="utf-8")
     if any(name in header for name in PROFILE_NAMES):
         fail("canonical PhotoGameTask.hpp must not select a build-profile layout")
-    if any(name in state for name in PROFILE_NAMES):
-        fail("PhotoGameTaskState.hpp must be profile-independent")
-    if any(name in extended_emission for name in PROFILE_NAMES):
-        fail("EclExtended global-state emission adapter must be profile-independent")
     if any(name in mode_header for name in PROFILE_NAMES):
         fail("ReplayManagerMode.hpp must be profile-independent")
     if len(re.findall(r"\bstruct\s+PhotoGameTaskView\s*\{", header)) != 1:
         fail("PhotoGameTask.hpp must define exactly one canonical task owner")
     required_layout = (
         "sizeof(PhotoGameTaskView) == 0x124",
-        "offsetof(PhotoGameTaskView, flags) == PHOTO_GAME_TASK_FLAGS_OFFSET",
+        "offsetof(PhotoGameTaskView, flags) == 0xfc",
         "offsetof(PhotoGameTaskView, completion) == 0x104",
         "offsetof(PhotoGameTaskView, completion.completionActive) == 0x104",
         "offsetof(PhotoGameTaskView, completion.timer) == 0x108",
@@ -2396,27 +3551,6 @@ def check_photo_game_task_ecl_owner() -> None:
     for fact in required_layout:
         if fact not in header:
             fail(f"canonical PhotoGameTask layout lost assertion: {fact}")
-    if '#include "PhotoGameTaskState.hpp"' not in header:
-        fail("canonical PhotoGameTask owner must pin the dependency-light state bridge")
-    required_state = (
-        "PHOTO_GAME_TASK_FLAGS_OFFSET = 0xfc",
-        "PHOTO_GAME_TASK_FLAG_PHOTO_TRANSITION_BIT = 10",
-        "PHOTO_GAME_TASK_FLAG_PHOTO_SOUND_SUPPRESSED = 0x00000200",
-        "PHOTO_GAME_TASK_FLAG_PHOTO_TRANSITION_ACTIVE = 0x00000400",
-        "TH095_PHOTO_GAME_TASK_FLAGS(task)",
-    )
-    for fact in required_state:
-        if fact not in state:
-            fail(f"PhotoGameTask state bridge lost target-proven fact: {fact}")
-    if "struct PhotoGameTaskView" in state:
-        fail("dependency-light state bridge must not restore a second task owner")
-    if "struct PhotoGlobalStateView;" not in extended_emission:
-        fail("EclExtended emission adapter lost its target-facing extern type spelling")
-    if "extern PhotoGlobalStateView *g_PhotoGlobalState;" not in extended_emission:
-        fail("EclExtended emission adapter lost its target-facing extern declaration")
-    if "{" in source_without_comments(extended_emission):
-        fail("EclExtended emission adapter must not define a state layout")
-
     camera = (SRC / "PhotoCamera.cpp").read_text(encoding="utf-8")
     manifest = (ROOT / "config" / "match-units.toml").read_text(
         encoding="utf-8"
@@ -2432,66 +3566,59 @@ def check_photo_game_task_ecl_owner() -> None:
         if retired in camera or retired in manifest:
             fail(f"PhotoCamera restored duplicate global-state projection: {retired}")
     for fact in (
-        "extern PhotoGameTaskView *g_PhotoGlobalState;",
-        "TH095_RUNTIME_GLOBAL_PTR(PhotoGameTaskView, g_RuntimeGlobalStateOwner)",
-        "g_PhotoGlobalState->captureActive",
-        "g_PhotoGlobalState->gameplayLoadActive",
-        "g_PhotoGlobalState->photoSoundSuppressed",
+        "g_RuntimeGlobalStateOwner->captureActive",
+        "g_RuntimeGlobalStateOwner->gameplayLoadActive",
+        "g_RuntimeGlobalStateOwner->photoSoundSuppressed",
     ):
         if fact not in camera:
             fail(f"PhotoCamera lost canonical PhotoGameTask access: {fact}")
-    if "?g_PhotoGlobalState@th095@@3PAUPhotoGameTaskView@1@A" not in manifest:
-        fail("PhotoCamera exact units lost canonical PhotoGameTask global ABI")
-
     ecl_run = (SRC / "ecl" / "EclRun.cpp").read_text(encoding="utf-8")
-    if '#include "../PhotoGameTask.hpp"' not in ecl_run:
-        fail("normal EclRun must consume canonical PhotoGameTask.hpp")
     ecl_target_high = (SRC / "ecl" / "EclRunTargetHigh.inl").read_text(
         encoding="utf-8"
     )
+    extended = (SRC / "EclExtended.cpp").read_text(encoding="utf-8")
+    for name, source in (("EclRun", ecl_run), ("EclExtended", extended)):
+        if not re.match(r'^#include "(?:\.\./)?PhotoGameTask\.hpp"',
+                        source_without_comments(source).lstrip()):
+            fail(f"{name} must include the canonical task before legacy headers")
+
     for retired in (
         "EclGlobalStateFlagsView",
         "EclCompletionStateView",
         "EclGlobalCompletionStateView",
+        "g_Th095GameManager",
+        "g_PhotoGlobalState",
+        "TH095_PHOTO_GAME_TASK_FLAGS",
     ):
-        if retired in ecl_run:
-            fail(f"EclRun restored retired task projection: {retired}")
-    if "TH095_ECL_GAME_TASK->completion" not in ecl_run:
-        fail("normal EclRun lost canonical task completion access")
-    if "TH095_ECL_GAME_TASK->playerDeathTransitionComplete" not in ecl_target_high:
-        fail("normal RunEcl high dispatch lost canonical task flag access")
+        if any(retired in source for source in (ecl_run, ecl_target_high, extended)):
+            fail(f"ECL restored retired task access: {retired}")
 
-    extended = (SRC / "EclExtended.cpp").read_text(encoding="utf-8")
-    if '#include "PhotoGameTaskState.hpp"' not in extended:
-        fail("EclExtended must consume the shared PhotoGameTask state protocol")
-    if '#include "PhotoGameTask.hpp"' not in extended:
-        fail("normal EclExtended must bind the canonical PhotoGameTask owner")
-    for retired in (
-        "struct PhotoGlobalStateView\n{",
-        "PhotoGlobalFlagsAtFC",
-        "g_PhotoGlobalState->flags",
-        "g_PhotoGlobalState->photoSoundSuppressed",
-        "g_PhotoGlobalState->photoTransitionActive",
+    units = tomllib.loads(manifest)["units"]
+    for name in (
+        "photo-camera-draw",
+        "ecl-manager-run-ecl",
+        "ecl-extended-set-photo-flag200",
+        "ecl-extended-clear-photo-flag200",
+        "ecl-extended-enable-photo-transition",
+        "ecl-extended-disable-photo-transition",
+        "ecl-extended-run-photo-transition",
     ):
-        if retired in extended:
-            fail(f"EclExtended restored retired global-state projection: {retired}")
-    if extended.count("TH095_PHOTO_GAME_TASK_FLAGS(g_PhotoGlobalState)") != 7:
-        fail("EclExtended must route all seven task-flag operations through the bridge")
-    for marker in (
-        "PHOTO_GAME_TASK_FLAG_PHOTO_SOUND_SUPPRESSED",
-        "PHOTO_GAME_TASK_FLAG_PHOTO_TRANSITION_BIT",
-        "PHOTO_GAME_TASK_FLAG_PHOTO_TRANSITION_ACTIVE",
-    ):
-        if marker not in extended:
-            fail(f"EclExtended lost named PhotoGameTask state access: {marker}")
+        task_refs = [
+            row for row in units[name]["relocations"] if row["target"] == 0x004BDEC8
+        ]
+        if not task_refs or any(
+            row["symbol"] != "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A"
+            for row in task_refs
+        ):
+            fail(f"{name} lost the active task slot")
 
 
 def check_photo_stage_owner() -> None:
-    header = (SRC / "PhotoStage.hpp").read_text(encoding="utf-8")
+    header = (SRC / "PhotoStageLayout.hpp").read_text(encoding="utf-8")
     if any(name in header for name in PROFILE_NAMES):
-        fail("canonical PhotoStage.hpp must not select a build-profile layout")
+        fail("canonical PhotoStageLayout.hpp must not select a build-profile layout")
     if len(re.findall(r"\bstruct\s+PhotoStageStateView\s*\{", header)) != 1:
-        fail("PhotoStage.hpp must define exactly one canonical stage owner")
+        fail("PhotoStageLayout.hpp must define exactly one canonical stage owner")
     required_layout = (
         "sizeof(PhotoStageStateView) == 0x25730",
         "offsetof(PhotoStageStateView, scoreMultiplier) == 0x25718",
@@ -2512,8 +3639,8 @@ def check_photo_stage_owner() -> None:
     )
     for path in direct_consumers:
         text = path.read_text(encoding="utf-8")
-        if 'PhotoStage.hpp"' not in text:
-            fail(f"{path.relative_to(SRC)} must consume canonical PhotoStage.hpp")
+        if not any(f'{name}"' in text for name in ("PhotoStage.hpp", "PhotoStageLayout.hpp")):
+            fail(f"{path.relative_to(SRC)} must consume the canonical photo stage")
 
     overlay = (SRC / "PhotoOverlay.cpp").read_text(encoding="utf-8")
     if "PhotoOverlayManagerView" in overlay:
@@ -2523,22 +3650,13 @@ def check_photo_stage_owner() -> None:
     if "PhotoStageStateView::Create" not in overlay:
         fail("normal PhotoOverlay must implement the canonical stage lifecycle")
 
-    camera = (SRC / "PhotoCamera.cpp").read_text(encoding="utf-8")
-    if '#include "PhotoCameraStageEmission.inl"' not in camera:
-        fail("PhotoCamera must isolate its legacy stage receiver declaration")
-    emission = (SRC / "PhotoCameraStageEmission.inl").read_text(
-        encoding="utf-8"
-    )
-    if "VC7 emission adapter for PhotoCamera only" not in emission:
-        fail("PhotoCamera stage adapter must state its narrow ownership")
-    if any(name in emission for name in PROFILE_NAMES):
-        fail("PhotoCamera stage emission adapter must not select a profile")
-
     ecl_run = (SRC / "ecl" / "EclRun.cpp").read_text(encoding="utf-8")
-    if "EclStageScoreStateView" in ecl_run:
-        fail("EclRun restored the retired stage-score projection")
-    if "TH095_ECL_STAGE_STATE->scoreMultiplier" not in ecl_run:
-        fail("normal EclRun lost canonical stage score access")
+    for retired in ("EclStageScoreStateView", "g_Th095StageState"):
+        if retired in ecl_run:
+            fail(f"EclRun restored a retired stage-score projection: {retired}")
+    photo_ops = (SRC / "ecl" / "EclRunTargetPhoto.inl").read_text(encoding="utf-8")
+    if "g_PhotoStageState->scoreMultiplier" not in photo_ops:
+        fail("EclRun lost canonical stage score access")
 
 
 def check_photo_card_info_owner() -> None:
@@ -2554,7 +3672,7 @@ def check_photo_card_info_owner() -> None:
         "offsetof(PhotoCardInfoView, text) == 0x20",
         "offsetof(PhotoCardInfoView, calcChain) == 0x60",
         "offsetof(PhotoCardInfoView, drawChain) == 0x64",
-        "extern PhotoCardInfoView *g_PhotoCardInfo",
+        "DIFFABLE_EXTERN(PhotoCardInfoView *, g_PhotoCardInfo)",
     )
     for fact in required_layout:
         if fact not in header:
@@ -2580,11 +3698,11 @@ def check_photo_card_info_owner() -> None:
 
     stage = (SRC / "PhotoStage.cpp").read_text(encoding="utf-8")
     if "PhotoStageRuntimeView" in stage:
-        fail("PhotoStage restored the retired CardInf text projection")
-    if "TH095_PHOTO_STAGE_CARD_INFO->text" not in stage:
-        fail("PhotoStage lost canonical CardInf text access")
+        fail("PhotoStage.cpp restored the retired CardInf text projection")
+    if "g_PhotoCardInfo->text" not in stage:
+        fail("PhotoStage.cpp lost canonical CardInf text access")
 
-    enemy_manager = (SRC / "PhotoEnemyManager.hpp").read_text(encoding="utf-8")
+    enemy_manager = (SRC / "PhotoEnemyManagerLayout.hpp").read_text(encoding="utf-8")
     if "PhotoCardInfoView *eclPhotoCardSession" not in enemy_manager:
         fail("EnemyInf lost its typed ECL-held CardInf session handle")
 
@@ -2592,8 +3710,11 @@ def check_photo_card_info_owner() -> None:
 def check_photo_camera_state_owner() -> None:
     header_path = SRC / "PhotoCamera.hpp"
     header = header_path.read_text(encoding="utf-8")
-    handle_start = header.index("struct PhotoAnmVmId\n")
-    handle_body = braced_body_after(header, handle_start, "PhotoAnmVmId")
+    handle = (SRC / "PhotoAnmVmId.hpp").read_text(encoding="utf-8")
+    if '#include "PhotoAnmVmId.hpp"' not in header:
+        fail("PhotoCamera lost the shared Photo ANM handle")
+    handle_start = handle.index("struct PhotoAnmVmId\n")
+    handle_body = braced_body_after(handle, handle_start, "PhotoAnmVmId")
     if "TH095_MATCH_EXACT" in handle_body or "DIFFBUILD" in handle_body:
         fail("PhotoAnmVmId storage must be profile-independent")
     required_handle = (
@@ -2606,11 +3727,11 @@ def check_photo_camera_state_owner() -> None:
         "offsetof(PhotoAnmVmId, value) == 0x0",
     )
     for fact in required_handle:
-        if fact not in header:
+        if fact not in handle:
             fail(f"shared Photo ANM handle lost fact: {fact}")
     if re.search(r"\bPhotoAnmVmId\s*\(\s*\)", handle_body):
         fail("PhotoAnmVmId must remain trivial default-construction storage")
-    if "typedef AnmVmId PhotoAnmVmId;" in header:
+    if "typedef AnmVmId PhotoAnmVmId;" in handle:
         fail("PhotoCamera restored constructor-bearing AnmVmId storage")
 
     if "typedef AnmLoaded PhotoAnmLoadedView;" not in header:
@@ -2755,18 +3876,22 @@ def check_photo_camera_state_owner() -> None:
             fail(f"PhotoCamera restored false PhotoEffect owner: {retired}")
     for fact in (
         '#include "PhotoEffectRuntime.hpp"',
-        "extern PhotoEffectManagerView *g_PhotoEffectManager;",
-        "TH095_RUNTIME_GLOBAL_PTR(PhotoEffectManagerView, g_RuntimeEffectManagerOwner)",
         "g_PhotoEffectManager->CountNearbyTargets(",
         "g_PhotoEffectManager->CountPhotoTargets(",
     ):
         if fact not in source:
             fail(f"PhotoCamera lost canonical PhotoEffect owner access: {fact}")
 
+    effect_header = (SRC / "PhotoEffectRuntime.hpp").read_text(encoding="utf-8")
+    if any(name in effect_header for name in PROFILE_NAMES):
+        fail("PhotoEffectRuntime.hpp must use one profile-independent layout")
+    if "extern PhotoEffectManagerView *g_PhotoEffectManager;" not in effect_header:
+        fail("PhotoEffectRuntime.hpp lost the shared PhotoEffect manager slot")
+
     exact_sources = (
         source,
-        (SRC / "PhotoGameExact.inl").read_text(encoding="utf-8"),
-        (SRC / "PhotoStageExact.inl").read_text(encoding="utf-8"),
+        (SRC / "PhotoGame.cpp").read_text(encoding="utf-8"),
+        (SRC / "PhotoStage.cpp").read_text(encoding="utf-8"),
     )
     if any("PhotoAnmVmId::operator==" in text for text in exact_sources):
         fail("Photo ANM handle restored the historical proxy comparison method")
@@ -2818,188 +3943,104 @@ def check_photo_camera_state_owner() -> None:
     if "this->chargeUiState = PHOTO_CAMERA_CHARGE_UI_INITIAL;" not in game:
         fail("PhotoCamera initialization lost the named charge UI initial state")
     if game.count("TH095_PHOTO_ANM_CREATE_VM(") != 3:
-        fail("normal PhotoGame CreateVm calls escaped the emission boundary")
-    exact_game = (SRC / "PhotoGameExact.inl").read_text(encoding="utf-8")
-    if exact_game.count("TH095_PHOTO_ANM_CREATE_VM(") != 3:
-        fail("exact PhotoGame CreateVm calls escaped the emission boundary")
+        fail("PhotoGame CreateVm calls escaped the emission boundary")
 
 
 def check_ecl_photo_player_owner() -> None:
-    player = (SRC / "PhotoPlayerRuntime.hpp").read_text(encoding="utf-8")
-    if "TH095_MATCH_EXACT" in player or "DIFFBUILD" in player:
-        fail("canonical PhotoPlayerRuntime.hpp must be profile-independent")
-    required_layout = (
-        "AnmLoaded *effectAnm;",
-        "PhotoPlayerEffectVmStorage effectVm;",
-        "sizeof(PhotoPlayerEffectVmStorage) == 0x02cc",
+    allocation = (SRC / "PhotoGamePlayer.hpp").read_text(encoding="utf-8")
+    camera = (SRC / "PhotoCamera.hpp").read_text(encoding="utf-8")
+    compatibility = (SRC / "PhotoPlayerRuntime.hpp").read_text(encoding="utf-8")
+    if any(profile in source for source in (allocation, camera, compatibility)
+           for profile in PROFILE_NAMES):
+        fail("PlayerInf and camera must use one layout across profiles")
+    if ('#include "PhotoGamePlayer.hpp"' not in compatibility or
+            "typedef PhotoGameUpdateView PhotoPlayerRuntimeView;" not in compatibility):
+        fail("expansion PlayerInf must alias the canonical allocation")
+
+    for fact in (
+        "AnmVm effectVm;",
         "PhotoPlayerMovementDirection movementState;",
         "PhotoPlayerCameraTrackingMode cameraTrackingMode;",
-        "offsetof(PhotoPlayerRuntimeView, effectAnm) == 0x0004",
-        "offsetof(PhotoPlayerRuntimeView, effectVm) == 0x0008",
-        "offsetof(PhotoPlayerRuntimeView, movementState) == 0x02d4",
-        "offsetof(PhotoPlayerRuntimeView, cameraTrackingMode) == 0x02d8",
-        "offsetof(PhotoPlayerRuntimeView, completionTimer) == 0x0420",
-        "offsetof(PhotoPlayerRuntimeView, playerPosition) == 0x1e30",
-        "offsetof(PhotoPlayerCameraRuntimeView, photoLimit) == 0x0bb0",
-        "offsetof(PhotoPlayerRuntimeView, camera) == 0x1e3c",
-        "offsetof(PhotoPlayerRuntimeView, camera.photoLimit) == 0x29ec",
-        "f32 AngleFromPoint(Float3 *position);",
-    )
-    for fact in required_layout:
-        if fact not in player:
-            fail(f"canonical PlayerInf/camera layout lost fact: {fact}")
-
-    camera_header = (SRC / "PhotoCamera.hpp").read_text(encoding="utf-8")
-    if re.search(r"\bstruct\s+PhotoGameStateView\s*\{", camera_header):
-        fail("PhotoCamera.hpp restored the retired duplicate PlayerInf layout")
-
-    player_emission = (SRC / "PhotoCameraPlayerEmission.inl").read_text(
-        encoding="utf-8"
-    )
-    if "TH095_MATCH_EXACT" in player_emission or "DIFFBUILD" in player_emission:
-        fail("PhotoCamera Player emission adapter must not select a build profile")
-    if len(re.findall(r"\bstruct\s+PhotoGameStateView\s*\{", player_emission)) != 1:
-        fail("PhotoCamera Player emission adapter must keep one method-only receiver")
-    for token in (
-        "f32 AngleToPoint(const Float3 *point);",
-        "extern PhotoGameStateView *g_PhotoGame;",
-        "deliberately owns no Player or camera storage",
+        "offsetof(PhotoGameUpdateView, effectAnm) == 0x0004",
+        "offsetof(PhotoGameUpdateView, effectVm) == 0x0008",
+        "offsetof(PhotoGameUpdateView, movementState) == 0x02d4",
+        "offsetof(PhotoGameUpdateView, cameraTrackingMode) == 0x02d8",
+        "offsetof(PhotoGameUpdateView, completionTimer) == 0x0420",
+        "offsetof(PhotoGameUpdateView, playerPosition) == 0x1e30",
+        "offsetof(PhotoGameUpdateView, camera) == 0x1e3c",
     ):
-        if token not in player_emission:
-            fail(f"PhotoCamera Player emission adapter lost required token: {token}")
-    for token in (
-        "effectAnm",
-        "effectVm",
-        "movementState",
-        "cameraTrackingMode",
-        "completionTimer",
-        "playerPosition",
-        "PhotoCameraState camera",
-        "u8 unknown",
-    ):
-        if token in player_emission:
-            fail(f"PhotoCamera Player emission adapter restored storage: {token}")
+        if fact not in allocation:
+            fail(f"canonical PlayerInf layout lost fact: {fact}")
+    if "offsetof(PhotoCameraState, photoLimit) == 0xbb0" not in camera:
+        fail("canonical camera layout lost the photo limit")
+    if any(re.search(r"\b(?:class|struct)\s+PhotoPlayer(?:RuntimeView|CameraRuntimeView)\b",
+                     source) for source in (allocation, camera, compatibility)):
+        fail("retired PlayerInf storage projection was restored")
 
-    camera_source = (SRC / "PhotoCamera.cpp").read_text(encoding="utf-8")
-    stage_source = (SRC / "PhotoStage.cpp").read_text(encoding="utf-8")
-    stage_exact = (SRC / "PhotoStageExact.inl").read_text(encoding="utf-8")
-    for path, text in (
-        ("PhotoCamera.cpp", camera_source),
-        ("PhotoStage.cpp", stage_source),
-        ("PhotoStageExact.inl", stage_exact),
-    ):
-        if '#include "PhotoCameraPlayerEmission.inl"' not in text:
-            fail(f"{path} lost the storage-free historical Player emission adapter")
-    if "TH095_PHOTO_CAMERA_PLAYER_STORAGE" not in camera_source:
-        fail("PhotoCamera must route Player fields through the canonical owner")
-    if "PhotoStagePlayer()->camera.photoIndex" not in stage_source:
-        fail("normal PhotoStage must read photoIndex from the canonical Player owner")
-    if "PhotoStageCameraView" in stage_source:
-        fail("normal PhotoStage restored its retired camera projection")
-    if "TH095_PHOTO_STAGE_PLAYER_STORAGE" not in stage_exact:
-        fail("exact PhotoStage must isolate historical decoration from Player storage")
+    if "f32 AngleToPoint(const Float3 *point);" not in allocation:
+        fail("PlayerInf lost its forward angle method")
+    if "f32 AngleFromPoint(Float3 *position);" not in allocation:
+        fail("PlayerInf lost its reverse angle method")
+
+    for name in ("PhotoCamera.cpp", "PhotoStage.cpp",
+                 "EclDependencies.cpp", "EnemyShotDispatch.cpp"):
+        source = (SRC / name).read_text(encoding="utf-8")
+        if '#include "PhotoGamePlayer.hpp"' not in source or "g_RuntimePlayerOwner" not in source:
+            fail(f"{name} must consume the typed PlayerInf owner")
+        if any(token in source for token in (
+            "PhotoCameraPlayerEmission", "PhotoGameStateView",
+            "PhotoPlayerRuntimeView", "PhotoStageCameraView",
+        )):
+            fail(f"{name} restored a retired PlayerInf projection")
 
     ecl_run = (SRC / "ecl" / "EclRun.cpp").read_text(encoding="utf-8")
-    if '#include "../PhotoPlayerRuntime.hpp"' not in ecl_run:
-        fail("normal EclRun must consume the canonical PlayerInf declaration")
-    if '#include "PhotoCameraEclEmission.hpp"' not in ecl_run:
-        fail("EclRun must name its isolated photo-angle emission adapter")
-    if "TH095_ECL_PHOTO_PLAYER_OWNER" not in ecl_run:
-        fail("EclRun lost the explicit PlayerInf owner boundary")
-    if "->AngleFromPoint(point)" not in ecl_run:
-        fail("normal EclRun photo angles must use the canonical PlayerInf method")
+    if '#include "../PhotoGamePlayer.hpp"' not in ecl_run:
+        fail("EclRun must consume the canonical PlayerInf declaration")
+    if (SRC / "ecl" / "PhotoCameraEclEmission.hpp").exists():
+        fail("retired PhotoCameraEclEmission.hpp must not be restored")
 
     high = (SRC / "ecl" / "EclRunHigh.inl").read_text(encoding="utf-8")
-    retired_tokens = (
-        "struct PhotoCameraOpcodeState",
-        "opcode141Value",
-        "GetOpcodeState",
-        "AssignPhotoCameraOpcode141",
-    )
-    for token in retired_tokens:
-        if token in high:
-            fail(f"EclRun restored retired camera projection: {token}")
-    if re.search(r"\bstruct\s+PhotoCamera\s*\{", high):
-        fail("EclRunHigh.inl must not restore the padded PhotoCamera owner")
-    if "PhotoPlayerCameraRuntimeView *camera" not in high:
-        fail("RunEcl camera-limit assignment must receive the canonical camera view")
     if "camera->photoLimit = value;" not in high:
         fail("RunEcl camera-limit assignment lost the canonical photoLimit field")
-    if "g_Th095PhotoCamera->GetAngle" in high:
-        fail("RunEcl handler source must route photo angles through the named boundary")
 
     target = (SRC / "ecl" / "EclRunTargetHigh.inl").read_text(encoding="utf-8")
-    if "AssignPhotoCameraLimit(" not in target:
-        fail("RunEcl opcode 141 lost its canonical camera-limit assignment")
-    if "TH095_ECL_PHOTO_PLAYER_OWNER)->camera" not in target:
+    if not re.search(r"AssignPhotoCameraLimit\(\s*&g_RuntimePlayerOwner->camera,", target):
         fail("RunEcl opcode 141 must derive the camera subobject from PlayerInf")
-    for token in retired_tokens:
-        if token in target:
-            fail(f"RunEcl target handler restored retired camera projection: {token}")
 
-    photo_handlers = (SRC / "ecl" / "EclRunTargetPhoto.inl").read_text(
-        encoding="utf-8"
+    for name, count in (("EclRunLow.inl", 2), ("EclRunTargetPhoto.inl", 4)):
+        handlers = (SRC / "ecl" / name).read_text(encoding="utf-8")
+        if handlers.count("g_RuntimePlayerOwner->AngleFromPoint(") != count:
+            fail(f"{name} must call the canonical PlayerInf angle method")
+
+
+def check_ecl_comparison_dispatch() -> None:
+    names = explicit_enum(
+        SRC / "EclInstruction.hpp",
+        "EclComparisonOpcode",
+        "ECL_COMPARE_",
+        list(range(40, 52)),
     )
-    if photo_handlers.count("TH095_ECL_PHOTO_ANGLE(") != 4:
-        fail("RunEcl must route all four photo-handler angle calls through one boundary")
-    if "g_Th095PhotoCamera" in photo_handlers:
-        fail("normal photo handlers must not name the exact-emission receiver")
-
-    emission = (SRC / "ecl" / "PhotoCameraEclEmission.hpp").read_text(
-        encoding="utf-8"
-    )
-    if "Compiler-emission adapter only" not in emission:
-        fail("photo-angle emission adapter must state its narrow ownership")
-    if "TH095_MATCH_EXACT" in emission or "DIFFBUILD" in emission:
-        fail("photo-angle emission adapter must not contain a second profile split")
-    if len(re.findall(r"\bstruct\s+PhotoCamera\s*\{", emission)) != 1:
-        fail("photo-angle emission adapter must keep one method-only receiver")
-    if "f32 GetAngle(Float3 *position);" not in emission:
-        fail("photo-angle emission adapter lost the historical method decoration")
-    forbidden_emission_storage = (
-        "PhotoCameraOpcodeState",
-        "photoLimit",
-        "targetPadding",
-        "offsetof(",
-        "sizeof(",
-    )
-    for token in forbidden_emission_storage:
-        if token in emission:
-            fail(f"photo-angle emission adapter gained runtime storage: {token}")
+    for path in (SRC / "ecl" / "EclRunLow.inl", SRC / "EclDependencies.cpp"):
+        source = path.read_text(encoding="utf-8")
+        cases = re.findall(r"\bcase\s+(ECL_COMPARE_\w+)\s*:", source)
+        if set(cases) != set(names) or len(cases) != len(names):
+            fail(f"{path.relative_to(SRC)} must dispatch all twelve named ECL comparisons")
 
 
-def check_ecl_float_resolver_boundary() -> None:
-    ecl_run = (SRC / "ecl" / "EclRun.cpp").read_text(encoding="utf-8")
-    high = (SRC / "ecl" / "EclRunHigh.inl").read_text(encoding="utf-8")
-    if '#include "EnemyFloatOperandEclEmission.hpp"' not in ecl_run:
-        fail("EclRun must name its isolated float-resolver emission adapter")
-    if "struct EnemyFloatOperandView" in high:
-        fail("EclRunHigh.inl must not restore the float-resolver receiver view")
-    if "(enemy)->ResolveFloat((operand).asFloat)" not in ecl_run:
-        fail("normal EclRun must call canonical Enemy::ResolveFloat(float)")
-    if (
-        "reinterpret_cast<EclRunHigh::EnemyFloatOperandView *>(enemy)"
-        "->ResolveFloat(operand)" not in ecl_run
+def check_ecl_resolver_owner() -> None:
+    for filename, signature in (
+        ("EclOperandsInt.cpp", "ResolveInt(PhotoEnemyView *enemy"),
+        ("EclOperandsIntLValue.cpp", "PhotoEnemyView *enemy, i32 *operand"),
+        ("EclOperandsFloatLValue.cpp", "PhotoEnemyView *enemy, f32 *operand"),
+        ("EclOperandsFloat.cpp", "PhotoEnemyView::ResolveFloat(f32 operand)"),
     ):
-        fail("exact EclRun lost its historical float-resolver decoration")
-
-    emission = (SRC / "ecl" / "EnemyFloatOperandEclEmission.hpp").read_text(
-        encoding="utf-8"
-    )
-    if "Compiler-emission adapter for EclRun only" not in emission:
-        fail("float-resolver emission adapter must state its narrow ownership")
-    if "0x004105A0" not in emission:
-        fail("float-resolver emission adapter must document its canonical target")
-    if "TH095_MATCH_EXACT" in emission or "DIFFBUILD" in emission:
-        fail("float-resolver emission adapter must not contain a profile split")
-    if len(re.findall(r"\bstruct\s+EnemyFloatOperandView\s*\{", emission)) != 1:
-        fail("float-resolver emission adapter must keep one method-only receiver")
-    if "f32 ResolveFloat(EclRawOperand operand);" not in emission:
-        fail("float-resolver emission adapter lost the historical method decoration")
-    forbidden_storage = ("unknown", "offsetof(", "sizeof(", "targetPadding", "[")
-    for token in forbidden_storage:
-        if token in emission:
-            fail(f"float-resolver emission adapter gained runtime storage: {token}")
+        source = (SRC / filename).read_text(encoding="utf-8")
+        if signature not in source:
+            fail(f"{filename} must resolve operands on the compact enemy")
+    for filename in ("EclRun.cpp", "EclRunHigh.inl"):
+        source = (SRC / "ecl" / filename).read_text(encoding="utf-8")
+        if "EnemyFloatOperandView" in source or "EnemyFloatOperandEclEmission" in source:
+            fail(f"{filename} restored the retired float resolver adapter")
 
 
 def check_photo_straight_laser_packet() -> None:
@@ -3031,6 +4072,7 @@ def check_photo_straight_laser_packet() -> None:
         encoding="utf-8"
     )
     photo_effect = (SRC / "PhotoEffect.cpp").read_text(encoding="utf-8")
+    owner = (SRC / "PhotoStraightLaser.hpp").read_text(encoding="utf-8")
     for path, text in (
         ("ecl/EclRunHigh.inl", high),
         ("ecl/EclRunTargetPhoto.inl", target_photo),
@@ -3049,16 +4091,28 @@ def check_photo_straight_laser_packet() -> None:
         if f"args.{member}" not in target_photo:
             fail(f"RunEcl photo handlers lost canonical packet member: {member}")
 
-    if '#include "PhotoStraightLaserArgs.hpp"' not in photo_effect:
-        fail("normal PhotoEffect must consume the canonical straight-laser packet")
+    if '#include "PhotoStraightLaserArgs.hpp"' not in owner:
+        fail("PhotoStraightLaser.hpp must consume the canonical straight-laser packet")
+    if any(profile in owner for profile in PROFILE_NAMES):
+        fail("PhotoStraightLaser.hpp must declare one profile-independent owner")
     for fact in (
-        "PhotoStraightLaserSpawnArgs spawn;",
-        "static_cast<PhotoStraightLaserSpawnArgs *>(args)",
+        "sizeof(PhotoStraightLaserView) == 0x610",
+        "offsetof(PhotoStraightLaserView, spawn) == 0x50",
+        "offsetof(PhotoStraightLaserView, bodyVm) == 0x78",
+        "offsetof(PhotoStraightLaserView, tailVm) == 0x344",
+    ):
+        if fact not in owner:
+            fail(f"PhotoStraightLaser.hpp lost canonical layout: {fact}")
+    for fact in (
+        '#include "PhotoStraightLaser.hpp"',
+        "static_cast<const PhotoStraightLaserSpawnArgs *>(args)",
         "this->length = this->spawn.initialLength",
         "args.terminalDistance",
     ):
         if fact not in photo_effect:
-            fail(f"normal PhotoEffect lost canonical packet consumer/producer: {fact}")
+            fail(f"PhotoEffect lost canonical packet consumer/producer: {fact}")
+    if (SRC / "PhotoEffectExact.inl").exists():
+        fail("PhotoEffect must keep one shared implementation")
 
     rotating_header = (SRC / "PhotoRotatingLaserArgs.hpp").read_text(
         encoding="utf-8"
@@ -3106,10 +4160,11 @@ def check_photo_rotating_laser_packet() -> None:
     )
     extended = (SRC / "EclExtended.cpp").read_text(encoding="utf-8")
     photo_effect = (SRC / "PhotoEffect.cpp").read_text(encoding="utf-8")
+    owner = (SRC / "PhotoRotatingLaser.hpp").read_text(encoding="utf-8")
     retired_projections = (
-        "struct PhotoEffectArgs",
         "PhotoEffectArgs args;",
         "ExtendedPhotoEffectArgs",
+        "ExtendedPhotoEffectNode",
         "PhotoEffectArgsView",
         "TH095_EFFECT_ANGULAR_VELOCITY",
         "TH095_EFFECT_MAXIMUM_LENGTH",
@@ -3128,6 +4183,8 @@ def check_photo_rotating_laser_packet() -> None:
         ("EclExtended.cpp", extended),
         ("PhotoEffect.cpp", photo_effect),
     ):
+        if re.search(r"\bstruct\s+PhotoEffectArgs\b", text):
+            fail(f"{path} restored the retired PhotoEffectArgs type")
         for token in retired_projections:
             if token in text:
                 fail(f"{path} restored retired rotating-laser projection: {token}")
@@ -3136,8 +4193,6 @@ def check_photo_rotating_laser_packet() -> None:
         fail("RunEcl high declarations must consume the canonical rotating packet")
     if target_photo.count("PhotoRotatingLaserSpawnArgs args;") != 7:
         fail("RunEcl target photo handlers must construct the canonical packet seven times")
-    if high.count("PhotoRotatingLaserSpawnArgs args;") != 7:
-        fail("RunEcl direct body must keep seven canonical rotating packets")
     for member in (
         "velocity.x",
         "angularVelocity",
@@ -3154,28 +4209,41 @@ def check_photo_rotating_laser_packet() -> None:
         if f"args.{member}" not in target_photo:
             fail(f"RunEcl rotating handlers lost canonical packet member: {member}")
 
-    if '#include "PhotoRotatingLaserArgs.hpp"' not in extended:
-        fail("EclExtended must consume the canonical rotating packet")
+    if '#include "PhotoRotatingLaserArgs.hpp"' not in owner:
+        fail("PhotoRotatingLaser.hpp must consume the canonical rotating packet")
+    if any(profile in owner for profile in PROFILE_NAMES):
+        fail("PhotoRotatingLaser.hpp must declare one profile-independent owner")
     for fact in (
-        "PhotoRotatingLaserSpawnArgs spawn;",
+        "sizeof(PhotoRotatingLaserView) == 0x630",
+        "offsetof(PhotoRotatingLaserView, spawn) == 0x50",
+        "offsetof(PhotoRotatingLaserView, bodyVm) == 0x98",
+        "offsetof(PhotoRotatingLaserView, tailVm) == 0x364",
+    ):
+        if fact not in owner:
+            fail(f"PhotoRotatingLaser.hpp lost canonical layout: {fact}")
+    for name, consumer in (
+        ("EclExtended.cpp", extended),
+        ("PhotoEffect.cpp", photo_effect),
+    ):
+        if '#include "PhotoRotatingLaser.hpp"' not in consumer:
+            fail(f"{name} must consume the shared rotating-laser owner")
+    for fact in (
         "PhotoRotatingLaserSpawnArgs args;",
         "locals.args.maximumLength",
         "locals.args.followPhotoTarget",
+        "effect->tailVm.drawEnabled = 0;",
     ):
         if fact not in extended:
             fail(f"EclExtended lost canonical rotating packet producer/owner: {fact}")
 
-    if '#include "PhotoRotatingLaserArgs.hpp"' not in photo_effect:
-        fail("normal PhotoEffect must consume the canonical rotating packet")
     for fact in (
-        "PhotoRotatingLaserSpawnArgs spawn;",
-        "static_cast<PhotoRotatingLaserSpawnArgs *>(args)",
+        "static_cast<const PhotoRotatingLaserSpawnArgs *>(args)",
         "this->spawn.angularVelocity",
         "this->spawn.followPhotoTarget",
         "this->spawn.velocity",
     ):
         if fact not in photo_effect:
-            fail(f"normal PhotoEffect lost canonical rotating packet consumer: {fact}")
+            fail(f"PhotoEffect lost canonical rotating packet consumer: {fact}")
 
 
 def check_small_closed_domains() -> None:
@@ -3205,6 +4273,360 @@ def check_small_closed_domains() -> None:
     )
 
 
+def check_background_anm_owner(source_text: dict[str, str] | None = None) -> None:
+    overrides = source_text or {}
+    texts = {name: source_without_comments(overrides.get(
+        name, (SRC / name).read_text(encoding="utf-8")))
+        for name in ("AnmManager.hpp", "Background.cpp")}
+    owner = texts["AnmManager.hpp"]
+    expected = {
+        "SetMixColorDefault()": "this->useMixColor = 0; this->color.color = 0x80808080;",
+        "SetMixColor(u32 color)": "this->useMixColor = 1; this->color.color = color;",
+    }
+    for signature, statements in expected.items():
+        start = owner.find("void " + signature)
+        if start < 0:
+            fail(f"canonical ANM owner lost {signature}")
+        body = braced_body_after(owner, start, signature)
+        if re.sub(r"\s+", " ", body).strip() != statements:
+            fail(f"canonical ANM {signature} must preserve its ordered flag/color publication")
+    background = texts["Background.cpp"]
+    if "BackgroundAnmManagerView" in background:
+        fail("Background restored a duplicate ANM storage projection")
+    for method in ("SetMixColor", "SetMixColorDefault"):
+        if len(re.findall(r"\bg_AnmManager\s*->\s*" + method + r"\(", background)) != 2:
+            fail(f"Background must publish {method} through the canonical ANM receiver")
+    if re.search(r"BackgroundSetCameraModePhase\(\s*AnmManager\s*\*anmManager\s*,\s*i32 mode\)", background) is None:
+        fail("Background's legacy-byte publication must use the canonical ANM owner")
+    if ("offsetof(AnmManager, cameraMode) == 0x1768" not in owner or
+            "sizeof(((AnmManager *)0)->cameraMode) == 1" not in owner):
+        fail("legacy +0x1768 storage must retain its canonical byte layout")
+
+
+def check_anm_alignment(source_text: dict[str, str] | None = None) -> None:
+    overrides = source_text or {}
+    names = ("AnmAlignment.hpp", "AnmManager.hpp", "AnmManager.cpp",
+             "AnmDrawCore.cpp", "AsciiManager.cpp", "PhotoEffect.cpp")
+    texts = {name: source_without_comments(overrides.get(
+        name, (SRC / name).read_text(encoding="utf-8"))) for name in names}
+    owner = texts["AnmAlignment.hpp"]
+    expected = {"ANM_ALIGNMENT_CENTER": 0, "ANM_ALIGNMENT_START": 1,
+                "ANM_ALIGNMENT_END": 2, "ANM_ALIGNMENT_UNHANDLED": 3}
+    match = re.search(r"enum\s+AnmAlignment\s*\{([^}]+)\}", owner)
+    parts = [part.strip() for part in match[1].split(",") if part.strip()] if match else []
+    entries = [re.fullmatch(r"(ANM_ALIGNMENT_\w+)\s*=\s*(\d+)", part) for part in parts]
+    if (len(parts) != len(expected) or not all(entries) or
+            {entry[1]: int(entry[2]) for entry in entries} != expected):
+        fail("ANM alignment must preserve its complete explicit two-bit domain")
+    if re.search(r"\b(?:TH095_MATCH_EXACT|DIFFBUILD)\b", owner):
+        fail("ANM alignment vocabulary must be profile-independent")
+    for axis in ("X", "Y"):
+        if len(re.findall(r"\bu32\s+alignment" + axis + r"\s*:\s*2\s*;", texts["AnmManager.hpp"])) != 1:
+            fail("AnmManager.hpp: alignment must retain unsigned two-bit storage")
+    if re.search(r"u32\s+scriptDisabled\s*:\s*1\s*;\s*u32\s+alignmentX\s*:\s*2\s*;\s*u32\s+alignmentY\s*:\s*2\s*;\s*u32\s+renderModeBits\s*:\s*4\s*;", texts["AnmManager.hpp"]) is None:
+        fail("canonical ANM alignment must retain physical bits 18..21")
+    if re.search(r"\bANM_OP_ALIGNMENT\s*=\s*65\s*,", texts["AnmManager.hpp"]) is None:
+        fail("alignment opcode must retain serialized value 65")
+    if re.search(r"case\s+ANM_OP_ALIGNMENT\s*:\s*vm->alignmentX\s*=\s*currentInstr->shortArgs\[0\]\s*;\s*vm->alignmentY\s*=\s*currentInstr->shortArgs\[1\]\s*;\s*break\s*;", texts["AnmManager.cpp"]) is None:
+        fail("alignment opcode must retain two literal short operands independent of varMask")
+    dispatch = texts["AnmDrawCore.cpp"]
+    switches = list(re.finditer(r"\bswitch\s*\(\s*vm->alignment[XY]\s*\)", dispatch))
+    if len(switches) != 12:
+        fail("review the six ANM geometry consumers before changing alignment dispatch")
+    for switch in switches:
+        body = braced_body_after(dispatch, switch.start(), "ANM alignment dispatch")
+        if (re.findall(r"\bcase\s+([^:]+):", body) !=
+                ["ANM_ALIGNMENT_START", "ANM_ALIGNMENT_CENTER", "ANM_ALIGNMENT_END"] or
+                re.search(r"\bdefault\s*:", body)):
+            fail("alignment dispatch must preserve its 1/0/2 handlers and absent value-3 handler")
+    writers = {
+        "AnmManager.cpp": [("X", "currentInstr->shortArgs[0]"), ("Y", "currentInstr->shortArgs[1]")],
+        "AsciiManager.cpp": [("X", "ANM_ALIGNMENT_START"), ("Y", "ANM_ALIGNMENT_START")] * 2,
+        "PhotoEffect.cpp": [("X", "ANM_ALIGNMENT_CENTER"), ("Y", "ANM_ALIGNMENT_END")] * 2,
+    }
+    for name in names:
+        actual = [(axis, value.strip()) for axis, value in re.findall(
+            r"\balignment([XY])\s*=(?!=)\s*([^;]+);", texts[name])]
+        if actual != writers.get(name, []):
+            fail(f"{name}: alignment writers left the reviewed producer set")
+    for path in SRC.rglob("*"):
+        if path.suffix not in (".hpp", ".cpp", ".inl"):
+            continue
+        name = path.relative_to(SRC).as_posix()
+        text = texts.get(name)
+        if text is None:
+            text = source_without_comments(path.read_text(encoding="utf-8"))
+            if re.search(r"\balignment[XY]\b", text):
+                fail(f"{name}: review new ANM alignment access before extending this protocol")
+        if re.search(r"\b(?:renderStateA|renderStateB|ANM_OP_RENDER_STATE)\b", text):
+            fail(f"{name}: retired provisional alignment vocabulary returned")
+
+
+def check_anm_blend_mode(source_text: dict[str, str] | None = None) -> None:
+    overrides = source_text or {}
+    names = ("AnmBlendMode.hpp", "AnmManager.hpp", "AnmManager.cpp",
+             "AnmDrawCore.cpp", "Main.cpp", "MainExact.inl", "SupervisorOnUpdate.inl",
+             "ScreenEffectDraw.cpp")
+    texts = {name: source_without_comments(overrides.get(
+        name, (SRC / name).read_text(encoding="utf-8"))) for name in names}
+    owner = texts["AnmBlendMode.hpp"]
+    domains = {
+        "AnmBlendMode": {"ANM_BLEND_ALPHA": 0, "ANM_BLEND_ADDITIVE": 1,
+                         "ANM_BLEND_ADDITIVE_3D_ONLY": 2, "ANM_BLEND_UNHANDLED": 3},
+        "AnmBlendCacheState": {"ANM_BLEND_CACHE_INVALIDATED": 3},
+    }
+    for domain, expected in domains.items():
+        match = re.search(r"enum\s+" + domain + r"\s*\{([^}]+)\}", owner)
+        parts = [part.strip() for part in match[1].split(",") if part.strip()] if match else []
+        entries = [re.fullmatch(r"(ANM_BLEND_\w+)\s*=\s*(0x[0-9a-fA-F]+|\d+)", part) for part in parts]
+        if (len(parts) != len(expected) or not all(entries) or
+                {entry[1]: int(entry[2], 0) for entry in entries} != expected):
+            fail(f"{domain}: preserve the complete explicit destination-blend/cache domain")
+    if re.search(r"\b(?:TH095_MATCH_EXACT|DIFFBUILD)\b", owner):
+        fail("ANM blend vocabulary must be profile-independent")
+    manager = texts["AnmManager.hpp"]
+    if re.search(r"\bu8\s+cachedBlendMode\s*;", manager) is None:
+        fail("AnmManager.hpp: blend cache storage must remain one byte")
+    match = re.search(r"void\s+InvalidateBlendMode\(\)\s*\{([^}]+)\}", manager)
+    if match is None or re.fullmatch(
+        r"\s*this->cachedBlendMode\s*=\s*(?:th095::)?ANM_BLEND_CACHE_INVALIDATED\s*;\s*", match[1]
+    ) is None:
+        fail("AnmManager.hpp: blend invalidation must only store its cache sentinel")
+    if len(re.findall(r"\bu32\s+blendMode\s*:\s*2\s*;", texts["AnmManager.hpp"])) != 1:
+        fail("AnmManager.hpp: preserve the VM selector's unsigned two-bit representation")
+    if "offsetof(AnmManager, cachedBlendMode) == 0x1764" not in texts["AnmManager.hpp"]:
+        fail("ANM blend cache lost its canonical offset assertion")
+    if "this->blendMode = ANM_BLEND_ADDITIVE;" not in texts["AnmManager.hpp"]:
+        fail("ANM additive producer must use its named selector")
+    if re.search(r"case\s+ANM_OP_BLEND_MODE\s*:\s*vm->blendMode\s*=\s*currentInstr->intArgs\[0\]\s*;\s*break\s*;", texts["AnmManager.cpp"]) is None:
+        fail("ANM blend opcode must retain its literal, varMask-independent producer")
+    expected_writes = {
+        "AnmManager.hpp": ["ANM_BLEND_CACHE_INVALIDATED"],
+        "AnmManager.cpp": ["ANM_BLEND_ALPHA"],
+        "AnmDrawCore.cpp": ["vm->blendMode", "vm->blendMode"],
+        "Main.cpp": [], "MainExact.inl": [], "SupervisorOnUpdate.inl": [],
+        "ScreenEffectDraw.cpp": [],
+    }
+    for name, expected in expected_writes.items():
+        writes = re.findall(r"\bcachedBlendMode\s*=(?!=)\s*([^;]+);", texts[name])
+        if [value.strip().removeprefix("th095::") for value in writes] != expected:
+            fail(f"{name}: blend-cache writers left the closed protocol")
+    for suffix, expected in (
+        ("3D", [("ANM_BLEND_ALPHA", "D3DBLEND_INVSRCALPHA"), ("ANM_BLEND_ADDITIVE", "D3DBLEND_ONE"), ("ANM_BLEND_ADDITIVE_3D_ONLY", "D3DBLEND_ONE")]),
+        ("", [("ANM_BLEND_ALPHA", "D3DBLEND_INVSRCALPHA"), ("ANM_BLEND_ADDITIVE", "D3DBLEND_ONE")]),
+    ):
+        signature = "void AnmManager::SetRenderStateForVm" + suffix + "(AnmVm *vm)"
+        text = texts["AnmDrawCore.cpp"]
+        body = braced_body_after(text, text.index(signature), signature)
+        cases = re.findall(r"\bcase\s+([^:]+):", body)
+        handlers = re.findall(r"case\s+(ANM_BLEND_\w+)\s*:\s*g_Supervisor.d3dDevice->SetRenderState\(\s*D3DRS_DESTBLEND\s*,\s*(D3DBLEND_\w+)\s*\)\s*;\s*break\s*;", body)
+        if [case.strip() for case in cases] != [case for case, _ in expected] or handlers != expected:
+            fail(f"{signature}: preserve the distinct 2D/3D destination-state dispatch")
+    for path in SRC.rglob("*"):
+        if path.suffix not in (".hpp", ".cpp", ".inl"):
+            continue
+        name = path.relative_to(SRC).as_posix()
+        text = texts.get(name)
+        if text is None:
+            text = source_without_comments(path.read_text(encoding="utf-8"))
+            if re.search(r"\b(?:cachedBlendMode|blendMode)\b", text):
+                fail(f"{name}: review new ANM blend access before extending this closed protocol")
+        if re.search(r"\b(?:currentBlendMode|ClearBlendMode|AnmBlendMode_Unset|AnmBlendMode_Normal|AnmBlendMode_Additive)\b", text):
+            fail(f"{name}: retired blend-cache/legacy-domain vocabulary returned")
+
+
+def check_anm_draw_path(source_text: dict[str, str] | None = None) -> None:
+    overrides = source_text or {}
+    names = ("AnmDrawPath.hpp", "AnmManager.hpp", "AnmManager.cpp",
+             "AnmDrawCore.cpp", "Main.cpp", "MainExact.inl", "SupervisorOnUpdate.inl",
+             "ScreenEffectDraw.cpp")
+    texts = {name: source_without_comments(overrides.get(
+        name, (SRC / name).read_text(encoding="utf-8"))) for name in names}
+    owner = texts["AnmDrawPath.hpp"]
+    expected = {
+        "ANM_DRAW_PATH_INITIAL": 0,
+        "ANM_DRAW_PATH_BUFFERED_QUADS": 1,
+        "ANM_DRAW_PATH_STREAMED_QUAD": 2,
+        "ANM_DRAW_PATH_IMMEDIATE_VERTICES": 3,
+        "ANM_DRAW_PATH_INVALIDATED": 255,
+    }
+    declaration = re.search(r"enum\s+AnmDrawPath\s*\{([^}]+)\}", owner)
+    parts = [part.strip() for part in declaration[1].split(",") if part.strip()] if declaration else []
+    entries = re.findall(r"\b(ANM_DRAW_PATH_\w+)\s*=\s*(0x[0-9a-fA-F]+|\d+)\b", owner)
+    if len(parts) != len(expected) or len(entries) != len(expected) or {name: int(value, 0) for name, value in entries} != expected:
+        fail("ANM draw-path domain must retain its five explicit values")
+    if re.search(r"\b(?:TH095_MATCH_EXACT|DIFFBUILD)\b", owner):
+        fail("ANM draw-path vocabulary must be profile-independent")
+    manager = texts["AnmManager.hpp"]
+    if re.search(r"\bu8\s+cachedDrawPath\s*;", manager) is None:
+        fail("AnmManager.hpp: ANM draw-path storage must remain one byte")
+    match = re.search(r"void\s+InvalidateDrawPath\(\)\s*\{([^}]+)\}", manager)
+    if match is None or re.fullmatch(
+        r"\s*this->cachedDrawPath\s*=\s*(?:th095::)?ANM_DRAW_PATH_INVALIDATED\s*;\s*", match[1]
+    ) is None:
+        fail("AnmManager.hpp: draw-path invalidation must only publish its byte sentinel")
+    if "offsetof(AnmManager, cachedDrawPath) == 0x1766" not in texts["AnmManager.hpp"]:
+        fail("ANM draw-path cache lost its canonical offset assertion")
+    expected_writes = {
+        "AnmManager.hpp": ["ANM_DRAW_PATH_INVALIDATED"],
+        "AnmManager.cpp": ["ANM_DRAW_PATH_INITIAL"],
+        "AnmDrawCore.cpp": ["ANM_DRAW_PATH_BUFFERED_QUADS", "ANM_DRAW_PATH_STREAMED_QUAD",
+                            "ANM_DRAW_PATH_IMMEDIATE_VERTICES", "ANM_DRAW_PATH_IMMEDIATE_VERTICES"],
+        "Main.cpp": [], "MainExact.inl": [], "SupervisorOnUpdate.inl": [],
+        "ScreenEffectDraw.cpp": [],
+    }
+    for name, text in texts.items():
+        if re.search(r"\b(?:currentVertexShader|ClearVertexShader|AnmVertexShader)\b", text):
+            fail(f"{name}: retired shader-handle vocabulary returned")
+        if name in expected_writes:
+            writes = re.findall(r"\bcachedDrawPath\s*=(?!=)\s*([^;]+);", text)
+            writes = [value.removeprefix("th095::").strip() for value in writes]
+            if writes != expected_writes[name]:
+                fail(f"{name}: draw-path writers must use the closed named domain")
+    for name in ("Main.cpp", "MainExact.inl"):
+        if texts[name].count('#include "SupervisorOnUpdate.inl"') != 1 or "Supervisor::OnUpdate(void *arg)" in texts[name]:
+            fail(f"{name}: frame update must use the shared callback")
+    update = texts["SupervisorOnUpdate.inl"]
+    invalidate = "g_AnmManager->InvalidateDrawPath();"
+    if update.count(invalidate) != 1 or not re.search(
+        r"if \(g_AnmManager->ServicePreloadedAnims\(\) != ZUN_SUCCESS\)\s*"
+        r"return 4;\s*g_AnmManager->InvalidateDrawPath\(\);",
+        update,
+    ):
+        fail("the frame update must invalidate the draw path after successful preload service")
+    comparisons = re.findall(r"cachedDrawPath\s*!=\s*([^\s)]+)", texts["AnmDrawCore.cpp"])
+    if comparisons != expected_writes["AnmDrawCore.cpp"]:
+        fail("ANM draw-path consumers must use their named submission paths")
+    for signature in ("void AnmManager::FlushVertexBuffer()", "void AnmManager::ClearVertexBuffer()"):
+        text = texts["AnmManager.cpp"]
+        if "cachedDrawPath" in braced_body_after(text, text.index(signature), signature):
+            fail("ANM batch flush/clear must not publish a draw-path cache value")
+    for path in SRC.rglob("*"):
+        if path.suffix in (".hpp", ".cpp", ".inl") and path.relative_to(SRC).as_posix() not in texts:
+            text = source_without_comments(path.read_text(encoding="utf-8"))
+            if re.search(r"\b(?:cachedDrawPath|currentVertexShader|ClearVertexShader|AnmVertexShader)\b", text):
+                fail(f"{path.relative_to(SRC)}: review new ANM draw-path access before extending the closed protocol")
+
+
+def check_anm_batch_vertices(source_text: dict[str, str] | None = None) -> None:
+    overrides = source_text or {}
+    names = ("AnmVertex.hpp", "Main.hpp", "MainExact.hpp", "AnmManager.hpp", "AnmManager.cpp", "AnmDrawCore.cpp")
+    texts = {name: source_without_comments(overrides.get(name, (SRC / name).read_text(encoding="utf-8"))) for name in names}
+    owner = texts["AnmVertex.hpp"]
+    if re.search(r"\b(?:TH095_MATCH_EXACT|DIFFBUILD)\b", owner):
+        fail("ANM batch wire restored a profile-selected declaration")
+    packet = re.search(r"struct\s+AnmVertex\s*\{([^}]+)\}", owner, re.DOTALL)
+    if packet is None or re.sub(r"\s+", " ", packet[1]).strip() != "Float3 position; f32 rhw; ZunColor diffuse; Float2 uv;":
+        fail("ANM batch wire lost canonical position/RHW/BGRA/UV fields")
+    if re.search(r"u8\s+b;\s*u8\s+g;\s*u8\s+r;\s*u8\s+a;", owner) is None:
+        fail("ANM batch wire lost its little-endian BGRA byte order")
+    for assertion in (
+        r"sizeof\(AnmVertex\)\s*==\s*0x1c", r"offsetof\(AnmVertex,\s*position\)\s*==\s*0",
+        r"offsetof\(AnmVertex,\s*rhw\)\s*==\s*0x0c", r"offsetof\(AnmVertex,\s*diffuse\)\s*==\s*0x10",
+        r"offsetof\(AnmVertex,\s*uv\)\s*==\s*0x14",
+    ):
+        if re.search(assertion, owner) is None:
+            fail("ANM batch wire lost a target layout assertion")
+    for name, source in texts.items():
+        if "VertexTex1DiffuseXyzrhw" in source:
+            fail("ANM batch restored the duplicate flat vertex declaration")
+        if name != "AnmVertex.hpp" and re.search(r"(?:struct\s+AnmVertex|union\s+ZunColor)\s*\{", source):
+            fail("ANM batch restored a second canonical wire/color owner")
+    for name in ("Main.hpp", "MainExact.hpp"):
+        if '#include "AnmVertex.hpp"' not in texts[name]:
+            fail("Main lost the shared ANM batch wire declaration")
+    manager = texts["AnmManager.hpp"]
+    if re.search(r"AnmVertex\s+vertexBuffer\[0x20000\]", manager) is None:
+        fail("ANM batch lost its target vertex-buffer representation")
+    draw = texts["AnmDrawCore.cpp"]
+    if any(name in draw for name in ("TH095_MATCH_EXACT", "DIFFBUILD", "TH095_ANM_DRAW_INNER_")):
+        fail("ANM draw flags restored a profile-selected spelling")
+    flag_enum = re.search(r"enum\s+AnmDrawInnerFlags\s*\{([^}]+)\}", draw, re.DOTALL)
+    expected_flags = [("ANM_DRAW_INNER_DEFAULT", "0"), ("ANM_DRAW_INNER_ROUND_TO_HALF_PIXEL", "1"), ("ANM_DRAW_INNER_PRESERVE_VERTEX_DIFFUSE", "2")]
+    if flag_enum is None or re.findall(r"(ANM_DRAW_INNER_\w+)\s*=\s*(\d+)", flag_enum[1]) != expected_flags:
+        fail("ANM draw flags lost the shared 0/round/preserve domain")
+    if re.search(r"reinterpret_cast<ZunColor\s*\*>", draw):
+        fail("ANM batch restored cast-based color access")
+    for i, source in enumerate((0, 1, 2, 1, 2, 3)):
+        if f"this->vertexBufferEndPtr[{i}] = vertices[{source}];" not in draw:
+            fail("ANM batch lost its target quad-to-triangle expansion")
+    if "this->vertexBufferEndPtr += 6;" not in draw or "this->spritesToDraw++;" not in draw:
+        fail("ANM batch lost its six-vertex/one-sprite advance")
+    flush = texts["AnmManager.cpp"]
+    if re.search(r"SetVertexShader\(D3DFVF_XYZRHW\s*\|\s*D3DFVF_DIFFUSE\s*\|\s*D3DFVF_TEX1\)", flush) is None:
+        fail("ANM batch flush mixed its XYZRHW/diffuse/TEX1 namespace")
+    if re.search(r"D3DPT_TRIANGLELIST,\s*this->spritesToDraw\s*\*\s*2,\s*this->vertexBufferStartPtr,\s*sizeof\(AnmVertex\)", flush) is None:
+        fail("ANM batch flush lost its pending-span/28-byte submission")
+
+
+def check_anm_quad_vertices(source_text: dict[str, str] | None = None) -> None:
+    overrides = source_text or {}
+    names = ("AnmQuadVertex.hpp", "AnmManager.hpp", "AnmVertexBuffer.cpp", "AnmDrawCore.cpp")
+    texts = {name: source_without_comments(overrides.get(name, (SRC / name).read_text(encoding="utf-8"))) for name in names}
+    owner, manager, setup, draw = (texts[name] for name in names)
+    for source in (owner, setup):
+        if re.search(r"\b(?:TH095_MATCH_EXACT|DIFFBUILD)\b", source):
+            fail("ANM quad restored a profile-selected owner or producer")
+    for source in (owner, manager, setup, draw):
+        if re.search(r"\b(?:VertexDiffuseXyzrhw|untexturedVertices|AnmVertexBufferSourceView|AnmBackgroundQuadVertexView)\b", source):
+            fail("ANM quad restored an untextured/diffuse carrier or cast projection")
+    for name, fields in (
+        ("AnmQuadVertex", (r"Float3\s+position\s*;", r"Float2\s+textureUV\s*;")),
+        ("AnmQuadVertexCopy", (r"Float3\s+position\s*;", r"u32\s+unknown00c\s*;", r"Float2\s+textureUV\s*;")),
+    ):
+        packet = re.search(r"struct\s+" + name + r"\s*\{([^}]+)\}", owner, re.DOTALL)
+        if packet is None or not all(re.search(field, packet.group(1)) for field in fields):
+            fail("ANM quad lost a distinct XYZ/UV wire owner")
+    for assertion in (
+        r"sizeof\(AnmQuadVertex\)\s*==\s*0x14",
+        r"offsetof\(AnmQuadVertex,\s*textureUV\)\s*==\s*0x0c",
+        r"sizeof\(AnmQuadVertexCopy\)\s*==\s*0x18",
+        r"offsetof\(AnmQuadVertexCopy,\s*unknown00c\)\s*==\s*0x0c",
+        r"offsetof\(AnmQuadVertexCopy,\s*textureUV\)\s*==\s*0x10",
+    ):
+        if re.search(assertion, owner) is None:
+            fail("ANM quad lost a target wire-layout assertion")
+    if '#include "AnmQuadVertex.hpp"' not in manager or re.search(r"AnmQuadVertex\s+quadVertices\[4\]", manager) is None:
+        fail("ANM manager lost its canonical XYZ/UV storage")
+    if "0x3f800000" in setup or re.search(r"\.unknown00c\s*=", setup):
+        fail("ANM quad restored a float bit-pattern literal or wrote the unknown copy word")
+    for i in range(4):
+        for component in ("x", "y"):
+            assignment = f"g_BackgroundQuadVertices[{i}].textureUV.{component} = this->quadVertices[{i}].textureUV.{component};"
+            if assignment not in setup:
+                fail("ANM quad lost direct typed UV publication")
+    if re.search(r"CreateVertexBuffer\(\s*sizeof\(this->quadVertices\),\s*0,\s*D3DFVF_XYZ\s*\|\s*D3DFVF_TEX1", setup) is None:
+        fail("ANM quad mixed its XYZ/TEX1 vertex-buffer format")
+    if re.search(r"SetStreamSource\(\s*0,\s*g_AnmManager->quadVertexBuffer,\s*sizeof\(AnmQuadVertex\)\)", setup) is None:
+        fail("ANM SetupVertexBuffer lost the target global-manager binding")
+    direct = draw.split("ZunResult AnmManager::Draw3D", 1)[-1].split("#undef textureMatrix", 1)[0]
+    if re.search(r"SetStreamSource\(\s*0,\s*this->quadVertexBuffer,\s*sizeof\(AnmQuadVertex\)\)", direct) is None:
+        fail("ANM Draw3D lost its receiver's XYZ/UV stream")
+    if re.search(r"D3DXVec4Transform\(\s*&transformedVertices\[draw.i\],\s*reinterpret_cast<D3DXVECTOR4\s*\*>\(\s*&this->quadVertices\[draw.i\]\)", draw) is None:
+        fail("ANM DrawMode7 lost its target U-as-W source read")
+
+
+def check_screen_effect_quad_wire(source_text: str | None = None) -> None:
+    source = source_text if source_text is not None else (SRC / "ScreenEffectDraw.cpp").read_text(encoding="utf-8")
+    clean = source_without_comments(source)
+    if any(name in clean for name in ("ScreenEffectDrawExact.inl", "ScreenEffectSupervisorView", "ScreenEffectAnmManagerView", "ScreenEffectFloat3", "TH095_MATCH_EXACT", "DIFFBUILD")):
+        fail("ScreenEffect quad restored a selected body or partial runtime owner")
+    if '#include "AnmManager.hpp"' not in clean:
+        fail("ScreenEffect quad lost the canonical ANM/Supervisor declarations")
+    packet = re.search(r"struct\s+ScreenEffectQuadVertex\s*\{([^}]+)\}", clean, re.DOTALL)
+    if packet is None or not all(re.search(pattern, packet.group(1)) for pattern in (
+        r"\bFloat3\s+position\s*;", r"\b(?:float|f32)\s+rhw\s*;", r"\b(?:unsigned\s+int|u32)\s+diffuse\s*;",
+    )):
+        fail("ScreenEffect quad lost its Float3/RHW/diffuse wire representation")
+    for assertion in (r"sizeof\(ScreenEffectQuadVertex\)\s*==\s*0x14", r"offsetof\(ScreenEffectQuadVertex,\s*rhw\)\s*==\s*0x0c", r"offsetof\(ScreenEffectQuadVertex,\s*diffuse\)\s*==\s*0x10"):
+        if re.search(assertion, clean) is None:
+            fail("ScreenEffect quad lost a target wire-layout assertion")
+    if re.search(r"SetVertexShader\(\s*D3DFVF_XYZRHW\s*\|\s*D3DFVF_DIFFUSE\s*\)", clean) is None:
+        fail("ScreenEffect quad mixed its XYZRHW/diffuse namespace with another FVF")
+    if re.search(r"D3DPT_TRIANGLESTRIP,\s*2,\s*vertices,\s*sizeof\(ScreenEffectQuadVertex\)", clean) is None:
+        fail("ScreenEffect quad lost its four-vertex/20-byte external packet binding")
+
+
 def main() -> int:
     check_profile_selector_debt()
     check_profile_selected_declaration_debt()
@@ -3212,8 +4634,17 @@ def main() -> int:
         print("closed profile selector/declaration debt OK")
         return 0
     check_anm_opcode_protocol()
+    check_anm_vm_draw_modes()
+    check_anm_vm_draw_layers()
     check_background_protocol()
     check_background_owner()
+    check_screen_effect_quad_wire()
+    check_anm_quad_vertices()
+    check_anm_batch_vertices()
+    check_anm_draw_path()
+    check_anm_blend_mode()
+    check_background_anm_owner()
+    check_anm_alignment()
     check_ecl_type_boundaries()
     check_ecl_extended_type_boundaries()
     check_photo_bullet_owner()
@@ -3222,6 +4653,7 @@ def main() -> int:
     check_file_system_api_owner()
     check_rng_owner()
     check_midi_output_owner()
+    check_supervisor_declaration_owner()
     check_replay_scan_worker_owner()
     check_game_configuration_owner()
     check_supervisor_flags_owner()
@@ -3233,13 +4665,34 @@ def main() -> int:
     check_supervisor_startup_phase_owner()
     check_supervisor_fog_cache_owner()
     check_front_end_timer_owner()
+    check_scene_select_front_end_prefix_owner()
+    check_scene_select_best_shot_record_access()
+    check_scene_select_color_interpolation_owner()
+    check_scene_select_cursor_count_owner()
+    check_front_end_transition_vm_owner()
+    check_front_end_requested_state_owner()
+    check_front_end_flags_owner()
+    check_front_end_scene_queue_owner()
+    check_scene_value_queue_owner()
+    check_scene_preview_data_queue_owner()
+    check_scene_queue_word_access()
+    check_game_window_render_boundary()
+    check_supervisor_fps_boundary()
+    check_supervisor_input_setup_boundary()
+    check_supervisor_input_selection()
+    check_supervisor_axis_range()
+    check_worker_thread_start_boundary()
+    check_primary_worker_signal_bindings()
+    check_scene_asset_wait_protocol()
+    check_front_end_pending_texture_owner()
     check_photo_enemy_owner()
     check_photo_game_task_ecl_owner()
     check_photo_stage_owner()
     check_photo_card_info_owner()
     check_photo_camera_state_owner()
     check_ecl_photo_player_owner()
-    check_ecl_float_resolver_boundary()
+    check_ecl_comparison_dispatch()
+    check_ecl_resolver_owner()
     check_photo_straight_laser_packet()
     check_photo_rotating_laser_packet()
     check_small_closed_domains()
@@ -3249,12 +4702,13 @@ def main() -> int:
     print("  canonical ANM opcode domain: -1..87 explicit")
     print("  Background stage opcode dispatch: 15/15 named")
     print("  Background owner: one profile-independent 0x201C declaration")
-    print("  normal ECL types: canonical ANM, Supervisor, and Background owners")
+    print("  ScreenEffect quad: shared Float3, 20-byte XYZRHW/diffuse wire and canonical parents")
+    print("  ECL types: shared ANM, Supervisor, and Background owners")
     print("  EclExtended normal types: canonical ANM, Float3, Effect, BulletInf, EnemyInf, PlayerInf, Camera, and PhotoGameTask owners")
     print("  BulletInf owner: one profile-independent 0x27C5B8 declaration")
     print("  SoundPlayer owner: one canonical class declaration and direct shared-body consumers")
     print("  GameErrorContext owner: one canonical struct declaration and global storage")
-    print("  FileSystem API: canonical namespace owner with frozen MainExact boundary")
+    print("  FileSystem API: one namespace declaration shared by both Main builds")
     print("  RNG owner: one canonical class declaration and two Global.cpp states")
     print("  MidiOutput owner: one 0x300 layout plus one shared fieldless API adapter")
     print("  ReplayScanWorker owner: one shared layout over three distinct storages")
@@ -3268,15 +4722,25 @@ def main() -> int:
     print("  Supervisor startup phase: one shared TH095 0/1/2 domain at +0x660")
     print("  Supervisor fog cache: one shared TH095 0/1/255 domain at +0x768")
     print("  FrontEnd timers: one shared ZunTimer type with target-order reset helper")
+    print("  Scene Select best-shot preview: typed record fields in the shared update")
+    print("  Scene Select VM colors: one shared interpolation ABI view")
+    print("  Front-end cursor: one shared layout and movement/history body")
+    print("  FrontEnd VM storage: 154 menu slots followed by mission data, plus preview and transition handles")
+    print("  FrontEnd requested states: one shared explicit 0..9 domain")
+    print("  FrontEnd flags: one shared owner for bits 0..5")
+    print("  FrontEnd scene queues: nine typed owners and post-queue cleanup in both profiles")
+    print("  Preview data queue: native address words, signed counts, and shared publication")
+    print("  Raw front-end queue: one 18-word owner with explicit count/capacity metadata")
+    print("  FrontEnd pending texture data: shared native-pointer columns and shift transition")
     print("  EnemyInf owner: one profile-independent 0x26AE30 declaration")
-    print("  compact enemy ECL access: four resolvers, RunEcl, and EclExtended share one path")
-    print("  ECL task state: canonical profile-independent 0x124 owner and shared bit-9/10 bridge")
+    print("  compact enemy ECL access: four resolvers, RunEcl, and EclExtended use typed fields")
+    print("  ECL task state: canonical profile-independent 0x124 owner shared by both ECL profiles")
     print("  Photo stage: canonical profile-independent 0x25730 owner")
     print("  CardInf: canonical profile-independent 0x68 owner")
     print("  PhotoCamera state: shared mode/handle/loaded-ANM/flags/focus representation")
     print("  PlayerInf runtime: profile-independent owner shared by PhotoCamera, PhotoStage, and ECL")
-    print("  RunEcl camera limit/angles: canonical PlayerInf owner with method-only emission adapter")
-    print("  RunEcl float resolver: canonical normal method with method-only emission adapter")
+    print("  RunEcl and EclExtended camera access: canonical PlayerInf owner")
+    print("  ECL resolvers: four compact-enemy entry points in both profiles")
     print("  straight photo effect: one profile-independent 0x28-byte packet owner")
     print("  rotating photo effect: one profile-independent 0x48-byte packet owner")
     print("  Replay manager, color mode, and viewport domains: explicit")

@@ -1,47 +1,14 @@
 #include "AnmManager.hpp"
-#if !defined(DIFFBUILD) && !defined(TH095_MATCH_EXACT)
-#include "AnmVmLifecycle.hpp"
-#endif
 #include "diffbuild.hpp"
 
 namespace th095
 {
 
-#if defined(TH095_MATCH_EXACT) || defined(DIFFBUILD)
-#define ownedRenderData generatedVertices
-#endif
-
-#if defined(TH095_MATCH_EXACT) || defined(DIFFBUILD)
-#define TH095_ANM_VM_DRAW_AXIS_ALIGNED_ROUNDED 0
-#define TH095_ANM_VM_DRAW_2D 1
-#define TH095_ANM_VM_DRAW_AXIS_ALIGNED_SUBPIXEL 2
-#define TH095_ANM_VM_DRAW_2D_VARIANT_3 3
-#define TH095_ANM_VM_DRAW_CAMERA_FACING_QUAD 4
-#define TH095_ANM_VM_DRAW_PROJECTED_3D_QUAD 5
-#define TH095_ANM_VM_DRAW_CAMERA_FACING_PHOTO_BLEND 6
-#define TH095_ANM_VM_DRAW_PROJECTED_3D_PHOTO_BLEND 7
-#define TH095_ANM_VM_DRAW_DIRECT_3D 8
-#define TH095_ANM_VM_DRAW_GENERATED_VERTEX_STRIP 9
-#define TH095_ANM_VM_DRAW_PULSING_RADIAL_TRAIL 10
-#else
-#define TH095_ANM_VM_DRAW_AXIS_ALIGNED_ROUNDED ANM_VM_DRAW_MODE_AXIS_ALIGNED_ROUNDED
-#define TH095_ANM_VM_DRAW_2D ANM_VM_DRAW_MODE_2D
-#define TH095_ANM_VM_DRAW_AXIS_ALIGNED_SUBPIXEL ANM_VM_DRAW_MODE_AXIS_ALIGNED_SUBPIXEL
-#define TH095_ANM_VM_DRAW_2D_VARIANT_3 ANM_VM_DRAW_MODE_2D_VARIANT_3
-#define TH095_ANM_VM_DRAW_CAMERA_FACING_QUAD ANM_VM_DRAW_MODE_CAMERA_FACING_QUAD
-#define TH095_ANM_VM_DRAW_PROJECTED_3D_QUAD ANM_VM_DRAW_MODE_PROJECTED_3D_QUAD
-#define TH095_ANM_VM_DRAW_CAMERA_FACING_PHOTO_BLEND ANM_VM_DRAW_MODE_CAMERA_FACING_PHOTO_BLEND
-#define TH095_ANM_VM_DRAW_PROJECTED_3D_PHOTO_BLEND ANM_VM_DRAW_MODE_PROJECTED_3D_PHOTO_BLEND
-#define TH095_ANM_VM_DRAW_DIRECT_3D ANM_VM_DRAW_MODE_DIRECT_3D
-#define TH095_ANM_VM_DRAW_GENERATED_VERTEX_STRIP ANM_VM_DRAW_MODE_GENERATED_VERTEX_STRIP
-#define TH095_ANM_VM_DRAW_PULSING_RADIAL_TRAIL ANM_VM_DRAW_MODE_PULSING_RADIAL_TRAIL
-#endif
-
 // Target address 0x004CA1B8 is the process-wide manager pointer.  TH08 places
 // the equivalent storage in AnmManager.cpp, and TH095 WinMain assigns and
 // clears this same pointer around the manager lifetime.
 DIFFABLE_STATIC(AnmManager *, g_AnmManager);
-DIFFABLE_STATIC_ARRAY(VertexTex1DiffuseXyzrhw, 4, g_AnmTexturedVertices);
+DIFFABLE_STATIC_ARRAY(AnmVertex, 4, g_AnmTexturedVertices);
 DIFFABLE_STATIC_ARRAY(VertexTex1Xyzrhw, 4, g_AnmTexturedVerticesNoDiffuse);
 
 // The target's single animation/game-time scale lives at 0x004BDED8 and is
@@ -455,9 +422,9 @@ i32 AnmManager::ExecuteScript(AnmVm *vm)
         case ANM_OP_VISIBLE:
             vm->visible = currentInstr->intArgs[0];
             break;
-        case ANM_OP_RENDER_STATE:
-            vm->renderStateA = currentInstr->shortArgs[0];
-            vm->renderStateB = currentInstr->shortArgs[1];
+        case ANM_OP_ALIGNMENT:
+            vm->alignmentX = currentInstr->shortArgs[0];
+            vm->alignmentY = currentInstr->shortArgs[1];
             break;
         case ANM_OP_U_SCROLL:
             vm->uvScrollVel.x = GET_FLOAT_VAR(0);
@@ -546,7 +513,7 @@ i32 AnmManager::ExecuteScript(AnmVm *vm)
             vm->renderModeBits = currentInstr->intArgs[0];
             switch (vm->renderModeBits)
             {
-            case TH095_ANM_VM_DRAW_PULSING_RADIAL_TRAIL:
+            case ANM_VM_DRAW_MODE_PULSING_RADIAL_TRAIL:
                 vm->InitializePulsingRadialTrail();
                 break;
             }
@@ -558,7 +525,7 @@ i32 AnmManager::ExecuteScript(AnmVm *vm)
             vm->positionOffset.z = 0.0f;
             break;
         case ANM_OP_ALLOC_VERTICES:
-            vm->renderModeBits = TH095_ANM_VM_DRAW_GENERATED_VERTEX_STRIP;
+            vm->renderModeBits = ANM_VM_DRAW_MODE_GENERATED_VERTEX_STRIP;
             vm->ownedRenderData = malloc(GET_INT_VAR(0) * sizeof(AnmVertex) * 2);
             break;
         case ANM_OP_I_SET:
@@ -656,24 +623,16 @@ i32 AnmManager::ExecuteScript(AnmVm *vm)
             *GET_FLOAT_VAR_PTR(0) = AddNormalizeAngle(GET_FLOAT_VAR(0), 0.0f);
             break;
         case ANM_OP_FLAG28:
-#if defined(DIFFBUILD) || defined(TH095_MATCH_EXACT)
-            vm->flag28 = currentInstr->byteArgs[0];
-#else
             vm->bypassPhotoGameSuppression = currentInstr->byteArgs[0];
-#endif
             break;
-        case ANM_OP_RENDER_BYTE:
-            vm->renderMode = currentInstr->byteArgs[0];
+        case ANM_OP_DRAW_LAYER:
+            vm->drawLayer = currentInstr->byteArgs[0];
             break;
         case ANM_OP_USE_SECONDARY_COLOR:
             vm->useSecondaryColor = currentInstr->byteArgs[0];
             break;
         case ANM_OP_FLAG27:
-#if defined(DIFFBUILD) || defined(TH095_MATCH_EXACT)
-            vm->flag27 = currentInstr->byteArgs[0];
-#else
             vm->rotateWithBulletAngle = currentInstr->byteArgs[0];
-#endif
             break;
         case ANM_OP_ALTERNATE_RNG:
             vm->useAlternateRng = currentInstr->byteArgs[0];
@@ -870,7 +829,7 @@ stop:
     else if (vm->uvScrollPos.y < 0.0f)
         vm->uvScrollPos.y += 1.0f;
 
-    if (vm->renderModeBits == TH095_ANM_VM_DRAW_GENERATED_VERTEX_STRIP)
+    if (vm->renderModeBits == ANM_VM_DRAW_MODE_GENERATED_VERTEX_STRIP)
     {
         i32 meshVertexCount;
         f32 texV;
@@ -946,7 +905,7 @@ void AnmManager::FlushVertexBuffer()
     g_Supervisor.d3dDevice->SetTextureStageState(0, D3DTSS_COLORARG2, D3DTA_DIFFUSE);
     g_Supervisor.d3dDevice->SetVertexShader(D3DFVF_XYZRHW | D3DFVF_DIFFUSE | D3DFVF_TEX1);
     g_Supervisor.d3dDevice->DrawPrimitiveUP(D3DPT_TRIANGLELIST, this->spritesToDraw * 2,
-                                            this->vertexBufferStartPtr, sizeof(VertexTex1DiffuseXyzrhw));
+                                            this->vertexBufferStartPtr, sizeof(AnmVertex));
     this->vertexBufferStartPtr = this->vertexBufferEndPtr;
     this->spritesToDraw = 0;
     this->flushesThisFrame++;
@@ -969,23 +928,23 @@ AnmManager::AnmManager()
     g_AnmTexturedVerticesNoDiffuse[3].u = 1.0f;
     g_AnmTexturedVerticesNoDiffuse[3].v = 1.0f;
 
-    g_AnmTexturedVertices[0].w = g_AnmTexturedVertices[1].w =
-        g_AnmTexturedVertices[2].w = g_AnmTexturedVertices[3].w = 1.0f;
-    g_AnmTexturedVertices[0].u = 0.0f;
-    g_AnmTexturedVertices[0].v = 0.0f;
-    g_AnmTexturedVertices[1].u = 1.0f;
-    g_AnmTexturedVertices[1].v = 0.0f;
-    g_AnmTexturedVertices[2].u = 0.0f;
-    g_AnmTexturedVertices[2].v = 1.0f;
-    g_AnmTexturedVertices[3].u = 1.0f;
-    g_AnmTexturedVertices[3].v = 1.0f;
+    g_AnmTexturedVertices[0].rhw = g_AnmTexturedVertices[1].rhw =
+        g_AnmTexturedVertices[2].rhw = g_AnmTexturedVertices[3].rhw = 1.0f;
+    g_AnmTexturedVertices[0].uv.x = 0.0f;
+    g_AnmTexturedVertices[0].uv.y = 0.0f;
+    g_AnmTexturedVertices[1].uv.x = 1.0f;
+    g_AnmTexturedVertices[1].uv.y = 0.0f;
+    g_AnmTexturedVertices[2].uv.x = 0.0f;
+    g_AnmTexturedVertices[2].uv.y = 1.0f;
+    g_AnmTexturedVertices[3].uv.x = 1.0f;
+    g_AnmTexturedVertices[3].uv.y = 1.0f;
 
     this->quadVertexBuffer = NULL;
     this->currentTexture = NULL;
-    this->currentBlendMode = 0;
+    this->cachedBlendMode = ANM_BLEND_ALPHA;
     this->currentColorOp = 0;
     this->currentTextureFactor = 1;
-    this->currentVertexShader = 0;
+    this->cachedDrawPath = ANM_DRAW_PATH_INITIAL;
     this->cameraMode = 0xff;
     this->disableZWrite = 0;
     this->captureAnmIdx = -1;
@@ -1034,27 +993,20 @@ AnmManager::AnmManager()
 
 AnmManager::~AnmManager()
 {
-#if defined(DIFFBUILD) || defined(TH095_MATCH_EXACT)
-    AnmVmListNode *next;
-    AnmVmListNode *node;
-#else
     AnmVm *next;
     AnmVm *node;
-#endif
 
     node = this->vmListHead;
     while (node != NULL)
     {
         next = node->next;
-#if !defined(DIFFBUILD) && !defined(TH095_MATCH_EXACT)
-        reinterpret_cast<AnmManagerVmLifecycleView *>(this)->RemoveVm(
-            reinterpret_cast<AnmVmDeleteView *>(node));
-#else
-        this->RemoveVmListNode(node);
-#endif
+        this->RemoveVm(node);
         node = next;
     }
 }
+
+// PhotoBulletVector has the same three-float layout and shares this x/y writer.
+#pragma comment(linker, "/alternatename:?FromAngleMagnitude@PhotoBulletVector@th095@@QAEXMM@Z=?FromAngleMagnitude@Float3@th095@@QAEXMM@Z")
 
 // This pinned x86 reconstruction deliberately uses the target's single x87
 // FSINCOS sequence.  Equivalent C/C++ calls make VC7.1 emit separate CRT
@@ -1093,25 +1045,25 @@ ZunResult AnmManager::Draw(AnmVm *vm)
 
     switch (vm->renderModeBits)
     {
-    case TH095_ANM_VM_DRAW_AXIS_ALIGNED_ROUNDED:
+    case ANM_VM_DRAW_MODE_AXIS_ALIGNED_ROUNDED:
         return this->DrawNoRotation(vm);
-    case TH095_ANM_VM_DRAW_2D:
+    case ANM_VM_DRAW_MODE_2D:
         return this->Draw2D(vm);
-    case TH095_ANM_VM_DRAW_CAMERA_FACING_QUAD:
+    case ANM_VM_DRAW_MODE_CAMERA_FACING_QUAD:
         return this->DrawCameraFacingQuad(vm);
-    case TH095_ANM_VM_DRAW_PROJECTED_3D_QUAD:
+    case ANM_VM_DRAW_MODE_PROJECTED_3D_QUAD:
         return this->DrawProjected3DQuad(vm);
-    case TH095_ANM_VM_DRAW_CAMERA_FACING_PHOTO_BLEND:
+    case ANM_VM_DRAW_MODE_CAMERA_FACING_PHOTO_BLEND:
         return this->DrawMode6(vm);
-    case TH095_ANM_VM_DRAW_PROJECTED_3D_PHOTO_BLEND:
+    case ANM_VM_DRAW_MODE_PROJECTED_3D_PHOTO_BLEND:
         return this->DrawMode7(vm);
-    case TH095_ANM_VM_DRAW_DIRECT_3D:
+    case ANM_VM_DRAW_MODE_DIRECT_3D:
         return this->Draw3D(vm);
-    case TH095_ANM_VM_DRAW_GENERATED_VERTEX_STRIP:
+    case ANM_VM_DRAW_MODE_GENERATED_VERTEX_STRIP:
         return this->DrawVertices(vm, (AnmVertex *)vm->ownedRenderData, vm->intVar0 * 2);
-    case TH095_ANM_VM_DRAW_AXIS_ALIGNED_SUBPIXEL:
+    case ANM_VM_DRAW_MODE_AXIS_ALIGNED_SUBPIXEL:
         return this->DrawNoRotationNoRound(vm);
-    case TH095_ANM_VM_DRAW_2D_VARIANT_3:
+    case ANM_VM_DRAW_MODE_2D_VARIANT_3:
         return this->Draw2D(vm);
     default:
         return ZUN_SUCCESS;

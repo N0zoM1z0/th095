@@ -13,6 +13,7 @@ def main() -> int:
     try:
         for label, command in (
             ("Semantic protocols", [sys.executable, "-B", "scripts/check-semantic-protocols.py"]),
+            ("Portable components", [sys.executable, "-B", "scripts/check-portable-front-end.py"]),
             ("Workflow tests", [sys.executable, "-B", "-m", "unittest", "discover", "-s", "tests"]),
         ):
             ci.run(label, command)

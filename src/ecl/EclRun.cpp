@@ -1,213 +1,31 @@
-#include "EclManager.hpp"
+#include "../PhotoGameTask.hpp"
+#include "../ZunBool.hpp"
+#include "../Background.hpp"
+#include "../Global.hpp"
+#include "../PhotoBulletManagerLayout.hpp"
 #include "EclOperands.hpp"
-#include "EnemyEclRuntimeView.hpp"
-#include "Gui.hpp"
-#include "BulletManager.hpp"
-#if defined(TH095_MATCH_EXACT) || defined(DIFFBUILD)
-#include "BackgroundEclEmission.hpp"
-#include "EnemyFloatOperandEclEmission.hpp"
-#include "PhotoCameraEclEmission.hpp"
-#include "PhotoEnemyEclEmission.hpp"
-#else
-#include "Background.hpp"
-#endif
-#include "GameManager.hpp"
-#include "ItemManager.hpp"
-#include "Player.hpp"
-#include "Spellcard.hpp"
-#include "../PhotoPlayerRuntime.hpp"
 
 #include <string.h>
 #include <stdlib.h>
 #include <math.h>
 
-#define TH08_ECL_RUN_DECLARATIONS_ONLY
+#define TH095_ECL_RUN_DECLARATIONS_ONLY
 #include "EclRunLow.inl"
 #include "EclRunHigh.inl"
-#undef TH08_ECL_RUN_DECLARATIONS_ONLY
+#undef TH095_ECL_RUN_DECLARATIONS_ONLY
 
 #include "../GameplayGlobals.hpp"
-#ifndef DIFFBUILD
-#include "../PhotoBulletManager.hpp"
-#include "../PhotoEffectRuntime.hpp"
-#endif
-#if !defined(DIFFBUILD) && !defined(TH095_MATCH_EXACT)
-#include "../PhotoEnemyManager.hpp"
 #include "../PhotoCardInfo.hpp"
-#include "../PhotoGameTask.hpp"
-#include "../PhotoStage.hpp"
-#define TH095_ECL_GAME_TASK \
-    TH095_RUNTIME_GLOBAL_PTR(::th095::PhotoGameTaskView, \
-                             ::th095::g_RuntimeGlobalStateOwner)
-#define TH095_ECL_COMPLETION_STATE (TH095_ECL_GAME_TASK->completion)
-#endif
+#include "../PhotoEffectRuntime.hpp"
+#include "../PhotoEnemyEclManager.hpp"
+#include "../PhotoEnemyManagerLayout.hpp"
+#include "../PhotoStageLayout.hpp"
+#include "../PhotoGamePlayer.hpp"
+#include "EclAnmHandleEmission.inl"
+#include "EclWorldVmSpawnEmission.inl"
 
-#ifndef DIFFBUILD
-#define g_Th095Player \
-    TH095_RUNTIME_GLOBAL_PTR(Player, ::th095::g_RuntimePlayerOwner)
-#define TH095_ECL_PHOTO_PLAYER_OWNER \
-    TH095_RUNTIME_GLOBAL_PTR(::th095::PhotoPlayerRuntimeView, ::th095::g_RuntimePlayerOwner)
-#define g_Th095GameManager \
-    TH095_RUNTIME_GLOBAL_PTR(u8, ::th095::g_RuntimeGlobalStateOwner)
-#endif
-
-#ifdef DIFFBUILD
-#define TH095_ECL_PHOTO_PLAYER_OWNER g_Th095PhotoCamera
-#define TH095_ECL_PLAYER_ANGLE(point) g_Th095Player->AngleToPoint(point)
-#define TH095_ECL_PHOTO_ANGLE(point) g_Th095PhotoCamera->GetAngle(point)
-#else
-#define TH095_ECL_PLAYER_ANGLE(point) \
-    TH095_RUNTIME_GLOBAL_PTR(::th095::PhotoPlayerRuntimeView, ::th095::g_RuntimePlayerOwner) \
-        ->AngleFromPoint(point)
-#define TH095_ECL_PHOTO_ANGLE(point) \
-    TH095_RUNTIME_GLOBAL_PTR(::th095::PhotoPlayerRuntimeView, ::th095::g_RuntimePlayerOwner) \
-        ->AngleFromPoint(point)
-#endif
-
-#ifdef DIFFBUILD
-#define TH095_ECL_RUNTIME EclRunHigh::g_Th095Runtime
-#define TH095_ECL_ENEMY_SPAWN(subroutineId, position, life, itemDrop, score, contextValues) \
-    reinterpret_cast<EclRunHigh::Th095RuntimeManager *>(TH095_ECL_RUNTIME)->SpawnEnemy( \
-        (subroutineId), (position), (life), (itemDrop), (score), (contextValues))
-#define TH095_ECL_ENEMY_RESET() \
-    reinterpret_cast<EclRunHigh::Th095RuntimeManager *>(TH095_ECL_RUNTIME)->ResetEnemies()
-#else
-#define TH095_ECL_RUNTIME \
-    TH095_RUNTIME_GLOBAL_PTR(u8, ::th095::g_RuntimeEnemyManagerOwner)
-#define TH095_ECL_ENEMY_SPAWN(subroutineId, position, life, itemDrop, score, contextValues) \
-    ::th095::Th095EclSpawnEnemy( \
-        (subroutineId), (position), (life), (itemDrop), (score), (contextValues))
-#define TH095_ECL_ENEMY_RESET() ::th095::Th095EclResetEnemies()
-#endif
-
-#if defined(DIFFBUILD) || defined(TH095_MATCH_EXACT)
-#define TH095_ECL_PRIMARY_ENEMY_ANM \
-    (*reinterpret_cast<AnmLoaded **>(TH095_ECL_RUNTIME + 0x4df8))
-#define TH095_ECL_PRIMARY_ENEMY_ANM_SPAWNER \
-    (*reinterpret_cast<EclRunHigh::PhotoAnmSpawner **>(TH095_ECL_RUNTIME + 0x4df8))
-#else
-#define TH095_ECL_PRIMARY_ENEMY_ANM \
-    (reinterpret_cast<::th095::PhotoEnemyManagerView *>(TH095_ECL_RUNTIME)->enemyAnm)
-#define TH095_ECL_PRIMARY_ENEMY_ANM_SPAWNER \
-    reinterpret_cast<EclRunHigh::PhotoAnmSpawner *>(TH095_ECL_PRIMARY_ENEMY_ANM)
-#endif
-
-#ifdef DIFFBUILD
-#define TH095_ECL_STAGE_STATE EclRunHigh::g_Th095StageState
-#define TH095_ECL_STAGE_SCORE_MULTIPLIER \
-    *reinterpret_cast<f32 *>(TH095_ECL_STAGE_STATE + 0x25718)
-#else
-#define TH095_ECL_STAGE_STATE \
-    TH095_RUNTIME_GLOBAL_PTR(::th095::PhotoStageStateView, \
-                             ::th095::g_RuntimeStageStateOwner)
-#define TH095_ECL_STAGE_SCORE_MULTIPLIER \
-    (TH095_ECL_STAGE_STATE->scoreMultiplier)
-#endif
-
-#ifdef DIFFBUILD
-#define TH095_ECL_PHOTO_MODE EclRunHigh::g_Th095PhotoMode
-#define TH095_ECL_PHOTO_MODE_BEGIN() TH095_ECL_PHOTO_MODE->Begin()
-#define TH095_ECL_PHOTO_MODE_END() TH095_ECL_PHOTO_MODE->End()
-#define TH095_ECL_SESSION_REPLACE(session) (session)->ReplaceActive()
-#define TH095_ECL_SESSION_FINISH(session) (session)->Finish()
-#define TH095_ECL_SESSION_CREATE(descriptor) (descriptor)->Create()
-#else
-#define TH095_ECL_PHOTO_MODE \
-    (reinterpret_cast<EclRunHigh::PhotoModeController *>(::th095::g_Background))
-#define TH095_ECL_PHOTO_MODE_BEGIN() ::th095::g_Background->StartSpellBackground()
-#define TH095_ECL_PHOTO_MODE_END() ::th095::g_Background->StopSpellBackground()
-#define TH095_ECL_SESSION_REPLACE(session) \
-    (session)->Destroy()
-#define TH095_ECL_SESSION_FINISH(session) \
-    (session)->Show()
-#define TH095_ECL_SESSION_CREATE(descriptor) \
-    ::th095::PhotoCardInfoView::Create(reinterpret_cast<char *>(descriptor))
-#endif
-
-#ifdef DIFFBUILD
-#define TH095_ECL_PHOTO_CARD_SESSION \
-    *reinterpret_cast<PhotoSession **>(TH095_ECL_RUNTIME + 0x26ae28)
-#else
-#define TH095_ECL_PHOTO_CARD_SESSION \
-    reinterpret_cast<::th095::PhotoEnemyManagerView *>(TH095_ECL_RUNTIME) \
-        ->eclPhotoCardSession
-#endif
-
-#ifdef DIFFBUILD
-#define TH095_ECL_BULLET_MANAGER EclRunHigh::g_Th095BulletManager
-#define TH095_ECL_BULLET_SPAWN(descriptor) \
-    TH095_ECL_BULLET_MANAGER->SpawnEnemyPattern( \
-        reinterpret_cast<i16 *>(descriptor))
-#else
-#define TH095_ECL_BULLET_MANAGER \
-    TH095_RUNTIME_GLOBAL_PTR(::th095::PhotoBulletManagerView, \
-                             ::th095::g_RuntimeBulletManagerOwner)
-#define TH095_ECL_BULLET_SPAWN(descriptor) \
-    TH095_ECL_BULLET_MANAGER->SpawnBulletPattern( \
-        reinterpret_cast<::th095::PhotoBulletSpawnDescriptor *>(descriptor))
-#endif
-#if defined(DIFFBUILD) || defined(TH095_MATCH_EXACT)
-#define TH095_ECL_BULLET_ANM_SPAWNER \
-    (*reinterpret_cast<EclRunHigh::PhotoAnmSpawner **>( \
-        reinterpret_cast<u8 *>(TH095_ECL_BULLET_MANAGER) + 0x27c5b0))
-#else
-#define TH095_ECL_BULLET_ANM_SPAWNER \
-    reinterpret_cast<EclRunHigh::PhotoAnmSpawner *>( \
-        TH095_ECL_BULLET_MANAGER->bulletAnm)
-#endif
-
-#ifdef DIFFBUILD
-#define TH095_ECL_ANM_MANAGER EclRunHigh::g_Th095AnmManager
-#else
-#define TH095_ECL_ANM_MANAGER \
-    (reinterpret_cast<EclRunHigh::AnmManagerLookup *>(::th095::g_AnmManager))
-#endif
-
-#ifdef DIFFBUILD
-#define TH095_ECL_ANM_GET_VM(id) TH095_ECL_ANM_MANAGER->FindVm(id)
-#define TH095_ECL_ANM_MARK_DELETE(id) TH095_ECL_ANM_MANAGER->RemoveVm(id)
-#define TH095_ECL_ANM_SPAWN_WORLD(spawner, script, position) \
-    (spawner)->Spawn((script), (position))
-#else
-#define TH095_ECL_ANM_GET_VM(id) \
-    ::th095::g_AnmManager->GetVm(::th095::Th095EclAnmId(id))
-#define TH095_ECL_ANM_MARK_DELETE(id) \
-    ::th095::g_AnmManager->MarkVmForDeletion(::th095::Th095EclAnmId(id))
-#define TH095_ECL_ANM_SPAWN_WORLD(spawner, script, position) \
-    ::th095::Th095EclSpawnWorld((spawner), (script), (position))
-#endif
-
-#ifdef DIFFBUILD
-#define TH095_ECL_RESOLVE_FLOAT(enemy, operand) \
-    reinterpret_cast<EclRunHigh::EnemyFloatOperandView *>(enemy)->ResolveFloat(operand)
-#define TH095_ECL_CLAMP_POSITION(enemy) (enemy)->ClampPosition()
-#define TH095_ECL_CONFIGURE_PHOTO_ANM(vm, work, value) \
-    TH095_ECL_ANM_MANAGER->ConfigureEnemyPhotoAnm((vm), (work), (value))
-#else
 #define TH095_ECL_RESOLVE_FLOAT(enemy, operand) \
     (enemy)->ResolveFloat((operand).asFloat)
-#define TH095_ECL_CLAMP_POSITION(enemy) \
-    reinterpret_cast<::th095::PhotoEnemyView *>(enemy)->ClampPosition()
-#define TH095_ECL_CONFIGURE_PHOTO_ANM(vm, work, value) \
-    ::th095::g_AnmManager->InitializeHorizontalTextureStrip( \
-        (vm), reinterpret_cast<::th095::AnmVertex *>(work), (value))
-#endif
-
-#ifdef DIFFBUILD
-#define TH095_ECL_EFFECT_MANAGER EclRunHigh::g_Th095PhotoEffectManager
-#define TH095_ECL_STAGE_CONTROLLER EclRunHigh::g_Th095StageController
-#define TH095_ECL_BULLET_RESET() TH095_ECL_BULLET_MANAGER->ResetEnemyPatterns()
-#define TH095_ECL_STAGE_RESET() TH095_ECL_STAGE_CONTROLLER->ResetEnemyState()
-#else
-#define TH095_ECL_EFFECT_MANAGER \
-    TH095_RUNTIME_GLOBAL_PTR(::th095::PhotoEffectManagerView, ::th095::g_RuntimeEffectManagerOwner)
-#define TH095_ECL_STAGE_CONTROLLER \
-    TH095_RUNTIME_GLOBAL_PTR(EclRunHigh::Th095StageController, ::th095::g_RuntimeEffectManagerOwner)
-#define TH095_ECL_BULLET_RESET() \
-    TH095_ECL_BULLET_MANAGER->DespawnAllBullets()
-#define TH095_ECL_STAGE_RESET() \
-    ::th095::PhotoEffectManagerView::DrawSecondary(TH095_ECL_EFFECT_MANAGER)
-#endif
 
 // RunEcl and CallEclSub return the target's global ::ZunResult enum in both
 // production and exact builds. The numeric values match th095::ZunResult, but
@@ -218,49 +36,14 @@
 namespace th095
 {
 
-#ifndef DIFFBUILD
-struct AnmVertex;
-extern AnmManager *g_AnmManager;
-static __forceinline Enemy *Th095EclSpawnEnemy(
-    i32 subroutineId, Float3 *position, i32 life,
-    i32 itemDrop, i32 score, i32 *contextValues)
-{
-    return reinterpret_cast<Enemy *>(
-        reinterpret_cast<PhotoEnemyManagerView *>(TH095_ECL_RUNTIME)
-            ->SpawnWithContext(
-                subroutineId, position, life, itemDrop, score, contextValues));
-}
-static __forceinline void Th095EclResetEnemies()
-{
-    PhotoEnemyManagerView *manager =
-        reinterpret_cast<PhotoEnemyManagerView *>(TH095_ECL_RUNTIME);
-    PhotoEnemyManagerView::ResetNonPhotoTargets(manager);
-}
-static __forceinline AnmVmId Th095EclAnmId(i32 value)
-{
-    AnmVmId id;
-    id.value = value;
-    return id;
-}
-static __forceinline EclRunHigh::PhotoAnmHandle Th095EclSpawnWorld(
-    EclRunHigh::PhotoAnmSpawner *spawner, i32 script, Float3 *position)
-{
-    AnmVmId id = reinterpret_cast<AnmLoaded *>(spawner)
-        ->CreateVmAtWorld(script, position);
-    EclRunHigh::PhotoAnmHandle result;
-    result.value = id.value;
-    return result;
-}
-#endif
-
 // The low/high opcode bodies are included lexically below so VC7 can reproduce
 // RunEcl's target handler order, shared labels, locals, and stack frame.
-#undef TH08_ECL_CONTEXT_ENEMY
-#undef TH08_ECL_CONTEXT_INSTRUCTION
-#undef TH08_ECL_CONTEXT_CHILD
-#define TH08_ECL_CONTEXT_ENEMY(unusedContext) (enemy)
-#define TH08_ECL_CONTEXT_INSTRUCTION(unusedContext) (instruction)
-#define TH08_ECL_CONTEXT_CHILD(unusedContext) (activeChildContext)
+
+static __forceinline void AssignEclShotPosition(
+    PhotoBulletVector &destination, const Float3 &position)
+{
+    memcpy(&destination, &position, sizeof(destination));
+}
 
 static __forceinline void InitializeEclTargetTimer(ZunTimer *timer)
 {
@@ -270,7 +53,7 @@ static __forceinline void InitializeEclTargetTimer(ZunTimer *timer)
 }
 
 // FUNCTION: TH095 0x00408E70; TH08 0x004184B0 is the adjacent source oracle.
-EclRunResult EclManager::RunEcl(Enemy *enemy)
+::ZunResult PhotoEnemyEclManagerView::RunEcl(PhotoEnemyView *enemy)
 {
     using namespace EclRunLow;
     using namespace EclRunHigh;
@@ -279,8 +62,8 @@ EclRunResult EclManager::RunEcl(Enemy *enemy)
     i32 activeChildContext = -1;
     i32 lhsInt;
 
-    enemy->activeEclCallStack = enemy->mainEclCallStackStorage;
-    enemy->activeEclContext = &enemy->mainEclContextStorage;
+    enemy->activeEclCallStack = enemy->eclCallStack;
+    enemy->activeEclContext = &enemy->mainEclContext;
     enemy->activeEclCallStackDepth = enemy->mainEclCallStackDepth;
 
 restart_context:
@@ -292,9 +75,7 @@ restart_context:
             goto enter_subroutine;
 
 low_redispatch_instruction:
-        *reinterpret_cast<D3DXVECTOR3 *>(&enemy->worldPosition) =
-            *reinterpret_cast<D3DXVECTOR3 *>(&enemy->position) +
-            *reinterpret_cast<D3DXVECTOR3 *>(&enemy->positionOffset);
+        enemy->worldPosition = enemy->position + enemy->positionOffset;
 
         if ((int)enemy->activeEclContext->secondaryTime > 0)
         {
@@ -307,10 +88,8 @@ low_redispatch_instruction:
         {
             {
 #define context (enemy->activeEclContext)
-#define ctx unusedContext
-#define TH08_ECL_RUN_LOW_BODY
-#define TH08_ECL_RUN_HIGH_BODY
-#define TH08_ECL_RUN_SHARED_SWITCH
+#define TH095_ECL_RUN_LOW_BODY
+#define TH095_ECL_RUN_SHARED_SWITCH
             switch (instruction->opcode)
             {
                 {
@@ -322,10 +101,8 @@ low_redispatch_instruction:
             default:
                 break;
             }
-#undef TH08_ECL_RUN_SHARED_SWITCH
-#undef TH08_ECL_RUN_HIGH_BODY
-#undef TH08_ECL_RUN_LOW_BODY
-#undef ctx
+#undef TH095_ECL_RUN_SHARED_SWITCH
+#undef TH095_ECL_RUN_LOW_BODY
 #undef context
             }
 
@@ -340,10 +117,9 @@ low_advance_instruction:
         break;
     }
 
-    // Target 0x0041E7F8..0x0041ECBD is part of RunEcl itself.  Keep the
-    // complete frame tail lexical so VC7 can share RunEcl's locals and emit
+    // Keep the complete frame tail lexical so VC7 can share RunEcl's locals and emit
     // the observed in-function easing switch and child-context back edge.
-    if (TH095_ENEMY_LIFE(enemy) > 0)
+    if (enemy->life > 0)
     {
         i32 i;
         f32 progress;
@@ -393,9 +169,9 @@ low_advance_instruction:
                 if (entry->timer >= entry->duration)
                     entry->callback = 0;
 
-                if (entry->affectedVariable == 10042.0f ||
-                    entry->affectedVariable == 10043.0f ||
-                    entry->affectedVariable == 10044.0f)
+                if (entry->affectedVariable == 10026.0f ||
+                    entry->affectedVariable == 10027.0f ||
+                    entry->affectedVariable == 10028.0f)
                     restorePosition = 1;
             }
         }
@@ -414,8 +190,7 @@ low_advance_instruction:
     if (activeChildContext == -1)
         enemy->mainEclCallStackDepth = enemy->activeEclCallStackDepth;
     else
-        TH095_ECL_CHILD_BLOCK(
-            enemy, activeChildContext, EnemyChildEclBlock)->callStackDepth =
+        enemy->childEclBlocks[activeChildContext]->callStackDepth =
             enemy->activeEclCallStackDepth;
 
     enemy->activeEclContext->currentInstr = instruction;
@@ -424,10 +199,10 @@ low_advance_instruction:
 low_select_next_context:
     for (i32 next = activeChildContext + 1; next < 16; ++next)
     {
-        if (TH095_ECL_CHILD_BLOCK(enemy, next, EnemyChildEclBlock))
+        if (enemy->childEclBlocks[next])
         {
             EnemyChildEclBlock *childContext =
-                TH095_ECL_CHILD_BLOCK(enemy, next, EnemyChildEclBlock);
+                enemy->childEclBlocks[next];
             enemy->activeEclCallStack = childContext->callStack;
             enemy->activeEclContext = &childContext->eclContext;
             instruction = enemy->activeEclContext->currentInstr;
@@ -438,16 +213,12 @@ low_select_next_context:
         }
     }
 
-    enemy->activeEclCallStack = enemy->mainEclCallStackStorage;
-    enemy->activeEclContext = &enemy->mainEclContextStorage;
+    enemy->activeEclCallStack = enemy->eclCallStack;
+    enemy->activeEclContext = &enemy->mainEclContext;
     enemy->UpdateMovement();
     enemy->UpdateShotAndAnm();
 
     return ZUN_SUCCESS;
 }
-
-#undef TH08_ECL_CONTEXT_ENEMY
-#undef TH08_ECL_CONTEXT_INSTRUCTION
-#undef TH08_ECL_CONTEXT_CHILD
 
 } // namespace th095

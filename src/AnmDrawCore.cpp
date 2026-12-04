@@ -1,26 +1,16 @@
+#include "SupervisorRuntime.hpp"
 #include "AnmManager.hpp"
 #include "Background.hpp"
 
 namespace th095
 {
 
-#if defined(DIFFBUILD) || defined(TH095_MATCH_EXACT)
-#define TH095_ANM_DRAW_INNER_DEFAULT 0
-#define TH095_ANM_DRAW_INNER_ROUND_TO_HALF_PIXEL 1
-#define TH095_ANM_DRAW_INNER_PRESERVE_VERTEX_DIFFUSE 2
-#else
 enum AnmDrawInnerFlags
 {
     ANM_DRAW_INNER_DEFAULT = 0,
     ANM_DRAW_INNER_ROUND_TO_HALF_PIXEL = 1,
     ANM_DRAW_INNER_PRESERVE_VERTEX_DIFFUSE = 2,
 };
-#define TH095_ANM_DRAW_INNER_DEFAULT ANM_DRAW_INNER_DEFAULT
-#define TH095_ANM_DRAW_INNER_ROUND_TO_HALF_PIXEL \
-    ANM_DRAW_INNER_ROUND_TO_HALF_PIXEL
-#define TH095_ANM_DRAW_INNER_PRESERVE_VERTEX_DIFFUSE \
-    ANM_DRAW_INNER_PRESERVE_VERTEX_DIFFUSE
-#endif
 
 struct AnmSpriteDimensions
 {
@@ -72,12 +62,6 @@ typedef char AnmCameraFacingDeepLocalsSizeIs58[
 typedef char AnmCameraFacingShallowLocalsSizeIs14[
     (sizeof(AnmCameraFacingShallowLocals) == 0x14) ? 1 : -1];
 
-// Fieldless exact-relocation adapter for the historical
-// g_CurrentBackgroundViewport decoration.
-struct AnmBackgroundViewportView : SupervisorViewportConfiguration
-{
-};
-
 struct AnmPhotoBlendDrawLocals
 {
     Float3 cameraDelta;
@@ -96,31 +80,19 @@ struct AnmProjectedPhotoBlendDrawLocals
     f32 distance;
 };
 
-#ifdef TH095_MATCH_EXACT
-extern AnmBackgroundViewportView *g_CurrentBackgroundViewport;
-#else
-// The target address 0x004C4A34 is g_Supervisor + 0x3c4.  ANM needs only the
-// common leading camera/matrix/viewport layout, so production reads the
-// supervisor-owned active pointer through this narrow draw view.
-static __forceinline AnmBackgroundViewportView *AnmCurrentBackgroundViewport()
-{
-    return reinterpret_cast<AnmBackgroundViewportView *>(
-        g_Supervisor.currentViewportConfiguration);
-}
-#define g_CurrentBackgroundViewport AnmCurrentBackgroundViewport()
-#endif
-#ifdef TH095_MATCH_EXACT
-extern Float3 g_BackgroundCameraPosition;
-#else
-// Target ANM mode 6/7 reads 0x004c4854, the cameraPosition at the start of
-// Supervisor background configuration 0 (+0x1e4).  Background.cpp now writes
-// that owner directly, so production ANM must consume the same storage rather
-// than require the obsolete standalone reconstruction symbol.  Exact objects
-// keep the original external relocation above.
+// The active pointer is Supervisor +0x3c4 in every profile. Both projection
+// consumers use the selected canonical element; it is not separate storage.
+// Target 0x0043FC60/0x00440440 reads that pointer seven/twelve times. The
+// pinned shared-alias control preserves all eighteen exact units and every
+// normal function's bytes. Only proved Supervisor-base/addend relocation
+// mappings change; neither the fieldless derived type nor the cast getter is
+// required for emission.
+#define g_CurrentBackgroundViewport g_Supervisor.currentViewportConfiguration
+// Photo-blend distance uses the fixed PLAYFIELD camera, independent of which
+// element is active. Target 0x004C4854 is Supervisor +0x1e4.
 #define g_BackgroundCameraPosition                                      \
     (g_Supervisor.viewportConfigurations[SUPERVISOR_VIEWPORT_PLAYFIELD] \
          .cameraPosition)
-#endif
 
 static __forceinline u8 MixAnmColor(u8 first, u8 second)
 {
@@ -149,22 +121,22 @@ void AnmManager::SetRenderStateForVm3D(AnmVm *vm)
 {
     ZunColor color;
 
-    if (this->currentBlendMode != vm->blendMode)
+    if (this->cachedBlendMode != vm->blendMode)
     {
         this->FlushVertexBuffer();
-        this->currentBlendMode = vm->blendMode;
+        this->cachedBlendMode = vm->blendMode;
 
-        switch (this->currentBlendMode)
+        switch (this->cachedBlendMode)
         {
-        case 0:
+        case ANM_BLEND_ALPHA:
             g_Supervisor.d3dDevice->SetRenderState(
                 D3DRS_DESTBLEND, D3DBLEND_INVSRCALPHA);
             break;
-        case 1:
+        case ANM_BLEND_ADDITIVE:
             g_Supervisor.d3dDevice->SetRenderState(
                 D3DRS_DESTBLEND, D3DBLEND_ONE);
             break;
-        case 2:
+        case ANM_BLEND_ADDITIVE_3D_ONLY:
             g_Supervisor.d3dDevice->SetRenderState(
                 D3DRS_DESTBLEND, D3DBLEND_ONE);
             break;
@@ -194,18 +166,18 @@ void AnmManager::SetRenderStateForVm3D(AnmVm *vm)
 // FUNCTION: TH095 0x0043EC20.
 void AnmManager::SetRenderStateForVm(AnmVm *vm)
 {
-    if (this->currentBlendMode != vm->blendMode)
+    if (this->cachedBlendMode != vm->blendMode)
     {
         this->FlushVertexBuffer();
-        this->currentBlendMode = vm->blendMode;
+        this->cachedBlendMode = vm->blendMode;
 
-        switch (this->currentBlendMode)
+        switch (this->cachedBlendMode)
         {
-        case 0:
+        case ANM_BLEND_ALPHA:
             g_Supervisor.d3dDevice->SetRenderState(
                 D3DRS_DESTBLEND, D3DBLEND_INVSRCALPHA);
             break;
-        case 1:
+        case ANM_BLEND_ADDITIVE:
             g_Supervisor.d3dDevice->SetRenderState(
                 D3DRS_DESTBLEND, D3DBLEND_ONE);
             break;
@@ -233,16 +205,16 @@ ZunResult AnmManager::DrawInner(AnmVm *vm, i32 flags)
     f32 triangleY1;
     f32 triangleY2;
 
-    g_AnmTexturedVertices[0].x += this->screenShakeOffset.x;
-    g_AnmTexturedVertices[0].y += this->screenShakeOffset.y;
-    g_AnmTexturedVertices[1].x += this->screenShakeOffset.x;
-    g_AnmTexturedVertices[1].y += this->screenShakeOffset.y;
-    g_AnmTexturedVertices[2].x += this->screenShakeOffset.x;
-    g_AnmTexturedVertices[2].y += this->screenShakeOffset.y;
-    g_AnmTexturedVertices[3].x += this->screenShakeOffset.x;
-    g_AnmTexturedVertices[3].y += this->screenShakeOffset.y;
+    g_AnmTexturedVertices[0].position.x += this->screenShakeOffset.x;
+    g_AnmTexturedVertices[0].position.y += this->screenShakeOffset.y;
+    g_AnmTexturedVertices[1].position.x += this->screenShakeOffset.x;
+    g_AnmTexturedVertices[1].position.y += this->screenShakeOffset.y;
+    g_AnmTexturedVertices[2].position.x += this->screenShakeOffset.x;
+    g_AnmTexturedVertices[2].position.y += this->screenShakeOffset.y;
+    g_AnmTexturedVertices[3].position.x += this->screenShakeOffset.x;
+    g_AnmTexturedVertices[3].position.y += this->screenShakeOffset.y;
 
-    if ((flags & TH095_ANM_DRAW_INNER_ROUND_TO_HALF_PIXEL) != 0)
+    if ((flags & ANM_DRAW_INNER_ROUND_TO_HALF_PIXEL) != 0)
     {
 #if defined(_MSC_VER) && defined(_M_IX86)
         // Reconstruction decision: this is a deliberately narrow inline-x87
@@ -258,94 +230,94 @@ ZunResult AnmManager::DrawInner(AnmVm *vm, i32 flags)
         // Non-MSVC/non-x86 builds use the equivalent C++ path below.
         __asm
         {
-            fld g_AnmTexturedVertices[0 * TYPE g_AnmTexturedVertices].x
+            fld g_AnmTexturedVertices[0 * TYPE g_AnmTexturedVertices].position.x
             frndint
             fsub g_AnmHalfPixel
-            fld g_AnmTexturedVertices[1 * TYPE g_AnmTexturedVertices].x
+            fld g_AnmTexturedVertices[1 * TYPE g_AnmTexturedVertices].position.x
             frndint
             fsub g_AnmHalfPixel
-            fld g_AnmTexturedVertices[0 * TYPE g_AnmTexturedVertices].y
+            fld g_AnmTexturedVertices[0 * TYPE g_AnmTexturedVertices].position.y
             frndint
             fsub g_AnmHalfPixel
-            fld g_AnmTexturedVertices[2 * TYPE g_AnmTexturedVertices].y
+            fld g_AnmTexturedVertices[2 * TYPE g_AnmTexturedVertices].position.y
             frndint
             fsub g_AnmHalfPixel
-            fst g_AnmTexturedVertices[2 * TYPE g_AnmTexturedVertices].y
-            fstp g_AnmTexturedVertices[3 * TYPE g_AnmTexturedVertices].y
-            fst g_AnmTexturedVertices[0 * TYPE g_AnmTexturedVertices].y
-            fstp g_AnmTexturedVertices[1 * TYPE g_AnmTexturedVertices].y
-            fst g_AnmTexturedVertices[1 * TYPE g_AnmTexturedVertices].x
-            fstp g_AnmTexturedVertices[3 * TYPE g_AnmTexturedVertices].x
-            fst g_AnmTexturedVertices[0 * TYPE g_AnmTexturedVertices].x
-            fstp g_AnmTexturedVertices[2 * TYPE g_AnmTexturedVertices].x
+            fst g_AnmTexturedVertices[2 * TYPE g_AnmTexturedVertices].position.y
+            fstp g_AnmTexturedVertices[3 * TYPE g_AnmTexturedVertices].position.y
+            fst g_AnmTexturedVertices[0 * TYPE g_AnmTexturedVertices].position.y
+            fstp g_AnmTexturedVertices[1 * TYPE g_AnmTexturedVertices].position.y
+            fst g_AnmTexturedVertices[1 * TYPE g_AnmTexturedVertices].position.x
+            fstp g_AnmTexturedVertices[3 * TYPE g_AnmTexturedVertices].position.x
+            fst g_AnmTexturedVertices[0 * TYPE g_AnmTexturedVertices].position.x
+            fstp g_AnmTexturedVertices[2 * TYPE g_AnmTexturedVertices].position.x
         }
 #else
         triangleX1 = RoundAnmCoordinateToNearestEven(
-                         g_AnmTexturedVertices[0].x) - g_AnmHalfPixel;
+                         g_AnmTexturedVertices[0].position.x) - g_AnmHalfPixel;
         triangleX2 = RoundAnmCoordinateToNearestEven(
-                         g_AnmTexturedVertices[1].x) - g_AnmHalfPixel;
+                         g_AnmTexturedVertices[1].position.x) - g_AnmHalfPixel;
         triangleY1 = RoundAnmCoordinateToNearestEven(
-                         g_AnmTexturedVertices[0].y) - g_AnmHalfPixel;
+                         g_AnmTexturedVertices[0].position.y) - g_AnmHalfPixel;
         triangleY2 = RoundAnmCoordinateToNearestEven(
-                         g_AnmTexturedVertices[2].y) - g_AnmHalfPixel;
-        g_AnmTexturedVertices[2].y =
-            g_AnmTexturedVertices[3].y = triangleY2;
-        g_AnmTexturedVertices[0].y =
-            g_AnmTexturedVertices[1].y = triangleY1;
-        g_AnmTexturedVertices[1].x =
-            g_AnmTexturedVertices[3].x = triangleX2;
-        g_AnmTexturedVertices[0].x =
-            g_AnmTexturedVertices[2].x = triangleX1;
+                         g_AnmTexturedVertices[2].position.y) - g_AnmHalfPixel;
+        g_AnmTexturedVertices[2].position.y =
+            g_AnmTexturedVertices[3].position.y = triangleY2;
+        g_AnmTexturedVertices[0].position.y =
+            g_AnmTexturedVertices[1].position.y = triangleY1;
+        g_AnmTexturedVertices[1].position.x =
+            g_AnmTexturedVertices[3].position.x = triangleX2;
+        g_AnmTexturedVertices[0].position.x =
+            g_AnmTexturedVertices[2].position.x = triangleX1;
 #endif
     }
 
-    g_AnmTexturedVertices[0].u = g_AnmTexturedVertices[2].u =
+    g_AnmTexturedVertices[0].uv.x = g_AnmTexturedVertices[2].uv.x =
         vm->loadedSprite->uvStart.x + vm->uvScrollPos.x;
-    g_AnmTexturedVertices[1].u = g_AnmTexturedVertices[3].u =
+    g_AnmTexturedVertices[1].uv.x = g_AnmTexturedVertices[3].uv.x =
         vm->loadedSprite->uvEnd.x + vm->uvScrollPos.x;
-    g_AnmTexturedVertices[0].v = g_AnmTexturedVertices[1].v =
+    g_AnmTexturedVertices[0].uv.y = g_AnmTexturedVertices[1].uv.y =
         vm->loadedSprite->uvStart.y + vm->uvScrollPos.y;
-    g_AnmTexturedVertices[2].v = g_AnmTexturedVertices[3].v =
+    g_AnmTexturedVertices[2].uv.y = g_AnmTexturedVertices[3].uv.y =
         vm->loadedSprite->uvEnd.y + vm->uvScrollPos.y;
 
-    triangleX1 = g_AnmTexturedVertices[0].x > g_AnmTexturedVertices[1].x
-                     ? g_AnmTexturedVertices[0].x
-                     : g_AnmTexturedVertices[1].x;
-    triangleX1 = g_AnmTexturedVertices[2].x > triangleX1
-                     ? g_AnmTexturedVertices[2].x
+    triangleX1 = g_AnmTexturedVertices[0].position.x > g_AnmTexturedVertices[1].position.x
+                     ? g_AnmTexturedVertices[0].position.x
+                     : g_AnmTexturedVertices[1].position.x;
+    triangleX1 = g_AnmTexturedVertices[2].position.x > triangleX1
+                     ? g_AnmTexturedVertices[2].position.x
                      : triangleX1;
-    triangleX1 = g_AnmTexturedVertices[3].x > triangleX1
-                     ? g_AnmTexturedVertices[3].x
+    triangleX1 = g_AnmTexturedVertices[3].position.x > triangleX1
+                     ? g_AnmTexturedVertices[3].position.x
                      : triangleX1;
 
-    triangleY1 = g_AnmTexturedVertices[0].y > g_AnmTexturedVertices[1].y
-                     ? g_AnmTexturedVertices[0].y
-                     : g_AnmTexturedVertices[1].y;
-    triangleY1 = g_AnmTexturedVertices[2].y > triangleY1
-                     ? g_AnmTexturedVertices[2].y
+    triangleY1 = g_AnmTexturedVertices[0].position.y > g_AnmTexturedVertices[1].position.y
+                     ? g_AnmTexturedVertices[0].position.y
+                     : g_AnmTexturedVertices[1].position.y;
+    triangleY1 = g_AnmTexturedVertices[2].position.y > triangleY1
+                     ? g_AnmTexturedVertices[2].position.y
                      : triangleY1;
-    triangleY1 = g_AnmTexturedVertices[3].y > triangleY1
-                     ? g_AnmTexturedVertices[3].y
+    triangleY1 = g_AnmTexturedVertices[3].position.y > triangleY1
+                     ? g_AnmTexturedVertices[3].position.y
                      : triangleY1;
 
-    triangleX2 = g_AnmTexturedVertices[0].x < g_AnmTexturedVertices[1].x
-                     ? g_AnmTexturedVertices[0].x
-                     : g_AnmTexturedVertices[1].x;
-    triangleX2 = g_AnmTexturedVertices[2].x < triangleX2
-                     ? g_AnmTexturedVertices[2].x
+    triangleX2 = g_AnmTexturedVertices[0].position.x < g_AnmTexturedVertices[1].position.x
+                     ? g_AnmTexturedVertices[0].position.x
+                     : g_AnmTexturedVertices[1].position.x;
+    triangleX2 = g_AnmTexturedVertices[2].position.x < triangleX2
+                     ? g_AnmTexturedVertices[2].position.x
                      : triangleX2;
-    triangleX2 = g_AnmTexturedVertices[3].x < triangleX2
-                     ? g_AnmTexturedVertices[3].x
+    triangleX2 = g_AnmTexturedVertices[3].position.x < triangleX2
+                     ? g_AnmTexturedVertices[3].position.x
                      : triangleX2;
 
-    triangleY2 = g_AnmTexturedVertices[0].y < g_AnmTexturedVertices[1].y
-                     ? g_AnmTexturedVertices[0].y
-                     : g_AnmTexturedVertices[1].y;
-    triangleY2 = g_AnmTexturedVertices[2].y < triangleY2
-                     ? g_AnmTexturedVertices[2].y
+    triangleY2 = g_AnmTexturedVertices[0].position.y < g_AnmTexturedVertices[1].position.y
+                     ? g_AnmTexturedVertices[0].position.y
+                     : g_AnmTexturedVertices[1].position.y;
+    triangleY2 = g_AnmTexturedVertices[2].position.y < triangleY2
+                     ? g_AnmTexturedVertices[2].position.y
                      : triangleY2;
-    triangleY2 = g_AnmTexturedVertices[3].y < triangleY2
-                     ? g_AnmTexturedVertices[3].y
+    triangleY2 = g_AnmTexturedVertices[3].position.y < triangleY2
+                     ? g_AnmTexturedVertices[3].position.y
                      : triangleY2;
 
     if (triangleX1 < g_Supervisor.currentViewportConfiguration->viewport.X ||
@@ -363,13 +335,13 @@ ZunResult AnmManager::DrawInner(AnmVm *vm, i32 flags)
         g_Supervisor.d3dDevice->SetTexture(0, this->currentTexture);
     }
 
-    if (this->currentVertexShader != 1)
+    if (this->cachedDrawPath != ANM_DRAW_PATH_BUFFERED_QUADS)
     {
         this->FlushVertexBuffer();
-        this->currentVertexShader = 1;
+        this->cachedDrawPath = ANM_DRAW_PATH_BUFFERED_QUADS;
     }
 
-    if ((flags & TH095_ANM_DRAW_INNER_PRESERVE_VERTEX_DIFFUSE) == 0)
+    if ((flags & ANM_DRAW_INNER_PRESERVE_VERTEX_DIFFUSE) == 0)
     {
         soundIndexLocal01.color =
             vm->useSecondaryColor ? vm->color2.color : vm->color1.color;
@@ -385,10 +357,10 @@ ZunResult AnmManager::DrawInner(AnmVm *vm, i32 flags)
                 MixAnmColor(soundIndexLocal01.a, this->color.a);
         }
 
-        g_AnmTexturedVertices[0].diffuse = soundIndexLocal01.color;
-        g_AnmTexturedVertices[1].diffuse = soundIndexLocal01.color;
-        g_AnmTexturedVertices[2].diffuse = soundIndexLocal01.color;
-        g_AnmTexturedVertices[3].diffuse = soundIndexLocal01.color;
+        g_AnmTexturedVertices[0].diffuse.color = soundIndexLocal01.color;
+        g_AnmTexturedVertices[1].diffuse.color = soundIndexLocal01.color;
+        g_AnmTexturedVertices[2].diffuse.color = soundIndexLocal01.color;
+        g_AnmTexturedVertices[3].diffuse.color = soundIndexLocal01.color;
     }
 
     this->SetRenderStateForVm(vm);
@@ -409,56 +381,56 @@ ZunResult AnmManager::DrawNoRotation(AnmVm *vm)
     sprite.halfWidth = sprite.width / 2.0f;
     sprite.halfHeight = sprite.height / 2.0f;
 
-    switch (vm->renderStateA)
+    switch (vm->alignmentX)
     {
-    case 1:
-        g_AnmTexturedVertices[0].x = g_AnmTexturedVertices[2].x =
+    case ANM_ALIGNMENT_START:
+        g_AnmTexturedVertices[0].position.x = g_AnmTexturedVertices[2].position.x =
             vm->position.x + vm->positionOffset.x;
-        g_AnmTexturedVertices[1].x = g_AnmTexturedVertices[3].x =
+        g_AnmTexturedVertices[1].position.x = g_AnmTexturedVertices[3].position.x =
             vm->position.x + vm->positionOffset.x + sprite.width;
         break;
-    case 0:
-        g_AnmTexturedVertices[0].x = g_AnmTexturedVertices[2].x =
+    case ANM_ALIGNMENT_CENTER:
+        g_AnmTexturedVertices[0].position.x = g_AnmTexturedVertices[2].position.x =
             (f32)floor(vm->position.x + vm->positionOffset.x -
                        sprite.halfWidth);
-        g_AnmTexturedVertices[1].x = g_AnmTexturedVertices[3].x =
-            g_AnmTexturedVertices[0].x + sprite.width;
+        g_AnmTexturedVertices[1].position.x = g_AnmTexturedVertices[3].position.x =
+            g_AnmTexturedVertices[0].position.x + sprite.width;
         break;
-    case 2:
-        g_AnmTexturedVertices[0].x = g_AnmTexturedVertices[2].x =
+    case ANM_ALIGNMENT_END:
+        g_AnmTexturedVertices[0].position.x = g_AnmTexturedVertices[2].position.x =
             vm->position.x + vm->positionOffset.x - sprite.width;
-        g_AnmTexturedVertices[1].x = g_AnmTexturedVertices[3].x =
+        g_AnmTexturedVertices[1].position.x = g_AnmTexturedVertices[3].position.x =
             vm->position.x + vm->positionOffset.x;
         break;
     }
 
-    switch (vm->renderStateB)
+    switch (vm->alignmentY)
     {
-    case 1:
-        g_AnmTexturedVertices[0].y = g_AnmTexturedVertices[1].y =
+    case ANM_ALIGNMENT_START:
+        g_AnmTexturedVertices[0].position.y = g_AnmTexturedVertices[1].position.y =
             vm->position.y + vm->positionOffset.y;
-        g_AnmTexturedVertices[2].y = g_AnmTexturedVertices[3].y =
+        g_AnmTexturedVertices[2].position.y = g_AnmTexturedVertices[3].position.y =
             vm->position.y + vm->positionOffset.y + sprite.height;
         break;
-    case 0:
-        g_AnmTexturedVertices[0].y = g_AnmTexturedVertices[1].y =
+    case ANM_ALIGNMENT_CENTER:
+        g_AnmTexturedVertices[0].position.y = g_AnmTexturedVertices[1].position.y =
             (f32)floor(vm->position.y + vm->positionOffset.y -
                        sprite.halfHeight);
-        g_AnmTexturedVertices[2].y = g_AnmTexturedVertices[3].y =
-            g_AnmTexturedVertices[0].y + sprite.height;
+        g_AnmTexturedVertices[2].position.y = g_AnmTexturedVertices[3].position.y =
+            g_AnmTexturedVertices[0].position.y + sprite.height;
         break;
-    case 2:
-        g_AnmTexturedVertices[0].y = g_AnmTexturedVertices[1].y =
+    case ANM_ALIGNMENT_END:
+        g_AnmTexturedVertices[0].position.y = g_AnmTexturedVertices[1].position.y =
             vm->position.y + vm->positionOffset.y - sprite.height;
-        g_AnmTexturedVertices[2].y = g_AnmTexturedVertices[3].y =
+        g_AnmTexturedVertices[2].position.y = g_AnmTexturedVertices[3].position.y =
             vm->position.y + vm->positionOffset.y;
         break;
     }
 
-    g_AnmTexturedVertices[0].z = g_AnmTexturedVertices[1].z =
-        g_AnmTexturedVertices[2].z = g_AnmTexturedVertices[3].z =
+    g_AnmTexturedVertices[0].position.z = g_AnmTexturedVertices[1].position.z =
+        g_AnmTexturedVertices[2].position.z = g_AnmTexturedVertices[3].position.z =
             vm->position.z + vm->positionOffset.z;
-    return this->DrawInner(vm, TH095_ANM_DRAW_INNER_ROUND_TO_HALF_PIXEL);
+    return this->DrawInner(vm, ANM_DRAW_INNER_ROUND_TO_HALF_PIXEL);
 }
 
 // FUNCTION: TH095 0x0043F760.
@@ -470,63 +442,63 @@ ZunResult AnmManager::DrawNoRotationNoRound(AnmVm *vm)
     sprite.halfWidth = sprite.width / 2.0f;
     sprite.halfHeight = sprite.height / 2.0f;
 
-    switch (vm->renderStateA)
+    switch (vm->alignmentX)
     {
-    case 1:
-        g_AnmTexturedVertices[0].x = g_AnmTexturedVertices[2].x =
+    case ANM_ALIGNMENT_START:
+        g_AnmTexturedVertices[0].position.x = g_AnmTexturedVertices[2].position.x =
             vm->position.x + vm->positionOffset.x;
-        g_AnmTexturedVertices[1].x = g_AnmTexturedVertices[3].x =
+        g_AnmTexturedVertices[1].position.x = g_AnmTexturedVertices[3].position.x =
             vm->position.x + vm->positionOffset.x + sprite.width;
         break;
-    case 0:
-        g_AnmTexturedVertices[0].x = g_AnmTexturedVertices[2].x =
+    case ANM_ALIGNMENT_CENTER:
+        g_AnmTexturedVertices[0].position.x = g_AnmTexturedVertices[2].position.x =
             vm->position.x + vm->positionOffset.x - sprite.halfWidth;
-        g_AnmTexturedVertices[1].x = g_AnmTexturedVertices[3].x =
-            g_AnmTexturedVertices[0].x + sprite.width;
+        g_AnmTexturedVertices[1].position.x = g_AnmTexturedVertices[3].position.x =
+            g_AnmTexturedVertices[0].position.x + sprite.width;
         break;
-    case 2:
-        g_AnmTexturedVertices[0].x = g_AnmTexturedVertices[2].x =
+    case ANM_ALIGNMENT_END:
+        g_AnmTexturedVertices[0].position.x = g_AnmTexturedVertices[2].position.x =
             vm->position.x + vm->positionOffset.x - sprite.width;
-        g_AnmTexturedVertices[1].x = g_AnmTexturedVertices[3].x =
+        g_AnmTexturedVertices[1].position.x = g_AnmTexturedVertices[3].position.x =
             vm->position.x + vm->positionOffset.x;
         break;
     }
 
-    switch (vm->renderStateB)
+    switch (vm->alignmentY)
     {
-    case 1:
-        g_AnmTexturedVertices[0].y = g_AnmTexturedVertices[1].y =
+    case ANM_ALIGNMENT_START:
+        g_AnmTexturedVertices[0].position.y = g_AnmTexturedVertices[1].position.y =
             vm->position.y + vm->positionOffset.y;
-        g_AnmTexturedVertices[2].y = g_AnmTexturedVertices[3].y =
+        g_AnmTexturedVertices[2].position.y = g_AnmTexturedVertices[3].position.y =
             vm->position.y + vm->positionOffset.y + sprite.height;
         break;
-    case 0:
-        g_AnmTexturedVertices[0].y = g_AnmTexturedVertices[1].y =
+    case ANM_ALIGNMENT_CENTER:
+        g_AnmTexturedVertices[0].position.y = g_AnmTexturedVertices[1].position.y =
             vm->position.y + vm->positionOffset.y - sprite.halfHeight;
-        g_AnmTexturedVertices[2].y = g_AnmTexturedVertices[3].y =
-            g_AnmTexturedVertices[0].y + sprite.height;
+        g_AnmTexturedVertices[2].position.y = g_AnmTexturedVertices[3].position.y =
+            g_AnmTexturedVertices[0].position.y + sprite.height;
         break;
-    case 2:
-        g_AnmTexturedVertices[0].y = g_AnmTexturedVertices[1].y =
+    case ANM_ALIGNMENT_END:
+        g_AnmTexturedVertices[0].position.y = g_AnmTexturedVertices[1].position.y =
             vm->position.y + vm->positionOffset.y - sprite.height;
-        g_AnmTexturedVertices[2].y = g_AnmTexturedVertices[3].y =
+        g_AnmTexturedVertices[2].position.y = g_AnmTexturedVertices[3].position.y =
             vm->position.y + vm->positionOffset.y;
         break;
     }
 
-    g_AnmTexturedVertices[0].z = g_AnmTexturedVertices[1].z =
-        g_AnmTexturedVertices[2].z = g_AnmTexturedVertices[3].z =
+    g_AnmTexturedVertices[0].position.z = g_AnmTexturedVertices[1].position.z =
+        g_AnmTexturedVertices[2].position.z = g_AnmTexturedVertices[3].position.z =
             vm->position.z + vm->positionOffset.z;
-    return this->DrawInner(vm, TH095_ANM_DRAW_INNER_DEFAULT);
+    return this->DrawInner(vm, ANM_DRAW_INNER_DEFAULT);
 }
 
 // FUNCTION: TH095 0x0043FA00.
-void AnmManager::TranslateRotation(VertexTex1DiffuseXyzrhw *vertex, f32 x,
+void AnmManager::TranslateRotation(AnmVertex *vertex, f32 x,
                                    f32 y, f32 sine, f32 cosine, f32 xOffset,
                                    f32 yOffset)
 {
-    vertex->x = x * cosine - y * sine + xOffset;
-    vertex->y = x * sine + y * cosine + yOffset;
+    vertex->position.x = x * cosine - y * sine + xOffset;
+    vertex->position.y = x * sine + y * cosine + yOffset;
 }
 
 // FUNCTION: TH095 0x0043FA40.
@@ -563,33 +535,33 @@ ZunResult AnmManager::Draw2D(AnmVm *vm)
     sprite.spriteWidth = vm->spriteSize.x * vm->scale.x;
     sprite.spriteHeight = vm->spriteSize.y * vm->scale.y;
 
-    switch (vm->renderStateA)
+    switch (vm->alignmentX)
     {
-    case 1:
+    case ANM_ALIGNMENT_START:
         sprite.x[0] = sprite.x[2] = 0.0f;
         sprite.x[1] = sprite.x[3] = sprite.spriteWidth;
         break;
-    case 0:
+    case ANM_ALIGNMENT_CENTER:
         sprite.x[0] = sprite.x[2] = -sprite.spriteWidth * 0.5f;
         sprite.x[1] = sprite.x[3] = sprite.spriteWidth * 0.5f;
         break;
-    case 2:
+    case ANM_ALIGNMENT_END:
         sprite.x[0] = sprite.x[2] = -sprite.spriteWidth;
         sprite.x[1] = sprite.x[3] = 0.0f;
         break;
     }
 
-    switch (vm->renderStateB)
+    switch (vm->alignmentY)
     {
-    case 1:
+    case ANM_ALIGNMENT_START:
         sprite.y[0] = sprite.y[1] = 0.0f;
         sprite.y[2] = sprite.y[3] = sprite.spriteHeight;
         break;
-    case 0:
+    case ANM_ALIGNMENT_CENTER:
         sprite.y[0] = sprite.y[1] = -sprite.spriteHeight * 0.5f;
         sprite.y[2] = sprite.y[3] = sprite.spriteHeight * 0.5f;
         break;
-    case 2:
+    case ANM_ALIGNMENT_END:
         sprite.y[0] = sprite.y[1] = -sprite.spriteHeight;
         sprite.y[2] = sprite.y[3] = 0.0f;
         break;
@@ -602,10 +574,10 @@ ZunResult AnmManager::Draw2D(AnmVm *vm)
                                 sprite.xOffset, sprite.yOffset);
     }
 
-    g_AnmTexturedVertices[0].z = g_AnmTexturedVertices[1].z =
-        g_AnmTexturedVertices[2].z = g_AnmTexturedVertices[3].z =
+    g_AnmTexturedVertices[0].position.z = g_AnmTexturedVertices[1].position.z =
+        g_AnmTexturedVertices[2].position.z = g_AnmTexturedVertices[3].position.z =
             vm->position.z;
-    return this->DrawInner(vm, TH095_ANM_DRAW_INNER_DEFAULT);
+    return this->DrawInner(vm, ANM_DRAW_INNER_DEFAULT);
 }
 
 // TH08's source orders the camera-facing locals shallow-to-deep as half width,
@@ -710,40 +682,40 @@ ZunResult AnmManager::ProjectCameraFacingQuad(AnmVm *vm)
     cameraShallow.sine = (f32)sin(cameraDeep.rotation);
 #endif
 
-    switch (vm->renderStateA)
+    switch (vm->alignmentX)
     {
-    case 1:
+    case ANM_ALIGNMENT_START:
         cameraDeep.vertexX[0] = cameraDeep.vertexX[2] = 0.0f;
         cameraDeep.vertexX[1] =
             cameraDeep.vertexX[3] = cameraShallow.spriteHalfWidth;
         break;
-    case 0:
+    case ANM_ALIGNMENT_CENTER:
         cameraDeep.vertexX[0] = cameraDeep.vertexX[2] =
             -cameraShallow.spriteHalfWidth * 0.5f;
         cameraDeep.vertexX[1] = cameraDeep.vertexX[3] =
             cameraShallow.spriteHalfWidth * 0.5f;
         break;
-    case 2:
+    case ANM_ALIGNMENT_END:
         cameraDeep.vertexX[0] = cameraDeep.vertexX[2] =
             -cameraShallow.spriteHalfWidth;
         cameraDeep.vertexX[1] = cameraDeep.vertexX[3] = 0.0f;
         break;
     }
 
-    switch (vm->renderStateB)
+    switch (vm->alignmentY)
     {
-    case 1:
+    case ANM_ALIGNMENT_START:
         cameraDeep.vertexY[0] = cameraDeep.vertexY[1] = 0.0f;
         cameraDeep.vertexY[2] =
             cameraDeep.vertexY[3] = cameraShallow.spriteHalfHeight;
         break;
-    case 0:
+    case ANM_ALIGNMENT_CENTER:
         cameraDeep.vertexY[0] = cameraDeep.vertexY[1] =
             -cameraShallow.spriteHalfHeight * 0.5f;
         cameraDeep.vertexY[2] = cameraDeep.vertexY[3] =
             cameraShallow.spriteHalfHeight * 0.5f;
         break;
-    case 2:
+    case ANM_ALIGNMENT_END:
         cameraDeep.vertexY[0] = cameraDeep.vertexY[1] =
             -cameraShallow.spriteHalfHeight;
         cameraDeep.vertexY[2] = cameraDeep.vertexY[3] = 0.0f;
@@ -758,8 +730,8 @@ ZunResult AnmManager::ProjectCameraFacingQuad(AnmVm *vm)
             cameraShallow.xOffset, cameraShallow.yOffset);
     }
 
-    g_AnmTexturedVertices[0].z = g_AnmTexturedVertices[1].z =
-        g_AnmTexturedVertices[2].z = g_AnmTexturedVertices[3].z =
+    g_AnmTexturedVertices[0].position.z = g_AnmTexturedVertices[1].position.z =
+        g_AnmTexturedVertices[2].position.z = g_AnmTexturedVertices[3].position.z =
             vm->position.z;
     return ZUN_SUCCESS;
 }
@@ -773,7 +745,7 @@ ZunResult AnmManager::DrawCameraFacingQuad(AnmVm *vm)
 {
     if (this->ProjectCameraFacingQuad(vm) != ZUN_SUCCESS)
         return ZUN_ERROR;
-    return this->DrawInner(vm, TH095_ANM_DRAW_INNER_DEFAULT);
+    return this->DrawInner(vm, ANM_DRAW_INNER_DEFAULT);
 }
 
 // FUNCTION: TH095 0x00440120.
@@ -809,37 +781,33 @@ ZunResult AnmManager::DrawMode6(AnmVm *vm)
         if (draw.distance >= 1.0f)
             return ZUN_ERROR;
 
-        reinterpret_cast<ZunColor *>(
-            &g_AnmTexturedVertices[0].diffuse)->b =
+        g_AnmTexturedVertices[0].diffuse.b =
             draw.color.b -
             (u8)((draw.color.b -
                   g_Background->photoBlendCurrent.color.b) * draw.distance);
-        reinterpret_cast<ZunColor *>(
-            &g_AnmTexturedVertices[0].diffuse)->g =
+        g_AnmTexturedVertices[0].diffuse.g =
             draw.color.g -
             (u8)((draw.color.g -
                   g_Background->photoBlendCurrent.color.g) * draw.distance);
-        reinterpret_cast<ZunColor *>(
-            &g_AnmTexturedVertices[0].diffuse)->r =
+        g_AnmTexturedVertices[0].diffuse.r =
             draw.color.r -
             (u8)((draw.color.r -
                   g_Background->photoBlendCurrent.color.r) * draw.distance);
-        reinterpret_cast<ZunColor *>(
-            &g_AnmTexturedVertices[0].diffuse)->a =
+        g_AnmTexturedVertices[0].diffuse.a =
             (u8)(draw.color.a * (1.0f - draw.distance));
     }
     else
     {
-        g_AnmTexturedVertices[0].diffuse = draw.color.color;
+        g_AnmTexturedVertices[0].diffuse.color = draw.color.color;
     }
 
-    g_AnmTexturedVertices[1].diffuse =
-        g_AnmTexturedVertices[0].diffuse;
-    g_AnmTexturedVertices[2].diffuse =
-        g_AnmTexturedVertices[0].diffuse;
-    g_AnmTexturedVertices[3].diffuse =
-        g_AnmTexturedVertices[0].diffuse;
-    return this->DrawInner(vm, TH095_ANM_DRAW_INNER_PRESERVE_VERTEX_DIFFUSE);
+    g_AnmTexturedVertices[1].diffuse.color =
+        g_AnmTexturedVertices[0].diffuse.color;
+    g_AnmTexturedVertices[2].diffuse.color =
+        g_AnmTexturedVertices[0].diffuse.color;
+    g_AnmTexturedVertices[3].diffuse.color =
+        g_AnmTexturedVertices[0].diffuse.color;
+    return this->DrawInner(vm, ANM_DRAW_INNER_PRESERVE_VERTEX_DIFFUSE);
 }
 
 // FUNCTION: TH095 0x00440440.
@@ -890,33 +858,33 @@ ZunResult AnmManager::Project3DQuad(AnmVm *vm)
 
     Float3 vertices[4];
 
-    switch (vm->renderStateA)
+    switch (vm->alignmentX)
     {
-    case 1:
+    case ANM_ALIGNMENT_START:
         vertices[0].x = vertices[2].x = 0.0f;
         vertices[1].x = vertices[3].x = 256.0f;
         break;
-    case 0:
+    case ANM_ALIGNMENT_CENTER:
         vertices[0].x = vertices[2].x = -128.0f;
         vertices[1].x = vertices[3].x = 128.0f;
         break;
-    case 2:
+    case ANM_ALIGNMENT_END:
         vertices[0].x = vertices[2].x = -256.0f;
         vertices[1].x = vertices[3].x = 0.0f;
         break;
     }
 
-    switch (vm->renderStateB)
+    switch (vm->alignmentY)
     {
-    case 1:
+    case ANM_ALIGNMENT_START:
         vertices[0].y = vertices[1].y = 0.0f;
         vertices[2].y = vertices[3].y = 256.0f;
         break;
-    case 0:
+    case ANM_ALIGNMENT_CENTER:
         vertices[0].y = vertices[1].y = -128.0f;
         vertices[2].y = vertices[3].y = 128.0f;
         break;
-    case 2:
+    case ANM_ALIGNMENT_END:
         vertices[0].y = vertices[1].y = -256.0f;
         vertices[2].y = vertices[3].y = 0.0f;
         break;
@@ -966,9 +934,9 @@ ZunResult AnmManager::DrawProjected3DQuad(AnmVm *vm)
     ZunResult result;
 
     this->Project3DQuad(vm);
-    result = this->DrawInner(vm, TH095_ANM_DRAW_INNER_DEFAULT);
-    g_AnmTexturedVertices[0].w = g_AnmTexturedVertices[1].w =
-        g_AnmTexturedVertices[2].w = g_AnmTexturedVertices[3].w = 1.0f;
+    result = this->DrawInner(vm, ANM_DRAW_INNER_DEFAULT);
+    g_AnmTexturedVertices[0].rhw = g_AnmTexturedVertices[1].rhw =
+        g_AnmTexturedVertices[2].rhw = g_AnmTexturedVertices[3].rhw = 1.0f;
     return result;
 }
 
@@ -987,10 +955,13 @@ ZunResult AnmManager::DrawMode7(AnmVm *vm)
 
     for (draw.i = 0; draw.i < 4; draw.i++)
     {
+        // Target 0x00440A05..0x00440A21 reads the first four source floats.
+        // Its fourth component is textureUV.x (U), including U == 0; do not
+        // replace this with a Vec3 transform or synthesize homogeneous W == 1.
         D3DXVec4Transform(
             &transformedVertices[draw.i],
             reinterpret_cast<D3DXVECTOR4 *>(
-                &this->untexturedVertices[draw.i]),
+                &this->quadVertices[draw.i]),
             &this->cachedWorldMatrix);
         draw.cameraDelta.x =
             transformedVertices[draw.i].x - g_BackgroundCameraPosition.x;
@@ -1008,44 +979,39 @@ ZunResult AnmManager::DrawMode7(AnmVm *vm)
                  draw.distance) / draw.distanceRange;
             if (draw.distance >= 1.0f)
             {
-                g_AnmTexturedVertices[draw.i].diffuse =
+                g_AnmTexturedVertices[draw.i].diffuse.color =
                     g_Background->photoBlendCurrent.color.color;
-                reinterpret_cast<ZunColor *>(
-                    &g_AnmTexturedVertices[draw.i].diffuse)->a = draw.color.a;
+                g_AnmTexturedVertices[draw.i].diffuse.a = draw.color.a;
             }
             else
             {
-                reinterpret_cast<ZunColor *>(
-                    &g_AnmTexturedVertices[draw.i].diffuse)->b =
+                g_AnmTexturedVertices[draw.i].diffuse.b =
                     draw.color.b -
                     (u8)((draw.color.b -
                           g_Background->photoBlendCurrent.color.b) *
                          draw.distance);
-                reinterpret_cast<ZunColor *>(
-                    &g_AnmTexturedVertices[draw.i].diffuse)->g =
+                g_AnmTexturedVertices[draw.i].diffuse.g =
                     draw.color.g -
                     (u8)((draw.color.g -
                           g_Background->photoBlendCurrent.color.g) *
                          draw.distance);
-                reinterpret_cast<ZunColor *>(
-                    &g_AnmTexturedVertices[draw.i].diffuse)->r =
+                g_AnmTexturedVertices[draw.i].diffuse.r =
                     draw.color.r -
                     (u8)((draw.color.r -
                           g_Background->photoBlendCurrent.color.r) *
                          draw.distance);
-                reinterpret_cast<ZunColor *>(
-                    &g_AnmTexturedVertices[draw.i].diffuse)->a = draw.color.a;
+                g_AnmTexturedVertices[draw.i].diffuse.a = draw.color.a;
             }
         }
         else
         {
-            g_AnmTexturedVertices[draw.i].diffuse = draw.color.color;
+            g_AnmTexturedVertices[draw.i].diffuse.color = draw.color.color;
         }
     }
 
-    draw.result = this->DrawInner(vm, TH095_ANM_DRAW_INNER_PRESERVE_VERTEX_DIFFUSE);
-    g_AnmTexturedVertices[0].w = g_AnmTexturedVertices[1].w =
-        g_AnmTexturedVertices[2].w = g_AnmTexturedVertices[3].w = 1.0f;
+    draw.result = this->DrawInner(vm, ANM_DRAW_INNER_PRESERVE_VERTEX_DIFFUSE);
+    g_AnmTexturedVertices[0].rhw = g_AnmTexturedVertices[1].rhw =
+        g_AnmTexturedVertices[2].rhw = g_AnmTexturedVertices[3].rhw = 1.0f;
     return draw.result;
 }
 
@@ -1098,35 +1064,37 @@ ZunResult AnmManager::Draw3D(AnmVm *vm)
         vm->updateRotation = false;
     }
 
+    // Direct 3D keeps its distinct -/+fabs(half-size) translation table.
+    // Unhandled alignment preserves the copied matrix translation.
     worldTransformMatrix = vm->matrix2;
-    switch (vm->renderStateA)
+    switch (vm->alignmentX)
     {
-    case 1:
+    case ANM_ALIGNMENT_START:
         worldTransformMatrix._41 =
             vm->position.x + vm->positionOffset.x -
             (f32)fabs(vm->spriteSize.x * vm->scale.x / 2.0f);
         break;
-    case 0:
+    case ANM_ALIGNMENT_CENTER:
         worldTransformMatrix._41 = vm->position.x + vm->positionOffset.x;
         break;
-    case 2:
+    case ANM_ALIGNMENT_END:
         worldTransformMatrix._41 =
             vm->position.x + vm->positionOffset.x +
             (f32)fabs(vm->spriteSize.x * vm->scale.x / 2.0f);
         break;
     }
 
-    switch (vm->renderStateB)
+    switch (vm->alignmentY)
     {
-    case 1:
+    case ANM_ALIGNMENT_START:
         worldTransformMatrix._42 =
             vm->position.y + vm->positionOffset.y -
             (f32)fabs(vm->spriteSize.y * vm->scale.y / 2.0f);
         break;
-    case 0:
+    case ANM_ALIGNMENT_CENTER:
         worldTransformMatrix._42 = vm->position.y + vm->positionOffset.y;
         break;
-    case 2:
+    case ANM_ALIGNMENT_END:
         worldTransformMatrix._42 =
             vm->position.y + vm->positionOffset.y +
             (f32)fabs(vm->spriteSize.y * vm->scale.y / 2.0f);
@@ -1154,16 +1122,16 @@ ZunResult AnmManager::Draw3D(AnmVm *vm)
         g_Supervisor.d3dDevice->SetTexture(0, this->currentTexture);
     }
 
-    if (this->currentVertexShader != 2)
+    if (this->cachedDrawPath != ANM_DRAW_PATH_STREAMED_QUAD)
     {
         g_Supervisor.d3dDevice->SetVertexShader(D3DFVF_XYZ | D3DFVF_TEX1);
         g_Supervisor.d3dDevice->SetStreamSource(
-            0, this->quadVertexBuffer, sizeof(VertexDiffuseXyzrhw));
+            0, this->quadVertexBuffer, sizeof(AnmQuadVertex));
         g_Supervisor.d3dDevice->SetTextureStageState(
             0, D3DTSS_ALPHAARG2, D3DTA_TFACTOR);
         g_Supervisor.d3dDevice->SetTextureStageState(
             0, D3DTSS_COLORARG2, D3DTA_TFACTOR);
-        this->currentVertexShader = 2;
+        this->cachedDrawPath = ANM_DRAW_PATH_STREAMED_QUAD;
     }
 
     g_Supervisor.d3dDevice->DrawPrimitive(D3DPT_TRIANGLESTRIP, 0, 2);
@@ -1254,11 +1222,11 @@ ZunResult AnmManager::DrawVertices(
         g_Supervisor.d3dDevice->SetTexture(0, this->currentTexture);
     }
 
-    if (this->currentVertexShader != 3)
+    if (this->cachedDrawPath != ANM_DRAW_PATH_IMMEDIATE_VERTICES)
     {
         g_Supervisor.d3dDevice->SetVertexShader(
             D3DFVF_XYZRHW | D3DFVF_DIFFUSE | D3DFVF_TEX1);
-        this->currentVertexShader = 3;
+        this->cachedDrawPath = ANM_DRAW_PATH_IMMEDIATE_VERTICES;
     }
 
     this->SetRenderStateForVm(vm);
@@ -1278,11 +1246,11 @@ ZunResult AnmManager::DrawTriangleFan(
     if (this->spritesToDraw != 0)
         this->FlushVertexBuffer();
 
-    if (this->currentVertexShader != 3)
+    if (this->cachedDrawPath != ANM_DRAW_PATH_IMMEDIATE_VERTICES)
     {
         g_Supervisor.d3dDevice->SetVertexShader(
             D3DFVF_XYZRHW | D3DFVF_DIFFUSE | D3DFVF_TEX1);
-        this->currentVertexShader = 3;
+        this->cachedDrawPath = ANM_DRAW_PATH_IMMEDIATE_VERTICES;
     }
 
     this->SetRenderStateForVm(vm);
@@ -1305,7 +1273,7 @@ ZunResult AnmManager::DrawTriangleFan(
 
 // FUNCTION: TH095 0x0043F3C0.
 ZunResult AnmManager::AddSpriteToDrawBuffer(
-    VertexTex1DiffuseXyzrhw *vertices)
+    AnmVertex *vertices)
 {
     this->vertexBufferEndPtr[0] = vertices[0];
     this->vertexBufferEndPtr[1] = vertices[1];

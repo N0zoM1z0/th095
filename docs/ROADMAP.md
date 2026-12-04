@@ -16,7 +16,7 @@ and the only uncredited authored residual is `Controller::GetInput`.
 | --- | --- | --- |
 | VC7.1 Windows i386 reconstruction | **Playable** | Preserve the tagged cold-build, link, exact-unit, and exercised runtime baseline. |
 | Remaining exact work | **Optional / deferred** | Resolve `Controller::GetInput` only with a natural, reproducible 100% comparison; never block ports on it. |
-| Semantic reconstruction | **Next phase** | Replace layout-shaped source with evidence-backed types, names, protocols, and canonical owners while preserving exactness and playability. |
+| Semantic reconstruction | **Active, incomplete** | Replace layout-shaped source with evidence-backed types, names, protocols, and canonical owners while preserving exactness and the tagged playable baseline. |
 | Portable runtime foundation | **Planned after semantics** | The reconstructed game sources build under a modern compiler behind explicit platform interfaces. |
 | Windows x86-64 game port | **Planned after the portable boundary** | A native 64-bit Windows build meets the playable acceptance criteria below. |
 | Native Linux i386 preview | **Optional stepping stone** | Use the original pointer width only if it materially shortens platform-backend validation. |
@@ -66,6 +66,37 @@ VC7 comparison, and the playable Windows i386 behavior.
   candidate count as a semantic-completion percentage.
 
 ## Phase 2: portable build boundary
+
+SEM-327..336 add bounded native x86-64 component oracles: the shared
+front-end cursor, pending texture-data owner, raw queue, preview-address
+channels, and worker lifecycle compile without Windows/D3D headers and execute
+their actual movement/history, pointer-shift,
+and word-copy code under UBSan in public CI (`python3 scripts/check-portable-front-end.py`). Pending
+file buffers retain actual allocated addresses above 4 GB while sizes/count
+stay four-byte values. The raw queue oracle preserves 32-bit words and checks
+the complete metadata transfer. The separate preview-address test preserves
+high pointers through production publication/Pop. Its worker cancellation,
+caller-count domain, and release ordering remain open lifetime work.
+The worker test runs the shared lifecycle against API fixtures with native
+handle/argument widths, including failure/timeout event ordering and requests
+that preserve native neighboring fields. It does not
+provide a portable thread backend or invoke the legacy CRT callback cast.
+A seventh oracle compiles the actual standard C++ SupervisorFlags owner and
+checks its complete physical-word representation and isolated field updates.
+The wait fixture also reads the real flags type; this does not establish the
+parent Supervisor ABI or cross-thread memory ordering.
+The sixth component oracle executes shared asset waits and final publication,
+including ordered cancellation and a nonempty backlog; whole-game count and
+release domains remain open.
+This supports semantic work; the modern whole-game
+build and the platform boundary below remain open.
+An eighth executes typed CRT launch transport on real native host threads, with
+fault-injected allocation/creation failures, CRT null-callback rejection and
+early/deferred callbacks. Both
+callback and argument retain native width; context release precedes user code.
+The exact legacy conversion is isolated in a named emission adapter. These
+transport tests do not exercise cross-thread worker flags or establish the
+Win32/portable OS wait/close backend or whole-game joins.
 
 - [ ] Add a separate modern build product and CI compile lane without changing the
   pinned VC7.1 comparison path.

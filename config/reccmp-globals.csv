@@ -1,9 +1,8 @@
 name,address,type
 th095::g_AnmGameSpeed,0x004BDED8,data
 th095::g_Rng,0x004BE208,data
-th095::g_Rng2,0x004BE210,data
-th095::g_PressedButtons,0x004BE21E,data
-th095::g_ResultMenuInput,0x004BE21C,data
+th095::g_AnmAlternateRng,0x004BE210,data
+th095::g_ControllerInputSlots,0x004BE218,data
 th095::g_Chain,0x004BE3C8,data
 th095::g_GameErrorContext,0x004C2420,data
 th095::g_GameWindow,0x004C45E8,data
@@ -13,8 +12,8 @@ th095::g_AnmManager,0x004CA1B8,data
 th095::g_SelectedScene,0x004CA2F0,data
 th095::g_HelpLoadComplete,0x004C4CC0,data
 th095::g_HelpLoadActive,0x004C4CC4,data
-th095::g_HelpMenu,0x004CA2F4,data
-th095::g_DecompressionRing,0x004E24A8,data
+th095::g_ActiveMenuController,0x004CA2F4,data
+th095::g_LzssDictionary,0x004E24A8,data
 th095::g_TextureFormatD3D8Mapping,0x00496F10,data
 th095::g_TextureFormatBytesPerPixel,0x00496F28,data
 th095::g_TextFont19,0x004C44A8,data
@@ -24,7 +23,7 @@ th095::g_TextFont18,0x004C44B4,data
 th095::g_TextRenderBuffer,0x004C44B8,data
 th095::g_TextRenderFormatInfoArray,0x004A4330,data
 th095::g_Background,0x004BDD90,data
-th095::g_BackgroundStageDataCache,0x004BDD94,data
+th095::g_OwnedBackgroundStageDataCache,0x004BDD94,data
 th095::g_AsciiManager,0x004A9F80,data
 th095::g_AsciiGlobalState,0x004BDEC8,data
 th095::g_AsciiStageState,0x004C4E6C,data
@@ -32,10 +31,11 @@ th095::g_AsciiManagerCalcChain,0x004BDD2C,data
 th095::g_AsciiManagerDrawChainLowPrio,0x004BDD4C,data
 th095::g_AsciiManagerDrawChainHighPrio,0x004BDD6C,data
 th095::g_BackgroundQuadVertices,0x004CA290,data
-th095::EclRunHigh::g_Th095ExInsn,0x004A4270,data
-th095::g_OpenWriteFileHandle,0x004A4328,data
+th095::g_EclExtendedCallbacks,0x004A4270,data
+th095::g_SharedOpenFileHandle,0x004A4328,data
 th095::g_ErrorCriticalActiveCount,0x004C4D7F,data
 th095::g_PbgDecryptProfiles,0x004A42C8,data
 th095::g_ScreenEffectCounter,0x004C4EAC,data
 th095::g_ScreenEffectShakeX,0x004C493C,data
 th095::g_ScreenEffectShakeY,0x004C4940,data
+th095::g_PhotoCardInfo,0x004BDD9C,data

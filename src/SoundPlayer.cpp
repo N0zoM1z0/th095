@@ -5,54 +5,20 @@
 
 #include "Global.hpp"
 #include "SoundPlayer.hpp"
-#if defined(DIFFBUILD) || defined(TH095_MATCH_EXACT)
-#include "Supervisor.hpp"
-#else
 #include "SupervisorRuntime.hpp"
-#endif
 #include "dxutil.hpp"
 #include "utils.hpp"
 
 namespace th095
 {
 
-#if defined(DIFFBUILD) || defined(TH095_MATCH_EXACT)
-#define TH095_SOUND_GAME_WINDOW g_Supervisor.hwndGameWindow
-#define TH095_SOUND_MUSIC_MODE g_Supervisor.cfg.musicMode
-#define TH095_SOUND_PLAY_SOUNDS g_Supervisor.cfg.playSounds
-#define TH095_SOUND_MUSIC_OFF OFF
-#define TH095_SOUND_MUSIC_WAV WAV
-#define SoundMusicPreloadEnabled() g_Supervisor.IsMusicPreloadEnabled()
-#else
-// SoundPlayer's exact object is compiled against the legacy source-family
-// view needed to reproduce its isolated target code.  The runnable TH095 link,
-// however, owns the 0x7bc-byte Supervisor reconstructed in SupervisorRuntime:
-// HWND is at +0x48, GameConfiguration is at +0x11c, musicMode is at config
-// +0xad, and preloadMusic is bit 4 of config.options at +0xc4.
-//
-// Using the legacy 0x364-byte view in production read unrelated bytes at
-// +0x137 and +0x150.  Runtime observation showed this misread musicMode as OFF
-// and preloadMusic as enabled: ProcessQueues deleted the valid streaming BGM,
-// then LoadBGM rejected reopening it.  These accessors deliberately select the
-// real owner only for the whole-program build; exact/DIFFBUILD code generation
-// remains unchanged.
-#define TH095_SOUND_GAME_WINDOW g_Supervisor.gameWindow
-#define TH095_SOUND_MUSIC_MODE g_Supervisor.config.musicMode
-#define TH095_SOUND_PLAY_SOUNDS g_Supervisor.config.playSounds
-#define TH095_SOUND_MUSIC_OFF GAME_MUSIC_MODE_DISABLED
-#define TH095_SOUND_MUSIC_WAV GAME_MUSIC_MODE_WAV
-#define SoundMusicPreloadEnabled() g_Supervisor.config.options.preloadMusic
-#endif
-
 // TH095 has one process-lifetime SoundPlayer at 0x004C4EE8.  Keeping its
 // storage with the implementation TU also ensures the compiler emits the real
 // class identity used by every caller instead of separate struct/class symbols.
 DIFFABLE_STATIC(SoundPlayer, g_SoundPlayer);
 
-#if !defined(DIFFBUILD) && !defined(TH095_MATCH_EXACT)
-// Target 0x004A4480: one record per public SoundIdx.  The third i16 is live
-// queue metadata consumed by Play/StopSoundByIdx, so preserve it rather than
-// treating the upper halfword as structure padding.
+// One record per SoundIdx. The signed metadata field is copied to the
+// corresponding SoundPlayer slot when a sound is requested.
 SoundBufferIdxVolume g_SoundBufferIdxVol[47] = {
     {0, -1900, 0},  {0, -2100, 0},  {1, -1200, 5},  {1, -1500, 5},
     {2, -1100, 100}, {3, -700, 100}, {4, -700, 100}, {5, -1900, 50},
@@ -82,7 +48,6 @@ char *g_SFXList[37] = {
     "se_slash.wav",    "se_shutter.wav",  "se_ch00.wav",
     "se_ch01.wav",     "se_focus.wav",    "se_nice.wav",
     "se_focusin.wav"};
-#endif
 
 #define BGM_WAV_BITS_PER_SAMPLE 16
 #define BGM_BUFFER_SIZE 0x8000
@@ -573,13 +538,17 @@ SoundPlayerResult SoundPlayer::StartBGM(char *path)
     notifySize -= notifySize % blockAlign;
     this->bgmUpdateEvent = CreateEventA(NULL, FALSE, FALSE, NULL);
     this->bgmThreadHandle =
-        CreateThread(NULL, 0, SoundPlayer::BGMPlayerThread, TH095_SOUND_GAME_WINDOW, 0, &this->bgmThreadId);
+        CreateThread(NULL, 0, SoundPlayer::BGMPlayerThread, g_Supervisor.gameWindow, 0, &this->bgmThreadId);
     res = this->manager->CreateStreaming(&this->bgm, path,
                                          DSBCAPS_GETCURRENTPOSITION2 | DSBCAPS_CTRLPOSITIONNOTIFY, GUID_NULL, 16,
                                          notifySize, this->bgmUpdateEvent, fmtData);
     if (FAILED(res))
     {
-        utils::DebugPrint("error : create streaming sound buffer\r\n");
+        utils::DebugPrint(
+            "\x65\x72\x72\x6f\x72\x20\x3a\x20\x83\x58\x83\x67\x83\x8a\x81\x5b"
+            "\x83\x7e\x83\x93\x83\x4f\x97\x70\x83\x54\x83\x45\x83\x93\x83\x68"
+            "\x83\x6f\x83\x62\x83\x74\x83\x40\x82\xf0\x8d\xec\x90\xac\x8f\x6f"
+            "\x97\x88\x82\xdc\x82\xb9\x82\xf1\x82\xc5\x82\xb5\x82\xbd\x0d\x0a");
         return ZUN_ERROR;
     }
     return ZUN_SUCCESS;
@@ -621,7 +590,7 @@ SoundPlayerResult SoundPlayer::PreloadBGM(i32 idx, char *path)
     }
     strcpy(g_SoundPlayer.bgmFileNames[idx], path);
 
-    if (!SoundMusicPreloadEnabled())
+    if (!g_Supervisor.config.options.preloadMusic)
         return ZUN_SUCCESS;
 
     if (this->manager == NULL)
@@ -682,13 +651,13 @@ SoundPlayerResult SoundPlayer::LoadBGM(i32 idx)
     if (this->manager == NULL)
         return ZUN_ERROR;
 
-    if (TH095_SOUND_MUSIC_MODE == TH095_SOUND_MUSIC_OFF)
+    if (g_Supervisor.config.musicMode == GAME_MUSIC_MODE_DISABLED)
         return ZUN_ERROR;
 
     if (this->dsoundHdl == NULL)
         return ZUN_ERROR;
 
-    if (!SoundMusicPreloadEnabled())
+    if (!g_Supervisor.config.options.preloadMusic)
         return this->ReopenBGM(this->bgmFileNames[idx]);
 
     if (this->bgmPreloadAllocations[idx] == NULL)
@@ -702,13 +671,17 @@ SoundPlayerResult SoundPlayer::LoadBGM(i32 idx)
     notifySize -= notifySize % blockAlign;
     this->bgmUpdateEvent = CreateEventA(NULL, FALSE, FALSE, NULL);
     this->bgmThreadHandle =
-        CreateThread(NULL, 0, SoundPlayer::BGMPlayerThread, TH095_SOUND_GAME_WINDOW, 0, &this->bgmThreadId);
+        CreateThread(NULL, 0, SoundPlayer::BGMPlayerThread, g_Supervisor.gameWindow, 0, &this->bgmThreadId);
     hr = this->manager->CreateStreamingFromMemory(
         &this->bgm, this->bgmPreloadData[idx], this->bgmPreloadAllocSizes[idx], this->bgmPreloadFmtData[idx],
         DSBCAPS_GETCURRENTPOSITION2 | DSBCAPS_CTRLPOSITIONNOTIFY, GUID_NULL, 16, notifySize, this->bgmUpdateEvent);
     if (FAILED(hr))
     {
-        utils::DebugPrint("error : create streaming sound buffer\r\n");
+        utils::DebugPrint(
+            "\x65\x72\x72\x6f\x72\x20\x3a\x20\x83\x58\x83\x67\x83\x8a\x81\x5b"
+            "\x83\x7e\x83\x93\x83\x4f\x97\x70\x83\x54\x83\x45\x83\x93\x83\x68"
+            "\x83\x6f\x83\x62\x83\x74\x83\x40\x82\xf0\x8d\xec\x90\xac\x8f\x6f"
+            "\x97\x88\x82\xdc\x82\xb9\x82\xf1\x82\xc5\x82\xb5\x82\xbd\x0d\x0a");
         return ZUN_ERROR;
     }
 
@@ -827,7 +800,7 @@ loop:
             this->bgm->SetVolume(this->bgmVolume);
         goto next_command;
     case SOUNDPLAYER_COMMAND_PRELOAD_BGM:
-        if (SoundMusicPreloadEnabled())
+        if (g_Supervisor.config.options.preloadMusic)
         {
             utils::DebugPrint("Sound : PreLoad Stage\r\n");
             if (commandCursor->step == 0)
@@ -848,7 +821,7 @@ loop:
         commandCursor->step++;
         break;
     case SOUNDPLAYER_COMMAND_LOAD_BGM:
-        if (SoundMusicPreloadEnabled() && commandCursor->argument >= 0)
+        if (g_Supervisor.config.options.preloadMusic && commandCursor->argument >= 0)
         {
             if (commandCursor->step == 0)
             {
@@ -992,7 +965,7 @@ loop:
         g_SoundPlayer.FadeOut((f32)commandCursor->argument);
         goto next_command;
     case SOUNDPLAYER_COMMAND_PAUSE:
-        if (TH095_SOUND_MUSIC_MODE == TH095_SOUND_MUSIC_WAV)
+        if (g_Supervisor.config.musicMode == GAME_MUSIC_MODE_WAV)
         {
             if (this->bgm->m_bIsLocked)
             {
@@ -1004,7 +977,7 @@ loop:
         }
         goto next_command;
     case SOUNDPLAYER_COMMAND_UNPAUSE:
-        if (TH095_SOUND_MUSIC_MODE == TH095_SOUND_MUSIC_WAV)
+        if (g_Supervisor.config.musicMode == GAME_MUSIC_MODE_WAV)
         {
             if (this->bgm->m_bIsLocked)
                 break;
@@ -1028,7 +1001,7 @@ loop:
             goto loop;
     }
 
-    if (!TH095_SOUND_PLAY_SOUNDS)
+    if (!g_Supervisor.config.playSounds)
         return this->commandQueue[0].opcode;
     for (i = 0; i < SFX_QUEUE_LENGTH; i++)
     {

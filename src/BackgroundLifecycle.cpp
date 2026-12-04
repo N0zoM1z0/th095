@@ -7,20 +7,6 @@
 namespace th095
 {
 
-struct BackgroundSupervisorFlagsView
-{
-    u32 unknown00 : 9;
-    u32 resourceReloadDisabled : 1;
-    u32 unknown10 : 22;
-};
-#if defined(DIFFBUILD) || defined(TH095_MATCH_EXACT)
-extern u8 *g_BackgroundStageDataCache;
-#define TH095_BACKGROUND_STAGE_DATA_CACHE g_BackgroundStageDataCache
-#else
-extern u8 *g_OwnedBackgroundStageDataCache;
-#define TH095_BACKGROUND_STAGE_DATA_CACHE g_OwnedBackgroundStageDataCache
-#endif
-
 static __forceinline void FreeBackgroundOwned(void *owned)
 {
     free(owned);
@@ -53,24 +39,34 @@ Background::~Background()
     if (stageData != NULL)
         FreeBackgroundOwned(stageData);
 
-    if (reinterpret_cast<BackgroundSupervisorFlagsView *>(
-            &g_Supervisor.flags)->resourceReloadDisabled == 0)
+    if (g_Supervisor.flags.resultRestartActive == 0)
     {
-        if (TH095_BACKGROUND_STAGE_DATA_CACHE != NULL)
-            FreeBackgroundOwned(TH095_BACKGROUND_STAGE_DATA_CACHE);
-        TH095_BACKGROUND_STAGE_DATA_CACHE = NULL;
+        if (g_OwnedBackgroundStageDataCache != NULL)
+            FreeBackgroundOwned(g_OwnedBackgroundStageDataCache);
+        g_OwnedBackgroundStageDataCache = NULL;
     }
 
     if (stageObjectVms != NULL)
         FreeBackgroundOwned(stageObjectVms);
 
-    if (reinterpret_cast<BackgroundSupervisorFlagsView *>(
-            &g_Supervisor.flags)->resourceReloadDisabled != 0)
+    if (g_Supervisor.flags.resultRestartActive != 0)
         g_AnmManager->MarkVmsForDeletion(anm);
     else
         g_AnmManager->ReleaseAnm(4);
 
     g_Background = NULL;
+}
+
+// FUNCTION: TH095 0x00402620.
+void __fastcall Background::Destroy(Background *background)
+{
+    Background *ownedBackground = background;
+
+    if (ownedBackground != NULL)
+    {
+        delete ownedBackground;
+        ownedBackground = NULL;
+    }
 }
 
 } // namespace th095

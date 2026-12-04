@@ -1,12 +1,11 @@
-#ifdef TH095_MATCH_EXACT
-#include "PhotoCardInfoExact.inl"
-#else
-#include "AnmText.hpp"
-#include "AnmVmId.hpp"
+#include "AnmManager.hpp"
 #include "AsciiManager.hpp"
-#include "GameplayGlobals.hpp"
-#include "Main.hpp"
 #include "PhotoCardInfo.hpp"
+#include "PhotoStage.hpp"
+#include "PhotoGamePlayer.hpp"
+#include "GameplayGlobals.hpp"
+#include "PhotoGameTask.hpp"
+#include "AnmVmId.hpp"
 #include "utils.hpp"
 
 #include <string.h>
@@ -14,77 +13,7 @@
 namespace th095
 {
 
-struct PhotoCardStageStateView
-{
-    u8 unknown000[0x25720];
-#ifdef DIFFBUILD
-    u32 flags;
-#else
-    union
-    {
-        u32 flags;
-        struct
-        {
-            u32 unknownFlag0 : 1;
-            u32 unknownFlag1 : 1;
-            u32 firstCaptureFrame : 1;
-            u32 unknownFlags3 : 29;
-        };
-    };
-#endif
-};
-
-struct PhotoCardGameRuntimeView
-{
-    u8 unknown000[0x1e34];
-    f32 hudFade;
-};
-
-struct PhotoCardGameTaskView
-{
-    u8 unknown000[0xfc];
-#ifdef DIFFBUILD
-    u32 flags;
-#else
-    union
-    {
-        u32 flags;
-        struct
-        {
-            u32 unknownFlags0_1 : 2;
-            u32 gameplayLoadActive : 1;
-            u32 unknownFlags3_9 : 7;
-            u32 photoTransitionActive : 1;
-            u32 unknownFlags11_31 : 21;
-        };
-    };
-#endif
-};
-
-#ifndef DIFFBUILD
-PhotoCardInfoView *g_PhotoCardInfo = NULL;
-#endif
-extern AnmLoaded *g_PhotoCardBackgroundAnm;
-extern AnmLoaded *g_PhotoCardUiAnm;
-extern PhotoCardStageStateView *g_PhotoCardStageState;
-extern PhotoCardGameRuntimeView *g_PhotoCardGameRuntime;
-extern PhotoCardGameTaskView *g_PhotoCardGameTask;
-extern u32 g_PhotoScreenFadeColor;
-
-#ifndef DIFFBUILD
-// The canonical exact unit and target Initialize instructions identify these
-// previously unmapped production views: 0x004B2020 is
-// g_AsciiManager.asciiAnm, while 0x004C4AAC is g_Supervisor.textAnm.  Reuse
-// those loaded-ANM lifecycles instead of introducing independent pointers.
-#define g_PhotoCardBackgroundAnm (g_AsciiManager.asciiAnm)
-#define g_PhotoCardUiAnm (g_Supervisor.textAnm)
-#define g_PhotoCardStageState \
-    TH095_RUNTIME_GLOBAL_PTR(PhotoCardStageStateView, g_RuntimeStageStateOwner)
-#define g_PhotoCardGameRuntime \
-    TH095_RUNTIME_GLOBAL_PTR(PhotoCardGameRuntimeView, g_RuntimePlayerOwner)
-#define g_PhotoCardGameTask \
-    TH095_RUNTIME_GLOBAL_PTR(PhotoCardGameTaskView, g_RuntimeGlobalStateOwner)
-#endif
+DIFFABLE_STATIC(PhotoCardInfoView *, g_PhotoCardInfo);
 
 static __forceinline void CreatePhotoCardBackgroundVm(
     PhotoCardInfoView *cardInfo)
@@ -93,8 +22,8 @@ static __forceinline void CreatePhotoCardBackgroundVm(
     position.x = 0.0f;
     position.y = 0.0f;
     position.z = 0.0f;
-    cardInfo->backgroundVmId =
-        g_PhotoCardBackgroundAnm->CreateVmAtWorld(1, &position);
+    *reinterpret_cast<AnmVmId *>(&cardInfo->backgroundVmId) =
+        g_AsciiManager.asciiAnm->CreateVmAtWorld(1, &position);
 }
 
 static __forceinline void CreatePhotoCardTextVm(
@@ -104,14 +33,14 @@ static __forceinline void CreatePhotoCardTextVm(
     position.x = 0.0f;
     position.y = 0.0f;
     position.z = 0.0f;
-    cardInfo->textVmId =
-        g_PhotoCardUiAnm->CreateVmAtWorld(0x1e, &position);
+    *reinterpret_cast<AnmVmId *>(&cardInfo->textVmId) =
+        g_Supervisor.textAnm->CreateVmAtWorld(0x1e, &position);
 }
 
 // FUNCTION: TH095 0x00408610.
 PhotoCardInfoView::PhotoCardInfoView()
 {
-    utils::DebugPrint("Ainitialize CardInf\n");
+    utils::DebugPrint("initialize CardInf\n");
     memset(this, 0, sizeof(PhotoCardInfoView));
     g_PhotoCardInfo = this;
 }
@@ -127,12 +56,11 @@ i32 PhotoCardInfoView::Initialize(char *encodedText)
     CreatePhotoCardBackgroundVm(this);
     CreatePhotoCardTextVm(this);
 
-    reinterpret_cast<AnmTextManagerView *>(g_AnmManager)
-        ->DrawTextRight(
-            reinterpret_cast<AnmTextVmView *>(
-                g_AnmManager->GetVm(this->textVmId)),
-            0xffffff, 0, this->text);
-    this->savedScreenFadeColor = TH095_BACKBUFFER_CLEAR_COLOR;
+    g_AnmManager->DrawTextRight(
+        g_AnmManager->GetVm(
+            *reinterpret_cast<AnmVmId *>(&this->textVmId)),
+        0xffffff, 0, this->text);
+    this->savedScreenFadeColor = g_Supervisor.backbufferClearColor;
     return 0;
 }
 
@@ -142,19 +70,23 @@ PhotoCardInfoView::~PhotoCardInfoView()
     utils::DebugPrint("shutdown CardInf\n");
     g_Chain.Cut(this->calcChain);
     g_Chain.Cut(this->drawChain);
-    g_AnmManager->MarkVmForDeletion(this->backgroundVmId);
-    g_AnmManager->MarkVmForDeletion(this->textVmId);
+    g_AnmManager->MarkVmForDeletion(
+        *reinterpret_cast<AnmVmId *>(&this->backgroundVmId));
+    g_AnmManager->MarkVmForDeletion(
+        *reinterpret_cast<AnmVmId *>(&this->textVmId));
     g_PhotoCardInfo = NULL;
 }
 
 // FUNCTION: TH095 0x004087D0.
 i32 PhotoCardInfoView::Show()
 {
-    g_AnmManager->SetInterrupt(this->backgroundVmId, 1);
-    g_AnmManager->SetInterrupt(this->textVmId, 1);
+    g_AnmManager->SetInterrupt(
+        *reinterpret_cast<AnmVmId *>(&this->backgroundVmId), 1);
+    g_AnmManager->SetInterrupt(
+        *reinterpret_cast<AnmVmId *>(&this->textVmId), 1);
     this->state = PHOTO_CARD_INFO_STATE_FINISHING;
     this->timer = 0;
-    TH095_BACKBUFFER_CLEAR_COLOR = this->savedScreenFadeColor;
+    g_Supervisor.backbufferClearColor = this->savedScreenFadeColor;
     return 0;
 }
 
@@ -216,67 +148,74 @@ i32 PhotoCardInfoView::Update()
         break;
     }
 
-    if (this->state != PHOTO_CARD_INFO_STATE_FINISHING &&
-        this->timer >= 0x3c)
+    if (this->state != PHOTO_CARD_INFO_STATE_FINISHING && this->timer >= 0x3c)
     {
-        if (TH095_BACKBUFFER_CLEAR_COLOR != 0)
+        if (g_Supervisor.backbufferClearColor != 0)
         {
-            this->savedScreenFadeColor = TH095_BACKBUFFER_CLEAR_COLOR;
+            this->savedScreenFadeColor = g_Supervisor.backbufferClearColor;
         }
-        TH095_BACKBUFFER_CLEAR_COLOR = 0;
+        g_Supervisor.backbufferClearColor = 0;
     }
 
     i32 alpha = 0xff;
-#ifdef DIFFBUILD
-    if (((g_PhotoCardStageState->flags >> 2) & 1) != 0)
-#else
-    if (g_PhotoCardStageState->firstCaptureFrame != 0)
-#endif
+    if (g_PhotoStageState->firstCaptureFrame != 0)
     {
-        if (g_AnmManager->GetVm(this->backgroundVmId) != NULL)
+        if (g_AnmManager->GetVm(
+                *reinterpret_cast<AnmVmId *>(&this->backgroundVmId)) != NULL)
         {
-            g_AnmManager->GetVm(this->backgroundVmId)
+            g_AnmManager->GetVm(
+                *reinterpret_cast<AnmVmId *>(&this->backgroundVmId))
                 ->flagsWord &= ~2u;
         }
-        if (g_AnmManager->GetVm(this->textVmId) != NULL)
+        if (g_AnmManager->GetVm(
+                *reinterpret_cast<AnmVmId *>(&this->textVmId)) != NULL)
         {
-            g_AnmManager->GetVm(this->textVmId)
+            g_AnmManager->GetVm(
+                *reinterpret_cast<AnmVmId *>(&this->textVmId))
                 ->flagsWord &= ~2u;
         }
     }
     else
     {
-        if (g_AnmManager->GetVm(this->backgroundVmId) != NULL)
+        if (g_AnmManager->GetVm(
+                *reinterpret_cast<AnmVmId *>(&this->backgroundVmId)) != NULL)
         {
-            g_AnmManager->GetVm(this->backgroundVmId)
+            g_AnmManager->GetVm(
+                *reinterpret_cast<AnmVmId *>(&this->backgroundVmId))
                 ->flagsWord |= 2;
         }
-        if (g_AnmManager->GetVm(this->textVmId) != NULL)
+        if (g_AnmManager->GetVm(
+                *reinterpret_cast<AnmVmId *>(&this->textVmId)) != NULL)
         {
-            g_AnmManager->GetVm(this->textVmId)
+            g_AnmManager->GetVm(
+                *reinterpret_cast<AnmVmId *>(&this->textVmId))
                 ->flagsWord |= 2;
         }
 
-        if (g_PhotoCardGameRuntime->hudFade < 64.0f)
+        if (g_RuntimePlayerOwner->playerPosition.y < 64.0f)
         {
             alpha = 0x40;
         }
-        else if (g_PhotoCardGameRuntime->hudFade < 128.0f)
+        else if (g_RuntimePlayerOwner->playerPosition.y < 128.0f)
         {
             alpha =
-                ((u32)(g_PhotoCardGameRuntime->hudFade - 64.0f) * 0xbf >> 6) +
+                ((u32)(g_RuntimePlayerOwner->playerPosition.y - 64.0f) * 0xbf >> 6) +
                 0x40;
         }
     }
 
-    if (g_AnmManager->GetVm(this->backgroundVmId) != NULL)
+    if (g_AnmManager->GetVm(
+            *reinterpret_cast<AnmVmId *>(&this->backgroundVmId)) != NULL)
     {
-        g_AnmManager->GetVm(this->backgroundVmId)
+        g_AnmManager->GetVm(
+            *reinterpret_cast<AnmVmId *>(&this->backgroundVmId))
             ->color1.a = alpha;
     }
-    if (g_AnmManager->GetVm(this->textVmId) != NULL)
+    if (g_AnmManager->GetVm(
+            *reinterpret_cast<AnmVmId *>(&this->textVmId)) != NULL)
     {
-        g_AnmManager->GetVm(this->textVmId)
+        g_AnmManager->GetVm(
+            *reinterpret_cast<AnmVmId *>(&this->textVmId))
             ->color1.a = alpha;
     }
     this->timer.Tick();
@@ -292,19 +231,11 @@ i32 PhotoCardInfoView::Draw()
 // FUNCTION: TH095 0x00408C60.
 i32 __fastcall PhotoCardInfoView::OnUpdate(PhotoCardInfoView *cardInfo)
 {
-#ifdef DIFFBUILD
-    if (((g_PhotoCardGameTask->flags >> 2) & 1) != 0)
-#else
-    if (g_PhotoCardGameTask->gameplayLoadActive != 0)
-#endif
+    if (g_RuntimeGlobalStateOwner->gameplayLoadActive != 0)
     {
         return 1;
     }
-#ifdef DIFFBUILD
-    if (((g_PhotoCardGameTask->flags >> 10) & 1) != 0)
-#else
-    if (g_PhotoCardGameTask->photoTransitionActive != 0)
-#endif
+    if (g_RuntimeGlobalStateOwner->photoTransitionActive != 0)
     {
         return 1;
     }
@@ -314,11 +245,7 @@ i32 __fastcall PhotoCardInfoView::OnUpdate(PhotoCardInfoView *cardInfo)
 // FUNCTION: TH095 0x00408CB0.
 i32 __fastcall PhotoCardInfoView::OnDraw(PhotoCardInfoView *cardInfo)
 {
-#ifdef DIFFBUILD
-    if (((g_PhotoCardGameTask->flags >> 2) & 1) != 0)
-#else
-    if (g_PhotoCardGameTask->gameplayLoadActive != 0)
-#endif
+    if (g_RuntimeGlobalStateOwner->gameplayLoadActive != 0)
     {
         return 1;
     }
@@ -326,5 +253,3 @@ i32 __fastcall PhotoCardInfoView::OnDraw(PhotoCardInfoView *cardInfo)
 }
 
 } // namespace th095
-
-#endif // TH095_MATCH_EXACT

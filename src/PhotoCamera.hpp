@@ -3,8 +3,9 @@
 
 #include "AnmManager.hpp"
 #include "PhotoAnmCreateVmEmission.hpp"
+#include "PhotoAnmVmId.hpp"
 #include "PhotoCameraMode.hpp"
-#include "PhotoPlayerRuntime.hpp"
+#include "PhotoScoreBreakdown.hpp"
 
 namespace th095
 {
@@ -12,52 +13,6 @@ namespace th095
 struct PhotoBulletView;
 // Compiler-only four-byte equality temporary; this is not handle storage.
 struct PhotoAnmVmIdValue;
-
-// Photo camera/stage storage is a trivial four-byte handle: the target
-// PhotoCameraState constructor initializes only its AnmVm array and does not
-// run AnmVmId default constructors for these slots.  Operations cross this
-// storage boundary through the canonical AnmVmId ABI.
-struct PhotoAnmVmId
-{
-    i32 value;
-
-    operator i32() const
-    {
-        return this->value;
-    }
-
-    operator AnmVmId() const
-    {
-        AnmVmId id;
-        id.value = this->value;
-        return id;
-    }
-
-    void operator=(i32 value)
-    {
-        this->value = value;
-    }
-
-    PhotoAnmVmId &operator=(AnmVmId id)
-    {
-        this->value = id.value;
-        return *this;
-    }
-
-    AnmVm *GetVm()
-    {
-        return reinterpret_cast<AnmVmId *>(this)->GetVm();
-    }
-
-    void SetInterrupt(i32 interrupt)
-    {
-        reinterpret_cast<AnmVmId *>(this)->SetInterrupt(interrupt);
-    }
-};
-
-typedef char PhotoAnmVmIdSizeIs4[(sizeof(PhotoAnmVmId) == 4) ? 1 : -1];
-typedef char PhotoAnmVmIdValueAt0[
-    (offsetof(PhotoAnmVmId, value) == 0x0) ? 1 : -1];
 
 typedef AnmLoaded PhotoAnmLoadedView;
 
@@ -114,12 +69,16 @@ struct PhotoCameraState
     void UpdateViewfinder();
     u32 TakePhoto();
     i32 CalculatePhotoScore(PhotoBulletView *bulletTargets,
-                            i32 *scoreData, i32 runtimeTargets,
+                            PhotoScoreBreakdownView *scoreData, i32 runtimeTargets,
                             i32 stageTargets);
     void CancelCapture();
     i32 CountPhotoTargets(f32 *score, f32 *rate);
     void UpdateCharge();
     void Draw();
+
+    // VC7.1 materializes these return values in the ECL operand readers.
+    i32 GetPhotoIndex() const { return this->photoIndex; }
+    i32 GetPhotosTaken() const { return this->photosTaken; }
 };
 
 typedef char PhotoCameraVmsAt03C[
@@ -128,12 +87,17 @@ typedef char PhotoCameraModeAt000[
     (offsetof(PhotoCameraState, mode) == 0x000) ? 1 : -1];
 typedef char PhotoCameraChargeAtB80[
     (offsetof(PhotoCameraState, charge) == 0xb80) ? 1 : -1];
+typedef char PhotoCameraCounterOffsets[
+    (offsetof(PhotoCameraState, photoIndex) == 0xba8 &&
+     offsetof(PhotoCameraState, photosTaken) == 0xbac &&
+     offsetof(PhotoCameraState, photoLimit) == 0xbb0) ? 1 : -1];
 typedef char PhotoCameraFlagsAtBB4[
     (offsetof(PhotoCameraState, flags) == 0xbb4) ? 1 : -1];
 typedef char PhotoCameraFocusChargeFramesAtBB8[
     (offsetof(PhotoCameraState, focusChargeFrames) == 0xbb8) ? 1 : -1];
 typedef char PhotoCameraPositionAtBC4[
-    (offsetof(PhotoCameraState, viewfinderPosition) == 0xbc4) ? 1 : -1];
+    (offsetof(PhotoCameraState, viewfinderPosition) == 0xbc4 &&
+     offsetof(PhotoCameraState, viewfinderSize) == 0xbd0) ? 1 : -1];
 typedef char PhotoCameraStateSizeIsBDC[
     (sizeof(PhotoCameraState) == 0xbdc) ? 1 : -1];
 

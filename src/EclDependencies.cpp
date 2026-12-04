@@ -1,94 +1,32 @@
-#include "EnemyManager.hpp"
+#include "AnmManager.hpp"
 #include "GameplayGlobals.hpp"
-#include "ecl/EclManager.hpp"
+#include "PhotoEnemyEclManager.hpp"
+#include "EclInstruction.hpp"
 #include "ecl/EclOperands.hpp"
-#if !defined(DIFFBUILD) && !defined(TH095_MATCH_EXACT)
-#include "PhotoEnemyManager.hpp"
-#else
-#include "EclDependenciesPhotoEnemyEmission.hpp"
-#endif
+#include "PhotoEnemyManagerLayout.hpp"
 #include "utils.hpp"
-#include "Player.hpp"
-#if !defined(DIFFBUILD) && !defined(TH095_MATCH_EXACT)
-#include "PhotoPlayerRuntime.hpp"
-#endif
+#include "PhotoGamePlayer.hpp"
 #include "ZunMath.hpp"
 #include <stdlib.h>
 
 namespace th095
 {
-// TH095 keeps the runtime ECL manager at +0x4DF4 and its call-parameter
-// block at +0x168. Keep these bounded views private to avoid disturbing the
-// generic Enemy/TH08 ABI used by the exact 27KB RunEcl translation unit.
-struct PhotoEnemyEclContextView;
-struct PhotoEnemyEclManagerView
-{
-    u8 unknown000[0x168];
-    EclRunLow::EclCallParameterCopy callParameters;
-    i32 InitializeContext(PhotoEnemyEclContextView *context, i16 subroutineId);
-};
-typedef char EclDependencyManagerParametersAt168[(offsetof(PhotoEnemyEclManagerView, callParameters) == 0x168) ? 1 : -1];
-
-#ifdef DIFFBUILD
-#define TH095_ECL_DEP_INIT(manager, context, subroutineId) \
-    (manager)->InitializeContext((context), (subroutineId))
-#else
-#define TH095_ECL_DEP_INIT(manager, context, subroutineId) \
-    reinterpret_cast<EclManager *>(manager)->CallEclSub( \
-        reinterpret_cast<EnemyEclContext *>(context), (subroutineId))
-#endif
-
-#if defined(TH095_MATCH_EXACT) || defined(DIFFBUILD)
-struct EclDependencyRuntimeView
-{
-    u8 unknown0000[0x4df4];
-    PhotoEnemyEclManagerView *eclManager;
-};
-typedef char EclDependencyRuntimeManagerAt4DF4[(offsetof(EclDependencyRuntimeView, eclManager) == 0x4df4) ? 1 : -1];
-#else
-typedef PhotoEnemyManagerView EclDependencyRuntimeView;
-#endif
-extern EclDependencyRuntimeView *g_PhotoEnemyManager;
-#ifndef DIFFBUILD
-#define g_PhotoEnemyManager \
-    TH095_RUNTIME_GLOBAL_PTR(EclDependencyRuntimeView, g_RuntimeEnemyManagerOwner)
-#endif
-
 namespace EclRunLow
 {
-extern Player *g_Th095Player;
-
-#if defined(DIFFBUILD) || defined(TH095_MATCH_EXACT)
-#define DEP_PLAYER_POSITION (*reinterpret_cast<Float3 *>(reinterpret_cast<u8 *>(g_Th095Player) + 0x1e30))
-#else
-#define DEP_PLAYER_POSITION \
-    (TH095_RUNTIME_GLOBAL_PTR(PhotoPlayerRuntimeView, ::th095::g_RuntimePlayerOwner)->playerPosition)
-#endif
-
 #define DEP_READ_INT(enemy, instruction, index) \
     ((instruction)->operandFlags & (1U << (index)) \
-         ? EclOperands::ResolveInt((enemy), (instruction)->operands[index].asInt) \
+         ? EclOperands::ResolveInt(enemy, (instruction)->operands[index].asInt) \
          : (instruction)->operands[index].asInt)
 #define DEP_READ_FLOAT(enemy, instruction, index) \
     ((instruction)->operandFlags & (1U << (index)) \
-         ? (enemy)->ResolveFloat((instruction)->operands[index].asFloat) \
+         ? enemy->ResolveFloat((instruction)->operands[index].asFloat) \
          : (instruction)->operands[index].asFloat)
-
-extern EnemyEclInterpolatorCallback g_EclInterpolatorCallbacks[];
 
 #pragma var_order(end, start)
 
-// TH095 keeps movement control and bounds in the compact enemy runtime block
-// used by RunEcl. These fields predate the later shared Enemy view fields.
-#define DEP_MOVEMENT_FLAGS(enemy) (*reinterpret_cast<PhotoEnemyView *>(enemy))
-#define DEP_MOVEMENT_LOWER(enemy) \
-    (reinterpret_cast<PhotoEnemyView *>(enemy)->movementBoundsMin)
-#define DEP_MOVEMENT_UPPER(enemy) \
-    (reinterpret_cast<PhotoEnemyView *>(enemy)->movementBoundsMax)
-
 // FUNCTION: TH095 0x00412490; TH08 0x004222B0 is the source-shape oracle.
 void __fastcall StartTimedPolarDisplacement(
-    Enemy *enemy, EclRawInstruction *instruction, f32 angle)
+    PhotoEnemyView *enemy, EclRawInstruction *instruction, f32 angle)
 {
     enemy->movementInterpolationDelta.x =
         cosf(angle) * DEP_READ_FLOAT(enemy, instruction, 2) *
@@ -99,18 +37,19 @@ void __fastcall StartTimedPolarDisplacement(
     enemy->movementInterpolationDelta.z = 0.0f;
     enemy->movementInterpolationOrigin = enemy->worldPosition;
     enemy->movementTimer =
-        (enemy->movementDuration = DEP_READ_INT(enemy, instruction, 0));
-    DEP_MOVEMENT_FLAGS(enemy).movementEasing = DEP_READ_INT(enemy, instruction, 1);
-    DEP_MOVEMENT_FLAGS(enemy).movementMode = 2;
+        (enemy->movementDuration =
+             DEP_READ_INT(enemy, instruction, 0));
+    enemy->control.movementEasing = DEP_READ_INT(enemy, instruction, 1);
+    enemy->control.movementMode = PHOTO_ENEMY_MOVEMENT_INTERPOLATED;
 }
 
 // FUNCTION: TH095 0x00412200; TH08 0x00422020 is the source-shape oracle.
 void __fastcall BeginBoundaryAwareMove(
-    Enemy *enemy, EclRawInstruction *instruction)
+    PhotoEnemyView *enemy, EclRawInstruction *instruction)
 {
     f32 angle;
 
-    if (DEP_PLAYER_POSITION.x < enemy->position.x)
+    if (g_RuntimePlayerOwner->playerPosition.x < enemy->position.x)
     {
         angle = AddNormalizeAngle(
             g_Rng.GetRandomF32InRange(1.5707964f) + 2.3561945f, 0.0f);
@@ -120,7 +59,7 @@ void __fastcall BeginBoundaryAwareMove(
         angle = g_Rng.GetRandomF32InRange(1.5707964f) - 0.78539819f;
     }
 
-    if (enemy->position.x < DEP_MOVEMENT_LOWER(enemy).x + 96.0f)
+    if (enemy->position.x < enemy->movementBounds.lower.x + 96.0f)
     {
         if (angle > 1.5707964f)
             angle = 3.1415927f - angle;
@@ -128,7 +67,7 @@ void __fastcall BeginBoundaryAwareMove(
             angle = -3.1415927f - angle;
     }
 
-    if (enemy->position.x > DEP_MOVEMENT_UPPER(enemy).x - 96.0f)
+    if (enemy->position.x > enemy->movementBounds.upper.x - 96.0f)
     {
         if (angle < 1.5707964f && angle >= 0.0f)
             angle = 3.1415927f - enemy->movementAngle;
@@ -136,12 +75,12 @@ void __fastcall BeginBoundaryAwareMove(
             angle = -3.1415927f - angle;
     }
 
-    if (enemy->position.y < DEP_MOVEMENT_LOWER(enemy).y + 48.0f &&
+    if (enemy->position.y < enemy->movementBounds.lower.y + 48.0f &&
         angle < 0.0f)
     {
         angle = -angle;
     }
-    if (enemy->position.y > DEP_MOVEMENT_UPPER(enemy).y - 48.0f &&
+    if (enemy->position.y > enemy->movementBounds.upper.y - 48.0f &&
         angle > 0.0f)
     {
         angle = -angle;
@@ -151,7 +90,7 @@ void __fastcall BeginBoundaryAwareMove(
     {
         enemy->movementAngle = angle;
         enemy->speed = DEP_READ_FLOAT(enemy, instruction, 2);
-        DEP_MOVEMENT_FLAGS(enemy).movementMode = 1;
+        enemy->control.movementMode = PHOTO_ENEMY_MOVEMENT_POLAR;
         enemy->movementDuration = 0;
         enemy->movementTimer = 0;
     }
@@ -162,7 +101,7 @@ void __fastcall BeginBoundaryAwareMove(
 }
 
 // FUNCTION: TH095 0x004115A0; TH08 0x00421120 is the source-shape oracle.
-void __fastcall InterpolateLinear(Enemy *enemy, EnemyEclInterpolationSlot *slot, f32 t)
+void __fastcall InterpolateLinear(PhotoEnemyView *enemy, EnemyEclInterpolationSlot *slot, f32 t)
 {
     f32 start;
     f32 end;
@@ -186,7 +125,7 @@ void __fastcall InterpolateLinear(Enemy *enemy, EnemyEclInterpolationSlot *slot,
 
 #pragma var_order(hermiteWeight3, hermiteParameter3, hermiteWeight1, hermiteParameter2, hermiteParameter1, hermiteWeight2, hermiteWeight0, hermiteParameter0)
 // FUNCTION: TH095 0x00411600; TH08 0x00421180 is the source-shape oracle.
-void __fastcall InterpolateHermite(Enemy *enemy, EnemyEclInterpolationSlot *slot, f32 t)
+void __fastcall InterpolateHermite(PhotoEnemyView *enemy, EnemyEclInterpolationSlot *slot, f32 t)
 {
     f32 hermiteParameter0;
     f32 hermiteParameter1;
@@ -217,17 +156,15 @@ void __fastcall InterpolateHermite(Enemy *enemy, EnemyEclInterpolationSlot *slot
 #undef hermiteWeight0
 #undef hermiteParameter0
 
-#if !defined(DIFFBUILD) && !defined(TH095_MATCH_EXACT)
 // Target 0x004A4250 contains seven linear interpolation entries followed by
 // the single Hermite callback.  Bind named reconstructed functions so the
 // production linker, rather than hard-coded image addresses, owns relocation.
 EnemyEclInterpolatorCallback g_EclInterpolatorCallbacks[8] = {
     InterpolateLinear, InterpolateLinear, InterpolateLinear, InterpolateLinear,
     InterpolateLinear, InterpolateLinear, InterpolateLinear, InterpolateHermite};
-#endif
 
 // FUNCTION: TH095 0x00411700; TH08 0x00421300 is the source-shape oracle.
-void __fastcall ApplyInterpolationOperation(Enemy *enemy, EclRawInstruction *instruction)
+void __fastcall ApplyInterpolationOperation(PhotoEnemyView *enemy, EclRawInstruction *instruction)
 {
     f32 delta;
     delta = DEP_READ_FLOAT(enemy, instruction, 1) - DEP_READ_FLOAT(enemy, instruction, 2);
@@ -237,7 +174,7 @@ void __fastcall ApplyInterpolationOperation(Enemy *enemy, EclRawInstruction *ins
 }
 
 // FUNCTION: TH095 0x004117F0; TH08 0x004213F0 is the source-shape oracle.
-void __fastcall InstallInterpolationSlot(Enemy *enemy, EclRawInstruction *instruction)
+void __fastcall InstallInterpolationSlot(PhotoEnemyView *enemy, EclRawInstruction *instruction)
 {
     EnemyEclInterpolationSlot *slot;
     i32 i;
@@ -262,22 +199,23 @@ void __fastcall InstallInterpolationSlot(Enemy *enemy, EclRawInstruction *instru
 }
 
 // FUNCTION: TH095 0x00411A00; TH08 0x004215F0 is the source-shape oracle.
-EclRawInstruction *__fastcall CompareOperands(Enemy *enemy, EclRawInstruction *instruction)
+EclRawInstruction *__fastcall CompareOperands(
+    PhotoEnemyView *enemy, EclRawInstruction *instruction)
 {
     switch (instruction->opcode)
     {
-    case TH095_ECL_COMPARE_OPCODE(40, ECL_COMPARE_INT_EQUAL): if (DEP_READ_INT(enemy, instruction, 0) == DEP_READ_INT(enemy, instruction, 1)) goto compare_success; goto compare_failure;
-    case TH095_ECL_COMPARE_OPCODE(41, ECL_COMPARE_FLOAT_EQUAL): if (DEP_READ_FLOAT(enemy, instruction, 0) == DEP_READ_FLOAT(enemy, instruction, 1)) goto compare_success; goto compare_failure;
-    case TH095_ECL_COMPARE_OPCODE(42, ECL_COMPARE_INT_NOT_EQUAL): if (DEP_READ_INT(enemy, instruction, 0) != DEP_READ_INT(enemy, instruction, 1)) goto compare_success; goto compare_failure;
-    case TH095_ECL_COMPARE_OPCODE(43, ECL_COMPARE_FLOAT_NOT_EQUAL): if (DEP_READ_FLOAT(enemy, instruction, 0) != DEP_READ_FLOAT(enemy, instruction, 1)) goto compare_success; goto compare_failure;
-    case TH095_ECL_COMPARE_OPCODE(44, ECL_COMPARE_INT_LESS): if (DEP_READ_INT(enemy, instruction, 0) < DEP_READ_INT(enemy, instruction, 1)) goto compare_success; goto compare_failure;
-    case TH095_ECL_COMPARE_OPCODE(45, ECL_COMPARE_FLOAT_LESS): if (DEP_READ_FLOAT(enemy, instruction, 0) < DEP_READ_FLOAT(enemy, instruction, 1)) goto compare_success; goto compare_failure;
-    case TH095_ECL_COMPARE_OPCODE(46, ECL_COMPARE_INT_LESS_EQUAL): if (DEP_READ_INT(enemy, instruction, 0) <= DEP_READ_INT(enemy, instruction, 1)) goto compare_success; goto compare_failure;
-    case TH095_ECL_COMPARE_OPCODE(47, ECL_COMPARE_FLOAT_LESS_EQUAL): if (DEP_READ_FLOAT(enemy, instruction, 0) <= DEP_READ_FLOAT(enemy, instruction, 1)) goto compare_success; goto compare_failure;
-    case TH095_ECL_COMPARE_OPCODE(48, ECL_COMPARE_INT_GREATER): if (DEP_READ_INT(enemy, instruction, 0) > DEP_READ_INT(enemy, instruction, 1)) goto compare_success; goto compare_failure;
-    case TH095_ECL_COMPARE_OPCODE(49, ECL_COMPARE_FLOAT_GREATER): if (DEP_READ_FLOAT(enemy, instruction, 0) > DEP_READ_FLOAT(enemy, instruction, 1)) goto compare_success; goto compare_failure;
-    case TH095_ECL_COMPARE_OPCODE(50, ECL_COMPARE_INT_GREATER_EQUAL): if (DEP_READ_INT(enemy, instruction, 0) >= DEP_READ_INT(enemy, instruction, 1)) goto compare_success; goto compare_failure;
-    case TH095_ECL_COMPARE_OPCODE(51, ECL_COMPARE_FLOAT_GREATER_EQUAL): if (DEP_READ_FLOAT(enemy, instruction, 0) >= DEP_READ_FLOAT(enemy, instruction, 1)) goto compare_success; goto compare_failure;
+    case ECL_COMPARE_INT_EQUAL: if (DEP_READ_INT(enemy, instruction, 0) == DEP_READ_INT(enemy, instruction, 1)) goto compare_success; goto compare_failure;
+    case ECL_COMPARE_FLOAT_EQUAL: if (DEP_READ_FLOAT(enemy, instruction, 0) == DEP_READ_FLOAT(enemy, instruction, 1)) goto compare_success; goto compare_failure;
+    case ECL_COMPARE_INT_NOT_EQUAL: if (DEP_READ_INT(enemy, instruction, 0) != DEP_READ_INT(enemy, instruction, 1)) goto compare_success; goto compare_failure;
+    case ECL_COMPARE_FLOAT_NOT_EQUAL: if (DEP_READ_FLOAT(enemy, instruction, 0) != DEP_READ_FLOAT(enemy, instruction, 1)) goto compare_success; goto compare_failure;
+    case ECL_COMPARE_INT_LESS: if (DEP_READ_INT(enemy, instruction, 0) < DEP_READ_INT(enemy, instruction, 1)) goto compare_success; goto compare_failure;
+    case ECL_COMPARE_FLOAT_LESS: if (DEP_READ_FLOAT(enemy, instruction, 0) < DEP_READ_FLOAT(enemy, instruction, 1)) goto compare_success; goto compare_failure;
+    case ECL_COMPARE_INT_LESS_EQUAL: if (DEP_READ_INT(enemy, instruction, 0) <= DEP_READ_INT(enemy, instruction, 1)) goto compare_success; goto compare_failure;
+    case ECL_COMPARE_FLOAT_LESS_EQUAL: if (DEP_READ_FLOAT(enemy, instruction, 0) <= DEP_READ_FLOAT(enemy, instruction, 1)) goto compare_success; goto compare_failure;
+    case ECL_COMPARE_INT_GREATER: if (DEP_READ_INT(enemy, instruction, 0) > DEP_READ_INT(enemy, instruction, 1)) goto compare_success; goto compare_failure;
+    case ECL_COMPARE_FLOAT_GREATER: if (DEP_READ_FLOAT(enemy, instruction, 0) > DEP_READ_FLOAT(enemy, instruction, 1)) goto compare_success; goto compare_failure;
+    case ECL_COMPARE_INT_GREATER_EQUAL: if (DEP_READ_INT(enemy, instruction, 0) >= DEP_READ_INT(enemy, instruction, 1)) goto compare_success; goto compare_failure;
+    case ECL_COMPARE_FLOAT_GREATER_EQUAL: if (DEP_READ_FLOAT(enemy, instruction, 0) >= DEP_READ_FLOAT(enemy, instruction, 1)) goto compare_success; goto compare_failure;
 compare_success:
         enemy->activeEclContext->time = instruction->operands[2].asInt;
         return reinterpret_cast<EclRawInstruction *>(reinterpret_cast<u8 *>(instruction) + instruction->operands[3].asInt);
@@ -287,36 +225,26 @@ compare_failure:
     }
 }
 
-#define DEP_ANM_DIRECTION(enemy) \
-    (reinterpret_cast<PhotoEnemyView *>(enemy)->anmDirection)
-static __forceinline void **TargetChildEclBlocks(Enemy *enemy)
-{
-    return reinterpret_cast<void **>(
-        &reinterpret_cast<PhotoEnemyView *>(enemy)->childEclBlocks[0]);
-}
-
 // FUNCTION: TH095 0x00411F70; TH08 0x00421BD0 is the source-shape oracle.
-void __fastcall CallSubOnEnemy(Enemy *enemy, EclRawInstruction *instruction, i32 rawSubId)
+void __fastcall CallSubOnEnemy(PhotoEnemyView *enemy, EclRawInstruction *instruction, i32 rawSubId)
 {
     enemy->activeEclContext->currentInstr =
         reinterpret_cast<EclRawInstruction *>(reinterpret_cast<u8 *>(instruction) + instruction->nextOffset);
 
-    if (reinterpret_cast<PhotoEnemyView *>(enemy)->suppressEclCallStack == 0)
+    if (enemy->control.suppressEclCallStack == 0)
     {
         enemy->activeEclCallStack[enemy->activeEclCallStackDepth] =
             *enemy->activeEclContext;
     }
 
-    TH095_ECL_DEP_INIT(
-        g_PhotoEnemyManager->eclManager,
-        reinterpret_cast<PhotoEnemyEclContextView *>(enemy->activeEclContext),
+    g_PhotoEnemyManager->eclManager->InitializeContext(
+        enemy->activeEclContext,
         static_cast<i16>(rawSubId));
 
-    *reinterpret_cast<EclCallParameterCopy *>(
-        &enemy->activeEclContext->callParameterInts[0]) =
+    enemy->activeEclContext->scriptState.callParameters =
         g_PhotoEnemyManager->eclManager->callParameters;
 
-    if (reinterpret_cast<PhotoEnemyView *>(enemy)->suppressEclCallStack == 0 &&
+    if (enemy->control.suppressEclCallStack == 0 &&
         enemy->activeEclCallStackDepth < 15)
     {
         ++enemy->activeEclCallStackDepth;
@@ -324,25 +252,25 @@ void __fastcall CallSubOnEnemy(Enemy *enemy, EclRawInstruction *instruction, i32
 }
 
 // FUNCTION: TH095 0x00412060; TH08 0x00421CB0 is the source-shape oracle.
-int __fastcall PopEclContext(Enemy *enemy, EclRawInstruction *instruction)
+int __fastcall PopEclContext(PhotoEnemyView *enemy, EclRawInstruction *instruction)
 {
     i32 contextIndex;
 
-    if (reinterpret_cast<PhotoEnemyView *>(enemy)->suppressEclCallStack != 0)
+    if (enemy->control.suppressEclCallStack != 0)
         utils::DebugPrint("error : no Stack Ret\r\n");
 
     --enemy->activeEclCallStackDepth;
     if (enemy->activeEclCallStackDepth < 0)
     {
         contextIndex = enemy->activeEclContext->childContextSlot - 1;
-        if (TargetChildEclBlocks(enemy)[contextIndex] != NULL)
+        if (enemy->childEclBlocks[contextIndex] != NULL)
         {
-            void *argument = TargetChildEclBlocks(enemy)[contextIndex];
+            void *argument = enemy->childEclBlocks[contextIndex];
             free(argument);
         }
-        TargetChildEclBlocks(enemy)[contextIndex] = NULL;
-        enemy->activeEclCallStack = &enemy->mainEclCallStackStorage[0];
-        enemy->activeEclContext = &enemy->mainEclContextStorage;
+        enemy->childEclBlocks[contextIndex] = NULL;
+        enemy->activeEclCallStack = &enemy->eclCallStack[0];
+        enemy->activeEclContext = &enemy->mainEclContext;
         enemy->activeEclCallStackDepth = enemy->mainEclCallStackDepth;
         return 1;
     }
@@ -354,29 +282,24 @@ int __fastcall PopEclContext(Enemy *enemy, EclRawInstruction *instruction)
 
 // FUNCTION: TH095 0x00412190; TH08 0x00421DE0 is the source-shape oracle.
 void __fastcall SetPrimaryAnmScripts(
-    Enemy *enemy, EclRawInstruction *instruction,
+    PhotoEnemyView *enemy, EclRawInstruction *instruction,
     i32 script0, i32 script1, i32 script2, i32 script3, i32 script4, i32 script5)
 {
-    reinterpret_cast<PhotoEnemyView *>(enemy)->idleAnmScript =
+    enemy->anmScripts.idleInitial =
         static_cast<i16>(script0);
-    reinterpret_cast<PhotoEnemyView *>(enemy)->moveLeftAnmScript =
+    enemy->anmScripts.moveLeft =
         static_cast<i16>(script1);
-    reinterpret_cast<PhotoEnemyView *>(enemy)->moveRightAnmScript =
+    enemy->anmScripts.moveRight =
         static_cast<i16>(script2);
-    reinterpret_cast<PhotoEnemyView *>(enemy)->idleFromLeftAnmScript =
+    enemy->anmScripts.idleFromLeft =
         static_cast<i16>(script3);
-    reinterpret_cast<PhotoEnemyView *>(enemy)->idleFromRightAnmScript =
+    enemy->anmScripts.idleFromRight =
         static_cast<i16>(script4);
-    reinterpret_cast<PhotoEnemyView *>(enemy)->specialAnmScript =
+    enemy->anmScripts.special =
         static_cast<i16>(script5);
-    DEP_ANM_DIRECTION(enemy) = 0xff;
+    enemy->anmDirection = 0xff;
 }
 
-#undef DEP_ANM_DIRECTION
-#undef DEP_PLAYER_POSITION
-#undef DEP_MOVEMENT_UPPER
-#undef DEP_MOVEMENT_LOWER
-#undef DEP_MOVEMENT_FLAGS
 #undef DEP_READ_FLOAT
 #undef DEP_READ_INT
 }

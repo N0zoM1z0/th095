@@ -1,77 +1,182 @@
-#ifdef TH095_MATCH_EXACT
-#include "OptionsMenuExact.inl"
-#else
 #include "OptionsMenu.hpp"
 #include "Controller.hpp"
-#include "InputRuntime.hpp"
+#include "FrontEndController.hpp"
+#include "SceneSelect.hpp"
 #include "Main.hpp"
 #include "SoundPlayer.hpp"
 
 namespace th095
 {
 
-#ifdef DIFFBUILD
-#define TH095_OPTIONS_MENU_STATE_INITIALIZE 0
-#define TH095_OPTIONS_MENU_STATE_ACTIVE 1
-#else
-#define TH095_OPTIONS_MENU_STATE_INITIALIZE OPTIONS_MENU_STATE_INITIALIZE
-#define TH095_OPTIONS_MENU_STATE_ACTIVE OPTIONS_MENU_STATE_ACTIVE
-#endif
+static const i16 OPTIONS_JOYSTICK_BUTTON_COUNT = 32;
 
-#ifndef DIFFBUILD
 // Target 0x004A5894 starts at the sentinel immediately beyond the 0..31
 // joystick-button range; Update replaces it after each poll.
-i16 g_OptionsLastJoystickButton = 0x20;
-#endif
-
-extern u16 g_ResultMenuInput;
-extern u16 g_PressedButtons;
-#define g_ResultMenuInput (RuntimeResultMenuInput())
-#define g_PressedButtons (RuntimePressedButtons())
-
-#ifndef DIFFBUILD
-static __forceinline OptionsGameConfigView &OptionsRuntimeGameConfig()
-{
-    return *reinterpret_cast<OptionsGameConfigView *>(&g_Supervisor.config);
-}
-
-static __forceinline OptionsControllerMappingView &OptionsRuntimeControllerMapping()
-{
-    return *reinterpret_cast<OptionsControllerMappingView *>(&g_Supervisor.config);
-}
-
-static __forceinline OptionsGameConfigView &OptionsPersistentControllerMapping()
-{
-    return *reinterpret_cast<OptionsGameConfigView *>(&g_ControllerMapping);
-}
-
-#define g_OptionsGameConfig (OptionsRuntimeGameConfig())
-#define g_OptionsControllerMapping (OptionsRuntimeControllerMapping())
-#endif
+i16 g_OptionsLastJoystickButton = OPTIONS_JOYSTICK_BUTTON_COUNT;
 
 inline u16 GetOptionsPressedButtons(u16 buttons)
 {
-    return g_PressedButtons & buttons;
+    return g_ControllerInputSlots[0].pressed & buttons;
 }
 
 inline u16 IsOptionsMenuInputPressed(u16 buttons)
 {
     return (u16)((GetOptionsPressedButtons(buttons) != 0) ||
-                 ((g_ResultMenuInput & buttons) != 0));
+                 ((g_ControllerInputSlots[0].repeat & buttons) != 0));
 }
 
-static __forceinline void OptionsCreateFixedVm(OptionsMenuView *menu, i32 scriptIndex)
+static __forceinline void OptionsCreateFixedVm(FrontEndControllerView *menu, i32 scriptIndex)
 {
-    menu->vmIds[scriptIndex] = menu->sceneAnm->CreateVm(scriptIndex, 7);
+    menu->vmIds[scriptIndex] = reinterpret_cast<SceneAnmLoadedView *>(menu->sceneAnm)->CreateVm(scriptIndex, 7);
 }
 
 static __forceinline void OptionsCreateInitialVm(
-    OptionsMenuView *menu, i32 scriptIndex)
+    FrontEndControllerView *menu, i32 scriptIndex)
 {
-    menu->vmIds[scriptIndex] = menu->sceneAnm->CreateVm(scriptIndex, 7);
+    menu->vmIds[scriptIndex] = reinterpret_cast<SceneAnmLoadedView *>(menu->sceneAnm)->CreateVm(scriptIndex, 7);
 }
 
-ChainCallbackResult OptionsMenuView::Update()
+
+__forceinline void FrontEndControllerView::SetOptionDigitSprite(i32 vmIndex, i32 digit)
+{
+    reinterpret_cast<SceneAnmLoadedView *>(this->sceneAnm)->SetSprite(
+        OPTIONS_LOOKUP_VM(vmIndex),
+        digit + 0x66);
+}
+
+__forceinline void FrontEndControllerView::UpdateButton00Sprites()
+{
+    struct ButtonDigitLocals
+    {
+        i32 onesSprite;
+        i32 tensSprite;
+    } digits;
+    digits.tensSprite = this->optionsButtonMapping.shotButton / 10 + 0x66;
+    reinterpret_cast<SceneAnmLoadedView *>(this->sceneAnm)->SetSprite(
+        OPTIONS_LOOKUP_VM(0x74), digits.tensSprite);
+    digits.onesSprite = this->optionsButtonMapping.shotButton % 10 + 0x66;
+    reinterpret_cast<SceneAnmLoadedView *>(this->sceneAnm)->SetSprite(
+        OPTIONS_LOOKUP_VM(0x75), digits.onesSprite);
+}
+
+__forceinline void FrontEndControllerView::UpdateButton02Sprites()
+{
+    struct ButtonDigitLocals
+    {
+        i32 onesSprite;
+        i32 tensSprite;
+    } digits;
+    digits.tensSprite = this->optionsButtonMapping.bombButton / 10 + 0x66;
+    reinterpret_cast<SceneAnmLoadedView *>(this->sceneAnm)->SetSprite(
+        OPTIONS_LOOKUP_VM(0x72), digits.tensSprite);
+    digits.onesSprite = this->optionsButtonMapping.bombButton % 10 + 0x66;
+    reinterpret_cast<SceneAnmLoadedView *>(this->sceneAnm)->SetSprite(
+        OPTIONS_LOOKUP_VM(0x73), digits.onesSprite);
+}
+
+__forceinline void FrontEndControllerView::UpdateButton06Sprites()
+{
+    struct ButtonDigitLocals
+    {
+        i32 onesSprite;
+        i32 tensSprite;
+    } digits;
+    digits.tensSprite = this->optionsButtonMapping.menuButton / 10 + 0x66;
+    reinterpret_cast<SceneAnmLoadedView *>(this->sceneAnm)->SetSprite(
+        OPTIONS_LOOKUP_VM(0x76), digits.tensSprite);
+    digits.onesSprite = this->optionsButtonMapping.menuButton % 10 + 0x66;
+    reinterpret_cast<SceneAnmLoadedView *>(this->sceneAnm)->SetSprite(
+        OPTIONS_LOOKUP_VM(0x77), digits.onesSprite);
+}
+
+__forceinline void FrontEndControllerView::UpdateBgmVolumeSprites(i32 value)
+{
+    if (value >= 100)
+    {
+        OPTIONS_SHOW_VM(0x7a);
+        this->SetOptionDigitSprite(0x7a, (value / 100) % 10);
+    }
+    else
+    {
+        OPTIONS_HIDE_VM(0x7a);
+    }
+    if (value >= 10)
+    {
+        OPTIONS_SHOW_VM(0x7b);
+        this->SetOptionDigitSprite(0x7b, (value / 10) % 10);
+    }
+    else
+    {
+        OPTIONS_HIDE_VM(0x7b);
+    }
+    this->SetOptionDigitSprite(0x7c, value % 10);
+}
+
+__forceinline void FrontEndControllerView::UpdateSfxVolumeSprites(i32 value)
+{
+    if (value >= 100)
+    {
+        OPTIONS_SHOW_VM(0x7e);
+        this->SetOptionDigitSprite(0x7e, (value / 100) % 10);
+    }
+    else
+    {
+        OPTIONS_HIDE_VM(0x7e);
+    }
+    if (value >= 10)
+    {
+        OPTIONS_SHOW_VM(0x7f);
+        this->SetOptionDigitSprite(0x7f, (value / 10) % 10);
+    }
+    else
+    {
+        OPTIONS_HIDE_VM(0x7f);
+    }
+    this->SetOptionDigitSprite(0x80, value % 10);
+}
+
+__forceinline void FrontEndControllerView::UpdateWindowModeSprites()
+{
+    if (g_Supervisor.config.windowed == 0)
+    {
+        this->vmIds.SetInterrupt(0x78, 4);
+        this->vmIds.SetInterrupt(0x79, 5);
+    }
+    else
+    {
+        this->vmIds.SetInterrupt(0x78, 5);
+        this->vmIds.SetInterrupt(0x79, 4);
+    }
+}
+
+__forceinline void FrontEndControllerView::UpdateOptionsSelectionSprites()
+{
+    this->vmIds.SetInterrupt(0x6b, (this->groupCursor.GetCurrent() != OPTIONS_MENU_ITEM_BUTTON02_BINDING) + 2);
+    this->vmIds.SetInterrupt(0x6c, (this->groupCursor.GetCurrent() != OPTIONS_MENU_ITEM_BUTTON00_BINDING) + 2);
+    this->vmIds.SetInterrupt(0x6d, (this->groupCursor.GetCurrent() != OPTIONS_MENU_ITEM_BUTTON06_BINDING) + 2);
+    this->vmIds.SetInterrupt(0x6e, (this->groupCursor.GetCurrent() != OPTIONS_MENU_ITEM_WINDOW_MODE) + 2);
+    this->vmIds.SetInterrupt(0x6f, (this->groupCursor.GetCurrent() != OPTIONS_MENU_ITEM_BGM_VOLUME) + 2);
+    this->vmIds.SetInterrupt(0x70, (this->groupCursor.GetCurrent() != OPTIONS_MENU_ITEM_SFX_VOLUME) + 2);
+    this->vmIds.SetInterrupt(0x71, (this->groupCursor.GetCurrent() != OPTIONS_MENU_ITEM_EXIT) + 2);
+    this->vmIds.SetInterrupt(0x72, (this->groupCursor.GetCurrent() != OPTIONS_MENU_ITEM_BUTTON02_BINDING) + 2);
+    this->vmIds.SetInterrupt(0x73, (this->groupCursor.GetCurrent() != OPTIONS_MENU_ITEM_BUTTON02_BINDING) + 2);
+    this->vmIds.SetInterrupt(0x74, (this->groupCursor.GetCurrent() != OPTIONS_MENU_ITEM_BUTTON00_BINDING) + 2);
+    this->vmIds.SetInterrupt(0x75, (this->groupCursor.GetCurrent() != OPTIONS_MENU_ITEM_BUTTON00_BINDING) + 2);
+    this->vmIds.SetInterrupt(0x76, (this->groupCursor.GetCurrent() != OPTIONS_MENU_ITEM_BUTTON06_BINDING) + 2);
+    this->vmIds.SetInterrupt(0x77, (this->groupCursor.GetCurrent() != OPTIONS_MENU_ITEM_BUTTON06_BINDING) + 2);
+    this->vmIds.SetInterrupt(0x78, (this->groupCursor.GetCurrent() != OPTIONS_MENU_ITEM_WINDOW_MODE) + 2);
+    this->vmIds.SetInterrupt(0x79, (this->groupCursor.GetCurrent() != OPTIONS_MENU_ITEM_WINDOW_MODE) + 2);
+    this->vmIds.SetInterrupt(0x7a, (this->groupCursor.GetCurrent() != OPTIONS_MENU_ITEM_BGM_VOLUME) + 2);
+    this->vmIds.SetInterrupt(0x7b, (this->groupCursor.GetCurrent() != OPTIONS_MENU_ITEM_BGM_VOLUME) + 2);
+    this->vmIds.SetInterrupt(0x7c, (this->groupCursor.GetCurrent() != OPTIONS_MENU_ITEM_BGM_VOLUME) + 2);
+    this->vmIds.SetInterrupt(0x7d, (this->groupCursor.GetCurrent() != OPTIONS_MENU_ITEM_BGM_VOLUME) + 2);
+    this->vmIds.SetInterrupt(0x7e, (this->groupCursor.GetCurrent() != OPTIONS_MENU_ITEM_SFX_VOLUME) + 2);
+    this->vmIds.SetInterrupt(0x7f, (this->groupCursor.GetCurrent() != OPTIONS_MENU_ITEM_SFX_VOLUME) + 2);
+    this->vmIds.SetInterrupt(0x80, (this->groupCursor.GetCurrent() != OPTIONS_MENU_ITEM_SFX_VOLUME) + 2);
+    this->vmIds.SetInterrupt(0x81, (this->groupCursor.GetCurrent() != OPTIONS_MENU_ITEM_SFX_VOLUME) + 2);
+}
+
+ChainCallbackResult FrontEndControllerView::UpdateOptionsMenu()
 {
     struct ShallowOptionLocals
     {
@@ -90,14 +195,14 @@ ChainCallbackResult OptionsMenuView::Update()
 
     switch (this->state)
     {
-    case TH095_OPTIONS_MENU_STATE_INITIALIZE:
+    case OPTIONS_MENU_STATE_INITIALIZE:
         g_Supervisor.StopReplayScan();
-        this->stateTimer.Reset();
-        this->cursor.Push();
-        this->cursor.Set(OPTIONS_MENU_ITEM_BUTTON02_BINDING);
-        this->cursor.count = OPTIONS_MENU_ITEM_COUNT;
-        this->cursor.wraps = 1;
-        this->state = TH095_OPTIONS_MENU_STATE_ACTIVE;
+        FrontEndResetTimer(&this->stateTimer);
+        this->groupCursor.Push();
+        this->groupCursor.Set(OPTIONS_MENU_ITEM_BUTTON02_BINDING);
+        this->groupCursor.count = OPTIONS_MENU_ITEM_COUNT;
+        this->groupCursor.wraps = 1;
+        this->state = OPTIONS_MENU_STATE_ACTIVE;
 
         OptionsCreateInitialVm(this, 0x68);
         OptionsCreateInitialVm(this, 0x69);
@@ -112,78 +217,78 @@ ChainCallbackResult OptionsMenuView::Update()
             OptionsCreateInitialVm(this, shallow.initialIndex + 0x6b);
         }
 
-        this->savedWindowed = g_OptionsGameConfig.windowed;
-        this->UpdateWindowModeSprites(g_OptionsGameConfig.windowed);
-        this->controllerBinding = g_OptionsGameConfig.controllerBinding;
+        this->optionsSavedWindowed = g_Supervisor.config.windowed;
+        this->UpdateWindowModeSprites();
+        this->optionsButtonMapping = g_Supervisor.config.controllerMapping.bindings[0];
         this->UpdateButton00Sprites();
         this->UpdateButton02Sprites();
         this->UpdateButton06Sprites();
-        shallow.initialBgmVolume = g_OptionsGameConfig.bgmVolume;
+        shallow.initialBgmVolume = g_Supervisor.config.musicVolume;
         this->UpdateBgmVolumeSprites(shallow.initialBgmVolume);
-        shallow.initialSfxVolume = g_OptionsGameConfig.sfxVolume;
+        shallow.initialSfxVolume = g_Supervisor.config.sfxVolume;
         this->UpdateSfxVolumeSprites(shallow.initialSfxVolume);
-        this->outerFlags &= ~8u;
+        this->flagBits.showRates = 0;
 
-    case TH095_OPTIONS_MENU_STATE_ACTIVE:
+    case OPTIONS_MENU_STATE_ACTIVE:
     if (this->stateTimer < 30)
     {
         return CHAIN_CALLBACK_RESULT_CONTINUE;
     }
     if (this->stateTimer == 30)
     {
-        this->UpdateSelectionSprites();
+        this->UpdateOptionsSelectionSprites();
     }
 
-    this->cursor.SaveCurrent();
+    this->groupCursor.SaveCurrent();
     if (GetOptionsPressedButtons(TH_BUTTON_UP) != 0)
     {
-        this->cursor.Move(-1);
+        this->groupCursor.Move(-1);
     }
     if (GetOptionsPressedButtons(TH_BUTTON_DOWN) != 0)
     {
-        this->cursor.Move(1);
+        this->groupCursor.Move(1);
     }
 
-    if (this->cursor.HasChanged())
+    if (this->groupCursor.HasChanged())
     {
         g_SoundPlayer.PlaySoundByIdx(SOUND_MOVE_MENU, 0);
-        this->UpdateSelectionSprites();
+        this->UpdateOptionsSelectionSprites();
     }
     else
     {
         if (IsOptionsMenuInputPressed(TH_BUTTON_LEFT))
         {
-            switch (this->cursor.GetCurrent())
+            switch (this->groupCursor.GetCurrent())
             {
             case OPTIONS_MENU_ITEM_WINDOW_MODE:
-                g_OptionsGameConfig.windowed =
-                    1 - g_OptionsGameConfig.windowed;
-                this->UpdateWindowModeSprites(g_OptionsGameConfig.windowed);
+                g_Supervisor.config.windowed =
+                    1 - g_Supervisor.config.windowed;
+                this->UpdateWindowModeSprites();
                 break;
 
             case OPTIONS_MENU_ITEM_BGM_VOLUME:
-                if (g_OptionsGameConfig.bgmVolume > 0)
+                if (g_Supervisor.config.musicVolume > 0)
                 {
-                    g_OptionsGameConfig.bgmVolume -= 5;
-                    if (g_OptionsGameConfig.bgmVolume < 0)
+                    g_Supervisor.config.musicVolume -= 5;
+                    if (g_Supervisor.config.musicVolume < 0)
                     {
-                        g_OptionsGameConfig.bgmVolume = 0;
+                        g_Supervisor.config.musicVolume = 0;
                     }
                 }
-                shallow.leftBgmVolume = g_OptionsGameConfig.bgmVolume;
+                shallow.leftBgmVolume = g_Supervisor.config.musicVolume;
                 this->UpdateBgmVolumeSprites(shallow.leftBgmVolume);
                 break;
 
             case OPTIONS_MENU_ITEM_SFX_VOLUME:
-                if (g_OptionsGameConfig.sfxVolume > 0)
+                if (g_Supervisor.config.sfxVolume > 0)
                 {
-                    g_OptionsGameConfig.sfxVolume -= 5;
-                    if (g_OptionsGameConfig.sfxVolume < 0)
+                    g_Supervisor.config.sfxVolume -= 5;
+                    if (g_Supervisor.config.sfxVolume < 0)
                     {
-                        g_OptionsGameConfig.sfxVolume = 0;
+                        g_Supervisor.config.sfxVolume = 0;
                     }
                 }
-                shallow.leftSfxVolume = g_OptionsGameConfig.sfxVolume;
+                shallow.leftSfxVolume = g_Supervisor.config.sfxVolume;
                 this->UpdateSfxVolumeSprites(shallow.leftSfxVolume);
                 break;
             }
@@ -191,52 +296,52 @@ ChainCallbackResult OptionsMenuView::Update()
 
         if (IsOptionsMenuInputPressed(TH_BUTTON_RIGHT))
         {
-            switch (this->cursor.GetCurrent())
+            switch (this->groupCursor.GetCurrent())
             {
             case OPTIONS_MENU_ITEM_WINDOW_MODE:
-                g_OptionsGameConfig.windowed =
-                    1 - g_OptionsGameConfig.windowed;
-                this->UpdateWindowModeSprites(g_OptionsGameConfig.windowed);
+                g_Supervisor.config.windowed =
+                    1 - g_Supervisor.config.windowed;
+                this->UpdateWindowModeSprites();
                 break;
 
             case OPTIONS_MENU_ITEM_BGM_VOLUME:
-                if (g_OptionsGameConfig.bgmVolume < 100)
+                if (g_Supervisor.config.musicVolume < 100)
                 {
-                    g_OptionsGameConfig.bgmVolume += 5;
-                    if (g_OptionsGameConfig.bgmVolume > 100)
+                    g_Supervisor.config.musicVolume += 5;
+                    if (g_Supervisor.config.musicVolume > 100)
                     {
-                        g_OptionsGameConfig.bgmVolume = 100;
+                        g_Supervisor.config.musicVolume = 100;
                     }
                 }
-                shallow.rightBgmVolume = g_OptionsGameConfig.bgmVolume;
+                shallow.rightBgmVolume = g_Supervisor.config.musicVolume;
                 this->UpdateBgmVolumeSprites(shallow.rightBgmVolume);
                 break;
 
             case OPTIONS_MENU_ITEM_SFX_VOLUME:
-                if (g_OptionsGameConfig.sfxVolume < 100)
+                if (g_Supervisor.config.sfxVolume < 100)
                 {
-                    g_OptionsGameConfig.sfxVolume += 5;
-                    if (g_OptionsGameConfig.sfxVolume > 100)
+                    g_Supervisor.config.sfxVolume += 5;
+                    if (g_Supervisor.config.sfxVolume > 100)
                     {
-                        g_OptionsGameConfig.sfxVolume = 100;
+                        g_Supervisor.config.sfxVolume = 100;
                     }
                 }
-                shallow.rightSfxVolume = g_OptionsGameConfig.sfxVolume;
+                shallow.rightSfxVolume = g_Supervisor.config.sfxVolume;
                 this->UpdateSfxVolumeSprites(shallow.rightSfxVolume);
                 break;
             }
         }
 
-        g_SoundPlayer.bgmVolume = g_OptionsGameConfig.bgmVolume;
-        g_SoundPlayer.sfxVolume = g_OptionsGameConfig.sfxVolume;
-        if (this->cursor.GetCurrent() == OPTIONS_MENU_ITEM_SFX_VOLUME && this->animationTimer.current % 40 == 0)
+        g_SoundPlayer.bgmVolume = g_Supervisor.config.musicVolume;
+        g_SoundPlayer.sfxVolume = g_Supervisor.config.sfxVolume;
+        if (this->groupCursor.GetCurrent() == OPTIONS_MENU_ITEM_SFX_VOLUME && this->animationTimer.current % 40 == 0)
         {
             g_SoundPlayer.PlaySoundByIdx(SOUND_TAKE_PHOTO, 0);
         }
 
         shallow.joystickButtons = Controller::GetControllerState(0);
         for (shallow.joystickButton = 0;
-             shallow.joystickButton < 0x20;
+             shallow.joystickButton < OPTIONS_JOYSTICK_BUTTON_COUNT;
              shallow.joystickButton++)
         {
             if ((shallow.joystickButtons[shallow.joystickButton] & 0x80) != 0)
@@ -244,54 +349,54 @@ ChainCallbackResult OptionsMenuView::Update()
                 break;
             }
         }
-        if (shallow.joystickButton < 0x20 &&
+        if (shallow.joystickButton < OPTIONS_JOYSTICK_BUTTON_COUNT &&
             g_OptionsLastJoystickButton != shallow.joystickButton)
         {
-            switch (this->cursor.GetCurrent())
+            switch (this->groupCursor.GetCurrent())
             {
             case OPTIONS_MENU_ITEM_BUTTON02_BINDING:
                 g_SoundPlayer.PlaySoundByIdx(SOUND_SELECT, 0);
-                if (this->controllerBinding.button06 == shallow.joystickButton)
+                if (this->optionsButtonMapping.menuButton == shallow.joystickButton)
                 {
-                    this->controllerBinding.button06 =
-                        this->controllerBinding.button02;
+                    this->optionsButtonMapping.menuButton =
+                        this->optionsButtonMapping.bombButton;
                 }
-                if (this->controllerBinding.button00 == shallow.joystickButton)
+                if (this->optionsButtonMapping.shotButton == shallow.joystickButton)
                 {
-                    this->controllerBinding.button00 =
-                        this->controllerBinding.button02;
+                    this->optionsButtonMapping.shotButton =
+                        this->optionsButtonMapping.bombButton;
                 }
-                this->controllerBinding.button02 = shallow.joystickButton;
+                this->optionsButtonMapping.bombButton = shallow.joystickButton;
                 break;
 
             case OPTIONS_MENU_ITEM_BUTTON00_BINDING:
                 g_SoundPlayer.PlaySoundByIdx(SOUND_SELECT, 0);
-                if (this->controllerBinding.button06 == shallow.joystickButton)
+                if (this->optionsButtonMapping.menuButton == shallow.joystickButton)
                 {
-                    this->controllerBinding.button06 =
-                        this->controllerBinding.button00;
+                    this->optionsButtonMapping.menuButton =
+                        this->optionsButtonMapping.shotButton;
                 }
-                if (this->controllerBinding.button02 == shallow.joystickButton)
+                if (this->optionsButtonMapping.bombButton == shallow.joystickButton)
                 {
-                    this->controllerBinding.button02 =
-                        this->controllerBinding.button00;
+                    this->optionsButtonMapping.bombButton =
+                        this->optionsButtonMapping.shotButton;
                 }
-                this->controllerBinding.button00 = shallow.joystickButton;
+                this->optionsButtonMapping.shotButton = shallow.joystickButton;
                 break;
 
             case OPTIONS_MENU_ITEM_BUTTON06_BINDING:
                 g_SoundPlayer.PlaySoundByIdx(SOUND_SELECT, 0);
-                if (this->controllerBinding.button00 == shallow.joystickButton)
+                if (this->optionsButtonMapping.shotButton == shallow.joystickButton)
                 {
-                    this->controllerBinding.button00 =
-                        this->controllerBinding.button06;
+                    this->optionsButtonMapping.shotButton =
+                        this->optionsButtonMapping.menuButton;
                 }
-                if (this->controllerBinding.button02 == shallow.joystickButton)
+                if (this->optionsButtonMapping.bombButton == shallow.joystickButton)
                 {
-                    this->controllerBinding.button02 =
-                        this->controllerBinding.button06;
+                    this->optionsButtonMapping.bombButton =
+                        this->optionsButtonMapping.menuButton;
                 }
-                this->controllerBinding.button06 = shallow.joystickButton;
+                this->optionsButtonMapping.menuButton = shallow.joystickButton;
                 break;
             }
             this->UpdateButton00Sprites();
@@ -302,13 +407,13 @@ ChainCallbackResult OptionsMenuView::Update()
 
         if (GetOptionsPressedButtons(TH_BUTTON_ENTER | TH_BUTTON_BOMB) != 0)
         {
-            if (this->cursor.GetCurrent() == OPTIONS_MENU_ITEM_EXIT)
+            if (this->groupCursor.GetCurrent() == OPTIONS_MENU_ITEM_EXIT)
             {
 options_finish:
-            this->cursor.Pop();
+            this->groupCursor.Pop();
             this->requestedState = FRONT_END_REQUESTED_STATE_MAIN_MENU;
-            this->state = TH095_OPTIONS_MENU_STATE_INITIALIZE;
-            this->stateTimer.Reset();
+            this->state = OPTIONS_MENU_STATE_INITIALIZE;
+            FrontEndResetTimer(&this->stateTimer);
             this->vmIds.SetInterrupt(0x68, 1);
             this->vmIds.SetInterrupt(0x69, 1);
             OptionsCreateFixedVm(this, 0x66);
@@ -324,16 +429,10 @@ options_finish:
                 this->vmIds.SetInterrupt(shallow.teardownIndex + 0x6b, 1);
             }
             this->vmIds.SetInterrupt(0x6a, 1);
-            g_OptionsControllerMapping.primaryBinding = this->controllerBinding;
-#ifndef DIFFBUILD
-            OptionsPersistentControllerMapping().controllerBinding =
-                g_OptionsControllerMapping.primaryBinding;
-#else
-            g_OptionsGameConfig.controllerBinding =
-                g_OptionsControllerMapping.primaryBinding;
-#endif
+            g_Supervisor.config.controllerMapping.bindings[0] = this->optionsButtonMapping;
+            g_ControllerInputSlots[0].mappings[0] = g_Supervisor.config.controllerMapping.bindings[0];
             g_SoundPlayer.PlaySoundByIdx(SOUND_BACK, 0);
-            if (this->savedWindowed != g_OptionsGameConfig.windowed)
+            if (this->optionsSavedWindowed != g_Supervisor.config.windowed)
             {
                 return CHAIN_CALLBACK_RESULT_EXIT_GAME_ERROR;
             }
@@ -349,7 +448,7 @@ options_finish:
             if (GetOptionsPressedButtons(TH_BUTTON_MENU | TH_BUTTON_SHOOT) != 0)
             {
                 g_SoundPlayer.PlaySoundByIdx(SOUND_BACK, 0);
-                if (this->cursor.GetCurrent() == OPTIONS_MENU_ITEM_EXIT)
+                if (this->groupCursor.GetCurrent() == OPTIONS_MENU_ITEM_EXIT)
                 {
                     goto options_finish;
                 }
@@ -364,6 +463,8 @@ options_finish:
     return CHAIN_CALLBACK_RESULT_CONTINUE;
 }
 
-} // namespace th095
+#undef OPTIONS_HIDE_VM
+#undef OPTIONS_SHOW_VM
+#undef OPTIONS_LOOKUP_VM
 
-#endif // TH095_MATCH_EXACT
+} // namespace th095

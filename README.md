@@ -1,5 +1,16 @@
 # 東方文花帖 ～ Shoot the Bullet
 
+Agent workflow: follow the highest-priority requirements in [AGENTS.md](AGENTS.md). Use affected exact checks and searchable Markdown knowledge; ordinary notes do not require full CI or replay.
+
+This repository reconstructs the original Japanese TH095 v1.02a. The
+current reconstruction checkpoint is in the [handoff](docs/RE_HANDOFF.md).
+
+The repository also contains [Kaze no Gogai](expansions/gogai/README.md), an
+unfinished fan expansion with separate Sakuya v5, Kaguya v3 and Youmu v1
+samplers. Those isolated builds use the reconstructed engine and
+user-supplied data. See the [expansion status](expansions/gogai/STATUS.md)
+for its separate development progress.
+
 <p align="center">
   <img
     src="resources/title-screen.jpg"
@@ -35,9 +46,8 @@ to cover more content efficiently; separate normal-build tests cover death,
 failure, Retry, title-return, save, and replay paths. The video is runtime
 evidence, not a whole-executable exactness claim.
 
-This project reconstructs the original Japanese TH095 version 1.02a
-executable. Function-level exactness is accepted only through reproducible byte
-comparison against one hash-attested target.
+Function-level exactness is accepted only through reproducible byte
+comparison against the hash-attested target below.
 
 ## Exact target
 
@@ -70,22 +80,22 @@ included.
 | --- | --- | --- |
 | Authored source | **Complete** | Every confirmed authored function has maintained source. |
 | Origin and boundary review | **Complete** | No candidate remains pending review. |
-| Strict authored comparison | **One deferred residual** | `Controller::GetInput` differs in one comparable byte in its best bounded compiler oracle; no exact credit is claimed for it. |
+| Strict authored comparison | **One deferred residual** | `Controller::GetInput` is the only unmatched authored function. The maintained source passes the linked input fixture but is not byte-exact. |
 | Whole-program build | **Complete** | The production graph cold-compiles and links with pinned VC7.1 into a runnable PE32 i386 Windows GUI executable. |
 | Windows i386 runtime | **Playable** | A full manual endurance pass and separate normal death, retry, menu, save, and replay tests completed successfully. |
+| Windows i386 link-time position independence | **Verified** | Regular and reversed links pass the [relocation, storage and replay checks](docs/POSITION_INDEPENDENCE.md). |
 | Semantic reconstruction | **Active** | Recover evidence-backed types, names, protocols, and canonical owners from the current target-layout-shaped source. |
 | Windows x86-64, Linux, and Web/WASM game ports | **Planned after semantics** | Modern platform products remain separate from the exact VC7.1 build. |
 | Whole-executable byte identity | **Not claimed** | Exactness remains governed by the reproducible function/object match ledger. |
 
-The playable status describes the reconstructed native Windows executable; it
-is not a separate port, an asset distribution, or a claim that every possible
-runtime path has been exhausted. The mutable-relocation, global-owner, and
-Chain-lifetime audit is recorded in `docs/OWNER_AUDIT.md`; runtime issues found
-during Windows/Wine validation are closed and tracked in
-`docs/RUNTIME_ISSUES.md`.
+The endurance pass describes the tagged Windows i386 baseline. Later
+semantic revisions have their own focused checks, recorded in the
+[PI audit](docs/POSITION_INDEPENDENCE.md) and [handoff](docs/RE_HANDOFF.md).
+See the [owner audit](docs/OWNER_AUDIT.md) for lifetime evidence and the
+[runtime issue ledger](docs/RUNTIME_ISSUES.md) for issue status.
 
 The frozen playable baseline is tagged `v0.1.0-windows-i386`. The
-[next phase](docs/SEMANTIC_RECONSTRUCTION.md) is semantic reconstruction:
+[current phase](docs/SEMANTIC_RECONSTRUCTION.md) is semantic reconstruction:
 turning raw offsets, anonymous fields, magic protocol values, and target-facing
 views into evidence-backed C++ while preserving exact bytes and playable
 behavior. It is the key prerequisite for the Windows x86-64, native Linux, and
@@ -100,27 +110,40 @@ The pinned compiler is Microsoft Visual C++ .NET 2003 `13.10.3077`, matching
 the target's PE/Rich-header evidence. Exact compiler profiles remain recorded
 per source in `config/match-units.toml`; a successful aggregate compile does not
 promote one assumed profile to executable-wide truth. See the current handoff
-for the verified build/runtime checkpoint and remaining optional coverage.
+for the latest source-revision build receipt and next bounded lane; the tagged
+runtime checkpoint is recorded in `docs/WHOLE_BUILD_TODO.md`.
 
+For handoff, read the [current checkpoint and pending work](docs/RE_HANDOFF.md)
+first, then follow the [workflow](docs/RE_WORKFLOW.md). The handoff distinguishes
+accepted source from uncommitted experiments and records retained artifacts.
+Apply the workflow's [host resource limits](docs/RE_WORKFLOW.md#host-resource-limits)
+to builds, headless analysis and other heavy jobs; run them serially.
+The [artifact retention rules](docs/RE_WORKFLOW.md#handoff-and-artifact-retention)
+explain what to retain and what can be regenerated.
+
+Provision pinned tools with `scripts/bootstrap-tools.sh` if they are missing.
 Start a reconstruction session with:
 
 ```bash
-scripts/bootstrap-tools.sh
 python3 scripts/verify-target.py
 python3 scripts/report-reconstruction-status.py --summary
 python3 scripts/validate-tracking.py --require-target
-python3 scripts/ghidra.py check
 ```
 
-The final command attests the private Ghidra program and six mapped `.text`
-samples against `config/target.toml` before any analysis is trusted.
+Before using Ghidra, run `python3 scripts/ghidra.py check` under the same
+resource limits. It attests the private program and six mapped `.text`
+samples against `config/target.toml`.
 
 ## Build and verify
 
-Run public, target-independent checks with `python3 scripts/ci.py`. Private
-target and Ghidra checks remain separate from public CI.
+`python3 scripts/ci.py` provides target-independent public checks. Select
+validation for the affected scope; private target and Ghidra checks remain
+separate from public CI.
 
-Run the non-porting VC7.1 build audit with:
+For a source change, replay the affected exact units with
+`python3 scripts/replay-exact-units.py --source src/YourFile.cpp` (repeat
+`--source` for affected consumers). Use the whole VC7.1 build audit below
+when bootstrapping a normal object set or investigating broader impact:
 
 ```bash
 python3 scripts/build-whole.py --check
@@ -128,6 +151,7 @@ python3 scripts/build-whole.py --compile-only
 python3 scripts/build-whole.py --link-only
 ```
 
+Run compilation and linkage under the resource-limited scope described above.
 Running `scripts/build-whole.py` without a mode cold-compiles and links the
 verified production graph. `--link-only` reuses an existing cold object set;
 all modes remain fail-closed and never create a stubbed or force-linked image.
@@ -138,13 +162,13 @@ For manual endurance testing of the archived 2026-09-10 reconstructed artifact
 only, copy `scripts/run-no-death-test.bat` and
 `scripts/run-no-death-test.ps1` next to `th095-reconstructed.exe`, then
 double-click the BAT file. The launcher is pinned to that artifact and will
-reject the current post-SEM-270 image unless it is separately revalidated and
-repinned. It patches only the spawned process; it neither rebuilds nor modifies
-the executable on disk, and is never a release build or an exact reconstruction
-claim.
+reject other images. A different image must be independently validated
+before repinning the launcher. It patches only the spawned process, not the
+executable on disk. This is test-only and does not establish exactness.
 
 ## Documentation
 
+- [Documentation guide: current references and historical evidence](docs/README.md)
 - [Current handoff](docs/RE_HANDOFF.md)
 - [Reconstruction and game-port roadmap](docs/ROADMAP.md)
 - [Semantic reconstruction policy](docs/SEMANTIC_RECONSTRUCTION.md)
@@ -160,6 +184,7 @@ claim.
 - [VC7.1 build and strict matching](docs/BUILD_MATCHING.md)
 - [Runtime issue ledger](docs/RUNTIME_ISSUES.md)
 - [Runtime owner and lifetime audit](docs/OWNER_AUDIT.md)
+- [Windows i386 position independence](docs/POSITION_INDEPENDENCE.md)
 - [Tool routing](docs/TOOLS.md)
 - [Verified knowledge base](docs/KNOWLEDGE_BASE.md)
 - [Generated progress](docs/PROGRESS.md)

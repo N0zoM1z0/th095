@@ -1,14 +1,13 @@
 #pragma once
 
 #include "Chain.hpp"
+#include "ControllerButtonMapping.hpp"
+#include "FileSystemApi.hpp"
 #include "GameErrorContext.hpp"
 #include "Rng.hpp"
 #include "ZunResult.hpp"
 #include "diffbuild.hpp"
 #include "inttypes.hpp"
-#if !defined(TH095_MATCH_EXACT) && !defined(DIFFBUILD)
-#include "InputRuntime.hpp"
-#endif
 #include "pbg/PbgArchive.hpp"
 #include "utils.hpp"
 #include <d3dx8.h>
@@ -22,13 +21,6 @@
 
 namespace th095
 {
-
-extern u32 g_PhotoScreenFadeColor;
-
-#define IS_PRESSED(key) (g_CurFrameInput & (key))
-#define WAS_PRESSED(key) (((g_CurFrameInput & (key)) != 0) && (g_CurFrameInput & (key)) != (g_LastFrameInput & (key)))
-#define WAS_PRESSED_SCROLLING(key)                                                                                     \
-    (WAS_PRESSED(key) || (((g_CurFrameInput & (key)) != 0) && (g_IsEighthFrameOfHeldInput != 0)))
 
 /* zunName is ZUN's original name for this type */
 #define ZUN_NEW(type, zunName) ((type *)g_ZunMemory.AddToRegistry(new type(), sizeof(type), zunName))
@@ -63,9 +55,7 @@ enum TouhouButton
     TH_BUTTON_ENTER = 1 << 12,
     TH_BUTTON_D = 1 << 13,
     TH_BUTTON_RESET = 1 << 14,
-#ifndef TH095_MATCH_EXACT
     TH_BUTTON_L = 1 << 15,
-#endif
 
     TH_BUTTON_UP_LEFT = TH_BUTTON_UP | TH_BUTTON_LEFT,
     TH_BUTTON_UP_RIGHT = TH_BUTTON_UP | TH_BUTTON_RIGHT,
@@ -79,33 +69,6 @@ enum TouhouButton
         TH_BUTTON_SHOOT | TH_BUTTON_BOMB | TH_BUTTON_MENU | TH_BUTTON_Q | TH_BUTTON_S | TH_BUTTON_ENTER,
     TH_BUTTON_ANY = 0xFFFF,
 };
-
-#ifdef TH095_MATCH_EXACT
-#define TH_BUTTON_L 0x8000
-#endif
-
-namespace Controller
-{
-u16 GetJoystickCaps();
-u32 SetButtonFromControllerInputs(u16 *outButtons, i16 controllerButtonToTest, u16 touhouButton, u32 inputButtons);
-
-u32 SetButtonFromDirectInputJoystate(u16 *outButtons, i16 controllerButtonToTest, u16 touhouButton, u8 *inputButtons);
-
-u16 GetControllerInput(u16 buttons);
-u8 *GetControllerState();
-u16 GetInput();
-void ResetKeyboard();
-}; // namespace Controller
-
-namespace FileSystem
-{
-LPBYTE Decrypt(LPBYTE inData, i32 size, u8 xorValue, u8 xorValueInc, i32 chunkSize, i32 maxBytes);
-LPBYTE TryDecryptFromTable(LPBYTE inData, LPINT unused, i32 size);
-LPBYTE Encrypt(LPBYTE inData, i32 size, u8 xorValue, u8 xorValueInc, i32 chunkSize, i32 maxBytes);
-LPBYTE OpenFile(LPCSTR path, i32 *fileSize, BOOL loadFromDisk);
-BOOL CheckIfFileAlreadyExists(LPCSTR path);
-int WriteDataToFile(LPCSTR path, LPVOID data, size_t size);
-}; // namespace FileSystem
 
 class ZunMemory
 {
@@ -172,19 +135,6 @@ class ZunMemory
 
     RegistryInfo *registry[0x1000];
     BOOL bRegistryInUse;
-};
-
-struct ControllerButtonMapping
-{
-    i16 shotButton;
-    i16 bombButton;
-    i16 focusButton;
-    i16 menuButton;
-    i16 upButton;
-    i16 downButton;
-    i16 leftButton;
-    i16 rightButton;
-    i16 skipButton;
 };
 
 struct ZunGlobals
@@ -257,21 +207,8 @@ C_ASSERT(offsetof(ZunGlobals, bombsUsed) == 0x84);
 C_ASSERT(offsetof(ZunGlobals, bombsUsedInStage) == 0x88);
 C_ASSERT(offsetof(ZunGlobals, playerPower) == 0x98);
 
-DIFFABLE_EXTERN(u16, g_CurFrameInput);
-DIFFABLE_EXTERN(u16, g_LastFrameInput);
-DIFFABLE_EXTERN(u16, g_NumOfFramesInputsWereHeld);
-DIFFABLE_EXTERN(u16, g_IsEighthFrameOfHeldInput);
-DIFFABLE_EXTERN(u16, g_ResultMenuInput);
-DIFFABLE_EXTERN(u16, g_PressedButtons);
 DIFFABLE_EXTERN(PbgArchive, g_PbgArchive);
 DIFFABLE_EXTERN(ZunMemory, g_ZunMemory);
 
 i32 IsResourceReloadEnabled();
 }; // namespace th095
-#if defined(TH095_MATCH_EXACT) || defined(DIFFBUILD)
-#define TH095_DEFINE_BACKBUFFER_CLEAR_COLOR_STORAGE() \
-    DIFFABLE_STATIC(u32, g_PhotoScreenFadeColor)
-#else
-#define TH095_DEFINE_BACKBUFFER_CLEAR_COLOR_STORAGE() \
-    unsigned long &g_BackbufferClearColor = g_Supervisor.backbufferClearColor
-#endif

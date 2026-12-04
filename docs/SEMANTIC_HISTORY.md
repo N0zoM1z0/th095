@@ -1,19 +1,21 @@
 # Semantic reconstruction history
 
-This file preserves the chronological Web-era policy and accepted batch
-records through the current accepted batch. It is historical evidence, not current operating
-policy. Use `SEMANTIC_RECONSTRUCTION.md`, `SEMANTIC_PLAYBOOK.md`,
+This file preserves chronological policy and accepted batch records. Earlier
+source-state claims can be superseded by later batches; read the latest relevant
+entry before reusing one. This is historical evidence, not current operating
+policy. Use `RE_HANDOFF.md` for the current checkpoint and
+`SEMANTIC_RECONSTRUCTION.md`, `SEMANTIC_PLAYBOOK.md`,
 `SEMANTIC_INDEX.md`, and `SOURCE_MAP.md` for current decisions.
 
-**Status: active — semantic batches are accepted only with target-local evidence
-and independent exact/product regression results. No whole-program semantic-completion
-claim is made.**
+**Current phase: active-incomplete.** Current acceptance rules live in
+`SEMANTIC_RECONSTRUCTION.md`; the receipts below belong to their recorded
+source revisions. No whole-program semantic-completion claim is made.
 
-The current function-level reconstruction established the authored behavior of
-the original Japanese TH095 v1.02a target and produced a playable Windows i386
-build. Semantic reconstruction now turns target-layout-shaped source into
-evidence-backed, maintainable C++ without losing either result. It is the
-required preparation for Windows x86-64, native Linux, and Web/WASM game ports.
+The tagged `v0.1.0-windows-i386` milestone established maintained authored
+source and a playable Windows i386 artifact. Semantic reconstruction turns
+target-layout-shaped source into evidence-backed C++; exact replay and normal
+compilation of later revisions do not transfer the tag's runtime validation.
+This phase prepares the Windows x86-64, native Linux, and Web/WASM game ports.
 
 ## What this phase means
 
@@ -56,11 +58,14 @@ Every accepted semantic batch must distinguish:
 The canonical TH095 target remains authoritative. TH08 is a workflow and
 adjacent-engine reference, not binary evidence for TH095.
 
-## Planned workflow
+## Original workflow proposal (historical)
+
+The unchecked items below preserve the initial proposal, not live task status.
+Use `SEMANTIC_PLAYBOOK.md` and `RE_HANDOFF.md` for the current workflow.
 
 - [ ] Add a read-only semantic-debt router for raw member accesses, anonymous identifiers, absolute field views, opaque storage, and numeric protocol surfaces. Exclude generated code and report counts only as work-selection signals. - [ ] Establish a baseline report and rank coherent owner/field families by evidence strength, fan-out, pointer-width sensitivity, and port value. - [ ] Select one structure and one related field/protocol family per batch. Audit every read, write, width, caller, state transition, and object owner before choosing a name or type. - [ ] Capture the accepted exact-unit baseline for every affected object before changing a declaration, shared header, inline body, or translation-unit owner. - [ ] Replace raw expressions with the narrowest natural typed form. Add focused `sizeof` and `offsetof` assertions for each relied-on layout fact; remember that an assertion proves layout, not meaning. - [ ] Audit router-invisible protocol debt separately: ECL/ANM/background opcodes and operands, state selectors, flag namespaces, resource and sound slots, replay flags, and other numeric dispatch tables. - [ ] Keep persistent wire formats separate from runtime objects. Pin their widths, offsets, padding, signedness, and version-dependent behavior before any 64-bit build is attempted. - [ ] Replay every affected canonical VC7 unit and cold-replay all affected objects after shared-layout changes. A semantic improvement cannot spend accepted exact bytes. - [ ] Cold-build the normal Windows i386 product and run the smallest relevant runtime transition when a batch changes ownership, lifetime, initialization, callbacks, persistence, rendering, input, or audio behavior. - [ ] Record accepted batches in this document with addresses, evidence class, layout assertions, exact replay results, runtime result, and retained unknowns.
 
-## Initial work order
+## Original work order (historical)
 
 1. Canonical global and aggregate owners: replace target-facing field views
    with one semantic owner while preserving exact-build spellings where VC7
@@ -78,7 +83,10 @@ adjacent-engine reference, not binary evidence for TH095.
 This order is a router, not permission to perform a repository-wide rename.
 Each implementation session must still choose one bounded, coherent family.
 
-## Two-oracle acceptance
+## Original two-oracle acceptance matrix (historical)
+
+The current acceptance rule is in `SEMANTIC_RECONSTRUCTION.md`; this matrix
+records the starting plan and is not a batch-specific test requirement.
 
 The existing i386 reconstruction supplies two independent regression lanes:
 
@@ -92,7 +100,7 @@ Exact bytes prove code identity, not an English field name. Runtime success
 proves a behavior survives, not that the chosen abstraction is historically
 named. Acceptance requires both applicable oracles plus the evidence record.
 
-## Port-readiness exit criteria
+## Original port-readiness exit criteria (historical)
 
 Semantic reconstruction is ready to hand off to the game-port program when:
 
@@ -252,6 +260,7 @@ Factory host's missing game-data archives remain the same runtime-scenario
 infrastructure boundary recorded by SEM-001, so this batch does not claim a new
 live replay-exit scenario result.
 
+
 ### SEM-003 — shared player-position field consumers
 
 **Selection.** SEM-002 named the ANM preload-slot pathname as the next
@@ -313,6 +322,7 @@ Successful linkage is production closure, not whole-image exactness.  The
 Factory host still lacks the game-data archives required for a live gameplay
 scenario, so no new runtime-scenario claim is made.
 
+
 ### SEM-004 — ECL operand Player-position representation
 
 **Scope.** This batch canonicalizes only the Player position reads inside the
@@ -356,6 +366,7 @@ PE32 image with build-local SHA-256
 `7c021780da7fec6f2eaa6245f081be453e1b3cadfb1e3e1a494143dab2fabf86`.
 This is production closure, not whole-image exactness.  No new runtime scenario
 is claimed because the campaign's game-data-archive host boundary is unchanged.
+
 
 ### SEM-005 — shared Player-camera photo counters
 
@@ -414,6 +425,7 @@ SHA-256 `c7d4c91160d6f6e38e8a6e2f2a000af94af64fe32b9030c3fd6b7b88d80ed3ad`.
 These are local exact and production-closure states; they are not a new Factory
 acceptance receipt, whole-image exactness, or runtime-scenario validation.
 
+
 ### SEM-006 — PhotoItem shared Player field reads
 
 **Scope.** This batch canonicalizes only two already-proven reads in
@@ -468,6 +480,7 @@ change a shared header, layout, callback, serialized format, or behavior, so the
 already-current campaign whole-product baseline is retained rather than
 redundantly cold-linked again before the next private source checkpoint.  No new
 runtime-scenario claim is made.
+
 
 ### SEM-007 — shared Player-camera charge and flags
 
@@ -527,6 +540,7 @@ with pinned VC7.1, linked and verified PE32 i386 output, and produced build-loca
 SHA-256 `4f02d72af9de1a8b7e63699ee0341a68e9a800a6e49ef3dba7af1d4ec40fa815`.
 Exact replay, product closure, Git state, and semantic interpretation remain
 separate claims.  No runtime behavior or storage scenario is newly claimed.
+
 
 ### SEM-008 — shared Player photo-target bounds
 
@@ -594,6 +608,7 @@ build-local SHA-256
 and `git diff --check` passed.  Exact replay, product closure, semantic meaning,
 and runtime validation remain separate states.
 
+
 ### SEM-009 — Enemy local and derived positions
 
 **Scope.** Correct the exact `PhotoEnemyView` coordinate names without changing
@@ -657,6 +672,7 @@ local lexical transaction.  Exact replay, production compilation, target
 semantic evidence, and runtime behavior remain separate states; no runtime
 scenario or storage claim is added here.
 
+
 ### SEM-010 — Enemy shot coordinate ownership
 
 **Scope.** Remove only the two raw enemy coordinate accessors from the exact
@@ -708,6 +724,7 @@ exact and 88-TU product gates remain the broad milestone rather than being
 replayed for this source-local accessor transaction.  Exactness, production
 compilation, semantic evidence, and runtime behavior remain separate states;
 no runtime scenario or storage claim is added.
+
 
 ### SEM-011 — compact enemy alternate ANM bank flag
 
@@ -770,6 +787,7 @@ validation remains 697 source-present / 696 exact, and `git diff --check`
 passes.  Semantic interpretation, exact replay, production closure, and runtime
 behavior remain separate states; no runtime scenario or storage claim is added.
 
+
 ### SEM-012 — compact enemy X-movement mirroring
 
 **Scope.** Correct one local semantic name in the exact `PhotoEnemyView`:
@@ -819,6 +837,7 @@ header, layout, ABI, expression, or runtime behavior changed, the campaign-wide
 696-unit exact and 88-TU PE32 product gates from SEM-011 remain the current
 broad milestone rather than being repeated here.  Exactness, production
 compilation, target semantics, and runtime behavior remain separate states.
+
 
 ### SEM-013 — compact enemy primary ANM-script table
 
@@ -877,6 +896,7 @@ behavior changed, so the SEM-011 696-unit / 88-TU PE32 milestone remains the
 current broad gate.  Semantic interpretation, exact replay, production
 compilation, and runtime behavior remain separate states.
 
+
 ### SEM-014 — compact enemy movement bounds and clamp enable
 
 **Scope.** Canonicalize only the compact enemy movement-bound producer at
@@ -927,6 +947,7 @@ ABI, target-local base, or runtime behavior changed, so the SEM-011 696-unit /
 88-TU PE32 milestone remains the current broad gate.  Semantic interpretation,
 exact replay, production compilation, and runtime behavior remain separate
 states.
+
 
 ### SEM-015 — extended ECL context variable views
 
@@ -980,6 +1001,7 @@ the reconstructed PE32 executable.  `git diff --check` passes.  These are
 independent exact and product feedback states; they do not prove the English
 representation or a runtime scenario.
 
+
 ### SEM-016 — compact enemy ANM handle slots
 
 **Scope.** Canonicalize only the compact enemy dwords at `+0x2D4` and
@@ -1023,6 +1045,7 @@ layout changed, so the campaign-wide cold 88-TU product gate run for SEM-015 is
 now an earlier-source milestone and is intentionally not described as current
 for this checkpoint; current whole-product closure is deferred to the next
 campaign milestone.
+
 
 ### SEM-017 — extended bullet pool owner
 
@@ -2097,6 +2120,7 @@ with all configured relocations. The normal production `src/ecl/EclRun.cpp`
 independently compiles under pinned VC7.1 to i386 COFF, and `git diff --check`
 passes. No shared header or ABI changed.
 
+
 ### SEM-037 — compact enemy main ECL context owner
 
 **Scope.** Recover compact enemy `mainEclContext @ +0x02DC` as the canonical
@@ -2158,6 +2182,7 @@ refresh. The normal production translation unit independently compiles with the
 pinned VC7.1 profile to i386 COFF, and `git diff --check` passes. No shared
 header or public ABI changed.
 
+
 ### SEM-038 — photo-stage score multiplier
 
 **Scope.** Recover the TH095 photo-stage field at stage-state `+0x25718` as
@@ -2215,6 +2240,7 @@ semantic batch would immediately stale it again. The current batch's exact and
 production checks are local current-source validation, not accepted Factory
 facts.
 
+
 ### SEM-039 — first-slot photo capture staging fields
 
 **Scope.** Recover the four `PhotoStageStateView` capture accessors at object
@@ -2271,6 +2297,7 @@ and whole-product results are current-source local validation. No new Factory
 receipt is issued at this checkpoint because the campaign proceeds directly to
 another source batch.
 
+
 ### SEM-040 — unresolved alternate enemy ANM bank storage
 
 **Scope.** Audit enemy-manager runtime pointer `+0x4DFC`, the bank selected by
@@ -2316,6 +2343,7 @@ or production result is reissued for unchanged source.
 **Receipt state.** Factory `whole_build_closed` remains accepted only for older
 commit `3b540668`; it is stale for the current campaign HEAD. No receipt is
 replayed for this documentation-only checkpoint.
+
 
 ### SEM-041 — attached-VM follow freeze flag
 
@@ -2374,6 +2402,7 @@ still bound to older commit `3b540668` and is stale for this source. No new
 receipt is issued because the campaign immediately proceeds to another bounded
 semantic batch.
 
+
 ### SEM-042 — photo-marker pulse control
 
 **Scope.** Recover compact enemy `flags2 @ +0x2BF8` bit 6 as
@@ -2431,6 +2460,7 @@ and the normal EclRun production TU compiles under pinned VC7.1 to i386 COFF.
 commit `3b540668` and is stale for this source. No receipt is replayed at this
 private semantic checkpoint.
 
+
 ### SEM-043 — unresolved compact flags2 bit 5
 
 **Scope.** Audit compact enemy `flags2 @ +0x2BF8` bit 5, currently exposed by
@@ -2467,6 +2497,7 @@ reissued for unchanged source.
 **Receipt state.** The last accepted Factory `whole_build_closed` receipt is
 bound to older commit `3b540668` and remains stale for the current source. No
 receipt is replayed for this documentation-only checkpoint.
+
 
 ### SEM-044 — compact enemy movement-bounds owner
 
@@ -2529,6 +2560,7 @@ Factory-accepted aggregate/whole-build receipts are not refreshed at this
 private checkpoint because the campaign will run a current-source cold
 aggregate and whole-product milestone immediately after commit before routing
 further semantic work.
+
 
 ### SEM-045 — bullet owner-tag transform field
 
@@ -2603,6 +2635,7 @@ milestone results become stale when this semantic source commit is created;
 SEM-045 itself closes only its focused exact and production surfaces. No new
 Factory-accepted aggregate or whole-build receipt is claimed here.
 
+
 ### SEM-046 — unresolved bullet dword at +0x360
 
 **Scope.** Audit compact photo-bullet dword `+0x360`, immediately after the
@@ -2642,6 +2675,7 @@ production gate is reissued merely for this documentation addition;
 **Receipt state.** The campaign-wide 88-source / 696-unit exact and whole-product
 milestone was current at `58ab994` and became source-stale after SEM-045. No
 receipt plane is refreshed for this no-source checkpoint.
+
 
 ### SEM-047 — viewport-owned screen-shake storage
 
@@ -2727,6 +2761,7 @@ next semantic source batch would stale a freshly issued aggregate receipt
 immediately, so the accepted receipt plane is deliberately deferred to a later
 committed campaign milestone or final handoff.
 
+
 ### SEM-048 — score-file header version field
 
 **Scope.** Recover the score-file header field at `+0x08` as a 16-bit
@@ -2790,6 +2825,7 @@ This is whole-product closure, not a byte-exact whole-image claim.
 validation only. No Factory-accepted aggregate receipt is claimed here; the
 next semantic source transaction would immediately stale a source-bound receipt.
 
+
 ### SEM-049 — unresolved compact enemy dword at +0x2984
 
 **Scope.** Audit the four bytes at compact `PhotoEnemyView +0x2984`, between
@@ -2825,6 +2861,7 @@ for this no-source checkpoint.
 **Receipt state.** SEM-048's 696-unit exact and whole-product gates are local
 validation bound to the immediately preceding source state. No Factory-accepted
 receipt is issued for this documentation-only checkpoint.
+
 
 ### SEM-050 — rotating photo-effect argument packet
 
@@ -2896,6 +2933,7 @@ closure becomes source-stale when this checkpoint is committed. SEM-050 closes
 its focused source surfaces only; no new Factory-accepted aggregate or
 whole-build receipt is claimed here.
 
+
 ### SEM-051 — straight photo-effect argument packet
 
 **Scope.** Recover the distinct 0x28-byte type-0 `PhotoEffectArgsSmall` packet
@@ -2961,6 +2999,7 @@ source-stale after SEM-050/051. This batch closes only its focused exact and
 production surfaces; no Factory-accepted aggregate or whole-build receipt is
 claimed.
 
+
 ### SEM-052 — rotating effect follow-photo-target flag
 
 **Scope.** Recover bit 0 of the rotating type-1 `PhotoEffect` packet flags dword
@@ -3018,6 +3057,7 @@ No shared header or public ABI changed.
 source-stale after SEM-050..052. This private checkpoint closes its focused exact
 and production surfaces only; no Factory-accepted aggregate or whole-build
 receipt is claimed.
+
 
 ### SEM-053 — photo capture-active global protocol
 
@@ -3102,6 +3142,7 @@ local validation, not Factory-accepted receipts. A source-bound aggregate
 receipt is deferred until a committed campaign milestone/final handoff where it
 will not be immediately invalidated by the next semantic source transaction.
 
+
 ### SEM-054 — captured-photo active global protocol
 
 **Scope.** Recover bit 1 of the shared photo-runtime flags dword at global-state
@@ -3184,6 +3225,7 @@ surfaces before checkpoint; the current committed source is immediately promoted
 to a campaign milestone after this commit, where cold aggregate exact and
 whole-product gates and eligible Factory receipts are handled separately.
 
+
 ### SEM-055 — gameplay-loading global protocol
 
 **Scope.** Recover bit 2 of `PhotoGameTaskView::flags @ +0xFC` as
@@ -3259,6 +3301,7 @@ aggregate claim, so that receipt plane was deliberately not bulk-replayed. Once
 this source batch is committed, the `c3437fc3` product receipt remains valid for
 that milestone but is source-stale for the new HEAD; SEM-055 records focused
 local exact/production closure only.
+
 
 ### SEM-056 — photo-transition active global protocol
 
@@ -3339,6 +3382,7 @@ source. Exactness for SEM-056 is established by the local current-source
 canonical replay above; the Factory's 696 per-function exact claims remain
 intentionally deferred until a meaningful final/milestone receipt boundary.
 
+
 ### SEM-057 — photo-sound suppression global protocol
 
 **Scope.** Recover bit 9 of the shared photo-runtime flags dword at task/global
@@ -3406,6 +3450,7 @@ last accepted whole-build receipt remains bound to `c3437fc3` and is source-stal
 for this commit. The current source has focused exact and production closure;
 aggregate receipts remain deferred to the next meaningful campaign milestone or
 final exit audit.
+
 
 ### SEM-058 — serialized scene-score record index routing
 
@@ -4256,6 +4301,7 @@ live input-data owner through replay save/load, browser metadata, and all
 `_time`/`_localtime` consumers.  Keep replay ABI conclusions separate from the
 score-file `SC` protocol recovered here.
 
+
 ### SEM-068: separate replay wire timestamps from CRT time storage
 
 The replay timestamp route named by SEM-067 is an independent persistent
@@ -4337,6 +4383,7 @@ Next evidence route: audit the replay file-header validation boundary, including
 which of the `0x24` header fields are actually checked before allocation,
 decryption, and decompression, and keep unknown header bytes unknown unless a
 TH095-local producer or consumer resolves them.
+
 
 ### SEM-069: recover the replay container header trust boundary
 
@@ -4454,6 +4501,7 @@ adversarially sample another persistent/ABI or owner surface with multiple
 TH095-local consumers; use the semantic-debt router only as a heuristic and
 prefer a bounded family not already covered by SEM-063 through SEM-069.
 
+
 ### SEM-070: name the embedded ANM texture payload offset in SceneTexture
 
 The post-SEM-069 coverage rotation sampled the ANM resource protocol rather than
@@ -4532,6 +4580,7 @@ Next evidence route: after checkpoint, rotate again to an owner/lifetime,
 flags/state, sound/resource, or another persistent/ABI family with multiple
 TH095-local producers/consumers; do not use the declining lexical-debt count as
 semantic completion evidence.
+
 
 ### SEM-071: name the SoundPlayer initialization completion latch
 
@@ -4631,6 +4680,7 @@ a flags/state, canonical owner/lifetime, or persistent/ABI family with multiple
 TH095-local producers/consumers; do not promote the still-unconsumed SoundPlayer
 metadata merely because it is lexically adjacent.
 
+
 ### SEM-072: name the ANM VM pending-deletion lifecycle bit
 
 This conversation resumed on a non-clean worktree at `58c892a2`: three tracked
@@ -4721,6 +4771,7 @@ Prefer a different flags/state, owner/lifetime, sound/resource, or persistent
 protocol family with multiple independent TH095-local consumers; do not rename
 adjacent ANM bits merely because they share the same flags word.
 
+
 ### SEM-073: bind the screen-shake gate to shared photo lifecycle states
 
 The post-SEM-072 coverage rotation deliberately left ANM, replay, score, and
@@ -4798,6 +4849,7 @@ The still-generic ScreenEffect bits 4 through 6 are not a default continuation;
 select them only if independent TH095-local producers and multiple consumers
 bound a common protocol. Prefer another owner/lifetime, resource/state, or
 persistent boundary rather than semantic naming by adjacency.
+
 
 ### SEM-074: name the photo-camera focus-charge frame counter
 
@@ -4880,6 +4932,7 @@ family. Prefer a bounded resource, owner/lifetime, front-end state, persistent
 format, or another subsystem protocol with independent TH095-local producers
 and consumers. A failed bounded route remains a routing event, not a semantic
 phase boundary.
+
 
 ### SEM-075: recover the Supervisor result-restart latch
 
@@ -5049,6 +5102,7 @@ family. Prefer a bounded persistent-format, resource-owner/lifetime, or other
 independent protocol with multiple TH095-local producers and consumers. A
 negative bounded route remains routing evidence only and does not alter the
 `active-incomplete` phase state.
+
 
 ### SEM-077: consolidate the compact enemy ECL control word
 
@@ -7401,6 +7455,7 @@ Because the edit is private to one production `.cpp` and does not alter a
 shared layout/PCH/owner, aggregate exact and whole-product replay are deferred
 to the campaign milestone.
 
+
 ### SEM-112 — bind the scheduled-ECL shot interval reset
 
 **Scope.** Re-audit the non-ECL raw-member surface after the PhotoGameTask batches. `PhotoEnemyView::UpdateScheduledEclCalls` still cleared enemy `+0x2BC8` through pointer arithmetic even though the production view and SEM-024 already identify that field as `shootIntervalFrames`. This transaction changes only that missed reset representation. It does not reinterpret the adjacent shot descriptor, timer internals, scheduled-call table, or opcode domain.
@@ -7416,6 +7471,7 @@ to the campaign milestone.
 **Production / exact representation.** Normal `EnemyManagerUpdate.cpp` now assigns `this->shootIntervalFrames = 0` after the descriptor restore. `TH095_MATCH_EXACT` retains the historical raw `this + 0x2BC8` store so the accepted compiler-facing source shape is unchanged. No shared header, class layout, calling convention, storage width, or persistent format changes.
 
 **Validation.** Focused cold replay of `src/EnemyManagerUpdate.cpp` passed all 22/22 configured accepted units with zero compiler-private label refreshes. A command-local production probe reused the manifest profile `/MT /EHsc /Gs /DNDEBUG /Zi /Gy /GF /Oi /Gr /Od /Ob1 /I src` and compiled the normal translation unit with pinned VC7.1 to Intel i386 COFF (`machine 0x014C`). `python3 scripts/build.py --check` kept the graph at 696 configured units and `git diff --check` passed. Because this edit is private to one `.cpp` representation and changes no shared owner/layout, aggregate exact and whole-product replay are deferred to the campaign milestone.
+
 
 ### SEM-113 — align ResultScreen with the shared completion signals
 
@@ -7890,6 +7946,7 @@ including tracking, match-unit and whole-build graph validation, and `git diff
 with no shared header/layout/PCH/owner change, aggregate exact and whole-product
 gates are deferred to the campaign milestone/final handoff.
 
+
 ### SEM-128 — bind the completion countdown publication
 
 **Scope.** Rotate from the photo-score payload into the primary ECL/state boundary and audit the anonymous first dword of `PhotoCompletionStateTaskView @ g_RuntimeGlobalStateOwner +0x104`. The normal PhotoFront consumer already called that physical dword `completionActive`, while the canonical task owner still exposed it as `unknown000` and high ECL opcode 114 still wrote the owner through raw `+0x104/+0x108` pointer arithmetic. This transaction binds the interpreter producer, canonical task owner, HUD consumer, and countdown consumer without changing the opcode number, storage width, task size, timer layout, or exact-facing control flow.
@@ -8342,6 +8399,7 @@ Fresh target `CalcArcadePulse @ 0x00437190` identifies the first three value slo
 
 **Validation.** Focused `python3 scripts/replay-exact-units.py --source src/ScreenEffect.cpp --source src/ScreenEffectRegister.cpp --source src/PhotoStage.cpp` rebuilt the three affected translation units and passed 14 + 1 + 6 = 21/21 configured units exact with zero compiler-private label refresh. Because `ScreenEffect.hpp` is a shared header and the corrected enum participates in target-facing `RegisterChain`, the cold aggregate gate then replayed all 88 manifest sources in four mutually exclusive 22-source partitions: 226 + 201 + 217 + 52 = 696/696 configured units, all exact with zero compiler-private label refresh. A fresh whole-product build compiled all 88 production translation units with pinned VC7.1 13.10.3077 and linked a 780,288-byte PE32 i386 GUI image with build-local SHA-256 `9c39b9db97fbfd48825994cf122a6bd6ac22d3c46e0982f951b0844431a616a5`; this is production compile/link closure, not whole-image byte identity. An earlier successful build in the combined validation command produced a different build-local hash before that command later failed on an obsolete target-check script path; neither build hash is treated as a target-equivalence claim. Target-independent CI passed all 43 tests, tracking remains 1,880 provisional / 697 source-present / 696 exact, the match graph remains 696 configured units, the whole-build graph remains 88 sources / 2 profiles, target verification still resolves SHA-256 `bb54f6fc54f0eeffaec416ca9f64aef32b5f59b7427fa5a6579f6538e0eddc07`, and `git diff --check` passed. One combined validation shell exited 2 only after the successful whole build and successful CI because it referenced the obsolete path `scripts/check-target.py`; recovery found no active producer or worktree drift, and the existing `scripts/verify-target.py` was then run separately with a durable success result.
 
+
 ### SEM-154 — bind the front-end BGM preload option consumer
 
 **Scope.** Rotate away from SEM-153 ScreenEffect into the independent historical configuration/sound boundary. The adversarial route rejected replay reserved bytes, SoundPlayer writer-only metadata, score-header storage, and already-closed shared photo flags before finding a real representation gap: `FrontEndLifecycleView::Initialize` reads target address `0x004C4850` bit 4 through the historical `g_FrontEndConfigurationFlags` dword even though the canonical production owner is `g_Supervisor.config.options` and the same physical bit is already `preloadMusic` in Main and SoundPlayer. This transaction aligns only those two front-end reads. It does not change serialized configuration layout, SoundPlayer command semantics, the BGM archive owner, or the exact-facing relocation identity.
@@ -8360,6 +8418,7 @@ Fresh `SoundPlayer::ProcessQueues @ 0x00439200` independently reads the same `0x
 
 **Validation.** Focused `python3 scripts/replay-exact-units.py --source src/FrontEndLifecycle.cpp` rebuilt all eight configured units and passed 8/8 exact with zero compiler-private label refresh. A command-local normal-production compile using the pinned VC7.1 profile `/MT /EHsc /Gs /DNDEBUG /Zi /Gy /GF /Oi /Gr /Od /Ob1 /I src` emitted a 29,840-byte Intel 80386 COFF object; the temporary object/PDB directory was removed by the same command. Target-independent CI passed all 43 tests, tracking remains 1,880 provisional / 697 source-present / 696 exact, the match graph remains 696 units, the whole-build graph remains 88 sources / 2 profiles, and `git diff --check` passed. This private translation-unit representation change does not alter a shared header or physical layout, so cold aggregate exact and whole-product gates are deferred until the committed campaign milestone/final handoff rather than replayed inside the private transaction.
 
+
 ### SEM-155 — bind front-end close-request load abort
 
 **Scope.** Continue from committed SEM-154 and rotate away from Supervisor music configuration into an independent historical-runtime/worker boundary. A normal-VC7.1 preprocessing audit was used to discard exact-only raw offsets and exposed one live production gap: `FrontEndLifecycleView::LoadThread` still decoded Supervisor flags bit 7 through `TH095_FRONT_SUPERVISOR_FLAGS`, even though the canonical Supervisor owner and two independent TH095-local paths already establish that physical bit as `receivedCloseMsg`. This transaction aligns only the front-end reader. It does not change the front-end controller failure latch, replay-worker exit protocol, ANM capture ownership, message processing, or the exact-facing source.
@@ -8377,6 +8436,7 @@ Fresh `PhotoGameTaskView::Load @ 0x00417D20` independently uses the same `0x004C
 **Production / exact representation.** Normal `src/FrontEndLifecycle.cpp` now reads `g_Supervisor.flags.receivedCloseMsg` in the `LoadThread` capture-wait loop. `DIFFBUILD` and `TH095_MATCH_EXACT` retain `((TH095_FRONT_SUPERVISOR_FLAGS >> 7) & 1) != 0`, preserving the historical exact-facing `g_FrontEndSupervisorFlags` relocation and source shape. No class size, field offset, calling convention, control flow, worker storage, or persistent format changes.
 
 **Validation.** Focused `python3 scripts/replay-exact-units.py --source src/FrontEndLifecycle.cpp` rebuilt all eight configured FrontEndLifecycle units and passed 8/8 exact with zero compiler-private label refresh. A command-local normal-production compile using pinned VC7.1 13.10.3077 and `/MT /EHsc /Gs /DNDEBUG /Zi /Gy /GF /Oi /Gr /Od /Ob1 /I src` emitted a 29,886-byte Intel 80386 COFF object; the temporary object/PDB directory was removed by the same command. `git diff --check` passed. Because this is a translation-unit-local normal representation change with no shared header/layout/PCH/owner storage change, cold aggregate exact and whole-product feedback are deferred to the next committed campaign milestone/final handoff rather than repeated before this private checkpoint.
+
 
 ### SEM-156 — bind the extended-ECL bullet capture-disable protocol
 
@@ -8397,6 +8457,7 @@ Two independent BulletManager capture consumers establish the stronger field ide
 **Production / exact representation.** Normal `src/EclExtended.cpp` now overlays its local bullet `flags` dword with the same bit-4 `captureDisabled` member and uses that member for entry-2/3/4 set/clear and entry-5 read operations. `TH095_MATCH_EXACT` and `DIFFBUILD` retain the original plain `u32 flags` layout and raw `0x10` masks. Normal `src/BulletManager.cpp` initializes `captureDisabled = 0` in `SpawnSingleBullet`; exact/DIFFBUILD retain the historical `flags &= ~0x00000010`. Object size, bit position, bullet stride `0x65C`, owner tag, ECL ABI, ANM VM layout, and capture algorithms are unchanged.
 
 **Validation.** Focused `python3 scripts/replay-exact-units.py --source src/BulletManager.cpp --source src/EclExtended.cpp` rebuilt all affected units and passed 35 + 22 = 57/57 exact with zero compiler-private label refresh. Command-local normal-production compiles using pinned VC7.1 13.10.3077 and `/MT /EHsc /Gs /DNDEBUG /Zi /Gy /GF /Oi /Gr /Od /Ob1 /I src` emitted 66,509-byte (`BulletManager.cpp`) and 43,809-byte (`EclExtended.cpp`) Intel 80386 COFF objects; their temporary object/PDB directory was removed by the same command. `git diff --check` passed. Both source changes are translation-unit-local representation bindings with no shared header/layout/PCH change, so cold aggregate exact and whole-product gates are deferred to the committed campaign milestone/final handoff.
+
 
 ### SEM-157 — bind the PhotoCamera charge UI state cache
 
@@ -8472,6 +8533,7 @@ Fresh `WriteBestShotData @ 0x00435910` closes the producer side. It clears profi
 
 **Validation.** Focused `replay-exact-units.py` rebuilt `ScoreData.cpp`, `ScoreLifecycle.cpp`, and `ScoreLoad.cpp` and passed 1 + 5 + 1 = 7/7 configured units with zero compiler-private label refresh. Command-local normal-production probes using pinned VC7.1 13.10.3077 emitted 19,561-byte `ScoreData.obj`, 14,015-byte `ScoreLifecycle.obj`, and 11,535-byte `ScoreLoad.obj` Intel 80386 COFF objects; the temporary object/PDB directory was removed by the command trap. Because `ScoreData.hpp` is shared across ResultScreen, SceneSelect, PhotoStage/PhotoGameTask, and the score TUs, the cold aggregate gate replayed all 88 manifest sources in four durable 22-source partitions and passed 205 + 158 + 191 + 142 = 696/696 configured units with zero compiler-private label refresh. A fresh whole-product build compiled all 88 production translation units and linked a 780,288-byte PE32 i386 Windows GUI image with build-local SHA-256 `b2ec4dacc24a11499228c4fac1559e7ebb321e90f51b0681d0205036b67f0fb0`; this is compile/link closure, not whole-image byte identity. `python3 scripts/ci.py` passed all 43 tests, tracking remains 1,880 provisional / 697 source-present / 696 exact, the match graph remains 696 units, the whole-build graph remains 88 sources / 2 profiles, target verification remains SHA-256 `bb54f6fc54f0eeffaec416ca9f64aef32b5f59b7427fa5a6579f6538e0eddc07`, and `git diff --check` passed. No runtime scenario is added because this transaction changes only a typed persistent representation while preserving bytes and behavior.
 
+
 ### SEM-161 — bind the FileSystem source selector
 
 **Scope.** Rotate away from SEM-160 score-profile representation into an independent historical resource-loading boundary. `FileSystem::OpenFile` already has a canonical exact 576-byte implementation and many independent TH095 callers, but its third normal-production parameter was named `isExternalResource`, while durable FILE-002 described an archive miss as falling back to loose-file I/O. Fresh target control flow falsifies that fallback claim. This transaction corrects the durable behavior statement and narrows only the normal API parameter name to `loadFromDisk`. It does not change the parameter type/value, archive format, path stripping, allocator, critical-section protocol, file-size output, caller constants, or any ownership/free rule.
@@ -8489,6 +8551,7 @@ Fresh TH095 callers establish the source-selector polarity independently. `Super
 **Production / exact representation.** Normal declarations in `Global.hpp` and `Main.hpp`, plus the natural implementation in `FileSystem.cpp`, name the third argument `loadFromDisk`; the exact-only class declaration in `Main.hpp` retains `isExternalResource`. Caller literals and generated ABI are unchanged. FILE-002 is corrected to state the mutually exclusive archive-only/disk-only lanes, and FILE-007 records the semantic parameter contract.
 
 **Validation.** Focused replay rebuilt all four configured `FileSystem.cpp` units and passed 4/4 exact, then rebuilt the representative Main, ReplayManager, and ScoreLifecycle caller surfaces and passed another 48 + 12 + 5 = 65/65 units; all 69 focused units passed with zero compiler-private label refresh. A command-local normal-production probe using pinned VC7.1 13.10.3077 emitted a 20,920-byte Intel 80386 COFF `FileSystem.obj`; its temporary object/PDB directory was removed by the command trap. Because `Global.hpp` and `Main.hpp` are shared headers, the cold aggregate replay covered all 88 manifest sources in four durable 22-source partitions and passed 205 + 158 + 191 + 142 = 696/696 configured units with zero private-label refresh. A fresh whole-product build compiled all 88 production translation units and linked a 780,288-byte PE32 i386 Windows GUI image with build-local SHA-256 `00ed98aaf370315d00328ac2d7bb3ef7d541babe13b8b81625d341620da61b6a`; this is compile/link closure, not whole-image byte identity. `python3 scripts/ci.py` passed all 43 tests, tracking remains 1,880 provisional / 697 source-present / 696 exact, the match graph remains 696 units, the whole-build graph remains 88 sources / 2 profiles, target verification remains SHA-256 `bb54f6fc54f0eeffaec416ca9f64aef32b5f59b7427fa5a6579f6538e0eddc07`, and `git diff --check` passed. Wine emitted only GUI-driver/systray diagnostics during tool execution; no runtime scenario is claimed for this identifier-only representation.
+
 
 ### SEM-162 — align the slot-nine photo ANM release name
 
@@ -8519,6 +8582,7 @@ shared header/layout change, aggregate exact and whole-product closure are defer
 until the immediately following committed campaign milestone/final handoff, where they
 will be replayed against the post-SEM-162 source tree. `git diff --check` passed.
 
+
 ### SEM-163 — canonicalize ANM preload call sites
 
 **Scope.** Rotate from SEM-162 slot-nine naming into the shared ANM acquisition protocol and actively falsify the assumption that normal `AnmManager::LoadAnm` call sites represent the target's synchronous loader. Current exact ledgers contain a systematic proxy-name mismatch: thirteen relocations are decorated as `LoadAnm` but target `PreloadAnm @ 0x004432E0`. In the reconstructed Windows product those same source expressions resolve to the real canonical `LoadAnm @ 0x00443010`, changing slot lifetime behavior. This transaction corrects those thirteen normal-production calls while preserving their exact/DIFF decorations. The sole target-backed synchronous `LoadAnm` use in `Supervisor::AddedCallback` remains unchanged.
@@ -8538,6 +8602,7 @@ Fresh target decompilation distinguishes the two callees. `LoadAnm @ 0x00443010`
 **Validation.** Focused replay rebuilt all configured units in the eight affected translation units and passed 17 + 20 + 35 + 22 + 34 + 11 + 22 + 24 = 185/185 exact with zero compiler-private label refresh. Command-local normal-production probes using pinned VC7.1 13.10.3077 emitted eight Intel 80386 COFF objects: AsciiManager 38,374 bytes, Background 51,923, BulletManager 66,492, EnemyManagerUpdate 50,720, PhotoEffect 67,991, PhotoFront 32,421, PhotoGame 50,625, and ResultScreen 74,990. Symbol inspection required every object to reference `?PreloadAnm@AnmManager@th095@@QAEPAUAnmLoaded@2@HPBD@Z` and rejected any reference to canonical `?LoadAnm@AnmManager@th095@@QAEPAUAnmLoaded@2@HPBD@Z`; all eight passed. A source-wide normal audit then found exactly one remaining direct `g_AnmManager->LoadAnm` call, the target-backed slot-2 `nowloading.anm` acquisition in `Supervisor::AddedCallback`. The command-local probe directory was removed by its trap.
 
 Because `AnmManager.hpp` is shared, cold aggregate replay covered all 88 manifest sources in four durable 22-source partitions and passed 205 + 158 + 191 + 142 = 696/696 configured units with zero private-label refresh. A fresh whole-product build compiled all 88 production translation units and linked a 780,288-byte PE32 i386 Windows GUI image with build-local SHA-256 `84635ba39322f4148e0345dd4afcf73ceef452aa813949d2abf08ceb661e888d`; this is compile/link closure, not whole-image byte identity. The production map contains distinct canonical `LoadAnm` and `PreloadAnm` definitions, so the compatibility macro does not collapse their implementations. `python3 scripts/ci.py` passed all 43 tests, tracking remains 1,880 provisional / 697 source-present / 696 exact, the match graph remains 696 units, the whole-build graph remains 88 sources / 2 profiles, target verification remains SHA-256 `bb54f6fc54f0eeffaec416ca9f64aef32b5f59b7427fa5a6579f6538e0eddc07`, and `git diff --check` passed. Wine emitted only GUI-driver/systray diagnostics during tool execution; no runtime scenario is claimed. Runtime storage/scenario validation remains a separate plane.
+
 
 ### SEM-164 — restore the OnDraw2 background viewport selector
 
@@ -8559,6 +8624,7 @@ Exact relocation inventory independently partitions the caller set. `0x00401B70`
 
 Because the correction changes a cross-object callee, a fresh whole-product build immediately compiled all 88 production translation units and linked a 780,288-byte PE32 i386 Windows GUI image with build-local SHA-256 `53e3a6b505052754aaa2907cc8664ff544bc6e7043bd181724e18f6c41c9f3fb`. The linked map retains distinct `Supervisor::ConfigureBackgroundViewport` in `Background.obj` and `Supervisor::ConfigureGameplayViewport` in `SupervisorViewport.obj`; this is compile/link closure, not whole-image byte identity. `python3 scripts/ci.py` passed all 43 tests, target verification remained canonical, tracking remained 1,880 provisional / 697 source-present / 696 exact, and `git diff --check` passed. Wine emitted only GUI-driver/systray diagnostics; no runtime scenario is claimed. Since no shared header/layout changed, cold aggregate exact is deferred to the final committed campaign milestone.
 
+
 ### SEM-165 — restore Background error escalation
 
 **Scope.** Continue the SEM-164 duplicate-relocation/proxy audit outside the ANM and viewport protocols. The exact Background ledger contains a symmetric GameError proxy mismatch: `Background::Initialize @ 0x00402250` carries a `GameErrorContext::Log` relocation decoration whose target is canonical `Fatal @ 0x0041B280`, while `Background::LoadStageDataInner @ 0x00402C80` carries a `Fatal` decoration whose target is canonical `Log @ 0x0041B0F0`. Normal production previously resolved those source spellings to the real canonical functions and therefore inverted the target's diagnostic severity. This transaction corrects only that two-call escalation protocol. It does not change error strings, stage-data control flow, ANM acquisition, `GameErrorContext` layout, critical-section behavior, or any exact-facing relocation identity.
@@ -8579,6 +8645,7 @@ Fresh target decompilation independently distinguishes the two error callees. `G
 
 A fresh whole-product build compiled all 88 production translation units with pinned VC7.1 and linked a 780,288-byte PE32 i386 Windows GUI image with build-local SHA-256 `2123413f214ead98de593782decaf8c065e4ec37b20047815a85c524c1864179`; this is production compile/link closure, not a whole-image byte-identity claim. The linked map places production `Background::Initialize` at `0x0040D450`, `Background::LoadStageDataInner` at `0x0040E0E0`, `GameErrorContext::Log` at `0x00420190`, and `Fatal` at `0x00420320`; linked-image disassembly shows the outer failure call resolving to `0x00420320` and the inner ANM failure call resolving to `0x00420190`. `python3 scripts/ci.py` passed all 43 tests, `validate-tracking.py --require-target` remains 1,880 provisional / 697 source-present / 696 exact, and `git diff --check` passed. Runtime storage/scenario validation remains a separate, unclaimed plane.
 
+
 ### SEM-166 — restore Render replay-worker shutdown
 
 **Scope.** Continue the post-SEM-165 relocation-proxy audit and falsify the earlier bounded assumption that `Supervisor::ThreadClose` had no live normal-production mismatch. Grouping every REL32 decoration by destination shows four `ThreadClose`-decorated Main relocations split across two target callees: the two `GameWindow::Render @ 0x00420770` exit paths target `StopReplayScan @ 0x00425640`, while the two `Supervisor::StartupThread @ 0x004242B0` teardown paths target canonical `ThreadClose @ 0x00425150`. Normal `Main.cpp` previously called `ThreadClose` at all four sites. This transaction changes only the two Render exits to the cooperative replay-worker stop protocol while preserving the exact/DIFF relocation spellings and genuine StartupThread close calls.
@@ -8598,6 +8665,7 @@ Target `Supervisor::StopReplayScan @ 0x00425640` is a thin wrapper around `Repla
 **Validation.** Focused replay rebuilt all 48 configured `Main.cpp` units and passed 48/48 exact with zero compiler-private label refresh. A fresh whole-product build then compiled all 88 production translation units with pinned VC7.1 and linked a 780,288-byte PE32 i386 Windows GUI image with build-local SHA-256 `45201ab5c6f5f8191c8f9fbddd3a4f9223b1cab52464414241997b4cf8f0dfdf`; this is production compile/link closure, not whole-image byte identity. The product map places `GameWindow::Render` at `0x00422430`, canonical production `ThreadClose` at `0x00425650`, and `StopReplayScan` at `0x0043D690`. Linked-image disassembly shows Render's two early exit calls at `0x004224E9` and `0x00422503` both resolving to `0x0043D690`. The same product's `StartupThread @ 0x00424E30` retains two calls to `ThreadClose @ 0x00425650`, proving the canonical direct-close path was not globally redirected.
 
 Because this correction changes a cross-object callee, the cold aggregate exact gate was rerun against the SEM-166 source state rather than reusing SEM-165 receipts. All 88 manifest sources passed in four durable 22-source partitions: 205 + 158 + 191 + 142 = 696/696 configured units exact with zero private-label refresh. `python3 scripts/ci.py` passed all 43 tests, `validate-tracking.py --require-target` remains 1,880 provisional / 697 source-present / 696 exact, and `git diff --check` passed. Runtime storage/scenario validation remains a separate, unclaimed plane.
+
 
 ### SEM-167 — restore the photography HUD GUI text queue
 
@@ -8655,6 +8723,7 @@ Fresh `SceneSelectControllerView::UpdateMainMenu @ 0x00446A50` independently clo
 
 A fresh whole-product build compiled all 88 production translation units with pinned VC7.1 and linked a PE32 i386 Windows GUI image with build-local SHA-256 `c959a03a00c3fda1b553fd8c01b43260ca3a420a4963d651f90cc4fd3fc30b82`; this is compile/link closure, not whole-image byte identity. `python3 scripts/ci.py` passed all 43 tests, `validate-tracking.py --require-target` remains 1,880 provisional / 697 source-present / 696 exact, and `git diff --check` passed. Two combined CI/tracking requests lost Factory transport before returning command ids and received no validation credit; the final split commands above are the durable validation results. Runtime-scenario validation is unchanged and unclaimed because this transaction only canonicalizes an already-observed queue layout and access path.
 
+
 ### SEM-170 — recover Best Shot raw-file ownership
 
 **Scope.** Rotate from the front-end queue representation into a persistent/resource lifetime with independent TH095-local producer and cleanup paths. `ResultBestShotRecordView +0x70` was still named `componentData0`, even though the selected-scene loader treats it as the complete loose Best Shot file allocation. This transaction renames only that runtime owner to `rawFileData` in maintainable production and the matching PhotoStage partial layout. `pixelData @ +0x74`, the serialized 0x18-byte header, 0x50-byte comment, checksum protocol, file paths, and record validity flags are unchanged.
@@ -8672,6 +8741,7 @@ Fresh target `ResultSaveDataView::UpdateBestShotRecord @ 0x004299F0` independent
 **Production / exact representation.** Normal `ScoreData.hpp` exposes `ResultBestShotRecordView::rawFileData @ +0x70`; normal `SceneBestShot.cpp` uses it as the OpenFile/parser base, normal `ResultScreen.cpp` releases it, and the compatible PhotoStage partial record uses the same name. `TH095_MATCH_EXACT` preserves historical `componentData0` because the frozen `SceneBestShotExact.inl` and `ResultScreenExact.inl` still address that token. The `+0x70/+0x74` layout assertions remain in place; no field size, record stride, allocator, serialization byte, or ABI changes.
 
 **Validation.** The first focused exact attempt intentionally exposed the representation boundary: changing the shared member name unconditionally made frozen `SceneBestShotExact.inl` fail to compile on the historical `componentData0` token. No exactness credit was taken from that failed command. After adding the exact-only historical spelling, focused replay of `PhotoStage.cpp`, `ResultScreen.cpp`, `SceneBestShot.cpp`, and `ScoreData.cpp` passed 6 + 24 + 1 + 1 = 32/32 configured units exact with zero private-label refresh. Command-local pinned VC7.1 13.10.3077 normal probes compiled the same four sources to Intel 80386 COFF. Because `ScoreData.hpp` is shared persistent ABI, the cold aggregate gate replayed all 88 manifest sources in four durable partitions and passed 205 + 158 + 191 + 142 = 696/696 exact with zero private-label refresh. Two requests for the third partition were lost before returning Factory command ids and received no credit; recovery confirmed unchanged source state and no active producer before the durable explicit-source retry. A fresh whole-product build compiled all 88 production TUs and linked a PE32 i386 image with build-local SHA-256 `88e73d00e521aa1c8160f30d61828d98f38704d118bbc1605335fd7b97b2e315`; this is production compile/link closure, not whole-image identity. Runtime-scenario validation is separate and unclaimed.
+
 
 ### SEM-171 — recover ReplayManager header allocation ownership
 
@@ -8693,6 +8763,7 @@ Fresh target `ReplayManager::~ReplayManager @ 0x004344F0` independently closes t
 
 A fresh whole-product build compiled all 88 production translation units with pinned VC7.1 and linked/verified a 780,288-byte PE32 i386 Windows GUI image with build-local SHA-256 `a56737e848b8d07723884f3431a82896a59d9c499d05f5c6591d209ad6f2ee92`; this is production compile/link closure, not whole-image byte identity. Target-independent CI passed all 43 tests, `validate-tracking.py --require-target` remains 1,880 provisional / 697 source-present / 696 exact, and `git diff --check` passed. Runtime storage identity, runtime scenarios, and portable-runtime validation remain separate and unclaimed.
 
+
 ### SEM-172 — expose the front-end replay column cursor
 
 **Scope.** Rotate from the ReplayManager allocation owner into the independent shared front-end ABI. `FrontEndControllerUpdateView` already typed the first `ResultScreenReplayCursor @ +0x20` but then represented the complete `+0xF8..+0xBF3` region as `unknown00f8`, even though committed TH095 evidence identifies another cursor subobject at `+0xF8`. This transaction changes only the normal-production layout projection: it exposes the second cursor as `replayColumnCursor @ +0xF8` and moves the remaining anonymous span to `unknown01d0`. Runtime behavior, object size, later member offsets, replay-browser logic, and exact-facing source are unchanged.
@@ -8713,6 +8784,7 @@ Fresh `ReplayBrowserView::Update @ 0x0044DCA0` supplies the state-specific meani
 
 **Validation.** After the representation correction, canonical replay of all four configured `FrontEndController.cpp` units passed 4/4 exact with zero private-label refresh. A command-local pinned VC7.1 13.10.3077 normal-profile probe compiled the same source to an Intel 80386 COFF object, and `git diff --check` passed. Because this is a TU-local projection and not a shared header/PCH/owner-layout definition consumed across translation units, this private checkpoint does not replay the full 696-unit accepted set or whole-product gate; those remain milestone/final-handoff checks rather than per-transaction churn.
 
+
 ### SEM-173 — bind high-ECL ANM handle slot producer and consumer
 
 **Scope.** Rotate from the post-SEM-172 owner/cursor work into the primary ECL interpreter and close one missed binding to an already-proven compact-enemy owner. High ECL opcodes 151 and 152 still addressed `Enemy +0x2D4 + slot*4` through raw byte arithmetic even though SEM-016 established `Enemy::anmHandles[2] @ +0x2D4` from independent TH095-local consumers. This transaction changes only the normal-production representation of those two sibling opcode paths: opcode 151 publishes a newly spawned ANM VM handle into the selected slot, and opcode 152 reads the selected slot to resolve a VM and deliver an interrupt. Opcode values, operand decoding, slot arithmetic, array extent, VM-id representation, control flow, and exact-facing source remain unchanged.
@@ -8730,6 +8802,7 @@ Fresh target decompilation independently reconfirmed `UpdatePlayerProximityAndMa
 **Production / exact representation.** `src/ecl/EclRunHigh.inl` now routes the selected slot through `TH095_ENEMY_ANM_HANDLE_SLOT`. Normal production expands that accessor to `enemy->anmHandles[slot]`; `TH095_MATCH_EXACT` retains the historical `reinterpret_cast<u8 *>(enemy) + 0x2D4 + slot*4` lvalue shape. No shared header, object layout, PCH-visible declaration, ABI, serialized format, or runtime storage changes.
 
 **Validation.** Focused canonical replay `python3 scripts/replay-exact-units.py --source src/ecl/EclRun.cpp` rebuilt the one configured `RunEcl` unit and passed 1/1 exact with zero compiler-private label refresh. A command-local normal-production probe using pinned VC7.1 13.10.3077 and the canonical `/MT /EHsc /Gs /DNDEBUG /Zi /Gy /GF /Oi /Gr /Od /Ob1 /I src/ecl /I src` profile emitted a 77,946-byte Intel 80386 COFF `EclRun.obj`; the temporary object/PDB directory was removed by the same command. `git diff --check` passed. This transaction is translation-unit-local and changes no shared owner/layout declaration, so cold aggregate exact and whole-product gates are deferred to the committed campaign milestone/final handoff rather than replayed before this private checkpoint.
+
 
 ### SEM-174 — bind high-ECL deferred-shot cadence producers
 
@@ -8783,6 +8856,7 @@ Fresh producer observations keep the two gates distinct. `PhotoGameTaskView::Loa
 
 **Validation.** Focused canonical replay of `src/ecl/EclRun.cpp` passed the configured `ecl-manager-run-ecl` unit 1/1 exact with zero compiler-private label refresh. The first normal-production probe deliberately received no compile credit: EclRun's existing private `PhotoBulletManagerView` exposed only methods, so the new owner accessor initially failed with `anmSpawner is not a member`. The fix stayed inside that private view by adding the offset-asserted owner field; no shared include or ABI was widened. The repeated focused exact replay again passed 1/1 with zero refresh, and a command-local normal probe using pinned VC7.1 13.10.3077 plus the repository `/MT /EHsc /Gs /DNDEBUG /Zi /Gy /GF /Oi /Gr /Od /Ob1 /I src/ecl /I src` profile emitted a 77,946-byte Intel 80386 COFF object. Its temporary object/PDB directory was removed by the same command. `git diff --check` passed. Because the transaction is private to the RunEcl translation unit and does not change a shared owner/header/layout, cold aggregate exact and whole-product gates are deferred to the campaign milestone/final handoff.
 
+
 ### SEM-177 — align PhotoFront and PhotoOverlay gameplay-load gates
 
 **Scope.** Continue the resume audit after SEM-176 by rotating through persistent/ABI, replay/input, worker-lifetime, Supervisor-startup, front-end flag, ANM-VM flag, and PhotoEffect protocol surfaces before returning to one unresolved shared-state coverage gap. Those independent routes produced only bounded Unknown or already-committed semantics. The actionable counterexample is narrower: `PhotoFrontManagerView::OnUpdate`, `PhotoFrontManagerView::OnDraw`, and `DrawPhotoStage` still decoded `g_RuntimeGlobalStateOwner +0xFC` bit 2 through raw shifts in normal production. SEM-055/SEM-111 already establish that physical bit as the PhotoGameTask `gameplayLoadActive` lifetime, while SEM-175 aligned only PhotoCard consumers. This transaction binds the missed PhotoFront/PhotoOverlay callbacks to that established owner meaning. It does not reinterpret bit 2, touch the distinct PhotoStage `+0x25720` bit 2 `firstCaptureFrame`, or assign meaning to any neighboring global-state bit.
@@ -8801,6 +8875,7 @@ Fresh `PhotoGameTaskView::Load @ 0x00417D20` provides the producer/lifetime edge
 
 **Validation.** Focused canonical replay `python3 scripts/replay-exact-units.py --source src/PhotoFront.cpp --source src/PhotoOverlay.cpp` rebuilt all 22 configured units and passed 22/22 exact with zero compiler-private label refresh. Command-local normal-production probes reused each source's canonical manifest profile under pinned VC7.1 13.10.3077 and emitted 32,421-byte `PhotoFront.obj` and 23,596-byte `PhotoOverlay.obj` Intel 80386 COFF objects; the temporary object/PDB directory was removed by the same command. `git diff --check` passed. No shared header, PCH, physical owner, serialized layout, or ABI changed, so cold aggregate exact and whole-product gates are deferred to the next committed campaign milestone/final handoff.
 
+
 ### SEM-178 — bind ANM text visibility publications
 
 **Scope.** Rotate away from SEM-177 shared gameplay-load callbacks into an independent ANM text producer family after additional persistent, weak-API, bullet-owner, and normal-preprocessing audits. The current normal `AnmText.cpp` still ended each of `DrawTextLeft`, `DrawTextRight`, and `DrawTextCentered` with raw `flagsWord |= 1` even though the canonical `AnmVm +0x228` owner already names bit 0 `visible` and TH095-local draw behavior distinguishes that bit from the separate bit-1 `drawEnabled` gate. This transaction aligns only those three text-render publications with the existing visibility owner. It does not reinterpret ANM bit 1, bit 14, script execution, sprite lifetime, or text-buffer ownership.
@@ -8816,6 +8891,7 @@ Fresh `PhotoGameTaskView::Load @ 0x00417D20` provides the producer/lifetime edge
 **Production / exact representation.** `src/AnmText.cpp` now uses the source-local `TH095_ANM_TEXT_PUBLISH_VISIBLE` abstraction at the three text frontends. Normal production expands it to `reinterpret_cast<AnmVm *>(vm)->visible = 1`, reusing the canonical physical owner already included through `AnmText.hpp`. `TH095_MATCH_EXACT` and `DIFFBUILD` expand it to the historical `vm->flagsWord |= 1`, preserving the target-facing expression and local `AnmTextVmView` layout. No shared header, ABI, object size, calling convention, or relocation owner changes.
 
 **Validation.** Focused canonical replay `python3 scripts/replay-exact-units.py --source src/AnmText.cpp` rebuilt all four configured ANM text units and passed 4/4 exact with zero compiler-private label refresh. A command-local normal-production probe reused the canonical manifest profile under pinned VC7.1 13.10.3077 and emitted a 19,239-byte Intel 80386 COFF `AnmText.obj`; the temporary object/PDB directory was removed by the same command. The existing VC7.1 warnings for the repository's `#pragma var_order` source annotations were unchanged. `git diff --check` passed. No shared header/PCH/layout changed, so cold aggregate exact and whole-product gates are deferred to the campaign milestone/final handoff.
+
 
 ### SEM-179 — type the photography player mode protocol
 
@@ -8834,6 +8910,7 @@ Fresh target `PhotoGameUpdateView::Die @ 0x004306D0` independently writes Player
 **Production / exact representation.** Normal `PhotoPlayerRuntime.hpp` defines `PhotoPlayerMode` and types the shared Player owner `mode @ +0x0000` with it. Normal `PhotoGameUpdateView` and `PhotoCamera.hpp::PhotoGameStateView` use the same enum without changing size or offset. `PhotoGame.cpp` uses state constants for the collision gates, death producer, DrawPlayer gate, and all four `Update` switch cases. `PhotoCamera.cpp` uses the state-3 constant for the photo-limit publication. `TH095_MATCH_EXACT` and `DIFFBUILD` keep four-byte integer fields and the historical numeric `0/1/2/3` expressions through narrowly scoped compatibility macros, so target-facing source shape and decorated ABI remain unchanged.
 
 **Validation.** Fresh target evidence came through the registered read-only Factory-attested Ghidra provider for `0x0042FF60`, `0x004306D0`, `0x00432D10`, and `0x00430450`. Focused canonical replay of `src/PhotoGame.cpp` and `src/PhotoCamera.cpp` passed 33/33 configured units exact with zero compiler-private label refresh. Command-local normal probes using pinned VC7.1 13.10.3077 and the repository `/MT /EHsc /Gs /DNDEBUG /Zi /Gy /GF /Oi /Gr /Od /Ob1 /I src` profile emitted 50,824-byte `PhotoGame.obj` and 58,082-byte `PhotoCamera.obj` Intel 80386 COFF objects; the temporary probe directory was removed in the same command. Because `PhotoPlayerRuntime.hpp` / `PhotoCamera.hpp` are shared headers, the current manifest was immediately cold-replayed in four disjoint 22-source groups containing 226, 201, 217, and 52 units; all 696/696 configured units passed exact with zero private-label refresh. A fresh `scripts/build-whole.py` run compiled all 88 production TUs with pinned VC7.1 and linked/verified a 780,288-byte PE32 i386 GUI image with build-local SHA-256 `871bf14e174188b89dd49b604ea265b1ee64075765db2bc43b92c340e306aed0`. Successful product linkage is not a whole-image-exact or runtime-scenario claim. `git diff --check` passed throughout.
+
 
 ### SEM-180 — bind PhotoGameTask to the replay mode protocol
 
@@ -8855,6 +8932,7 @@ Fresh `SceneSelectControllerView::Update @ 0x00445E80` independently establishes
 
 Because `PhotoGameTask.hpp` is a shared production header, the current dirty source was immediately cold-replayed in four disjoint 22-source groups containing 226, 201, 217, and 52 units. All 696/696 configured units passed exact with zero private-label refresh. During partition one, the local `origin/main` ref was externally fast-forwarded to the unchanged semantic HEAD `6b81088e4d79f92d592d3eee3793b5f93c3f2f57`; recovery verified HEAD identity, zero divergence, unchanged tracked transaction diff, unchanged exclusion hashes, and no active producer. No push was performed by this campaign. A fresh `scripts/build-whole.py` run then compiled all 88 production TUs with pinned VC7.1 and linked/verified a 780,288-byte PE32 i386 GUI image with build-local SHA-256 `1a9f209a36da38db35b96c61e4f5dc4a29c367cd2a82a12989f4cb0df17abb42`. Product linkage remains separate from whole-image identity and runtime-scenario validation.
 
+
 ### SEM-181 — type ReplayManager mode storage
 
 **Scope.** Continue from SEM-180 at the downstream owner of the same replay protocol rather than reopening task-entry routing. `ReplayManager.hpp` already defines `ReplayManagerMode` with `REPLAY_MANAGER_RECORD = 0`, `REPLAY_MANAGER_PLAYBACK = 1`, and `REPLAY_MANAGER_LOAD_ONLY = 2`, but the manager's own four-byte `mode @ +0x00` remained an untyped `i32` in maintainable production. This transaction types only that stored owner field. It deliberately preserves the historical integer parameter types of `ReplayManager::Initialize(i32, char *)` and `ReplayManager::Create(i32, char *)`, so no decorated ABI is changed.
@@ -8872,6 +8950,7 @@ Fresh `ReplayManager::~ReplayManager @ 0x004344F0` independently consumes the sa
 **Production / exact representation.** Normal `ReplayManager::mode @ +0x00` is now `ReplayManagerMode`. `TH095_MATCH_EXACT` and `DIFFBUILD` retain `i32` storage. Normal `Initialize(i32 mode, char *path)` stores `static_cast<ReplayManagerMode>(mode)`; DIFFBUILD retains the historical direct integer assignment. `Initialize` and `Create` keep integer parameters, so their VC7.1 decorated names and public ABI are unchanged. The field remains four bytes at offset zero and all following owner offsets are unchanged.
 
 **Validation.** Focused canonical replay of `src/ReplayManager.cpp` rebuilt all twelve configured ReplayManager units and passed 12/12 exact with zero compiler-private label refresh. A command-local normal-production probe using pinned VC7.1 13.10.3077 and the canonical `/MT /EHsc /Gs /DNDEBUG /Zi /Gy /GF /Oi /Gr /Od /Ob1 /I src` profile emitted a 36,304-byte Intel 80386 COFF object; the temporary object/PDB was removed by the same command. Because `ReplayManager.hpp` is shared, the dirty current source was then cold-replayed across four disjoint manifest-derived partitions of 174 units each. All 696/696 configured units passed exact with zero private-label refresh. A fresh `scripts/build-whole.py` run compiled all 88 production TUs with pinned VC7.1 and linked/verified a 780,288-byte PE32 i386 GUI image with build-local SHA-256 `a43c2df9043a9a43f76e1f61136c168a70397ee57a5b59a7664765c371c8401b`; successful linkage is not a whole-image exact claim. The first monolithic aggregate replay request lost the Factory transport without a durable command id and receives no validation credit. Mandatory recovery confirmed the same HEAD/two-file transaction and no surviving replay/compiler producer before the four durable partitions were run.
+
 
 ### SEM-182 — type PhotoCamera mode storage
 
@@ -8893,6 +8972,7 @@ Fresh `UpdatePhotoCamera @ 0x00430AB0` independently dispatches exactly five swi
 
 **Validation.** Focused canonical replay of the three direct camera-header consumers passed all 39 configured units exact with zero compiler-private label refresh: PhotoCamera 11/11, PhotoGame 22/22, and PhotoStage 6/6. Command-local normal probes under pinned VC7.1 emitted 58,200-byte PhotoCamera, 50,844-byte PhotoGame, and 48,323-byte PhotoStage Intel 80386 COFF objects; each temporary object/PDB was removed by the same command. Because `PhotoCamera.hpp` is shared, the dirty current source was cold-replayed across the same four disjoint 174-unit manifest partitions; all 696/696 configured units passed exact with zero private-label refresh. The first partition-three submission lost Factory transport before returning a durable command id and receives no validation credit; mandatory recovery confirmed HEAD `77addf1edf6d7933952c72f940c821523fa55f69`, the intended one-file diff, and no surviving replay/compiler producer before the partition was rerun successfully. A fresh `scripts/build-whole.py` run then compiled all 88 production TUs with pinned VC7.1 and linked/verified a 780,288-byte PE32 i386 GUI image with build-local SHA-256 `0086226f6be821ac60b5e024a63140e0bd56dbc2fc7adacf4a3bf3464d7fbc18`; successful linkage is not a whole-image exact claim.
 
+
 ### SEM-183 — type Player movement direction storage
 
 **Scope.** Follow SEM-182's adversarial next route into the Player-side movement submode rather than reopening the camera mode state machine. The live Player owner at `g_RuntimePlayerOwner` stores a four-byte value at `+0x02D4`. `PhotoGameUpdateView::UpdateMainState` already used a source-local nine-value `PhotoPlayerMovementDirection` enum when assigning and switching on that field, while the canonical `PhotoPlayerRuntimeView` and the camera-side `PhotoGameStateView` still exposed the same storage as anonymous padding or bare `i32`. This transaction makes the movement-direction domain a shared normal-production owner representation. It does not reinterpret `cameraTrackingMode @ +0x02D8`, Player mode, PhotoCamera mode, input-history storage, movement speeds, or camera tracking policy.
@@ -8913,6 +8993,7 @@ Fresh target `UpdatePhotoCamera @ 0x00430AB0` supplies an independent consumer o
 
 The shared-header/product risk was also closed in the reconstructed Windows i386 lane. The final current-source `scripts/build-whole.py` run cold-compiled all 88 production translation units with pinned VC7.1 and linked/verified a 780,288-byte PE32 GUI image with build-local SHA-256 `3f1eda74e58839c9156da0dd39e68345314d5aae332c12e053e029e4e8331582`. Successful linkage is production compile/link closure, not target whole-image identity or runtime-scenario validation. Target-independent CI passed all 43 tests, tracking remained 697 source-present / 696 exact, the match-unit graph remained 696 units, and `git diff --check` passed. A standalone global `/DDIFFBUILD` compile experiment was also attempted but is not a repository-supported compile profile: it failed on pre-existing runtime-global/input-history compatibility dependencies unrelated to this field, received no validation credit, and its command-local temporary directory was removed. The repository's supported exact lane defines compatibility state through `TH095_MATCH_EXACT`/late `DIFFBUILD`, which is covered by the exact replays above.
 
+
 ### SEM-184 — type Player camera tracking mode storage
 
 **Scope.** Continue the adversarial route named by SEM-183 into the adjacent but distinct Player dword at `+0x02D8`. The field already had the weak source name `cameraTrackingMode` in `PhotoGameUpdateView` and `PhotoGameStateView`, while the canonical `PhotoPlayerRuntimeView` still treated the same bytes as padding. This transaction accepts only the TH095-local three-value behavior shared by `PhotoGameUpdateView::UpdateMainState` and `UpdatePhotoCamera`: free camera steering, direct target tracking, and the slower direct-target variant. It does not reinterpret PhotoCamera's own `mode`, camera focus flag bit 1, camera charge state, movement direction `+0x02D4`, or the semantic purpose of every input bit.
@@ -8932,6 +9013,7 @@ Fresh Factory-attested `UpdatePhotoCamera @ 0x00430AB0` independently consumes t
 **Validation.** The first focused exact attempt failed at compile time because `PhotoCamera.hpp` intentionally does not include `PhotoPlayerRuntime.hpp` on the exact path, so the newly used compatibility tokens were unavailable in `PhotoCamera.cpp`. That attempt receives no exact credit. Mandatory recovery found only the four intended tracked edits, unchanged excluded files, and no active producer. The compatibility tokens were then defined locally for the exact/DIFF camera source without widening shared exact-header dependencies. A subsequent Factory connection loss occurred before a durable command id was returned; it likewise receives no credit, and the recovery gate again confirmed unchanged source and no active producer. The durable focused replay then passed PhotoCamera 11/11 plus PhotoGame 22/22, 33/33 total, with zero private-label refresh.
 
 Because the canonical Player owner header changed, the current source also received a cold aggregate exact gate. A combined four-part request was blocked before execution and receives no credit. Four independently durable, mutually exclusive source partitions passed 226 + 201 + 217 + 52 = 696/696 configured exact units with zero private-label refresh. The current-source reconstructed Windows i386 lane then cold-compiled all 88 production translation units with pinned VC7.1 and linked/verified a 780,288-byte PE32 GUI executable with build-local SHA-256 `e0af1033c913046d4f9f1de2e7627a4bde14ced894bb19d203c3c062d901b5f5`. That is compile/link closure only, not target whole-image identity. Target-independent CI passed all 43 tests; target/tracking validation remained 697 source-present / 696 exact with 336,486 exact bytes; the match-unit graph remained 696 and whole-build graph remained 88 sources across two profiles; `git diff --check` passed.
+
 
 ### SEM-185 — type the shared front-end requested-state protocol
 
@@ -8955,6 +9037,7 @@ The producer side is independently distributed across the same physical owner. T
 
 Because the transaction changes shared front-end headers and a common physical owner projection, the current dirty source received the cold aggregate exact gate immediately. The four mutually exclusive manifest-derived source partitions passed 205 + 158 + 191 + 142 = 696/696 configured exact units with zero private-label refresh. Two Factory transport losses returned no durable command id—one before the first partition attempt and one before an initial fourth-partition attempt—and therefore receive no validation credit; recovery confirmed unchanged HEAD/diff/exclusion hashes and no surviving compiler/replay producer before the durable retries. A fresh `scripts/build-whole.py` run then cold-compiled all 88 production translation units with pinned VC7.1 and linked/verified a 780,288-byte PE32 i386 GUI image with build-local SHA-256 `5ca25aa6a32f8a0beb1d555480a30e0023bc0e4c4acefe488987614e2047885d`. Successful linkage is production compile/link closure, not target whole-image identity. Target-independent CI passed all 43 tests; target/tracking validation remained 697 source-present / 696 exact with 336,486 exact bytes; the match-unit graph remained 696 units and the whole-build graph remained 88 sources across two profiles; `git diff --check` passed.
 
+
 ### SEM-186 — type the Supervisor startup-thread phase
 
 **Scope.** Rotate away from the front-end requested-state protocol and the repeated single-ended persistent/replay plateaus into the independent Supervisor startup lifecycle. The live TH095 Supervisor owner at `g_Supervisor +0x660` was still a bare `i32` in both `Main.hpp` and the normal `SupervisorRuntime.hpp` projection even though the startup coordinator publishes and consumes a closed three-value protocol. This transaction types only that dword and replaces the normal-production numeric tests/writes with neutral phase names. It does not reinterpret the replay-scan worker handshake, `receivedCloseMsg`, score-backup state, Supervisor scene state, loading-VM ownership, or the startup callback ABI.
@@ -8976,6 +9059,7 @@ Fresh target `Supervisor::OnUpdate @ 0x00423440` independently consumes the same
 **Validation.** Fresh target evidence came from the registered read-only Factory-attested Ghidra provider for `OnUpdate @ 0x00423440`, `AddedCallback @ 0x00423E70`, and `StartupThread @ 0x004242B0`. Focused canonical replay of `src/Main.cpp` passed all 48 configured units exact with zero compiler-private label refresh. Command-local normal probes under pinned VC7.1 compiled `Main.cpp` and `SoundPlayer.cpp` to Intel 80386 COFF objects of 115,203 and 64,526 bytes respectively; the temporary object/PDB tree was removed by the same command.
 
 Because `Main.hpp` is a shared owner header, the dirty current source was immediately cold-replayed across four mutually exclusive 22-source partitions. They passed 205 + 158 + 191 + 142 = 696/696 configured exact units with zero private-label refresh. A fresh `scripts/build-whole.py` run then compiled all 88 production translation units with pinned VC7.1 and linked/verified a 780,288-byte PE32 i386 GUI executable with build-local SHA-256 `b3722fcd60583a4d0695ca00885dc07c0d14c3b7ff4867d55e6e023cb1d03ac4`. Successful linkage is production compile/link closure, not target whole-image identity or runtime validation. Target-independent CI passed all 43 tests; target/tracking validation remained 697 source-present / 696 exact with 336,486 exact bytes; the match-unit graph remained 696 units and the whole-build graph remained 88 sources across two profiles; `git diff --check` passed.
+
 
 ### SEM-187 — type the Supervisor fog-enable cache
 
@@ -9005,6 +9089,7 @@ received no validation credit. A subsequent helper mistake launched an unintende
 replay and was killed after reporting 38/88 sources; that timed-out command likewise did
 not close the gate. Recovery found no active producer, and the final aggregate exact and
 whole-product results above were rerun through completed durable commands.
+
 
 ### SEM-188 — recover the Supervisor loading-screen state counter
 
@@ -9506,6 +9591,7 @@ passed. This is a TU-local projection change, so campaign-wide aggregate exact
 and whole-product receipts are deferred to a committed milestone rather than
 being run through the separate unstaged PhotoEffect worktree.
 
+
 ### SEM-197 — type photo effect lifecycle state
 
 **Scope.** Recover the shared `PhotoEffectBaseView::state @ +0x0C` representation after the separately checkpointed ResultScreen recovery work. The field is used by both straight and rotating photo-laser effects plus the manager-wide update/draw/query loops. This batch types only that lifecycle dword and replaces its established numeric states in normal `PhotoEffect.cpp`; it does not reinterpret the already-reconstructed effect argument packets, ANM VMs, intrusive-list ownership, deferred-deletion counter, or other effect protocols.
@@ -9558,6 +9644,7 @@ A fresh pinned-VC7.1 whole-product build compiled all 88 production translation 
 
 **Validation.** Focused canonical replay passed **41/41 exact** with **zero private-label refresh** across `FileSystem.cpp` (4), `FrontEndController.cpp` (4), `PhotoFront.cpp` (11), `PhotoGameTask.cpp` (10), and `ReplayManager.cpp` (12). Command-local pinned VC7.1 normal-production probes emitted Intel 80386 COFF objects of **20,932**, **38,032**, **32,630**, **35,562**, and **36,364 bytes** respectively, and `git diff --check` passed. Because `FileSystem.hpp` is shared, a cold aggregate exact replay and whole-product build were launched in one `set -e` command. The repository tool transport timed out before returning that command's stdout; recovery found no surviving compiler/replay producer, and the later whole-product artifacts prove by shell ordering that the aggregate replay process exited zero before `build-whole.py` began. Its standalone stdout receipt is therefore unavailable and is not fabricated. The current-source whole-product report explicitly records **88/88 production translation units compiled**, successful VC7.1 link closure, and a **780,288-byte PE32 i386** GUI image with SHA-256 `085f9b21de5099c55836cbabbaf18c2d018e06e2e890aae2b3cfd48d62c1d439`. This is production closure, not a whole-image-exact claim.
 
+
 ### SEM-200 — name the record-mode Photo Result state pair
 
 **Scope.** Continue the adversarial ResultScreen audit from SEM-195 without typing the complete 0..12 dispatcher. This transaction recovers only values 5 and 6 of `ResultScreen::state @ +0x0004`: the record-mode Photo Result interaction state and its eight-frame exit/dispatch state. It does not name states 0..4 or 7..12, change the existing replay-save states 13..15, reinterpret replay mode, rename the result cursor choices, or alter scene-transition values.
@@ -9575,6 +9662,7 @@ Fresh `ResultScreen::Draw @ 0x00429C80` independently distinguishes state 5 as t
 **Production / exact representation.** Normal `src/ResultScreen.cpp` adds one TU-private `ResultScreenPhotoResultStateValue` containing only values 5 and 6 and routes the Photo initializer, Update cases/transitions, replay-save return edge, and Draw case through profile-aware `TH095_RESULT_STATE_PHOTO_RESULT_*` tokens. `DIFFBUILD` expands those tokens to the historical integer literals. `TH095_MATCH_EXACT` still selects the frozen `ResultScreenExact.inl` at the source-file boundary. `ResultScreen::state` remains four-byte `i32`; no header, layout, ABI, persistent format, function signature, scene-transition value, or control flow changes.
 
 **Validation.** Focused canonical replay of `src/ResultScreen.cpp` rebuilt all 24 configured units and passed **24/24 exact** with **zero private-label refresh**. A command-local normal-production probe using pinned VC7.1 13.10.3077 and the canonical `/MT /EHsc /Gs /DNDEBUG /Zi /Gy /GF /Oi /Gr /Od /Ob1 /I src` profile emitted a **75,266-byte Intel 80386 COFF** object. `git diff --check` passed. This is a private translation-unit semantic representation change with no shared header/layout/owner mutation, so campaign-wide aggregate exact and whole-product gates are deferred to a committed milestone/final handoff rather than repeated inside this private checkpoint.
+
 
 ### SEM-201 — type the streaming-sound fade selector
 
@@ -9617,6 +9705,7 @@ Fresh `PhotoBulletView::BeginDespawn @ 0x004077A0` independently accepts only st
 Command-local normal-production probes using pinned VC7.1 13.10.3077 and the canonical `/MT /EHsc /Gs /DNDEBUG /Zi /Gy /GF /Oi /Gr /Od /Ob1 /I src` profile emitted **66,724-byte** `BulletManager.obj` and **43,932-byte** `EclExtended.obj`, both Intel 80386 COFF. Because `PhotoBulletRuntime.hpp` is a shared protocol header, the current dirty source was immediately cold-replayed in eight disjoint eleven-source partitions: `71 + 134 + 40 + 118 + 133 + 58 + 43 + 99 = 696/696` configured units across all 88 manifest sources, with **zero additional private-label refresh**.
 
 A fresh pinned-VC7.1 whole-product build compiled all 88 production translation units across two profiles and linked/verified a **780,288-byte PE32 i386** Windows GUI image with build-local SHA-256 `cf81d522fd0d43f2ff08c19d643fa85575d907d944aafa23cc8a68f76a1860b9`. Successful linkage is production closure, not whole-image byte identity. Target-independent CI passed all 43 tests; tracking remains 1,880 provisional / 697 source-present / 696 exact with 336,486 exact bytes, and `git diff --check` passed. Runtime scenario validation remains separate and unclaimed.
+
 
 ### SEM-203 — name the Help page-loading states
 
@@ -9732,6 +9821,7 @@ Fresh target `FrontEndLifecycleView::~FrontEndLifecycleView @ 0x00445AA0` closes
 
 Because `SceneData.hpp` and `SceneSelect.hpp` are shared layout/API headers, the current dirty source received the cold aggregate exact gate. The first combined partition request lost Factory transport before returning a durable command id and received no validation credit; recovery confirmed the same five-file transaction, unchanged exclusion hashes, and no surviving replay/compiler producer. Individual manifest-derived partitions then passed **205 + 158 + 191 + 142 = 696/696 exact** across all 88 configured sources with **zero private-label refresh**. The first whole-product request likewise lost transport before a durable command id and received no product credit; recovery found no surviving build/compiler/link producer and the old report timestamp unchanged. A durable retry compiled all **88** production translation units across two profiles and linked/verified a **780,288-byte PE32 i386** Windows GUI image with build-local SHA-256 `0456b3f707ff6d1ecd4589619934ca83f59ec2512ed6f47b49438662739dc89a`. Successful linkage is production closure, not whole-image byte identity.
 
+
 ### SEM-208 — name the photo-effect spawn kinds
 
 **Scope.** Rotate away from SEM-207's front-end ownership work and recover one bounded non-front-end tagged protocol: the first argument of `PhotoEffectManagerView::Spawn @ 0x0041DBD0`. This transaction names only the two construction values distinguished by current TH095 evidence. It does not change the decorated manager signature, virtual `Initialize(void *)` ABI, either argument-record layout, laser behavior, ECL opcode numbers, effect lifecycle states, or the behavior of other integer values.
@@ -9749,6 +9839,7 @@ Fresh callers close both publication edges. `PhotoStraightLaserView::CheckCollis
 **Production / exact representation.** Normal `src/PhotoEffectRuntime.hpp` defines the four-byte `PhotoEffectSpawnKind` enum without changing any owner layout or method signature. `src/PhotoEffect.cpp` routes the manager switch and two straight-fragment self-spawn sites through profile-aware `TH095_EFFECT_SPAWN_*` tokens; `DIFFBUILD` retains literals. `src/EclExtended.cpp` publishes the rotating kind through a compatibility token; `DIFFBUILD` and `TH095_MATCH_EXACT` retain literal 1. `PhotoEffectManagerView::Spawn(i32 type, void *args)` and every concrete `Initialize(void *args)` signature remain unchanged.
 
 **Validation.** Focused canonical replay passed `EclExtended.cpp` **22/22** plus `PhotoEffect.cpp` **34/34**, totaling **56/56 exact** with **zero private-label refresh**. Command-local normal VC7.1 13.10.3077 probes emitted a **68,367-byte** `PhotoEffect.obj` and **43,968-byte** `EclExtended.obj`, both Intel 80386 COFF. Because `PhotoEffectRuntime.hpp` is shared, the dirty source then received the cold aggregate gate. One pre-command transport loss returned no durable id and received no credit; recovery confirmed the same transaction and no surviving producer. Four durable partitions then passed **205 + 158 + 191 + 142 = 696/696 exact** with **zero private-label refresh**. A fresh pinned-VC7.1 whole build compiled all **88** production TUs across two profiles and linked/verified a **780,288-byte PE32 i386** Windows GUI image with build-local SHA-256 `df5d04613c74fa2f7bbf991d28d604f899097690bdd22caa322815d5e429c16b`. Successful linkage is production closure, not whole-image byte identity.
+
 
 ### SEM-209 — bind the bullet-angle VM rotation flag
 
@@ -9772,6 +9863,7 @@ Target callbacks 2 and 4 provide two independent clearer edges. `EclExtended::Ca
 
 Corrected command-local normal-production probes using the canonical pinned VC7.1 13.10.3077 environment emitted **72,553-byte** `AnmManager.obj`, **66,786-byte** `BulletManager.obj`, and **44,026-byte** `EclExtended.obj`, all Intel 80386 COFF. Because both ANM headers are shared representation boundaries, the dirty source immediately received the cold aggregate exact gate. Four manifest-derived 22-source partitions passed **205 + 158 + 191 + 142 = 696/696 exact**, all with **zero private-label refresh**. A fresh `scripts/build-whole.py` run compiled all **88** production translation units across two profiles and linked/verified a **780,288-byte PE32 i386** Windows GUI image with build-local SHA-256 `09e46902001e4d9eb8670ee3d8f92e6937bcd76b56bd38ab781dee1586cc8044`. Successful linkage is production closure, not whole-image byte identity or runtime-scenario validation.
 
+
 ### SEM-210 — bind the ANM PhotoGame suppression bypass
 
 **Scope.** Follow SEM-209's suggested challenge only after re-establishing the live recovery/baseline state, and recover the adjacent `AnmVm+0x228` bit 28 only because current TH095-local evidence supplies both generic and concrete producers plus two independent frame consumers. This transaction names the VM field as a PhotoGame update/draw suppression bypass. It does not rename ANM opcode 85, reinterpret enemy control-word bit 28, change VM layout, modify PhotoGame state lifetimes, or infer behavior outside the observed gates.
@@ -9790,6 +9882,7 @@ The producer side is independent. Canonical exact `AnmManager::ExecuteScript @ 0
 
 **Validation.** Focused canonical replay passed `AnmManager.cpp` **14/14**, `AnmVmLifecycle.cpp` **17/17**, and `ResultScreen.cpp` **24/24**, totaling **55/55 exact** with **zero private-label refresh**. Command-local normal-production probes using the pinned VC7.1 13.10.3077 whole-build environment emitted a **72,573-byte** `AnmManager.obj`, **30,747-byte** `AnmVmLifecycle.obj`, and **75,437-byte** `ResultScreen.obj`, all Intel 80386 COFF. Because `AnmManager.hpp` is a shared VM-layout header, the dirty source immediately received the cold aggregate exact gate. The first request for partition 3 was rejected at the Factory entry point because a repository operation still held the lock; it did not start and received no credit. Recovery confirmed the same four-file transaction and no active compiler/replay producer. Four durable 22-source partitions then passed **205 + 158 + 191 + 142 = 696/696 exact**, all with **zero private-label refresh**. A fresh `scripts/build-whole.py` run compiled all **88** production translation units across two profiles and linked/verified a **780,288-byte PE32 i386** Windows GUI image with build-local SHA-256 `92ce785547a5153880292d948cf7bfbff70813d81c28ceed60695178a9f23079`. Successful linkage is production closure, not whole-image byte identity.
 
+
 ### SEM-211 — bind ReplayManager input/FPS ownership
 
 **Scope.** Rotate away from ANM after SEM-210 and adversarially inspect the replay/persistent surface before editing. Replay-file reserved bytes and `ReplayInputData +0x06/+0x0F/+0xE4..+0xEF`, Score header `+0x0A/+0x0C`, and the replay-input `+0x2A/+0x36` residuals remain single-ended or explicitly unvalidated and therefore stayed Unknown. The actionable counterexample is instead a runtime ownership gap in `ReplayManager`: REPLAY-001 described `+0x04/+0x08/+0x0C` collectively as header/input/FPS allocations, but current TH095 target evidence shows `+0x0C` is only a separate allocation in record mode and becomes an interior pointer into the `+0x08` allocation in playback/load-only modes. This transaction corrects only that owner/view representation; replay serialization, stream sizes, mode values, input packet layout, and playback behavior are unchanged.
@@ -9807,6 +9900,7 @@ Fresh `ReplayManager::~ReplayManager @ 0x004344F0` independently closes the life
 **Production / exact representation.** Normal `src/ReplayManager.hpp` exposes `ownedInputData @ +0x08` and `fpsStreamBase @ +0x0C`; `TH095_MATCH_EXACT` and `DIFFBUILD` retain `inputData/fpsData`. `src/ReplayManager.cpp` uses the normal names across initialization, loading, writing, overflow checking, and destruction, with DIFF compatibility macros mapping them back to the historical member tokens. The destructor's normal local cleanup slots are named `ownedInputData` and `recordOwnedFpsData` to reflect which pointers actually own storage. Object size `0x12C`, all offsets, calling conventions, mode values, allocation sizes, control flow, and serialized bytes are unchanged.
 
 **Validation.** Focused canonical replay passed all **12/12** `ReplayManager.cpp` units with **zero private-label refresh**. A command-local normal-production probe loaded the canonical whole-build plan/toolchain and compiled `ReplayManager.cpp` with its production profile to a **36,539-byte Intel 80386 COFF** object. Because `ReplayManager.hpp` is a shared header, four cold 22-source partitions then passed **205 + 158 + 191 + 142 = 696/696 exact**, all with **zero private-label refresh**. A fresh pinned-VC7.1 `scripts/build-whole.py` run compiled all **88** production translation units across two profiles and linked/verified a **780,288-byte PE32 i386** Windows GUI image with build-local SHA-256 `e01d9ba3141e850f8e16527c459a54f99ec4b2ef874cd7285e936b327502fbe5`. Successful linkage is production closure, not whole-image byte identity.
+
 
 ### SEM-212 — bind TextRenderer DIB bitmap ownership
 
@@ -9839,6 +9933,7 @@ linked/verified a **780,288-byte PE32 i386** Windows GUI image with build-local 
 `c8c2ca0d51366eda369b81fb450588c2d4fad767e3e60cced38c121c6d8643e9`. Product linkage is
 closure of the reconstructed Windows i386 build, not whole-image byte identity.
 
+
 ### SEM-213 — bind ANM render-data ownership
 
 **Scope.** Rotate away from TextRenderer after SEM-212 and challenge independent runtime-resource owners before editing. Supervisor screenshot buffers were already closed by MAIN-019; SceneTexture/ANM surface lifetimes were already covered by ANM-022/024/026; staged Best Shot buffers were already covered by SCORE-010/SEM-170. The actionable representation contradiction is instead `AnmVm +0x14`: production called it `generatedVertices`, but TH095 stores two independently observed render-mode-specific allocation shapes in that same owning slot. This batch changes only that owner name across the normal canonical/lifecycle/ECL views and its natural consumers.
@@ -9856,6 +9951,7 @@ Fresh `AnmVm::InitializePulsingRadialTrail @ 0x00441710` gives the same physical
 **Production / exact representation.** Normal `AnmVmBase`, `AnmVmListNode`, `AnmVmDeleteView`, and the ECL partial `AnmVm` expose `ownedRenderData @ +0x14`; `TH095_MATCH_EXACT`/`DIFFBUILD` retain `generatedVertices`. Normal `AnmManager.cpp` uses the owner for mode-9 allocation/update/draw, while `AnmManagerTrail.cpp` uses it for radial-trail replacement/update/draw. Source-local compatibility macros preserve the historical tokens in exact/DIFF compilation. VM size, `+0x14` offset, allocators, callback addresses, render-mode values, control flow, and rendered data are unchanged.
 
 **Validation.** Focused canonical replay passed `AnmManager.cpp` **14/14**, `AnmManagerTrail.cpp` **3/3**, `AnmVmLifecycle.cpp` **17/17**, and `EclExtended.cpp` **22/22**, totaling **56/56 exact** with **zero private-label refresh**. Command-local normal-production probes using each source's canonical pinned VC7.1 profile emitted Intel 80386 COFF objects of **72,683**, **20,885**, **30,859**, and **44,158** bytes respectively. Because `AnmManager.hpp` is a high-fanout shared layout header, four cold 22-source partitions passed **205 + 158 + 191 + 142 = 696/696 exact**, all with **zero private-label refresh**. Fresh `scripts/build-whole.py` compiled all **88** production TUs across two profiles and linked/verified a **780,288-byte PE32 i386** Windows GUI image with build-local SHA-256 `f1c4e3e09093c5fb0d15cb18b767b722cfa628f01063262689d1ed1ea6170f66`. Successful linkage is native-product closure, not whole-image identity.
+
 
 ### SEM-214 — name the SoundPlayer worker thread roles
 
@@ -9875,6 +9971,7 @@ Fresh `StartSoundLoadThread @ 0x00437CA0` independently calls `CreateThread` wit
 
 **Validation.** `SoundPlayer.cpp` replayed **27/27 exact** with **zero private-label refresh**. A command-local pinned-VC7.1 normal probe emitted a **64,793-byte Intel 80386 COFF** `SoundPlayer.obj`. Because `SoundPlayer.hpp` is included by seventeen production translation units, four cold 22-source partitions passed **205 + 158 + 191 + 142 = 696/696 exact**, all with **zero private-label refresh**. Fresh `scripts/build-whole.py` compiled all **88** production TUs across two profiles and linked/verified a **780,288-byte PE32 i386** Windows GUI image with build-local SHA-256 `cf38f0c5acfec1d54dc1a76d977728bfb0d01bdcedcd640af6be8efa736ed9ac`. Successful linkage is native-product closure, not whole-image identity.
 
+
 ### SEM-215 — name the shared FileWrite/ReplayFile handle
 
 **Scope.** Continue after the SoundPlayer worker-role checkpoint and rotate through Supervisor DirectInput ownership before editing. DirectInput acquire/failure cleanup and shutdown release were already naturally represented, so that route reached a plateau. `FileWrite.cpp` then exposed a concrete representation contradiction: the process-wide HANDLE at target `0x004A4328` was named `g_OpenWriteFileHandle`, although both the serialized write lane and the loose replay-read lane publish and consume the same physical slot. This batch changes only the maintainable normal-production global spelling inside `FileWrite.cpp`; exact/DIFF source, target-global ledgers, persistent formats, and file I/O behavior are unchanged.
@@ -9892,6 +9989,7 @@ Fresh `FileSystem::CloseWriteFile @ 0x0041B090` independently consumes the same 
 **Production / exact representation.** Normal `FileWrite.cpp` defines and uses `g_SharedOpenFileHandle`; `TH095_MATCH_EXACT`/`DIFFBUILD` continue to define historical `g_OpenWriteFileHandle` and map the normal semantic token back to it locally. `config/known-globals.csv`, `config/reccmp-globals.csv`, and the exact relocation manifests remain untouched. Target address `0x004A4328`, HANDLE width, initial `INVALID_HANDLE_VALUE`, CreateFile flags, critical-section balance, read/write calls, diagnostics, and close behavior are unchanged.
 
 **Validation.** `FileWrite.cpp` replayed **6/6 exact** with **zero private-label refresh** and a command-local pinned-VC7.1 normal probe emitted a **21,316-byte Intel 80386 COFF** object. Because this checkpoint is the final source milestone of the conversation, a cold four-part aggregate replay passed **205 + 158 + 191 + 142 = 696/696 exact**, all with **zero private-label refresh**. Fresh `scripts/build-whole.py` compiled all **88** production TUs across two profiles and linked/verified a **780,288-byte PE32 i386** Windows GUI image with build-local SHA-256 `22437ce0dc537dfe7b22a07ea77e1ef3cd8623c4dd5ccc42f00259f88a58e272`. Successful linkage is native-product closure, not whole-image identity.
+
 
 ### SEM-216 — unify the photo-score flag protocol
 
@@ -10004,6 +10102,7 @@ Fresh target disassembly of `PhotoCameraState::CalculatePhotoScore @ 0x00433140`
 **Production / exact representation.** Normal `src/PhotoCamera.cpp` exposes `PhotoCapturedBulletView::bulletType @ +0x656` and `color @ +0x658`, with explicit offset assertions and profile-aware access macros in the score loop. `DIFFBUILD` and `TH095_MATCH_EXACT` retain the historical `group/kind` field spellings and numeric/source shape. No object size, field offset, signed width, function signature, branch order, arithmetic, or capture topology changes.
 
 **Validation.** Focused canonical replay `python3 scripts/replay-exact-units.py --source src/PhotoCamera.cpp` passed **11/11 exact** units with **zero private-label refresh**. A command-local normal-production probe using the canonical pinned VC7.1 profile emitted a **58,945-byte Intel 80386 COFF** `PhotoCamera.obj`. An earlier transport-lost compile request received no credit; recovery confirmed no surviving compiler before the successful retry. `git diff --check` is required again after this reconciled documentation edit. Broad aggregate exact and whole-product closure are deferred only until the final committed milestone for the SEM-220/SEM-221 conversation slice, rather than replayed between the two private checkpoints.
+
 
 ### SEM-222 — type bullet aim-mode storage
 
@@ -10312,6 +10411,7 @@ The internal render-restart path is an independent lifecycle discriminator. When
 
 **Validation.** Focused canonical replay of `src/Main.cpp` passed **48/48 exact** with **zero private-label refresh**. A command-local pinned-VC7.1 normal probe using the canonical Main profile emitted a **115,706-byte Intel 80386 COFF** object. Because `Main.hpp` is a shared runtime header, four fixed 22-source cold replay partitions immediately passed **205 + 158 + 191 + 142 = 696/696 exact**, all with **zero private-label refresh**. Fresh `scripts/build-whole.py` compiled all **88** pinned VC7.1 i386 production translation units across two profiles and linked/verified a **780,288-byte PE32 Windows GUI** image with SHA-256 `bf1fd4d8f4ff0a60939486ee06f2505a609397162be8f07c8b7350c0c6c6b104`. Successful linkage is historical-platform product closure, not target whole-image identity. Target-independent `scripts/ci.py` passed all **43/43 tests**; tracking remains **1,880 provisional / 697 source-present / 696 exact**, the match graph remains **696 units**, and the whole-build graph remains **88 sources / two profiles**. No runtime scenario is claimed because exercising this lifecycle would intentionally change host screen-saver/power settings and the source transaction changes identifiers only.
 
+
 ### SEM-236 — bind the ANM surface-capture rectangle owner
 
 **Scope.** Continue from committed SEM-235 and rotate away from Main/GameWindow into an independent ANM representation boundary. The canonical `AnmManager` owner still represented `+0x3817F4..+0x381810` as `unknown3817f4[0x20]`, even though the exact surface-capture dispatcher and consumer already expose the eight dwords as one source rectangle and one destination rectangle. This transaction binds only that normal-production owner representation. It does not add a request producer, change capture scheduling, surface allocation, D3D copy behavior, target addresses, or exact-facing layout.
@@ -10464,6 +10564,7 @@ The first monolithic whole-product request exceeded the Factory command timeout 
 
 **Resume audit / next evidence route.** This batch itself supplies a counterexample to treating the prior semantic record as exhaustive: the old ANM-011 render-mode-10 statement was contradicted by fresh TH095 dispatch evidence and corrected. Other tempting routes were deliberately rejected rather than renamed: `ScoreFileHeader+0x0C` is still single-ended, sampled anonymous resource pointers had no independent cleanup/consumer, established photo/global flags were already semantically closed, `Enemy+0x2C0A` direction/sentinel meaning was already SEM-025, and ScreenEffect's local three-value random branch is not a persistent protocol. After checkpoint, rotate away from ANM draw modes. Prefer a persistent replay/score field only when a parser/validator or producer is paired with an independent runtime consumer; otherwise choose a historical-platform resource owner/lifetime edge or a compact non-ANM sibling protocol with at least two TH095-local discriminators. Absence of a new counterexample never changes the phase from active-incomplete.
 
+
 ### SEM-244 — type the Scene Select lifecycle state
 
 **Scope.** Continue from committed SEM-243 and rotate away from the ANM draw-mode family. Persistent replay/score residuals were re-audited first: `ReplayFileHeader` reserved spans and Result photo-slot `+0x2202/+0x2206` remain explicitly single-ended or unconsumed in prior TH095 evidence, so they were not renamed. Historical-platform resource-lifetime sweeps likewise resolved to already-closed Sound, DirectInput, FileWrite, TextRenderer, and ANM owners. A photo-enemy timeline-opcode route was rejected because the target switch alone supplies no independent producer for those script values. The actionable sibling protocol is instead the Scene Select use of the shared front-end local-state slot at `+0x610C`. SEM-184 deliberately left that slot screen-local; Replay Browser, Options, Music Room, and Help were later typed independently. This transaction proves only the Scene Select two-value domain from TH095-local producers and consumers.
@@ -10483,6 +10584,7 @@ Fresh `SceneSelectControllerView::UpdateSceneSelect @ 0x00447D00` consumes local
 **Validation.** Focused canonical replay passed `src/FrontEndController.cpp` **4/4** and `src/SceneSelectUpdate.cpp` **1/1**, totaling **5/5 exact units** with **zero private-label refresh**. Command-local normal-production probes using the pinned VC7.1 profile emitted **38,786-byte** `FrontEndController.obj` and **53,871-byte** `SceneSelectUpdate.obj` Intel 80386 COFF objects. Because `SceneSelect.hpp` is shared, the dirty source immediately closed the complete exact surface in four fixed manifest partitions: **205 + 158 + 191 + 142 = 696/696 exact units across all 88 sources**, with zero private-label refresh. The repo-native whole-product gate then cold-compiled **88/88** pinned VC7.1 i386 production translation units across two profiles and linked/verified a **780,288-byte PE32/i386 Windows GUI** image with build-local SHA-256 `b135096bb6b6dad38e56a1848dcd7b602daa9226876c02a35dab19441d3d2552`. Successful linkage is reconstructed historical-Windows product closure, not target whole-image byte identity and not runtime-scenario validation.
 
 **Resume audit / next evidence route.** The bounded replay/score and resource-lifetime routes above produced no new discriminator and were rotated rather than treated as closure. After checkpoint, rotate away from the front-end local-state family. Prefer a distinct non-front-end persistent/ABI boundary with a producer plus independent validator/consumer, a historical-platform runtime/storage gap not already covered by Sound/FileWrite/DirectInput, or a compact sibling protocol whose remaining raw values have at least two TH095-local discriminators. Keep replay/score reserved bytes, `ReplayScanWorker::unknown010`, shared task bit 8, FrontEnd flag bit 4, Sound/PBG writer-only metadata, THTX reserved storage, ANM VM bit 14, ScreenEffect read-only/unconsumed storage, compact-enemy single-ended fields, score-entry `+0x38`, and photo-score bits 5/17/18/19 Unknown absent new distinguishing evidence. The semantic phase remains active-incomplete.
+
 
 ### SEM-245 — name the ECL comparison opcode family
 
@@ -10505,6 +10607,7 @@ Fresh `EclManager::RunEcl @ 0x00408E70` independently groups cases `0x28..0x33` 
 Command-local normal-production probes using each source's canonical pinned VC7.1 profile emitted **31,346-byte** `EclDependencies.obj` and **78,271-byte** `EclRun.obj` Intel 80386 COFF objects; the temporary probe directory was removed by the same command. Because `EclManager.hpp` is shared protocol surface, the dirty current source immediately closed the complete exact graph in four fixed 22-source partitions: **205 + 158 + 191 + 142 = 696/696 exact units across all 88 sources**, all with zero private-label refresh. The repo-native whole-product gate then cold-compiled **88/88** pinned VC7.1 i386 production translation units across two profiles and linked/verified a **780,288-byte PE32/i386 Windows GUI** image with build-local SHA-256 `1b3c686fbcc9e7e9d36829187e1ca5932976186d3db07e42666e84f9062fa8e3`. Successful linkage is reconstructed historical-Windows production closure, not target whole-image byte identity and not runtime-scenario validation.
 
 **Resume audit / next evidence route.** This ECL protocol is one counterexample to treating the prior residual enumeration as exhaustive, but its closure does not change phase state. After checkpoint, rotate away from low-ECL comparison opcodes. Prefer a distinct non-ECL persistent/ABI boundary with a producer plus independent validator/consumer, a historical-platform runtime/storage gap not already covered by Sound/FileWrite/DirectInput, or a compact runtime owner/lifetime relation with multiple TH095-local consumers. Keep replay/score reserved bytes, `ReplayScanWorker::unknown010`, shared task bit 8, FrontEnd bit 4, Sound/PBG writer-only metadata, THTX reserved storage, ANM VM bit 14, ScreenEffect read-only/unconsumed storage, compact-enemy single-ended fields, score-entry `+0x38`, and photo-score bits 5/17/18/19 Unknown absent new distinguishing evidence. The semantic phase remains active-incomplete.
+
 
 ### SEM-246 — name the MIDI loop checkpoint protocol
 
@@ -13880,3 +13983,6850 @@ probe emitted a **39,271-byte Intel 80386 COFF** object. Selector debt remains
 type, both timer fields, target reset order, eleven consumers, and both Tick
 calls, and all **74 workflow tests** pass. Aggregate/product closure remains
 deferred; SEM-298 is still the latest full receipt.
+
+### SEM-316 — expose the shared front-end secondary cursor
+
+**Scope.** The controller's `+0xF8..+0x1CF` bytes are now a typed
+`ResultScreenReplayCursor` in the shared `FrontEndControllerUpdateView`, the
+normal `SceneSelectControllerView`, the normal `SceneSelectUpdateView`, and the
+FrontEnd lifecycle projection. The remaining unknown span in the coordinator
+still ends at `vmIds @ +0xBF4`. No cursor behavior or serialized format changed.
+
+**Target observed.** The hash-attested constructor `0x00445440` initializes
+cursor-shaped 0xD8-byte records at `+0x20` and `+0xF8` before twelve more at
+`+0x1D0`. Replay Browser update `0x0044DCA0` sets the second cursor's count to
+20 and calls `ResultScreenReplayCursor::Move @ 0x0041B760` on it independently
+of the first cursor. Draw `0x00452630` reads `+0x20` as the replay page and
+`+0xF8` as the highlighted entry within that page. Three source layout
+assertions pin `+0xF8`, and the following cursor arrays remain at `+0x1D0`.
+The exact ReplayBrowser body and its existing cursor declaration independently
+corroborate the producer/consumer relationship. TH08 supplied the method for
+separating shared storage from state-specific roles, not this TH095 layout.
+
+**Name and ownership.** `columnCursor` is true inside Replay Browser, but the
+same front-end allocation serves other states. The shared projections use the
+neutral `secondaryCursor`; no Scene Select business role is inferred from its
+construction alone. Storage belongs to the one active front-end allocation at
+`0x004CA2F4`; Replay Browser owns the proved column-selection behavior.
+Compiler emission remains split across the coordinator, lifecycle, and
+scene/replay translation units. Normal build ownership is the typed shared
+controller projection; exact `SceneSelectExact.hpp` and
+`SceneSelectUpdateExact.inl` remain historical snapshots with anonymous
+`+0xF8` storage, while the exact coordinator now uses the typed declaration.
+The latter snapshots are remaining source debt, not separate runtime owners.
+The unknown `+0xBF0` role and adjacent gaps remain unpromoted.
+
+**Oracle boundary.** Baseline `FrontEndController.cpp` replay was 4/4 exact
+and its normal VC7.1 object compiled before the first declaration change.
+The typed coordinator declaration changed only eighteen compiler-private
+labels in two units; the constrained refresh verified all structural bytes,
+relocation offsets/types, public identities, and target destinations before
+updating them, and an immediate 4/4 zero-refresh replay passed. A cold
+aggregate then audited 696/696 exact units across 88 sources, refreshing 292
+private labels in 18 units, including unchanged unrelated sources; an
+independent cold aggregate passed 696/696 with **zero** refresh. This complete
+two-stage audit changed 310 private-label names in 20 manifest units and no
+other match-unit field. The complete receipt precedes the final neutral
+identifier spelling and Scene Select's
+normal-only projection change. The final affected-source replay passed
+**13/13 exact units** across FrontEndController, FrontEndLifecycle, and
+SceneSelectUpdate with zero refresh. The final normal product independently
+compiled 88 pinned-VC7.1 i386 COFF objects and linked a 778,752-byte PE32
+image (build-local SHA-256
+`3e3328de8280ae1b873aee7c90021931b7761a58031750e5cfe82121682f42e6`).
+That receipt is compile/link closure, not target whole-image identity or a
+runtime scenario. The selector baseline shrank by two FrontEnd directives;
+no new profile selector or selected declaration was introduced.
+
+### SEM-317 — share the front-end requested-state declaration
+
+**Scope.** The front-end coordinator now stores `requestedState @ +0x6110`
+as `FrontEndRequestedState` in exact, DIFF, and normal builds. Its ten switch
+cases and eight distinct local publication values use the same named 0..9 enumerators in
+every profile. `FrontEndGlobals.hpp` defines that four-byte enum once, without
+a profile branch or numeric compatibility macros. The normal
+`SceneSelectControllerView` now exposes the same typed field at `+0x6110`,
+between preserved unknown spans and the existing flags at `+0x6120`.
+
+**Target and source evidence.** Fresh hash-attested TH095 decompilation of
+`SceneSelectControllerView::Update @ 0x00445E80` reads the controller dword
+at `+0x6110`, dispatches 0 through 9, and publishes 1/2/3 from its entry
+choice. `UpdateMainMenu @ 0x00446A50` independently publishes requested
+states 2/3/4/6/7/8/9 for the corresponding menu transitions. Earlier
+SEM-184 and FRONT-019 establish screen-specific publications, the draw-side
+2/3 consumer, and the distinction from screen-local `state @ +0x610C`.
+The ten meanings therefore come from TH095 producers and consumers, not from
+the former normal-only enum or TH08 spellings. The original source names
+remain unknown.
+
+**Compiler and ownership boundary.** A minimal pinned VC7.1 probe confirmed
+that assigning an integer to this enum is rejected (C2440); replacing only
+the field type while retaining exact numeric macros was not viable. Exact
+source now uses the enumerators directly. The one live front-end allocation
+at `0x004CA2F4` owns the bytes; the coordinator and screen handlers own
+different transitions; the enum itself is profile-independent compiler input;
+the coordinator and Scene Select translation units emit their respective
+functions in the build. Frozen `SceneSelectExact.hpp` and
+`SceneSelectUpdateExact.inl` retain their old snapshots, and the DIFF-only
+projections in Scene Select update/draw still retain integers. These are
+remaining source boundaries, not independent runtime state owners. Entry
+mode `+0x6124`, screen-local `+0x610C`, flags `+0x6120`, invalid values, and
+unknown bytes were not reinterpreted.
+
+**Validation.** The coordinator's first focused comparison found only 18
+changed compiler-private `$L...` names in two units; controlled manifest
+refresh checked unchanged bytes, relocation positions/types, public symbols,
+and target destinations. Immediate zero-refresh replay passed 4/4. Direct
+header consumers passed 28/28 exact, and Scene Select's two exact-selected
+source files passed 6/6, for **38/38 affected exact units**. Four independent
+normal pinned-VC7.1 compile probes passed for FrontEndController,
+SceneSelect, SceneSelectUpdate, and ReplayBrowser; DIFF probes passed for
+FrontEndController and SceneSelect. A standalone DIFF SceneSelectUpdate probe
+fails on `RuntimePressedButtons`, `RuntimeInputCurrent`, and
+`RuntimeResultMenuInput`, whose declarations are already excluded by the
+existing `InputRuntime.hpp` `!DIFFBUILD` guard; it earns no validation credit
+and does not indicate enum drift. The semantic guard checks the explicit
+domain, owner offset, named dispatcher/publications, and Scene Select start
+publication. Three historical selector directives were retired; no new
+selector was added. Target-independent CI passed all **75 workflow tests**.
+The last cold **696/696 exact** and 88-TU normal product
+receipts belong to SEM-316, before this batch; this batch follows the user's
+focused-iteration rule.
+
+### SEM-318 — share the front-end controller flag word
+
+**Scope.** `FrontEndControllerFlagBits` moved from the normal-only
+`SceneSelect.hpp` branch into profile-independent `FrontEndGlobals.hpp`. The
+exact, DIFF, and normal front-end coordinator now embed the same four-byte
+type at `flags/flagBits @ +0x6120` and test `flagBits.titleLoadFailed` through
+one expression. The exact-only anonymous bitfield and selected read branch
+are retired; normal Scene Select, lifecycle, draw, update, and asset-worker
+views retain their already typed accesses. No new profile selector exists.
+
+**Target observed.** A fresh hash-attested TH095 read of `Create @
+0x00445CC0` shows `+0x6120 |= 1` before loader registration. `LoadThread @
+0x00445980` clears that bit after successful initialization or sets bit 1
+on its failure path. `Update @ 0x00445E80` independently tests bit 1 in
+requested state zero and enters the Supervisor error transition. Fresh
+`UpdateSceneSelect @ 0x00447D00` shows bit-2 set/clear around preview work,
+the bit-3 rate-display toggle, and bit-5 asset-worker stop publications;
+`LoadSceneSelectionAssets @ 0x0044D0A0` independently tests bit 5 in its
+wait loops, and `Draw @ 0x00452630` tests bit 3 for rate display. These
+observations confirm the earlier SEM-099 family against the pinned target.
+Bit 4 has writes in Scene Select but still lacks an independently proved
+consumer or meaning, so it and bits 6..31 retain unknown names.
+
+**Ownership and compiler boundary.** The front-end allocation at
+`0x004CA2F4` owns the one persistent dword. The loader, coordinator, scene
+selection, draw, and asset worker own separate transitions and consumers.
+`FrontEndGlobals.hpp` now owns the one compiler-visible bit layout in all
+profiles; FrontEndController, lifecycle, Scene Select, and asset/draw objects
+remain separate emission and build-product owners. The frozen exact Scene
+Select snapshots and unrelated menu-local views remain historical source
+boundaries; this change does not infer that they own another flag word.
+
+**Validation.** The first coordinator exact replay stopped on 18 changed
+compiler-private labels in two units. Controlled refresh accepted them only
+after identical bytes and public relocation topology/targets, and immediate
+zero-refresh replay passed 4/4. Nine directly affected source files then
+passed **38/38 exact units** with zero refresh. Six independent normal
+pinned-VC7.1 probes compiled FrontEndController, FrontEndLifecycle,
+SceneSelect, SceneSelectUpdate, SceneControllerDraw, and SceneSelectAssets to
+i386 COFF; a separate DIFF FrontEndController probe compiled too. The
+semantic guard now checks bit positions, reserved ranges, one shared
+declaration, coordinator read, and representative producer/consumer paths.
+Two selector directives and the former selected declaration were removed,
+shrinking baselines to **715 selector directives across 103 files** and
+**200 declaration keys / 205 occurrences**. As in SEM-317, the latest cold
+aggregate and whole-product receipts remain SEM-316, before this focused
+batch. Target-independent CI passed all **76 workflow tests**.
+
+### SEM-319 — use named Scene Select queues in the exact main-menu transition
+
+**Scope.** The Game Start path in `FrontEndController.cpp` now drains the two
+preview-data queues and clears seven sibling queue counts, the pending-texture
+count, state-history count, and display state through the same named fields in
+exact, DIFF, and normal builds. The twelve former raw exact offsets and their
+profile-selected access macros are gone. `SceneSelectExact.hpp` exposes the
+five previously anonymous queues within its existing nine-slot block and the
+loaded-group queue; both Scene Select headers expose
+`pendingTextureCount @ +0x63CC` after the preserved 12-byte gap. The
+normal-only `FrontEndPostQueueStateView` projection is retired.
+
+**Target observed.** Fresh hash-attested TH095 `UpdateMainMenu @ 0x00446A50`
+reads counts at `+0x61F8/+0x6288`, calls exact `SceneValueQueue::Pop @
+0x00450F60` on bases `+0x61B8/+0x6248`, and frees each popped payload. It
+then clears counts at `+0x6240/+0x62D0/+0x6318/+0x6360/+0x63A8/+0x6168/
++0x61B0`, followed by scalars `+0x63CC/+0x63BC` and the byte at `+0xE92`.
+The independent target `LoadSceneSelectionAssets @ 0x0044D0A0` publishes
+and consumes the same nine 0x48-byte queue slots in the order already
+established by SEM-022/169. Each promoted member has a compile-time offset
+assertion in both Scene Select declarations. Queue payload types, ownership
+outside these two explicit frees, and the twelve-byte gap remain unknown.
+
+**Ownership and compiler boundary.** The one front-end allocation at
+`0x004CA2F4` stores this block. The asset worker produces or consumes the
+individual channels; the Game Start transition owns these drains and resets.
+The Scene Select headers still have distinct historical class declarations,
+but both now name the same queue and post-queue fields; exact and normal
+`FrontEndController.cpp` compile one cleanup body. The exact/normal class
+split remains tracked debt rather than evidence for two runtime owners.
+This removes three conditional directives from FrontEndController and one
+profile-selected local declaration; the closed baselines shrink to **712
+selector directives across 103 files** and **199 declaration keys / 204
+occurrences**.
+
+**Validation.** The first FrontEndController exact comparison stopped on
+compiler-private label names. Controlled refresh verified identical bytes,
+relocation offsets/types, public identities, and target destinations before
+updating 18 labels in two units; an immediate 4/4 zero-refresh replay passed.
+The wider exact-header audit refreshed six private labels in HelpMenu and six
+in SceneTexture under the same constraints. A recursive include-closure audit
+then passed **67/67 exact units across 18 affected sources** with zero label
+refresh. The manifest diff from SEM-318 is exactly 30 private label symbols
+in four units, with no other field changed. Serial pinned-VC7.1 normal
+compile probes emitted i386 COFF for all 17 source files transitively
+including either Scene Select header; a separate DIFF FrontEndController
+probe compiled. The semantic guard locks both nine-queue layouts and the
+shared Game Start cleanup. The last cold 696/696 replay and 88-TU normal
+product receipt remain SEM-316, before this focused batch. Target-independent
+CI passed all **77 workflow tests**. The semantic-debt router's
+`FrontEndController.cpp` raw-member-access hint fell from 12 to zero;
+its remaining unknown storage and ownership views require separate evidence.
+
+### SEM-320 — align exact Scene Select request and flag fields
+
+**Scope.** `SceneSelectExact.hpp` now exposes the already established
+`FrontEndRequestedState @ +0x6110` and `FrontEndControllerFlagBits @ +0x6120`
+types, with the intervening `+0x6114..+0x611F` and following
+`+0x6124..+0x6127` bytes still unknown. The exact
+`SceneSelectUpdateView` uses those same types. Its two cross-screen
+publications use `START_GAME` and `MAIN_MENU` names, while the proved
+`previewPending` and `assetLoadStopRequested` transitions use named bitfield
+members. The normal/DIFF `SceneSelectUpdateView` now also declares one
+requested-state enum instead of selecting an integer for DIFF. Unknown flag
+bit 4 still uses raw masks and remains unnamed.
+
+**Target observed and corroborated.** Fresh hash-attested TH095
+`UpdateSceneSelect @ 0x00447D00` writes value 5 to `+0x6110` on playable
+scene confirmation and 1 on the return-to-main-menu path. The same body
+sets/clears `+0x6120` bit 2 around preview preparation, toggles bit 3 on
+the rate-display input, and clears/sets bit 5 at asset-worker start/exit.
+`Update @ 0x00445E80` independently dispatches 5/1 from the same
+`+0x6110` dword, while `LoadSceneSelectionAssets @ 0x0044D0A0` consumes bit
+5 in its wait loops. Earlier FRONT-021/022 evidence fixes the shared
+0..9 domain and bit positions; this batch independently confirms the Scene
+Select producer body before migrating its exact source. The target does not
+reveal the original C++ enum or member spellings.
+
+**Ownership and profile boundary.** One front-end allocation at
+`0x004CA2F4` owns both dwords. Scene Select publishes request transitions
+and preview/worker flags; the coordinator and asset worker consume them.
+`FrontEndGlobals.hpp` owns the profile-independent enum and bit layout.
+`SceneSelectExact.hpp` and `SceneSelect.hpp` remain separate historical
+class declarations, and exact `SceneSelectUpdateExact.inl` remains a separate
+function body from normal `SceneSelectUpdate.cpp`; both now use the same
+field types and named 1/5, bit-2/5 operations. Thus exact replay validates
+the exact body, while the normal compiler probe independently validates the
+normal body. Screen-local `state @ +0x610C`, `entryMode @ +0x6124`, bit 4,
+bits 6..31, and unknown byte spans retain their prior boundaries.
+
+**Validation.** The unchanged exact Scene Select update baseline was 1/1
+with zero label refresh. After the declaration/state migration and again
+after the bit-2/5 source cleanup, its complete 16,066-byte configured unit
+remained **1/1 exact with zero refresh**. A pinned VC7.1 normal probe emitted
+a **54,239-byte i386 COFF** `SceneSelectUpdate.obj`. The exact-header include
+closure required a controlled refresh of 30 compiler-private labels in four
+unrelated/coordinator units; the refresh verified byte identity,
+relocation positions/types, public symbols, and target destinations. The
+final affected audit passed **57/57 exact units across 17 sources with zero
+refresh**. The match-unit diff contains only those 30 private label names.
+The semantic guard now checks both Scene Select headers and both update
+bodies, including negative tests for restored raw request values and bit-5
+masks. One DIFF selector directive was retired, reducing the closed selector
+baseline to **711 directives across 103 files**; selected declaration debt
+remains **199 keys / 204 occurrences**. The last cold 696/696 replay and
+88-TU normal product still belong to SEM-316, before this focused batch.
+Target-independent CI passed all **78 workflow tests**.
+
+### SEM-321 — converge Scene Select timer declarations
+
+**Scope and evidence.** The front-end allocation owns two 12-byte timers at
+`+0x08/+0x14`. TH095 constructor `0x00445440` constructs them, coordinator
+`Update @ 0x00445E80` advances both after screen dispatch, and
+`UpdateSceneSelect @ 0x00447D00` reads and resets the state timer. Independent
+Options Menu use of `animationTimer.current` at `+0x1C` was established in
+FRONT-012. Both Scene Select owner headers and both update views now declare
+the same `ZunTimer stateTimer` and `ZunTimer animationTimer` fields. They also
+name the `transitionAnm` pointer at `+0x04`: lifecycle `Initialize` writes
+the `title_v.anm` loaded pointer there, and the coordinator independently
+calls `CreateVm` through it. The old exact-header `+0x04..+0x1F` span and
+both update-view `+0x04..+0x07` arrays are gone. This aligns
+their physical timer contract without inferring an original source spelling.
+
+**Compiler oracle and representation.** `ResultScreenTimer` and `ZunTimer`
+share field offsets and final reset values, but the exact Scene Select
+function requires `current`, `subFrame`, `previous` store order. Canonical
+`ZunTimer::Reset` calls `Initialize` and emits `current`, `previous`,
+`subFrame`. A bounded three-site direct-`ZunTimer::Reset` negative probe
+compiled but matched only 16,016/16,066 compared bytes, with the first
+difference at relative `+0x94D`. The accepted exact update
+uses a local `SceneSelectResetTimer` helper with the target order at its three
+reset sites. Its `Set(20)` continues to use canonical `ZunTimer::Set`. The
+normal update body already used canonical `ZunTimer` storage and methods;
+its final timer state is identical. No new profile selector or alternate
+layout was introduced. The wider `ResultScreenTimer` family remains separate.
+
+**Ownership and boundary.** The one `0x6514`-byte front-end object stores both
+timers; Scene Select owns three request/transition resets and the coordinator
+owns both per-frame ticks. Both profiles compile one timer declaration in
+each Scene Select view. The exact update translation unit retains its
+historical separately selected body and target-order helper, while normal
+`SceneSelectUpdate.cpp` keeps its own normal body. Exact replay establishes
+only the exact body; target dataflow, shared layout, and a separate normal
+compiler probe support the normal view. No Result Screen or persistent format
+ownership is inferred.
+
+**Validation.** The complete `scene-select-update` unit remained **1/1 exact**
+without label refresh after migration. Changing only the three reset calls
+to canonical `Reset()` produced the 16,016/16,066 negative result above;
+restoring the helper returned the function to **1/1 exact with zero refresh**.
+Because `SceneSelectExact.hpp` is shared, all 17 affected manifest sources
+were serially compiled on one CPU core and replayed: **57/57 exact** after a
+controlled private-label-only refresh of 30 names in four units, followed by
+**57/57 exact with zero refresh**. The refresh proved unchanged target bytes,
+relocation positions/types, public symbol identities, and destinations. The
+subsequent `+0x04` local-view naming change was checked on its sole affected
+exact unit, **1/1 with zero refresh**; the other 56 units did not include
+those local declarations. The unchanged normal update body separately
+compiled after the local-view change with pinned VC7.1 to a
+**54,235-byte Intel 80386 COFF** object. The semantic guard now locks the
+shared transition pointer, both timer declarations, their offsets, three
+exact reset consumers, and helper
+store order; a negative unit test rejects the old timer view and direct Reset.
+The last full 696/696 cold aggregate replay and 88-TU normal product remain
+the SEM-316 baseline; this batch uses the focused replay policy adopted after
+that baseline. No runtime scenario is claimed.
+
+### SEM-322 — type the exact Scene Select secondary cursor
+
+**Scope and target evidence.** The shared front-end owner contains a second
+0xD8-byte `ResultScreenReplayCursor` at `+0xF8..+0x1CF`. The verified TH095
+constructor `0x00445440` initializes this subobject after the cursor at
+`+0x20`; Replay Browser `0x0044DCA0` writes its twenty-entry count and moves
+it independently, and Draw `0x00452630` reads its current value to highlight
+the replay row. The first twelve scene-selection cursors begin at `+0x1D0`.
+These producer, consumer, and boundary observations were established in
+FRONT-017 and SEM-316, before this exact-source change.
+
+**Source and ownership.** `SceneSelectExact.hpp` now splits its former
+`unknown0024[0x1AC]` into the still-unknown `+0x24..+0xF7` span and the
+canonical `secondaryCursor @ +0xF8`. Exact `SceneSelectUpdateExact.inl`
+likewise replaces its standalone 0xD8-byte anonymous span with the same
+member type. Normal Scene Select, FrontEnd coordinator, and lifecycle
+projections already used this type. The front-end allocation owns storage;
+Replay Browser owns the proved row-selection behavior, while constructor and
+Draw independently establish lifetime and consumption. The exact owner
+header includes `ResultScreen.hpp` to obtain the existing cursor declaration;
+it does not define another cursor type or add a profile selector. The
+secondary cursor's roles in non-Replay-Browser states and the preceding
+`+0x24..+0xF7` span remain Unknown.
+
+**Compiler and build boundary.** The exact and normal Scene Select update
+bodies remain separate historical source selections. This batch changes only
+the exact view/header; normal source already had the cursor declaration.
+The complete exact `UpdateSceneSelect` function passed **1/1 with zero label
+refresh** immediately after its local-view change. The shared exact-header
+closure then passed **57/57 affected units across 17 sources** after the
+controlled refresh of 30 compiler-private labels in four units. The refresh
+tool accepted only unchanged structural bytes, relocation positions/types,
+public symbol identities, and resolved target destinations. A second serial
+replay of the same 57 units passed **57/57 with zero refresh**. The normal
+update separately compiled with pinned VC7.1 to a **54,235-byte Intel 80386
+COFF** object. No runtime-scenario or full-image exact claim follows from
+these checks; the latest cold 696/696 and 88-TU normal product remain the
+SEM-316 baseline.
+
+### SEM-323 — expose the shared front-end transition VM handle
+
+**Scope and target evidence.** The front-end allocation's four bytes at
+`+0x6100` hold the transition VM handle shared across title pages. Fresh
+hash-attested TH095 `Update @ 0x00445E80` takes the four-byte result of
+`AnmLoaded::CreateVm @ 0x00444EF0` through the loaded transition ANM pointer
+at `+0x04` and stores it at controller `+0x6100` for entry modes 0, 1,
+and 2. The same coordinator later passes `+0x6100` to
+`AnmVmId::SetInterrupt @ 0x00445330` on game/replay transitions. Fresh
+`UpdateSceneSelect @ 0x00447D00` independently passes that address with
+interrupts 3 and 2 on selector entry/return; fresh Replay Browser
+`Update @ 0x0044DCA0` does likewise on its entry/exit. Both callees are
+separately exact-matched TH095 functions. The bounded Ghidra decompile is
+private evidence, not pasted source; matching C++ views and relocation
+destinations independently corroborate the address and call identities.
+Existing exact-matched Help, Music Room, and Options page bodies also call
+`SetInterrupt(3/2)` through the same member; these are corroboration from
+earlier reconstruction, not fresh Ghidra queries in this batch.
+The bounded private decompile of the three fresh functions has SHA-256
+`78fe781e2a670ee4e247c71f1e354ff7c20e625591d544f95e3c0fb9b14667a0`;
+`scripts/ghidra.py` re-attested the pinned target before the query.
+
+**Representation and ownership.** Both Scene Select owner headers now split
+their former anonymous `+0xEA4..+0x610F` span at the proved four-byte
+boundary: `unknown0ea4` ends at `+0x6100`, canonical `AnmVmId transitionVm`
+occupies `+0x6100..+0x6103`, and `unknown6104[0x0C]` preserves the remaining
+bytes through `requestedState @ +0x6110`. The exact and normal Scene Select
+update views, FrontEnd coordinator, and several other page views already
+declared the same handle. The front-end allocation owns storage; the
+coordinator creates the handle, and individual pages own their interrupt
+transitions. The two Scene Select owner headers remain separately selected
+build declarations, now with the same handle representation. The coordinator
+and each selected update body remain their respective compiler-emission
+owners. No profile selector or alternate type was added.
+
+**Boundary.** Controller `+0x610C` remains anonymous in these generic
+owner headers: Scene Select, Replay Browser, Options, Music Room, Help, and
+Main Menu reuse it for different local state domains. This transaction does
+not define a shared state enum, name `+0x6104/+0x6108`, infer persistent
+storage, or extend the `AnmVmId` constructor contract in the separate
+FrontEnd lifecycle projection.
+
+**Oracles and retained split.** Before editing, the coordinator and Scene
+Select update exact units passed 5/5 with zero refresh; the unchanged normal
+Scene Select projection compiled with pinned VC7.1. After the declaration
+change, the Scene Select update unit passed 1/1 immediately. The wider
+17-source exact-header closure passed 57/57 after a controlled refresh of 30
+compiler-private label spellings in four units; a fresh 57/57 replay needed
+zero refresh. All 17 affected normal sources independently compiled as
+pinned-VC7.1 i386 COFF objects. A subsequent cold aggregate replay passed
+696/696 units across 88 sources with zero refresh. The 30 manifest changes
+alter only private label names; relocation offsets, types, targets, and
+structural bytes are unchanged. These checks preserve exact emission and
+normal compilation. A separate normal product build compiled all 88 i386
+COFF objects and linked a 778,752-byte PE32 image (build-local SHA-256
+`bebabf19ce482f4f15e2c2aa529a9a64ff670dc6deab0f389df466608113b69d`).
+This does not prove target whole-image identity or runtime transition
+behavior. The historical exact/normal Scene Select class split remains debt;
+this batch gives the four-byte handle the same representation on both sides.
+
+### SEM-324 — use staged Best Shot record fields in Scene Select updates
+
+**Target and owner.** The verified TH095 `LoadBestShotForScene @ 0x00435E90`
+populates a 0x78-byte staged Best Shot record at `ResultSaveDataView +0x3160`,
+copies its 0x18-byte file header, fills the 0x50-byte comment at record
+`+0x18`, and publishes `componentsLoaded @ +0x69` after decoding pixels.
+`LoadScenePreviewTexture @ 0x004362A0` independently reads that flag and the
+`u16 width/height @ +0x0C/+0x0E`. `UpdateSceneSelect @ 0x00447D00` reads
+the same fields for the preview VM and supplies the comment to the text VM.
+Fresh hash-attested bounded decompiles of these three target functions were
+saved privately with SHA-256
+`97aa36e784cc16f0bad6bd530776ab5c670f84edf250ffc3d06602ee32b3dced`.
+The provisional ledger bounds and exact-matched producer/preview consumers
+corroborate those offsets; the decompile is evidence, not source.
+
+**Source and build ownership.** Both selected Scene Select update bodies now
+read `bestShotRecords[index].comment`, `.componentsLoaded`, `.width`, and
+`.height` through their respective typed save-data owners. This replaces
+six raw address calculations in the historical exact body and retires the
+normal/DIFF macro block that selected raw offsets in DIFFBUILD. The score
+allocation owns the 120 staged records; `LoadBestShotForScene` produces their
+decoded state, and the scene preview and Scene Select updates consume it.
+`SceneSelectUpdateExact.inl` remains the exact emission body, while
+`SceneSelectUpdate.cpp` remains the normal and DIFF body. The existing
+save-data owner declarations still differ by profile; this batch does not
+resolve that broader split. One DIFF selector directive was retired, taking
+the closed baseline from 711 to 710.
+
+**Oracles and limit.** The untouched exact update baseline passed 1/1. The
+typed exact body passed 1/1 with zero private-label refresh, including after
+the normal-body edit. A separate normal pinned-VC7.1 compile produced a
+54,215-byte i386 COFF object. Standalone DIFFBUILD compilation already failed
+before this edit because `InputRuntime.hpp` hides three unrelated input
+accessors in that profile; a private forced-include declaration shim let the
+edited DIFF body compile as a type probe, without claiming DIFF link or
+runtime validation. The semantic guard checks typed reads and rejects the
+former offsets/macros. The most recent cold 696/696 exact replay and 88-TU
+normal product remain SEM-323; this focused batch makes no new aggregate,
+whole-image, or runtime claim.
+
+### SEM-325 — retire Scene Select's local color-interpolation proxy
+
+**Evidence and boundary.** The previously hash-attested target analysis in
+ABI-059 identifies four Scene Select calls at `0x0044966B/0x0044968A` and
+`0x0044A76C/0x0044A78A`, all targeting
+`AnmVmColorInterpolationView::SetColor1Interpolation @ 0x00452D70` with the
+same five-parameter `__thiscall` ABI. The callee is independently exact
+222/222 bytes. Each receiver comes from the shared ANM VM manager and the
+normal Scene Select body already used the shared bounded
+`AnmVmColorInterpolationView` declaration. Its four-byte packed color field
+is read from the real VM before these calls. The exact body's local
+`SceneSelectColorInterpolationView` supplied only an alternate decorated
+call name and an anonymous partial layout; it did not own an independent
+interpolation method or storage.
+
+**Source and compiler oracle.** The exact update body now includes
+`AnmVmInterpolation.hpp`, uses the same shared view at all four calls, and
+deletes the local proxy. In a minimal direct pinned-VC7.1 probe, all 520
+COFF relocation positions and types stayed fixed; exactly four receiver
+symbol spellings changed, each at the same call site and still bound to
+`0x00452D70`. Updating those four reproducible manifest bindings yielded
+**1/1 exact with zero private-label refresh**; structural bytes and all
+relocation targets matched the verified executable. A separate normal
+compile produced a 54,215-byte i386 COFF object. The ANM VM owns storage;
+`AnmVmInterpolation.cpp` owns the method body; each Scene Select update body
+owns its four call emissions. The shared interpolation declaration remains a
+bounded ABI view over `AnmVm`, so this batch does not claim that the full VM
+class declaration has converged or that the normal runtime transition has
+been exercised. The last aggregate exact and normal product receipts remain
+SEM-323.
+
+### SEM-326 — put Scene Select cursor-count writes on the cursor type
+
+**Target and semantics.** `UpdateSceneSelect @ 0x00447D00` sets the group
+cursor's `count @ +0x08` according to unlocked group bounds, then sets each
+of twelve scene-cursor counts from `g_SceneGroupCounts`. The cursor subobjects
+are already typed 0xD8-byte `ResultScreenReplayCursor` values at controller
+`+0x20` and `+0x1D0`; exact `Push/Pop/Move` units and the previously
+hash-attested scene update establish the same `count` position and cursor
+behavior. The `g_SceneGroupCounts` table supplies the page-specific bounds;
+this batch does not name additional cursor fields or infer the table's
+producer.
+
+**Representation and emission.** Both historical exact and normal cursor
+headers now expose the same inline `SetCount(i32)` method, a four-byte
+`count` store with no new storage. Both Scene Select update bodies call it
+for the group cursor and the twelve scene cursors; their duplicate local
+three-dword `SceneSelectCursorCountSetterView` declarations and casts are
+gone. The front-end allocation owns cursor storage, Scene Select owns these
+count transitions, and the selected cursor header supplies the inline
+compiler-emission contract. The exact/normal `ResultScreenReplayCursor`
+declaration split itself remains open; no profile selector was added. The
+closed selected-declaration baseline shrank by one entry to 198 keys and
+203 occurrences.
+
+**Compiler oracle.** A direct-field control shortened the exact scene update
+object from the target comparison extent `0x3EC2` to `0x3EB8`; a method
+declared only in the normal header failed exact compilation because the
+exact profile selects `ResultScreenExact.hpp`. Adding the identical method
+to that historical declaration restored the focused update to 1/1 exact.
+The complete header-dependent set covered 139 accepted units across 20
+sources. Controlled refresh changed 59 compiler-private label names in six
+units only after structural bytes, relocation positions/types, and target
+destinations agreed; an immediate replay passed 139/139 with zero refresh.
+The 59 manifest line changes alter no other field. A separate normal
+Scene Select update probe compiled to a 54,167-byte pinned-VC7.1 i386 COFF
+object. Exact and normal source paths were checked independently; no claim
+about runtime behavior follows from compilation.
+
+A subsequent cold aggregate replay passed **696/696 exact units across 88
+sources with zero refresh**. This confirms that the selected cursor-header
+method and the controlled relocation-label refresh preserve every configured
+exact unit; it is not a whole-image identity claim.
+
+A separate normal product build compiled all 88 pinned-VC7.1 i386 COFF
+objects and linked a 778,752-byte PE32 image (build-local SHA-256
+`96ba48f7a789afb2fda4ea34b7506dbae298146367a72b6c536dbe1a3b99a189`).
+This verifies normal compilation and linkage after the shared-header edit;
+neither the normal PE32 nor the exact-unit replay proves whole-image byte
+identity or runtime cursor behavior.
+
+### SEM-327 — share the front-end cursor and execute it natively as x86-64
+
+**Scope and target observations (2026-10-22).** Hash-attested disassembly of
+`Push @ 0x0041B660`, `Pop @ 0x0041B6E0`, `Move @ 0x0041B760`, and
+`ResultScreen::ResultScreen @ 0x004264B0` establishes the 0xD8 cursor's signed
+four-byte selection/count fields, saved arrays at +0x0C/+0x4C, depth at +0x8C,
+disabled entries at +0x90, wrap flag at +0xD0, and disabled count at +0xD4.
+The independent ResultScreen, Scene Select, Replay Browser, and front-end
+lifecycle consumers use the same cursor contract. Push writes a save slot,
+then saturates depth at 15; Pop decrements before restoring, with a floor at
+zero. Both clear disabled entries. Move wraps or clamps and retries disabled
+entries. SetCount does not clamp the current selection, and Set stores its
+argument unchanged when count is zero. Constructor initialization covers only
+current, count, depth, wraps, and disabled count; previous/history arrays must
+not be read before a caller initializes them.
+
+**Ownership and source.** `ResultScreenReplayCursor.hpp` is the one
+profile-independent declaration, depending only on scalar types and stddef;
+its layout assertions run under both VC7.1 i386 and native x86-64. The former
+normal/exact class duplicates are retired. `ResultScreenReplayCursor.inl`
+supplies the same Move/Push/Pop bodies at both original ResultScreen lexical
+emission sites. The existing ResultScreen and front-end allocations still own
+the embedded bytes; menu state handlers own selection/count/history lifetime,
+ResultScreen.cpp owns method emission, and exact/normal/native-test products
+consume the same owner and movement/history code. No new TU, selected layout,
+profile selector, global, or storage alias is introduced. The closed selected
+declaration baseline shrinks to 197 keys / 202 occurrences. The enclosing
+Scene Select/ResultScreen projections and their other profile splits remain.
+
+**Corrected construction claim and retained debt.** A controlled pinned-3077
+`/MT /EHsc /Gs /DNDEBUG /Zi /Gy /GF /Oi /Gr /Od /Ob1 /I src`
+plus build.py's `/DTH095_MATCH_EXACT` experiment
+removed the old tag constructor's unused `compilerStorage[0x18]`. The
+373-byte target constructor then matched only 289/313 comparable bytes:
+its frame shrank from 0x28 to 0x10 and 23 EBP-relative operands shifted.
+This proves a dependency of the inherited reconstruction on an inert local;
+it does not prove an original local or a semantic construction phase.
+REPLAY-018 is corrected accordingly. The canonical declaration contains no
+such local. The unchanged legacy overload body remains confined to the
+already selected `ResultScreenExact.hpp`; normal ResultScreen now uses the
+shared default constructor with the same initialized cursor values. That
+exact-only constructor body and the normal enclosing constructor are a
+retained boundary, not claimed body convergence. No new compiler-shaping
+storage was added. A natural exact-constructor replacement remains open.
+
+**Portable oracle.** `python3 scripts/check-portable-cursor.py` compiles the
+actual shared header and implementation with GCC 8.4.0, `-m64 -std=c++11 -O2
+-Wall -Wextra -Werror -pedantic -fsanitize=undefined
+-fno-sanitize-recover=all`, then executes the ELF x86-64 binary with a 15-second
+timeout. A pointer-width assertion requires a real 64-bit process. The test
+uses an independent modular/clamped model across counts 1..12, both wrap
+modes and offsets -25..25, plus the sixteen-disabled-entry boundary,
+count-zero Set, previous-selection tracking, nested save/restore, and depth
+saturation. It passes without UBSan findings and is mandatory in public CI.
+The semantic guard now requires the shared header/implementation and rejects
+restored class/body duplicates or platform/profile dependencies. This is a
+bounded modern compiler and behavioral oracle, not a modern game build or
+whole-game runtime validation. Invalid/zero-count Move, all-disabled or
+unreachable selections, signed arithmetic overflow, and Disable beyond the
+sixteen-entry caller contract are not hardened or newly accepted.
+
+**Validation.** Focused baseline exact ResultScreen replay passed 24/24 with
+zero refresh; the baseline normal ResultScreen object compiled independently.
+The converged exact object passed 24/24 after 29 compiler-private label
+refreshes in two units, each gated on unchanged full structural bytes,
+relocation positions/types, and target destinations.
+
+The cold aggregate command `python3 scripts/replay-exact-units.py
+--refresh-private-labels` passed **696/696 units across 88 sources**. It
+refreshed a further 30 compiler-private labels in four units; combined with
+the focused step, 59 identities in six units changed across ResultScreen,
+FrontEndController, HelpMenu, and SceneTexture. The canonical comparator
+rechecked each refreshed unit immediately. An independent HEAD/worktree
+manifest audit confirms that all other fields, including every relocation
+offset/type/target, remain unchanged. No extent, accepted count, or credited
+byte total changed.
+
+The separate `python3 scripts/build-whole.py` normal cold build compiled all
+88 i386 COFF objects and linked a verified 778,752-byte PE32 image (build-local
+SHA-256 `75da8c3e4d8ca77251513d92a56e66a1550cc3263512e1c94cd14c7af7abf481`).
+Normal compilation/linkage therefore includes the ordinary cursor constructor,
+independently of the exact-only phase body. `python3 scripts/ci.py` passed,
+including 83 workflow tests and the mandatory native x86-64 cursor execution;
+tracking, match-unit graph, semantic guards, generated progress, and whitespace
+checks passed. These results do not prove whole-image identity, whole-game
+runtime behavior, semantic completion, or a playable 64-bit game port.
+
+### SEM-328 — native-width pending texture buffers and shared advancement
+
+**Scope / observed target (2026-10-22).** Fresh hash-attested Japanese v1.02a
+queries cover `LoadSceneSelectionAssets @ 0x0044D0A0`, the pending-data region
+of `UpdateSceneSelect @ 0x00447D00`, complete front-end teardown `0x00445AA0`,
+and the distinct queue Pop/main-menu cleanup. The `fcNN.anm/fcNNb.anm` path is
+a three-slot pending channel separate from the nine mission-preview queues.
+The worker passes addresses at +0x63DC/+0x63F4 to FileSystem for lengths,
+stores its returned data pointers at +0x63D0/+0x63E8, and increments the count
+at +0x63CC only after the primary buffer succeeded. Secondary load failure
+can leave a null secondary pointer. The updater uploads the pair into texture
+slots 3/4 only when count equals 1; with a larger backlog it frees the oldest
+pair without uploading it. It frees/clears both slot-zero pointers, shifts the
+four columns inside critical section 4, clears slot 2, and decrements count.
+Game Start resets count without clearing the pointers; teardown independently
+checks all three slots rather than bounding release by count. Preserve these
+observed transitions; no ownership hardening or scheduler changes are implied.
+
+**Representation / four ownership axes.** `FrontEndPendingTextureData.hpp`
+now owns count plus three primary-pointer/size and secondary-pointer/size
+columns. Sizes/count remain `i32`; raw file buffers are `u8 *`. The two Scene
+Select headers, normal/exact asset and update views, and lifecycle view embed
+the same member at target +0x63CC. Integer-based pending layouts in the four worker/update views
+and casts around both worker file loads and both update texture/free calls are
+retired; lifecycle's count was previously hidden in its opaque prefix. Every
+outer i386 view pins size 0x34 and member offsets 0/4/0x10/0x1C/0x28. The
+shared owner contains no platform include, packing trick, selected layout,
+constructor, destructor, or new profile selector. Its native x86-64 layout is
+0x58 through ordinary pointer alignment, independently checked by the oracle.
+The 0x6514 front-end allocation owns physical storage; the asset worker
+publishes buffers, Scene Select consumes/frees/advances them, and lifecycle
+releases leftovers. Existing TUs retain behavior emission. Exact, normal, and
+native-test products consume one declaration; the enclosing selected views
+and unrelated source bodies remain separate debt. No authored/exact credit
+or accepted target extent changes. Both closed profile-debt baselines remain
+unchanged.
+
+**Compiler / shared source.** A natural `RemoveFront()` member-loop probe shrinks the
+exact updater from 16,066 to 15,835 bytes. A minimal pinned-3077 source with only the
+real pending member and two equivalent field/member advance functions confirms that `/Od
+/Ob1` emits a call to RemoveFront instead of inlining its loop. Full flags are `/MT
+/EHsc /Gs /DNDEBUG /Zi /Gy /GF /Oi /Gr /Od /Ob1 /I src`; canonical exact builds
+additionally define `TH095_MATCH_EXACT`. The rejected member abstraction is not
+retained. `FrontEndPendingTextureAdvance.inl` shares the original loop at both update
+call sites, using the caller's actual live `view` and `i` within its existing lock. It
+introduces no fake storage, extra view, alternate owner, or profile body. The
+exact/normal shift is the same source, although the enclosing texture/worker bodies
+still differ.
+
+**Native / normal oracle.** `scripts/check-portable-front-end.py` expands and
+renames the former cursor-only entry point; live navigation and CI use this
+name while historical SEM-327 commands remain tied to that earlier revision.
+It compiles the actual cursor code and pending owner/advance fragment as
+separate native x86-64 executables with `-m64 -std=c++11 -O2 -Wall -Wextra
+-Werror -pedantic -fsanitize=undefined -fno-sanitize-recover=all`. Pending tests
+require actual allocated buffers above UINT32_MAX, then execute the production
+shift for one, two, and three pairs, including null secondary data. They verify
+pointer identity/content, size association, cleared tails, decremented count,
+and the live loop-index result. Both executables pass without UBSan findings.
+These are sequential component oracles, not graphics, worker, or whole-game
+runtime validation. Canonical-header guards reject pointer truncation or
+size/count widening and require the same owner/shift in all consumers.
+
+**Corrected adjacent finding / retained unknowns.** FRONT-030 records that
+`SceneValueQueue::Pop @ 0x00450F60` copies sixteen following dwords, reading the
+already-decremented count on its last iteration, and returns the post-shift
+front. Main-menu target calls at 0x00447361/0x004473A4 forward that value to free
+at 0x00447373/0x004473B6. Earlier broad pop-and-free wording did not prove
+release of the old first payload and is corrected in the live KB/source map.
+No queue algorithm, pointer-channel type, leak conclusion, or ownership repair
+is accepted here. The array-boundary/metadata transfer and its integer versus
+pointer channels are the next bounded port blocker. Payload file formats,
+worker synchronization, outer controller convergence, and the retained exact
+cursor construction debt remain open.
+
+**Focused validation.** Baselines passed 10/10 exact producer/update/lifecycle
+units plus 4/4 coordinator units without refresh; the three normal baseline
+objects compiled separately. The typed owner passed all 14 affected units
+after 18 private-label-only refreshes in two units. Shared advancement then
+cold-replayed the same 14/14 with zero refresh. Public CI passed both native
+executables and 84 workflow tests. Aggregate and normal product results follow.
+
+The frozen-source aggregate `python3 scripts/replay-exact-units.py
+--refresh-private-labels` passed **696/696 exact units across 88 sources**.
+It refreshed twelve additional private labels in two units; together with the
+focused step, thirty compiler-private identities changed in four units across
+FrontEndController, HelpMenu, and SceneTexture. Every refresh required complete
+structural bytes, relocation positions/types, and target destinations to agree,
+followed immediately by the canonical strict comparison. A separate HEAD versus
+worktree manifest audit confirms every other field is unchanged. No comparison
+extent, accepted count, or authored byte credit changed.
+
+The separate normal `python3 scripts/build-whole.py` cold-compiled all 88 i386
+COFF objects and linked a verified 778,752-byte PE32 image (build-local
+SHA-256 `8948fef621438ea9b4ee7ce1227462d87bf1d2df3d2d6d3bb627e3d18d604fa0`). This validates current normal compilation/linkage,
+independently of the exact-selected worker/update bodies. Tracking, match graph,
+semantic guards, generated progress, whitespace checks, and public CI pass.
+No whole-image byte identity, worker/graphics behavior, semantic-completion
+percentage, or playable 64-bit game is claimed.
+
+
+### SEM-329 — bounded raw queue storage and one shared Push/Pop body
+
+**Scope / target observations (2026-10-22).** The separate mission-preview
+queue family remains a port blocker after SEM-328's pending-texture channel.
+Fresh hash-attested Push/Pop queries at `0x00450DD0/0x00450F60` confirm their
+78/91-byte extents and the unusual state transition in FRONT-030. Push appends
+while count is below capacity; at capacity it overwrites the final payload
+and returns the resulting count. Separate worker/refresh publication helpers
+instead drop an insertion when full; they are not replaced by Push. Pop first
+decrements count, copies source words 1..16 to destination words 0..15, and
+returns the new front. Source word 16 is the updated count, not another data
+entry. The count/capacity locations stay +0x40/+0x44. Main-menu and teardown
+still pass the post-shift result to free as observed; no lifetime repair or
+ordinary FIFO interpretation is introduced.
+
+**Representation / four ownership axes.** `SceneValueQueue.hpp` replaces both
+Scene Select declarations with one profile-independent array of eighteen real
+four-byte `SceneQueueWord` objects. Metadata occupies words 16/17; sixteen
+payload words precede it. The source-first assignment now copies actual
+objects inside one array, instead of projecting `SceneValueQueueCopyValue`
+onto `i32` storage and indexing beyond the sixteen-element payload array.
+`SceneQueueFrontMemberView` and `FrontEndPointerQueueView` also retire. Both
+Scene Select headers and all nine lifecycle members embed the same 0x48-byte
+owner; existing producers, consumers, resets, and capacity publications use
+its named metadata indices. The shared constructor preserves lifecycle's
+clear-and-capacity-16 initialization before the outer front-end clear. Size
+and offset assertions run in both i386 and native x86-64 compilations. This
+is an evidence-backed representation of word operations; the original source
+declaration remains Unknown.
+
+The front-end allocation owns storage. Worker, scene-update, coordinator, and
+lifecycle retain their existing transition responsibilities. The original
+SceneSelectController TU retains method emission through one
+`SceneValueQueue.inl` included at both historical body sites. Exact, normal,
+and native-test products compile the same queue declaration and methods;
+surrounding body/view splits remain separate debt. No new profile directive,
+selected type, assembly, fake storage, copied instruction bytes, or accepted
+extent is introduced. The selected-declaration baseline shrinks from 197 keys /
+202 occurrences to **194 / 199**, and the broader selector baseline loses two
+lifecycle drain branches. Historical inert compiler-storage locals in the
+surrounding phase wrappers remain debt.
+
+**Minimal compiler oracle.** A whole-object byte-copy/memcpy alternative emits 93 bytes
+for Pop: its destination-first intrinsic chronology saves/restores ESI. It is rejected.
+A minimal actual eighteen-word-array source produces **78/78 Push and 91/91 Pop** exact
+structural bytes, with no relocations, under pinned VC7.1 build 3077. Its flags are `/MT
+/EHsc /Gs /DNDEBUG /Zi /Gy /GF /Oi /Gr /Od /Ob1 /I src /DTH095_MATCH_EXACT`. The same
+ordinary assignment is used in production.
+
+**Native / normal oracle.** `scripts/check-portable-front-end.py` now executes
+three production components. `SceneValueQueueTest.cpp` compiles the actual
+header and shared methods as x86-64 with `-m64 -std=c++11 -O2 -Wall -Wextra
+-Werror -pedantic -fsanitize=undefined -fno-sanitize-recover=all`. An independent
+eighteen-dword model explicitly inserts decremented count into slot 15 and
+compares all words, return values, Size, and Front. Cases cover count 0..16,
+capacity 1..16, signed boundary payloads, stale words, constructor/outer-clear
+states, repeated saturation, and a full drain. At empty, the stale first raw
+word can be 15 while Front/Pop return zero; the oracle preserves that target
+state. All three native executables pass without UBSan findings. Raw queues
+remain 32-bit storage even in this test. Existing pointer-to-i32 publication
+and pointer-valued callers require a separate typed transport/domain/lifetime
+audit; this batch does not make those channels portable or prove their frees
+safe for every possible count. Integer selectors and lengths must stay
+four-byte values.
+
+**Validation.** Before edits, the five affected source objects passed all
+19/19 canonical units without refresh and compiled separately under the normal
+pinned profile. After convergence, the same **19/19 exact units** passed;
+complete structural/relocation checks justified canonical Pop receiver symbols
+at the lifecycle destructor's offsets 0x13B/0x16C (both REL32 to 0x00450F60).
+This retires the historical alternate decoration without changing either
+call's destination. Eighteen compiler-private labels in two units refreshed
+separately. The frozen-source cold aggregate then passed **696/696 exact units
+across 88 sources**, refreshing twelve additional private identities in two
+units. A HEAD-versus-worktree manifest audit proves that all other fields,
+relocation positions/types/targets, and accepted extents are unchanged. The
+combined thirty private changes affect four units in FrontEndController,
+HelpMenu, and SceneTexture; the two public receiver retags are recorded
+separately. Public CI passes **85 workflow tests** and all three native
+oracles. Semantic guards protect this raw word representation and the retired
+projections, without naming unproved pointer ownership domains.
+
+The separate normal `python3 scripts/build-whole.py` cold-compiled **88/88
+pinned VC7.1 i386 COFF objects** across two profiles and linked/verified a
+**778,752-byte PE32/i386 GUI** with build-local SHA-256
+`ddb41f95cc66cdcf5389bc3dfc6ac44db75f00ef184582cf6ce662ee0f1e5849`. This validates normal
+compilation/linkage independently of the exact-selected surrounding bodies.
+Target identity, tracking, match graph, generated progress, semantic guards,
+and whitespace checks pass. Counts remain 1,880 provisional / 697
+source-present / 696 exact; `claims.csv` remains header-only. Builds use one
+idle CPU (3), nice 10, and serial VC7.1 invocations. Generated objects, PDBs,
+native/PE binaries, maps, and Python caches are cleared after verification;
+compact evidence stays private. Semantic reconstruction remains active and
+incomplete; full-game portability and pointer-channel lifetime closure are
+not established by these component tests.
+
+
+### SEM-330 — native address transport for mission-preview queue words
+
+**Scope / target evidence (2026-10-22).** Fresh attested disassembly of
+`LoadSceneSelectionAssets @ 0x0044D0A0`, the preview consumer in
+`UpdateSceneSelect @ 0x00447D00`, `UpdateMainMenu @ 0x00446A50`, and teardown
+`0x00445AA0` closes the representation of the two address channels, while
+leaving reachable lifetime domains open. The complete nine-channel map and
+instruction anchors are in `FRONT_END_PREVIEW_PROTOCOL.md`. The worker loads
+primary/secondary mission files, publishes five independently bounded result
+columns under critical section 4, and then advances requests. A missing
+secondary is a real null item, paired with zero length on the negative path.
+The wait normally gates on primary-data count being zero, but each stop test
+branches into publication. A permanent one-item count invariant is therefore
+unproved. This matters when choosing a representation for Pop's metadata
+transfer; no ordinary pointer-FIFO assumption is accepted.
+
+**Representation / ownership.** `ScenePreviewDataQueue.hpp` owns eighteen
+real uintptr_t words for groupPreviewDataQueue / scenePreviewDataQueue in all
+seven outer views. A word may contain an address or copied count metadata;
+Pop explicitly returns raw uintptr_t rather than promising a valid pointer.
+Target i386 storage stays 0x48, metadata +0x40/+0x44. Native x86-64 storage is
+0x90, metadata +0x80/+0x88: metadata slots follow address-word width, while
+their values stay in the logical i32 domain 0..16 and Size returns i32. This
+is an explicit word protocol, not a selected sixteen-pointer/count layout.
+Seven selector/length queues retain four-byte SceneValueQueue words. Buffer
+locals in both UI bodies become u8 pointers; lengths/selectors remain i32.
+The worker's former pointer-to-i32 publication is retired. Original declaration
+and ZUN naming remain Unknown.
+
+The front-end allocation owns physical storage. Worker, UI, coordinator, and
+lifecycle retain their respective publication/use/reset/release responsibilities.
+Both controller profiles include the same address Pop implementation; both
+worker profiles include shared native-address and null publication fragments.
+The existing Pop phase wrapper becomes a template for its same five call sites;
+its historical compiler-storage local is unchanged and remains debt. No new
+inert local, fake return, aliasing projection, assembly, selected declaration,
+or TH095_MATCH_EXACT/DIFFBUILD directive is introduced. Both closed selector/
+declaration baselines remain unchanged. Enclosing views and surrounding body
+splits remain separate debt; shared component acceptance does not accept all
+of their normal/exact implementations.
+
+**Compiler oracles.** A minimal ordinary sixteen-pointer queue with separate
+count/capacity and a final metadata store emits 103 bytes versus target 91. An
+eighteen-address-word representation matches all 91 bytes with no relocations under
+pinned VC7.1 build 3077 and `/MT /EHsc /Gs /DNDEBUG /Zi /Gy /GF /Oi /Gr /Od /Ob1 /I src
+/DTH095_MATCH_EXACT`. An unsigned count test instead changes target JLE to JBE; the
+maintained source explicitly interprets count as i32. An initial typed-null argument
+materializes an extra pointer temporary, enlarging the worker from 3,070 to 3,081 bytes
+and its frame by four. An explicit null publication restores the target immediate-zero
+store without that temporary. The negative natural forms are not retained.
+
+**Release boundary.** Normal Scene Select reads/frees the old primary front
+(and secondary on the nonnegative path) before advancing queues and discarding
+Pop returns. Main-menu and teardown instead free Pop's post-shift return.
+These remain distinct target contracts. The native oracle captures a one-item
+zero-tail trace and a synthetic sixteen-item trace returning count metadata 15;
+it never frees synthetic metadata. This is conditional state evidence, not
+proof of runtime reachability, a leak diagnosis, or authority to repair the
+original cleanup. Worker-stop interleavings and actual count/lifetime domains
+are the next bounded lane.
+
+**Native oracle.** The fourth executable in `scripts/check-portable-front-end.py`
+compiles the actual owner, Pop, and both publication fragments as x86-64 with
+`-m64 -std=c++11 -O2 -Wall -Wextra -Werror -pedantic -fsanitize=undefined
+-fno-sanitize-recover=all`. Actual buffers above UINT32_MAX retain identity and
+contents through publication/front reads, and a read/free-before-Pop transition
+releases real owned buffers. An independent model compares all eighteen words
+and returns over counts 0..16, capacity 1..16, full drops, null secondary,
+complete drains, and captured teardown arguments. Pointer width and the narrow
+integer queue / Size API are asserted. All four native tests pass with no
+UBSan findings; worker threads, D3D, modern outer layout, and a 64-bit game are
+not validated.
+
+**Focused validation.** Before edits, the five sources passed 19/19 canonical
+units with zero refresh and separately compiled their five normal objects.
+All nineteen modified original units then matched complete structural bytes
+and target relocation destinations. Six call decorations at unchanged REL32
+positions now name ScenePreviewDataQueue::Pop, whose emitted 91-byte body also
+matches the same target. The additional canonical unit
+`scene-preview-address-queue-pop` makes that second source instance replayable;
+it adds a comparison, not a target function, extent, or authored byte credit.
+Focused strict replay passed **20/20 comparisons across five sources**, after
+18 compiler-private label refreshes in two units. Public CI passes **86 workflow
+tests and four native x86-64/UBSan executables**. Aggregate and independent
+normal-product receipts follow.
+
+The frozen-source aggregate `scripts/replay-exact-units.py
+--refresh-private-labels` passed **697/697 comparisons across all 88 sources**.
+Twelve additional compiler-private labels refreshed in two units; combined
+with the focused gate, 30 private identities changed in
+four units across FrontEndController, HelpMenu, and SceneTexture. A separate
+HEAD-versus-worktree manifest audit confirms that the six verified receiver
+retags, those private identities, and the one additional same-address comparison
+are the only changes. Every other unit field, extent, relocation offset/type,
+and target destination is unchanged. Authored exact credit remains **696
+functions / 336,486 bytes**; no comparison count is a semantic percentage.
+
+The separate normal cold build compiled **88/88 pinned VC7.1 i386 COFF
+objects** across two profiles and linked/verified a **778,752-byte PE32
+GUI**, build-local SHA-256 `35bbda19482799b73782e088fe793409bf51252b57f0dd6b2e34cfe8a723c5e5`.
+Both normal-selected Pop bodies independently compare 91/91 bytes with zero
+relocations; the existing ICF link folds their two source symbols to normal
+image address 0x00443F00. This is normal-product ownership evidence, not a
+whole-image comparison or recovery of the original class spelling. Both
+bounded negative probes were replayed serially after aggregate completion:
+typed-null worker remains 3,081 bytes and the unsigned count test remains
+90/91 bytes. No negative result receives exact credit.
+
+Target identity, tracking, match graph, generated progress, semantic guards,
+and whitespace checks pass. Native compiler identity/flags and frozen input
+digests are recorded privately. All VC7.1 builds ran serially on one idle CPU
+(1), nice 10; generated objects, PDBs, native/PE binaries, maps, and Python
+caches are cleared after receipts are saved. Protected user-owned files remain
+untouched. Semantic reconstruction remains active-incomplete. Native address
+transport is accepted for this component; thread/count/lifetime closure and
+modern whole-game portability remain open.
+
+
+### SEM-331 — shared native-width worker lifecycle and typed Win32 boundary
+
+**Scope / target observations (2026-10-22).** Fresh hash-attested queries cover
+Stop `0x0041BB20`, Start `0x0041BBA0`, folded constructor `0x00454E50`,
+Supervisor launch/stop `0x004255B0/0x00425640`, distinct ThreadClose
+`0x00425150`, and the full front-end coordinator `0x00445E80`. The field owner
+was already unified by SEM-303; its fixed 24-byte assertions and repeated
+lifecycle implementations still blocked a modern compiler oracle. The full
+state/caller/storage map is in `WORKER_LIFECYCLE.md` and linked from the preview
+protocol. This batch closes the common layout/state source, not reachable
+preview queue counts or real threaded lifetime safety.
+
+**Accepted behavior / unknowns.** Start first stops the previous run, installs
+the callback, publishes active=1/exitSignal=0, invokes the begin API, and stores
+its returned handle. A zero creation result has no cleanup/failure branch.
+Stop on zero handle changes nothing; otherwise it publishes exitSignal=1/
+active=0 before waiting 200 ms. Only WAIT_TIMEOUT repeats, with the same pair
+and Sleep(1). Every non-timeout status closes/clears handle and callback,
+ignoring close failure; thread ID and opaque bytes remain. Thus active is not
+a liveness/join proof, the timeout is not a total deadline, and return from Stop
+does not universally establish successful termination. ThreadClose instead
+closes/clears under critical-section lane 6 without waiting or clearing the
+callback/exit signal. No error handling or target transition is repaired.
+Bidirectional exit meaning, secondary worker business role, callback ABI,
+ordinary cross-thread i32 accesses, and reachable preview lifetime/count domains
+retain their existing boundaries/unknowns.
+
+**Representation / ownership.** `ReplayScanWorker.hpp` has one declaration:
+native handle and callback pointers, four-byte thread ID/exit/active, and four
+opaque bytes. Pointer-relative assertions preserve target i386 size 0x18 and
+establish native x86-64 size 0x20 without selected layouts. `RuntimeAbi.hpp`
+provides integer-pointer availability and Microsoft x86 callback spelling on
+appropriate compilers. Three distinct storages remain distinct: standalone
+input worker 0x004C4658 and Supervisor's primary/secondary +0x648/+0x7A0.
+Main/Supervisor own physical storage; the common worker type owns its method
+contract, while caller callbacks still own job publication and cleanup.
+`ReplayScanWorkerBehavior.inl` supplies constructor/destructor/Start/Stop at
+both original emission sites in ReplayScanWorker.cpp. Exact Supervisor wrappers
+and historical global/reference aliases remain surrounding source debt. No
+new profile selector, selected declaration, fake storage, assembly, or authored
+extent is introduced; both closed debt baselines remain unchanged.
+
+**Compiler / API boundary.** The constructor's four initialization stores match all 53
+target bytes in a minimal pinned-VC7.1 build-3077 probe. It shares the
+already-inventoried PbgArchive constructor address; the additional canonical
+`replay-scan-worker-constructor` recipe adds a comparison, not another target function
+or byte credit. A separate minimal typed BeginWorkerThread probe matches Start's
+complete 87-byte body and both REL32 positions/destinations (+0x0B to 0x0041BB20, +0x45
+to 0x00485BA3). Therefore production uses an ordinary typed inline function in
+`ReplayScanWorkerWin32.hpp`, not a begin-call macro. Both production profiles use this
+same Win32 binding. It retains the target's direct void/fastcall callback conversion
+into the CRT unsigned/stdcall slot; it does not pretend to implement a portable dispatch
+ABI. A separate minimal native compiler probe rejects that direct cast under
+-Werror=cast-function-type. The native state fixture supplies a typed begin API and
+never invokes the cast; no warning suppression or incompatible indirect call is used in
+the oracle. Pinned flags are `/MT /EHsc /Gs /DNDEBUG /Zi /Gy /GF /Oi /Gr /Od /Ob1 /I src
+/DTH095_MATCH_EXACT` for exact probes.
+
+**Native oracle.** The public front-end driver now runs five x86-64 executables.
+The worker test executes the actual common lifecycle with API fixtures under
+`-m64 -std=c++11 -O2 -Wall -Wextra -Werror -pedantic -fsanitize=undefined
+-fno-sanitize-recover=all`. It checks native opaque handle tokens above 4 GB,
+real allocated user arguments above 4 GB, callback identity, narrow scalars,
+restart ordering, zero-handle no-op, 0..3 repeated timeouts and several distinct
+non-timeout results, ignored close failure, creation failure, completion before
+begin returns, idempotent zero-handle Stop, destructor dispatch, and retained
+thread ID/opaque bytes. These are sequential API/state traces, not real OS
+handles, callback dispatch, scheduling, joins, synchronization, or data-race
+freedom. Full modern-thread/backend acceptance and a modern game product remain
+open. The native header and shared state code are accepted only within this
+bounded scope.
+
+**Focused validation.** The original worker object passed 5/5 exact before
+edits and compiled separately in the normal pinned profile. Shared lifecycle
+and the typed binding pass **6/6 canonical comparisons with zero private-label
+refresh**. Public CI passes **87 workflow tests and five native x86-64/UBSan
+executables**. The owner guard rejects handle truncation, scalar widening,
+fixed native size, profile-selected layout, and duplicate core bodies. An
+initial aggregate passed 698/698 while refreshing 350 compiler-private
+identities in 23 units across 13 sources. Final frozen-source aggregate and
+normal-product receipts follow.
+
+The final typed-binding source was frozen and cold-replayed independently:
+**698/698 comparisons across all 88 sources, with zero private-label refresh**.
+A HEAD-versus-worktree audit confirms exactly one added constructor comparison
+plus 350 compiler-private symbol changes in 23 units across 13 sources. Every
+old unit field, extent, relocation position/type, and target destination is
+unchanged; there are no public ABI retags. Authored exact credit remains
+**696 functions / 336,486 bytes**.
+
+A further source/layout audit identifies the next concrete port barrier:
+ReplayBrowserExitSignal still uses an eight-byte prefix and writes requested
+at +8 through an overlay of the real worker. The native worker now has threadId
+at +8 and exitSignal at +12. A private offsetof-only probe confirms the mismatch
+without invoking a cast or writing the wrong object. Retiring that projection
+and migrating Request @ 0x0041BB00 to the canonical worker is the next bounded
+batch; current work does not accept those native callers.
+
+The independent normal cold build compiled **88/88 pinned VC7.1 i386 COFF
+objects** across two profiles and linked/verified a **778,752-byte PE32
+GUI**, build-local SHA-256 `00b3a43394423b1dbd49cac6e59dc6d20831cc8106df845ddb1be206763f915a`.
+All four normal-selected core bodies independently reproduce their target
+bytes and every relocation (53 + 19 + 124 + 87 bytes). The normal link folds
+ReplayScanWorker and PbgArchive constructors to reconstructed-image address
+0x0043ce60; the target comparison remains 0x00454E50. This is
+normal ownership/compiler closure, not whole-image identity or threaded runtime
+validation. Tracking, generated progress, match graph, semantic guards, public
+CI, and whitespace checks pass. One CPU (1), nice 10, and serial VC7.1 builds
+were used; generated objects/binaries/maps/PDBs and Python caches are cleared
+after compact receipts are saved. Protected user-owned paths remain untouched.
+Semantic reconstruction remains active-incomplete.
+
+Final staged whitespace validation caught and removed one trailing blank line
+in the shared behavior file. All preceding bytes/program tokens are identical;
+6/6 affected exact comparisons, the normal worker object/four target bodies,
+and all five native oracles were rechecked after that cleanup.
+
+### SEM-332 — canonical exit requests without a fixed-offset worker projection
+
+**Scope / target observations (2026-10-22).** The retained replay-exit view
+used an eight-byte prefix plus requested and normal production cast the real
+worker to it. After SEM-331 made the worker native-width, that prefix would
+address threadId at native +8 instead of exitSignal at +12. Fresh hash-attested
+disassembly reconciles the complete setter at `0x0041BB00..0x0041BB14`: it
+stores only 1 at this+8 and returns, with no relocation. ReplayBrowser's call
+at `0x0044E35C` and Scene Select's at `0x0044ADE2` independently load receiver
+`0x004C4CB8`, the actual primary worker at Supervisor +0x648. Exactly these two
+callers are reported. Independent exit-field xrefs retain the established
+bidirectional request/completion interpretation; no new active/liveness or
+business role is inferred.
+
+**Representation / four ownership axes.** `ReplayScanWorker::RequestExit`
+now supplies that single store in the profile-independent shared behavior.
+Both replay headers' partial ReplayBrowserExitSignal declarations, the global
+alias, the normal reinterpret_cast overlay, and DIFF's duplicate storage are
+retired. Both normal and exact Scene Select/ReplayBrowser callers request exit
+on their actual embedded worker; no local replacement view or selected body
+is added. Main/Supervisor retain physical storage and distinct lifetimes.
+ReplayScanWorker owns semantic request behavior and emits the 21-byte method
+from its existing object through both shared include sites. The old comparison
+moves from ReplayBrowser.cpp to ReplayScanWorker.cpp at the same target address;
+original target translation-unit ownership remains Unknown. Normal worker
+emission now directly includes Main.hpp/Global.hpp for its actual Supervisor
+dependency. Enclosing UI views, Supervisor wrappers, and Help aliases retain
+their documented surrounding source boundaries. Exact replay is not acceptance
+of those differing normal bodies.
+
+**Compiler / relocation evidence.** A minimal clean pinned-VC7.1 build-3077 probe
+matches all 21 bytes without relocation. The three affected sources passed 11/11 strict
+comparisons before editing and again after migration. Worker now owns seven comparisons,
+browser three, Scene Select update one. Two call REL32 identities move from the partial
+Request method to canonical RequestExit at unchanged positions and destination
+`0x0041BB00`. Two DIR32 receiver identities move from the proxy base `0x004C4CB8` with
+object addend 0 to canonical Supervisor base `0x004C4670` with actual COFF addend
+`0x648`. Their complete effective target address stays `0x004C4CB8`; byte comparison and
+relocation resolution cover the entire enclosing functions, not just the setter. The
+target candidate/function credit and imported boundary are unchanged.
+
+**Native oracle / guard.** The existing worker fixture executes 32 actual
+shared RequestExit calls: zero or high native handle, active 0/1, four prior
+signal values, and repeated requests. Each sets exitSignal=1 and preserves
+thread ID, active, handle, callback, and opaque bytes, with no API event. The
+fixture never executes the retired type-punning overlay. It uses the actual
+canonical header/shared body under native x86-64/UBSan, so this checks the
+native field action rather than only an offset formula. Existing core failure,
+timeout, restart, and completion traces remain covered. The closed worker guard
+requires the one-store shared method and four real receiver calls and rejects
+the retired type/global throughout production source. This does not execute
+real OS threads, legacy callback dispatch, scheduling, or synchronization.
+
+**Debt and profile limits.** No profile selector/declaration, adapter, assembly,
+padding, or fake storage is introduced. Removing the proxy declaration and
+two selector directives shrinks the closed selected-declaration baseline from
+194 keys / 199 occurrences to **193 / 198**, and selectors from 270 / 708 to
+**269 / 706**. The worker also compiles in DIFF. The two surrounding caller
+DIFF builds already failed before this batch on missing RuntimePressedButtons,
+RuntimeResultMenuInput, and RuntimeInputCurrent helpers; after editing they
+produce exactly the same diagnostic messages (2 browser, 11 Scene Select).
+No DIFF caller acceptance or unrelated input repair is claimed. Exact and
+normal are independently validated below. Portable thread backend, ordinary
+cross-thread i32 accesses, historical callback conversion, unknown storage,
+secondary worker business role, and reachable preview count/release domains
+remain open.
+
+**Frozen-source aggregate.** Cold canonical replay passes **698/698 comparisons
+across all 88 sources**, refreshing 350 compiler-private identities in 23 units
+across 13 sources only after complete structural/relocation proof and strict
+replay. A separate baseline-commit audit confirms exactly the single same-address
+unit move, two reviewed method retags, two reviewed data base/addend migrations,
+and those private labels. All remaining fields, extents, profiles, relocation
+positions/types, and destinations are unchanged. All 254 tracked production
+inputs and modified scripts/tests retain their frozen hashes. The five mapping/
+source/exact ledgers change only the request identity at 0x0041BB00; imported
+boundaries, origin ledger, header-only claims, authored credit **696 functions /
+336,486 bytes**, and the **698-comparison** count remain stable.
+
+**Independent normal / final gates.** A separate cold build compiles **88/88
+pinned VC7.1 i386 COFF objects** across two profiles and links/verifies a
+**778,752-byte PE32 GUI**, build-local SHA-256
+`15fb70925a9f832f971977c1009311aa32df4272d9d18bd80af171bf56f7182a`. The five normal-selected shared core bodies independently
+reproduce all **304 target bytes and every relocation** (constructor 53,
+destructor 19, request 21, Stop 124, Start 87). Normal caller COFF inspection
+finds one direct RequestExit call per UI body, immediately receiving canonical
+`g_Supervisor +0x648`; this does not claim target identity of the other normal
+UI code. The normal link emits the request from ReplayScanWorker.obj, contains
+no retired proxy symbol, and folds worker/PbgArchive constructors at normal
+image 0x0043CE40. Build-local addresses and hashes are not original-image identity.
+
+Final public CI passes **87 workflow tests and five native x86-64/UBSan
+executables**. Tracking, generated progress, canonical match graph, semantic
+guards, and whitespace checks pass. CPU 1, nice 10, and serial VC7.1 builds
+were used. Compact target/probe/aggregate/normal/native/input-hash and
+manifest/ledger receipts are saved privately; generated build objects, binaries,
+PDBs, maps, and Python caches are cleared before checkpoint. Protected user-owned
+paths are untouched. Semantic reconstruction remains active-incomplete; the
+next bounded work is preview cancellation/publication and independent caller
+count/release evidence, with Help aliases tracked separately.
+
+### SEM-333 — declared asset receiver and shared cancellation-to-publication waits
+
+**Scope / target observations (2026-10-22).** Fresh hash-attested disassembly
+covers asset worker `0x0044D0A0..0x0044DC9D`, the coordinator, main-menu cleanup,
+and lifecycle destructor. The nonnegative/negative preview waits start at
+`0x0044D762/0x0044D9EB`; both read the primary data count, sleep 10 ms if nonzero,
+and check Supervisor bit 7, controller bit 5, then the worker exit word. Each
+break enters the publication block at `0x0044D7BE/0x0044DA47`, never a callback
+return or cancellation cleanup. Empty waits skip those predicates. Best Shot's
+two result waits use the same ordered checks. Callback completion remains
+active=0 then exitSignal=1 at `0x0044DC85/0x0044DC8F`. Main-menu and teardown
+still free Pop's post-shift return; UI retains its distinct old-front release.
+No scheduler, free policy, queue transition, or error handling is repaired.
+
+Independent fresh producer queries cover WindowProc `0x00420CF0`,
+StartupThread `0x004242B0`, RefreshSceneSelection `0x0044BBD0`, the complete
+Scene Select update, and front-end constructor/initialization. Message 0x10
+branches to the bit-7 OR at `0x00420DF0`; startup failure sets the same bit at
+`0x00424496` before active=0/exit=1. Scene Select independently sets local bit 5
+before requesting the primary worker handshake. The three inputs remain
+distinct; the legacy receivedCloseMsg spelling does not imply an exclusively
+window-message producer. Original identifiers and whole-game interleavings
+remain Unknown.
+
+**Representation / four ownership axes.** Both local SceneSelectionAssetView
+definitions, including the exact worker's duplicate anonymous flag layout,
+are retired. Worker locals consume SceneSelectControllerView from the selected
+SceneSelect header, already used by its UI. Normal binds the active void pointer
+at that owning call site; exact uses its declared controller pointer directly.
+This removes a third controller projection, not the remaining exact/normal
+controller split or the enclosing allocation's unresolved C++ lifetime/view
+boundaries. Existing pending/queue/flag/history offsets are checked against
+that declaration. Front-end allocation retains storage responsibility; worker
+owns result waiting/publication and UI/lifecycle retain their distinct release
+transitions. Supervisor close reads use canonical SupervisorFlags::receivedCloseMsg
+in each profile. The retained exact Supervisor view exposes the already-proved
++0x444 flags subobject by splitting its existing opaque prefix; normal uses the
+actual Main.hpp owner and no longer casts a fixed +0x444 address. No additional aggregate,
+selected declaration, selector, or invented padding is added.
+
+The first aggregate exposed a real compatibility collision at MusicRoom.cpp:
+including canonical SupervisorFlags through Scene Select met the legacy
+Supervisor.hpp declaration with the same name. That nine-bit type is now
+LegacySupervisorFlags, including only its assertion and member type; its field
+set, width, 0x364 compatibility owner, and semantics stay distinct. It is not a
+profile-selected declaration baseline entry. The canonical name now has exactly
+one declaration; no layout or protocol is merged to silence the compiler. The
+failed aggregate is retained as a negative receipt, and a fresh aggregate is
+required after this header repair.
+
+**Shared source / compiler evidence.** SceneSelectionAssetWaitCancellation.inl shares
+the three ordered break statements across all four waits in both profiles.
+ScenePreviewDataWait.inl shares the complete positive/negative preview wait. A clean
+pointer-argument template with ordinary inline and the same template with force-inline
+each emit 3,170 bytes for the target 3,070-byte worker; neither is accepted. Statement
+sharing retains original expressions and lifetime frontiers without extra function
+parameters, assembly, inert locals, or a new profile body. The existing
+compilerStorage[4]/[8] phase locals are historical debt and are not legitimized by this
+batch.
+
+The actual controller-owner probe reproduces all 3,070 bytes and all 115
+relocation positions/types/destinations. The final worker source passes **1/1
+canonical strict comparison with zero refresh**. A separately compiled normal
+worker is byte-for-byte and relocation-for-relocation identical to its pre-edit
+normal baseline, including five canonical g_Supervisor +0x444 close-field reads.
+This is not target identity of the differing normal alias bindings/body. Exact
+validates its own source; target control flow, normal dataflow, and the shared
+native oracle independently support the normal transition meaning.
+
+**Native oracle / profile limits.** The sixth public native executable runs
+the actual shared preview wait, cancellation statements, and pointer publisher
+under x86-64/UBSan with real allocated buffers above 4 GB. An independent
+branch-trace model checks 128 combinations of initial counts 0/1/2/16, all
+three stop inputs and combinations, first/second-sleep injection, and positive/
+negative nonzero exit signals. It covers empty/no-predicate behavior,
+Sleep-before-stop order, native local-stop mask 0x20 with retained neighbors,
+close/local short-circuit of the exit read, final
+publication after cancellation, and full-queue drop. A further empty-queue case
+starts with all stop inputs asserted yet still publishes. A constructed local
+one-item state with a staged load becomes two items when cancelled without
+consumption; this is a conditional protocol trace, not proof of whole-game
+reachability or a global bound. The fixture owns real flag/queue components,
+not a fake native controller ABI, and neither launches threads nor frees raw
+post-shift metadata. Actual scheduling, joins, atomics, callback ABI, reachable
+counts, and release responsibility remain open.
+
+Strict native compilation also exposed redundant semicolons after
+DIFFABLE_EXTERN invocations in FrontEndGlobals.hpp: the macro already supplies
+them. Removing those three caller semicolons makes the real flag owner usable
+under -pedantic -Werror without warning suppression or another declaration.
+The bounded guard preserves the selected controller receiver, typed close
+reads, ordered wait exits, and shared routes; negative tests reject early return,
+a different flag, and an inverted exit predicate. Pending/address guards now
+check five actual declarations plus the worker's controller consumption rather
+than requiring the retired projections. The closed declaration baseline
+shrinks **193 keys / 198 occurrences to 192 / 197**. Selector debt stays
+**269 / 706**; target counts, boundaries, function names, origins, source/exact
+credit, and all existing recipes retain their meaning.
+
+**Frozen-source aggregate and audits.** After the legacy-name repair, a fresh
+cold replay passes **698/698 comparisons across all 88 sources**. That run
+refreshes six remaining private labels; the full baseline-commit audit counts
+**30 private identities in four units across three sources** including the
+proved updates from the earlier partial run. No public ABI retag occurs.
+Every remaining recipe field, compared extent, compiler profile, relocation position/type,
+and destination stays unchanged. All function/mapping/source/exact/origin
+ledgers and header-only claims are byte-identical to the previous checkpoint;
+credit stays **696 functions / 336,486 bytes**, with **698 comparisons**.
+Production inputs remained frozen throughout this final replay; the separately
+recorded validation-only update adds a real native bit-5/neighbor encoding check.
+
+A minimal strict native include probe independently identifies the next owner
+barrier: SupervisorFlags.hpp's anonymous struct is rejected by -pedantic -Werror.
+Current wait tests inject the Supervisor close read and execute the actual
+FrontEndControllerFlagBits/queue statements; they do not accept the Supervisor
+flags header or whole Main/controller ABI natively. The next bounded portability
+lane is a standard C++ representation of that canonical four-byte flags owner,
+proved against pinned VC7.1 and native physical-bit encoding while preserving
+LegacySupervisorFlags as a separate nine-bit compatibility family. Historical
+Help aliases and preview global count/release domains remain separate work.
+
+**Independent normal product / final gates.** The separate cold normal build
+compiles **88/88 pinned VC7.1 i386 COFF objects** across two profiles and
+links/verifies a **778,752-byte PE32 GUI** with zero unresolved symbols,
+build-local SHA-256 `0b302f1de62d6498093a570230e00cf2a265e9bd690a5113dbdbc29ecb7ffd0f`. Its freshly built asset worker remains
+**3,082 bytes**, with every byte and relocation identical to the pre-edit
+normal baseline and five canonical close-field reads; the target/exact worker
+is 3,070 bytes. The five shared ReplayScanWorker core bodies independently
+reproduce their 304 target bytes and all relocations. No whole-image identity,
+native Main/controller ABI, real worker scheduling, or cleanup safety is claimed.
+
+Final public CI passes **88 workflow tests and six native x86-64/UBSan
+executables**. Tracking, generated progress, canonical graph, closed debt/owner/
+protocol guards, and whitespace checks pass. CPU 1, nice 10, and serial VC7.1
+builds were used; generated objects/binaries/maps/PDBs and Python caches are
+cleared after compact receipts are saved. Protected user-owned files remain
+untouched. Semantic reconstruction stays active-incomplete.
+
+### SEM-334 — standard runtime flags and direct canonical bit access
+
+**Problem / representation.** The canonical SupervisorFlags header failed strict
+native C++ on its anonymous struct and exposed alternate raw/bitfield union
+members. Three Background/Enemy projections reinterpreted that same live word.
+The owner is now a plain standard C++ struct of fourteen unsigned bitfields,
+with one four-byte representation and no raw member, inactive union member,
+whole-word accessor, or flags cast. It is shared by every existing canonical
+parent declaration; no layout/profile branch or additional runtime owner is
+introduced. Original source declaration and unproved inherited names remain
+Unknown; this accepts a selected physical representation, not every English role.
+
+**Target facts / conservative naming (2026-10-22).** Fresh hash-attested queries
+cover constructor 0x00426350, StartupThread 0x004242B0, front-end load thread
+0x00445980, WindowProc, InitializeInput, the bit-9 producer 0x00425EF0, and
+Background/Enemy destructors 0x00402330/0x004154E0. Constructor writes bit 6 and
+ORs bit 8 at 0x00426428 after zeroing the 0x7BC object. Successful startup clears
+bit 8 at 0x0042445A. No independent accepted consumer establishes the inherited
+scoreBackupPending business role. The canonical field is therefore unknownBit8,
+including both Main bodies' clearer; the separate LegacySupervisorFlags keeps
+its old spelling. Other inherited names are not newly validated. Source inventory
+and 62 global-word reference rows are private evidence, not an exhaustive claim
+about all possible indirect runtime accesses or unused bits.
+
+The bit-9 OR at 0x004261BF and independent reads at
+0x004023BA/0x00402414/0x00415626 establish one word/bit across result restart
+and resource retention. Background.cpp's unused view, BackgroundLifecycle's
+view and two casts, and EnemyManagerUpdate's view/cast are retired. The latter
+no longer selects a different bit-9 spelling by profile. Every consumer reads
+canonical resultRestartActive without inventing another resource flag.
+
+**Four ownership axes.** Physical storage remains the embedded flags word at
+Supervisor +0x444 / target 0x004C4AB4; the 0x364 legacy family retains its distinct
+nine-bit LegacySupervisorFlags. The canonical type owns the word/field contract;
+Main/lifecycle own the observed producers and the existing subsystem callers
+retain their transitions and resource responsibilities. Emission remains in
+the same six directly changed objects and the existing front-end typed word
+facade. That facade is an exact/DIFF declaration, not additional normal storage.
+Both runtime profiles use the same header and member operations; surrounding
+parent declarations and differing function bodies remain documented debt.
+
+**Compiler / interface evidence.** A clean private flat-header constructor probe
+reproduces all 255 target bytes and every relocation, including typed bit-8=1.
+No memcpy helper, parameter, assembly, inert local, padding, or profile adapter
+is needed. Initial direct baselines pass 102/102 canonical comparisons across
+six sources and all six normal objects compile. The first changed direct replay
+passes 102/102 with 70 proved private-label updates in three units.
+
+Front-end load wait now uses one receivedCloseMsg expression in every profile. Its
+existing exact facade declares canonical SupervisorFlags instead of u32; the verified
+201-byte body retains all relocations and only the +0x2A DIR32 symbol changes from
+scalar decoration to the shared class decoration, at the same target 0x004C4AB4 and zero
+addend. This single reviewed public type retag is recorded in the canonical recipe. The
+final 102/102 direct replay needs no further private refresh. Raw-member removal briefly
+exposed the old DIFF numeric-macro dependency during this batch; the completed typed
+macro contract compiles with DIFFBUILD. That intermediate failure is not labeled
+pre-existing, and no broader DIFF caller acceptance is claimed.
+
+**Independent native oracle.** The seventh public executable includes the actual
+production header under x86-64 GCC 8.4.0, -std=c++11 -O2 -Wall -Wextra -Werror
+-pedantic and UBSan. It requires size four, word alignment, standard layout and
+trivial copyability. An independent mask model checks all 8,192 low-thirteen-bit
+combinations under three upper-span patterns: 24,576 words and 638,976 isolated
+0/1 field writes, preserving every neighboring bit, plus upper-span updates.
+Snapshots use memcpy of object representations; no inactive union or integer
+reference to a bitfield object is used. The test verifies this target/native ABI
+pair; bitfield allocation is not claimed portable to every compiler or endian.
+
+The existing asset-wait fixture now owns a real SupervisorFlags instance and
+reads receivedCloseMsg from it, retaining bit 6, structural bit 8 and all upper
+noise through all 129 wait/publication traces. It still supplies the outer
+Supervisor read API; full parent layout, OS threads, memory ordering, and queue
+reachability/release remain unaccepted. Existing flags, state-machine, and ABI
+claims are not promoted to whole-game portability by these component tests.
+
+**Guards / debt.** Owner guards reject raw/union overlays, reinterpret accessors,
+the unproved bit-8 role and retired flags views. Negative tests cover those
+restorations and narrowed bit widths. Two EnemyManagerUpdate selector sites
+and the front-end close-body selector are removed; the closed selector baseline
+shrinks from 269 keys / 706 occurrences to 269 / 703. The selected-declaration
+baseline stays 192 / 197. No new selector/declaration site or target credit is
+introduced. Final aggregate and separate normal-product receipts follow.
+
+**Frozen aggregate / complete audit.** Cold replay passes **698/698 comparisons
+across 88 sources**, refreshing 280 remaining private labels in 20 units after
+the direct probes. The full baseline-commit audit totals **350 private labels
+in 23 units across 13 sources**, plus exactly the reviewed front-end word-type
+retag at +0x2A / 0x004C4AB4. Every other recipe field, offset/type, target,
+extent and profile is unchanged. All 261 frozen source/script/test inputs are
+unchanged. Mapping/function/origin/source/exact ledgers and header-only claims
+are byte-identical to baseline b5e06e8; authored credit stays **696 functions /
+336,486 bytes**, with **698 configured comparisons**.
+
+**Independent normal product / resolved-reference audit.** A separate cold build
+compiles **88/88 pinned VC7.1 i386 COFF objects** across two profiles and
+links/verifies a **778,752-byte PE32 GUI**, build-local SHA-256
+`96a6e28f36b6d617496bd4c7ad7c88845290fcb49a43b609ceb944933d8ce379`, with zero unresolved symbols. All **132 named normal function roots** and **14 private function entries**
+in the six directly changed objects preserve every pre-edit byte and entry
+offset. A recursive comparison of **274 referenced code/data/EH section
+graphs** preserves every relocation offset/type/addend and resolved reference;
+104 compiler-private spellings change only after destination bytes, offsets
+and reference graphs are proved equal. Uninitialized COFF storage is compared
+as zero-filled virtual data, not as file-offset-zero header bytes.
+
+The exact-only BackgroundSupervisorView viewport and PhotoEnemyEclManagerView
+context symbols are absent from both normal objects and recorded separately;
+they are not treated as missing normal implementations or normal target credit.
+This compares real normal definitions rather than assuming every exact adapter
+name exists in that profile. Normal pre/post equality is not whole-body target
+identity. Native type/field evidence and target dataflow supply the independent
+semantic support for the changed normal operations.
+
+Final CI passes **89 workflow tests and seven native x86-64/UBSan executables**.
+Tracking, generated progress, match graph, owner/debt/protocol guards, and whitespace
+checks pass. CPU 1, nice 10 and serial VC7.1 builds were used. Protected user-owned
+files are untouched. Semantic reconstruction remains active-incomplete.
+
+### SEM-335 — retire detached primary-worker signal aliases
+
+**Problem / scope.** Help names obscured a shared, bidirectional worker handshake;
+normal production reached it through two global i32 references, while exact
+Help/Replay/Photo/front-end callbacks used eight detached scalar spellings. The
+35 accepted comparisons in seven source objects are the bounded scope. Every
+selected callback and snapshot now accesses canonical Supervisor::replayScanWorker
+fields directly. SceneSelectionAssetsLoadComplete is renamed to
+SceneSelectionAssetsExitRequested, and FrontEndHelpLoadSnapshot becomes
+PrimaryWorkerActiveSnapshot. Both return the original full i32 snapshot. No
+worker lifetime, scheduling, cancellation branch, callback ABI or release policy
+is changed. The existing operation-owned compilerStorage phases are untouched
+historical debt; this batch adds no padding, assembly, selector or adapter.
+
+**Target evidence (2026-10-22).** Fresh hash-attested Ghidra checks and read-only
+queries cover LoadSceneSelectionAssets 0x0044D0A0 (3,070 bytes), Help load
+0x004525D0 (88), front-end coordinator 0x00445E80 (2,969), main menu
+0x00446A50 (3,299), Photo load 0x00417D20 (335), front-end load thread
+0x00445980 (201), replay scan 0x00450C30 (403), and StartupThread
+0x004242B0 (532). Independent ANM consumers 0x00443070/0x004432E0 and
+worker RequestExit/Stop/Start 0x0041BB00/0x0041BB20/0x0041BBA0 supply the
+other side of the protocol. Direct global xrefs return 19 exit-word and 14
+active-word rows; this is not an exhaustive indirect/runtime-access claim.
+
+The worker is at Supervisor +0x648 / target 0x004C4CB8. Its exit word is
+Supervisor +0x650 / 0x004C4CC0, active is +0x654 / 0x004C4CC4. Five selected
+callback families have seven completion paths that store active=0 then
+exitSignal=1 before returning; StartupThread already has two canonical paths.
+Scene Select reads exit at 0x0044D0EE/0x0044D446/0x0044D55E/0x0044D7A5/
+0x0044DA2E, then publishes at 0x0044DC85/0x0044DC8F. Help publishes at
+0x00452610/0x0045261A. The coordinator's independent active gates remain
+separate from StopReplayScan. Start clears exit and arms active; Stop/request
+also write exit. A nonzero exit value therefore does not prove successful
+loading, and active=0 does not prove an OS join. TH08's owner-field approach
+corroborates the method; its different legacy offsets, handle-based running
+predicate and CreateThread behavior are not transferred to TH095.
+
+**Four ownership axes / profiles.** Supervisor retains the one primary-worker
+allocation and its lifetime. ReplayScanWorker owns the common native-width
+layout and handshake; callbacks/coordinator retain their observed transitions.
+Method and callback emission remains in the original seven objects; only the
+two obsolete normal reference definitions and DIFF scalar definitions disappear.
+Exact/normal outer bodies and Supervisor wrappers remain separate debt. Both
+profiles now use the same canonical worker fields; no new view or storage is
+introduced, and the standalone input and secondary workers remain distinct.
+Unknown opaque bytes, secondary business role, inherited weak flag roles and
+full parent/controller ABI remain open.
+
+**Compiler and relocation evidence.** The pre-edit baseline passes 35/35
+canonical comparisons and all seven normal objects. A private natural asset
+worker probe adds canonical Main.hpp and replaces only the scalar aliases with
+real member operations; all 3,070 bytes and 115 relocations remain structural
+exact. The first probe's helper rename lacked the matching included-fragment
+rename and failed to compile; the complete candidate passes. No acceptance is
+attributed to that intermediate diagnostic. The final direct canonical replay
+passes 35/35 with 24 proved private-label changes in three units.
+
+Before manifest mutation, complete structural comparisons cover all 35 units. For each
+of 26 reviewed public DIR32 rebases, the actual COFF addend is +0x650 or +0x654 against
+canonical Supervisor base 0x004C4670. Base plus addend equals the prior target
+0x004C4CC0/0x004C4CC4, at the same relocation offset/type. The previous strict scalar
+baseline proves its old zero addend. No destination is solved by reading a new target
+address into the recipe.
+
+**Native field oracle / guard.** The existing wait executable now contains a
+real ReplayScanWorker, constructed/destructed by the shared lifecycle with zero
+handle. Its getter reads exitSignal at native +12, while nonzero threadId at
++8, active=-7, callback and four opaque bytes remain intact through all 129
+traces. An incorrect fixed +8 read is distinguishable by the independent event
+model. A separately compiled mutation reading native +8 threadId instead of
++12 exitSignal is rejected at runtime (return 1), while the unmodified fixture
+passes. Any thread API call fails this bounded fixture. The seven native
+x86-64/UBSan programs pass; this remains sequential field/layout evidence, not
+a portable OS backend, actual scheduling, join or race validation.
+
+Guards preserve the canonical getters and ordered completion stores, reject
+retired aliases/manifest spellings, and test wrong-member, alias, wrong-value
+and reversed-order mutations. The two existing header guards now accept a
+header with no conditional at all, retaining their rejection of declarations
+placed after a conditional. Four selector occurrences retire: both
+FrontEndGlobals conditions, Help's DIFF scalar definition and worker's normal
+reference-definition condition. Closed selector debt shrinks 269/703 to
+266/699; selected-declaration debt remains 192/197. Final aggregate and normal
+product receipts follow.
+
+**Frozen aggregate / final public gates.** Cold canonical replay passes
+**698/698 comparisons across 88 sources**, with zero further private-label
+updates. The full baseline-commit audit counts **24 private labels in three
+units/two sources** plus the **26 reviewed public data rebases**. Every other
+recipe field, compare extent, profile, relocation offset/type and destination
+stays unchanged. All 300 frozen source/script/test inputs remain unchanged.
+Mapping/source/origin/exact and header-only claims ledgers are byte-identical
+to baseline 87b5d6f; authored credit stays 696 functions / 336,486 bytes.
+
+Final public CI passes **90 workflow tests and seven native x86-64/UBSan
+programs**. Target/tracking, match graph, whole-build graph, closed declaration/
+selector/owner/protocol guards, generated progress and whitespace checks pass.
+Normal-product and cleanup receipts follow.
+
+The independent compiler-owned EH audit also passes: **57/57 canonical
+parents, 72 unique cleanup actions and 81/81 provenance-exact references**
+from the cold exact objects. This verifies associated cleanup bodies and
+pre-existing relocation provenance separately from the parent-function matches;
+it adds no authored target credit.
+
+**Independent normal product / binding closure.** The separate cold normal
+build compiles **88/88 i386 COFF objects** across two profiles and links a
+verified **778,752-byte PE32 GUI**, SHA-256
+`9fd4e6b26132e1944c4c808923b5cffe71c11298de0a9a394b87d0ea36bd25dd`,
+with zero unresolved symbols. Of 45 remaining named normal function roots in
+the seven direct objects, code changes occur only in the intended seven
+callbacks/coordinator readers. The other 38 roots and 66 recursively referenced
+code/data/EH section graphs retain bytes, entry offsets and reference bindings
+up to those changed callback boundaries, with 12 proved private spelling
+changes. All 26 direct signal references bind canonical Supervisor fields.
+
+The first normal audit correctly exposes two additional deleted compiler-owned
+initializers, _$E1 and _$E3, rather than silently treating function sets as
+identical. Each 15-byte body only stores Supervisor base plus +0x650/+0x654
+into its obsolete reference slot; neither writes the worker field itself. The
+eight-byte reference storage and both four-byte .CRT$XCU registrations disappear
+with those definitions. The completed audit verifies those bytes and
+relocations separately, excludes only these proved obsolete initializers, and
+then compares all remaining roots/graphs. The final linked map contains neither
+Help reference symbol. No Supervisor/worker initializer or lifetime is removed.
+
+The five actual normal callback extents now also match their target diagnostic extents:
+asset 3,070, Help 88, front-end 201, replay 403 and Photo 335 bytes. A separate
+supplementary normal compiler/semantic oracle compares all **4,097 bytes with 182
+independently bound relocations**. It uses existing per-function canonical anchors,
+unique repository anchors, and already-documented ABI-027/077/MAIN-030 data owners; the
+remaining callable names must be exported by their existing ledger-designated normal
+TUs. It does not accept a target-field-solved address as an independent binding. This
+adds no canonical recipe or exact ledger credit. The different normal
+coordinator/main-menu bodies remain separate; neither full-product identity nor native
+parent/game ABI is inferred.
+
+CPU 1, nice 10 and serial VC7.1 builds were used. All build/test handles were
+observed terminal before clearing generated objects, PE/native binaries, PDBs,
+maps and Python caches. Compact receipts are retained privately; protected
+user-owned files, verified target, toolchains and Ghidra project are untouched.
+Semantic reconstruction remains **active-incomplete**. The next bounded
+portability lane is the CRT callback signature/argument boundary, keeping
+cross-thread memory ordering and actual joins separate from callback evidence.
+
+### SEM-336 — typed worker launch transport and callback declarations
+
+**Problem / target boundary.** Canonical worker callbacks are void/fastcall,
+while the CRT entry slot is unsigned/stdcall. Target Start 0x0041BBA0 passes
+the stored pointer directly at 0x0041BBDF/0x0041BBE4. Fresh attested CRT
+dispatch 0x00485B0E pushes the stored argument at 0x00485B77, calls the entry
+at 0x00485B7A and passes EAX to endthreadex at 0x00485B7D/7E. The reconstructed
+callbacks instead home ECX and return without popping a stack parameter. The
+raw conversion is an emission fact, not a type-safe portable call contract.
+All seven callback targets, Start/wrappers and begin/dispatch/exit CRT bodies
+were queried read-only after module attestation. No original callback return
+meaning or whole-game OS exit-code usage is inferred.
+
+**Shared callback declarations.** Input 0x004238E0 and StartupThread
+0x004242B0 never consume their parameter homes and access the global Supervisor.
+Their previous Supervisor* parameter required two additional incompatible
+registration casts. Both definitions and all three TH095 parent declarations
+now take void* with the same fastcall convention and parameter identifier; the
+registrations pass the functions directly. Main's input launcher still passes
+the Supervisor address, startup still passes its coordinator argument, the
+front-end passes its controller, and the remaining task loaders pass null.
+No argument routing or callback body is changed. The 0x364 legacy declaration
+is a distinct family and receives no new acceptance. WorkerCallback names the
+one canonical callback type, without changing worker size/layout or Start ABI.
+The two ledger signatures are refined without changing mapping/origin/exact
+state, address or extent.
+
+**Normal transport / four ownership axes.** WorkerThreadStart is a new normal
+platform launch allocation, not a target overlay or second worker layout. It
+holds the callback and argument in real native-width fields. Normal allocation
+uses nothrow new; allocation failure returns zero with no thread. Creation
+failure starts no callback and leaves release responsibility with the creator.
+Success transfers ownership to the typed unsigned/stdcall entry, which copies
+both values, deletes the context, then calls the void/fastcall callback with
+its true argument type. The entry's unsigned zero is a deliberately defined
+normal CRT completion status, not a recovered original return, worker flag or
+successful-loading result. Allocation failure is an additional normal launch
+failure condition; Start retains the target's active=1/exitSignal=0/no-handle
+state rather than inventing a repair. The successful creator never accesses
+the context after the begin call, because the entry may already have released
+it. unknown010 and the three worker lifetimes remain untouched.
+
+The canonical worker owns layout and common lifecycle statements. Main owns
+the standalone input worker; Supervisor retains its separate primary/secondary
+storages. The per-launch transport owns only its temporary callback snapshot.
+WorkerThreadStart.inl supplies one shared transport implementation for the
+normal Win32 binding and native fixture; ReplayScanWorker.cpp retains method
+emission. The existing exact file-top include route selects the selector-free
+ReplayScanWorkerWin32Emission.hpp. This confines the historical conversion to
+a named exact adapter; no profile directive, selected declaration or layout is
+added. This platform-binding split is explicit debt, while the five-method
+worker core and all callback declarations remain shared.
+
+**Compiler evidence.** Before edits, the direct baseline passes 55/55 canonical
+comparisons and both normal objects compile. A private full Main experiment
+preserves target input/startup bodies and both registration functions. The
+first diagnostic used the old Supervisor* decorated names after compilation;
+correct void* names pass. Complete production-object diagnostics then cover
+all 55 units and prove two definition plus three relocation retags, including
+the startup EH handler name, at unchanged target positions/destinations.
+The final direct canonical replay passes 55/55, refreshing 25 private labels
+in one unit.
+
+A minimal pinned-3077 object keeps legacy Start at all 87 target bytes and both
+relocation positions. The natural typed transport emits Start 68 bytes, a separate
+168-byte launch routine and a 61-byte CRT entry. Disassembly proves the latter consumes
+its stack parameter, loads ECX for the callback, returns unsigned zero and emits RET 4.
+An earlier malloc transport was only a private probe; the accepted normal transport
+constructs/deletes an actual C++ context with nothrow new. Strict native GCC rejects the
+legacy incompatible function-pointer conversion under -Werror=cast-function-type; no
+diagnostic suppression is introduced. These independent failures/successes establish the
+narrow binding/emission boundary. Exact replay never accepts the new normal Start
+through the legacy adapter.
+
+**Native runtime oracle.** An eighth x86-64/UBSan executable compiles the actual
+shared context transport and worker core with strict C++11 and pthread support.
+Eighteen combinations cover allocation failure, begin failure, early completion
+before begin returns and deferred completion, crossed with two callbacks and
+null/actual allocated user pointers, plus both null-callback cases above 4 GB. The contexts themselves must
+also reside above 4 GB. Successful cases use real host std::thread dispatch and
+join before checking fixture/user results; callbacks never access worker flags.
+The fixture poisons/deletes released contexts, requires exactly one release
+before user code, verifies callback identity after the worker slot is edited
+and retains opaque bytes. This proves the bounded dispatch/ownership contract,
+not real Win32 execution, a portable game backend, flag memory ordering,
+callback exceptions, game scheduling or OS join correctness. Existing
+RequestExit/Stop failure and preview-publication semantics remain unchanged.
+
+Guards preserve the native typed packet, snapshot/release/call order,
+allocation/creation/success ownership and cast-free canonical registrations.
+Mutation tests reject truncated arguments, callback-slot loss, post-release
+packet reads, missing release and reversed success/failure release conditions.
+Selector debt remains 266 keys / 699 occurrences and selected declarations
+remain 192 / 197. Aggregate and independent normal-product receipts follow.
+
+**Frozen aggregate / public gates.** Cold replay passes **698/698 comparisons
+across 88 sources**, with zero additional private-label refresh after the direct
+pass. Full baseline audit records two callback-definition and three related
+relocation retags (including startup EH), all at the same addresses/offsets,
+plus **25 private labels in one Main unit**. Every other recipe field, extent,
+profile, relocation type and destination remains unchanged. All 304 frozen
+source/script/test inputs remain unchanged. Only two ledger signature strings
+are refined; mapping/origin/source/exact state and header-only claims remain
+unchanged from d1f23eb, with no added target credit.
+
+Public CI passes **91 workflow tests and eight native x86-64/UBSan programs**.
+The independent compiler-owned EH audit passes **57 canonical parents,
+72 unique actions and 81/81 provenance-exact references**. Target/tracking,
+match/whole-build graph, closed protocol/debt/owner, progress and whitespace
+gates pass. Independent normal-product and cleanup receipts follow.
+
+**Independent normal product / complete direct-object audit.** The cold normal
+build compiles **88/88 i386 COFF objects** across two profiles and links a
+verified **778,752-byte PE32 GUI** with zero unresolved symbols, SHA-256
+`f92d473e410e6a91fdd50e363a6dc1ceb75d21594d79ddaeec03c4b2aaf98acb`.
+The actual Main/worker objects contain 62 pre-existing named function roots.
+Under the documented callback signature normalization, only Start intentionally
+changes code. The other 61 roots and 150 recursively referenced code/data/EH
+section graphs preserve bytes, entry offsets and reference bindings up to that
+changed Start boundary. The two added normal launch/entry helpers are recorded
+separately, rather than assumed to exist in the original target or baseline.
+The final map contains neither retired Supervisor* callback signature.
+
+Normal Main acceptance rests on this independent normal comparison plus target
+parameter/caller evidence, not on the exact-selected Main body. Normal Start acceptance
+rests on its actual normal compile/link, pinned typed-entry ABI evidence and shared
+transport/core host-thread oracle. The separate exact legacy adapter is not used as
+semantic acceptance of typed launch behavior. Compiler flags, object ownership and
+worker/parent layout remain unchanged; this adds no whole-image identity, Windows
+runtime execution or playable port claim.
+
+CPU 1, nice 10 and serial VC7.1 builds were used. After all build/test/audit
+handles returned terminal success, generated objects, PE/native binaries, PDBs,
+maps and Python caches were cleared. Verified target, toolchains, Ghidra project
+and protected user-owned files are untouched. The next bounded lane is ordinary
+i32 exit/active access and its ordering/atomic-port contract. Semantic
+reconstruction remains **active-incomplete**.
+
+The bounded KB maintenance also retires stale MAIN-042 projection/field-selector
+claims and REPLAY-020's unconditional “joins” wording. ABI-093 now records the
+normal typed transport versus exact conversion boundary. Those corrections use
+the existing Stop timeout/failure evidence and current canonical owner; they
+introduce no new target semantics or join claim.
+
+**Final invalid-entry review.** CRT begin at 0x00485BA8..0x00485BBE
+explicitly rejects a null entry before allocation, writes errno=0x16 (EINVAL)
+and returns zero without modifying the thread ID. The initial 16-case fixture
+covered only valid callback pointers and missed this distinction. The final
+normal transport forwards a null callback to the real begin binding with the
+original argument and ID output pointer, bypassing context allocation. This
+preserves CRT validation/error state rather than launching a wrapper that
+would later call null. Two additional native cases verify EINVAL, no allocation
+or callback, unchanged ID/opaque data and target armed flags: 18 cases total.
+All relevant gates are rerun from the final freeze; earlier receipts are kept
+under first-pass names and are not treated as acceptance of this final edge.
+The previously cleaned baseline objects are reconstructed from immutable HEAD
+tracked source archives for the independent final normal comparison.
+
+**Final NULL-callback gates / actual CRT execution.** After that correction,
+the complete final 304-input freeze again passes 698/698 cold exact comparisons
+with zero private refresh, 88/88 normal compile/link, 91 workflow tests, all
+eight native programs (including 18 transport cases), the 57-parent/81-reference
+EH audit and tracking/graph/protocol/progress checks. The independent normal
+comparison is repeated against baseline Main/worker objects rebuilt from
+immutable d1f23eb tracked sources. It again proves 61 unchanged roots/150
+reference graphs and only the intended Start change, plus the two new helpers.
+The final helpers are 168-byte launch / 61-byte CRT entry, with Start still
+68 bytes. Earlier first-pass receipts are retained with their own names.
+
+A separate private console probe includes the actual production Win32 binding and shared
+core, compiles/links with the attested VC7.1 build 3077, and executes under Wine against
+the actual CRT and Win32 APIs. Four cases cross two fastcall callbacks and null/non-null
+arguments; real WaitForSingleObject succeeds, the arguments/results match,
+GetExitCodeThread reports the adapter's unsigned zero, and worker Stop closes the
+handle. Two null-callback cases independently return zero with EINVAL and unchanged ID,
+keeping active=1/exitSignal=0. Callback code never touches worker flags; even after the
+successful OS wait they remain armed until Stop. All six cases pass. This supplements
+the native ownership/failure fixture with concrete CRT/Win32-under-Wine execution; it
+does not accept native Windows game scheduling, shared-flag races, every wait/close
+failure, or a whole-game portable product.
+
+Final generated build artifacts, rebuilt baseline source copies/archive and
+Python caches are cleared only after every final handle is terminal. Compact
+receipts retain the immutable baseline revision/archive digest for reproduction.
+All 304 source inputs remain frozen; protected files/target/tools/Ghidra are
+untouched. CPU 1 and nice 10 remain in force. The checkpoint stays
+**active-incomplete**.
+
+### SEM-337 — shared atomic access for worker handshake words
+
+**Scope and target evidence.** Close the explicit authored exitSignal/active
+access family on the one canonical ReplayScanWorker declaration. Fresh
+hash-attested target disassembly covers common RequestExit/Stop/Start, Main
+OnUpdate/StartupThread/ThreadClose, ANM preload, front-end gates, scene assets,
+replay, Help and PhotoGameTask. Preserve request versus completion, separate
+storages, full signed words and the distinct store orders; active=0 is not a
+join, and exit=1 can be a caller's request. No layout, extent, origin, source
+presence or target-exact credit is added. Secondary role and opaque bytes stay
+Unknown. Queue payload ownership and the actual portable OS backend stay open.
+
+**Minimal compiler experiment and shared source.** The pinned VC7.1 3077
+compiler recognizes _ReadWriteBarrier as a zero-instruction intrinsic; it does
+not recognize _ReadBarrier. The private full-core candidate preserves all five
+worker bodies, including 21-byte RequestExit, 124-byte Stop and 87-byte exact
+Start. A first private include setup failed because the production emission
+header also brought in a second worker declaration; correcting the private
+include route resolved it. This was not an emission mismatch or source exception.
+
+WorkerSignalAccess.hpp now supplies individual acquire reads into existing i32
+snapshots and release stores. Its Microsoft x86/x64 backend combines volatile
+aligned words, compiler fences and the documented hardware memory ordering;
+GCC/Clang use __atomic builtins. This is an explicit implementation contract,
+not a claim that volatile alone is synchronization. No assembly, copied bytes,
+new profile selector, selected layout, emission adapter or artificial temporary
+is introduced. Original source volatility is Unknown. Existing snapshot locals
+retain their real meanings and target homes. All explicit common/primary-worker
+reads and writes use this API, including Main's indirect read and direct close.
+The class remains target 24/native 32 bytes with native-width addresses and
+unchanged narrow ID/opaque storage. The previous typed-CRT binding split remains
+separate debt.
+
+**Independent normal/native evidence.** Pre-change direct replay passes 96/96
+units and captures nine normal object baselines. The candidate direct replay
+also passes 96/96 after structurally proved private-label refresh. Independent
+normal comparison covers all 116 actual named function roots, three private
+function entries and 259 reachable code/data/EH section graphs in those nine
+objects: bytes, entry offsets and reference bindings are unchanged, allowing
+only private names. Normal-only receivers/helpers are checked as emitted rather
+than assumed equal to exact-only identities.
+
+The ninth public GCC 8.4 x86-64/UBSan component program uses actual transport,
+shared core and atomic API with real host threads. Six signed-word values retain
+neighboring fields. Sixty-four cancellation cases hold the callback before
+completion; sixty-four publication cases read the ordinary payload only after
+observing the callback's release to active and hold the thread open across both
+flag publications. Stop is called after those observations and the fixture joins
+before teardown. Separate fixture gates avoid changing the production worker
+layout. Existing component tests retain timeout/failure/early-entry coverage.
+These tests do not accept other shared game fields, competing payload writers,
+repeated-run ownership, all OS waits or whole-game race freedom. An optional
+TSan build failed to link because libtsan_preinit.o is absent; no TSan runtime
+result is claimed. Public CI passes 92 workflow tests and nine native programs.
+
+The first full cold replay passes **698/698 comparisons across 88 sources**.
+Together with the direct pass, the baseline manifest audit records **350 private
+labels in 23 units**; public symbols, extents, profiles, all other recipe fields,
+and relocation offsets/types/destinations are unchanged. The first aggregate
+itself refreshes 301 labels in 19 units after the direct pass's 49 in four.
+
+**Final frozen gates and product.** Cold replay from the fixed recipes passes
+**698/698 across 88 sources**, with zero further refresh. All 298 frozen source,
+script and test inputs remain unchanged. The separate normal build compiles
+**88/88 i386 COFF objects** across two profiles and links a verified **778,752-byte
+PE32 GUI**, zero unresolved symbols, SHA-256
+`7ad4a683b707fe2f6fee94d0044754570d048f6c698ec3326cbca81340baa14b`.
+The independent comparison is repeated against those actual product objects:
+all 116 named roots, three private function entries and 259 reference graphs
+retain code, offsets and bindings, with 58 private spellings changed. Exact-only
+receiver identities remain recorded separately. Compiler-owned EH audit passes
+57 canonical parents, 72 actions and 81/81 provenance-exact references, adding
+no authored credit. No mapping, origin, source-present, exact or claim state changes.
+
+The final private console compiles/links with attested VC7.1 build 3077, includes
+the production Win32 binding/core/signal API and executes real CRT threads under
+Wine. Target /Od /Ob1 and optimized /O2 /Ob1 each pass 64 cancellation/publication
+cases: payload becomes visible through the callback's flag release, the callback
+remains open through observations, then returns unsigned zero and completes an
+actual successful wait before Stop closes. All 128 cases pass. This does not
+establish native Windows game scheduling, MSVC x64, other CPUs or all OS failures.
+
+CPU 1, nice 10 and serial VC7.1 jobs were used. Target, toolchains, Ghidra and protected
+files remain. The next bounded lane is preview caller/count/lifetime evidence across
+cancellation, publication and release. The phase remains **active-incomplete**.
+
+### SEM-338 — atomic scene queue words and explicit payload acquisition
+
+**Question and scope.** The canonical worker flag API does not synchronize the
+queue counts polled outside critical section 4. Close the explicit runtime word
+access family across all nine channels, retaining real 18-word storage, signed
+scalar versus native address widths, count/capacity and the target's unusual
+Pop/release behavior. Fresh hash-attested target queries cover Push 0x00450DD0,
+Pop 0x00450F60, worker 0x0044D0A0, update 0x00447D00, main menu 0x00446A50,
+destructor 0x00445AA0 and refresh 0x0044BBD0. No original source volatility or
+original identifier is inferred. No target extent, origin, source or exact
+credit is added; all caller count/lifetime and cancellation conclusions retain
+their previous limits.
+
+**Shared implementation.** SceneQueueWordAccess.hpp supplies typed atomic
+status loads, release stores and payload acquisition after each positive count
+test. Both canonical queue layouts/backing fields remain unchanged. All explicit
+word reads/writes/resets and Pop copies use this access contract, including the
+metadata read that enters payload slot 15. Increments/decrements are not given
+an atomic RMW contract. Mutators still need the existing lock or an exclusive
+phase; word atomicity does not make a multiword publication transactional or
+make a returned word an owned pointer. Construction's bulk zeroing stays
+exclusive. Storage remains owned by the front-end allocation, semantic word
+contracts by the two queue owners, and methods by both existing controller TU
+emission sites. Exact/normal remain 88-source products; the standalone native
+component is a separate build product.
+
+The Microsoft x86/x64 backend uses actual-type volatile scalar references,
+compiler barriers and aligned ordinary-memory accesses; GCC/Clang use typed
+atomic builtins. This is an explicit compiler/platform contract, not ISO
+volatile synchronization. The pinned VC7.1 copy binding uses real four-byte
+word-object assignment between barriers. The same exact/normal compiler uses
+that binding; other backends copy the scalar atomically. No selected class,
+new reconstruction-profile selector, assembly, aliasing view, artificial local
+or padding is added. Existing selector/declaration debt baselines are unchanged.
+
+**Falsified alternatives and direct evidence.** Minimal probes preserve 78-byte
+Push and both 91-byte Pop instances. Scalar-field copies emit 93-byte Pop;
+real-word copies preserve 91. A pre-load compiler fence in Size introduces
+pointer argument homes and grows the complete worker from 3,070 to 3,181 bytes
+(frame 0x2B4 to 0x2D4). Status snapshots do not require acquisition; the final
+API uses atomic status reads and places acquisition at the payload edge,
+preserving the complete worker without forcing homes. The failed experiments
+remain private evidence, not accepted source alternatives. Replaying all three
+minimal variants against immutable aad1764 owner-header snapshots reproduces
+all nine expected outcomes, including both rejected 93-byte scalar copies.
+Input digests and full commands are preserved independently of the live headers.
+
+Before editing, all 20 direct units pass and five independent normal objects
+are captured. Final direct replay passes 20/20; independent normal comparison
+covers all 31 named roots, one private entry and 56 reachable code/data/EH
+section graphs, retaining bytes/entry offsets/bindings under 21 private names.
+Exact-only receiver identities are recorded separately rather than assumed
+emitted in normal. Public CI passes 94 workflow tests and ten native programs.
+
+The tenth x86-64/UBSan program executes actual queue methods, pointer/null
+publication and word access in 512 real-thread handoffs. Real high-address
+packets contain ordinary initialized data, read only after Front acquisition;
+signed identifiers, lengths and counted null secondary entries are checked.
+Mutation uses a real host mutex, status polling occurs outside it, and old
+fronts are deleted before Pop. Producer ownership ends at publication and the
+fixture joins before teardown. This is a controlled one-outstanding-result
+scenario, not a game-wide count bound, race-free queue lifetime, safe post-shift
+release policy, full parent ABI or portable OS-backend claim. Prior exhaustive
+word-state/backlog/cancellation programs remain independent evidence.
+
+One early private probe briefly overlapped baseline compilation; it was noticed
+after the probe returned, with separate output/PDB paths and both on CPU 1.
+No production edit occurred until the complete baseline handle returned zero.
+Subsequent candidate and final validation use one serial VC7.1 chain at low
+priority.
+
+**Final frozen gates and independent product.** Cold replay passes **698/698
+comparisons across 88 sources**, with zero further refresh. Full baseline audit
+records **30 private labels in four units** (18 in two direct units and another
+12 in two aggregate units). Public identities, all other recipe fields,
+extents/profiles and relocation offsets/types/destinations are unchanged.
+All 300 frozen code inputs retain their hashes; ledgers/claims add no credit.
+
+The separate normal build compiles **88/88 i386 COFF objects** and links a
+verified **778,752-byte PE32 GUI** with zero unresolved symbols, SHA-256
+`d8fb818c0296a722ac3556291384c9a43d5ac0e28959b1844278a13c99e1dc7e`.
+The comparison is repeated against those actual product objects: all 31 named
+roots, one private entry and 56 code/data/EH reference graphs retain bytes,
+offsets and bindings under the 21 private spellings. Compiler-owned EH audit
+passes **57 parents, 72 actions and 81/81 provenance-exact references**, adding
+no authored exact credit. Public CI's final frozen inputs pass 94 tests and ten
+native programs.
+
+A separate console probe includes actual production queue methods, pointer/null
+publication and word access; attested VC7.1 3077 compiles/links it in /Od /Ob1
+and /O2 /Ob1. Each executes **512 real CRT/Win32 handoffs** under Wine, using a
+real critical section and an actual successful thread wait before teardown.
+Ordinary packet contents, signed identifiers, lengths, counted null secondary
+and old-front deletion are checked. All 1,024 handoffs pass. This does not
+establish native Windows game scheduling, MSVC x64, all cancellation counts,
+all OS failures or a safe post-shift release policy.
+
+Final jobs use CPU 1/nice 10 and serial VC7.1. Target, tools, Ghidra and protected files
+are untouched. Queue caller/count/lifetime closure across cancellation and release
+remains the next bounded lane. The phase stays **active-incomplete**.
+
+### SEM-339 — one Render source and truthful worker-stop call identities
+
+**Question and target evidence.** Render's historical exact source called a
+method spelled ThreadClose while both REL32 destinations were 0x00425640, the
+primary worker Stop wrapper. Normal source used the correct stop with a DIFF
+selector retaining the wrong spelling. Fresh hash-attested target disassembly
+covers full Render 0x00420770 (420 bytes), wrapper 0x00425640 (25), common Stop
+0x0041BB20 (124), direct ThreadClose 0x00425150 (155), StartupThread 0x004242B0
+and DeletedCallback 0x004244D0. Calls at 0x00420829/0x00420843 enter Stop,
+not direct close. Wrapper Stop adds +0x648 and no lock; direct close uses lane 6,
+clears handle/active and does not wait/publish exit. The common Stop's non-timeout
+failure behavior is retained, so no unconditional join is inferred.
+
+**Source convergence.** GameWindowRender.inl is emitted at both original Main
+sites and uses canonical full-window slot 1 and the real StopReplayScan API.
+GameWindowRenderResult.hpp owns one four-byte enum with existing values 0/1/2/-1.
+Render translates calc results 0/-1 into exit/restart 1/2; outer-loop error -1
+remains distinct from those input codes. Both duplicate enums and both Render
+bodies are retired. GameWindow/Supervisor storage/layout and graphics APIs remain
+separate owners/debt. Main retains compiler emission; exact/normal remain
+separate 88-source products; native fixtures explicitly bind another owner/API
+surface instead of pretending to be a native GameWindow/D3D ABI.
+
+Exactly two reviewed main-render REL32 identities, offsets +0xBA/+0xD4, change
+from Supervisor::ThreadClose to Supervisor::StopReplayScan. Their field positions,
+types and destinations remain fixed. Genuine StartupThread direct-close calls
+stay at 0x00425150. The broader selector baseline shrinks one Main.cpp occurrence
+(9 to 8 occurrences of its DIFFBUILD directive), retaining 266 keys and lowering
+699 to 698 total directives. Selected-declaration debt stays 192/197. No new
+selector, selected layout, adapter, source credit, assembly, padding or inert
+local is introduced.
+
+TH08 source is corroboration only: its Supervisor::ThreadClose sets a request and waits
+at 1,000 ms, and its Render calls that method. The TH095 target with the same spelling
+is a different operation. Neither that name nor TH08 storage is substituted for
+target-local evidence.
+
+**Independent direct oracles.** Pre-change Main/worker passes 55/55 exact and
+captures both normal objects. Final direct replay passes 55/55 after 25 proved
+private labels in one unit, plus the separately reviewed two public call retags.
+All 64 actual normal named roots, one private entry and 153 code/data/EH reference
+graphs preserve code/entry offsets/bindings under 28 private spellings. Exact-only
+Supervisor wrapper decorations remain recorded separately. The standalone DIFF
+probe fails before and after on the identical existing RuntimePressedButtons
+C3861 diagnostic; that profile receives no compile/product acceptance and no
+unrelated input-boundary fix.
+
+Public CI passes 96 workflow tests and eleven native programs. The new x86-64/
+UBSan program executes the actual shared Render body, canonical result enum,
+typed launch/core, preview wait/cancellation and publication with real host
+threads. Eighteen cases exercise exit/restart, continuation, drawn/skipped frames,
+no-due/backwards clocks, failed creation, and active=0 while the callback is held
+alive. High handle/argument/buffer bits survive. Render stop attempts and fixture
+cleanup are counted separately. Successful waits precede return; no-handle failure
+keeps the target's armed flags without a wait. A staged callback appends after
+the exit handshake, giving a controlled two-item backlog before post-shift Pop
+arguments are captured. This is not global reachability, a leak diagnosis,
+post-shift ownership acceptance or a maintained game scheduler/graphics product.
+
+A private console reuses the explicit Render bindings with the actual production
+Win32 launch/core and queue fragments. Attested VC7.1 3077 /Od and /O2 each pass
+six real CRT scenarios: exit/restart cross queued, inactive-but-live and null-entry
+states. Real STILL_ACTIVE is observed while active=0; the return gate opens only
+at the actual wait boundary. Successful waits see unsigned CRT zero before close;
+null entry preserves EINVAL/no handle/armed flags. All twelve cases pass.
+
+**Final frozen gates.** Cold replay passes **698/698 comparisons across 88 sources**
+with zero further refresh. The baseline audit records exactly the two reviewed
+public Render call retags plus **344 private labels in 22 units** (25 in one
+direct unit, another 319 in 21 aggregate units). All other recipe fields,
+extents/profiles and relocation positions/types/destinations are unchanged;
+all 304 frozen code inputs retain their hashes. Mapping/origin/source/exact
+ledgers and header-only claims receive no new credit.
+
+Independent normal closure compiles **88/88 i386 COFF objects** and links a
+verified **778,752-byte PE32 GUI**, zero unresolved symbols, SHA-256
+`9b739e1fc0311bb51d9d722b9e3167ddd0f839932b467ee4f828dcfcbabca888`.
+The actual product objects again preserve all 64 named roots, one private entry
+and 153 code/data/EH reference graphs under 28 private spellings. Compiler-owned
+EH audit passes **57 parents, 72 actions and 81/81 provenance-exact references**.
+Public CI passes 96 tests and eleven native programs from the final freeze.
+
+Final validation uses CPU 1/nice 10 and serial VC7.1. Target, tools, Ghidra and
+protected files are untouched. Queue global count/lifetime and full native
+owner/graphics/OS closure remain open; this batch closes the truthful shared Render
+stop/result edge only. The phase remains **active-incomplete**.
+
+### SEM-340 — one GameWindow owner with native-width Windows ABI
+
+**Question and target evidence.** Can both Main build routes share the actual
+GameWindow declaration without freezing a Windows handle into an x86-sized
+packet? The two previous declarations and their three absolute assertions were
+identical. Fresh hash-attested original-v1.02a instructions cover WinMain
+0x00420240, Render 0x00420770, GetTimestamp 0x00420A10, CreateGameWindow
+0x00420B90, WindowProc 0x00420CF0, InitD3DRendering 0x00420E20 and the path
+check 0x004217A0. Main owns zero-filled storage at 0x004C45E8. WinMain initializes
+QPC frequency/start at +0x14/+0x1C, passes the HWND to sound/graphics and window
+APIs, runs the frame loop and destroys/clears the handle. The independent window
+procedure updates activation dwords; Render reads/writes byte +0x10 and the
+frame doubles. Saved power-state dwords remain +0x28/+0x2C/+0x30. This batch
+changes no field meaning, state transition or API-failure behavior.
+
+**One owner and four ownership axes.** GameWindow.hpp is profile-independent,
+contains the real Windows HWND/LARGE_INTEGER/method declarations and is included
+by both Main.hpp and MainExact.hpp. It requires no D3D or Supervisor declaration.
+Storage remains Main's g_GameWindow; semantic lifetime remains WinMain/window/
+frame methods; TU/compiler emission remains at the original Main routes; exact
+and normal remain separate production products consuming this same type. No
+native game product is introduced. The two redundant declarations and their
+explicit three-byte alignment arrays are retired. Ordinary pack(4) alignment
+supplies those gaps; no authored source accesses either retired member.
+All actual fields and method signatures remain unchanged.
+
+The three layout contracts now follow sizeof(HWND): total +0x50, frequency
++0x10 and current time +0x30. The four-byte target handle gives the original
+0x54/+0x14/+0x34; an eight-byte Windows handle grows the owner to 0x58 and moves
+the tail by four bytes. Native handle and eight-byte LARGE_INTEGER assertions
+remain explicit. No TH095_MATCH_EXACT/DIFFBUILD directive, selected declaration,
+adapter, target-byte array, assembly or artificial padding is added. Both closed
+profile-debt baselines remain unchanged.
+
+TH08 source corroborates the method only: its one Main-local GameWindow retains
+HWND and pack(4), with alignment gaps supplied naturally. Its 0x44 layout and
+result vocabulary differ and are not imported. The exact TH08 source revision
+and digest are retained privately.
+
+**Independent focused oracles.** Before editing, Main passes all 48 exact units
+and its actual normal object is captured. The final focused replay passes 48/48;
+25 proved private labels in one unit change, with no public identity, destination,
+relocation position/type, extent or profile change. All 55 actual normal named
+function roots, one private entry and 143 recursively referenced code/data/EH
+graphs preserve bytes and bindings under 28 private spellings. This covers the
+normal object independently rather than transferring exact-source success.
+
+The new public compile-only GameWindowLayoutTest.cpp uses the real Windows headers and
+owner, with no I/O fixture or Main/D3D projection. Pinned VC7.1 3077 x86 and MinGW-w64
+GCC 13 x86/x64 all compile it. Every field offset, total size, restored includer packing
+and native message parameter/result width is checked; WNDPROC accepts WindowProc without
+a cast, and the actual QPC/DestroyWindow API calls accept owner members directly.
+Independent COFF receipts give x86 pointer/ message widths 4, size 84,
+frequency/start/current/origin offsets 20/28/52/76; x64 gives widths 8, size 88 and
+offsets 24/32/56/80. These are compiler ABI results, not runtime window or full native
+product acceptance.
+
+**Final aggregate gates.** Frozen cold replay passes **698/698 comparisons
+across 88 sources**, with zero further refresh. Relative to 2e66166 the only
+recipe changes are **344 private labels in 22 units**: 25 in the focused unit,
+then 319 in another 21 aggregate units. No public retag or other recipe field,
+extent, compiler profile, relocation position/type/destination or target credit
+changes. All 306 final source/tool/test inputs retain their hashes. The only
+earlier post-launch edits were the two guard/test Python files; no compiled
+production/probe source changed, and public CI ran after those edits stabilized.
+
+The independent cold normal build compiles **88/88 i386 COFF objects** and links
+a verified **778,752-byte PE32 GUI** with zero unresolved symbols, SHA-256
+`547d3803254e382d543df5b7ce3576558168d4406ab313a22235bb2b9eb05d30`.
+Its actual Main object again preserves all 55 named roots, one private entry and
+143 code/data/EH graphs under 28 private spellings. Compiler-owned EH audit
+passes **57 parents, 72 actions and 81/81 provenance-exact references**. Public
+CI passes **97 workflow tests and eleven native x86-64/UBSan programs**. Three
+separate real-Windows-header compiles provide the new owner ABI evidence; they
+are not counted as an additional native runtime program. Mapping/origin/source/
+exact ledgers and header-only claims remain unchanged. The inherited standalone
+DIFF diagnostic from SEM-339 remains open and is not retested or accepted here.
+
+All VC7.1 builds are serial on CPU 1/nice 10. Generated objects, executables, maps, PDBs
+and caches are cleared after those receipts are saved. Target/tools/Ghidra/protected
+files are untouched. Supervisor, graphics/OS runtime closure and preview count/release
+interleavings remain open; this batch accepts one Windows GameWindow declaration and its
+tested x86/x64 ABI, not a complete native game. The phase remains **active-incomplete**.
+
+### SEM-341 — independent FPS clock state and shared sample/producer source
+
+**Question and target evidence.** The historical exact Supervisor appended the
+clock anomaly count and sample origin at +0x7BC/+0x7C0, while normal Main already
+owned them independently. Fresh hash-attested v1.02a instructions cover the
+constructor 0x00426350, CalculateFps 0x00424720 (603 bytes), FinalizeFrame
+0x00423840 (147), DrawFpsCounter 0x00423790 (170) and GetTimestamp 0x00420A10.
+The constructor zeroes 0x1EF dwords; the maintained lifecycle/normal declaration
+has a 0x7BC extent ending with color +0x7B8. All twelve direct xrefs to
+0x004C4E2C/0x004C4E30 belong to CalculateFps. These slots are loader-zeroed.
+The sampler's absolute global accesses are separate from its receiver-relative
+unsigned count, float FPS and double lag fields. This supports the canonical
+independent-storage model, not recovery of original variable names or historical
+global-versus-class-static C++ spelling from bytes alone.
+
+**One source and ownership.** SupervisorFpsState.hpp declares the Main-owned
+four-byte signed anomaly count and eight-byte sample origin. Main retains
+production definitions and both original emission routes, now including one
+SupervisorCalculateFps.inl and one SupervisorFinalizeFrame.inl. MainExact's
+false tail fields are retired and its size assertion is 0x7BC. Clock state has
+process lifetime; count/FPS/lag remain receiver-owned. Both exact and normal
+products use this source. The native oracle binds explicitly named fixture
+owners and supplies no native parent declaration or new game product.
+
+The sampler preserves the backward-clock origin update and >=0.5 sample window,
+strict >65 anomaly threshold, resync at count 2, QPC disable before resync at 4,
+and reset otherwise. The sample origin remains the first timestamp. Existing
+photography bit spellings converge without changing bits: mask 0xF5 blocks lag
+sampling, only bit 7 is cleared afterward. Lag denominator adds 60; numerator
+adds 60 above 57 FPS, otherwise the measured value. Samples always clear the
+receiver count. FinalizeFrame flushes, locks receiver lane 5, increments its
+lock byte, adds global configuration +1 to its unsigned count, leaves then
+decrements the byte. The sampler itself is unlocked; no complete FPS
+synchronization or actual OS timing guarantee is inferred.
+
+Exactly twelve main-calculate-fps DIR32 entries are rebased from Supervisor plus
+0x7BC/0x7C0 to the independent symbols with zero addends. Offsets/types and
+**effective** destinations remain unchanged; the manifest base targets and
+addends intentionally change. No accepted extent, profile or instruction changes.
+Two obsolete selector occurrences and one selected local-struct declaration are
+retired. Closed broader debt falls to **265 keys / 696 directives**; declaration
+debt falls to **191 keys / 196 declarations**. No new selector, selected layout,
+emission adapter, assembly or artificial padding is introduced.
+
+**Independent direct oracles.** Fresh pre-restore Main baseline passes 48/48 and
+captures actual exact/normal objects. Candidate focused replay again passes
+48/48 with 25 private labels in one unit and the twelve reviewed public rebases.
+Actual complete old/new sampler and producer objects normalize identically to
+target bytes at every instruction and relocation field. A minimal pinned-VC7.1
+probe separately reproduces old 0x7BC/0x7C0 addends versus zero independent-global
+addends with identical normalized code. All 55 normal named roots, one private
+entry and 143 recursively referenced code/data/EH graphs preserve bytes and
+bindings under 28 private spellings; exact success is not transferred to a
+different normal body.
+
+Public CI passes **99 workflow tests and twelve native x86-64/UBSan programs**.
+The new sampler/producer program passes **1,357 sequential fixture scenarios**:
+backwards/half-second boundaries, all 256 task low-bit patterns with upper bits
+preserved, lag thresholds, anomaly count transitions, receiver/global separation,
+all config-byte encodings, unsigned wrap and producer-to-sampler flow. This does
+not make every byte a valid persisted config or prove game-reachable schedules,
+parent ABI, OS locking/timers or x87 identity for every numerical input. New
+semantic guard tests reject false parent fields, width drift, duplicate bodies,
+wrong transitions/global bindings and wrong receiver/config ownership.
+
+TH08 corroborates the method of separate FPS globals and bounded samples only;
+its widths, layouts and lag curve are not imported. The source revision/digest
+is retained privately. Full state/ownership boundaries are in FPS_SAMPLING.md.
+
+**Final frozen gates.** Cold fixed-recipe replay passes **698/698 comparisons
+across 88 sources**, with zero further refresh. Relative to 669dc17, exactly
+**344 private labels in 22 units** change (25 in the direct unit and another 319
+in 21 aggregate units), plus the twelve reviewed public data rebases. Every other
+recipe field remains unchanged. All 310 final source/tool/test inputs retain
+their hashes; no implementation, mapping, origin or exact-credit ledger changes.
+
+Independent normal closure compiles **88/88 i386 COFF objects** and links a
+verified **778,752-byte PE32 GUI**, zero unresolved symbols, SHA-256
+`4079e75a34a8af0d8bfa06074ea6657e9727ffbba40c7e0f1eb7d24f71736081`.
+The actual product Main object again preserves all 55 named roots, one private
+entry and 143 code/data/EH graphs under 28 private spellings. Compiler-owned EH
+audit passes **57 parents, 72 actions and 81/81 provenance-exact references**.
+Public CI passes 99 workflow tests and twelve native programs from the frozen
+inputs. Whole linkage is not a byte-exact image or playable native-game claim.
+
+All builds are serial VC7.1 on CPU 1/nice 10. Generated outputs and caches are cleared
+only after terminal reports and receipts. The old parked patch/stash are superseded by
+this accepted source and must not be applied again. Target, tools, Ghidra and protected
+files remain untouched. Standalone DIFF's inherited missing RuntimePressedButtons
+diagnostic is not retested or repaired here. Parent Supervisor consolidation, real
+clock/locking and whole-game/native closure remain open; semantic reconstruction remains
+**active-incomplete**.
+
+### SEM-342 — native-width window module and shared DirectInput setup
+
+**Question and target evidence.** Both Main bodies cast the four-byte
+GetWindowLongA result to HINSTANCE. That preserves x86 but cannot recover a
+64-bit module value. Fresh attested v1.02a instructions cover SetupDInput
+0x00423960 (689 bytes, RET 0x00423C10), window creation 0x00420B90, input caller
+0x004238E0 and enumeration callback 0x00423C20. The initializer calls the IAT at
+0x004951DC with receiver HWND and index -6 before reading the disable flag,
+then passes the result to DirectInput8Create. The window creation path supplies
+its HINSTANCE to registration/creation; this is window-associated input, not a
+substitute read of global Supervisor::instance.
+
+**Shared client source and ownership.** SupervisorSetupDInput.inl replaces the
+two identical bodies. Its explicit reinterpret_cast<HINSTANCE> consumes the
+real SDK GetWindowLongPtrA/GWLP_HINSTANCE result. The SDK maps this to the old
+GetWindowLongA/-6 call on x86 and LONG_PTR/GetWindowLongPtrA on x64. Main retains
+both original emission routes; receiver fields own input/device slots, while
+controller capabilities remain a global-Supervisor write. The module is a local
+factory input with no introduced release. The client cleanup and return policy
+are unchanged: disabled state preserves pointers; factory failure clears input;
+keyboard failures release in the observed order. Acquire/enumeration/controller
+setup HRESULTs remain ignored. All nonnegative checked HRESULTs continue.
+
+No production helper ABI, parent layout, profile selector, emission adapter,
+assembly or artificial padding is introduced. Both closed debt baselines stay
+**265/696 selectors and 191/196 selected declarations**. Callback implementation,
+actual OS/COM execution, failure out-parameter contracts and repeated-initializer
+lifetime remain separate. The bounded contract is in WINDOW_INPUT_INITIALIZATION.md.
+
+**Independent direct oracles.** Fresh Main baseline and candidate pass 48/48
+exact. Actual old/candidate objects preserve all 689 target bytes and all 28
+relocation identities/positions/types/addends. There are no public retags.
+A minimal pinned-VC7.1 getter probe emits identical 23-byte code and imports for
+the old/new spellings. Actual normal Main preserves all 55 named roots, one
+private entry and 143 code/data/EH graphs under 28 private spellings.
+
+The public compile-only SDK test includes the actual shared body, real Windows/
+DirectInput interfaces and explicit receiver/logger bindings. VC7.1 x86 and
+MinGW x86/x64 all compile it; MinGW also passes the target's _WIN32_WINNT=0x0500
+feature setting. COFF receipts verify pointer/HWND/HINSTANCE/LONG_PTR/interface
+widths 4 or 8, DIDEVCAPS 44, index -6 and LONG still 4. The native x64 import is
+GetWindowLongPtrA, and its result moves RAX to RCX intact before the factory.
+Redirecting the getter to the legacy API compiles on x86 but is rejected on
+x64 because a LONG-returning function cannot satisfy the LONG_PTR function
+pointer. This is a real-SDK type control, not a fabricated platform declaration.
+
+Public CI passes **101 workflow tests and thirteen native x86-64/UBSan programs**.
+The new initializer test executes the shared body in **429 scenarios**, using
+allocated module addresses above 32 bits and a narrowing counterexample. It
+covers null/high modules, disabled/failure paths, release/log order, positive
+HRESULTs, ignored-failure masks, staged controller presence and receiver/global
+capability ownership. Backend fixtures check callback identity but do not run
+callbacks. Neither fixtures nor compile-only SDK bindings claim native parent
+ABI, actual OS/COM behavior or real reachability of every injected combination.
+Semantic guard tests reject narrow getter, wrong index/window/module source,
+duplicate source and loss of target pointer clearing/import binding.
+
+TH08 corroborates the window-associated module/client shape; it still uses the
+old 32-bit getter. Its source revision/digest is retained privately and does not
+prove this native-width fix or TH095 layout.
+
+**Final frozen gates.** Cold fixed-recipe replay passes **698/698 comparisons
+across 88 sources**, zero refresh. Relative to daeeeb4, the only recipe changes
+are **25 private labels in one Main unit**; all public identities, positions,
+types, targets, addends, extents and profiles remain unchanged. The aggregate
+refresh pass introduces no further changes. All 313 final source/tool/test
+inputs retain their hashes. Mapping/origin/source/exact ledgers and header-only
+claims receive no new credit.
+
+Independent normal closure compiles **88/88 i386 COFF objects** and links a
+verified **778,752-byte PE32 GUI**, zero unresolved symbols, SHA-256
+`b8337e7a6c92fed167847c7e10244944d26a51869cbd221522ae329cb45c6196`.
+Actual product Main again preserves all 55 named roots, one private entry and
+143 code/data/EH graphs under 28 private spellings. EH audit passes **57 parents,
+72 actions and 81/81 provenance-exact references**. Public CI passes 101 workflow
+tests and thirteen native programs. SDK compiles/control diagnostics are
+separate from public-CI prerequisites and actual Windows execution.
+
+Serial VC7.1 builds use CPU 1/nice 10. Generated outputs and caches are cleared after
+every handle is terminal and receipts are saved. Target, tools, Ghidra and protected
+files are unchanged. Standalone DIFF's pre-existing RuntimePressedButtons failure is not
+retested or repaired. Native module transport is corrected for this shared client path;
+parent declarations, actual callbacks/backend and the complete 64-bit game remain open.
+Semantic reconstruction remains **active-incomplete**.
+
+### SEM-343 — shared input device selection and availability publication
+
+Scope: InitializeInput at 0x004238E0 (127 bytes), EnumGameControllersCb at
+0x00423C20 (68 bytes), their SetupDInput caller/client at 0x00423960 and
+StartInputWorker at 0x00423CE0. Main remains the emission and normal build owner.
+The two Main routes now include one SupervisorInitializeInput.inl and one
+SupervisorEnumGameControllers.inl. SDK DIENUM_STOP/CONTINUE replace boolean
+spellings in the shared device callback. No owner layout or ABI changes.
+
+Observed: the device callback ignores context, reads the global input/controller
+slots, and supplies the instance GUID by reference and the global controller
+output slot to CreateDevice. A pre-existing device stops before accessing the
+instance/interface. Negative HRESULT continues without callback-side clearing;
+any nonnegative result stops without checking the output again. The initializer
+ignores its fastcall argument, clears global availability bits before setup,
+ignores setup's return, then publishes pointer-derived availability while
+preserving all other flags. StartInputWorker supplies the global Supervisor
+argument to the distinct standalone worker. Fresh attested target disassembly
+and exact ledgers establish these facts independently of fixtures.
+
+Corroborated: TH08's device callback uses the same global storage and continuation
+shape. It supplies no authority for TH095 layouts, native ABI or OS behavior.
+
+Ownership: the global Supervisor stores device slots and availability flags;
+setup still has its distinct receiver-bound client surface. Enumeration borrows
+the instance/GUID, context is unused, and this callback introduces no release.
+Main owns TU emission in exact and normal products. Native and real-SDK tests
+bind the shared bodies explicitly; their outer fixtures are not Supervisor ABI.
+The actual Windows/COM backend and future native game remain separate products.
+
+Independent oracles: baseline/candidate/target objects preserve all 884 bytes
+and 44 relocations across setup, worker initialization and device selection.
+Normal Main preserves 55 named roots, one private entry and 143 code/data/EH
+reference graphs under 28 private spellings. Actual Windows/DirectInput SDK
+compiles pass under pinned VC7.1 x86 and MinGW x86/x64 with _WIN32_WINNT=0x0500.
+Uncast SDK device-callback and fastcall-worker function pointers compile; COFF
+receipts verify native pointer widths, four-byte BOOL/flags and DIENUM 0/1.
+
+The existing thirteenth native x86-64/UBSan program now executes the actual device
+callback and initializer in addition to setup. All 523 cases pass: the previous
+429 setup cases plus sixteen direct callback cases, six enumeration traces and
+72 flag-publication cases. They distinguish unrelated context/arguments from
+global storage, pre-existing devices, negative/nonnegative HRESULTs, synthetic
+null/published out-parameters, stopped traversal, global/receiver separation,
+all initial availability bits and preservation of unrelated flag bits. The
+axis-property callback remains an aborting identity-only fixture.
+
+Unknown: real COM failure out-parameters, repeated-initialization lifetime,
+axis-property callback convergence, enclosing Supervisor ABI, OS enumeration,
+cross-thread flag synchronization and whole-game reachability. No synthetic
+fault schedule is promoted to real OS behavior. The inherited axis callback's
+context copy is unchanged and receives no new semantic meaning.
+
+Final gates: fresh Main baseline/candidate replay passes 48/48; only 25 private
+labels in one Main unit change relative to 15b91a7. No public retag or other
+recipe field changes. Frozen aggregate replay passes 698/698 across 88 sources
+with zero further refresh. The independent normal product compiles 88/88 i386
+COFF objects and links a verified 778,752-byte PE32 GUI, zero unresolved symbols,
+SHA-256 5ff77f4071bd677dc78b63f13ba929cafab7e03c8bf8a8ceb21ed4deb218de84.
+The actual product Main preserves the same 55/1/143 normal reference graph.
+EH passes 57 parents, 72 actions and 81/81 provenance-exact references. Public
+CI passes 103 workflow tests and thirteen native x86-64/UBSan programs.
+All 320 source/tool/test inputs, including the five Ghidra Java scripts, remain
+frozen. Closed selector/declaration baselines stay 265 keys / 696 directives
+and 191 keys / 196 declarations. Source/mapping/exact totals remain unchanged.
+
+Result: the initialization/publication and device-selection clients share source across
+profiles and have independent normal/native/SDK evidence. No new mapping,
+source-presence, exact credit, profile selector, alternate owner or emission adapter is
+added. Durable facts are MAIN-053 and the current boundary map is
+WINDOW_INPUT_INITIALIZATION.md.
+
+### SEM-344 — shared axis-range protocol and clean normal callback
+
+Scope: ControllerCallback at 0x00423C70, SetupDInput at 0x00423960 and the
+independent signed-axis consumer GetControllerInput at 0x00419410. Main still
+owns exact/normal TU emission. SupervisorControllerAxisRange.inl now supplies
+the single type/property/range/continuation core. The normal callback wrapper
+is SupervisorControllerCallback.inl; MainExact retains its existing wrapper.
+
+Observed: SDK DIDFT_AXIS (3) selects objects; DIPH_BYID (2) receives the full
+original dwType. The 24-byte DIPROPRANGE has a 16-byte header and signed
+-1000/+1000 bounds. SetProperty uses the global controller and SDK DIPROP_RANGE
+reference value 4. Negative HRESULT stops object enumeration; nonnegative
+results continue, as does the non-axis path without a device access. Setup
+ignores EnumObjects' HRESULT and still logs discovery/returns 0 after a property
+failure. The independent target consumer compares signed X/Y state against
+signed thresholds and their negations. These are target observations, not new
+hardware calibration or backend guarantees.
+
+Compiler boundary: the target copies context at 0x00423C76 into EBP-0x1C,
+without a later read or inclusion in the range packet. Minimal pinned-VC7.1
+legacy/named probes both emit identical 109 bytes; removing that copy emits
+104 bytes, reduces the frame by four bytes and rotates volatile-register use.
+The actual normal Main callback exhibits the same change. A complete x86
+instruction/CFG oracle accepts only the dead-copy/frame removal and pre-call
+volatile-register permutation; branch successors, COM arguments, return ABI,
+relocation identities and addends agree. Exact replay of the 109-byte wrapper
+alone does not accept the different normal function.
+
+The normal unused copy is removed. MainExact's pre-existing copy stays in place
+as explicit wrapper/emission debt; neither a new inert local nor another
+profile selector, layout or adapter is introduced. Both wrappers emit one core.
+TH08 corroborates the historical callback/copy shape but supplies no TH095 ABI
+or normal-body acceptance. The split is debt, not a reusable source pattern.
+
+Ownership: Supervisor owns the device slots, the callback selects the global
+device, and the object descriptor/context are borrowed. The range is transient
+stack input to SetProperty; no ownership transfer/release is introduced.
+Main remains the emission/build owner. Real Windows/DirectInput SDK compiles
+under VC7.1 x86 and MinGW x86/x64 validate the actual normal wrapper/core, uncast
+object callback type, fixed packet widths/offsets, native pointer widths and
+non-relocated SDK property reference value 4. They are compile/type oracles,
+not parent Supervisor or real OS/COM execution.
+
+The thirteenth native x86-64/UBSan program passes 694 sequential fixture cases.
+The 171 added cases comprise 160 direct axis/HRESULT/context combinations,
+four non-axis cases without a global controller and seven object-enumeration
+traces through shared setup. They cover full high-bit identifiers, packet
+fields, signed HRESULT boundaries, stopping, setup's ignored failures and
+global/receiver device separation. Injected descriptors and fault combinations
+do not establish real OS reachability, COM failure out-parameters, repeated
+initialization lifetime, synchronization, parent ABI or a complete native game.
+
+Final gates: fresh Main baseline/candidate replay passes 48/48. Only 25 private
+labels in one Main unit change relative to c629d09; no public retag or other
+recipe field changes. The exact setup/worker/device/axis surface preserves
+993 target bytes and all 46 relocations. Frozen aggregate replay passes
+698/698 across 88 sources with zero further refresh. Independent normal closure
+compiles 88/88 i386 COFF objects and links a verified 778,752-byte PE32 GUI,
+zero unresolved symbols, build-local SHA-256
+1caa433a9c858c4e667803eaffe567fddc3c506ae14a62900271a7a49b8c53ca.
+The actual product Main independently preserves 54 named roots byte-for-byte
+and proves the one axis callback delta, with one private entry and 143 code/data/
+EH section graphs audited under 28 private spellings. EH passes 57 parents,
+72 actions and 81/81 provenance-exact references. Public CI passes 105 workflow
+tests and thirteen native programs. All 322 source/tool/test inputs stay frozen;
+closed selector/declaration baselines remain 265 keys / 696 directives and
+191 keys / 196 selected declarations.
+
+Result: the axis protocol is shared and the normal callback loses its unused copy with
+independent target/compiler/native evidence. The exact wrapper's remaining context-copy
+debt is explicit. Mapping/source/exact totals are unchanged. Durable fact: MAIN-054;
+current boundaries: WINDOW_INPUT_INITIALIZATION.md and SOURCE_MAP.md.
+
+### SEM-345 — one full primary Supervisor declaration
+
+Scope: Main.hpp, MainExact.hpp and SupervisorRuntime.hpp's full Win32 Supervisor
+declarations, their primary clients and the exact loading-screen accesses.
+The three field-token inventories agree after the existing loading-state name
+is canonicalized. Both Main headers now include SupervisorRuntime.hpp, whose
+constructor/destructor API and fields are shared. All 29 distinct prior target
+assertions are retained beside the owner. The two duplicate full declarations
+are removed; no new layout, padding, profile selector or adapter is added.
+
+Observed: target constructor 0x00426350 and destructor 0x00426450 operate on
+the 0x7BC global at 0x004C4670. The attested static initializer 0x00494040
+constructs it and registers the 0x00494270 destruction wrapper. SupervisorLifecycle.cpp
+owns its definition; the primary headers expose extern storage. Setup/hide/
+completion/draw consumers at 0x00425660/0x00425730/0x004257E0/0x004235D0 establish
+the +0x714 i32 loading counter/state and 0/1/2/5/35/65 transitions. Exact clients
+now use the existing canonical loadingScreenState spelling. No new field role
+or original C++ declaration is inferred from zero extent or layout equality.
+
+Compiler oracle: a minimal pinned probe shows unchanged external field-read/
+write bytes and relocations with constructor/destructor declarations added.
+Main's actual normal object independently preserves all 55 named roots, one
+private entry and 143 code/data/EH graphs under 28 private spellings. This does
+not make a lifetime claim; the existing lifecycle implementation is unchanged.
+
+Actual-header oracle: SupervisorLayoutTest.cpp checks 65 field offsets, eight
+subobject sizes, 0x7BC total size, caller pack restoration and uncast real-SDK
+callback bindings. VC7.1 and Clang i386 COFF receipts agree on all 77 words.
+Changing only expected HWND offset 0x48 to 0x4C is rejected by both compilers.
+Clang uses an unchanged-SDK case-only VFS and the existing TH08 math branch
+solely for layout; it validates no math behavior, original normal header path,
+Win64 parent, Linux backend or portable game. Plain MinGW's mixed D3D8/D3DX8
+headers and the normal MS-assembly helper remain explicit compatibility limits.
+The normal product is independently compiled without that math selector.
+
+Ownership: canonical primary declaration is SupervisorRuntime.hpp; global
+storage/lifetime emission remains SupervisorLifecycle.cpp, while methods retain
+their existing TUs and exact/normal bodies. Primary Main/runtime clients share
+one declaration in both products. The lifecycle member-construction/EH view,
+fieldless adapters, 0x364 legacy family, other projections and global ODR/native
+closure remain debt. MainExact's surrounding fake/legacy APIs are not merged.
+Semantic child-owner guards follow the explicit primary include instead of
+requiring duplicate fields in each Main header; route/declaration regression
+tests reject restored copies, wrong includes and narrowed loading state.
+
+Final gates: fresh Main baseline/candidate passes 48/48. Relative to 9b67330,
+344 compiler-private labels in 22 exact units change (25 focused and 319 in
+aggregate); public identities, targets, addends, extents and all other recipe
+fields stay unchanged. Aggregate refresh and frozen fixed-recipe repeat both
+pass 698/698 across 88 sources; the fixed replay refreshes zero labels.
+Independent normal baseline and candidate each compile 88/88 i386 COFF objects
+and link a verified PE32 GUI. Candidate size is 778,752 bytes, zero unresolved
+symbols, build-local SHA-256
+1e692bb4cf76b12076c1882dce31a8a2a0d95e5b719e68eab417446ec53e8703.
+All 88 actual normal objects preserve 928 named roots, 81 private entries and
+1,797 code/data/EH section graphs under 974 private spellings. Existing exact-only
+normal symbol boundaries are inventoried separately, not promoted. EH passes
+57 parents, 72 actions and 81/81 provenance-exact references. Public CI passes
+107 workflow tests and thirteen native programs. All 323 source/tool/test inputs
+stay frozen. Closed selector/declaration baselines remain 265 keys / 696
+directives and 191 keys / 196 selected declarations.
+
+Result: two full declaration copies and fifteen old exact loading-state accesses are
+retired without new mapping/source/exact credit. Durable fact: MAIN-055; current
+declaration/oracle boundaries: SUPERVISOR_DECLARATION.md, ORACLES.md and SOURCE_MAP.md.
+
+
+### SEM-346 — canonical Supervisor lifetime declaration
+
+Scope: SupervisorLifecycle.cpp's constructor 0x00426350, destructor 0x00426450,
+global 0x004C4670 and their Main/runtime declaration clients. Lifecycle now
+includes SupervisorRuntime.hpp instead of declaring a partial parent. The
+fieldless configuration construction adapter moves to
+SupervisorMemberConstruction.hpp and becomes the canonical parent's member.
+The redundant SupervisorViewportLifecycle adapter is removed. Global storage,
+lifetime bodies and method TUs retain their ownership; no selector or layout
+fork is introduced.
+
+Observed: fresh attested target evidence confirms configuration initialization,
+two viewport constructions, timer and worker member phases before the 0x7BC
+body reset, flags 0x40/0x100 and reverse worker destruction. The initializer at
+0x00494040 and atexit wrapper at 0x00494270 retain the same global binding.
+GameConfiguration also represents loaded images and PhotoGameTask snapshots;
+a default constructor on that raw owner would wrongly spread Supervisor's
+initialization policy.
+
+Compiler controls: a full parent with plain configuration emits 235 constructor
+bytes, missing the target initialization call. Keeping only the existing
+configuration adapter restores all 255 constructor and 84 destructor bytes and
+relocations. Keeping the viewport adapter as well changes neither result, so
+it is retired. Canonical viewport members already supply the required implicit
+construction. The shared configuration adapter exposes inherited base-image
+assignment without a duplicate copy body or initialized temporary.
+
+Ownership: GameConfiguration.hpp owns the 0xC8 data; the shared fieldless adapter
+owns only Supervisor's pre-body construction policy. SupervisorRuntime.hpp owns
+the full 0x7BC primary declaration in exact and normal products, including
+lifecycle. SupervisorLifecycle.cpp still owns global storage and lifetime
+emission. Exact and normal Main bodies retain their previous distinctions;
+normal acceptance uses independent object graphs and actual Win32 execution.
+The 0x364 compatibility family, other projections, global ODR closure, original
+field names and native parent layout remain open.
+
+Oracles: the actual SDK layout test again checks all 77 COFF words in VC7.1 and
+Clang, with both bad-offset controls rejected. Clang remains layout-only under
+the existing math compatibility branch. The maintained
+scripts/check-supervisor-lifecycle.py cold-builds the real normal product and
+links all 88 objects with /OPT:NOREF. Its Wine console test executes the actual
+parent reset/flags, loaded-base-image assignment, two real worker callbacks,
+destructor handle closure and cleanup stores. A four-object private link was
+insufficient because Main retains 91 missing subsystem dependencies; no stubs
+were introduced. This is bounded normal Win32 lifetime evidence, separate from
+the thirteen native component fixtures and full-game runtime claims.
+
+Final gates: fresh lifecycle and Main candidates pass 2/2 and 48/48. The
+cold aggregate refresh and frozen fixed-recipe repeat each pass 698/698 across
+88 sources; the latter refreshes zero labels. Relative to 96aa84c, only
+344 compiler-private labels in 22 units change, with public identities,
+targets, addends, extents, profiles and other recipe fields unchanged.
+Independent old/new normal builds compile 88/88 objects and link PE32 GUI
+products with zero unresolved symbols. Candidate: 778,752 bytes, build-local
+SHA-256 e8376abb8919813fa9b1af7a27cce80b052e9915bfa20bb4a86fff6517e76883.
+All actual normal objects preserve 928 named roots, 81 private entries and
+1,797 code/data/EH graphs under 980 private spellings; exact-only normal
+symbol boundaries remain separately inventoried. The real Win32/Wine lifetime
+test passes. EH retains 57 parents, 72 actions and 81/81 provenance-exact
+references. Public CI passes 109 workflow tests and thirteen native programs.
+All 326 source/tool/test inputs remain frozen. Closed profile baselines stay
+265 keys / 696 directives and 191 keys / 196 selected declarations.
+
+Result: the partial lifecycle parent and unnecessary viewport construction adapter are
+retired; one required fieldless configuration policy is shared. No mapping,
+source-presence or exact credit is added. MAIN-056 and SUPERVISOR_DECLARATION.md record
+the construction and oracle boundaries. Generated outputs are removable after receipts
+are saved; semantic reconstruction and game ports remain active-incomplete.
+
+
+### SEM-347 — canonical gameplay viewport owner and shared shake publication
+
+Scope: SupervisorViewport.cpp's 0x00404B10 selector, 0x00425910 Apply and
+0x00425CC0 initializer, their canonical parent/element declarations and normal
+Win32 oracle. SupervisorViewportView, GameplayViewportConfiguration and all
+parent casts are retired. The exact/normal shake selector is removed and its
+closed baseline shrinks by one entry. Apply is canonically mapped as
+Supervisor::ApplyGameplayViewport(SupervisorViewportConfiguration *); its
+address, extent, calling convention and TU stay unchanged.
+
+Observed: fresh attested target disassembly distinguishes global configuration
+initialization from receiver selection. Apply uses the global device for VIEW
+and PROJECTION transforms; Configure uses its receiver for the selected
+pointer, SetViewport and final index. The initializer leaves matrices, shake
+and current selection untouched. Target +0xE4 receives only initializer writes
+and remains unknown0e4. ANM DrawInner independently consumes float shake at
++0x20/+0x24 across all four vertices. Caller inventory retains the five
+Configure callers and one initializer/Apply caller each.
+
+Compiler oracle: canonical parent/parameter types preserve the 108-byte selector
+and 549-byte initializer. Controls distinguish the former exact integer-alias
+stores, 396 bytes/sixteen relocations, from aggregate Float2 copying, 387/fifteen.
+Typed x/y assignments preserve the complete target 396/sixteen in both build
+profiles. The production source uses those two natural assignments and retains
+the target's separate ANM-owner loads without integer alias casts. Element size
+and matrix/viewport/shake offsets are asserted in the one owner header.
+
+Ownership: Supervisor owns both 0xF0 elements and +0x3C4/+0x3C8 selection;
+SupervisorLifecycle.cpp still defines global storage. SupervisorViewport.cpp
+emits all three canonical methods. Exact and normal products now consume the
+same full parent, parameter and scalar publication body. Background/ANM
+emission projections, the 0x364 family, global ODR/native parent and original
+source identifiers remain separate debt. Gameplay's fixed PI/10 and 1..10000
+projection is distinct from initialized PI/6 and background projection.
+
+Normal oracle: the previous normal Apply body genuinely changes from 387 to
+396 bytes and gains one global-ANM reference. Independent relocation-aware
+normal-target comparisons validate all three methods, rather than borrowing
+exact credit. The whole normal graph audit explicitly records this changed
+body and the canonical method retag; it proves every other function and
+recursively referenced code/data/EH graph unchanged under private spellings.
+The changed body's common outgoing references are also compared; only its
+proved extra ANM-owner load is admitted.
+
+Runtime: scripts/check-supervisor-lifecycle.py --viewport cold-builds once and
+runs both lifetime and viewport console programs linked with all 88 real
+normal objects and /OPT:NOREF. Actual Supervisor, ANM, Chain, allocator and
+D3DX code run under Wine; D3D calls use explicit real-SDK C COM bindings,
+without a replacement parent or renderer. Forty-eight sequential scenarios
+cover both slots, unsigned/odd/large dimensions, API success/failure, absent/
+idle/queued ANM, actual flush and draw submission, global/receiver devices,
+matrices, selection state and shake bit preservation. Initializer checks prove
+global writes with an unchanged local receiver and retained shake/selection.
+This is neither a native parent nor graphics-driver/game-loop/scheduling oracle.
+The thirteen native x86-64 component programs remain separate.
+
+Final gates: actual candidate 3/3 and cold aggregate 698/698 across 88 sources
+pass. A separate canonical compare_unit repeat on all frozen cold-built objects
+also passes 698/698 without recipe refresh or a second compilation; object and
+manifest hashes remain fixed. Relative to 8adf2a8, 3 reviewed owner-recipe retags
+retain 0x00425910 and all ABI/target/extents; 344 other changes in
+22 units are compiler-private names only. Addends, profiles and all other
+recipe fields are unchanged. Independent normal baseline/candidate each compile
+88/88 objects and link with zero unresolved symbols. Candidate: 778,752 bytes,
+build-local SHA-256 5ecec8d1c7381fe2d19f13c660d754ad6bce22deafb89ac164cd657d393a9154.
+The graph audit covers 927 unchanged named roots, 81 private entries and
+1,797 code/data/EH graphs under 980 private spellings, plus the explicitly
+reviewed normal Apply boundary now independently target-exact. Exact-only normal
+symbols stay separately inventoried. Both actual Win32 programs pass; viewport
+covers 48 scenarios. SDK/Clang layout receipts retain all 77 words and rejected
+bad-offset controls. EH retains 57 parents, 72 actions and 81/81 references.
+Public CI passes 111 workflow tests and thirteen native programs; all
+329 source/tool/test inputs (including C bindings) remain frozen. Closed
+profile debt shrinks to 264 keys / 695 directives; declaration debt remains
+191 keys / 196 selected declarations.
+
+Result: one parent view, one configuration adapter, integer alias stores and one
+exact-selected body boundary are retired without new source/exact credit. Durable fact:
+MAIN-057. GAMEPLAY_VIEWPORT.md records the current contract and normal/compiler/runtime
+boundary. Semantic reconstruction and the full 64-bit game remain active-incomplete.
+
+
+### SEM-348 — canonical background viewport and camera ownership
+
+Scope: Background.cpp's ConfigureBackgroundViewport at 0x00401B70 and
+ApplyBackgroundViewport at 0x00425AA0, the shared Supervisor parent/element,
+camera/current-pointer aliases and the normal Win32 camera publication oracle.
+Both Background viewport views, receiver casts and six profile directives are
+retired. Existing addresses, ABI, TU, extents and authored credit remain fixed.
+
+Observed: attested target instructions distinguish receiver selection and
+SetViewport from global SetTransform. Apply uses position plus positionOffset
+for eye and position plus lookAtOffset for look-at, fieldOfView, unsigned
+aspect and depth 30..1800. Its cameraRight is normalized cross(lookAtOffset,up),
+not the position-offset-adjusted view basis. ANM shake publication uses separate
+float component stores. RunStageScript produces the global PLAYFIELD camera
+regardless of current selection; Update normalizes lookAtOffset into the global
+forward vector, and IsVisible consumes that forward alongside active-camera
+position/offset. WaveY's target slot is positionOffset.z; opcode 7 transfers
+serialized float bits into fieldOfView. Original identifiers remain unknown.
+
+Compiler oracle: bounded owner/scalar/common-alias controls preserve all twenty
+existing exact Background units. Aggregate shake copying emits 530 bytes and
+twelve relocations; typed scalar assignments preserve target 539/thirteen.
+Normal Configure shrinks 116 to target 108 after retiring its view local;
+normal Apply grows 530 to target 539. Both new normal methods independently pass
+canonical relocation-aware target comparisons. No selector, alternate layout,
+inert local, padding, target bytes or assembly is added.
+
+Ownership: SupervisorLifecycle.cpp retains global storage/lifetime; the two
+0xF0 elements and current pointer/index remain in canonical Supervisor.
+Background script owns camera transitions while Supervisor methods select and
+publish projection. Background.cpp retains both method emission sites. Exact
+and normal use one full parent, parameter, body and camera aliases; aliases own
+no storage or static initialization. Gameplay's fixed PI/10 and 1..10000
+projection remains distinct. Other Background views, selected interpreter/body
+paths, historical compiler locals, ANM facade and native/ODR closure remain debt.
+
+Normal oracle: fresh compilation/linkage covers all 88 real objects with zero
+unresolved symbols. The product is 778,752 bytes;
+build-local SHA-256 d81432807259175180c2cdeabb3773f95b42f352e0468325833c070b279756ec.
+The whole-normal audit compares 926 unchanged named roots,
+81 private entries and 1,797 code/data/EH graphs under
+980 private spellings. Only the two reviewed bodies change; common
+outgoing references remain and Apply gains one target-required ANM-owner load.
+Exact-only symbols are inventoried separately. RunStageScript's unchanged normal
+extent remains 5,230 against a configured 5,229-byte target span. This unresolved
+extent does not prove one differing byte or whole-body normal exactness.
+
+Runtime: the maintained --viewport checker cold-builds once, then links actual
+lifetime and viewport programs against all 88 normal objects with /OPT:NOREF.
+Both pass under Wine. Forty-eight gameplay and 48 background cases cover both
+slots, unsigned dimensions, API success/failure, absent/idle/queued ANM, actual
+flush, separate global/receiver devices, matrices, camera basis and shake bits.
+Five serialized streams execute actual RunStageScript setters and all five
+motion modes, preserve FULL_WINDOW/current selection, then feed the real
+PLAYFIELD fields into D3DX. SDK C COM bindings supply explicit API results;
+no replacement parent/interpreter or graphics driver is used. Sequential client
+coverage accepts no native parent, game scheduling, arbitrary invalid input or
+synchronized shake publication. The thirteen native component programs remain
+separate and pass public CI.
+
+Final gates: focused Background 20/20, cold aggregate 698/698 across
+88 sources and fixed-recipe canonical comparison on the same frozen objects all
+pass. No second compilation or recipe refresh occurs in that repeat. Relative
+to 8f87d45, four root-recipe fields retag two owners; 54 global references rebase
+to canonical Supervisor plus proved field addends and twenty method references
+retain their callee targets. Actual old/new object addends preserve every
+physical target. Another 344 private labels in 22 units change only spelling;
+other recipe fields, profiles and extents are unchanged. Real-header VC7.1/Clang
+layout receipts agree on 77 words and both bad-offset controls fail. EH retains
+57 exact parents, 72 actions and 81/81 provenance-exact references. Public CI
+passes 113 workflow tests and thirteen native programs, excluding protected
+untracked contents. All 329 source/tool/test inputs and sixteen non-recipe
+configs remain frozen throughout those gates. Afterwards four known-globals
+provenance notes are clarified; a separate audit proves all other columns and
+all source/recipe inputs unchanged. Closed selector debt shrinks to
+264 keys / 689 directives; declaration debt stays
+191 keys / 196 declarations.
+
+Result: background viewport/camera ownership is canonical in both build paths without
+new exact credit. The guard covers owner/alias/projection/order regressions, including a
+profile branch opening before the alias block. Durable fact: MAIN-058. Semantic
+reconstruction and full game ports remain active-incomplete.
+
+
+### SEM-349 — canonical ANM viewport and fixed camera consumers
+
+Scope: AnmDrawCore.cpp's active-configuration projection and fixed-PLAYFIELD
+camera bindings. AnmBackgroundViewportView, its reinterpret-cast getter and
+two exact/normal selector sites are retired. The real full Supervisor and
+viewport elements are directly included; no header, profile or object partition
+changes. Existing method names, target extents and source/exact credit remain.
+
+Observed: attested ProjectCameraFacingQuad at 0x0043FC60 has seven active-pointer
+reference sites; Project3DQuad at 0x00440440 has twelve. Their view/projection/
+viewport data and cameraRight belong to the selected element, independently of
+DrawMode6/7's six float reads from fixed PLAYFIELD cameraPosition at 0x004C4854.
+The active pointer is 0x004C4A34 / Supervisor +0x3C4. Camera-facing depth rejects
+outside 0..1 before vertex writes and later stores bare VM position.z.
+Project3DQuad preserves its separate X/Y addition and bare-Z world replacement.
+These are target contracts; original identifiers remain unknown.
+
+Ownership: SupervisorLifecycle retains allocation/global lifetime; Supervisor
+selects configurations, Background produces camera state and ANM consumes it.
+AnmDrawCore retains method emission and AnmManager retains vertex storage. Both
+products share storage-free field aliases, without another owner, initializer,
+cast projection or selected declaration. The separate shake prefixes and ASCII
+selection-call facade remain debt, alongside other Supervisor/legacy families.
+
+Compiler oracle: one small shared-owner control compiles both profiles and
+preserves all eighteen target extents and nineteen normal emitted function
+bodies. The actual production object passes all eighteen canonical comparisons.
+A fixed-recipe repeat on that frozen object also passes without rebuilding or
+refreshing. All eighteen actual fresh normal units independently pass strict
+canonical target comparison, using only an object-path redirect; no private
+label substitutions are needed. The four existing authorized x87 blocks are
+unchanged as source and remain within their three original functions.
+
+Recipe review: only 25 field bindings in four units change: nineteen pointer
+and six camera-component references use the canonical Supervisor base plus
+proved addends. Actual old/new object addends retain every physical target.
+All other recipe fields, flags, profiles, extents and names stay fixed; no
+private labels change. Explicit/implicit addend representation is retained for
+unchanged references. Fresh exact scope is all eighteen affected units because
+no shared C++ header, compiler flag or object partition changes; prior aggregate
+receipts remain separate.
+
+Normal/runtime oracle: the fresh product compiles/links all 88 real objects with
+zero unresolved symbols. Build-local PE32 GUI: 778,752 bytes,
+SHA-256 1de01d01ddb7c341d472a6f6d4efcb97b71071babf15c19432b08d106c6e220b.
+All 928 named roots, 81 private entries and 1,797 recursive code/data/EH
+graphs are unchanged, with zero private renames or changed-body exceptions.
+Both actual lifetime and viewport programs link all 88 normal objects with
+/OPT:NOREF and pass under Wine. The existing 96 viewport and five serialized
+stage-camera handoffs remain; 64 new actual ANM projection/boundary cases cover
+both selected elements, valid alignments, quarter rotation, affine matrix
+binding, world-Z differences, depth endpoints/culling and retained RHW/color/UV.
+They use real manager/VM/vertex owners and D3DX, with no projection API fixture.
+Full DrawMode6/7 fading/submission, all matrix refresh branches, invalid
+alignments, native parent and synchronization remain outside the new runtime
+coverage; fixed-camera bindings have independent target/exact/normal evidence.
+
+Final gates: all 329 source/tool/test inputs, 16 non-recipe configs and the
+manifest remain frozen. Public CI passes 115 workflow tests and thirteen native
+programs, excluding protected untracked contents. Closed selector debt shrinks
+to 263 keys / 687 directives; declaration debt remains
+191 keys / 196 declarations. Guard controls reject restored view/getter,
+profile-selected aliases, wrong active fields and a current-camera substitution
+for the fixed PLAYFIELD distance origin.
+
+Result: canonical ANM viewport/camera consumption in both products, without a normal
+code change or added matching credit. Durable fact: MAIN-059. Semantic reconstruction
+and full game ports remain active-incomplete.
+
+### SEM-350 — shared ScreenEffect owner, timer and shake publication
+
+Scope: ScreenEffect's fourteen methods and factory, the configured/applied shake
+pair, and ANM layer-six reset. One 0x34 header/body replaces the complete
+ScreenEffectExact.inl route. Canonical ZunTimer replaces ScreenEffectTimer and
+its cast-based normal Tick call. Shared parameter aliases replace selected
+raw/named declarations. AnmManager now owns one trivial Float2 at +0x20; the
+integer aliases, two shake-parent projections and ScreenEffect's partial
+Supervisor, ANM and photo-task declarations are retired.
+
+Observed: CalcShake/Envelope at 0x004372D0/0x004374B0 write PLAYFIELD x/y at
+0x004C493C/40, Supervisor +0x2CC/+0x2D0. Applications copy the selected element
+to global ANM +0x20/+0x24; DrawInner consumes it before rounding/culling.
+DrawLayer6 at 0x00444A60 clears both pairs before drawing through its argument.
+The task gate uses the distinct standalone publication at 0x004BDEC8 and full
+PhotoGameTaskView flags; mask 0x77 holds without time/RNG/output changes.
+Expiration ticks first and leaves outputs/RNG unchanged. Active callbacks make
+two bounded primary-RNG choices in x/y order, retaining signed zero. The opaque
+0x004C4EAC gate, its inherited Counter name and storage/producer meaning remain
+unresolved. This batch does not infer a counter or new cancellation policy.
+
+Ownership: SupervisorLifecycle owns the full global/configured storage; ANM
+owns the applied pair and vertex buffers; Main owns the standalone task-pointer
+slot while PhotoGameTask owns object lifetime/publication. ScreenEffect owns
+instance parameters/timer, its shared CPP methods and isolated factory retain
+emission, and viewport, Background, ANM draw/lifecycle retain their respective
+roles. Exact and normal use the same bodies/owners in this scope. DrawSquare's
+separate cache-emission source, raw parameter names, inherited Chain priorities,
+other lifecycle views and modern platform products remain debt. The four
+existing authorized x87 blocks are untouched. Contract: SCREEN_EFFECT_SHAKE.md.
+
+Compiler oracle: five bounded controls separately test shared layouts, real
+Supervisor fields, canonical task flags, direct ZunTimer and one body. Each
+passes all 47 affected exact units after reviewed symbol identities. Natural
+ZunTimer construction preserves the complete 598-authored/630-compared factory;
+no emission adapter, selected declaration, padding or new assembly is needed.
+The historical BUILD_MATCHING force-inline prescription is superseded. Its
+reversed type-3/4 prose is corrected: actual callback bindings/table select
+arcade pulse for 3 and full fade-out for 4. Sixteen factory callback bindings
+also agree with independently compared function-unit targets.
+
+Recipe review against a581415: fourteen bindings rebase to Supervisor with
+proved PLAYFIELD addends; fifty-four data/method identities change at unchanged
+physical targets; 353 compiler-private labels retain their family/destination.
+All other recipe fields, profiles, extents, function names and credit stay
+fixed. A cold aggregate passes 698/698 units across all 88 sources. A repeat
+checks the same frozen objects and recipes without refreshing or compiling.
+
+Normal/runtime: the independent cold all-88 product links with zero unresolved
+symbols, PE32 GUI 778,752 bytes; build-local SHA-256
+c15f083f3b0913d304ab35d44be5c42f03f43333e6d19389d0f086d682bf6790.
+Seventeen actual normal units pass strict target comparison: fourteen
+ScreenEffect methods, factory, ANM constructor and layer-six reset. All 928
+normal named roots, 81 private entries and 1,797 recursive code/data/EH graphs
+remain identical, with 971 private spelling changes and zero changed-body
+exceptions. Actual lifetime and viewport clients retain their existing checks.
+The new /OPT:NOREF Win32 client links every normal object and passes 171 actual
+factory/gate/timer/RNG/publication/draw/reset/Chain cases. It covers all nine
+direction pairs, phase and fractional/stopped-time boundaries, visible buffered
+and culled quads, signed zero, separate slots and global/argument ownership,
+neighbor preservation and priority traversal. SDK C bindings replace only the
+external device boundary. It constructs the full task fixture but does not run
+its asset-dependent teardown, full Render, GPU/driver or synchronization.
+
+Final gates: all 329 source/tool/test inputs, 16 non-recipe configs and the
+post-refresh manifest stay frozen. EH audit, public CI's 115 workflow tests and
+thirteen native programs, tracking, progress and local links pass. Protected
+user files are excluded from inputs. Closed selector debt shrinks to
+257 keys / 676 directives; declaration debt to 188 keys / 193 declarations.
+Heavy commands remain serial under half-CPU/768-MiB-high/1-GiB-max controls,
+CPU 1/nice 19; recorded runs peak at 254.16 MiB with zero OOM events.
+
+Result: canonical ScreenEffect source and shake storage/publication without a normal
+code change or added exact credit. Durable fact: MAIN-060.
+
+### SEM-351 — shared DrawSquare owners and explicit quad wire
+
+Scope: DrawSquare @ 0x00436920, 887 bytes / thirty relocations. The isolated
+ScreenEffectDraw.cpp now emits one body through canonical ANM/Supervisor owners
+and Float3. ScreenEffectDrawExact.inl, its padded device/cache projections and
+duplicate ScreenEffectFloat3 are retired. A source-local ScreenEffectQuadVertex
+owns the real 20-byte XYZRHW/diffuse packet, with RHW/diffuse offsets 0x0C/0x10.
+No production header, profile, object partition or authorized x87 block changes.
+
+Observed: fresh attested DrawSquare/Flush disassembly establishes queued-batch
+flush, four position/zero-Z/one-RHW/color vertices, four SELECTARG1/DIFFUSE stage
+calls, INVSRCALPHA destination blend, shader 0x44, two-strip draw, six canonical
+slot invalidations and four MODULATE/TEXTURE restores. Cache values survive
+through the draw and are invalidated before restoration. Device failure results
+are ignored by the target sequence; no conditional ZWRITE call is introduced.
+The same-stride ANM prebuilt quad binds XYZ/TEX1 and is a separate carrier,
+despite inherited RHW/diffuse names and casts. It is not merged by byte size.
+
+Ownership: the packet is local CPU storage borrowed synchronously by the SDK
+boundary; its input rectangle remains caller-owned. ANM owns persistent queued
+vertices and invalidation slots; SupervisorLifecycle owns the full parent/device
+slot. ScreenEffect owns overlay behavior and the isolated CPP retains emission.
+Exact and normal share this source and legitimate wire declaration; no
+compiler-emission adapter, selected layout, padding or new assembly is needed.
+
+Compiler oracle: direct full-owner source reproduces the target structure.
+Scalar-flat construction emits 624 bytes and is rejected; canonical Float3
+construction and the final named wire preserve 887. A header-wide position
+control also preserves this method, but does not establish that the distinct
+XYZ/UV carrier should be collapsed into the RHW/diffuse namespace. Every one
+of thirty production bindings retags only one of three owner identities:
+seven ANM-pointer, one Flush method and twenty-two Supervisor references.
+All actual addends/physical targets, other recipe fields and all other 697
+units remain unchanged. Production exact and frozen-object zero-refresh repeat
+pass 1/1. Fresh exact scope is source-only; no new 698-unit aggregate is claimed.
+SEM-350's prior aggregate receipt remains separate.
+
+Normal/runtime: independent actual normal DrawSquare passes strict 887-byte /
+thirty-reference comparison. The cold 88-source normal product links with zero
+unresolved symbols; build-local PE32 GUI is 778,752 bytes, SHA-256
+a14ef36b462193cffd22ea909b1f6ad4b5847957638b1c0e92d41b8638cd4d99.
+All 928 named roots, 81 private entries and 1,797 recursive code/data/EH graphs
+are unchanged, with zero private renames or changed-body exceptions. Four
+/OPT:NOREF Win32 clients link every normal object: existing lifetime, 96 viewport
+cases/five stage-camera handoffs, 64 ANM projection cases and 171 shake cases
+remain; the new quad client passes 128 rectangle/color/batch/HRESULT cases.
+It captures vertex bytes while the stack packet is live, observes cache timing
+at real SDK calls and follows with actual DrawInner/Flush texture/blend rebinding.
+Only the external device/resource boundary is supplied by the C SDK fixture.
+No GPU/driver, full game, synchronization or native parent/game ABI is accepted.
+
+Final gates: 329 source/tool/test inputs, sixteen non-recipe configs and the
+manifest stay frozen. Public CI passes 117 workflow tests and thirteen native
+programs. Two new guard tests reject selected/partial parents, duplicate vectors,
+wrong 20-byte FVF namespaces, layout and stride bindings. Closed selector debt
+shrinks to 256 keys / 675 directives; declaration debt to 186 keys / 191 entries.
+Tracking, generated progress and local links pass. Recorded serial half-CPU /
+768-MiB-high / 1-GiB-max runs peak at 260.06 MiB, zero OOM events.
+
+Result: all sixteen ScreenEffect methods now share maintained bodies, without normal
+code changes or extra exact credit. MAIN-061 and SCREEN_EFFECT_QUAD.md record the
+contract. Distinct ANM wire carriers, remaining lifecycle/parent views, raw effect
+parameters, the opaque cancel gate and platform work remain open.
+
+### SEM-352 — canonical ANM XYZ/UV stream and distinct quad copy
+
+Scope: SetupVertexBuffer @ 0x00442260 (682 bytes), Draw3D @ 0x00440C10
+(1,458), DrawMode7 @ 0x00440950 (691), AnmManager +0x1774 and the separate
+global copy at 0x004CA290. AnmQuadVertex.hpp is the canonical declaration;
+AnmVertexBuffer.cpp/AnmDrawCore.cpp share the producer and consumers. This
+shared-header batch requires the cold aggregate in addition to the focused
+33-unit producer/draw/manager replay.
+
+Observed: the uploaded stream is four XYZ/TEX1 vertices at stride 20, with
+corner U/V values 0/1. The distinct stride-24 copy receives positions and UV
+while +0x0C remains untouched. Whole-array target xrefs establish the writes
+and a four-element CRT walk; no rendering reader is established. The old
+software-fallback description was stronger than the evidence and is corrected
+in ANM-037 and the global ledger. Setup creates/uploads its receiver's buffer
+but binds the global manager's buffer. Draw3D binds its receiver on a shader
+cache miss. DrawMode7 deliberately feeds XYZ plus U to Vec4Transform: left
+corners have W = 0 and right corners W = 1. The separately initialized
+XYZRHW/UV array at 0x004CA230 and ScreenEffect's 20-byte RHW/diffuse wire are
+not merged with either representation.
+
+Compiler-observed: natural Float3/Float2 owners and eight scalar UV copies
+preserve all 682 Setup bytes. Aggregate Float2 copy emits 671 and is rejected.
+AnmVertexBufferSourceView, AnmBackgroundQuadVertexView, canonical
+VertexDiffuseXyzrhw, untexturedVertices and integer float-pattern casts are
+retired without a selector, emission adapter, padding or new assembly. All
+four authorized x87 blocks remain unchanged. Natural Float3 construction also
+reproduces the excluded 53-byte target initializer at 0x00494150 with its one
+global reference; its generic 35-byte helper is unchanged from the baseline.
+No compiler root receives authored credit.
+
+Ownership: the manager allocation owns the 80-byte GPU-source storage;
+AnmVertexBuffer.cpp owns the separate 96-byte global copy and its natural
+construction emission. Setup owns publication/upload, Draw3D owns its stream
+binding and DrawMode7 its four-component distance input. Both products use
+one profile-independent wire owner. Legacy ECL/lifecycle projections and
+other surrounding profile boundaries remain debt. The +0x0C word, copy's
+rendering/lifetime purpose and original names remain unknown.
+
+Exact oracle: focused 33/33; the fresh cold aggregate passes 698/698 across all 88
+sources, followed by a fixed-object, zero-refresh repeat of all 698 comparisons. Only
+twenty public copy identities retag, with unchanged raw Setup bytes, reference
+offsets/kinds/addends and physical destinations. A complete base-769a0bd audit reviews
+323 same-family private-label retags; together with the twenty public retags these
+affect twenty recipes. All profiles, partitions, extents, function identities and
+authored credit remain fixed.
+
+Normal oracle: all 88 sources cold-compile/link with zero unresolved symbols;
+the build-local PE32 GUI is 778,752 bytes, SHA-256
+aecfdda359b8e6c1cdbf171108137a04e3a73e9786932a7e74c4057ad0b93b58.
+All 33 actual normal producer/draw/manager comparisons independently pass
+strict target comparison. Their private recipe separately reviews 168 normal
+compiler labels and six inherited alternate-RNG/VM-lifecycle identities; all
+bytes/addends/physical targets remain fixed, and the inherited lifecycle
+callee has an independent 226-byte target/physical-reference diagnostic.
+No production recipe is changed for normal spelling. All 928 existing named
+roots, 81 private entries and 1,797 recursive code/data/EH graphs are preserved;
+933 private reference spellings and twenty copy-global identities change.
+The sole additional normal root is the target-proven 53-byte construction
+walk, for 929 emitted named roots in the new corpus.
+
+Five actual Win32 clients link every normal object with /OPT:NOREF. Lifetime,
+96 viewport cases/five stage handoffs, 64 ANM projection, 171 shake and 128
+ScreenEffect quad cases remain passing. The new SDK-boundary client passes
+sixteen Setup cases, four Draw3D cache/HRESULT cases and four DrawMode7 U-as-W
+photo-blend cases, including both color sources. It checks startup zero
+storage, publication before device creation, untouched copy words, guarded
+80-byte uploads, exact call order and distinct global/receiver buffers.
+Injected HRESULT failure retains valid output storage; no real failed-COM
+output recovery is accepted. Public CI passes 119 workflow tests and thirteen native component programs. All 334 source/tool/test inputs and sixteen non-recipe configurations remain frozen during final acceptance. The manifest SHA-256 is e3fc878a84f48717a557e62a01b3e70b7d001e5fe06110c9b35751074ade9bfb.
+
+Result: the prebuilt vertex/copy representation and existing bindings are
+explicit and shared. No graphics driver, complete game path, synchronization,
+use for the copy, native parent or native 64-bit/Linux/Web game is accepted.
+The semantic phase remains active-incomplete. See
+[ANM_QUAD_VERTICES.md](ANM_QUAD_VERTICES.md).
+
+### SEM-353 — one ANM batch/generated/trail wire and shared draw flags
+
+Scope: DrawInner @ 0x0043ECD0 (1,497 bytes), AddSpriteToDrawBuffer @
+0x0043F3C0 (211), TranslateRotation @ 0x0043FA00 (58), ClearVertexBuffer @
+0x0043F2B0 (60), FlushVertexBuffer @ 0x0043F2F0 (198), the working quad at
+0x004CA1C0 and the manager's +0x17C8 batch/cursors. Main, MainExact, generated
+geometry, enemy trails and legacy ECL import one AnmVertex.hpp declaration.
+
+Observed: FVF 0x144 consumes XYZ +0, RHW +0x0C, BGRA word +0x10 and UV +0x14,
+stride 28. Add expands 0/1/2/1/2/3 and advances six vertices without checking
+capacity. Flush consumes the pending span and advances start=end; only Clear
+rewinds both pointers. Target Render @ 0x00420770 (420) establishes separate
+frame orchestration. DrawInner mutates positions/UV before outside rejection,
+selects/mixes or preserves diffuse, then coordinates old-batch flushes before
+enqueue. Texture-cache publication precedes its flush; blend-cache publication
+follows its flush. Byte mixing divides the channel product by 128 and clamps
+at 255. Rounding retains the target x87 control-word behavior.
+
+Compiler-observed: isolated declaration-only and natural-field controls
+preserve target code. The existing Float3/RHW/ZunColor/Float2 owner replaces
+three flat declarations, and nine cast-based color accesses become direct
+members. Legacy ECL must include the complete wire at its first use; merely
+including it from Main gives incomplete buffer/trail elements. Its original
+global ::ZunColor fields remain explicitly qualified. One unconditional
+DrawInner flag enum replaces the exact/normal numeric aliases and selector.
+The four authorized x87 instruction sequences remain identical; only member
+paths change where needed. No new assembly, padding, fake lifetime, selected
+type or emission adapter is added.
+
+Ownership: the manager owns its inline 0x20000-element storage, count and
+cursors; AnmManager.cpp owns the global quad and Clear/Flush emission, while
+AnmDrawCore.cpp emits producers, expansion and cache transitions. Separately
+allocated generated buffers and embedded enemy trails share the wire without
+sharing allocation lifetimes. Both products use one declaration and one flags
+enum. Legacy enclosing owners/global-color ABI and whole-game capacity remain
+open. Retiring the ECL declaration and draw selector lowers closed declaration
+debt to 185 keys / 190 definitions and selector debt to 255 keys / 674 directives.
+
+Exact oracle: all 81 focused methods across geometry, manager, Main and ECL pass strict
+comparison. The fresh cold aggregate passes all 698 configured units across 88 sources,
+followed by all 698 fixed-object, zero-refresh comparisons. The full audit reviews 237
+public-reference retags, two function identities and 765 same-family private labels. The
+global storage and two method identities retag with every byte, relocation
+position/type/addend and physical target fixed. Only two function signatures change
+terminology in functions.csv; all addresses, extents, profiles, object partitions and
+authored credit stay fixed.
+
+Normal oracle: all 88 sources cold-compile/link with zero unresolved symbols.
+Build-local PE32 GUI: 778,752 bytes, SHA-256
+59f4827c59ea6774e40c70b84fefd0d1abd79747cf5a177523b69fc0fc161134.
+All 32 actual producer/draw/manager methods independently pass strict target
+comparison, reviewing the existing RNG/lifecycle spellings separately. All
+929 prior named roots, 81 private entries and 1,798 recursive code/data/EH
+graphs remain identical under three declared identity mappings, with 962
+private-reference spelling changes and 238 public-reference retags. Two root
+names change parameter type; no new root or changed-body exception is accepted.
+Main/ECL's separately selected normal bodies remain preserved graphs, not
+promoted wholesale to target byte identity by the exact profile.
+
+Six Win32 /OPT:NOREF clients link every normal object and pass. The new batch
+client passes 122 cases: eight queue/flush epochs, four last-fitting spans,
+96 color/round/UV combinations, ten texture/blend/shader transitions and four
+fully outside quads. It independently decodes the seven-word packet and
+checks in-call state, exact triangle order, preserved prior spans, non-rewind,
+explicit Clear, ignored HRESULTs and pre-cull position/UV side effects. NaN/
+infinity diagnostics test byte copying only; rounding explicitly selects
+nearest/even. Existing lifetime, 96 viewport/five stage handoffs, 64 projection,
+171 shake, 128 overlay and 24 prebuilt-quad cases remain passing. Public CI passes 121 workflow tests and thirteen native programs. All 336 source/tool/test inputs and sixteen non-recipe configs stay frozen through final acceptance. Manifest SHA-256: f43523ee24f34bdf5c2beb6229d49a72d0a7d1a92242e2700d590f96da718a79.
+
+Result: a canonical vertex/color carrier and shared flags replace duplicate
+runtime declarations and casts while preserving target behavior. No real
+GPU/driver, general overflow safety, all FPU modes, full renderer, joins,
+native parent or native 64-bit/Linux/Web game is accepted. Semantic/platform
+work remains active-incomplete. See [ANM_VERTEX_BATCH.md](ANM_VERTEX_BATCH.md).
+
+
+### SEM-354 — named ANM submission paths and byte-cache invalidation
+
+2026-10-23. The canonical byte at manager +0x1766 now names a submission-path
+hint, not a shader handle: AnmDrawPath.hpp supplies INITIAL 0, BUFFERED_QUADS 1,
+STREAMED_QUAD 2, IMMEDIATE_VERTICES 3 and INVALIDATED 0xFF. The field is
+cachedDrawPath; InvalidateDrawPath only publishes its sentinel. Canonical,
+MainExact and inherited ECL declarations share vocabulary without introducing
+a selected declaration or widening the byte. The retired legacy unset-only
+enum is removed. Pinned normal COFF data independently proves a four-byte enum,
+one-byte cache, offset +0x1766 and unchanged 0x38314C manager extent.
+
+Target oracle: a raw .text displacement scan finds twelve direct accesses in
+eight functions; every instruction agrees with the independently attested
+Ghidra listing. Constructor @ 0x00441DC0 writes 0. DrawInner @ 0x0043ECD0,
+Draw3D @ 0x00440C10, DrawVertices @ 0x00441330 and DrawTriangleFan @ 0x00441480
+consume 1/2/3/3 respectively. ResetRenderState @ 0x00421380, OnUpdate
+@ 0x00423440 and DrawSquare @ 0x00436920 invalidate. Values 1 and 3 share
+FVF 0x144 while selecting deferred versus immediate submission; streamed 2
+binds 0x102, the receiver's stream and TFACTOR arguments before publication.
+Flush binds 0x144 without changing the hint. Clear also leaves it alone;
+failed device calls still publish the chosen path. Texture/blend ordering,
+visibility checks, x87 blocks and queue behavior are preserved.
+
+Storage/semantic ownership remains canonical ANM. The existing manager/draw,
+Main and ScreenEffect TUs retain emission ownership. Main's exact projection
+and incompatible ECL declaration remain emission debt, not accepted alternate
+runtime layouts. Normal OnUpdate's additional pre-service invalidation stays
+separate from the target's post-service store. Exact replay does not accept
+that different normal body; the independent normal graph audit preserves it.
+
+The before-edit exact baseline passes 82 units across five sources; 33 focused
+producer/draw/overlay units pass after the change. The cold aggregate and then
+fixed-object zero-refresh comparison each pass all 698 units across 88 sources.
+The manifest audit permits 744 same-family private-label
+updates, zero public-reference/function identity changes and no other recipe,
+profile, extent, partition, origin or credit change. Selector/declaration debt
+baselines remain unchanged. Manifest SHA-256:
+64c08c3af60512c68c671afdbceda8ff400c49200c48ac9f521112521070fbf7.
+
+Independent normal cold compilation/linkage covers every real object with zero
+unresolved symbols. Build-local PE32 GUI: 778,752 bytes, SHA-256
+5543ab91c8b0f77dc60fabae5fe43c50a431347888893489c3bd979db19bc6de.
+All 33 actual manager/draw/overlay methods pass strict target comparison with
+the existing normal RNG/lifecycle aliases separately reviewed. All 929 named
+roots, 81 private entries and 1,798 recursive code/data/EH graphs remain equal;
+933 private-reference spellings change, with no public identity,
+added root or changed-body exception. Main/ECL normal bodies remain separately
+selected preserved graphs rather than wholesale target-identical acceptance.
+
+Six /OPT:NOREF Win32 clients link all 88 normal objects and pass. The batch
+client retains 122 cases and adds 80: ten byte-only invalidations with pending
+or empty queues, ten nonempty flushes retaining every incoming hint, and sixty
+buffered/strip/fan crossings of all five states, pending/empty and success/failure.
+In-call observations check old-cache visibility during binding/flush and new
+cache visibility at immediate submission. Prebuilt-quad cases increase from
+24 to 30 by covering every incoming state and both HRESULT outcomes in Draw3D.
+Its obsolete total-count assertion was corrected from four to ten after all
+new direct-draw scenarios passed; the completed cold build/four clients were
+retained by hash and only the two remaining clients rerun. Other lifetime,
+viewport, projection, shake and overlay cases remain passing.
+
+The closed protocol guard covers the exact value set, byte storage, named
+writers/consumers and non-publication by Flush/Clear; regression tests reject new
+aliases, raw literals, widened storage, selected vocabulary and stale names. Public CI
+passes 123 workflow tests and the existing native component programs. All 337
+source/tool/test inputs and 16 non-recipe configs remain frozen. See
+[ANM_DRAW_PATH.md](ANM_DRAW_PATH.md). No real GPU/driver, failed-device recovery,
+globally coherent device cache, full game or native 64-bit/Linux/Web game acceptance
+follows. Semantic/platform work remains active.
+
+
+### SEM-355 — destination-blend selectors, literal production and cache collision
+
+2026-10-23. AnmBlendMode.hpp owns the two-bit VM vocabulary: ALPHA 0,
+ADDITIVE 1, ADDITIVE_3D_ONLY 2 and UNHANDLED 3. The independently named
+ANM_BLEND_CACHE_INVALIDATED is also 3. Canonical cachedBlendMode remains one
+byte at manager +0x1764; VM blendMode stays an unsigned two-bit field at
+flagsWord +0x228 bits 4..5. InvalidateBlendMode only publishes its sentinel.
+The old legacy unset/normal/additive-only enum is retired. Neither enum is
+used to widen storage. Normal COFF layout data proves both enum widths,
+the cache byte/offset, VM flag offset and unchanged owner extents.
+
+Raw target inventory finds ten ANM byte accesses and five unrelated Background
+dword accesses at the same displacement, which remain separate. All
+5,827 listed instructions in the bounded Ghidra queries match the verified
+original PE. Initialize @ 0x00401C10 establishes selector 0. Opcode 66 in
+ExecuteScript @ 0x0043A600 loads the literal +8 argument and ignores varMask:
+unaligned table @ 0x0043E87A, biased index 67, handler @ 0x0043AFFC clears
+0x30 and publishes (argument & 3)<<4. Four independent body/tail stores in
+straight/rotating laser initialization @ 0x0041E0C0 / 0x0041F380 publish 1.
+
+Independent consumers @ 0x0043EC20 / 0x0043EA20 close the handling domain.
+Both flush before publishing a cache miss. 0 selects destination INVSRCALPHA,
+1 selects ONE, 2 selects ONE only on a 3D miss, and 3 has no destination-state
+handler. Hits neither flush nor update destination state; the separate 3D
+texture-factor path is unchanged. Every invocation increments the state counter.
+Failed calls still retain the published selector. A 2D miss for 2 can therefore
+suppress a later 3D ONE write through the shared cache. Invalidation 3 also
+collides with raw selector 3, yielding a hit rather than forcing a flush/call.
+These are preserved target behaviors; names describe branch roles, not retail
+content validity, original author intent or an entire blend equation.
+
+Storage/semantic ownership remains canonical VM/ANM. Existing manager, draw,
+Main, ScreenEffect and PhotoEffect TUs keep emission/build ownership. MainExact
+and inherited ECL declarations share vocabulary without becoming alternate
+canonical layouts. Existing PhotoEffect emission scaffolding remains unchanged;
+no padding, selector, selected type, assembly or source-shape exception is added.
+
+Before-edit and focused after-edit exact replay each pass 67 units across the
+four directly affected sources, including all 34 PhotoEffect exact units.
+The cold aggregate and then fixed-object zero-refresh comparison each pass
+all 698 units across 88 sources. A full recipe audit reviews
+744 same-family private-label updates and zero public-reference/function
+identity changes; all other recipe fields, profiles, partitions, extents,
+authored credit and closed debt baselines stay fixed. Manifest SHA-256:
+094ef9ed1bcae3ca83ebf98a9a625d124edb1a0fdb882aa1d8fbad1e8a0497fb.
+
+Independent normal cold compilation/linkage covers every real object with zero
+unresolved symbols. Build-local PE32 GUI: 778,752 bytes, SHA-256
+2434b9eed2584ecc69ae64f8c52f73b85060c2f8bb9da1a7003e2e437f3665b4.
+All 33 actual manager/draw/overlay methods independently pass strict target
+comparison with inherited normal RNG/lifecycle aliases separately reviewed.
+All 929 named roots, 81 private entries and 1,798 recursive code/data/EH graphs
+stay equal; 933 private-reference spellings change with zero public identity,
+added root or changed-body exception. Main/ECL and separately selected
+PhotoEffect normal bodies remain preserved graphs, not wholesale target-byte
+acceptance inferred from their different exact bodies.
+
+Seven /OPT:NOREF Win32 clients link all 88 normal objects and pass. The new client
+covers 348 cases: 192 actual opcode-66 executions over signed/range inputs, variable
+masks and old words; sixteen additive flag updates; 128
+2D/3D/cache/selector/pending/HRESULT transitions; eight byte-only invalidations and four
+crossed-path sequences. It checks the full physical flag word, ignored indirection,
+in-call publication order, preserved queues/neighbors, missing-handler behavior and
+failed calls. The prior six clients retain their
+lifetime/viewport/projection/shake/overlay/prebuilt-quad/batch coverage. Public CI
+passes 125 workflow tests and the existing native component programs. All 339
+source/tool/test inputs and 16 non-recipe configs stay frozen through acceptance. The
+protocol guard rejects domain/width/dispatch regressions and restoring variable
+resolution to the literal opcode. See [ANM_BLEND_MODE.md](ANM_BLEND_MODE.md). No GPU
+output, failed-device recovery, global cache coherence, retail mode-2/3 intent, thread
+safety or native game ABI is accepted. Semantic/platform work remains active.
+
+
+### SEM-356 — canonical Background-to-ANM state publication and unproven camera byte
+
+2026-10-24. BackgroundAnmManagerView and five reinterpret casts are retired.
+Background now publishes color configuration and its legacy byte through the
+real AnmManager. Shared SetMixColor / SetMixColorDefault methods preserve the
+old receiver contract and ordered useMixColor-before-color stores. The default
+publishes 0 / 0x80808080; custom configuration publishes 1 / argument. The
+canonical prefix remains ZunColor +0 (four bytes), i32 +4 (four bytes), and the
+manager extent stays 0x38314C. Pinned normal COFF initialized data independently
+proves these facts and the +0x1768 byte/width. No alternate owner, source-layout
+selector, padding, inert local or new assembly is added.
+
+The planned camera-cache audit establishes storage/publication rather than a
+camera protocol. Seven exact-displacement literals comprise four ANM byte
+writes, two unrelated Background photo-position float operations and one
+Background address calculation. Wider direct operands overlapping the byte
+likewise reveal only those ANM writes and the two Background reads. The ledger
+scan is a routing aid over provisional extents, not proof excluding all indirect
+aliases. All 1,849 listed Ghidra instructions agree with the original PE.
+RenderObjects @ 0x00402F60 stores 1 @ 0x00402F9D after configuring the Background
+viewport. ResetRenderState, OnUpdate and the constructor store 0xFF at
+0x0042178A / 0x00423527 / 0x00441FC1. No independent consumer or original camera
+meaning is established. The legacy cameraMode spelling remains explicit debt,
+with no invented enum or dispatch guard. Its width/offset assertion now binds
+the canonical owner rather than the deleted projection.
+
+Storage/semantic ownership of the color pair belongs to ANM; Background owns
+the draw-time publications. Header inlines and the existing Background source
+phase retain emission ownership. Both products use the same canonical receiver.
+DrawHighPrio @ 0x00402750 and DrawLowPrio @ 0x00402990 keep their publication,
+viewport, fog and depth ordering; DrawInner / SetRenderStateForVm3D / DrawMode6
+remain independent color consumers. No implicit flush or device action is added.
+Other Background facades, ECL declarations and existing opcode-emission
+scaffolding remain separate debt. Known real camera projection still belongs
+to Supervisor viewport elements, independently of the unconsumed ANM byte.
+
+Before/after focused exact replay each passes all twenty Background.cpp units.
+The cold aggregate and then fixed-object zero-refresh comparison each pass
+all 698 units across 88 sources. The recipe audit permits
+323 same-family private-label changes, zero public-reference/function identity
+changes and no other profile, partition, extent, credit or recipe change.
+Closed selector/declaration baselines stay fixed. Manifest SHA-256:
+ccf754aa958b061d0b293c8b0876c0775401cae5ff10df133ec752982598aa17.
+
+Independent normal cold compilation/linkage covers every real object with zero
+unresolved symbols. Build-local PE32 GUI: 778,752 bytes, SHA-256
+b131774af85fa62c0d3be8cbdd27b0cd56193f7bfcf5ba8610d28178d84dfde7.
+All 36 actual manager/draw/overlay and changed Background methods independently
+pass strict target comparison, with inherited normal aliases reviewed separately.
+Normal comparison is direct to the verified target and preserved normal corpus;
+the already-cleaned unrelated exact objects were optional side evidence and
+were not rebuilt merely for that harness check. All 929 prior named roots,
+81 private entries and 1,798 recursive code/data/EH graphs remain identical;
+933 private-reference spellings change with zero public identity, added root or
+changed-body exception. Separately selected normal bodies are preserved graphs,
+not wholesale target-byte acceptance inferred from a different exact body.
+
+Eight /OPT:NOREF Win32 clients link all 88 objects and pass. The new client passes 52 cases: twelve receiver/queue publication round trips with a distinct global manager, 24 actual DrawInner consumers over custom/default/secondary colors, and sixteen empty-stage RenderObjects traces. The last checks old-byte visibility during real viewport/flush APIs, unconditional final publication of 1, neighbor/color preservation and ignored device failure. Its aligned 16-byte terminated instance record is an opaque loaded-data fixture, not a fake parent. The prior seven clients retain their coverage. The new owner guard rejects reintroduced projections/casts and changed publication/layout rules; it does not declare a camera namespace closed. Public CI passes 127 workflow tests and the existing native component programs. All 340 source/tool/test inputs and 16 non-recipe configs stay frozen through acceptance. See [BACKGROUND_ANM_STATE.md](BACKGROUND_ANM_STATE.md). No camera meaning, full stage content, GPU output, synchronization or native game ABI is accepted. Semantic reconstruction and platform work remain active-incomplete.
+
+### SEM-357 — ANM axis alignment
+
+The VM flags word at +0x228 stores the X and Y alignment selectors in bits
+18–19 and 20–21. Constructors clear both to CENTER. Opcode 65 takes two
+literal unsigned words at instruction +8/+10 and keeps their low two bits.
+ASCII selects START on both axes. The two photo-laser initializers select
+CENTER X and END Y on their body VMs. Six geometry consumers establish the
+three handled values and the treatment of value 3. In particular, rotated
+Draw2D uses position.z, and its zero-rotation fallback adds positionOffset.z.
+See [the target consumers and addresses](ANM_ALIGNMENT.md).
+
+The shared VM header owns the two-bit fields and the selector vocabulary.
+The interpreter and the original writer and renderer translation units retain
+their existing bodies. Both products compile the same alignment expressions,
+and the legacy ECL declaration retains its existing layout.
+
+All 698 configured comparisons passed across 88 pinned VC7.1 objects after
+323 compiler-private labels were reconciled against the target. The normal
+product linked from 88 fresh objects. Independent normal comparisons passed
+45 methods against the target and preserved 929 named roots and their
+code, data and exception-handling references against the previous normal
+objects. The normal alignment, viewport and quad clients exercise the actual
+VM and geometry methods under Wine.
+
+### SEM-358 — Supervisor window and file lock references
+
+`CreateGameWindow` stores the HWND at 0x00420CBF and
+`MidiDevice::OpenDevice` reads it at 0x00421E58. Both access retail
+0x004C46B8, the `gameWindow` member of Supervisor at +0x48. The previous
+normal PE read +0x44. Its exact recipe used a Supervisor base shifted by
+four bytes. MIDI now includes the complete Supervisor declaration and the
+exact relocation uses the real base. The shared Supervisor header needs
+only a forward declaration of MidiOutput. Main and MainExact retain their
+method adapter.
+
+The file read/write units use Supervisor's typed lock array and count in
+both profiles. The relocation for the lock argument uses +0x664, followed
+by element 2 selection. The counter operand uses +0x70E. The normal product
+linked and the full affected set passed 611 strict comparisons across 70
+translation units. The regular and reversed links resolved the window and
+file lock references to the intended members. The file-lock runtime probe
+passed in both layouts. See [the link experiment](POSITION_INDEPENDENCE.md).
+
+### SEM-359 — shared ECL player position
+
+`BeginBoundaryAwareMove` (0x00412200) and `DispatchShotInstruction`
+(0x00412670) now read `PhotoPlayerRuntimeView::playerPosition` in both
+profiles. The target reads the pointer slot at 0x004C4E70 and the X/Y
+components at +0x1E30/+0x1E34. Player construction publishes the receiver to
+this slot at 0x0042EB9C, and the angle helper independently reads the same
+vector. The two ECL implementations keep their movement and shot logic in
+their original translation units. Main defines the pointer slot and the
+Player lifecycle publishes it.
+
+All eleven exact units in the two objects pass. Both normal functions retain
+the target's code structure and resolve their five position relocations to
+the same slot. In the two normal PEs those relocations follow
+`g_RuntimePlayerOwner` from 0x004D76DC to 0x004DCF2C.
+
+### SEM-360 — DirectInput capability record
+
+`SetupDInput` writes the DIDEVCAPS size and passes the record at
+0x004C468C to GetCapabilities. The normal object previously emitted two
+references at Supervisor +0x18. The canonical layout now places the
+indexed second device slot at +0x18, the 0x2C-byte capability record at
++0x1C, and the window at +0x48. The exact metadata uses the actual
+Supervisor base and the +0x1C addend.
+
+The 50-unit Main/lifecycle pilot and all 611 affected exact comparisons pass.
+The updated SDK layout test compiles. Normal SetupDInput retains the target's
+689-byte structure and both normal links resolve the capability references
+to the corrected field. See [the initialization evidence](WINDOW_INPUT_INITIALIZATION.md#capability-storage).
+
+### SEM-361 — photo capture staging fields
+
+The exact SavePhoto accessors now use the first `PhotoStageSlot` directly.
+SavePhoto at 0x0042C450 writes the capture position, dimensions and selected
+slot at +0x2C/+0x38/+0x3C/+0x40. Update at 0x0042AD60 reads and clips that
+same staging record. Both profile declarations already contain the named
+members and the change leaves the existing stage ownership intact.
+
+All six PhotoStage units pass strict comparison with their relocations.
+The normal SavePhoto and CapturePhotoPixels objects also match the target's
+code structure. Normal Update retains its separately maintained body.
+
+### SEM-362 — scheduled ECL shot restoration
+
+When a scheduled ECL call fires, UpdateScheduledEclCalls restores the
+0x210-byte bullet descriptor from the manager's spawn template and clears
+`shootIntervalFrames`. Target 0x0041702F–0x00417058 shows the complete
+copy and reset. UpdateShotAndAnm independently consumes the interval at
++0x2BC8. Both profiles now use the declared descriptor and interval members.
+The exact replay passes all 22 units in EnemyManagerUpdate. The matching
+normal method compiles and the normal game links.
+
+### SEM-363 — photo capture header and record storage
+
+The constructor at 0x0042A8A0 constructs eleven 0x2214-byte records at
+stage +0x44. SavePhoto calls the display builder at that same record base.
+Update at 0x0042AD60 clears 80 bytes of comment at stage +0x2208 plus the
+selected record stride. The old declaration split those bytes between a
+12-byte member and the following record or tail.
+
+The exact and normal PhotoStage bodies now share one stage declaration with
+a 0x44-byte capture header and a full comment in every record. The final
+record ends at +0x17720 where the captured-photo VM IDs begin. The separate
+exact overlay lifetime adapter already uses the target's record boundary.
+
+All 40 affected exact units pass across six translation units. The normal
+objects compile and link, and SavePhoto, CapturePhotoPixels and the Update
+callback independently retain their target structure.
+The capture path ran in regular and reverse-order links.
+[Capture validation](POSITION_INDEPENDENCE.md#expanded-normal-link-coverage)
+
+### SEM-364 — use the score entry in photo-result initialization
+
+InitializePhotoResultScreen now indexes ResultSaveDataView::scoreEntries
+directly. The target comparison uses the same save-data pointer and
+0x60-byte records at +0x460. All 24 ResultScreen exact units pass with
+their complete extents and relocations. The normal initializer already
+used the same declaration.
+
+
+### SEM-365 — share the persistent photo score entry
+
+PhotoStage Update indexes the same 0x60-byte score entries as the result
+initializer. It copies the eight-word breakdown at record +0x18, checks
+the Best Shot lock bit at +0x50, increments attempts at +0x44, and stores
+the saved capture time and Best Shot slow rate at +0x3C and +0x4C. The
+target addresses include 0x0042B649 for the counter check,
+0x0042B8AC for the copy destination and 0x0042BA8C for the slow rate.
+
+Both profiles use the same ResultScoreEntryView declaration. The exact
+PhotoStage comparison binds seven references to g_ResultSaveData at
+0x004C4E78 with the same operand positions and addends. All 175 affected
+exact units pass across the 25 known consumers of the score header. The affected normal objects
+also rebuild and link.
+
+### SEM-366 — type ECL subroutine and player accesses
+
+RunEcl opcodes 107 and 108 use the 32 signed subroutine IDs at Enemy +0x285C
+and the pending index at +0x289C. The target writes the selected index at
+0x0040BF3D, reads the ID at 0x0040BFA2, and clears the index at 0x0040BFEA.
+The stack copy uses the declared 0x230-byte context, and opcodes 83 and 84
+pass the active context's integer variables directly to child creation.
+
+Opcode 137 reads player X at 0x0040CBDD through the player owner loaded from
+0x004C4E70. It now uses the same typed player boundary as opcode 141, which
+updates the camera limit. The RunEcl exact unit passes with both owned switch
+tables and all 647 relocations.
+
+### SEM-367 — share the Best Shot record owner in PhotoStage
+
+Both PhotoStage bodies now use ResultSaveDataView::bestShotRecords for
+metadata and pixel storage. The exact comparison binds the same score-data
+pointer at 0x004C4E78 and the same UpdateBestShotRecord call at 0x004299F0
+through their canonical symbols. The 27 updated relocation identities
+retain their target destinations and addends.
+
+All six PhotoStage units pass exact. The six normal bodies retain their
+previous instruction bytes and relocation contracts, and both game link
+orders pass the section comparisons.
+
+
+### SEM-368 — wait for the SoundPlayer BGM queue during scene loading
+
+The read at 0x00417D8B is SoundPlayer +0x1F88, the opcode in the first
+BGM command. Supervisor LoadMusic enqueues command 1 through that same
+owner. GameWindow Render calls ProcessQueues to drain it. A separate
+zero-initialized `g_PhotoLoadWaitFlag` had caused the normal loader to
+skip its wait. Both profiles now read the actual command.
+
+All ten PhotoGameTask units pass exact. The normal loader independently
+retains the target's 335-byte code structure. Its queue operand follows
+the moved SoundPlayer in both links. Under Wine the original kept opcode
+1 pending with the WAV configuration. With music off it entered scene 1-1
+and captured a temporary photo, as did both rebuilt layouts.
+
+### SEM-369 — restore the camera's float constants
+
+The target's viewfinder size is charge times 160 plus 96, with height
+scaled by 0.75. Both additions at 0x00432B2D and 0x00432B4B reference
+0x0049550C, which holds 96. The first 70 focused charge frames use 3 and
+70 at 0x00434047 and 0x00434053. The earlier comparison mapped the COFF
+symbols for 48, 40 and 30 to those same target addresses.
+
+The shared implementation now loads the target values. All eleven
+PhotoCamera units replay exactly and the normal object emits the same
+four corrected constant references. A no-music run of scene 1-1 confirms
+the rebuilt capture reaches the original's 256-pixel width.
+
+### SEM-370 — check the data referenced by floating-point relocations
+
+An audit of 762 f32 and f64 references in 116 exact units found sixteen
+references whose COFF bytes differed from the verified PE. The first four
+were the camera constants corrected in SEM-369. The remaining changes
+restore the ECL interpolation selectors 10026–10028, an FPS sample limit
+of 256, a 256-pixel preview texture scale, an 8-pixel keyboard animation
+scale, a straight laser collision width threshold of 3, and 14-pixel
+line spacing in both large-text drawing paths.
+
+Strict comparison now reads the referenced floating-point literal from
+the COFF data section and compares its bytes with the target at the
+relocation destination. The preserved pre-fix ECL object is rejected at
+0x0040F5ED. The five rebuilt objects pass all 88 affected strict exact
+units, and the full literal audit now agrees at all 762 references. The
+normal objects contain the corrected values, and both links pass the
+code and initialized-data comparisons.
+
+### SEM-371 — share the enemy spawn context assignment
+
+SpawnWithContext copies 32 dwords to Enemy +0x2F4 after the initial
+subroutine setup. The destination is the declared 0x80-byte
+PhotoEnemyEclScriptStateView. Both profiles now use the typed assignment
+already used in the normal path. The memcpy form caused VC7.1 to schedule
+the source and destination loads in the opposite order.
+
+All 22 EnemyManagerUpdate exact units pass with their relocations. The
+same five instructions perform the 32-dword copy in the 345-byte normal
+body and the 336-byte target body.
+
+### SEM-372 — use the ANM interrupt and shared ECL field access
+
+The ECL opcode 124 store at 0x0040C735 writes the VM's pending interrupt
+at Enemy +0x236. RunEcl now names the ANM member directly. It also uses
+the existing compact-enemy layout anchors for the pending shot packet,
+trail vertex buffer and opcode 133 timer. EnemyShotDispatch reads the
+same typed minimum-distance field in both profiles.
+
+Both exact units pass with their full extents and relocations. The
+normal objects retain the previous code and relocation contracts.
+
+### SEM-373 — use one ECL extension callback signature
+
+RunEcl opcode 119 stores the selected extension callback at context +0x10
+and the current raw instruction pointer at +0x14. A negative argument
+clears the function pointer. At 0x0040F393 the frame tail calls through
+that pointer with the enemy in ECX and the saved raw instruction in EDX.
+The table at 0x004A4270 holds the same callbacks used by immediate opcode 118.
+
+The compact enemy context and the interpreter now declare the same two
+members, using the same callback type as the table. All 167 affected
+exact comparisons pass. RunEcl and the extension bodies keep their
+normal instructions and relocation destinations, and all 22 table
+entries retain their retail order in both normal links. The table moves
+from 0x004B92B0 to 0x004BA6D0.
+
+### SEM-374 — type the ECL trail and special animation fields
+
+Opcode 131 writes a byte and three signed words beginning at Enemy +0x4CA4.
+Bit 3 causes RunEcl to pass the trail vertex buffer and twice the signed
+quotient of the words at +0x4CA6 and +0x4CAA to the ANM strip initializer at
+0x004411D0. The word at +0x4CA8 remains opaque. The compact enemy owner now
+declares this eight-byte configuration, and the legacy ECL receiver accesses
+it through the shared layout bridge.
+
+Both branches of opcode 62 select the same special animation script at
++0x2C18. They now use the existing field through that bridge. The distance
+accessor uses the asserted +0x2C4C constant and keeps its VC7.1 expression
+shape. All 166 affected exact comparisons pass, the normal RunEcl code and
+relocation destinations are unchanged, and both normal links pass the game
+section comparison.
+
+### SEM-375 — share the BulletInf layout with ECL
+
+RunEcl reads BulletInf +0x27C5B0 at 0x0040CFC4 and 0x0040D167 to select the
+bullet animation file. This is the same field that BulletInf Initialize
+publishes at startup. ECL now reads `PhotoBulletManagerView::bulletAnm`
+through the shared layout declaration. Its existing ANM declaration
+boundary supplies the embedded VM type for exact compilation.
+
+All 142 affected exact comparisons pass. The normal build links in both
+orders. All mapped PE sections match the respective regular and repeated
+reordered images used for the scene 3-6 replay. The existing BulletInf
+guard and focused test follow the layout header and reject a displaced
+owner declaration.
+
+### SEM-376 — share the indexed DirectInput device pointers
+
+Retail GetControllerInput and GetControllerState load their selected COM
+receiver from Supervisor +0x14/+0x18. The former normal body discarded
+the index. A two-device COM fixture reproduces the resulting wrong buttons
+in both previous link orders. The canonical owner now declares the two
+pointers as one array. Setup, availability publication and release name
+element zero. Both readers use their incoming index in both profiles.
+
+All 611 affected strict comparisons pass. The two readers bind their
+sixteen operands to `g_Supervisor + 0x14`. The pinned compiler renumbered
+367 private labels by one. Their relocation offsets, types and destinations
+compare identically.
+
+Both normal PEs now poll and read the requested device in the two-device
+fixture. The sixteen operands follow the Supervisor from 0x004DCBA0 to
+0x004D7178. The existing input initialization fixture still passes all
+694 cases. The pinned SDK layout and API probes compile, as do the MinGW
+x86 and x64 SDK API fixtures.
+
+### SEM-377 — type the PhotoInf display boundary
+
+At 0x0042E70B the photo display builder copies the three words of its
+position to PhotoInf +0x2570C through +0x25717. The independent Update
+routine loads X at +0x2570C and Y at +0x25710 for the display fade test.
+Both stages now use a Float3 member for the complete copy. The exact
+PhotoOverlay lifetime declaration has the same vector and offset.
+
+All 40 affected strict comparisons pass. The regular and reordered
+normal PE entry points and mapped sections are identical to their
+respective pre-change products.
+
+The separate PhotoGameTask receiver still uses its existing VM ID view
+for photo completion. In the pinned exact probe, routing Update through
+PhotoStageStateView's PhotoAnmVmId wrapper adds a stack temporary to each
+of its two GetVm calls and increases 790 bytes to 802. DrawHud retains its
+617-byte extent with the canonical firstCaptureFrame field.
+
+### SEM-378 — use the PhotoInf owner in the normal photo task
+
+Normal PhotoGameTask now reads the captured VM IDs and first-capture frame
+bit through PhotoStageStateView. This retires the padded production view and
+its layout and bit-test selectors. Update still calls the same VM methods.
+The typed handle wrapper adds ten bytes to normal Update, while DrawHud
+retains its complete code and relocation list. In each normal link the
+only changed mapped bytes belong to Update and its trailing alignment.
+
+All ten exact PhotoGameTask comparisons pass with the existing exact
+receiver. An instruction-level comparison of retail and both normal PEs
+agrees in 540 cases covering photo completion, result, death, loading,
+menu closure and replay interrupt. It checks the VM slot and ID, call
+sequence, return code and affected state. The local recipe is
+`.analysis/pi/check-photo-task-stage-owner.py`.
+
+### SEM-379 — share the PhotoInf lifecycle and draw body
+
+The slot constructor at 0x0042A940 and destructor at 0x0042A9C0 handle
+the two six-VM arrays directly. SavePhoto computes the slot address
+from the PhotoInf base, 0x44 header and 0x2214 stride, then calls Build
+on that address. PhotoStageSlot now owns both arrays and Build.
+This removes the nested display lifetime and the exact PhotoOverlay
+manager and slot declarations. PhotoOverlay shares its entire
+lifecycle, draw and resource-release body. Draw reads the save and
+gameplay state through the existing typed owners.
+
+All 88 affected strict comparisons pass. The seven PhotoOverlay
+parent-to-unwind-action comparisons also pass. The normal object
+independently reproduces all eleven retail extents after binding
+the two normal global owners. A three-image fixture agrees in 192
+viewport, load gate, score and color cases, and the 540-case photo
+task fixture still passes. The local recipes are under
+`.analysis/pi/photo-overlay-owner/`.
+
+### SEM-380 — share the photo score packet and result records
+
+The camera fills the 0x20-byte score breakdown and passes it to SavePhoto.
+Build copies it into slot +0x2190. The result save path copies the same
+block from PhotoInf +0x21D4 plus the slot stride. The camera, capture
+record and persistent score data now use the same declaration. The
+packet's two multipliers are floats and its final word carries score
+flags.
+
+The normal result code reads the canonical PhotoInf records and captured
+VM handles. It uses the header-relative slot base and the record's full
+comment storage. The saved dimensions remain 16-bit fields, while
+PhotoInf stores each dimension as an i32. The exact result body retains
+its existing emission view. Both result profiles name the auxiliary
+VMs, photo VM and transition VM directly. The old expressions indexed
+those four objects past the end of the 21-element menu VM array.
+
+All 220 affected strict comparisons pass. The normal camera's score
+calculation, capture and cancellation code is byte-identical after
+rebinding the typed function symbols. Retail and both normal links
+agree in 144 save cases, five best-shot scans and twelve preview
+navigation and interrupt cases. The save fixture compares the full
+persistent buffer through the write call, including 16-bit dimension
+conversion and a sixty-byte comment. See
+`.analysis/pi/photo-score-packet/check-best-shot.py` for the local recipe.
+
+### SEM-381 — publish one typed PhotoInf pointer
+
+The constructor publishes its receiver at 0x0042A921 after clearing the
+0x25730-byte PhotoInf record. The destructor clears the same cell at
+0x0042AB5D after cutting both chains and scheduling the owned ANM VMs for
+deletion, before destroying the embedded VMs and photo slots. Main owns the
+pointer cell.
+The publisher and normal readers now share `g_PhotoStageState`. ASCII,
+background, card, front end, player and score paths also use the canonical
+fields or method in their exact bodies. Exact ResultScreen, PhotoGameTask
+and RunEcl retain their emission views of the same target cell.
+
+All 372 affected strict comparisons pass. The four mapped sections are
+byte-identical to their respective pre-change builds in both normal link
+orders. All 169 PhotoInf references follow the pointer cell from 0x004D76D8
+to 0x004DCF28. Retail and both normal builds agree on lifetime publication,
+540 photo task transitions, 144 saves, five best-shot scans and twelve
+preview cases. The local recipes are under
+`.analysis/pi/photo-stage-singleton/`.
+
+Moving the opcode 149 assignment to the canonical field in both ECL
+dispatchers makes the exact build include `PhotoStage.hpp`. That brings the
+canonical ANM and Supervisor declarations into the same translation unit as
+`AnmManagerEclView.hpp` and the legacy ECL Supervisor header. VC7.1 rejects
+the duplicate declarations before emitting RunEcl. The exact raw field
+access remains until those header dependencies are reconciled. The normal
+dispatcher already uses the typed field.
+
+### SEM-382 — share the PlayerInf allocation and pointer
+
+The factory at 0x0042EFB0 allocates 0x2A40 bytes. The constructor clears
+that allocation and publishes it to 0x004C4E70 at 0x0042EB9C. The
+destructor cuts three chains, clears the same pointer at 0x0042EEFE and
+then schedules the loaded ANM VMs for deletion. Main owns the pointer cell
+and both build profiles now use its allocated type directly.
+
+`PhotoGamePlayer.hpp` shares the allocation with the laser collision
+callers and the normal photo task. This replaces duplicate definitions
+of `PhotoGameUpdateView` in the two PlayerInf bodies, two laser bodies
+and the normal photo task. The shared declaration includes the embedded
+camera. Both PlayerInf bodies use the same movement scale and the same
+player mode, direction and camera tracking types. ECL clients with the
+inherited ANM graph still access the checked offsets through the lighter
+`PhotoPlayerRuntimeView`.
+
+All 372 affected strict comparisons pass. Twelve PlayerInf relocation
+names now use the typed pointer, with the same offsets, types and target
+addresses. In the normal links, all 133 PlayerInf references follow the
+cell from 0x004D76DC to 0x004DCF2C. The four mapped sections are identical
+to each respective pre-change PE. The constructor and destructor fixture
+agrees with retail on publication, chain teardown and ANM cleanup order.
+The 540-case photo task fixture also agrees across the three images. See
+`.analysis/pi/player-owner/` for the local relocation and lifetime checks.
+
+### SEM-383 — use PlayerInf for photo presentation and pickups
+
+PhotoCardInfo, PhotoFront and PhotoGameTask read the PlayerInf Y coordinate
+at +0x1E34 to fade the HUD. The photo task reads +0x29EC for the photo
+limit and +0x29E4 for the displayed index. Both task completion loops sample
+the current limit on every iteration. Naming the sampled value in the loop
+condition preserves the two VC7.1 stack homes previously emitted by the
+implicit conversion. Exact PhotoGameTask still uses its narrow captured
+VM ID view for the two `AnmVmId::GetVm` calls. DrawHud reads the actual
+PhotoInf flag.
+
+ItemInf checks the PlayerInf target bounds, then reads the alternate capture
+flag at +0x29F0 to select indexed or fixed charge. Both profiles now use the
+embedded camera to read the flag and index and update charge at +0x29BC.
+
+All 43 affected strict comparisons pass. `PhotoItemManagerView::Update`
+is the only changed mapped code in each normal link. Its normal body now
+reproduces all 1,235 target bytes with all 29 relocations resolved, including
+the two normal names for task state and sound. All 125 PlayerInf references
+follow the slot in the reversed link. The 384 pickup cases and 548 photo
+task cases agree with retail in both link orders, including eight cases
+where a VM callback changes the limit mid-loop. The local recipes are
+under `.analysis/pi/player-clients/`.
+
+### SEM-384 — bind camera and stage to PlayerInf
+
+Camera tracking calls the forward angle method at 0x00430370. It subtracts
+the PlayerInf coordinates from the supplied point. The reverse angle method
+at 0x004303E0 subtracts the point from the player. Both profiles now declare
+`AngleToPoint` on the allocated PlayerInf type, with its implementation in
+PhotoCamera. The camera's effect animation and the stage's position and
+photo counters also use the same allocation directly.
+
+Replacing the exact stage counter getters with direct expressions shortened
+Update from 5,309 to 5,260 bytes. The target samples the camera limit and
+index into four separate stack temporaries. Two typed inline readers preserve
+those samples and the call sequence without a derived camera view.
+
+All 116 affected strict comparisons pass. The two forward angle calls follow
+the function from 0x0042B600 to 0x0042D540, and all 125 PlayerInf references
+follow the pointer. Both normal links retain the four mapped sections of
+their respective pre-change PE. The 36 forward and reverse angle cases,
+144 saves, five best-shot scans and twelve preview cases agree with retail.
+The angle fixture is under `.analysis/pi/player-camera-stage/`.
+
+### SEM-385 — share PlayerInf aiming and collision methods
+
+The reverse angle and the two hit tests now share implementations on the
+allocated PlayerInf type. The bullet and laser tests reject the player death
+and photo-limit transitions. A hit enters `Die @ 0x004306D0`, schedules one
+script-0x121 VM and 32 script-0x122 VMs, resets the timer and halves game
+speed. Normal BulletManager, EnemyManagerUpdate and ECL call those methods
+directly. Exact operand resolvers still need the legacy angle declaration
+because their ANM and Supervisor headers conflict with the full allocation.
+Opcode 141 shares one typed assignment for the exact and normal camera
+declarations.
+
+The scheduled ECL call at 0x00416F79 reads PlayerInf +0x29E4 and compares it
+to the ten thresholds at EnemyInf +0x2C54. This field is the camera photo
+index. Opcode 115 supplies the threshold and subroutine. Both builds now
+read the actual PlayerInf member in place of the historical `frameCounter`
+projection.
+
+All 282 affected strict comparisons pass. The four mapped sections in each
+normal PE are identical to its pre-change build. All eleven reverse-angle
+references, both bullet collision references and both death references
+follow their methods in the reverse link. The 36 angle, 64 collision and
+death, and 14 scheduling cases agree across retail and both normal links.
+The local recipes are under `.analysis/pi/player-combat/`.
+
+### SEM-386 — type the ECL photo-index schedule
+
+EnemyInf owns a ten-slot schedule at +0x2C54. The first array contains signed
+photo-index thresholds. The second starts at +0x2C7C and contains ten call
+words. Opcode 115 writes both dwords and resolves the slot separately for
+each write. Dispatch uses the low signed 16-bit subroutine ID, and the upper
+half remains unknown. A negative threshold skips dispatch. Initialization
+and dispatch both write -1 to disable the slot.
+
+The integer and float resolvers expose slots 0 through 3 at selectors
+0x2757 through 0x275A. The integer lvalue resolver leaves these operands on
+their inline literal path. Both profiles use `PhotoEnemyEclSchedule` for
+all of these operations. The inherited `Enemy *` ABI reaches the schedule
+through one offset checked against the embedded object.
+
+All 166 affected strict comparisons pass. The four mapped sections of both
+normal PEs are identical to their respective pre-change builds. Retail and
+both normal links agree in 48 opcode writes, 20 resolver cases and 14
+dispatch cases with nonzero upper call words. The local recipes are under
+`.analysis/pi/enemy-schedule/`.
+
+### SEM-387 — bind capture requests to AnmManager
+
+The PhotoStage producer writes the texture rectangle at +0x3817D0 and the
+entry index at +0x3817F0 for ANM slot 9. It keeps an occupied request intact.
+`TakeScreenshots @ 0x00421D00` reads those fields, calls CaptureToTexture
+and clears the ANM slot. It then handles the independent surface request
+using the rectangle at +0x3817F4. The two consumers now belong to the real
+AnmManager class. Both profiles share the capture fields and PhotoStage's
+publication helper. PhotoStage and the texture consumer use the typed
+entries in `AnmLoaded::textures`.
+
+The pinned compiler shortens PhotoStage Update by one byte with a positive
+free-slot condition. The early return on an occupied slot preserves the
+original conditional branch and jump. Exact PhotoStage's remaining VM
+adapter contains only the scalar-ID method declarations. Exact ResultScreen
+still has its own texture request projection. The surface rectangle producer
+remains unknown.
+
+All 520 affected strict comparisons pass. Eight decorated relocation names
+changed with identical offsets, kinds and target destinations.
+The normal dispatcher and both copy methods also compare exact over their
+complete extents and relocations. Both calls follow their methods in the
+reversed link. The four mapped sections match each respective pre-change
+PE. Retail and both normal links agree in 45 publication cases, 24 dispatch
+cases and 30 texture-copy cases, including failure and release paths. See
+`.analysis/pi/anm-capture-owner/` for the local recipes.
+
+### SEM-388 — share result capture and photo-limit access
+
+The game, replay and photo result initializers all publish ANM slot 10,
+entry zero and the same rectangle. They leave an occupied request intact.
+Both profiles now use the same `AnmManager` helper. The exact result loader,
+release path and text calls also use the real manager and established text
+interface, removing the padded request view and the lifecycle replica.
+
+The result browser reads PlayerInf +0x29EC as its photo limit. Both profiles
+use the same typed reader. The best-shot scan now belongs to PhotoStage,
+and the exact result path also uses the real PhotoInf for photo scores,
+ANM initialization and the capture texture format. A trial that also
+replaced the save and VM handle view grew UpdatePhotoResultScreen from
+1,323 to 1,338 bytes and PrepareBestShot from 380 to 400. These two exact
+bodies retain the remaining save and handle view.
+
+All 141 affected strict comparisons pass. Each normal link preserves the
+four mapped sections of its pre-change build. Retail and both normal links
+agree in 15 capture, 144 save, five best-shot scan, 12 navigation and VM
+interrupt, and 32 photo-limit cases. Three raw slow-rate payloads also
+survive the save unchanged. The limit cases vary the number of photos taken
+independently of the limit. See `.analysis/pi/result-capture-owner/` for the
+local recipes.
+
+### SEM-389 — share the photo result save and preview owners
+
+Manual Best Shot saves and automatic capture write the same 0x60-byte
+score entry. The target copies the PhotoInf score packet, capture timestamp
+and slow rate to save-data displacements +0x478, +0x49C and +0x4AC for the
+selected entry. The result browser now writes those fields directly through
+`ResultScoreEntryView`. The two capture dimensions narrow from signed
+32-bit slot fields to unsigned 16-bit record fields, and assigning the typed
+slow rate preserves every payload bit under build 3077.
+
+The browser and preview preparer use the real captured VM IDs at PhotoInf
++0x17720. The exact calls pass the four-byte handle directly to `AnmVmId`.
+Using the `PhotoAnmVmId` methods alone adds two receiver temporaries per
+function, growing PrepareBestShot from 380 to 400 bytes and
+UpdatePhotoResultScreen from 1,323 to 1,338. Both profiles now update the
+preview suppression bit on `AnmVm` itself.
+
+All 175 affected strict comparisons pass. Ten PhotoInf relocations gain
+the canonical decorated name and retain their target destinations. The
+normal and reverse links preserve all four mapped sections relative to
+their pre-change builds, and all 169 PhotoInf pointer references resolve
+after the link-order change, including 18 in ResultScreen. Retail and both
+links agree in 32 preview-preparation cases as well as the prior save and
+navigation checks. A patterned score-entry fixture verifies that manual
+overwrite preserves every unrelated byte. See
+`.analysis/pi/result-photo-owner/` for the local recipes.
+
+### SEM-390 — share Controller storage and restore signed dead zones
+
+Controller now uses the same three input slots, WinMM capability array,
+button buffer, and Supervisor members in both profiles. The retail
+initializer at 0x00493F70 constructs three 0x8E-byte slots at 0x004BE218.
+Controller code addresses them as an array, and the exact comparison binds
+the keyboard, availability flags and controller assignment reads to the
+Supervisor fields used by the normal link.
+
+`GetControllerInput` sign-extends both halves of the dead-zone pair in
+the retail executable. The old normal source zero-extended them because
+the shared fields were unsigned. `GameConfiguration` now declares the
+fields as signed 16-bit values at +0xA8 and +0xAA. The serialized extent
+and the default value of 600 are preserved. Each normal link differs
+from its own pre-change mapped image at exactly four sign-extension
+opcodes. All 1,568 signed axis cases and 1,312 GetInput cases agree with
+retail in both link orders. The axis fixture reproduces 826 differences
+with the pre-fix builds.
+
+The 611 affected strict comparisons pass. The 29 Controller relocation
+changes preserve both position and effective target address. Across the
+two normal links, the 62 Controller global and member references all
+follow their relocated owners. GetInput remains 2,655 bytes and preserves
+its 22 relocation destinations. The keyboard-expression probes cover the
+existing body and six alternate address and mask forms.
+
+The configuration fixture also exposed a separate ownership error.
+Retail initializes the configuration from the six live bindings in slots
+0 and 1. Both normal links read a separately allocated `g_ControllerMapping`
+and initialize those bindings to zero. Retail configuration loading and
+Options write back to the live slots, so the fix must cover those writers
+as well. See `.analysis/controller-get-input/canonical-owner/` for the
+local recipes.
+
+### SEM-391 — bind configuration and Options to the live input slots
+
+Retail initializes three input slots at 0x004BE218 with stride 0x8E.
+The three 0x12-byte mappings in each slot start at +0x58. Configuration
+initialization reads six mappings from the first two slots, and valid
+configuration loads write them back. Options writes the edited joystick
+mapping to the first configuration entry and copies it to slot 0. The
+previous normal build put the three operations on a separate zero-filled
+object, so its saved bindings could change while live input kept using
+the constructor defaults.
+
+Both profiles now use the same `ControllerButtonMapping` for the six
+serialized records, the live slots and the Options edit buffer. The menu
+uses the named shot, bomb and menu fields, and reads the window and volume
+settings from the canonical configuration. `ControllerInputSlot.hpp`
+lets the exact configuration code consume the existing slot owner without
+importing Main's conflicting controller API declarations.
+
+All 655 affected strict comparisons pass. The 117 changed binding and
+configuration relocations retain their retail effective destinations.
+The 65 normal references from initialization, loading and the Options commit
+resolve to the same slot members after reversing the object order. The input
+array moves from 0x004D3358 to 0x004E12B0. The linked-code fixture verifies
+both constructor orders, valid and rejected files, missing-file defaults,
+six Options binding cases and 24 volume and window changes. It executes the
+actual controller reader after loading and remapping, with file, rendering
+and device calls supplied by the fixture. See
+`.analysis/controller-get-input/binding-owner/` for the local recipes.
+
+### SEM-392 — bind the photo task to its capture and Supervisor owners
+
+The exact task now waits on both live ANM capture slots and consumes the
+same Supervisor flags that Main publishes. The completion loops use the
+real PhotoInf handles and call the existing AnmVmId methods directly.
+Replay-demo interruption reads the current word of input slot 0. A direct
+mask expression emits 783 bytes for Update. A pointer-only helper emits
+789 bytes. Passing the mask as a 16-bit argument restores the narrowing
+step and the 790-byte target body.
+
+The task copies the canonical configuration from Supervisor to its
+0xC8-byte snapshot. Its constructor uses the existing fieldless
+configuration adapter. Calling Initialize explicitly inside the
+constructor body emits 142 bytes. Member construction preserves the
+148-byte target, including initialization before the task reset.
+
+All 58 affected strict comparisons pass. The 37 owner and method
+relocations keep their effective retail destinations. Both normal links
+preserve the four mapped sections of their respective pre-change builds.
+Retail and both links agree in 384 loader cases, 540 update cases and 15
+configuration snapshots. The loader fixture checks pending surface and
+texture requests, close during a wait, subsystem failure, music queue drain,
+restart flags and worker publication. See `.analysis/pi/photo-task-capture/`
+for the local recipes.
+
+### SEM-393 — share ANM preload and texture owners
+
+Both profiles emit the twelve preload and upload methods on `AnmManager`.
+`ReadAnmEntries` copies the filename into its slot's `path` at +0x20.
+Texture creation works on the full texture record and passes its texture
+member to D3DX. This keeps the texture pointer at +0 and the bytes per
+pixel at +0x0C on the same object. Release clears the complete 0x120-byte
+slot. The normal build retains its critical-section guard for synchronous
+and serviced postload.
+
+Thirteen retail call sites at the asynchronous destination 0x004432E0
+previously used the `LoadAnm` relocation spelling. They now name
+`PreloadAnm`. The synchronous startup call names `LoadAnm` at 0x00443010.
+The regular and reversed links each resolve 18 preload calls, one
+synchronous load and the two typed texture-creation calls to their moved
+targets in `AnmPreload.obj`.
+
+All 520 affected strict comparisons pass. Retail and both normal links
+agree in 216 load and reuse cases, two release/service cases and
+72 texture-creation cases. The linked-code fixtures supply file,
+allocation and D3D responses and check cancellation, slot bounds, lock
+balance, format conversion, pitch and failure behavior. See
+`.analysis/pi/anm-preload-owner/` for the local recipes.
+
+### SEM-394 — share the scene texture upload path
+
+The preloader and scene uploader now read the same version-4 ANM entry and
+0x10-byte THTX header. The embedded payload offset at +0x30 is measured from
+the ANM entry. The decoder receives pixels after the THTX header and uses
+the header's source format for the pitch. The destination format still
+uses Supervisor's `force16BitTextures` option at +0x1E0 bit 0, which is also
+produced and consumed by the device initialization path.
+
+Scene Select and Help pass their loaded texture records to the real
+`AnmManager`. Help clears its own entry 13. Music Room clears both its entry
+13 and Supervisor's text ANM entry 0. Scene Select also clears that shared
+text entry. The exact header retains its loaded-ANM projection for other
+methods, with a typed pointer to the texture records at +0x14.
+
+The 72 affected strict comparisons preserve the owned extents and effective
+relocation destinations, including alpha bleed's jump tables. All four
+mapped sections in each rebuilt PE match its pre-change link. Across the
+regular and reversed maps, 17 calls to format selection, upload, alpha
+bleed and clear reach their moved targets. The linked-code fixture checks
+144 file and embedded uploads and ten alpha/clear cases against retail.
+It executes the pixel operations and supplies D3D API responses, including
+failed uploads. See `.analysis/pi/scene-texture-owner/` for the recipes.
+
+### SEM-395 — share the Best Shot preview surface owner
+
+`ResultSaveDataView::LoadScenePreviewTexture` now uses the real saved-data
+and loaded-ANM declarations in both profiles. The receiver supplies the
+selected record's dimensions, component count and availability. The
+pixel pointer comes from the same record index on `g_ResultSaveData`.
+Scene Select also uses that global for the preview's comment and layout.
+
+The original 578-byte body uses two different widths. In the upload path,
+0x004363DC compares `D3DLOCKED_RECT::Pitch` with 4 and both branches update
+byte 3 of each four-byte pixel. The empty-preview path clears 256 times
+the texture entry's bytes per pixel on each of the 192 rows. The shared
+implementation preserves those operations.
+
+All 51 affected strict comparisons pass. The eight saved-data relocations
+use the same retail address, and the preview call keeps its destination.
+The regular and reversed links move both that call's destination and
+the saved-data slot. All four mapped sections of each rebuilt PE agree
+with its pre-change link. The linked-code fixture supplies D3D responses
+and checks 96 uploads and 24 clears with distinct receiver/global records,
+source and destination strides, row padding and buffer canaries.
+
+Using `AnmLoaded` throughout the exact Scene Select update also changes
+the existing VM call sites: the trial body grows from 16,066 to 16,423
+bytes. The preview call therefore converts the existing loaded-ANM
+projection at its boundary while the older VM methods retain their
+emission. See `.analysis/pi/scene-preview-owner/` for the local recipes.
+
+### SEM-396 — share the Best Shot file owner
+
+The Scene Select worker uses `ResultSaveDataView::LoadBestShotForScene` in
+both profiles. The loader checks the selected score entry's capture time
+at +0x3C. A missing file clears the capture time and detail score. A
+failed open or checksum leaves the staged record unavailable. Cleanup
+frees the raw file at +0x70 and decoded pixels at +0x74 separately.
+
+Both profiles now use the same payload format and byte-buffer fields.
+The loader, writer and checksum code derive the 24-byte header and
+80-byte comment bounds from the staged record layout. The reader retains
+the pixels-only case and the fallback that reads a comment for other
+format values. PhotoStage and ResultScreen both write format 2.
+
+All 167 affected exact comparisons pass. The two normal link orders
+resolve the worker's saved-data pointer, the loader call and the scene
+table reference to their moved destinations. The twelve group pointers
+select the same 93 score indices as retail. Both rebuilt PEs preserve all
+four mapped sections of their previous link.
+
+The linked-code fixture executes the old-record cleanup, compressor,
+decompressor and checksum routines with mocked file and heap calls. It
+checks 240 loader cases and 16 round trips through the Best Shot writer
+branch. The header, comment, compressed pixels and saved checksum agree
+with retail. The result-screen fixture also verifies 144 save cases.
+
+The existing allocation helper still contains the compiler storage used
+by the accepted match. A plain wrapper matches 933 of 970 comparable bytes.
+Passing width, height and components, passing the pixel count, and
+passing the whole record by reference all change the extent. A comment
+copy using memcpy preserves the extent but changes 25 comparable bytes.
+The local probes and fixtures are under `.analysis/pi/best-shot-file-owner/`.
+
+### SEM-397 — share the scene catalog and mission text
+
+The initialized array contains 93 instances of the same 0x30-byte scene
+record used by the title loader and selector. The twelve group pointers
+address that array directly. The header names the group, scene, score
+entry and static preview selectors. During initialization the title
+controller writes the score requirement, borrowed title bytes and display
+state at +0x24, +0x28 and +0x2C. Special entries publish their text and
+display state in the controller. The controller owns the message allocation.
+
+The scene title and four preview text sources use the same byte-pointer
+type in both profiles. Both build paths emit one rolling-key column
+decoder. In the loader, ordinary pointer addition changes VC7.1's register
+order even with the offset written first. Offset-first integer addition
+using `uintptr_t` preserves the target order and the full base width.
+
+All 155 affected strict comparisons pass. Three mission writes and
+fifteen calls to the decoder retain their retail destinations. Both
+normal link orders move those destinations and the decoder's scratch
+buffer. All 93 scene records and their four paths agree with retail in
+both links. Each rebuilt PE preserves its four prior mapped sections.
+
+The linked fixture checks 24 initialization cases and 90 decoded columns
+using two allocation addresses, including one above 0x80000000. It
+checks ordinary and special records, duplicate entries and failed
+title or mission file loads. ANM, file and resource loading use fixture
+responses. See `.analysis/pi/scene-definition-owner/` for the recipes.
+
+### SEM-398 — share the selected-scene pointer across gameplay and replay
+
+Background, enemy loading, the photo frontend, the photo task and stage,
+replay and the result screen use the scene record from `SceneData.hpp`.
+Replay recording takes the low 16 bits of the 32-bit score entry index
+and the low eight bits of each 32-bit group and scene index. Playback
+and next-scene selection use the typed group table, so the record stride
+comes from the declaration.
+
+All 105 affected strict comparisons pass. Thirty-six references to the
+selected-scene slot at `0x004CA2F0` and two references to the group table
+at `0x004A5800` now name their canonical symbols. Both symbols move in
+the reverse link order, and all 38 references follow them. Each rebuilt
+PE preserves the four mapped sections of its previous link.
+
+The linked fixtures check 12 recording cases, 32 playback and load-only
+cases, and 65 background, enemy and frontend resource paths against retail.
+They exercise high bits in the recording indices and resource failures
+with fixture responses at the allocation and loading boundaries. See
+`.analysis/pi/selected-scene-owner/` for the recipes.
+
+### SEM-399 — share the scene progress and saved-score owner
+
+Scene Select uses the `ResultSaveDataView` pointer published by score
+initialization. The controller tests the record magic before toggling
+`bestShotLocked`, which the photo stage reads before replacing a Best Shot.
+A zero-score preview uses `captureTime` at +0x3C to select its display state.
+The detail digits and group attempt sum read `attemptCount` at +0x44.
+The exact detail renderer passes the 32-bit timestamp directly to VC7.1
+`localtime`. The normal renderer converts it to `time_t` before the call.
+
+Both builds emit the same five capture and unlock queries in `SceneSelect.cpp`.
+Keeping the typed flag-address helper preserves the exact scene update body.
+Directly toggling the canonical bitfield grew that trial body from 16,066
+to 16,097 bytes. The helper returns a pointer to the named flag field.
+
+All 167 affected exact comparisons pass across 24 translation units.
+Forty-six data relocations and nineteen calls now name their canonical
+symbols. All 54 saved-data operands in the five linked Scene Select files
+resolve to `ScoreLifecycle.cpp`'s slot, which moves from `0x004D7800`
+to `0x004DCC0C`. Both rebuilt PEs preserve the four mapped sections of
+their previous links.
+
+The linked fixtures exercise 157 saved-data states across all five queries
+and 96 preview refresh cases. They vary the timestamp and attempt count
+independently and check queue publication, display-state history and VM
+interrupts against retail. The refresh fixture supplies the Windows lock
+and VM interrupt boundaries. See `.analysis/pi/scene-save-owner/` for the
+recipes.
+
+### SEM-400 — share score file I/O and lifetime
+
+`ScoreLifecycle.cpp` constructs and publishes the actual `ResultSaveDataView`
+in both profiles. Its embedded profile owns the saved replay name and scene
+selectors. The final three next-scene bytes overlap the first RNG-filled
+bytes, matching the retail initializer and result-screen update. The title
+and photo task now name the same `g_ResultSaveData` slot. The photo task's
+Best Shot checks address score records through typed fields.
+
+Both profiles emit one `ParseScoreFile` and one `WriteBestShotData`. The
+parser tests the 16-bit file version at +0x08 and leaves the high halfword
+and +0x0C dword uninterpreted. It uses the common record prefix for the
+checksum and cursor advance. The writer checksums and emits the embedded
+profile and calls the canonical file API.
+
+All 167 affected exact comparisons pass across 24 translation units. The
+exact manifest has 133 references to the retail save slot, all under one
+symbol. Both normal link orders resolve 133 code operands to the same slot,
+which moves from `0x004D7800` to `0x004DCC0C`. The thirteen checked lifecycle
+and writer calls also follow their destinations.
+
+The fixture executes the linked RNG, compression, encryption and checksum
+code while supplying file and heap calls. Retail and both normal links
+produce identical bytes in twelve write/read round trips. They also agree
+on 24 header rejection cases and nine mixed record-version and checksum
+cases. A separate test varies the two unexamined header fields and loads
+the same records. See `.analysis/pi/score-file-owner/` for the recipes.
+
+### SEM-401 — share the scene preview text and VM owners
+
+Scene Select preview columns and Music Room descriptions create their VMs
+through `Supervisor::textAnm`. Scene Select visibility checks now call
+`AnmVmId::GetVm`, which clears a handle when its ID no longer resolves.
+The prior normal body used the manager lookup directly and left the stale
+ID in the controller. The earlier apparent conflict between score data and
+the ANM manager was an instruction alignment artifact in the longer normal
+preview body.
+
+Both profiles emit the same preview builder. Assigning the returned
+`AnmVmId` as an object preserves the read of the returned value before the
+destination address. Copying just its dword changed the register schedule
+and extent in both Scene Select and Music Room. The shared builder is
+1,989 bytes in both profiles with identical nonrelocation bytes and 141
+relocation slots. Exact calls `DrawTextLeft` directly, as retail does.
+The fifteen normal draw calls go through `SceneWriteText`, which passes
+the decoded bytes as a literal string to the renderer.
+
+All 44 affected strict comparisons pass across 13 translation units. Six
+linked operands follow `Supervisor::textAnm` from `0x004DBF14` to
+`0x004D65B4`. The fourteen linked handle lookup calls and the seventeen
+front-end text wrapper calls follow their respective functions.
+
+The linked fixtures agree with retail on 36 preview cases, 54 visibility
+cases, two Music Room initializations, and 24 description draws. Before
+the fix, 38 visibility cases in each normal link retained a stale VM ID.
+The fixtures run the real decoder, state changes and handle clearing and
+supply VM allocation, lookup and rendering boundaries. See
+`.analysis/pi/scene-preview-text-owner/` for the recipes.
+
+### SEM-402 — use the title menu VM layout
+
+`UpdateMainMenuSelection @ 0x004479E0` uses entries 0 through 17 of the
+controller's VM array. It sends interrupts to the first two sets in pairs
+before sending the third set. The front-end coordinator writes the
+transition handle from the real `AnmLoaded::CreateVm` return value in its
+three entry paths. It reads the title texture's bytes-per-pixel field and
+copies positions and `color1` between the 0x66/0x67 and 0x68/0x69 VM pairs.
+Each destination position receives the original 512-pixel X shift.
+
+The group-heading lookup in Scene Select uses the canonical lookup on a
+temporary and copies back the cleared ID on failure. That slot shares its
+POD array with preview-text pointers. The Music Room track IDs have their
+own array and use `AnmVmId` directly for lookup and interrupts. Previous
+normal links retained stale IDs in both paths. The retail caller expects
+a resolved VM when it proceeds to interpolation or rendering.
+
+All 44 affected strict comparisons pass across 13 translation units. Both
+linked layouts resolve 22 handle lookup calls, 70 VM creation calls and
+208 animation manager references in the three affected files. The lookup
+routine moves from `0x0040B960` to `0x004503D0`.
+
+The linked fixtures match retail in eight selection cases, 32 paired-VM
+updates, and six entry cases covering both texture formats and all three
+entry modes. Four group-heading and four track lookup cases per image
+match the live-handle and stale-handle behavior. The missing-track cases
+stop at the renderer boundary. The texture and VM allocation calls use
+fixture responses. See `.analysis/pi/title-vm-owner/` for the recipes.
+
+### SEM-403 — share the title-to-game handoff
+
+`SceneSelectControllerView::Update @ 0x00445E80` publishes the record or
+playback factory result to `Supervisor::photoGameTask` at `+0x784` on frame
+one after the primary scan worker goes idle. `Supervisor::UpdateSceneState`
+uses that member for scene changes. After frame 39 the coordinator reads
+the load-failure bit through the active task at `0x004BDEC8`. The factory
+publishes that slot independently, and the asynchronous load sets the bit
+on failure. Both profiles now use these owners directly, alongside the
+Supervisor scene request, audio calls and scan shutdown. Scene Select's
+refresh uses Supervisor for the lane-four critical section and count in
+both profiles. The demo wait counter shares one symbol.
+
+All ten affected strict comparisons passed with unchanged target operands.
+The 55 selected operands across the coordinator, main menu and refresh
+resolve to their COFF symbols and addends in both normal links. Supervisor
+moves from `0x004DBAD8` to `0x004D6178`, and the active task slot moves
+from `0x004D6604` to `0x004DBE54`.
+
+The retail and linked fixtures agree across 69 task creation, transition,
+exit and initialization cases, 96 Scene Select refresh cases and 157
+saved-data query cases. The transition fixture gives the two task slots
+opposite load states to verify the active slot is read. Factory, audio and
+VM calls use fixture responses. See `.analysis/pi/title-game-handoff/` for
+the handoff and relocation recipes.
+
+### SEM-404 — share the Supervisor controller API
+
+The retail frame callback at `0x00423440` zeroes ECX before calling
+`Controller::GetInput` at `0x00423482`. An attested reference query and a
+separate scan of the executable's `.text` found one direct caller. The
+frame callback polls slot zero after updating audio fades, including while
+a close request waits for the replay worker to finish. The second slot has
+its own configuration and `GetInput` supports its index. The verified frame
+callback leaves its live history untouched.
+
+`Main.cpp` and `MainExact.inl` now take the three Controller declarations
+from `Controller.hpp`. This also corrects the exact startup declaration of
+`GetJoystickCaps` to return `u16`. The caller discards the result. The API
+header no longer brings the inherited engine declarations into Main.
+
+All 56 affected exact comparisons pass. The startup and frame call
+operands follow their destinations in both normal links. `GetInput` moves
+from `0x004143A0` to `0x00447600`. Four frame and close scenarios agree
+with the retail code through the input return, and the existing 1,312
+input scenarios and both controller device cases pass in both links.
+The fixture supplies audio, keyboard and device API responses. See
+`.analysis/controller-get-input/frame-poller/` for the recipes.
+
+### SEM-405 — use the shared task in Supervisor scene changes
+
+`Supervisor::UpdateSceneState @ 0x00425EF0` reads the replay mode from
+its published `photoGameTask` on return to the title. A result restart
+reads it from the independently published active task before destroying
+the old task. Retry always creates a recording task. Both Supervisor
+profiles now use the canonical `PhotoGameTaskView` and `ReplayManagerMode`.
+
+All 48 affected exact comparisons pass, including all three switch tables
+owned by `UpdateSceneState`. The active slot and seven task lifecycle calls
+resolve to their symbols in both normal layouts. Fourteen linked scene
+transition cases agree with retail, including opposite replay modes in
+the two task slots, title and task factory failures, and the original
+lock-count behavior on exit. The fixtures supply the lifecycle and lock
+API responses. See `.analysis/pi/supervisor-game-task/` for the recipes.
+
+### SEM-406 — give the active photo task one typed slot
+
+`PhotoGameTaskView::Create @ 0x00417F80` writes the active task at
+`0x004BDEC8` before it registers the frame callbacks and starts the loader.
+`Load` reads the slot and the destructor clears it after cutting both
+callbacks. `Supervisor::CalculateFps @ 0x00424720` gates slow-rate
+accounting on the same task and clears its one-shot reset bit after a
+sample. The title and scene handoff still use the independently published
+`Supervisor::photoGameTask` where the target does.
+
+`PhotoGameTaskOwner.hpp` declares the active slot as a
+`PhotoGameTaskView *`. `PhotoGameTask.cpp` owns the zero-initialized storage.
+The lifecycle, FPS sampler, screen effects and photo overlay now reference
+it directly. The exact PhotoGameTask implementation still uses its
+historical class declaration for construction and subsystem calls.
+
+All 386 affected exact comparisons pass across 31 translation units. In
+the two normal links, all 229 address operands from 21 game objects
+resolve to the PhotoGameTask slot. It moves from `0x004D664C` to
+`0x004DBDC8` and starts null in both layouts.
+
+The linked x86 fixtures agree with retail in two publications, eight
+teardowns, 243 FPS samples, 384 asynchronous load cases and 540 photo
+task updates. The fixtures run the original and linked bodies with
+controlled subsystem, timing and thread responses. See
+`.analysis/pi/active-photo-task/` for the lifetime and relocation recipes.
+
+### SEM-407 — use the active task in animation, text and replay
+
+ANM update skips script execution for capture, captured-photo display,
+loading and photo transitions unless the VM overrides suppression. It
+still puts suppressed VMs on the draw lists. ANM drawing checks loading
+and pending deletion. ASCII preserves its queues only during capture
+with loading clear. Replay's frame and FPS callbacks skip their work
+during loading. Both profiles now read the active task directly.
+
+Replay initialization copies the 0xC8-byte `PhotoGameTaskView::runtimeConfig`
+to the record on recording and restores it on playback. Load-only mode
+leaves it untouched. The source now names the configuration member and
+keeps the recorded bytes and copy bounds.
+
+All 46 affected exact comparisons pass. The fifteen changed operands
+retain their target destinations. All 229 active-slot references continue
+to follow the symbol in both normal links. The linked fixtures agree with
+retail in 52 ANM lifecycle cases, 26 ASCII cases, 26 replay callback calls
+and ten configuration snapshots. They run the real dispatch and snapshot
+bodies with controlled script, rendering, and file-loader responses. See
+`.analysis/pi/active-task-consumers/` for the recipes.
+
+### SEM-408 — use the active task in gameplay callbacks
+
+The player, camera, bullets, items, enemies, effects and front timer read
+the named `PhotoGameTaskView` fields in both builds. The player callback
+consults replay history's pressed word when a photo transition is active.
+Its death and photo-limit paths publish distinct completion flags.
+Effects run with zero animation speed during captured-photo display and
+restore the speed afterward. The front timer reads the active task's
+completion state, and the camera reads its capture and loading flags to
+control the viewfinder. The enemy draw loop uses the TH095 enemy's link,
+position and embedded VM fields.
+
+All 130 affected exact comparisons pass. The 52 active-task relocations
+in the changed units keep their original destination. All 229 active-slot
+operands follow the symbol in both normal links. The linked fixtures agree
+with retail across 266 callback calls, six player completion cases, 16
+countdown cases, 19 viewfinder cases and eight enemy draw groups. They
+run the original and linked bodies with controlled script and rendering
+responses. See `.analysis/pi/photo-task-gameplay-consumers/` for the recipes.
+
+### SEM-409 — use the active task in capture and results
+
+`PhotoStageStateView::SavePhoto` sets the active task's `captureActive`
+bit. The capture update changes that bit to `capturedPhotoActive`, adds
+eligible points to the task's score, and uses `bestShotIndex` to select
+the persistent record. The 16-bit and 32-bit pixel copies use the same
+record index. The result initializers set `resultScreenActive` and
+`resetFpsSample`, choose the menu from the active task's replay mode,
+and use its score for the replay header and record update. Both profiles
+now use the named fields. Background and photo-card callbacks read the
+same task's capture and load flags.
+
+All 60 affected exact comparisons pass. The 110 changed active-task
+relocations keep their target destinations. All 229 active-slot references
+resolve to the symbol in both normal links. In linked fixtures, 120 callback
+cases, 18 capture requests, 24 result initializers and 72 pixel copies
+agree with retail. The fixtures vary the two task slots independently
+and supply D3D, text and file boundaries. The existing Best Shot save,
+preview and capture publication checks pass as well. See
+`.analysis/pi/photo-task-record-consumers/` for the recipes.
+
+### SEM-410 — share the active task with ECL
+
+RunEcl opcode 114 assigns the resolved operand to the active task's
+completion gate and countdown. Opcode 142 sets the death-transition bit.
+Opcode 104 copies the current countdown into the spawned ANM VM's
+`counterVar0`. EclExtended sets and clears sound suppression and runs
+the photo transition through the same task bitfields. Including the task
+header before the legacy ECL headers brings the canonical Supervisor into
+scope and removes both task aliases, the raw flag bridge and two selectors.
+
+All 346 affected exact comparisons across 21 translation units pass.
+The 18 retagged task relocations and the updated compiler-local labels
+retain their original target operands. All 229 normal references to the
+active slot follow it in both link orders. An emulated comparison against
+retail agrees for 72 opcode cases and 264 callback cases, with separate
+pointers in the active and Supervisor task slots. The fixtures supply ANM,
+sound and photo-card boundaries and compare the resulting task fields,
+transition countdown and calls. Recipes are in `.analysis/pi/ecl-active-task/`.
+
+### SEM-411 — retire the Supervisor task alias
+
+Supervisor and the front end now access `Supervisor::photoGameTask` directly.
+The unused `g_RuntimeGameTaskOwner` reference previously emitted a pointer
+to that member in Main's initialized data. The reference and its selector
+are removed. The factory's active task slot has its own storage in
+PhotoGameTask and still has 229 direct references in both link orders.
+
+All 372 exact comparisons affected by the shared header pass with their
+original target operands. Both normal link maps omit the alias. Fourteen
+Supervisor scene transitions and 69 title handoff cases agree with retail,
+including creation failure, returning to the title, restarting from results
+and retrying. Recipes are in `.analysis/pi/retire-task-alias/` and
+`.analysis/pi/title-game-handoff/`.
+
+### SEM-412 — give the photo HUD its own slot
+
+The HUD constructor publishes `g_PhotoFrontManager @ 0x004BDDC4` and the
+destructor clears it after releasing the ANM VMs. PhotoStage reads the
+manager's `frontAnm @ +0x10C8` for the initial photo tally markers and
+for their frame-35 replacement after a capture. Both builds use the same
+HUD declaration and slot, and the game task uses its lifecycle methods
+directly. Main no longer defines the untyped BackgroundManager alias.
+
+The pinned compiler changes the exact initializer when the four-handle
+array invokes the canonical handle constructor. PhotoStage's canonical
+screen-position ANM call also moves the exact return temporaries. The
+exact bodies keep the narrow call declarations for those two sites and
+use the shared allocation layout. The HUD calls the canonical sprite and
+VM initialization methods in both profiles.
+
+All 372 affected exact units pass, with the same relocation operands.
+Both normal link orders resolve all five HUD references to the moved slot
+owned by PhotoFront. Six constructor/destructor cases and 108 PhotoStage
+update cases agree with retail, including the frame-35 marker scripts,
+their positions and the task flag published at the end of capture. The
+fixtures supply ANM and Chain boundaries and give the task's embedded HUD
+pointer a separate value. See `.analysis/pi/photo-front-owner/`.
+
+### SEM-413 — give capture drops the item manager
+
+The ItemInf constructor and destructor publish and clear the slot at
+`0x004C45DC`. Enemies, bullets and both laser types use the published
+receiver for capture drops. Both build profiles now name
+`g_PhotoItemManager`, and PhotoGameTask calls the same lifecycle methods.
+The exact spawn body initializes the item VM through the canonical
+BulletInf ANM field. The unused integer argument to Spawn stays in the ABI.
+
+All 372 affected exact comparisons preserve their extents and relocation
+operands. All ten item-slot references follow the moved symbol in both
+normal link orders. The linked fixtures match retail in four lifetime,
+40 enemy, 24 laser, six bullet and 384 pickup cases. They check drop colors,
+initial positions, full and nearly full pools, and charge and sound
+behavior on pickup. The spawn fixtures supply ANM and Chain boundaries
+and seed retail and reconstructed RNG state alike.
+See `.analysis/pi/photo-item-owner/`.
+
+### SEM-414 — share the photo effect manager
+
+Effect construction at `0x0041D580` publishes the manager at
+`0x004C45E0`, and the destructor at `0x0041D6D0` clears it. ECL opcode
+102 and the player photo-limit transition at frame 15 both pass this
+pointer in ECX to `DrawSecondary @ 0x0041E010`. The target saves the next
+link before each virtual call and skips retired effects. PhotoStage calls
+`CheckCollisionStored @ 0x0041DFA0` using the same pointer. The old stage
+reset and capture aliases gave these methods the wrong source signatures.
+
+Both profiles now use the same manager, list node, state enum and runtime
+slot. The exact effect bodies call the canonical ANM methods. ECL spawn
+and extended callbacks use the typed manager and its ID counter. The
+extended callback's rotating-laser body and tail VM access still use the
+existing node projection.
+
+All 372 affected exact units pass. The 46 retagged operands retain their
+target positions, kinds and destinations. All 35 normal references to the
+slot follow it in both link orders. Against retail, 218 focused cases
+agree on publication and teardown, traversal order, ECL opcodes 102 and
+145, frame-15 player transition and extended callback dispatch. Fixtures
+supply virtual effect, ANM and Chain boundaries. Capture-drop and gameplay
+callback fixtures also pass. See `.analysis/pi/photo-effect-owner/`.
+
+### SEM-415 — publish the canonical bullet manager
+
+BulletInf publishes its allocation at `0x004BDD98` and clears the slot
+after Chain and ANM cleanup. Both builds now bind `g_PhotoBulletManager`
+to that slot. ECL opcode 99 and shot dispatch use the canonical
+0x210-byte spawn descriptor at compact Enemy +0x298C. Opcode 102 and the
+player photo-limit transition call `DespawnAllBullets`. PhotoStage uses
+`ClearCapturedBullets`, and the enemy marker reads the same loaded
+`bulletAnm` as the other clients.
+
+The extension callbacks locate the bullet pool through the shared
+manager. The exact ECL ANM declaration leaves the two method
+declarations out, so those callbacks retain a cast to their existing ANM
+method receiver. The force-inlined helper experiment changed callback
+stack allocation and call offsets. The direct cast preserves the
+target byte sequence.
+
+All 372 affected exact units pass. The 27 renamed operands preserve
+their extents, offsets, relocation kinds and destinations. In both
+normal link orders, all 30 references from nine objects follow the
+typed slot. The 125 focused retail comparisons cover publication,
+teardown, opcode 99, nine shot opcodes with immediate and indirect
+operands, and the last usable bullet and sentinel in the extended motion
+callback. The fixtures supply Chain, ANM and shot-spawn boundaries.
+Capture-drop, task-lifetime and player-transition fixtures also pass.
+See `.analysis/pi/photo-bullet-manager-owner/`.
+
+### SEM-416 — share the enemy manager and its ECL access
+
+EnemyInf publishes `g_PhotoEnemyManager @ 0x004BDDC0` from its constructor
+and clears it during teardown. Both profiles now use the same compact
+enemy and manager layouts through their established ANM headers. The
+layout includes the ECL manager at +0x4DF4, the enemy ANM at +0x4DF8 and the
+photo-target array at +0x26AE00. The target reads the ANM pointer at +0x4DFC
+in the alternate path. Its publication and lifetime still need evidence.
+
+ECL operand readers, call setup, spawn, reset and photo-target registration
+bind to the typed manager. The mutable float resolver also uses the typed
+Player slot for its three position selectors. The camera, effects and
+PhotoGame now share the same EnemyInf pointer. The old exact receiver
+names for the spawn and reset calls are replaced with the implemented
+methods. The Task factory and the script parameter-block declarations
+remain separate work.
+
+All 375 affected exact comparisons pass. The 83 renamed relocations retain
+their target offsets, kinds and destinations. Both normal links resolve
+all 91 EnemyInf references from 14 objects to the moved slot. The 61
+focused retail comparisons cover manager lifetime, the ECL parameter and
+player-position selectors, ECL context pushes and opcodes 83, 84, 85 and
+109. The fixtures supply ECL entry, ANM and Chain boundaries, and compare
+the pointer reloaded after the call setup. Capture-drop, effect and
+task-lifetime fixtures also pass. See `.analysis/pi/photo-enemy-manager-owner/`.
+
+### SEM-417 — share the ECL call parameter layout
+
+The 0x188-byte script manager and the per-enemy context each hold four
+integers followed by four floats. Both builds now use the same record and
+16 named selectors. The four resolvers read either bank and expose writable
+addresses for the matching scalar type. The script manager constructor and
+destructor continue to be emitted with the EnemyInf resource lifecycle.
+
+`CallSubOnEnemy` saves the old context when stack pushes are enabled,
+initializes the subroutine, then reloads the script manager and assigns
+its parameter block. `SpawnWithContext` initializes the new enemy's
+context and copies the caller's full 0x80-byte script state before running
+the interpreter. This includes the caller's own eight parameters.
+
+All 167 affected exact comparisons pass. The 516 changed private label
+names retain their relocation offsets, kinds and destinations. Both normal
+links resolve all 91 EnemyInf references from 14 objects to the moved
+slot. The 89 targeted comparisons against retail cover both parameter
+banks, the call-stack snapshot and post-initialization reload, the full
+spawn copy and the inherited EnemyInf cases. See
+`.analysis/pi/ecl-call-parameter-owner/`.
+
+### SEM-418 — bind both ECL entry methods to the live manager
+
+Context initialization at 0x00408DE0 and interpreter entry at 0x00408E70
+now use the 0x188-byte script-manager declaration in both builds. Enemy
+spawn, photo capture, reset and scheduled calls use the same initializer
+as the interpreter's pending and child subroutine paths. The interpreter
+keeps the established legacy enemy argument and the child context prefix.
+
+All 64 affected exact units pass, including the full RunEcl body, switch
+tables and relocations. Five call symbols and 423 private labels changed
+names while their relocation offsets, kinds and destinations stayed the same.
+Both normal link orders move the two methods and all 12 direct calls
+resolve to their new addresses. The 101 focused retail comparisons include
+negative and valid subroutine IDs, both timer resets and opcode 107 with
+stack depth and suppression controls. See `.analysis/pi/ecl-manager-methods/`.
+
+### SEM-419 — share the ECL script state
+
+Both context declarations now embed one 0x80-byte script-state record at
++0x18. The four resolvers and the extension callbacks access its typed
+fields. Opcodes 83 and 84 pass the current state to enemy spawn. Opcode 117
+initializes a child context and copies the same record, including all eight
+call parameters. The float-variable accessors no longer reparse the enemy
+and context offsets.
+
+All 167 affected exact units pass. The two spawn calls and 516 compiler
+label relocations retain their offsets, kinds and destinations. Both normal
+links move the spawn method, and both call sites follow it. The 133 focused
+retail comparisons include float lvalue gating, caller-state inheritance and
+child allocation failure. The 218 effect and extension callback comparisons
+also agree in both link orders. See `.analysis/pi/ecl-script-state/`.
+
+### SEM-420 — share the enemy ECL context
+
+The main context, saved frames and allocated children use the same 0x230
+declaration. The constructor initializes two context timers and the timers
+in all eight 0x30 interpolation slots. The installer and interpreter use
+the same callback and slot fields.
+
+Opcode 117 creates the child block and the interpreter uses the compact
+enemy's typed child array for dispatch. A return with no saved frame frees
+and clears the pointer selected by the one-based context slot, then
+restores the main context and stack. This removes the byte-offset child
+access and the initializer's casts between the two context declarations.
+
+All 167 affected exact units pass. Eleven call relocations use the renamed
+constructor and initializer, and 516 private labels were refreshed without
+changing the relocated fields. Both normal link orders move the two
+methods and all eleven calls follow them. The 196 retail comparisons
+include constructor writes, callback table entries, first-free and same
+operand slot selection, full tables and child returns. See
+`.analysis/pi/ecl-context-owner/`.
+
+### SEM-421 — bind ECL movement operands to the compact enemy
+
+The three movement resolvers share 16 named selectors and use the compact
+enemy's typed fields. The coordinate reads use world position and the
+writable addresses use local position. The integer reader returns the
+three interpolation-delta selectors unchanged. High opcode dispatch also
+takes local position directly for its spawn calls.
+
+All 167 affected exact units pass, with 516 changed private label names
+and identical relocation fields. Both normal link orders move
+`SpawnWithContext`, and its two dispatch calls follow it. The 260 focused
+retail comparisons include 64 movement cases with distinct local and
+world coordinates, writes with both operand-flag states, and spawns with
+nonzero position offsets. See `.analysis/pi/ecl-movement-operands/`.
+
+### SEM-422 — type the deferred ECL shot instruction
+
+The compact enemy stores a 0x2C shot instruction at +0x2B9C. The fixed
+record shares the general instruction header and names its 0x20 operand
+block. Storing a deferred instruction copies exactly this record regardless
+of the script's next-instruction displacement. At cadence expiry the
+dispatcher resolves the saved selectors against the active context.
+
+The interpreter and the periodic updater now use the typed shot record,
+interval and timer. Opcodes 95 and 96 reset or seed the timer for a nonzero
+interval. Opcodes 97 and 98 toggle the deferral bit. The periodic updater
+requires positive life and interval, while a scheduled call still clears
+the interval after restoring the template descriptor.
+
+All 167 affected exact units pass. The dispatcher moved in both normal
+link orders and its immediate and periodic call sites follow it. All 293
+retail comparisons agree in both layouts. The cases cover the nine shot
+opcodes, disabled cadence, fractional ticks and indirect selectors changed
+after saving the record. The game-object section comparison also passes
+in both links. See `.analysis/pi/ecl-deferred-shot/`.
+
+### SEM-423 — route ECL shot controls through the bullet descriptor
+
+Opcodes 99, 101 and 103 access the compact enemy's descriptor, using its
+typed transform entries and sound fields. Opcode 82 writes the same
+squared-distance field that the shot dispatcher tests. The direct C++
+field access preserves the retail x87 instruction order.
+
+All 167 affected exact units pass. Both dispatch call sites follow the
+moved method in the reordered link. The 329 focused retail comparisons
+include 36 new cases for transform writes, spawn-sound enable and disable,
+and squared XY distance. All agree in both current layouts. See
+`.analysis/pi/ecl-bullet-descriptor/`.
+
+### SEM-424 — bind ECL enemy state to the compact layout
+
+Both readers and the integer lvalue resolver use the compact enemy's
+life, score, drop type and current ECL timer fields. The float lvalue
+resolver leaves these selectors pointing at the inline operand. Opcode
+113 initializes all three life fields, and opcode 139 changes only the
+phase starting life.
+
+Opcodes 116 and 128 reset the same enemy timer while staging callback
+values. Opcode 128 sign-extends the photo-capture subroutine id into the
+word at +0x2CA8. The direct-displacement scan found only stores to +0x2CA4
+and +0x2CA8, so the latter keeps its unknown field name and now has the
+observed 32-bit type.
+
+All 167 affected exact units pass. The 308 focused retail comparisons
+include 48 new operand and opcode cases and agree in both normal link
+orders. The current game-object link comparison also passes. See
+`.analysis/pi/ecl-enemy-state/`.
+
+### SEM-425 — use the compact enemy for photo schedules and target slots
+
+The ECL photo-target and schedule readers now use the fields written by
+opcodes 109 and 115. Opcode 115 resolves its slot twice and writes the
+full 32-bit call word. The dispatcher uses the signed low half and
+compares the threshold with the camera's current photo index. The
+nearby +0x2C50 field keeps its unknown name and uses the signed word
+that both readers already observe.
+
+All 167 affected exact units pass. Both normal links resolve 91 references
+from 14 objects to the moved EnemyInf slot. The 322 state and interpreter
+cases agree with retail, as do 48 schedule writes, 20 schedule operand
+cases and 14 dispatch traces. The schedule fixtures include separate
+resolved indices for the two stores and nonzero upper call words.
+See `.analysis/pi/ecl-photo-schedule/`.
+
+### SEM-426 — share enemy movement bounds
+
+Opcode 75 writes the four coordinates of the compact enemy's
+`EnemyMovementBounds` and enables clamping. Opcode 76 clears the enable
+bit. The edge-aware steering helper reads the same bounds independently of
+that bit. `ClampPosition` applies the lower test before the upper test
+on each axis and preserves Z.
+
+Both movement helpers take a compact enemy pointer while retaining the
+established operand resolver ABI. All 167 affected exact units pass. Both
+normal links move the two helpers and their calls follow them. The 378
+focused retail comparisons cover 56 new cases for literal and indirect
+bound operands, reversed limits, clamp toggles and edge steering with and
+without timed displacement. See `.analysis/pi/ecl-movement-bounds/`.
+
+### SEM-427 — use canonical enemy control words
+
+Both compact enemy control words now use their named bitfield declarations
+throughout ECL, update, movement, capture and photo drawing. This removes
+the duplicate bitfield layouts and the offset-based ECL control bridge.
+Word-level operations access the integer member of the same union.
+
+All 167 affected exact units pass. The 528 state and interpreter
+comparisons include 144 opcode flag cases and six marker-timer cases.
+They preserve unrelated bits and verify the separate visibility and
+duration operands of opcode 143. The 74 capture and drop comparisons
+also agree across retail and both normal link orders. The game-object
+link comparison passes for 11,474 code references and 639 initialized
+data references. See `.analysis/pi/ecl-enemy-flags/`.
+
+### SEM-428 — share the enemy animation scripts
+
+The compact enemy's six signed animation script numbers now share
+`EnemyAnmScripts`. The ECL setter writes the table and invalidates the
+cached direction. The compact enemy's updater selects the idle or movement
+script using the old direction, velocity and mirror bit. Opcode 62 reads
+the special script from the same table.
+
+The second ANM slot stores an `AnmLoaded *` just like the primary slot.
+A direct-displacement scan found three reads, through the two ECL handlers
+and the movement animation update. The constructor clears both slots and
+the loader publishes the primary at +0x4DF8. The second slot keeps
+`unknown4dfc` because its non-null source remains unresolved.
+
+All 167 affected exact units pass. Both normal link orders move the
+setter and updater, and all five calls follow them. The 642 focused
+comparisons agree with retail, including 28 script and bank opcode cases
+and 86 direction cases. The animation fixture supplies each bank and
+observes the actual receiver and script pointer. See
+`.analysis/pi/enemy-primary-anm/`.
+
+### SEM-429 — retire the compact enemy offset bridge
+
+RunEcl writes the compact enemy's draw group, VM Z rotation, trail config,
+marker state, pulse timers, and attached and retained VM handles directly.
+EnemyInf update consumes the draw group, attached VM and pulse state.
+Extended callbacks 6 and 7 read the retained handles at +0x2D4 and +0x2D8
+through the compact record.
+
+The ANM spawn result and the enemy handle slots share one four-byte
+aggregate. In the pinned VC7.1 probe, scalar stores from the result changed
+register order after the three spawn calls, and the interpreter grew by one
+byte. Copying the aggregate restored the complete interpreter extent. The
+four spawn relocation spellings changed and still resolve to 0x00445060.
+The timer set by opcode 133 and the role of opcode 131's third operand
+remain unresolved.
+
+All 167 affected exact units pass, including the RunEcl switch tables and
+their relocations. The 78 focused cases agree with retail in both normal
+link orders, covering VM retention and interrupt delivery, attachment
+creation and cleanup, pulse state, the trail initializer call, and drawing
+fields. The related opcode, callback and enemy-state cases also pass.
+See `.analysis/pi/enemy-visual-fields/`.
+
+### SEM-430 — share the EnemyInf factory and callbacks
+
+The EnemyInf factory at 0x004149F0, draw traversal at 0x004161F0 and
+0x00416230, and chain callbacks at 0x00416290 and 0x004162F0 now live
+on `PhotoEnemyManagerView`. Both photo task profiles hold this manager
+at +0x14 and call its factory and destructor entry points. Drawing uses
+the canonical ANM manager after projecting each linked enemy's position.
+The task-specific manager layouts and ANM draw projection are retired.
+
+All 384 exact units that consume the changed declarations pass. The
+factory's ten-byte EH handler retains its FuncInfo destination and its
+eleven-byte cleanup still calls operator delete. Twelve reference sites
+in the factory, draw and task consumers follow their destinations in both
+normal links. Retail and both links agree in 66 cases covering load failure,
+chain publication, the update gate and the four draw-group heads.
+See `.analysis/pi/enemy-manager-task/`.
+
+### SEM-431 — share the stage score multiplier in ECL and camera
+
+PhotoOverlay initializes the stage multiplier to 1.0 at 0x0042AA78.
+Opcode 149 writes it at 0x0040F00E. Camera scoring applies it at
+0x004339C0 before truncating and rounding the score to a multiple of ten.
+Both ECL builds now write `g_PhotoStageState->scoreMultiplier` and
+both camera builds read it from the same layout. The score offset macro
+and padded camera stage declaration are retired.
+
+RunEcl already supplies an ANM declaration through its legacy ECL
+includes. Pulling in the full camera header there redefines those types.
+`PhotoStageLayout.hpp` supplies the shared stage layout and uses the
+trivial photo ANM handle from `PhotoAnmVmId.hpp`.
+
+All 271 affected exact comparisons pass. The stage slot moves from
+0x004D65C0 to 0x004DBE18, and both normal references follow it. Retail and
+both links agree in 48 focused ECL-to-score cases, including immediate
+and indirect operands, two stage instances and fractional multipliers.
+All four mapped sections in each normal PE match the corresponding
+library-audited SEM-430 image. See `.analysis/pi/stage-score-owner/`.
+
+### SEM-432 — give ECL resolvers the compact enemy receiver
+
+The integer and lvalue resolvers now take `PhotoEnemyView *`. The float
+resolver is a method of that layout. Both value resolvers read
+`positionDelta` from +0x28D0/+0x28D4/+0x28D8 for selectors
+0x2754–0x2756. The movement integrator is the independent writer.
+RunEcl's 53 former float proxy calls use the same float argument and
+method as its other callers. EclHelpers also uses the complete compact
+layout for the control word. Both emission declarations are retired.
+
+The linked call check exposed two implementations of `CompareOperands`.
+RunEcl defined and called the local TH08 version even though the
+comparison manifest attached the relocation to the same-named TH095
+function. The local version wrote only the current frame on a taken
+branch. The dispatcher now calls the canonical EclDependencies function
+at retail 0x00411A00, which writes all three fields of the active
+context timer.
+
+All 167 affected exact units pass with complete extents and relocations.
+Both regular and reversed links follow all 369 resolver calls and the
+dispatcher's comparison call. Both builds reproduce the retail result in
+288 comparison cases. The previous builds failed all 144 taken-branch
+timer checks. The 54 movement-delta and 642 related cases also agree
+across all three images. See `.analysis/pi/ecl-resolver-owner/`.
+
+### SEM-433 — dispatch ECL on the compact enemy
+
+The EnemyInf spawners and update loop pass the compact record directly to
+`PhotoEnemyEclManagerView::RunEcl @ 0x00408E70`. The interpreter uses its
+main and saved ECL contexts, collision dimensions, timers, and ANM fields
+by name. The remaining legacy receiver conversions are at the helper and
+callback calls. `UpdateMovement @ 0x00412970` is a method of the compact
+record, and opcode 63 calls its `ClampPosition @ 0x00416320` directly in
+both profiles.
+
+All 167 affected exact units pass. Both normal link orders move the
+dispatcher, movement updater, and clamp, and all six checked calls follow
+their destinations. Against retail, 240 movement cases agree, including
+all four modes, all seven interpolation curves, and calls through RunEcl.
+The collision dimensions and immediate and per-frame ECL callback
+fixtures agree in 23 further cases. Both normal builds have the same four
+mapped sections as the SEM-432 demo0 replay images. See
+`.analysis/pi/ecl-dispatch-owner/`.
+
+### SEM-434 — pass the compact enemy to ECL helpers
+
+Subroutine calls and returns use the compact enemy's active context, saved
+stack and child block array. The movement helpers and shot dispatcher take
+that same receiver; the shot descriptor and minimum squared distance are
+direct fields. RunEcl and the shot cadence updater call the same dispatcher.
+
+The table at retail 0x004A4250 has seven linear entries and one Hermite
+entry. `EclDependencies.cpp` emits it in both profiles with a fastcall
+callback taking the compact enemy, the active slot and its progress.
+Both COFF objects own eight symbolic table relocations. The table moves
+from 0x004B824C to 0x004B96E8 and all eight entries plus ten helper and
+table references follow their destinations.
+
+All 167 affected exact comparisons pass. The retail executable and
+both normal links agree on 112 end-to-end interpolation trajectories
+and 329 cases covering shot dispatch, cadence and related bullet state.
+The four mapped sections in each normal link match the corresponding
+SEM-432 replay image. See `.analysis/pi/ecl-helper-owner/`.
+
+### SEM-435 — share the compact enemy and ECL extension table
+
+The 22 extended callbacks take `PhotoEnemyView *` and use its fields
+directly. Opcode 118 passes the compact enemy and current instruction.
+Opcode 119 stores the selected callback and instruction in the active ECL
+context for later frames. The stored callback uses the same argument types
+as the immediate call.
+
+Both profiles now emit `g_EclExtendedCallbacks` from `EclExtended.cpp`.
+The original table at 0x004A4270 identifies all 22 authored callbacks in
+order, and both compiled objects carry the corresponding 22 relocations.
+The two table references inside RunEcl follow the relocated table in both
+normal links. The old 32-slot TH08 declaration and its inactive dispatch
+cases are retired.
+
+All 167 affected exact comparisons pass. The dispatch fixture checks all
+22 slots in both opcodes, including indirect indices and clearing a
+stored callback. The 90 dispatch cases, 414 other opcode and photo callback
+cases, and 329 bullet cases agree with retail. The normal mapped sections
+match the SEM-432 replay images in both layouts. See
+`.analysis/pi/ecl-extended-owner/`.
+
+### SEM-436 — retire the inactive TH08 opcode bodies
+
+RunEcl uses its TH095 low and high handlers in one lexical switch.
+The TH08 high body and disabled low cases were never included in that
+switch. Removing them also removes the +0x2D34 enemy position macro
+and legacy helper signatures. The retained high helpers describe the
+actual lexical enemy and instruction forms, with the recovered int and
+float operand paths.
+
+Both builds use the same twelve named `EclComparisonOpcode` cases in
+the dispatcher and comparison helper. All 41 affected exact
+comparisons pass, including the full interpreter extent and jump
+tables.
+
+The normal links match the corresponding SEM-432 replay images in all
+four mapped sections. The 288 comparison cases, 90 extension dispatch
+cases, and 48 ECL-to-camera score cases agree with retail. See
+`.analysis/pi/ecl-live-dispatch/`.
+
+### SEM-437 — share ECL's CardInf session calls
+
+Opcode 104 destroys an existing card before creating the new one from
+the ECL text payload. A null result clears the EnemyInf session slot and
+exits before enabling the spell background, playing the sound, or
+creating the attached VM. Opcode 105 shows the card and clears the
+session slot before disabling the background and releasing the VM.
+RunEcl now uses the canonical CardInf type and methods in both builds.
+The slot remains at EnemyInf +0x26AE28.
+
+The 27,747-byte RunEcl extent and all 647 relocations pass strict exact
+comparison. The three canonical calls retain their original destinations.
+The original executable and both link orders agree on the eight
+combinations of replacing an existing card, creation success, and
+immediate finish. Both normal images retain the mapped sections used by
+the verified demo replay. See `.analysis/pi/ecl-card-owner/`.
+
+### SEM-438 — use the shared Background, Player and ANM declarations in RunEcl
+
+RunEcl imports the canonical ANM, BulletInf and PlayerInf declarations.
+The comparison opcode enum lives with the instruction format and serves
+both the dispatcher and comparison helper. RunEcl uses the 0x201C Background and the full
+PlayerInf declarations in both profiles. Opcode 137 reads the PlayerInf
+position, opcode 141 writes the camera's photo limit, and all six aiming
+calls use `AngleFromPoint` on PlayerInf. The horizontal trail call passes
+the enemy's typed ANM vertex array to the canonical manager.
+
+Opcode 152 resolves an integer operand and queues its low signed 16
+bits in the VM. The canonical VM's inline i32 interrupt method moved
+the interpreter operand temporary from EBP−0x564 to a deep stack slot
+and made the frame four bytes larger. A direct narrow field store still
+used a deep slot. Passing the value through a signed 16-bit inline
+parameter restored the target's full stack layout and instructions.
+The existing `AnmVmId` value conversion added 142 bytes when used for
+only lookup and deletion. Calling the canonical spawn method directly
+and copying its result into the embedded storage added 108 bytes with
+the old lookup and deletion calls unchanged. Both probes used the
+27,747-byte RunEcl comparison extent and the pinned build 3077 profile.
+The target passes the stored dword directly and uses a hidden result
+pointer for VM creation. The separate probes are under
+`.analysis/pi/ecl-anm-id/`.
+
+All 167 affected strict exact comparisons pass. RunEcl's 20 renamed
+relocations retain their original destinations, and 23 references to
+the corresponding symbols follow the moved destinations in both normal
+link orders. The retail executable and both linked images agree on 72
+steering and laser cases, 10 camera-limit cases and the photo-card and
+ANM visual fixtures. Both Wine links reach the end of `demo/demo0.rpy` with
+52,930 points and six photos. Their ten gameplay fields agree with retail
+at all 2,712 input indices. The sampled stage timer differs by at most
+one tick from retail. The probe and checks are under
+`.analysis/pi/ecl-core-owners/`.
+
+### SEM-439 — share the ECL extension Background and Player owners
+
+The extended callbacks read both spell VM handles from the same 0x201C
+Background object that creates and retires them. The proximity callback
+uses the PlayerInf position and movement scale. The transition reads the
+embedded camera's mode and viewfinder and calls its CountPhotoTargets
+method directly. Both builds use the canonical types and symbols.
+
+All 22 affected exact comparisons pass with unchanged instruction bytes,
+extents and destinations. Both link orders resolve the 18 Background
+references, 11 PlayerInf references and the camera call at their moved
+addresses. The original and both links agree on two spell lifecycle
+cases and 14 proximity and marker cases, including both distance
+thresholds and a missing marker VM. The transition and extension
+dispatch fixtures also pass. Both normal images match the mapped
+sections of the SEM-438 replay images. See
+`.analysis/pi/ecl-extended-background/`.
+
+### SEM-440 — share the rotating laser object with ECL
+
+The 0x630 rotating laser has its spawn parameters at +0x50, body VM
+at +0x98 and tail VM at +0x364. ECL extension callbacks 10, 14 and 17
+walk the shared base list, initialize the selected laser's body VM from
+the enemy ANM, and clear the tail VM's draw-enable bit at +0x58C. The
+effect initializer and renderer use the same two embedded VMs. Both
+builds now use one rotating-laser declaration and one spawn packet.
+
+The original callbacks search the manager's current ID even when Spawn
+returns zero at the 256-effect limit. At capacity the fixtures show
+the latest existing rotating laser receives the body script and the
+tail draw update. The callback uses an unchecked downcast, so that
+path assumes the latest effect has the rotating layout.
+
+All 56 exact comparisons pass, including the complete rotating update
+and its jump table. The original and both links agree on six cases
+running the actual Spawn and initializer through the three callbacks,
+with stubbed ANM services. Both links also finish `demo/demo0.rpy` with
+52,930 points and six photos. All ten gameplay fields agree with the
+original at all 2,712 input indices. The regular link's sampled stage
+timer matches the original, and the reordered link remains within one
+tick. See `.analysis/pi/rotating-laser-owner/`.
+
+### SEM-441 — share the straight laser object and fragments
+
+The 0x610 straight laser owns its spawn parameters at +0x50, body VM
+at +0x78 and tail VM at +0x344. The target constructor zeros all 40
+parameter bytes. The previous normal constructor left that region
+untouched, which a fixture with prefilled storage reproduced. Both
+builds now run the same initialization.
+
+The laser initializer loads the initial length as a float, and both
+collision paths put floating-point lengths into their surviving
+fragments. The shared packet removes the exact profile's integer
+alias for the length. Both initializers copy the position value
+without accessing it through a differently typed pointer.
+
+All 34 affected exact comparisons pass. The retail executable and both
+normal links agree on fractional-length initialization and 16 collision
+cases, including full capture, no hit, clipping at the start and a
+surviving fragment. The fixture checks each published fragment field.
+Both link orders replay all 2,712 input indices of `demo/demo0.rpy`
+with matching gameplay fields and a stage timer within one tick of
+retail. See `.analysis/pi/straight-laser-owner/`.
+
+### SEM-442 — share the PhotoEffect implementation and folded queries
+
+Both builds compile the same PhotoEffect behavior. The twelve changed
+COFF identities use the canonical game speed, bullet script-base lookup
+and rotation function, with their retail destinations preserved. Both
+objects also emit all 64 palette bytes from 0x004A43D8.
+
+The retail straight and rotating vtables both use 0x0041E750 for the
+photo count and 0x0041F280 for the nearby count. The shared query source
+restores those folds in both normal links. It also initializes the
+rotating count's step Z before the XY-only direction operation, as
+the retail query does. Both COFF vtables have eight symbolic entries
+and both linked tables follow their methods when moved.
+
+All 34 affected strict exact comparisons pass. Both normal links agree
+with retail on 32 virtual query cases and 16 update cases, including
+suspending and restoring game speed during capture. Both links replay
+all 2,712 input indices with matching gameplay fields. The regular
+link's stage timer agrees with retail, and the reordered link stays
+within one tick. The remaining PhotoEffect selector chooses the
+spelling of 2D render mode 1. See
+`.analysis/pi/photo-effect-shared/`.
+
+### SEM-443 — share the ANM VM draw-mode domain
+
+Both profiles use the same `AnmVmDrawMode` values for the script
+interpreter, renderer, Background fog and PhotoEffect initializers.
+The mode remains in VM flags bits 22–25. Opcode 67 stores the low four
+bits of its literal operand. Mode 10 installs the radial trail callback,
+which takes precedence over ordinary dispatch. Opcode 84 sets mode 9
+and allocates twice the requested count of 28-byte vertices. Modes 11–15
+remain accepted by the field and reach the default draw path when no
+callback is present.
+
+All 515 affected strict exact comparisons pass across 61 translation
+units, including both ANM jump tables. The retail executable and both
+normal links agree on 256 dispatch and draw-gate cases and 42 script
+mode and allocation cases. Both normal builds retain all four mapped
+sections of their SEM-442 replay images.
+See `.analysis/pi/anm-draw-mode-owner/`.
+
+### SEM-444 — use the canonical VM draw-layer links
+
+Opcode 68 writes the literal draw-layer index to the VM dword at
++0x0C. The interpreter retains opcode 67 for the four-bit draw mode
+at +0x228. UpdateVms rebuilds nine draw chains at manager +0x38181C
+using each VM's +0x04 link. DrawLayer follows those links. Both
+methods now use the full AnmManager and AnmVm declarations.
+
+The lifecycle list uses VM +0x00 and +0x08. The manager destructor
+walks that same list and calls the established RemoveVm routine.
+The old exact list node and partial update/draw declarations are
+retired. The AddVm and RemoveVm receiver projections remain in
+AnmVmLifecycle.hpp.
+
+All 515 affected strict exact comparisons pass. Both normal links
+resolve the manager update, nine layer callbacks and destructor call
+to the moved methods. The retail executable and both links agree on
+53 update and draw cases with real unlinking, three destruction cases
+and five opcode cases that preserve the draw-mode bits. Their four
+mapped sections still match the respective SEM-442 replay images.
+See `.analysis/pi/anm-draw-layer-owner/`.
+
+### SEM-445 — share the ANM VM lifecycle
+
+AddVm and RemoveVm use the canonical AnmManager and AnmVm, and the
+three creators use AnmLoaded. The manager counter at +0x383148 and
+the VM handle at +0x10 use the same constructor-free dword
+representation. An unsigned increment wraps through zero and skips
+it. GetVm rejects zero, and the deletion methods mark the named
+bit without unlinking early. RemoveVm unlinks the node before the
+VM destructor releases its render data and operator delete releases
+the VM. The partial lifecycle, lookup and positional creator
+declarations are retired.
+
+CreateVm writes its requested layer before initialization. The
+initialization clears that write in retail, so the layer is zero
+unless the script changes it. The positional creators then apply
+the screen position directly or call PhotoToScreen. AddVm still
+copies the four-byte handle representation into the x86 return
+slot. The value-taking constructor probe adds a local copy and
+shifts the retail stack homes.
+
+All 515 affected strict exact comparisons pass across 61 translation
+units. In both normal links, all 14 checked lifecycle references reach
+their relocated symbols. The two links and retail agree on seven
+four-insertion sequences, all three creator paths, 53 update cases and
+three manager destruction cases. Both links replay all 2,712 demo0
+indices with identical gameplay fields. The stage timer first advances
+at index 30 in both links and index 28 in the retail reference.
+See `.analysis/pi/anm-vm-list-owner/`.
+
+### SEM-446 — share the ANM render payload and bullet rotation flag
+
+VM +0x14 owns both the generated vertex strip and the radial-trail
+allocation. The interpreter, strip renderer and radial callbacks use
+`ownedRenderData` in both profiles. Trail initialization frees an
+existing payload before replacing it, and VM deletion frees the
+current payload after unlinking.
+
+Opcode 82 stores the low bit of its literal operand in VM flags bit
+27. DrawBucket uses `rotateWithBulletAngle` to decide whether to
+replace the VM rotation Z with the bullet angle plus π/2 and request
+a rotation update. Extended callbacks 2 and 4 clear that bit after
+reinitializing the VM and restore the previous rotation Z bit pattern.
+
+All 515 affected strict exact comparisons pass across 61 translation
+units. Both normal links retain all four mapped sections of their
+SEM-445 replay images. They agree with retail on 36 opcode 82 cases,
+48 bullet angle and bucket cases, eight radial-trail lifetimes and
+16 ECL callback transitions. See `.analysis/pi/anm-vm-render-state/`.
+
+### SEM-447 — use the canonical ANM surface owner
+
+AnmManager declares all five indexed surface arrays in both profiles.
+The primary and restore pointers are at +0x11DC and +0x125C, deferred
+bytes and sizes are at +0x12DC and +0x135C, and the 32 image
+descriptors start at +0x13DC. Loading, capture, blit and per-slot
+release access those members directly. The local cast view and the
+last profile selectors in AnmManager.hpp are retired.
+
+The device-reset routine releases and clears the primary surfaces.
+The next blit recreates a primary surface at the stored dimensions,
+copies the restore surface into it and then blits the requested
+rectangle. Per-slot release frees both surfaces and any deferred
+bytes. The reviewed target accesses establish the deferred-data
+consumers. A live producer for the deferred array remains unknown.
+
+All 515 affected strict exact comparisons pass across 61 translation
+units. The two normal images agree with retail in 91 surface cases
+covering load, reset, lazy restoration, capture and release. In each
+layout, 48 checked surface references follow their symbols. The two
+images retain the four mapped sections of their SEM-445 replay images.
+See `.analysis/pi/anm-surface-owner/`.
+
+### SEM-448 — share the read-only ANM texture format tables
+
+Retail stores the six-entry D3D format table and the six-entry pixel
+stride table in read-only data. Both builds now emit the same tables
+from AnmPreload.cpp. The preloader and scene uploader use the shared
+declarations in AnmWireFormat.hpp.
+
+All 21 affected strict exact comparisons pass. The 17 table
+relocations retain their retail destinations. In both normal links,
+the tables stay read-only, carry the retail entries and move with their
+references. The retail executable and both links agree on 72 texture
+creation cases, 144 scene upload cases and ten alpha and clear cases.
+Both normal links complete all 2,712 demo0 indices with the same
+gameplay samples as retail. Their stage timers start at index 29,
+one index later than the retail reference. The library replay resolves
+all 7,748 code and 1,007 initialized-data relocations in both links.
+See `.analysis/pi/anm-texture-table-owner/`.
+
+### SEM-449 — share the ECL bullet pool and capture transitions
+
+Callbacks 1–5 and 21 now traverse the canonical PhotoBulletView pool.
+Callbacks 2 and 4 disable collision and capture for the selected owner,
+callback 3 re-enables them, and callback 5 applies the thirty-frame
+alpha transition only to bullets whose capture remains disabled.
+Callback 21 clears both transform masks and recomputes velocity for the
+selected owner. All six scans omit the extra cursor sentinel.
+
+Callbacks 2 and 4 use four-byte copies to restore rotation Z after VM
+initialization. VC7.1 emits the retail moves with the live local named
+`originalRotationBits`. Both builds also reset the primary-alpha timer
+in the same order. The partial bullet receiver remains on the three
+reinitialization call sites. Probes using the canonical receiver and
+removing the old stack reservation change the stack homes in callbacks
+2–4. A shared vector expression also changes the sizes of callbacks 2
+and 3 and the marker-position callback.
+
+All 22 strict exact comparisons pass. Four vector calls now use the
+bullet-vector symbol at the same retail destination. Both normal links
+match retail in 89 callback cases, including the first and last slots,
+the sentinel, ownership filtering, and exact negative-zero and NaN
+rotation bits. All 22 callback-table entries and both opcode-118
+references follow their symbols. Callback 4 accounts for all 15 changed
+instruction bytes in each normal image. Both images complete all 2,712
+demo0 indices with the ten gameplay fields matching retail. The timer
+starts one index earlier in the regular link and one index later in
+the reordered link. See `.analysis/pi/ecl-bullet-owner/`.
+
+### SEM-450 — call the canonical ANM methods from ECL
+
+ECL uses the loaded ANM owners directly to create and initialize
+VMs. It calls AnmManager::ExecuteScript and the bullet script-base
+function on their canonical declarations. Enemy markers use one
+AnmVmId for both lookup and sprite selection.
+
+The marker factory writes the handle directly at EBP-4 when
+`markerHandle` is initialized from the return value. Assignment to
+an existing handle introduces a temporary and grows the body from
+164 to 185 bytes. Direct initialization with the name `handle`
+swaps the handle and VM pointer homes. The accepted source matches
+both homes and retires the explicit return-buffer projection.
+
+All 22 affected strict exact comparisons pass. The 23 changed
+method and helper identities retain their retail destinations and
+follow their canonical symbols in both normal links. Retail and
+both links agree on all 33 death-photo creates, 32 marker cases,
+89 bullet callback cases and 27 rotating-laser callback cases.
+Both links complete all 2,712 demo0 indices with the ten gameplay
+fields matching retail. The reordered timer starts one index later.
+The linked-library check resolves all 7,748 code and 1,007 data
+relocations. See `.analysis/pi/ecl-anm-methods/`.
+
+The direct four-byte manager lookup remains in the exact adapter.
+Six callback probes grow with all three typed conversions tested.
+In the two-handle background callback at 0x00413FC0, construction
+plus assignment or memcpy grows 92 bytes to 142. A direct value
+constructor emits 117 bytes. See `.analysis/pi/ecl-anm-lookup/`.
+
+### SEM-451 — use typed RunEcl movement and world spawning
+
+RunEcl computes world position on the canonical Float3 fields and
+copies the orbit origin from the same position owner. The bullet
+spawn descriptor receives the computed shot position through a
+typed three-float copy. The low movement handlers write the named
+polar and orbit modes through the existing control bitfield. The
+high handlers read floating operands from the instruction union.
+
+Opcode 150 calls AnmLoaded::CreateVmAtWorld directly. It evaluates
+the script operand and discards the returned handle. Changing the
+three stored results to scalar assignments changes the target
+register order or extent. Using all the direct union reads in the
+low handlers also changes the extent, so the low-handler float
+accesses retain their existing spelling.
+
+The full 27,747-byte comparison and all 647 relocations pass.
+All four world-spawn calls reach the moved factory in each normal
+link. The retail executable and both links agree on 90 focused
+world-spawn, float-operand and movement cases. The existing shot
+descriptor, visual and card cases also pass. Both layouts agree
+with retail in all ten sampled gameplay fields over 2,712 demo0
+frames. The global timer first advances two frames later in the
+regular layout and one frame earlier in the reordered layout.
+The paired library sections pass 7,748 code and 1,007 initialized
+data relocation checks. See `.analysis/pi/ecl-wire-operands/`.
+
+### SEM-452 — use named control fields throughout RunEcl
+
+Opcodes 79–81 share names for the six script operand bits and write the
+two compact enemy control words through their bitfields. Opcode 79
+assigns all six fields. Opcodes 80 and 81 update only the selected fields
+and use opposite values. Three script bits keep their numeric positions
+because the corresponding control fields have no established purpose.
+The animation bank, movement clamp, deferred shot, photo target and
+subroutine paths also use their existing control fields directly.
+
+The full RunEcl extent and all 647 relocations pass. The regular and
+reordered PEs have the same loaded section addresses and bytes as their
+respective SEM-451 builds. The retail executable and both normal links
+agree on 988 focused cases, including all 64 operand combinations for
+each of opcodes 79–81 with both initial flag states and both operand
+modes. See `.analysis/pi/ecl-control-expressions/`.
+
+### SEM-453 — read narrow ECL immediates from the operand union
+
+Opcode 112 copies the signed low word into the photo-capture subroutine
+slot. Opcodes 120, 126 and 130 read the low byte and store its least
+significant bit in the compact enemy control word. All four read the
+encoded value even when the first operand is flagged as indirect. The
+four-byte ECL operand union now exposes these narrow views directly.
+
+All 167 exact comparisons in the header's 19 consuming translation
+units pass. Both normal links retain their SEM-451 loaded section
+addresses and bytes. The original and both links agree on 128 narrow
+operand cases covering signed boundaries, nonzero upper bytes and both
+operand flag settings. See `.analysis/pi/ecl-narrow-operands/`.
+
+### SEM-454 — bind ECL lookups to the shared ANM manager slot
+
+RunEcl and the extended callbacks read the canonical
+`th095::g_AnmManager` in both profiles. The exact calls still use the
+four-byte argument views where VC7.1 changes the caller when given
+`AnmVmId`. Removing the two exact-only slot declarations binds all 24
+previously aliased relocations directly to the shared global.
+
+All 23 exact comparisons pass. In the two normal links, the 25 ANM
+manager references in the affected functions follow the slot from
+0x004BCFE0 to 0x004F3260. Both loaded images retain their SEM-451
+section addresses and bytes. The 414 interpreter and visual cases
+and 90 extension dispatch cases agree with retail in both links.
+See `.analysis/pi/ecl-anm-manager-slot/`.
+
+### SEM-455 — share the ECL world-spawn return path
+
+Opcodes 104, 144 and 151 now use the same stored-handle expression in both
+builds. The factory at 0x00445060 takes a hidden result pointer followed
+by the script index and position. It returns the same pointer in EAX.
+RunEcl loads the POD handle through EAX before writing the destination.
+Five direct `AnmVmId` conversion and copy forms changed the 27,747-byte
+interpreter extent. The shared fieldless declaration preserves the
+observed convention and the linker maps it to `AnmLoaded::CreateVmAtWorld`.
+Opcode 150 still calls that factory directly.
+
+The full interpreter passes with all 647 relocations. All four calls
+reach the factory at 0x0040C1E0 in the regular link and 0x0044F240 in the
+reverse link. The retail executable and both links agree on argument
+evaluation and handle publication in 37 focused cases. The visual and
+card fixture and the real ANM creator, lookup and deletion paths pass
+in both layouts. Both demo0 replays match all ten gameplay fields at
+all 2,712 input indices. The scene timer first advances one frame
+earlier in the regular link and at the retail index in the reverse
+link. See `.analysis/pi/ecl-spawn-result/`.
+
+### SEM-456 — share ECL ANM lookup and deferred deletion
+
+RunEcl and EclExtended now use one fieldless declaration for ANM handle
+arguments in both builds. Retail GetVm and MarkVmForDeletion read the
+handle as a dword at EBP+8 and return with `ret 4`. The shared
+declaration preserves that call shape, and the linker resolves it to
+the canonical methods on the shared ANM manager. This removes the
+last profile selector in RunEcl and two selectors in EclExtended.
+
+All 23 affected exact comparisons pass. The 23 lookup calls reach
+0x0040B7A0 and 0x0044F120 in the regular and reverse links. The
+deletion call reaches 0x0040B840 and 0x0044F1C0. Both links and retail
+agree on 108 cases that execute the real manager methods. The cases
+cover high-bit handles, misses, zero, delayed deletion, and interrupt
+updates through indexed and background handles.
+
+The normal RunEcl object matches the complete 27,747-byte target
+extent and the same 647 relocation destinations. Its only symbol
+differences from the exact object are 166 compiler-private labels.
+Seventeen normal extension callbacks also match their full extents
+and relocation destinations. The five remaining extent differences
+cover bullet-motion reset, enemy-marker update and callbacks 2–4.
+Both normal links pass the current game and library relocation checks
+and the full three-replay cycle. See `.analysis/pi/ecl-shared-handle-call/`.
+
+### SEM-457 — read low ECL floats from their operand field
+
+The low handlers now use one expression for 62 floating-point reads.
+It reads `EclRawOperand::asFloat` and invokes the enemy's float
+resolver only when the corresponding operand bit is set. This
+replaces 116 integer-member pointer casts across the arithmetic,
+movement, and hitbox handlers.
+
+The direct union field and the lexical `ReadFloat(index)` expression
+both preserve the 27,747-byte comparison extent. Expanding the
+previous general macro with receiver and instruction parameters grows
+the body to 27,917 bytes. The final exact comparison verifies all 647
+relocations. Both normal links retain their SEM-456 loaded sections
+byte for byte. Retail and both links agree on 140 arithmetic cases,
+including mixed operand modes and negative zero, and on the movement
+and control fixtures. See `.analysis/pi/ecl-low-float-access/`.
+
+### SEM-458 — share all 22 extended ECL callback bodies
+
+The marker callback uses Float3 and calls PhotoToScreen directly.
+Four bullet polar updates use the existing PhotoBulletVector receiver,
+which the linker binds to the shared Float3 implementation. Callbacks
+2–4 use one inline reinitialization on PhotoBulletView with either the
+base or shifted script bank. Removing that inline's existing 0x2C
+frame reservation changes all three callback bodies.
+
+The shake callback calls ScreenEffect::RegisterChain with the script's
+four values. The game speed writes name the canonical global and the two
+clear-color writes bind to Supervisor+0x7B8. The latter preserves retail
+0x004C4E28 and eliminates the indirect normal-build access. The fixture
+executes the normal reference initializer to verify that both spellings
+reach the same storage.
+
+All 22 exact comparisons pass. The normal object independently matches
+all 22 extents and 181 relocations. Fifteen math, effect and state
+references follow their destinations in both links. The 22 callback
+entries and two interpreter references also follow the relocated table.
+Retail and both normal links agree on 89 bullet cases and 20 marker and
+shake cases. Both demo0 traces match all ten gameplay fields at all
+2,712 indices. The reverse link's timer advances one frame earlier.
+The game and library relocation checks pass in both layouts. See
+`.analysis/pi/ecl-extended-canonical-calls/`.
+
+### SEM-459 — share the BulletManager lifecycle and motion code
+
+Both builds of BulletManager use the named lifecycle states and transform
+flags, the same six metadata tables, and the canonical player and ANM
+receivers. This removes 28 profile selectors and retires the duplicate
+player and loaded-ANM declarations. Aiming passes the position directly
+at the call site. The inline-wrapper probe adds four bytes to the
+351-byte aimed-direction function.
+
+The eight polar calls use PhotoBulletVector's declaration and share the
+Float3 implementation. The linker alias now lives with that implementation
+in AnmManager.cpp. Five speed and angle publications use copies through
+`memcpy` to preserve the stored bits. The boundary bounce changes the
+velocity without writing the scalar speed, as observed at 0x00407440.
+
+All 71 affected exact comparisons pass. The normal BulletManager object
+independently matches 35 target extents and 268 relocation fields.
+The six metadata arrays cover 400 matching bytes in both objects and
+both linked PEs. The 25 checked table, player, ANM and polar references
+follow their destinations in both layouts. Retail and both links agree
+on 108 motion and spawn cases and six captured-bullet drop cases. Motion
+coverage includes signed zero, NaN payloads, reflected velocity and the
+spawn cursor crossing its sentinel. Both demo0 links match ten gameplay
+fields at all 2,712 input indices. The scene timer advances one frame
+later in the reordered link. See `.analysis/pi/bullet-shared-motion/`.
+
+### SEM-460 — use the Supervisor backbuffer clear color
+
+Both profiles access `Supervisor::backbufferClearColor` directly.
+Background opcodes 8, 9 and 13 publish the stage color. PhotoCardInfo
+can save and clear it at frame 60, then restore it on Show.
+PhotoGameTask teardown and Supervisor startup write through the same
+field. OnDraw2 passes its nonzero value to D3D Clear with
+`D3DCLEAR_TARGET`. The two extended ECL callbacks already use the field.
+
+The eleven rebased retail operands still resolve to 0x004C4E28.
+Global.cpp no longer emits the separate comparison symbol or registers
+the normal reference initializer. All 547 exact comparisons across the
+60 affected translation units pass. The normal COFF operands and
+both linked PEs agree on all fifteen color references, including the
+two OnDraw2 reads. The field moves from 0x004DB208 to 0x004D58B0
+when the game objects are linked in reverse order.
+
+Retail and both links agree on the immediate and interpolated colors,
+the photo-card transition across frames 59–61 and the restored color.
+The destructor tail selects transparent black for a result restart and
+opaque black for a normal exit. A stub D3D device receives the expected
+clear arguments and no call while the color is zero. The extended ECL
+fixture also passes its 89 callback cases with the reference initializer
+removed. In both demo0 runs all ten gameplay fields match retail across
+2,712 input indices. The timer starts one frame earlier in the regular
+link and two frames later in the reversed link. The library audit matches
+7,748 code references and 1,007 initialized-data references in both
+layouts. See `.analysis/pi/supervisor-clear-color/`.
+
+### SEM-461 — share the Background stage instruction protocol
+
+Both profiles dispatch the same 15 stage opcodes and use the same
+names for the camera-motion and interpolation values. The four-byte
+wire operand exposes integer, float and low-byte fields directly.
+The compile-time checks retain the operand width and confirm that the
+arguments start at byte eight of the stage record.
+
+Testing the high-byte path with a mask emits a 5,226-byte comparison
+extent. The shift and mask used by the exact source reproduce retail's
+5,229 bytes, including the jump tables, and all 117 relocations in
+both builds. The full Background object matches all 20 configured
+extents with 327 relocation destinations. The two links pass the
+game-object relocation check.
+
+Retail and both normal links agree in 48 stage-script cases plus the
+photo-color pipeline. The cases exercise the timer jump, six easing
+curves, linear and Hermite endpoints, the camera-motion wraparound,
+and both stage VM commands. See `.analysis/pi/background-stage-protocol/`.
+
+### SEM-462 — share Background cache lifetime and resource calls
+
+Both Background translation units use the same stage-source cache.
+The loader rebases the object, instance and script addresses in its
+private copy, using `uintptr_t` for the address arithmetic. A result
+restart retains the original bytes for the replacement Background.
+A normal exit releases the source and private allocations.
+
+The stage loader calls Log when preload fails, and Initialize calls
+Fatal on the propagated error. The spell activation calls
+`AnmLoaded::CreateVmAtWorld` for both handles. The exact recipes use
+the canonical names at the same fourteen target relocation slots.
+
+All 22 exact comparisons pass. The two normal objects independently
+match the 22 extents with all 369 relocations. The fourteen affected
+references resolve in both links, including the cache pointer's move
+from 0x004D0F24 to 0x004DF3D8. The runtime fixture verifies the immutable
+source bytes, restart and normal teardown, both failure paths and two
+distinct spell handles. Direct byte-pointer addition changes the loader
+instructions and assigning the result's `value` changes the spawn
+instructions. See `.analysis/pi/background-shared-lifecycle/`.
+
+### SEM-463 — share the logger critical section and count
+
+Log and Fatal both use `g_Supervisor.criticalSections[3]` and
+`criticalSectionLockCounts[3]`. The target computes the lock from the
+array base at Supervisor+0x664 and updates the byte at Supervisor+0x70F.
+The separate exact logger file and its two globals are retired.
+
+All three exact comparisons pass. The normal object matches the same
+extents and all 25 relocation slots. The four lock base references and
+the eight count references follow Supervisor in both links. Retail and
+both normal builds pass the append boundary, counter wraparound,
+fatal latch and flush cases with formatting and Windows calls stubbed.
+The count increments after Enter and decrements after Leave. See
+`.analysis/pi/game-error-critical-section/`.
+
+### SEM-464 — share the file API across both Main builds
+
+`FileSystemApi.hpp` is the single declaration of the file operations.
+Both Main builds use the namespace for the six operations involved in
+startup, configuration, file checks and screenshots. The eleven retagged
+call operands retain their retail destinations, including the two file
+checks at 0x0041ABA0.
+
+All 653 affected strict comparisons pass across 78 translation units.
+Each normal link has the same four mapped sections as its corresponding
+pre-change link. All eleven calls follow the six symbols to their new
+locations in the reordered executable. Retail and both layouts pass
+the screenshot write order and payload checks, the configuration
+read/write check and the archive version paths. The probe stubs Win32
+file calls, configuration I/O and archive loading. See
+`.analysis/pi/shared-file-api/`.
+
+### SEM-465 — use the logger's cursor from both Main builds
+
+Both WinMain builds use the canonical GameErrorContext. The restart
+branch writes the buffer base to the cursor at context+0x2000, then
+clears the first byte through that cursor. Both relocation operands
+still reach 0x004C4420 in retail.
+
+All 48 Main comparisons pass. The linked cursor moves from 0x004D54C0
+to 0x004DCE20. The branch fixture exercises normal exit, error and
+restart, each with the fatal latch clear and set. In retail and both
+links, the cursor and first byte change on restart and the fatal latch
+keeps its value. See `.analysis/pi/main-error-context/`.
+
+### SEM-466 — use the canonical archive in both Main builds
+
+Main uses the same PbgArchive class for startup and shutdown. LoadDat
+calls Load and reads the version through FileSystem; DeletedCallback
+releases the same archive object. The four retail relocation operands
+retain their destinations and all 48 Main comparisons pass.
+
+The archive moves from 0x004F3354 to 0x004BCFA0 in the reordered link,
+and both Main references follow it. The load and release calls follow
+their symbols too. The fixture covers the version check's success and
+error paths with archive I/O stubbed. It executes the real Release
+method from the shutdown call site for empty and owned filenames.
+See `.analysis/pi/main-archive-owner/`.
+
+### SEM-467 — use one SoundPlayer for Main lifecycle and music
+
+Main and MainExact use the same SoundPlayer class, global and result
+types. The frame callback calls UpdateFades on that object. The exact
+Main source names the WAV and MIDI modes and all BGM commands it
+publishes. The comparison now spells out the six member addends used
+when startup publishes or reads the volume fields.
+
+All 48 Main comparisons pass. Each normal PE's four mapped sections
+match its pre-change layout byte for byte. The 38 sound references in
+Main follow the object, member addends and callable symbols in both
+layouts. The fixture exercises the real command queue for preload,
+play, stop and timed fade, including disabled and MIDI modes. Both
+layouts match retail for the four fade callbacks and the null stream.
+See `.analysis/pi/main-sound-owner/`.
+
+### SEM-468 — use the Supervisor fields in SoundPlayer
+
+Both profiles read Supervisor's window and configuration directly.
+The ten relocations use the real base with addends +0x48 for the
+thread window, +0x1C9 for music mode, +0x1CA for SFX enable and +0x1E0
+for the option word. The preload checks still extract bit 4.
+
+All 27 exact comparisons pass. The normal object matches the same
+extents and 277 relocations. The ten field references follow Supervisor
+in both links, and each link keeps its previous mapped section bytes.
+The runtime probe varies preload, music mode and the SFX gate while
+seeding the old view's offsets with different values. It checks WAV
+pause and unpause, file-backed and memory-backed BGM calls, and both
+thread window arguments with Windows and DirectSound calls stubbed.
+See `.analysis/pi/sound-supervisor-owner/`.
+
+### SEM-469 — share the initialized sound tables
+
+SoundPlayer.cpp emits the same two tables in both profiles. The 47
+sound-index records have identical bytes in retail, both objects and
+both normal links. The 37 filename entries point to the corresponding
+retail strings. Each pointer follows its own string symbol in both
+layouts, and the ten code references follow the tables.
+
+All 27 strict SoundPlayer comparisons pass. Retail and both rebuilt
+layouts use all 37 filenames in the data loader, identify the missing
+filename on failure, and use all 47 buffer indices and volumes during
+initialization. The request probe also verifies metadata publication
+and the queued stop for each sound. Archive reads and DirectSound
+calls are stubbed. See `.analysis/pi/sound-tables/`.
+
+### SEM-470 — share the Supervisor frame update
+
+Both Main builds emit the same OnUpdate body and use the canonical
+AnmManager for render caches, per-frame counters, mix color, screen
+shake and preload service. The callback invalidates the draw path
+after preload service succeeds. The former normal body also
+invalidated before service, which changed the cache even on failure.
+
+All 48 Main strict comparisons pass. The normal callback shrinks
+from 417 bytes to the retail 400 bytes and matches all 17 relocations.
+Both links resolve the twelve manager references and the preload call
+through the canonical symbols. The 216 state combinations cover input
+and sound dispatch, close and startup gates, scene results, and the
+cache at service entry and on success or failure. The prior normal
+links exhibit the early invalidation in the same fixture.
+
+Both demo0 links match ten gameplay fields at every one of the 2,712
+input indices. The scene timer starts one frame earlier in the regular
+link and one frame later in the reordered link. The game and library
+relocation audits pass in both layouts. See
+`.analysis/pi/main-anm-update/`.
+
+### SEM-471 — share the text renderer GDI state
+
+Both Main builds use the TextRenderer declaration. Both TextRenderer
+profiles use the same buffer layout and four glyph-width font symbols.
+The twelve original font references retain their target destinations.
+
+TryAllocateBuffer at `0x0041BF90` passes a 108-byte top-down DIB header
+to CreateDIBSection. The four masks at offsets 0x28 through 0x34 are
+the Win32 `BITMAPV4HEADER` fields. The buffer retains the returned DIB
+handle separately from the pixel pointer and restores the previously
+selected object before deleting the DC and the DIB.
+
+All 103 affected strict exact comparisons pass. Each normal link has
+identical mapped sections before and after the change. An emulated
+comparison of the original and both normal links checks the seven format
+records, six allocation formats, six failure and fallback paths, seven
+glyph-width selections, and the GDI cleanup order. The fixture stubs GDI
+and stops bold rendering at the first font selection. See
+`.analysis/pi/shared-text-renderer/`.
+
+### SEM-472 — use the canonical ANM text owner
+
+AnmText.cpp emits the four methods on AnmManager. Each formatted
+method reads the glyph dimensions and loaded sprite from AnmVm and
+publishes the VM's visible bit after the draw helper returns. This
+removes the three text-only ANM layouts and the profile switch for
+visibility. Result Screen and Scene Select still convert their
+legacy exact VM views at the call boundary. Scene Select's exact
+centered-text call uses the canonical manager symbol at the same
+retail address.
+
+All 515 affected strict comparisons pass across the 61 rebuilt
+translation units.
+Both normal links retain all four mapped sections byte for byte.
+The eleven text-related calls follow their AnmText and TextRenderer
+symbols in the two layouts. The game-object audit compares 11,439
+code references and 639 initialized-data references in each link.
+
+The original and both normal layouts agree in 168 cases covering
+text alignment, glyph defaults and scale, the small-glyph gate, and
+visibility writes that preserve every other flag. The fixture stubs
+formatted output and the bold renderer. The GDI allocation and
+font-selection fixture also passes on the new links. See
+`.analysis/pi/anm-text-owner/`.
+
+### SEM-473 — share the Supervisor startup screen callbacks
+
+OnDraw2 at `0x004235D0` uses the background viewport with index 1.
+Both profiles now bind that call to ConfigureBackgroundViewport. The
+old exact recipe paired the gameplay symbol with the background
+address. The named loading-state thresholds and startup surface
+slot 8 are shared across the draw callback, VM lifecycles,
+calibration, and teardown. Both profiles also share DrawFpsCounter.
+
+All 48 Main strict comparisons pass. The five shared methods have
+the retail extents and all 76 relocations in the normal object.
+Each operand follows its moved symbol in the reversed link,
+including ConfigureBackgroundViewport from `0x0040D250` to
+`0x0044B350`. Both normal links retain their pre-change mapped
+sections byte for byte.
+
+The original and both normal layouts agree on 84 cases covering
+prompt timing and alpha, optional clearing, startup-surface copy
+and release, the three loading VM handles and the two hide modes,
+and FPS thresholds at 30 and 40. The fixture stubs calls into D3D,
+ASCII, ANM, and the FPS clock. See
+`.analysis/pi/supervisor-loading-screen/`.
+
+### SEM-474 — share the ANM alternate random stream
+
+Global.cpp defines the primary and ANM alternate RNG objects once.
+The exact build uses the alternate stream's semantic name at all six
+references. Both Main profiles share AddedCallback, which seeds both
+streams from the low word of the startup clock while preserving each
+backup seed and draw count.
+
+The ANM VM writes the low bit of opcode 87's operand to its alternate
+stream flag. The flag selects the random integer and float opcodes and
+all three random float variables. A zero integer bound returns zero
+without advancing the stream. A zero float multiplier still consumes
+two draws.
+
+All 647 affected strict comparisons pass across the 77 rebuilt
+translation units. Both normal links retain their pre-change mapped
+sections byte for byte. The twelve RNG operands in the startup and
+ANM paths follow their two symbols. The alternate stream precedes the
+primary in both normal layouts and follows it in retail.
+
+The original and both normal layouts agree in 30 startup cases and
+120 script cases. The startup fixture stubs external setup calls. The
+script fixture executes the random opcodes and generator, comparing
+both streams' state and output bits. The game-object link audit
+resolves 11,439 code references and 639 initialized-data references.
+The literal scan of all 88 game objects finds only six flag-mask
+immediates in the retail address range. See `.analysis/pi/shared-anm-rng/`.
+
+### SEM-475 — share the Supervisor startup implementation
+
+LoadDat, CheckFps, and StartupThread compile from the same source in
+both Main profiles. LoadDat publishes the version entry's pointer and
+size through the canonical Supervisor. CheckFps keeps the startup
+surface, eight accepted samples, 600-frame limit, and Present failure
+reset. StartupThread retains the independent preload and ASCII failure
+paths, the nonfatal BGM format failure, and the primary worker's
+completion stores. The existing dummy MIDI timer emission declarations
+remain in the two Main files.
+
+All 48 Main strict comparisons pass. The three normal extents also
+match retail with all 100 relocations, including the startup worker's
+exception-handler references. Both normal links retain their pre-change
+mapped section bytes. The link audit resolves 11,439 game code
+references and 639 initialized-data references in both layouts.
+
+The original and both normal links agree on four archive cases, six
+calibration schedules, and 60 worker cases. The fixture executes the
+real callback control flow, timestamp arithmetic, and attenuation
+calculation with archive, D3D, timer, and worker transport calls stubbed.
+See `.analysis/pi/supervisor-startup/`.
+
+### SEM-476 — bind pause and title ANM lifetimes
+
+Both Main profiles share the shutdown callback and call the actual
+pause and title release entry points at `0x00426860` and
+`0x00445CA0`. The latter is `ReleaseFrontEndAnms`, a free function
+with no instance receiver. The former comparison recipe used the
+unimplemented `ReleaseReplayAnm` and `ReleaseSceneSelectAnms`
+symbols for those two destinations.
+
+ResultScreen shares the pause loader and release method at ANM slot
+10 with one result ABI. The title initializer and release helper use
+named slots 11 and 12. Title loading checks the canonical manager's
+captureSurfaceIdx and captureAnmIdx fields. The front-end Supervisor
+and controller projections remain in the exact title worker.
+
+All 126 affected strict comparisons pass across the 16 rebuilt
+translation units. Both normal links retain identical mapped section
+bytes relative to their baselines. The normal relocation audit checks
+21 pause and title references in the original and both normal links.
+The shutdown calls follow the moved pause and title release symbols.
+
+The original and both normal links agree on 25 cases covering pause
+and title preload failures, capture wait and cancellation, and
+shutdown order with and without a version buffer or vertex buffer.
+The fixture stubs external operations and executes the pause and
+title release bodies. See `.analysis/pi/supervisor-anm-cleanup/`.
+
+### SEM-477 — bind the title worker and forward load failures
+
+Title creation, loading, and destruction share their storage and
+callbacks in both profiles. The constructor and destructor publish
+the active menu slot directly. Loading uses Supervisor's close bit,
+worker callbacks, and preload option, along with SoundPlayer's
+initialization latch and BGM archive offset. The exact Create unit
+registers the real Scene Select draw and update symbols.
+
+Both Chain wrappers return the result of the dispatch. In the old
+normal build, a failed title load left the pending flag set, so the
+guard skipped Update and returned the controller address in EAX.
+The normal wrapper now defers only a pending load without failure.
+The failed path reaches Update, stops the worker, and requests the
+error scene. Both exact wrappers retain the original 19-byte bodies.
+
+All 44 affected strict comparisons pass. The eight title lifecycle
+units and the draw wrapper also reproduce their full extents and
+115 relocations in the normal objects. The guarded normal OnUpdate
+is 64 bytes. The reversed links resolve all 11,439 game code
+references and 639 initialized-data references.
+
+The failure fixture reproduces the old guard and verifies error
+publication in the original and both rebuilt links. The 31 cases
+also cover Chain results, successful creation, and sound
+initialization. The diagnostic text in the existing title error
+path differs from the original Japanese text. The fixture verifies
+when logging occurs. Both rebuilt layouts reach the Main Menu and
+enter Scene Select under Wine. See `.analysis/pi/title-worker-owner/`.
+
+### SEM-478 — share the Supervisor title controller lifetime
+
+FrontEndController.hpp declares the full controller allocated at
+`0x00445CC0` and held by Supervisor at +0x780. Both profiles call that
+factory and Destroy at `0x00445DE0` through this declaration. The old
+method-only Main views are gone. SupervisorSceneState.inl shares scene
+routing and manager cleanup. The entry-mode producer and consumer now
+name Main Menu, Scene Select, and Replay Browser.
+
+All 60 affected strict comparisons pass. The normal scene router
+matches the 1,026-byte extent including its switch tables and all 46
+relocation destinations, with 25 different compiler-private names.
+Both normal links retain their mapped bytes relative to the prior
+build. All fourteen title and photo-task operands in the scene router
+and cleanup follow their moved symbols.
+
+The original and both normal links agree on 17 scene transitions
+including title creation failure, release on exit, and return from play
+or replay. A second fixture follows all three entry modes with both
+title texture formats. The retail photo-game exit path returns with
+critical-section lane 5 still held, which the fixture observes in all
+three layouts. See `.analysis/pi/front-end-lifetime-owner/`.
+
+### SEM-479 — draw scene and replay menus on their controller
+
+The title factory registers FrontEndControllerView::OnDraw.
+The draw body reads the selected score, two replay cursors, replay
+records, and requested state directly from the allocated object.
+Both builds use the same AsciiManager and the Supervisor replay-list
+lock at lane 4, including its count at +0x710.
+
+The pinned VC7.1 CRT receives the address of the original signed
+32-bit timestamp field. The shared source widens that value into a
+local time_t for wider CRT builds. The user tag copy reads four
+filename bytes without an unaligned integer access.
+
+All 92 affected strict comparisons pass. The normal draw body
+matches the entire 1,851-byte extent and 78 relocations, replacing
+the prior normal timestamp-copy sequence with the original CRT call
+shape. The draw callback and title Create extents also match. The
+draw body moves from `0x004415A0` to `0x00418CE0` in the reverse
+link and the game-object reference audit passes in both layouts.
+
+The original, both rebuilt layouts and both prior normal links
+agree on 36 drawing cases. The fixture checks rendered row strings,
+colors, scene totals, the Best Shot lock marker, the selected replay
+row, and the acquisition and release count. It stubs the CRT calendar
+result and the ASCII drawing calls. A native fixture checks signed
+32-to-64-bit time conversion with a distinct following score field.
+See `.analysis/pi/front-end-draw-owner/`.
+
+### SEM-480 — update the allocated front-end controller
+
+The title factory registers `FrontEndControllerView::OnUpdate`. The
+update and main-menu methods read the allocated controller's two
+`ZunTimer` members, cursor, entry mode, flags, and state directly. The
+transition readiness word at `+0x6108` and local state at `+0x610C` have
+layout assertions. Scene Select still supplies the VM handle overlay and
+scene history. The normal callback retains its pending-load guard and
+forwards failure to the update method.
+
+All 92 affected strict comparisons pass across 14 translation units.
+Giving the Scene Select overlay a local pointer changes the pinned
+compiler's update extent from `0xBC1` to `0xB3E`. The two callers expand
+the cast where they use the overlay. Both normal link orders preserve
+the previous instruction bytes outside relocation operands for the
+migrated methods, title factory, constructor, and draw. Update moves
+from `0x0041CEC0` to `0x0043B650`. The link audit verifies 11,439 code
+references and 639 initialized-data references in both orders.
+
+The original and both rebuilt layouts pass the title selection, paired
+VM update, and three-entry initialization fixtures, plus the photo-task
+handoff and title callback fixtures. See
+`.analysis/pi/front-end-update-fields/`.
+
+### SEM-481 — share the scene asset worker
+
+`LoadSceneSelectionAssets` uses the allocated `FrontEndControllerView`
+for request queues, scene display history, and pending textures. It reads
+the active controller once on entry. Both builds use the canonical
+`Supervisor` close flag, worker signals, and critical-section lane 4.
+The main-menu reset uses the allocated history member. Scene Select's
+display-state producer and remaining overlays use the same history type.
+
+All 102 affected strict comparisons pass across 15 translation units.
+The normal worker's full 3,070-byte extent and 115 relocation targets
+agree with retail. It moves from `0x00442CC0` to `0x004170E0` when
+linked in reverse object order.
+
+Eighteen cases agree across the original and both rebuilt layouts with
+file opens and waits stubbed. They cover the active-controller snapshot,
+face-history priority and shift, Best Shot results, and locked and
+unlocked previews. Each cancellation source releases inner waits before
+publication, and completion restores the lock depth and sets the worker
+signals. See `.analysis/pi/scene-assets-owner/`.
+
+### SEM-482 — use the title owner for scene previews
+
+Scene Select refresh writes the selection queues and display history
+on the allocated `FrontEndControllerView`. The preview builder reads
+that object's timer and the same fallback text and display-state arrays
+that the title loader fills from `mission.msg`. Four named fallback slots
+tie the display state and decoded text to locked, unattempted,
+below-requirement, and attempted results. The controller still borrows
+Scene Select's VM handle overlay.
+
+Both builds share the refresh, queue operations, preview builder, and
+decoder. The normal renderer continues to pass decoded text as a
+literal string. The inline `GetSelectedGroup` on the allocated
+controller preserves a value home per text column. Reading the cursor
+directly reduced the pinned preview frame from `0x28` to `0x1C` and
+the comparison extent from `0x7C5` to `0x7B3`.
+
+All 102 affected strict comparisons pass. Both normal links preserve
+the prior nonrelocated instruction bytes for refresh, the preview
+builder, the decoder, and the full Scene Select update. The builder
+moves from `0x00443CB0` to `0x00416890` in the reversed link. The
+original and both rebuilt layouts agree on 96 selection refreshes,
+36 preview text cases, and 54 visibility cases including stale handles.
+See `.analysis/pi/scene-refresh-owner/`.
+
+### SEM-483 — share front-end menu states and input masks
+
+The main menu, Scene Select, Replay Browser, Options, Music Room, and Help
+use one declaration per state domain at the controller's shared `+0x610C`
+word. Both profiles use those names at the producers and the dispatch
+sites, including publication of Help's loaded page. The main menu confirms
+on Enter or Bomb, returns on Menu or Shoot, and resets the idle demo timer
+through the common held-input mask. The periodic title effect uses the
+allocated `AnmLoaded` object directly.
+
+The stored animation handles retain their existing emission path. Returning
+the canonical `AnmVmId` at those call sites changes VC7.1's aggregate copy.
+Ordinary assignment expands the coordinator's `0xBC1` comparison extent
+to `0xD6F`. Copying the value gives `0xBC2` with a different register and
+load order, and the inlined memory-copy helper gives `0xC87`.
+
+The change retires 14 source selectors. All 102 affected strict comparisons
+pass across 15 translation units. Both normal link orders preserve the
+prior nonrelocated bytes in the eight affected bodies. The original and
+both links agree on 38 main-menu input and demo cases, including both
+physical buttons for confirmation and return, all single held-bit tests,
+and the 1,800-frame demo boundary. The title initialization and periodic
+VM checks also pass. See `.analysis/pi/front-end-anm-bindings/`.
+
+### SEM-484 — run Help on the allocated front-end controller
+
+`FrontEndControllerView::UpdateHelpMenu` and the worker use the actual
+controller's state, cursor, timer, path, file size, and buffer. The
+loader opens the requested file through the canonical active-menu
+pointer and publishes to the canonical Supervisor worker. Both builds
+share the update, loader, timer reset, and typed pressed/repeat reads.
+The Scene Select view still supplies the animation handles.
+
+The timer helper preserves the original store order. Substituting the
+ordinary `ZunTimer::Reset` reordered the previous-frame and fractional
+stores at four Help transitions. The worker and update pass their exact
+extents with the new bindings, along with all 73 affected comparisons
+across eight translation units. The normal worker also matches all
+88 bytes and four relocation targets. The update moves from
+`0x00420E70` to `0x00438EA0` with reversed object order.
+
+The original and both normal links agree on 24 Help cases. The fixtures
+cover page selection, timer gating, file publication, upload, free,
+preload, page bounds, and return to the main menu. A failed file open
+still publishes `PAGE_DATA_READY` with a null buffer. The upload expects
+valid ANM data. See `.analysis/pi/help-page-owner/`.
+
+### SEM-485 — run Music Room on the allocated front-end controller
+
+The allocation at controller `+0xFFC` holds the Music Room comment
+file. Music Room stores the result of opening `sprt/musiccmt.txt`
+there and clears the field after freeing it on exit. The title
+controller destructor frees the same allocation if Music Room is open.
+The field and destructor helper now name that ownership.
+
+Both builds share the Music Room update and parser. The update accesses
+the actual controller's three track tables, count, cursor, timer and
+states. The controller holds the track and description handles as POD
+storage at `+0x6000`. Its bounded handle view preserves the existing
+`AnmVmId` calls and avoids constructor stores. Menu animation handles
+still use the Scene Select view.
+
+All 102 affected strict comparisons pass across 15 translation units.
+Music Room moves from `0x004278B0` to `0x00432630` with reversed object
+order. The original and both normal links agree on 14 Music Room
+cases, including parsing, timed text reveal, cursor movement, playback,
+file-open failure, normal exit and destructor cleanup. See
+`.analysis/pi/music-room-owner/`.
+
+### SEM-486 — run Replay Browser on the allocated front-end controller
+
+Replay Browser, the scanner, drawing, and cleanup now access the actual
+controller's replay array. The update shares its two cursors and timer.
+The initialization store formerly named `selectedReplayIndex` clears
+`selectedScoreEntryIndex` at `+0xBF0`. The persistent replay selection
+is held separately in `g_ReplayBrowserSelection`. The shared Scene Select
+view still supplies browser animation handles.
+
+Both builds share the update, scan callback, and slot loader. The
+scanner snapshots the active controller on entry. Slot replacement
+uses Supervisor lane 4 to retire the old record and publish the new
+one, with file loading between the two lock acquisitions.
+
+All 102 affected strict comparisons pass across 15 translation units.
+The normal scan and slot loader also match their original extents and
+all 23 and 19 relocation targets, respectively. The normal update
+moves from `0x0043A8A0` to `0x0041F5F0` when linked in reverse order.
+The original and both normal layouts agree on 20 browser cases,
+including selection, slot replacement, the eighty-record limit, and
+scan cancellation. The directory fixture also confirms that the scan
+still attempts `_chdir("../")` when entry into the replay directory
+fails. See `.analysis/pi/replay-browser-owner/`.
+
+### SEM-487 — run Options on the allocated front-end controller
+
+The Options page uses the actual controller's cursor, timers, state,
+window-mode snapshot at `+0xEA4`, and draft controller mapping at `+0xFE8`.
+It publishes the mapping to both persistent configuration and live input
+on exit. The initialization write formerly expressed as clearing mask
+`0x08` now clears the controller's `showRates` member.
+
+Both builds share the page, sprite-update logic, timer reset, and typed
+input reads. A small comparison adapter retains the existing POD handle
+lookup and VM visibility accesses through Scene Select. Substituting
+canonical ANM lookup and sprite calls expands the pinned body's comparison
+extent from `0x2777` to `0x2C91`.
+
+All 102 affected strict comparisons pass across 15 translation units.
+Options moves from `0x00428640` to `0x0042F9A0` with reversed object order.
+The original and both normal layouts agree on 27 options cases covering
+entry, gated input, volume limits and digits, binding collisions and held
+buttons, sound cadence, and both mapping writes. The dispatcher returns
+the expected exit code after a window-mode change. See
+`.analysis/pi/options-menu-owner/`.
+
+### SEM-488 — render scene details from the allocated front-end controller
+
+`FrontEndControllerView::UpdateSelectedSceneDetails` reads the selected
+score index from the same controller used by Scene Select and the
+summary renderer. Both builds share its date, score, and attempt digit
+logic. The existing Scene Select view supplies the digit handles and
+visibility calls.
+
+Scene details and replay drawing share the signed 32-bit timestamp
+conversion. The VC7.1 CRT receives the address of the stored field.
+A wider CRT receives a widened value. The native fixture compiles the
+production helper and verifies both timestamp signs with a distinct
+neighboring field.
+
+All 102 affected strict comparisons pass across 15 translation units.
+The normal detail renderer moves from `0x00441E10` to `0x004181A0` with
+reversed object order. The original and both linked layouts agree on
+48 detail cases and 36 replay and score-summary cases. The fixtures
+check the selected score index, timestamp argument, digit order, and
+leading-zero visibility. See `.analysis/pi/scene-detail-owner/`.
+
+### SEM-489 — run Scene Select on the allocated front-end controller
+
+The Scene Select update now shares one body on the controller allocated by
+the title factory. It uses the controller's timers, selection, queues and
+state directly. Input reads use the shared controller slot, and the worker,
+critical section and lock count use the Supervisor owner. The controller's
+bit 4 mirrors the visibility changes sent to the detail and preview VMs
+when holding or releasing Skip.
+
+The existing Scene Select view still supplies the VM handle calls. The
+small comparison adapter preserves the POD handle ABI, whole-word visibility
+writes and packed color access. The update's strict comparison covers its
+0x3EC2-byte owned extent and relocations, including the input slot fields.
+
+All 102 affected strict comparisons pass across 15 translation units. The
+normal update moves from `0x00444630` to `0x00410E60` under reversed object
+order. The original and both linked layouts agree on 36 preview text cases,
+54 visibility and stale-handle cases, and eight pending texture cases. The
+last group checks upload and free order, lock 4's count, the shifted queue,
+and the two completion interrupts. The native x86-64 fixture exercises the
+shared shift with pointers above 4 GB. See
+`.analysis/pi/scene-select-update-owner/`.
+
+### SEM-490 — use the live controller slot for menu and screenshot input
+
+The main menu now reads current, repeat and pressed directly at offsets
+`+0x00`, `+0x04` and `+0x06` of slot zero. Result navigation reads the same
+repeat and pressed fields. Present tests the named Home bit in pressed
+after dispatching ANM captures. Both builds use the slot for these reads.
+
+All 76 affected strict comparisons pass in FrontEndController, Main and
+ResultScreen. Their 41 linked references to these three fields follow the
+slot from `0x004D12E0` to `0x004DF228`. The original and both normal layouts
+agree on 38 main-menu cases, 48 result cursor cases, and 24 presentation
+and screenshot cases. These cover directional repeat, ignored neighbor
+slots, device reset, and the range of candidate screenshot filenames.
+See `.analysis/pi/menu-live-input/`.
+
+### SEM-491 — give replay input history to the controller slot
+
+`ControllerInputSlotView` now embeds the replay history at `+0x2C`. The
+slot retains its `0x8E` stride and mappings at `+0x58`. ReplayManager
+updates slot zero, and the player and camera read its current and
+pressed history directly. The capture request during the photo transition
+reads history pressed. Movement uses history current. The history update
+clears the live repeat mask,
+then sets bit 0 in the history repeat mask when any held counter reaches
+26. On a recorded frame the caller replaces history pressed with the live
+pressed mask.
+
+Both profiles share the frame step and the six-byte wire representation.
+Recording and playback keep their FPS-byte cadence, using Supervisor's
+sample for recording. Recording still publishes history before checking
+the input allocation bound.
+
+All 654 affected strict comparisons pass across 79 translation units.
+The 247-byte history update and 408-byte frame step match their full
+target extents. The normal GetInput object is unchanged across its 2,655
+bytes and 22 relocations. In the reversed link, the controller slots
+move from `0x004D12E0` to `0x004DF220`, and the frame step moves from
+`0x0043C6B0` to `0x0041F460`. All 48 input and two FPS references in the
+affected consumers follow their storage.
+
+The original and both links agree on 180 history cases and 43 stream
+cases. The native x86-64 test runs the same history update for every
+button and checks the live fields, mappings and next slot.
+See `.analysis/pi/replay-history-owner/`.
+
+Both linked layouts complete all 2,712 input indices of the built-in
+`demo0.rpy` under Wine with the retail score, position, RNG and camera
+samples. The reordered link also matches both timer fields. In the
+regular link the integer stage timer advances one input index earlier
+and remains one tick ahead. The traces are under
+`build/position-independence/replay-history-demo0/`.
+
+### SEM-492 — give menu animation handles to the front-end controller
+
+Both title handoffs interrupt 154 handles starting at `+0xBF4`, and Help
+creates its ninth selector in slot `0x99`. The menu table ends before the
+mission allocation pointer at `+0xE5C`. Both controller overlays formerly
+declared 165 handles, making the pointer and ten text entries look like
+handles. The allocated controller now owns the bounded table, the three
+preview handles at `+0xE94`, and the transition handle at `+0x6100`.
+All menu clients use those fields directly.
+
+Using constructed ANM handles for the four auxiliary fields increased the
+pinned constructor from `0x2A2` to `0x2F0`. The shared storage stays
+constructor-free. `SceneSelectEmission.hpp` preserves the comparison calls
+and the assignment lowering for auxiliary handles.
+
+Both builds now run replay-scan launch and stop on Supervisor. The launch
+probe read `StartSubThread\n` at the original relocation target
+`0x00496370`. The old comparison mapped an audio callback message to that
+address. The source and relocation ledger now use the actual launch
+message, and the probe checks the string, forwarded callback and lock count.
+
+All 102 affected strict comparisons pass across 15 translation units.
+The normal controller update moves from `0x0041CEC0` to `0x0043C350` in
+the reversed link. Both layouts and the original agree on the 154
+interrupts before gameplay or replay, Help's last-slot write, preservation
+of all eleven neighboring fields, and the affected title, menu, scene
+and worker paths. A native x86-64 component check verifies the trivial
+handle layout and final-slot write. See `.analysis/pi/front-end-vm-storage/`.
+
+### SEM-493 — verify and repair pooled diagnostic strings
+
+Twelve DIR32 references across ten functions reached the correct retail
+addresses when replayed, while their compiled strings differed from the
+target payloads. The affected paths include title, mission and photo-front
+resource errors, streaming-buffer and MIDI failures, the BGM preload setting,
+and four constructor logs. Both source profiles now preserve the original
+diagnostic bytes and the Japanese encoding.
+
+Strict comparison reads VC7.1's narrow pooled string contribution and
+compares the bytes reached by the relocated pointer. The current 377
+references cover 133 units. A real interior pointer to a terminator still
+passes, and changing a single byte in a scratch COFF copy fails even with
+the same code and literal symbol.
+
+All 189 affected comparisons pass after recompiling nine sources.
+All 698 configured units pass with the updated verifier. The twelve
+repaired operands resolve to moving literals in both normal link orders.
+Executing four resource-failure paths and two streaming-buffer failures
+in the original and both linked executables also produces the same
+diagnostic bytes. See `.analysis/pi/literal-payload/`.
+
+### SEM-494 — verify current Windows i386 link layouts
+
+The normal `e767c48` images pass the game, library, initializer and import
+comparisons with the game object order reversed. The private D3DX
+negative probe rejects two exchanged addresses. Both layouts match the
+retail gameplay samples throughout the three built-in replays. See
+[the current link audit](POSITION_INDEPENDENCE.md#current-windows-i386-link-audit)
+for the section counts, timer observations and local evidence paths.
+
+### SEM-495 — share result drawing and its text owner
+
+At `0x00429C80`, the result renderer writes color and scale on
+`AsciiManager` and sends each animation receiver to `AnmVm::Draw`. Both
+builds now use these declarations from one `ResultScreenDraw.inl` body.
+Result initializers, update and draw share the established result state
+names. Replay rows and name entry pass the address of the active replay
+timestamp to VC7.1's CRT through the shared stored-time helper.
+
+All 24 strict ResultScreen comparisons pass, including the Draw body and
+both switch tables. Comparing ResultScreen's normal object against both
+link orders resolves all 606 code and 13 initialized-data references.
+The retail and both linked images agree on 37 drawing cases and 48
+cursor input cases. The drawing checks compare VM receivers, text,
+positions, font state, replay timestamp addresses and notification
+lifetime. See `.analysis/pi/result-draw-owner/` for the drawing probe.
+ResultScreen's comparison layout and best-shot frame storage remain
+compiler emission debt.
+
+### SEM-496 — share the replay-name wire field
+
+Both builds declare the persisted name as a nine-byte C string at
+`ReplayInputData +0x07`. The writer pads the visible bytes to the array
+size minus one. The zero-initialized recording buffer supplies the
+terminator for a short name. The timestamp at `+0x10` and the `0xF8`
+header extent are pinned in both builds. The writer and result renderer
+use the same stored timestamp conversion.
+
+The 16 header consumers pass all 136 affected strict comparisons. The
+78 changed private COFF labels retain their relocation offsets, addends
+and target destinations. Both link orders resolve all 4,640 code and
+24 initialized-data references for these objects. The initializer table
+also retains all 15 game entries and the CRT cookie initializer.
+
+The original and both linked executables agree on 16 writer cases with
+zero-, one-, seven- and eight-character names, regular and EX levels,
+and two timestamps. The probe compares the input to compression, the
+metadata chunks and the address passed to the CRT. Both links also pass
+the 37 result draw and 20 replay-browser input cases. See
+`.analysis/pi/replay-name-owner/` for the local probes.
+
+### SEM-497 — share the result screen owner and implementation
+
+The 0x6E2C ResultScreen allocation now has one declaration and one
+implementation. Its 25 animation members use `AnmVm`. Each loaded
+resource uses `AnmLoaded`, with `Supervisor::textAnm` supplying the replay
+labels. Scene requests and lag counters use their Supervisor fields, and
+scene bounds use `g_SceneGroupCounts`. The screen shares the target reset
+order with the front-end and uses the canonical `ZunTimer::Tick` from
+`ZunTimer.cpp`.
+
+The initial ANM type substitution increased the pinned VC7.1 constructor
+frame by 0x18. Removing the old first-cursor overload restored the
+373-byte target extent, all stack homes, and all 15 relocation positions.
+Both cursors now use their ordinary constructor.
+
+All 132 strict comparisons across 17 affected sources pass. The normal
+objects reproduce all 25 ResultScreen and timer extents and their
+relocation destinations. That comparison resolves the existing normal
+and comparison return-enum spellings for `ReplayManager::WriteReplay`.
+Both normal links resolve 4,276 code and 24 initialized-data references
+and retain the initializer table.
+
+The original and both link orders agree on two lifecycle cases, 24
+result initializers, 37 draw cases and 48 cursor cases. The lifecycle
+checks cover publication and clearing of the singleton, destruction of
+the 25 VMs and release of owned replay and help data. The initializers
+exercise the embedded VM receivers, timer reset, and CRT timestamp
+destination. The Best Shot save and navigation probes also pass. See
+`.analysis/pi/result-screen-owner/`.
+
+### SEM-498 — share the replay manager and its stream ownership
+
+Both builds now use the same 0x12C ReplayManager and method bodies.
+Recording allocates the FPS stream separately. In playback and load-only
+modes the loader finds that stream by adding the header and input stream
+sizes to the decompressed buffer pointer. Loose-file loading releases a
+separate compressed buffer, while archive loading keeps it within the
+owned file allocation. The destructor frees the separate FPS stream
+only in record mode.
+
+The replay methods use the canonical compression and file calls, RNG
+seed, Supervisor lag fields and ASCII manager. All 135 strict
+comparisons across the 16 affected sources pass. Normal COFF reproduces
+all 12 replay extents and destinations. Its replay-source global uses
+the normal enum spelling, which the comparison resolves to the same
+retail slot. Both normal links resolve 4,635 code and 24 initialized-data
+references in the affected objects.
+
+The original and both link orders agree on nine allocation and
+teardown cases, including both input sources and loose-file open failures,
+18 FPS display cases, and 16 writes. The 180 history, 43 stream and 20
+replay browser cases pass too. See `.analysis/pi/replay-manager-owner/`.
+
+### SEM-499 — share the replay source and open-file handle
+
+The replay source uses one `ReplayPlaybackSource` enum in both builds.
+The front-end writes the source for built-in demos and the return to loose
+files. ReplayManager, PhotoGameTask and PhotoFront read the same storage.
+The loose replay reader and serialized writer use one
+`g_SharedOpenFileHandle` under Supervisor lock 2. Five primitives
+reference that handle. `WriteDataToFile` uses a local handle under the
+same lock.
+
+The ten affected sources pass all 54 strict comparisons. Both link
+orders resolve all 1,191 code and 12 initialized-data references and have
+the same mapped bytes as their respective preceding builds. The retail
+image and both links agree on the loose replay read and write
+transactions, including acquisition, handle use, close and lock release.
+The replay ownership, main-menu, screenshot, configuration and archive
+version probes also pass. See `.analysis/pi/replay-file-state/`.
+
+### SEM-500 — share the photo task and recover its Background teardown
+
+The photo task now uses one declaration and implementation. Its
+configuration member initializes between the two timers, before the
+constructor clears the 0x124-byte allocation. The task publishes the
+front-end transition through the allocated controller, and the HUD sends
+GUI text to the canonical AsciiManager queue. Subsystem initialization
+and teardown call their respective owners directly.
+
+`Background::Destroy @ 0x00402620` takes a single pointer in ECX.
+PhotoGameTask calls it at `0x00417E89`. Its 95-byte body has the same
+layout as the ReplayManager and ResultScreen destroy wrappers, with
+relocations to the Background destructor and operator delete. The
+ordinary guarded delete expression reproduces the entire unit with
+pinned VC7.1. The authored ledger now records this entry.
+
+All 366 strict comparisons across 23 affected sources pass. Normal COFF
+also reproduces all 13 units in the two edited objects. Both normal
+link orders resolve 6,507 code and 137 initialized-data references.
+The original and both links agree on construction order, null and
+non-null Background release, 176 subsystem cases, 80 HUD cases, 384
+loader cases and 540 update cases. See `.analysis/pi/photo-task-share/`.
+
+### SEM-501 — share photo card ownership and capture comments
+
+CardInf now uses the same 0x68 declaration and implementation in both
+builds. Its two VM slots use the trivial `PhotoAnmVmId` storage. Using
+the canonical `AnmLoaded::CreateVmAtWorld` call and the existing
+four-byte handle assignment idiom preserves the two return slots in the
+226-byte initializer. The loaded resources come from
+`AsciiManager::asciiAnm` and `Supervisor::textAnm`.
+
+The constructor publishes `g_PhotoCardInfo`. The scripted session
+reference in EnemyInf is cleared after Show, while the card stays
+published through its finishing animation. PhotoStage reads the
+published card's text for the photo and eligible Best Shot record in
+both builds.
+
+All 27 affected strict comparisons pass. The normal object matches all
+10 CardInf extents and relocation destinations. Both link orders
+resolve 1,404 code and four initialized-data references in the affected
+objects. The original and both links agree on the card lifecycle, 192
+update cases, 16 capture comment cases and three scripted session cases.
+See `.analysis/pi/photo-card-owner/`.
+
+### SEM-502 — share photo stage capture and scoring
+
+PhotoStage now executes the two six-VM arrays directly from each
+`PhotoStageSlot`. The stage creates capture and HUD VMs through
+`AnmLoaded`, and updates them through `AnmManager`. The arcade pulse and
+frame-35 rotation call their canonical functions. The two slowdown
+operands resolve to `g_Supervisor` plus 0x78C and 0x794, the same
+destinations used by the original instructions. Slot timestamps use the
+existing CRT adapter for the signed 32-bit storage.
+
+`PhotoScoreFlags.hpp` shares the camera producer's flags with the score
+display. Dividing the unsigned flag word by a single-bit mask preserves
+the target's shift and low-bit test in VC7.1. The viewfinder reads the
+canonical controller masks in both builds. Direct camera-field reads
+shortened the stage update by 49 bytes. Renaming the existing local
+aliases changed their stack slots, so the shared implementation retains
+the inline camera readers and the original local allocation order.
+
+All 159 affected strict comparisons pass. The normal build also
+reproduces the six PhotoStage units and the camera score calculation.
+Both link orders resolve 937 code references in the two objects. The
+original and both links agree on 64 texture capture cases, 16 comment
+and slowdown publication cases, and 180 HUD and capture phase cases.
+See `.analysis/pi/photo-stage-owner/`.
+
+### SEM-503 — share the photo HUD and capture phase check
+
+The HUD initializer stores four return values in trivial VM handles and
+uses the canonical ANM factory and interrupt methods. It reads the result
+restart bit from Supervisor at +0x444. A restart interrupts those four
+handles. Otherwise, the HUD creates the scene-specific script. The
+replay marker follows the retail nonzero test on the shared replay source
+value. The old normal path compared only to the archive enumerator.
+
+PhotoCamera now reads the first-capture phase from the shared PhotoInf
+bitfield. VC7.1 emits the original shift and test. All 22 affected units
+match in both exact and normal COFF, including the camera switch tables.
+Both link orders resolve 576 code and six initialized-data references.
+The original and both links agree on 48 HUD initialization cases,
+including preload failure, restart and nonzero replay source values.
+See `.analysis/pi/photo-front-share/`.
+
+### SEM-504 — share ItemInf and correct the pickup sound name
+
+ItemInf now uses the canonical SoundPlayer call in both builds. The
+pickup branch at 0x0041D2FE pushes command 0x14 and sends the item’s
+horizontal position for panning. The target sound metadata maps 0x13
+to buffer 16 (`se_damage00.wav`), 0x14 to buffer 17
+(`se_item00.wav`), and 0x15 to buffer 5 (`se_tan00.wav`). The shared
+enum names damage and item at 0x13 and 0x14. The 0x15 entry keeps its
+numeric name because the sample alone does not establish the command’s
+role.
+
+All 598 strict unit comparisons affected by the shared sound header
+pass. Normal COFF reproduces all 12 ItemInf units. Both links agree
+with retail on 384 pickup cases and 74 lifetime and spawn cases.
+Their mapped sections match the previous PI audit images byte for
+byte. See `.analysis/pi/photo-item-share/`.
+
+The same table exposes another inherited name in ReplayBrowser. The
+missing or unloaded replay branch at 0x0044E21C pushes 0x25. Its buffer
+is `se_invalid.wav`, currently named `SOUND_DAMAGE_LOW_HEALTH`.
+
+### SEM-505 — bind countdown and feedback sounds to TH095 commands
+
+The replay browser and the camera both use command 0x25 for invalid
+feedback. The camera pairs it with command 0x21 for an accepted photo.
+The game task uses 0x1B for the countdown’s ten-second tier and 0x24
+for its five-second tier. The result menu plays 0x20, and both ECL
+photo-transition entry paths use 0x26. The enum now names these
+commands from the verified callers and the retail buffer table.
+The old labels without a verified role use numeric names.
+
+All 598 affected strict comparisons pass. The object tables and both
+links retain all 47 metadata records and all 37 filename pointers.
+The original and both links agree on 22 countdown, 40 camera feedback,
+two transition and 22 replay-browser cases. Both new links have the
+same mapped sections as their preceding images. See
+`.analysis/pi/sound-command-names/`.
+
+### SEM-506 — share player movement and camera initialization
+
+PhotoGame uses the controller’s direction, shoot and bomb masks and
+initializes the camera charge UI through the named bitfield. The death
+transition creates its 33 VMs through the bullet manager’s loaded ANM
+and plays the death cue through SoundPlayer. Both builds use the same
+source. The existing camera creation adapter still supplies three
+pinned VC7.1 call sites.
+
+Direct `Float3` member updates shortened the main-state comparison
+extent from 3,527 to 3,508 bytes. Rewriting the SHOT descriptor rebase
+as a pointer assignment also changed the corresponding load code.
+The shared implementation keeps the original source shapes for those
+two operations.
+
+All 22 PhotoGame units match in both exact and normal COFF. Across the
+two links, 248 code references and eight initialized-data references
+resolve to their owners. Both links agree with the original on 108
+movement and focus cases, six camera initializations and six death
+transitions. See `.analysis/pi/photo-game-share/`.
+
+### SEM-507 — give the SHOT descriptor slot its 32-bit type
+
+The SHOT loader adds the movement file’s base to each 32-bit descriptor
+slot. Records start at +0x24 and have an eight-byte stride. Once rebased,
+the slot holds the x86 address of the first descriptor. The loader reads
+each descriptor’s signed 16-bit fire interval and steps by 0x38 bytes
+until it reaches a negative interval. The field is now a word in the
+layout, so the rebase no longer casts a pointer lvalue to an integer
+reference.
+
+All 221 affected strict comparisons pass, and the 265-byte loader also
+matches in normal COFF. Twenty synthetic SHOT load cases agree across
+retail and both layouts, covering a missing file, zero power levels,
+multiple levels and signed terminators. The linked images retain the
+previous mapped bytes. See `.analysis/pi/player-sht-owner/`.
+
+### SEM-508 — share the replay-worker compilation path
+
+ReplayScanWorker.cpp includes its common lifecycle once. Its existing
+file-top selector chooses the CRT launch binding. The separate exact
+wrapper and its result aliases are removed. The target CRT entry at
+0x00485B0E pushes the saved argument before its indirect callback.
+Normal uses the typed stdcall entry and hands the argument to the
+fastcall worker through the register ABI.
+
+All seven worker and Supervisor wrapper units match exactly. Both
+normal link orders retain their mapped bytes. The PE fixtures exercise
+six retail launch cases and eight cases per normal layout, including
+null callbacks, failed creation and transport allocation failure.
+The native worker tests also pass typed dispatch, ownership and 128
+thread publication scenarios. See `.analysis/pi/replay-worker-binding/`.
+
+### SEM-509 — bind enemy movement to the shared game speed
+
+The four speed operands in `IntegrateMovement @ 0x004160B0` read
+`g_AnmGameSpeed @ 0x004BDED8`. The multiplier affects all three axes,
+and bit 16 of the enemy control word reverses X. Both builds now
+reference the same speed symbol. Enemy teardown also uses one name
+for its inline child ECL cleanup. Three profile selectors are retired.
+
+All 22 EnemyManagerUpdate units pass strict comparison. Movement
+and teardown also match in normal COFF. The original and both links
+agree on 40 movement and six teardown cases. Both normal links retain
+their previous mapped bytes. See `.analysis/pi/enemy-game-speed/`.
+
+### SEM-510 — share PlayerInf across the ECL operand resolvers
+
+The two ECL value readers and the float lvalue resolver now include the
+canonical ANM and PlayerInf declarations. This retires two local PlayerInf
+layouts, their camera and counter overlays, one lvalue cast, and eight
+profile selectors. The integer and float readers bind their references to
+the same PlayerInf publication and `AngleFromPoint` symbol at the
+established retail destinations.
+
+The player position selectors expose the same coordinates to float writes
+and both value readers. The distance uses all three coordinates. The
+float-only shot angle measures from enemy world position plus the shot
+offset. `PhotoCameraState::TakePhoto` advances the photo index on the
+indexed save path and increments the shot count on either completed shot
+path. The two ECL counters read those fields as signed integers.
+
+Direct field returns compiled 12 bytes short in each value reader. The
+canonical inline getters reproduce the retail register loads and stack
+temporaries, including the float reader's signed x87 conversion.
+PhotoStage uses the same photo-index getter at its two read sites.
+All 285 exact units in the affected header closure pass, including the
+three operand switch tables and their relocation destinations. The three
+operand units and the PhotoStage update also match in normal COFF.
+
+The normal builds use the same objects in standard and reversed order.
+All 812 code references in the three operand objects and PhotoStage land
+at their linked destinations in both orders. PlayerInf publication moves
+from `0x004D6574` to `0x004DBDDC`. Both layouts agree with retail on
+576 operand reads and 24 float lvalue cases, including writing a coordinate
+and reading it back. Evidence is under `.analysis/pi/ecl-player-operands/`.
+
+### SEM-511 — let photo capture force the window redraw
+
+In the original, WinMain stores -4 at `0x004C45F8` at `0x0042040C`.
+PhotoStage stores 99 at that same address at `0x0042B0F2`. The byte is
+`GameWindow::framesSinceRedraw` at +0x10. Render runs the calc chain,
+increments the byte, and compares its signed value with frameskip plus
+one at `0x00420852..0x00420874`. It resets the byte to zero after a draw.
+PhotoStage now updates the window field before publishing the FPS sample
+reset, so Render sees the capture request's redraw on the same tick.
+
+The old links put the store in a separate byte and left the real counter
+unchanged. The corrected links relocate the store to GameWindow +0x10.
+All six PhotoStage exact units pass with the original byte destination.
+The baseline and corrected fixtures execute the capture store, WinMain
+initialization and Render's draw decision with 56 counter/frameskip cases.
+See `.analysis/pi/photo-capture-redraw/`.
+
+### SEM-512 — initialize enemy templates through their declared fields
+
+The template constructor now writes the existing control bitfields and
+velocity member directly. The byte cleared at `0x00414FB5` is the first
+byte of the existing `unknown2be6` storage. A scan of the retail code
+finds the constructor store as its only direct displacement reference, so
+its purpose remains unknown.
+
+All 22 EnemyManagerUpdate exact units pass. Executing the constructor on
+dirty memory produces the same 2,534,960-byte EnemyInf state in retail
+and both normal links. The two links also retain their previous mapped
+bytes. See `.analysis/pi/enemy-template-fields/`.
+
+### SEM-513 — type enemy timeline records and their loader binding
+
+The timeline file and EnemyInf hand off one read-only instruction pointer.
+Each record starts with an eight-byte header. Run reads the signed frame and
+command from that header, interprets the command's payload, and advances by
+the encoded record size. It still stops on a negative frame and waits for
+future records. The header's final byte remains unknown.
+
+The dispatch uses named commands and typed payloads for the four spawn forms,
+subroutine requests, and waits. The dedicated handler for opcode 15 reproduces
+the fixed-position spawn. Opcode 8 narrows a signed subroutine index to the
+enemy's signed 16-bit pending index. Opcode 10 leaves the cursor in place
+and offsets the timer tick while the specified enemy slot is active.
+
+The strict VC7.1 replay passes all 163 units that consume the affected
+sources and headers, including the timeline interpreter's 64-byte switch
+table. The interpreter and its EnemyInf update caller also match in normal
+COFF. All 154 timeline cases agree in retail and both linked layouts. The
+normal images retain their mapped bytes. Evidence is under
+`.analysis/pi/timeline-wire/`.
+
+### SEM-514 — share the ECL RNG selector table
+
+Both value readers now use the same enum in both build profiles. The
+float-only angle case scales the random float by `ZUN_2PI` and subtracts
+`ZUN_PI`. Its integer counterpart stays literal,
+and both lvalue resolvers keep the inline operand address. Active
+selectors advance the shared RNG by two seed steps.
+
+All 18 units in the affected source closure pass strict comparison.
+The four resolver units match in normal COFF, and 660 cases agree
+across retail and both linked layouts. Each link retains its mapped
+bytes. Evidence is under `.analysis/pi/ecl-random-operands/`.
+
+### SEM-515 — retire the duplicate PlayerInf and camera layouts
+
+Boundary-aware ECL movement reads player X to choose a random direction.
+Shot dispatch reads player X and Y before deciding whether to emit the
+shot. Both functions now read the canonical PlayerInf from
+`g_RuntimePlayerOwner` and use the canonical ANM and ECL instruction
+headers.
+
+The remaining `PhotoPlayerRuntimeView` name aliases `PhotoGameUpdateView`
+for the expansion directors. The PlayerInf and camera offsets are
+asserted on the actual allocation and its embedded camera. The
+PlayerInf guard checks the canonical owners and alias.
+
+All 282 units in the affected header closure pass strict comparison.
+Their relocation changes are limited to compiler-private symbol names.
+The two changed gameplay functions match in normal COFF. Retail and
+both linked layouts agree on 36 movement and 216 shot cases, including
+the equality boundary of the distance gate. Both links retain their
+mapped bytes. The expansion alias and camera accesses also compile
+with pinned VC7.1. Evidence is under `.analysis/pi/player-owner-closure/`.
+
+### SEM-516 — share the menu data definitions
+
+ReplayBrowser's 256-byte path buffer, the Options joystick sentinel and
+the three Scene Select color symbols now have definitions in both builds.
+The retail initializer holds 32 in the signed joystick halfword and the
+same thirteen ARGB values in the palette and locked-state colors.
+
+All five affected exact units pass. COFF and the two linked layouts
+hold the same initial data as retail. Nine code references follow the
+five symbols across both link orders. The two links retain their mapped
+bytes. Evidence is under `.analysis/pi/menu-data-owners/`.
+
+### SEM-517 — bind ASCII drawing to the Supervisor viewport selector
+
+Both ASCII queues now call `Supervisor::ConfigureBackgroundViewport`
+directly. The six calls still reach `0x00401B70` on the retail Supervisor
+at `0x004C4670`. The queues flush vertices before switching between
+playfield and full window, and restore the full window after drawing
+playfield text.
+
+All 17 AsciiManager units pass strict comparison. The two draw methods
+also match in normal COFF. Retail and both link orders agree on the
+viewport, flush and glyph call sequence in 60 cases, including an empty
+queue and scaled GUI text. Both links retain their mapped bytes. Evidence
+is under `.analysis/pi/ascii-viewport-owner/`.
+
+### SEM-518 — share the LZSS dictionary and PBG tables
+
+Encoding, tree matching and decoding all address the same 8 KiB
+dictionary at `0x004E24A8` in retail. Both builds now bind the array
+as `g_LzssDictionary` and share the encoded offset and length constants.
+PbgArchive and CPbgFile also emit their table definitions in both
+builds, preserving the eight 12-byte profile records, seek origins
+and three file mode strings.
+
+All 47 affected exact units pass. The eight targeted normal COFF
+units match, and four data symbols with 19 code references follow
+both link orders. Retail and both links emit the same compressed
+bytes for 39 streams. They agree on 78 decompression cases, including
+history wraparound and both output allocation paths, and on two
+allocation failures. The normal links retain their mapped bytes.
+Evidence is under `.analysis/pi/pbg-owners/`.
+
+### SEM-519 — share the streaming audio fade type
+
+The streaming updates, Play and Stop, and the BGM command queue now use
+the same four-byte `SoundFadeType` in both builds. The fade counter
+advances for the matching mode. It clears that mode at completion, and
+the full fade-out path stops the DirectSound buffer.
+
+Both builds emit the natural sound manager constructor. Its 23 bytes
+match the shared retail body at `0x00452E50` and the PBG archive entry
+keeps the canonical unit for that address.
+
+All 598 units in the affected header closure pass strict comparison.
+The four streaming updates and two SoundPlayer callers also match
+from normal COFF. Retail and both link orders agree on 392 fade
+transitions and 16 queued fade-out cases with simulated DirectSound
+callbacks. Both links retain their mapped bytes. Evidence is under
+`.analysis/pi/sound-fade-shared/`.
+
+### SEM-520 — retire the inherited enemy and bullet layouts
+
+TH095 dispatch publishes the shot descriptor at compact enemy `+0x298C`.
+The bullet spawner and child patterns consume that same 0x210-byte
+type. The TH08-shaped headers described a 481-slot manager and a
+different transform protocol. The remaining compiled includers only used
+the compact types, so both inherited definitions and three build
+selectors were removed. The legacy Player declaration still carries its
+own timeline member and an opaque enemy pointer.
+
+All four affected exact units pass. The regular and reversed links
+retain their mapped bytes, and the legacy Player header compiles on
+its own in both profiles. The build and link evidence is under
+`.analysis/pi/retire-legacy-enemy-bullet/`.
+
+### SEM-521 — share the Controller button enum and API
+
+Both profiles define the L key as bit 15 of `TouhouButton`. Win32 and
+DirectInput publish it through the live input slot, and Scene Select
+uses the pressed edge to toggle the best-shot lock when a score record
+exists. `Controller.hpp` supplies the real indexed input API. Main and
+the global header no longer declare a second set of prototypes.
+
+All 646 exact units in the affected header closure pass strict comparison.
+Both links retain their mapped bytes. Retail and both link orders agree
+across 1,312 input cases and 144 L-key cases that execute GetInput and
+the Scene Select lock branch. The lock test covers held and fresh keys,
+empty and populated records, and both directions of the toggle.
+Evidence is under `.analysis/pi/controller-button-domain/`.
+
+### SEM-522 — define the PlayerInf and PhotoInf pointers at their lifecycles
+
+PhotoGame and PhotoOverlay now define the two active-instance pointers
+that their constructors publish and destructors clear. Both profiles use
+the declarations in `GameplayGlobals.hpp`. The header no longer turns on
+`DIFFBUILD` midway through a translation unit.
+
+All 371 affected exact units pass. The normal link audit resolves all
+125 PlayerInf and 169 PhotoInf operands in both object orders, including
+the constructor and destructor stores. The slots start at zero and the
+retail and linked lifetimes agree. The 413 targeted cases cover shot
+dispatch, boundary movement, Best Shot saving and preview navigation.
+
+The Wine demo0 samples agree on score, position, RNG, camera and the
+PhotoInf capture counter at all 361 input indices in each link. The
+capture counter first advances at index 276. The retail, regular and
+reversed timers start when the menu clears at indices 24, 29 and 27
+respectively. After accounting for those starts, the integer timers
+agree through the first photo. The link and fixture evidence is under
+`.analysis/pi/gameplay-pointer-owners/`. The Wine traces are under
+`build/position-independence/gameplay-pointer-owners/`.
+
+### SEM-523 — retire the inherited ANM and Supervisor headers
+
+ECL movement, the writable integer operand resolver and enemy animation
+use the shared TH095 ANM declarations. ZunTimer includes its own header.
+The inherited ANM, ECL and Supervisor headers and their unused TH08
+dependents are gone. The protocol checks now validate the remaining
+canonical owners.
+
+All six affected exact units pass, including the integer resolver’s
+switch tables and the enemy animation call relocations. Both link
+orders retain their mapped bytes. Evidence is under
+`.analysis/pi/canonical-ecl-anm/`.
+
+### SEM-524 — share title attract mode state
+
+The title owns two process-lifetime counters in `FrontEndController.cpp`.
+`Update` clears the idle count on entry without resetting the demo index.
+`UpdateMainMenu` clears the count on demo-interrupt input or starts an archive
+replay after 1,800 idle updates. It formats the current demo's path before
+advancing the index modulo three. Both profiles define the same
+`TitleAttractState`; the grouping follows the two adjacent dwords, not a
+recovered original declaration.
+
+Attested references identify six uses of retail `0x004CA2FC` and five of
+`0x004CA300`. All four strict units in `FrontEndController.cpp` pass. In the
+reversed link, the state moves from `0x004D4498` to `0x004DDE60` and all
+eleven operands follow the two fields. The changed object's six code
+sections, all 264 relocations, and three initialized sections agree with
+both links. The retail and both linked images start with zeroes and agree on
+the two reset paths and rotation through demos 0, 1, 2, then 0 again. Under
+Wine, both orders start demo0 from the title and match retail's gameplay and
+capture samples at indices 0–360, including the first photo. See
+`.analysis/pi/title-anm-calls/` for the recipes and comparison logs.
+
+The direct canonical ANM call probe in the same TU remains a negative
+result. Calling through the constructed `AnmVmId` changes the target
+0x313-byte main-menu selection routine to 0x580 bytes with pinned VC7.1.
+The existing POD call boundary was left in place.
+
+### SEM-525 — give replay playback its selection storage
+
+`ReplayManager.cpp` defines the selected path and the loose-file/archive
+source in both builds. The title and browser still publish the selection;
+`PhotoGameTaskView::InitializeSubsystems` passes the path to the replay
+factory. `LoadReplay` chooses the file or archive lane. The selection
+outlives the active manager. The browser's remembered cursor remains in
+`ReplayBrowser.cpp`; the file API owns neither value.
+
+All 51 affected strict units pass. The path moves from `0x004D65C0` to
+`0x004DBC38`, and the source moves from `0x004D66C4` to `0x004DBD3C`.
+Nineteen linked operands follow the path, source and cursor. The 256-byte
+path buffer stays disjoint from the active task slot, source and cursor.
+Both links also pass the game and library code, initialized-data,
+initializer and import comparisons. The archive selection fixture agrees
+with retail on demo rotation and reset paths.
+
+The [loose-file run](POSITION_INDEPENDENCE.md#loose-file-playback-through-replay-browser)
+reaches the result screen naturally in all three executables. Each returns
+to the browser after confirmation. The two rebuilt links agree with retail
+on 26 fields at every one of 2,712 indices. The stage timer was sampled
+separately because it starts with the title teardown. See
+`.analysis/pi/loose-replay/` for the comparisons.
+
+### SEM-526 — name the non-recording result states
+
+The result screen's four-byte state is zero while it waits for pause input
+or a completion flag. Outside record mode, the death and photo-completion
+initializers publish 7 and 9 respectively. The two-choice menu confirms
+both into 8. After eight ticks, the exit handler clears the state and
+requests retry or a return to the front end. The same handler accepts 10,
+but the target evidence does not establish a writer for it.
+
+Both profiles use the same state names without changing storage or
+emission ownership. All 23 exact units in `ResultScreen.cpp` pass,
+including the update's complete switch tables and relocations. Both normal
+links retain the preceding checkpoint's mapped sections byte for byte.
+Retail and both layouts agree on 24 initializer and 48 result-transition
+cases, including a fixture that starts directly in state 10. Ten replay
+configuration-copy cases also preserve the adjacent timer and task flags
+in both links. The live check records and saves a new tape on retail,
+then plays it to completion in retail and both linked products. See
+[the replay evidence](POSITION_INDEPENDENCE.md#fresh-recording-and-save)
+and `.analysis/pi/result-playback-state/`.

@@ -1,28 +1,33 @@
-#ifdef TH095_MATCH_EXACT
-#include "PhotoStageExact.inl"
-#else
-#include "PhotoCamera.hpp"
-#include "PhotoBulletManager.hpp"
-#include "PhotoCardInfo.hpp"
 #include "PhotoStage.hpp"
-#include "GameplayGlobals.hpp"
-#include "Main.hpp"
-#include "ScoreData.hpp"
-#include "SceneData.hpp"
-#include "ScreenEffect.hpp"
-#ifndef DIFFBUILD
+#include "PhotoCardInfo.hpp"
+#include "PhotoFront.hpp"
 #include "PhotoEffectRuntime.hpp"
-#include "ReplayManager.hpp"
-#endif
+#include "PhotoBulletManager.hpp"
+#include "SceneData.hpp"
+#include "ScoreData.hpp"
+#include "PhotoGamePlayer.hpp"
+#include "GameplayGlobals.hpp"
+#include "PhotoGameTask.hpp"
+#include "PhotoScoreFlags.hpp"
+#include "FrontEndLocalTime.hpp"
+#include "ScreenEffect.hpp"
+#include "ZunMath.hpp"
 
 #include <stdlib.h>
 #include <string.h>
-#include <time.h>
 
 namespace th095
 {
 
-#include "PhotoCameraPlayerEmission.inl"
+struct PhotoAnmVmIdValue
+{
+    i32 value;
+
+    PhotoAnmVmIdValue(i32 value)
+    {
+        this->value = value;
+    }
+};
 
 enum PhotoStageFlags
 {
@@ -32,129 +37,18 @@ enum PhotoStageFlags
     PHOTO_STAGE_PLAYER_PASSED = 1 << 3,
 };
 
-struct PhotoStageTextureEntry
-{
-    IDirect3DTexture8 *texture;
-    u8 unknown004[8];
-    i32 bytesPerPixel;
-};
-
-typedef AnmLoaded PhotoStageAnmLoadedView;
-
-struct PhotoStageBestShotRecord
-{
-    u32 magic;
-#ifdef DIFFBUILD
-    u8 type;
-#else
-    ResultBestShotPayloadFormat payloadFormat;
-#endif
-    u8 componentCount;
-    u16 group;
-    u16 scene;
-    u16 version;
-    u16 width;
-    u16 height;
-    i32 score;
-    f32 slowRate;
-    char comment[0x50];
-    u8 valid;
-    u8 componentsLoaded;
-    u8 unknown06a[2];
-    i32 photoIndex;
-    void *rawFileData;
-    u8 *pixelData;
-};
-
-struct PhotoStageAnmManagerView
-{
-    u8 unknown000000[0x0c];
-    i32 captureAnmIdx;
-    u8 unknown000010[0x3817d0 - 0x10];
-    i32 captureSourceX;
-    i32 captureSourceY;
-    i32 captureSourceWidth;
-    i32 captureSourceHeight;
-    i32 captureDestinationX;
-    i32 captureDestinationY;
-    i32 captureDestinationWidth;
-    i32 captureDestinationHeight;
-#ifdef DIFFBUILD
-    i32 captureFlags;
-#else
-    i32 textureCaptureEntryIndex;
-#endif
-
-    AnmVm *GetVm(i32 id);
-    void SetInterrupt(i32 id, i32 interrupt);
-    void MarkVmForDeletion(i32 id);
-    void SetPosition(i32 id, Float3 *position);
-};
-
-struct PhotoStageSupervisorView
-{
-    u8 unknown0000[0x10c8];
-    PhotoStageAnmLoadedView *photoAnm;
-};
-
-struct PhotoStageGlobalStateView
-{
-    u8 unknown000[0xfc];
-    union
-    {
-        u32 flags;
-        struct
-        {
-            u32 captureActive : 1;
-            u32 capturedPhotoActive : 1;
-#if defined(TH095_MATCH_EXACT)
-            u32 unknownFlag02 : 30;
-#else
-            u32 gameplayLoadActive : 1;
-            u32 unknownFlags3_6 : 4;
-            u32 resetFpsSample : 1;
-            u32 unknownFlags8_31 : 24;
-#endif
-        };
-    };
-    i32 scoreIndex;
-    u8 unknown104[0x114 - 0x104];
-    i32 currentScore;
-    u8 unknown118[8];
-#ifdef DIFFBUILD
-    i32 resultMode;
-#else
-    ReplayManagerMode replayMode;
-#endif
-};
-
-#ifdef DIFFBUILD
-extern PhotoCardInfoView *g_PhotoStageRuntime;
-#define TH095_PHOTO_STAGE_CARD_INFO g_PhotoStageRuntime
-
-struct PhotoStageEffectManagerView
-{
-    i32 CommitCapturedObjects();
-};
-
-struct PhotoStageBulletManagerView
-{
-    i32 ClearCapturedBullets();
-};
-#endif
-
 struct PhotoStageSaveLocals
 {
     f32 entryX;
     f32 photoX;
-    PhotoStageGlobalStateView *globalState;
+    PhotoGameTaskView *globalState;
     Float3 entryPosition;
     Float3 photoPosition;
 };
 
 struct PhotoStageCaptureLocals
 {
-    PhotoStageBestShotRecord *record;
+    ResultBestShotRecordView *record;
     i32 allocationSize;
     u8 *destination;
     u8 *source;
@@ -164,130 +58,21 @@ struct PhotoStageCaptureLocals
     IDirect3DSurface8 *surface;
 };
 
-typedef char PhotoStageTextureEntrySizeIs10[
-    (sizeof(PhotoStageTextureEntry) == 0x10) ? 1 : -1];
-typedef char PhotoStageBestShotRecordSizeIs78[
-    (sizeof(PhotoStageBestShotRecord) == 0x78) ? 1 : -1];
-typedef char PhotoStageScoreEntryTailSizeIs48[
-    (sizeof(ResultScoreEntryView) - offsetof(ResultScoreEntryView, detailScore) ==
-     0x48)
-        ? 1
-        : -1];
-typedef char PhotoStageSlotSizeIs2214[
-    (sizeof(PhotoStageSlot) == 0x2214) ? 1 : -1];
-typedef char PhotoStageSlotPrimaryVmsAt44[
-    (offsetof(PhotoStageSlot, display.primaryVms) == 0x44) ? 1 : -1];
-typedef char PhotoStageSlotOverlayVmsAt110C[
-    (offsetof(PhotoStageSlot, display.overlayVms) == 0x110c) ? 1 : -1];
-typedef char PhotoStageSlotScoreDataAt21D4[
-    (offsetof(PhotoStageSlot, display.scoreData) == 0x21d4) ? 1 : -1];
-typedef char PhotoStageSlotFlagsAt21F0[
-    (offsetof(PhotoStageSlot, display.scoreData) + 7 * sizeof(i32) == 0x21f0)
-        ? 1 : -1];
-typedef char PhotoStageSlotScoreAt21F4[
-    (offsetof(PhotoStageSlot, display.score) == 0x21f4) ? 1 : -1];
-typedef char PhotoStageSlotTimestampAt21F8[
-    (offsetof(PhotoStageSlot, timestamp) == 0x21f8) ? 1 : -1];
-typedef char PhotoStageSlotSlowRateAt21FC[
-    (offsetof(PhotoStageSlot, slowRate) == 0x21fc) ? 1 : -1];
-typedef char PhotoStageSlotWidthAt2200[
-    (offsetof(PhotoStageSlot, width) == 0x2200) ? 1 : -1];
-typedef char PhotoStageSlotHeightAt2204[
-    (offsetof(PhotoStageSlot, height) == 0x2204) ? 1 : -1];
-typedef char PhotoStageDisplayOverlayVmsAt10C8[
-    (offsetof(PhotoStageDisplayView, overlayVms) == 0x10c8) ? 1 : -1];
-typedef char PhotoStageDisplayScoreDataAt2190[
-    (offsetof(PhotoStageDisplayView, scoreData) == 0x2190) ? 1 : -1];
-typedef char PhotoStageDisplayScoreAt21B0[
-    (offsetof(PhotoStageDisplayView, score) == 0x21b0) ? 1 : -1];
-typedef char PhotoStageCapturedVmsAt17720[
-    (offsetof(PhotoStageStateView, capturedPhotoVms) == 0x17720) ? 1 : -1];
-typedef char PhotoStageDisplayVmsAt1774C[
-    (offsetof(PhotoStageStateView, displayVms) == 0x1774c) ? 1 : -1];
-typedef char PhotoStageBoundaryXAt2570C[
-    (offsetof(PhotoStageStateView, boundaryX) == 0x2570c) ? 1 : -1];
-typedef char PhotoStageAnmAt2571C[
-    (offsetof(PhotoStageStateView, anm) == 0x2571c) ? 1 : -1];
-typedef char PhotoStageCaptureFrameAt25724[
-    (offsetof(PhotoStageStateView, captureFrame) == 0x25724) ? 1 : -1];
-
-extern PhotoStageGlobalStateView *g_PhotoStageGlobalState;
-extern PhotoStageSupervisorView *g_PhotoStageSupervisor;
-#ifdef DIFFBUILD
-extern PhotoStageEffectManagerView *g_PhotoStageEffectManager;
-#endif
-
-#ifndef DIFFBUILD
-#define g_PhotoGame \
-    TH095_RUNTIME_GLOBAL_PTR(PhotoGameStateView, g_RuntimePlayerOwner)
-#define g_PhotoStageGlobalState \
-    TH095_RUNTIME_GLOBAL_PTR(PhotoStageGlobalStateView, g_RuntimeGlobalStateOwner)
-#define TH095_PHOTO_STAGE_CARD_INFO g_PhotoCardInfo
-#define g_PhotoStageSupervisor \
-    TH095_RUNTIME_GLOBAL_PTR(PhotoStageSupervisorView, g_RuntimeBackgroundManagerOwner)
-#endif
-
-#ifdef DIFFBUILD
-#define TH095_PHOTO_STAGE_IS_RECORD_MODE() \
-    (g_PhotoStageGlobalState->resultMode == 0)
-#else
-#define TH095_PHOTO_STAGE_IS_RECORD_MODE() \
-    (g_PhotoStageGlobalState->replayMode == REPLAY_MANAGER_RECORD)
-typedef char PhotoStageGlobalReplayModeAt120[
-    (offsetof(PhotoStageGlobalStateView, replayMode) == 0x120) ? 1 : -1];
-#endif
-#ifdef DIFFBUILD
-extern PhotoStageBulletManagerView *g_PhotoStageBulletManager;
-#endif
-extern PhotoStageStateView *g_PhotoStageState;
-#define g_PhotoStageState \
-    TH095_RUNTIME_GLOBAL_PTR(PhotoStageStateView, g_RuntimeStageStateOwner)
-// Target 0x004C45F8 is an independent zero-initialized byte published when a
-// captured texture becomes ready.
-DIFFABLE_STATIC(u8, g_PhotoCaptureCountdown);
-
 Float3 *__fastcall PhotoToScreen(Float3 *output, const Float3 *position);
 
-static inline PhotoStageAnmManagerView *GetPhotoStageAnmManager()
+// VC7.1 preserves the camera-limit read temporary through this inline call.
+static inline i32 ReadPhotoLimit(const PhotoCameraState *camera)
 {
-    return reinterpret_cast<PhotoStageAnmManagerView *>(g_AnmManager);
-}
-
-static __forceinline AnmVmId PhotoStageAnmId(i32 value)
-{
-    AnmVmId id;
-    id.value = value;
-    return id;
-}
-
-#define TH095_PHOTO_STAGE_ANM_GET_VM(id)     g_AnmManager->GetVm(PhotoStageAnmId(id))
-#define TH095_PHOTO_STAGE_ANM_SET_INTERRUPT(id, interrupt)     g_AnmManager->SetInterrupt(PhotoStageAnmId(id), (interrupt))
-#define TH095_PHOTO_STAGE_ANM_MARK_DELETE(id)     g_AnmManager->MarkVmForDeletion(PhotoStageAnmId(id))
-#define TH095_PHOTO_STAGE_ANM_SET_POSITION(id, position)     g_AnmManager->SetPosition(PhotoStageAnmId(id), (position))
-
-static inline PhotoStageTextureEntry *GetPhotoStageTextures(PhotoStageStateView *stage)
-{
-    return reinterpret_cast<PhotoStageTextureEntry *>(stage->anm->textures);
-}
-
-static inline PhotoStageAnmLoadedView *GetPhotoStageAnm(
-    PhotoAnmLoadedView *anm)
-{
-    return reinterpret_cast<PhotoStageAnmLoadedView *>(anm);
-}
-
-static __forceinline PhotoPlayerRuntimeView *PhotoStagePlayer()
-{
-    return reinterpret_cast<PhotoPlayerRuntimeView *>(g_PhotoGame);
+    return camera->photoLimit;
 }
 
 static __forceinline void PhotoStageInterruptCurrentEntryPhase(
     PhotoStageStateView *state, i32 &entryIndex)
 {
     u8 compilerStorage[8];
-    entryIndex = PhotoStagePlayer()->camera.photoIndex - 1;
-    TH095_PHOTO_STAGE_ANM_SET_INTERRUPT(
-        state->slots[0].entryVms[entryIndex].value, 1);
+    entryIndex = g_RuntimePlayerOwner->camera.GetPhotoIndex() - 1;
+    g_AnmManager->SetInterrupt(
+        *reinterpret_cast<AnmVmId *>(&state->capture.entryVms[entryIndex]), 1);
 }
 
 static inline ResultScoreEntryView *GetPhotoStageScoreEntry(i32 index)
@@ -295,32 +80,25 @@ static inline ResultScoreEntryView *GetPhotoStageScoreEntry(i32 index)
     return &g_ResultSaveData->scoreEntries[index];
 }
 
-static inline PhotoScoreBreakdownView *GetPhotoStageDisplayScoreBreakdown(
-    PhotoStageDisplayView *display)
+static inline ResultBestShotRecordView *GetPhotoStageBestShotRecord(i32 index)
 {
-    return reinterpret_cast<PhotoScoreBreakdownView *>(display->scoreData);
-}
-
-static inline PhotoStageBestShotRecord *GetPhotoStageBestShotRecord(i32 index)
-{
-    return reinterpret_cast<PhotoStageBestShotRecord *>(
-        &g_ResultSaveData->bestShotRecords[index]);
+    return &g_ResultSaveData->bestShotRecords[index];
 }
 
 static __forceinline void ClearPhotoStageGlobalCaptureActive(
-    PhotoStageGlobalStateView *state)
+    PhotoGameTaskView *state)
 {
     state->captureActive = 0;
 }
 
 static __forceinline void ClearPhotoStageGlobalCapturedPhotoActive(
-    PhotoStageGlobalStateView *state)
+    PhotoGameTaskView *state)
 {
     state->capturedPhotoActive = 0;
 }
 
 static __forceinline void SetPhotoStageGlobalCapturedPhotoActive(
-    PhotoStageGlobalStateView *state)
+    PhotoGameTaskView *state)
 {
     state->capturedPhotoActive = 1;
 }
@@ -330,10 +108,8 @@ void __fastcall InitializePhotoStageDisplayVm(
 {
     u8 unknownStack[0x2c];
 
-    reinterpret_cast<PhotoStageAnmLoadedView *>(g_PhotoStageState->anm)
-        ->InitializeVm(vm, 0x23);
-    reinterpret_cast<PhotoStageAnmLoadedView *>(g_PhotoStageState->anm)
-        ->SetSprite(vm, spriteIndex);
+    g_PhotoStageState->anm->InitializeVm(vm, 0x23);
+    g_PhotoStageState->anm->SetSprite(vm, spriteIndex);
     vm->positionOffset = *position;
     vm->intVar0 = renderMode;
     vm->counterVar1 = 1;
@@ -343,52 +119,6 @@ static inline u32 GetPhotoStagePixelCount(u32 width, u32 height)
 {
     return width * height;
 }
-
-#ifdef DIFFBUILD
-enum PhotoStageScoreFlags
-{
-    PHOTO_STAGE_SCORE_ENEMY = 1 << 0,
-    PHOTO_STAGE_SCORE_SELF = 1 << 1,
-    PHOTO_STAGE_SCORE_TWO_SHOT = 1 << 2,
-    PHOTO_STAGE_SCORE_BOSS_RATE = 1 << 3,
-    PHOTO_STAGE_SCORE_NEARBY = 1 << 4,
-    PHOTO_STAGE_SCORE_UNKNOWN_5 = 1 << 5,
-    PHOTO_STAGE_SCORE_COLOR_1 = 1 << 6,
-    PHOTO_STAGE_SCORE_COLOR_2 = 1 << 7,
-    PHOTO_STAGE_SCORE_COLOR_3 = 1 << 8,
-    PHOTO_STAGE_SCORE_COLOR_4 = 1 << 9,
-    PHOTO_STAGE_SCORE_COLOR_5 = 1 << 10,
-    PHOTO_STAGE_SCORE_COLOR_6 = 1 << 11,
-    PHOTO_STAGE_SCORE_COLOR_7 = 1 << 12,
-    PHOTO_STAGE_SCORE_COLORFUL = 1 << 13,
-    PHOTO_STAGE_SCORE_RAINBOW = 1 << 14,
-    PHOTO_STAGE_SCORE_EMPTY = 1 << 15,
-    PHOTO_STAGE_SCORE_NO_BULLETS = 1 << 16,
-    PHOTO_STAGE_SCORE_UNKNOWN_17 = 1 << 17,
-    PHOTO_STAGE_SCORE_UNKNOWN_18 = 1 << 18,
-    PHOTO_STAGE_SCORE_UNKNOWN_19 = 1 << 19,
-};
-#define PHOTO_SCORE_ENEMY PHOTO_STAGE_SCORE_ENEMY
-#define PHOTO_SCORE_SELF PHOTO_STAGE_SCORE_SELF
-#define PHOTO_SCORE_TWO_SHOT PHOTO_STAGE_SCORE_TWO_SHOT
-#define PHOTO_SCORE_BOSS_RATE PHOTO_STAGE_SCORE_BOSS_RATE
-#define PHOTO_SCORE_NEARBY PHOTO_STAGE_SCORE_NEARBY
-#define PHOTO_SCORE_UNKNOWN_5 PHOTO_STAGE_SCORE_UNKNOWN_5
-#define PHOTO_SCORE_COLOR_1 PHOTO_STAGE_SCORE_COLOR_1
-#define PHOTO_SCORE_COLOR_2 PHOTO_STAGE_SCORE_COLOR_2
-#define PHOTO_SCORE_COLOR_3 PHOTO_STAGE_SCORE_COLOR_3
-#define PHOTO_SCORE_COLOR_4 PHOTO_STAGE_SCORE_COLOR_4
-#define PHOTO_SCORE_COLOR_5 PHOTO_STAGE_SCORE_COLOR_5
-#define PHOTO_SCORE_COLOR_6 PHOTO_STAGE_SCORE_COLOR_6
-#define PHOTO_SCORE_COLOR_7 PHOTO_STAGE_SCORE_COLOR_7
-#define PHOTO_SCORE_COLORFUL PHOTO_STAGE_SCORE_COLORFUL
-#define PHOTO_SCORE_RAINBOW PHOTO_STAGE_SCORE_RAINBOW
-#define PHOTO_SCORE_EMPTY PHOTO_STAGE_SCORE_EMPTY
-#define PHOTO_SCORE_NO_BULLETS PHOTO_STAGE_SCORE_NO_BULLETS
-#define PHOTO_SCORE_UNKNOWN_17 PHOTO_STAGE_SCORE_UNKNOWN_17
-#define PHOTO_SCORE_UNKNOWN_18 PHOTO_STAGE_SCORE_UNKNOWN_18
-#define PHOTO_SCORE_UNKNOWN_19 PHOTO_STAGE_SCORE_UNKNOWN_19
-#endif
 
 #define ADD_PHOTO_STAGE_DISPLAY_VM(spriteIndex)                              \
     {                                                                        \
@@ -423,15 +153,14 @@ enum PhotoStageScoreFlags
 // Stock VC7.1 hash buckets recovered from the exact ResultScreen::Draw oracle.
 // Both backing objects are fully live; the aliases only select their physical
 // stack rank without changing the semantic names used by Build.
+
 #define digitPosition resultDrawBacking000
 #define displayVmCount resultDrawBacking022
 
-void PhotoStageDisplayView::Build(
+void PhotoStageSlot::Build(
     i32 score, Float3 *photoPosition, Float3 *entryPosition,
-    const i32 *scoreData)
+    const PhotoScoreBreakdownView *scoreData)
 {
-    const PhotoScoreBreakdownView *scoreBreakdown =
-        reinterpret_cast<const PhotoScoreBreakdownView *>(scoreData);
     Float3 displayPosition = *photoPosition;
     struct PhotoStageDigitPosition
     {
@@ -443,7 +172,7 @@ void PhotoStageDisplayView::Build(
     this->score = score;
     if (scoreData != NULL)
     {
-        *GetPhotoStageDisplayScoreBreakdown(this) = *scoreBreakdown;
+        this->scoreBreakdown = *scoreData;
     }
 
     if (entryPosition != NULL)
@@ -535,92 +264,92 @@ void PhotoStageDisplayView::Build(
         // while 0x100+4 gives the target this -> tv chronology exactly.
         u8 compilerStorage[0x100];
         u8 compilerStorage4[4];
-        if ((scoreBreakdown->scoringFlags & PHOTO_SCORE_UNKNOWN_5) != 0)
+        if (PHOTO_SCORE_FLAG_SET(scoreData->scoringFlags, PHOTO_SCORE_UNKNOWN_5))
         {
             ADD_PHOTO_STAGE_DISPLAY_VM(0x24);
             renderMode += 4;
             displayPosition.y += 12.0f;
         }
     }
-    if ((scoreBreakdown->scoringFlags & PHOTO_SCORE_COLOR_1) != 0)
+    if (PHOTO_SCORE_FLAG_SET(scoreData->scoringFlags, PHOTO_SCORE_COLOR_1))
     {
         ADD_PHOTO_STAGE_SCORE_ROW(0x25, 300);
     }
-    if ((scoreBreakdown->scoringFlags & PHOTO_SCORE_COLOR_2) != 0)
+    if (PHOTO_SCORE_FLAG_SET(scoreData->scoringFlags, PHOTO_SCORE_COLOR_2))
     {
         ADD_PHOTO_STAGE_SCORE_ROW(0x26, 300);
     }
-    if ((scoreBreakdown->scoringFlags & PHOTO_SCORE_COLOR_3) != 0)
+    if (PHOTO_SCORE_FLAG_SET(scoreData->scoringFlags, PHOTO_SCORE_COLOR_3))
     {
         ADD_PHOTO_STAGE_SCORE_ROW(0x27, 300);
     }
-    if ((scoreBreakdown->scoringFlags & PHOTO_SCORE_COLOR_4) != 0)
+    if (PHOTO_SCORE_FLAG_SET(scoreData->scoringFlags, PHOTO_SCORE_COLOR_4))
     {
         ADD_PHOTO_STAGE_SCORE_ROW(0x28, 300);
     }
-    if ((scoreBreakdown->scoringFlags & PHOTO_SCORE_COLOR_5) != 0)
+    if (PHOTO_SCORE_FLAG_SET(scoreData->scoringFlags, PHOTO_SCORE_COLOR_5))
     {
         ADD_PHOTO_STAGE_SCORE_ROW(0x29, 300);
     }
-    if ((scoreBreakdown->scoringFlags & PHOTO_SCORE_COLOR_6) != 0)
+    if (PHOTO_SCORE_FLAG_SET(scoreData->scoringFlags, PHOTO_SCORE_COLOR_6))
     {
         ADD_PHOTO_STAGE_SCORE_ROW(0x2a, 300);
     }
-    if ((scoreBreakdown->scoringFlags & PHOTO_SCORE_COLOR_7) != 0)
+    if (PHOTO_SCORE_FLAG_SET(scoreData->scoringFlags, PHOTO_SCORE_COLOR_7))
     {
         ADD_PHOTO_STAGE_SCORE_ROW(0x2b, 300);
     }
-    if ((scoreBreakdown->scoringFlags & PHOTO_SCORE_COLORFUL) != 0)
+    if (PHOTO_SCORE_FLAG_SET(scoreData->scoringFlags, PHOTO_SCORE_COLORFUL))
     {
         ADD_PHOTO_STAGE_SCORE_ROW(0x2c, 900);
     }
-    if ((scoreBreakdown->scoringFlags & PHOTO_SCORE_RAINBOW) != 0)
+    if (PHOTO_SCORE_FLAG_SET(scoreData->scoringFlags, PHOTO_SCORE_RAINBOW))
     {
         ADD_PHOTO_STAGE_SCORE_ROW(0x2d, 2100);
     }
-    if ((scoreBreakdown->scoringFlags & PHOTO_SCORE_EMPTY) != 0)
+    if (PHOTO_SCORE_FLAG_SET(scoreData->scoringFlags, PHOTO_SCORE_EMPTY))
     {
         ADD_PHOTO_STAGE_SCORE_ROW(0x2e, 0);
     }
-    if ((scoreBreakdown->scoringFlags & PHOTO_SCORE_NO_BULLETS) != 0)
+    if (PHOTO_SCORE_FLAG_SET(scoreData->scoringFlags, PHOTO_SCORE_NO_BULLETS))
     {
         ADD_PHOTO_STAGE_SCORE_ROW(0x2f, 100);
     }
-    if ((scoreBreakdown->scoringFlags & PHOTO_SCORE_UNKNOWN_17) != 0)
+    if (PHOTO_SCORE_FLAG_SET(scoreData->scoringFlags, PHOTO_SCORE_UNKNOWN_17))
     {
         ADD_PHOTO_STAGE_SCORE_ROW(0x30, 100);
     }
-    if ((scoreBreakdown->scoringFlags & PHOTO_SCORE_UNKNOWN_18) != 0)
+    if (PHOTO_SCORE_FLAG_SET(scoreData->scoringFlags, PHOTO_SCORE_UNKNOWN_18))
     {
         ADD_PHOTO_STAGE_SCORE_ROW(0x31, 0);
     }
-    if ((scoreBreakdown->scoringFlags & PHOTO_SCORE_UNKNOWN_19) != 0)
+    if (PHOTO_SCORE_FLAG_SET(scoreData->scoringFlags, PHOTO_SCORE_UNKNOWN_19))
     {
         ADD_PHOTO_STAGE_SCORE_ROW(0x32, 0);
     }
-    if ((scoreBreakdown->scoringFlags & PHOTO_SCORE_NEARBY) != 0)
+    if (PHOTO_SCORE_FLAG_SET(scoreData->scoringFlags, PHOTO_SCORE_NEARBY))
     {
-        ADD_PHOTO_STAGE_SCORE_ROW(0x23, scoreBreakdown->nearbyTargetBonus);
+        ADD_PHOTO_STAGE_SCORE_ROW(0x23, scoreData->nearbyTargetBonus);
     }
 
-    if ((scoreBreakdown->scoringFlags & PHOTO_SCORE_ENEMY) != 0)
+    if ((scoreData->scoringFlags & PHOTO_SCORE_ENEMY) != 0)
     {
         ADD_PHOTO_STAGE_DISPLAY_VM(0x1f);
         displayPosition.x += 99.0f;
         ADD_PHOTO_STAGE_DISPLAY_VM(
-            (i32)(scoreBreakdown->enemyDistanceMultiplier * 10.0f) /
+            (i32)(scoreData->enemyDistanceMultiplier * 10.0f) /
                 10 + 15);
         displayPosition.x += 9.0f;
         ADD_PHOTO_STAGE_DISPLAY_VM(0x1a);
         displayPosition.x += 9.0f;
         ADD_PHOTO_STAGE_DISPLAY_VM(
-            (i32)(scoreBreakdown->enemyDistanceMultiplier * 10.0f) %
+            (i32)(scoreData->enemyDistanceMultiplier * 10.0f) %
                 10 + 15);
         renderMode += 4;
         displayPosition.x = photoPositionCopy.x;
         displayPosition.y += 12.0f;
     }
-    if ((scoreBreakdown->scoringFlags & PHOTO_SCORE_SELF) != 0)
+    if (PHOTO_SCORE_FLAG_SET(scoreData->scoringFlags, PHOTO_SCORE_SELF))
     {
         ADD_PHOTO_STAGE_DISPLAY_VM(0x20);
         displayPosition.x += 99.0f;
@@ -633,7 +362,7 @@ void PhotoStageDisplayView::Build(
         displayPosition.x = photoPositionCopy.x;
         displayPosition.y += 12.0f;
     }
-    if ((scoreBreakdown->scoringFlags & PHOTO_SCORE_TWO_SHOT) != 0)
+    if (PHOTO_SCORE_FLAG_SET(scoreData->scoringFlags, PHOTO_SCORE_TWO_SHOT))
     {
         ADD_PHOTO_STAGE_DISPLAY_VM(0x21);
         displayPosition.x += 99.0f;
@@ -646,12 +375,12 @@ void PhotoStageDisplayView::Build(
         displayPosition.x = photoPositionCopy.x;
         displayPosition.y += 12.0f;
     }
-    if ((scoreBreakdown->scoringFlags & PHOTO_SCORE_BOSS_RATE) != 0)
+    if (PHOTO_SCORE_FLAG_SET(scoreData->scoringFlags, PHOTO_SCORE_BOSS_RATE))
     {
         ADD_PHOTO_STAGE_DISPLAY_VM(0x22);
         displayPosition.x += 99.0f;
         ADD_PHOTO_STAGE_DISPLAY_VM(
-            (i32)(scoreBreakdown->bossRateMultiplier * 10.0f) /
+            (i32)(scoreData->bossRateMultiplier * 10.0f) /
                 10 + 15);
         displayPosition.x += 9.0f;
         ADD_PHOTO_STAGE_DISPLAY_VM(0x1a);
@@ -659,7 +388,7 @@ void PhotoStageDisplayView::Build(
         InitializePhotoStageDisplayVm(
             &g_PhotoStageState->displayVms[displayVmCount++],
             &displayPosition,
-            (i32)(scoreBreakdown->bossRateMultiplier * 10.0f) %
+            (i32)(scoreData->bossRateMultiplier * 10.0f) %
                     10 +
                 15,
             renderMode);
@@ -668,8 +397,7 @@ void PhotoStageDisplayView::Build(
         displayPosition.y += 12.0f;
     }
 
-    *reinterpret_cast<Float3 *>(&g_PhotoStageState->boundaryX) =
-        displayPosition;
+    g_PhotoStageState->displayBoundary = displayPosition;
 }
 
 #undef digitPosition
@@ -677,57 +405,28 @@ void PhotoStageDisplayView::Build(
 #undef ADD_PHOTO_STAGE_SCORE_ROW
 #undef ADD_PHOTO_STAGE_DISPLAY_VM
 
-static __forceinline void PhotoStagePublishCaptureRequestArgs(PhotoStageAnmManagerView *anmManager, i32 captureSlot, i32 left, i32 right, i32 top, i32 bottom)
-{
-    if (anmManager->captureAnmIdx >= 0) { } else {
-        anmManager->captureAnmIdx=9; anmManager->captureSourceX=left; anmManager->captureSourceY=top;
-        anmManager->captureSourceWidth=right-left; anmManager->captureSourceHeight=bottom-top;
-        anmManager->captureDestinationX=3; anmManager->captureDestinationY=3;
-        anmManager->captureDestinationWidth=right-left; anmManager->captureDestinationHeight=bottom-top;
-#ifdef DIFFBUILD
-        anmManager->captureFlags=captureSlot;
-#else
-        anmManager->textureCaptureEntryIndex=captureSlot;
-#endif
-    }
-}
+#include "PhotoStageCaptureRequest.inl"
 
 static __forceinline void PhotoStageAccumulateCapturedScore(PhotoStageStateView *state)
 {
-    if ((GetPhotoStageDisplayScoreBreakdown(
-             &state->slots[state->slots[0].captureSlot].display)
-             ->scoringFlags &
-         PHOTO_SCORE_ENEMY) != 0)
+    if ((state->slots[state->capture.slot].scoreBreakdown.scoringFlags & PHOTO_SCORE_ENEMY) != 0)
     {
-        PhotoStageGlobalStateView *globalState;
+        PhotoGameTaskView *globalState;
         i32 bgmFormatIndexLocal05 =
-            state->slots[state->slots[0].captureSlot].display.score;
-        globalState = g_PhotoStageGlobalState;
-        globalState->currentScore += bgmFormatIndexLocal05;
+            state->slots[state->capture.slot].score;
+        globalState = g_RuntimeGlobalStateOwner;
+        globalState->score += bgmFormatIndexLocal05;
     }
 }
 
 static __forceinline void PhotoStagePublishSlowRate(PhotoStageStateView *state)
 {
-    state->slots[state->slots[0].captureSlot].slowRate =
-        GetPhotoStageBestShotRecord(g_PhotoStageGlobalState->scoreIndex)->slowRate =
+    state->slots[state->capture.slot].slowRate =
+        GetPhotoStageBestShotRecord(g_RuntimeGlobalStateOwner->bestShotIndex)->slowRate =
             100.0f -
             (f32)(g_Supervisor.lagNumerator / g_Supervisor.lagDenominator) * 100.0f;
 }
 
-struct PhotoStageDisplayRowView
-{
-    AnmVm primaryVms[6];
-    AnmVm overlayVms[6];
-    u8 trailing[0x2214 - 0x10c8 - 6 * sizeof(AnmVm)];
-};
-typedef char PhotoStageDisplayRowViewSizeIs2214[
-    (sizeof(PhotoStageDisplayRowView) == 0x2214) ? 1 : -1];
-struct PhotoStageStateDisplayAccessorView
-{
-    u8 unknown000[0x44];
-    PhotoStageDisplayRowView rows[11];
-};
 struct PhotoStageAlphaPhaseLocals
 {
     i32 interpolationMode;
@@ -779,7 +478,7 @@ static __forceinline f32 PhotoStageEntryXValue(i32 index)
 
 static __forceinline i32 PhotoStageEntryVmIsZero(const PhotoAnmVmId &id)
 {
-    return id == 0;
+    return id.value == PhotoAnmVmIdValue(0).value;
 }
 
 static __forceinline void PhotoStageInitFrame35Position(Float3 *position, f32 y)
@@ -789,6 +488,7 @@ static __forceinline void PhotoStageInitFrame35Position(Float3 *position, f32 y)
     position->z = 0.0f;
 }
 
+// The pinned compiler uses local identifier buckets when allocating this frame.
 #define i resultDrawBacking157
 #define j resultDrawBacking153
 #define k resultDrawBacking146
@@ -840,26 +540,21 @@ i32 PhotoStageStateView::Update()
     {
         for (j = 0; j < 6; j++)
         {
-            AnmManager::ExecuteScript(
-                &reinterpret_cast<PhotoStageStateDisplayAccessorView *>(this)
-                     ->rows[i].primaryVms[j]);
-            AnmManager::ExecuteScript(
-                &reinterpret_cast<PhotoStageStateDisplayAccessorView *>(this)
-                     ->rows[i].overlayVms[j]);
+            AnmManager::ExecuteScript(&this->slots[i].primaryVms[j]);
+            AnmManager::ExecuteScript(&this->slots[i].overlayVms[j]);
         }
     }
 
-    if (PhotoStageEntryVmIsZero(this->slots[0].entryVms[0]) &&
-        PhotoStagePlayer()->camera.photoLimit > 0)
+    if (PhotoStageEntryVmIsZero(this->capture.entryVms[0]) &&
+        ReadPhotoLimit(&g_RuntimePlayerOwner->camera) > 0)
     {
-        for (k = 0; k < PhotoStagePlayer()->camera.photoLimit; k++)
+        for (k = 0; k < ReadPhotoLimit(&g_RuntimePlayerOwner->camera); k++)
         {
             entryPosition.x = PhotoStageEntryXValue(k);
             entryPosition.y = 400.0f - (f32)(k % 5) * 80.0f;
             entryPosition.z = 0.0f;
-            this->slots[0].entryVms[k] =
-                g_PhotoStageSupervisor->photoAnm->CreateVmAtScreen(
-                    12, &entryPosition);
+            *reinterpret_cast<AnmVmId *>(&this->capture.entryVms[k]) =
+                g_PhotoFrontManager->frontAnm->CreateVmAtScreen(12, &entryPosition);
         }
     }
 
@@ -867,14 +562,14 @@ i32 PhotoStageStateView::Update()
     {
         if (this->captureFrame == 1)
         {
-            PhotoToScreen(&resultDrawBacking012, &this->slots[0].capturePosition);
+            PhotoToScreen(&resultDrawBacking012, &this->capture.position);
 
-            if (this->slots[0].captureWidth > 0)
+            if (this->capture.width > 0)
             {
                 readByteCountLocal02 = (i32)resultDrawBacking012.x -
-                    (this->slots[0].captureWidth - 6) / 2;
+                    (this->capture.width - 6) / 2;
                 rawLeft = readByteCountLocal02;
-                right = readByteCountLocal02 - 6 + this->slots[0].captureWidth;
+                right = readByteCountLocal02 - 6 + this->capture.width;
 
                 if ((f32)readByteCountLocal02 < 128.0f)
                 {
@@ -886,9 +581,9 @@ i32 PhotoStageStateView::Update()
                 }
 
                 top = (i32)resultDrawBacking012.y -
-                    (this->slots[0].captureHeight - 6) / 2;
+                    (this->capture.height - 6) / 2;
                 rawTop = top;
-                bottom = top - 6 + this->slots[0].captureHeight;
+                bottom = top - 6 + this->capture.height;
 
                 if ((f32)top < 16.0f)
                 {
@@ -899,44 +594,40 @@ i32 PhotoStageStateView::Update()
                     bottom = 463;
                 }
 
-                this->slots[0].captureWidth = right - readByteCountLocal02 + 6;
-                this->slots[0].captureHeight = bottom - top + 6;
+                this->capture.width = right - readByteCountLocal02 + 6;
+                this->capture.height = bottom - top + 6;
 
                 PhotoStagePublishCaptureRequestArgs(
-                    GetPhotoStageAnmManager(), this->slots[0].captureSlot,
+                    g_AnmManager, this->capture.slot,
                     readByteCountLocal02, right, top, bottom);
 
-                g_PhotoCaptureCountdown = 99;
-#ifdef DIFFBUILD
-                g_PhotoStageGlobalState->flags |= 0x80;
-#else
-                g_PhotoStageGlobalState->resetFpsSample = 1;
-#endif
+                // The capture texture needs a draw even when frameskip is enabled.
+                g_GameWindow.framesSinceRedraw = 99;
+                g_RuntimeGlobalStateOwner->resetFpsSample = 1;
                 this->flags &= ~PHOTO_STAGE_WAITING_FOR_TEXTURE;
             }
             else
             {
-                this->slots[0].captureWidth = 64;
-                this->slots[0].captureHeight = 48;
+                this->capture.width = 64;
+                this->capture.height = 48;
                 this->flags |= PHOTO_STAGE_WAITING_FOR_TEXTURE;
             }
 
             resultDrawBacking063.surface = NULL;
-            reinterpret_cast<PhotoStageTextureEntry *>(this->anm->textures)
-                [this->slots[0].captureSlot]
+            this->anm->textures
+                [this->capture.slot]
                 .texture->GetSurfaceLevel(0, &resultDrawBacking063.surface);
             resultDrawBacking063.surface->LockRect(&resultDrawBacking063.lockedRect, NULL, 0);
 
-            for (resultDrawBacking063.y = 0; resultDrawBacking063.y < this->slots[0].captureHeight; resultDrawBacking063.y++)
+            for (resultDrawBacking063.y = 0; resultDrawBacking063.y < this->capture.height; resultDrawBacking063.y++)
             {
                 resultDrawBacking063.row = reinterpret_cast<u8 *>(resultDrawBacking063.lockedRect.pBits) +
                     resultDrawBacking063.y * resultDrawBacking063.lockedRect.Pitch;
                 memset(
                     resultDrawBacking063.row,
                     0,
-                    this->slots[0].captureWidth *
-                        reinterpret_cast<PhotoStageTextureEntry *>(
-                            this->anm->textures)[this->slots[0].captureSlot]
+                    this->capture.width *
+                        this->anm->textures[this->capture.slot]
                             .bytesPerPixel);
             }
             for (resultDrawBacking063.y = 0; resultDrawBacking063.y < 3; resultDrawBacking063.y++)
@@ -946,13 +637,12 @@ i32 PhotoStageStateView::Update()
                 memset(
                     resultDrawBacking063.row,
                     0xff,
-                    this->slots[0].captureWidth *
-                        reinterpret_cast<PhotoStageTextureEntry *>(
-                            this->anm->textures)[this->slots[0].captureSlot]
+                    this->capture.width *
+                        this->anm->textures[this->capture.slot]
                             .bytesPerPixel);
             }
-            for (resultDrawBacking063.y = this->slots[0].captureHeight - 3;
-                 resultDrawBacking063.y < this->slots[0].captureHeight;
+            for (resultDrawBacking063.y = this->capture.height - 3;
+                 resultDrawBacking063.y < this->capture.height;
                  resultDrawBacking063.y++)
             {
                 resultDrawBacking063.row = reinterpret_cast<u8 *>(resultDrawBacking063.lockedRect.pBits) +
@@ -960,29 +650,25 @@ i32 PhotoStageStateView::Update()
                 memset(
                     resultDrawBacking063.row,
                     0xff,
-                    this->slots[0].captureWidth *
-                        reinterpret_cast<PhotoStageTextureEntry *>(
-                            this->anm->textures)[this->slots[0].captureSlot]
+                    this->capture.width *
+                        this->anm->textures[this->capture.slot]
                             .bytesPerPixel);
             }
-            for (resultDrawBacking063.y = 3; resultDrawBacking063.y < this->slots[0].captureHeight - 3; resultDrawBacking063.y++)
+            for (resultDrawBacking063.y = 3; resultDrawBacking063.y < this->capture.height - 3; resultDrawBacking063.y++)
             {
                 resultDrawBacking063.row = reinterpret_cast<u8 *>(resultDrawBacking063.lockedRect.pBits) +
                     resultDrawBacking063.y * resultDrawBacking063.lockedRect.Pitch;
                 memset(
                     resultDrawBacking063.row, 0xff,
-                    reinterpret_cast<PhotoStageTextureEntry *>(
-                        this->anm->textures)[this->slots[0].captureSlot]
+                    this->anm->textures[this->capture.slot]
                             .bytesPerPixel *
                         3);
                 memset(
-                    resultDrawBacking063.row + (this->slots[0].captureWidth - 3) *
-                        reinterpret_cast<PhotoStageTextureEntry *>(
-                            this->anm->textures)[this->slots[0].captureSlot]
+                    resultDrawBacking063.row + (this->capture.width - 3) *
+                        this->anm->textures[this->capture.slot]
                             .bytesPerPixel,
                     0xff,
-                    reinterpret_cast<PhotoStageTextureEntry *>(
-                        this->anm->textures)[this->slots[0].captureSlot]
+                    this->anm->textures[this->capture.slot]
                             .bytesPerPixel *
                         3);
             }
@@ -990,31 +676,29 @@ i32 PhotoStageStateView::Update()
             resultDrawBacking063.surface->UnlockRect();
             resultDrawBacking063.surface->Release();
 
-            if (this->capturedPhotoVms[this->slots[0].captureSlot] != 0)
+            if (this->capturedPhotoVms[this->capture.slot] != 0)
             {
-                TH095_PHOTO_STAGE_ANM_MARK_DELETE(
-                    this->capturedPhotoVms[this->slots[0].captureSlot].value);
+                g_AnmManager->MarkVmForDeletion(
+                    *reinterpret_cast<AnmVmId *>(&this->capturedPhotoVms[this->capture.slot]));
             }
-            this->capturedPhotoVms[this->slots[0].captureSlot] =
-                reinterpret_cast<PhotoStageAnmLoadedView *>(this->anm)->CreateVm(
-                    this->slots[0].captureSlot * 2, 0);
+            *reinterpret_cast<AnmVmId *>(&this->capturedPhotoVms[this->capture.slot]) =
+                this->anm->CreateVm(this->capture.slot * 2, 0);
 
-            captureVm =
-                TH095_PHOTO_STAGE_ANM_GET_VM(
-                    this->capturedPhotoVms[this->slots[0].captureSlot].value);
+            captureVm = g_AnmManager->GetVm(
+                *reinterpret_cast<AnmVmId *>(&this->capturedPhotoVms[this->capture.slot]));
             captureVm->loadedSprite->uvEnd.x =
-                (f32)this->slots[0].captureWidth / 256.0f;
+                (f32)this->capture.width / 256.0f;
             captureVm->loadedSprite->uvEnd.y =
-                (f32)this->slots[0].captureHeight / 256.0f;
-            captureVm->spriteSize.x = (f32)this->slots[0].captureWidth;
-            captureVm->spriteSize.y = (f32)this->slots[0].captureHeight;
-            TH095_PHOTO_STAGE_ANM_SET_POSITION(
-                this->capturedPhotoVms[this->slots[0].captureSlot].value,
+                (f32)this->capture.height / 256.0f;
+            captureVm->spriteSize.x = (f32)this->capture.width;
+            captureVm->spriteSize.y = (f32)this->capture.height;
+            g_AnmManager->SetPosition(
+                *reinterpret_cast<AnmVmId *>(&this->capturedPhotoVms[this->capture.slot]),
                 &resultDrawBacking012);
 
-            ClearPhotoStageGlobalCaptureActive(g_PhotoStageGlobalState);
+            ClearPhotoStageGlobalCaptureActive(g_RuntimeGlobalStateOwner);
             SetPhotoStageGlobalCapturedPhotoActive(
-                g_PhotoStageGlobalState);
+                g_RuntimeGlobalStateOwner);
         }
         else if (this->captureFrame == 2)
         {
@@ -1025,153 +709,136 @@ i32 PhotoStageStateView::Update()
 
                 PhotoStageAccumulateCapturedScore(this);
 
-                if (TH095_PHOTO_STAGE_IS_RECORD_MODE())
+                if (g_RuntimeGlobalStateOwner->replayMode == REPLAY_MANAGER_RECORD)
                 {
                     if (GetPhotoStageScoreEntry(
-                            g_PhotoStageGlobalState->scoreIndex)
+                            g_RuntimeGlobalStateOwner->bestShotIndex)
                             ->attemptCount < 999999)
                     {
                         GetPhotoStageScoreEntry(
-                            g_PhotoStageGlobalState->scoreIndex)
+                            g_RuntimeGlobalStateOwner->bestShotIndex)
                             ->attemptCount++;
                     }
 
-                    this->slots[this->slots[0].captureSlot].timestamp =
-                        (i32)time(NULL);
+                    StoreCurrentTimestamp(&this->slots[this->capture.slot].timestamp);
 
                     PhotoStagePublishSlowRate(this);
-                    this->slots[this->slots[0].captureSlot].width =
-                        this->slots[0].captureWidth;
-                    this->slots[this->slots[0].captureSlot].height =
-                        this->slots[0].captureHeight;
-                    if (TH095_PHOTO_STAGE_CARD_INFO != NULL)
+                    this->slots[this->capture.slot].width =
+                        this->capture.width;
+                    this->slots[this->capture.slot].height =
+                        this->capture.height;
+                    if (g_PhotoCardInfo != NULL)
                     {
                         strcpy(
-                            this->slots[this->slots[0].captureSlot].comment,
-                            TH095_PHOTO_STAGE_CARD_INFO->text);
+                            this->slots[this->capture.slot].comment,
+                            g_PhotoCardInfo->text);
                     }
                     else
                     {
                         memset(
-                            this->slots[this->slots[0].captureSlot].comment,
-                            0, 0x50);
+                            this->slots[this->capture.slot].comment, 0,
+                            sizeof(this->slots[this->capture.slot].comment));
                     }
 
                     if (!GetPhotoStageScoreEntry(
-                             g_PhotoStageGlobalState->scoreIndex)
-                             ->bestShotLocked &&
-                        this->slots[this->slots[0].captureSlot].display.score >
+                             g_RuntimeGlobalStateOwner->bestShotIndex)
+                             ->flagBits.bestShotLocked &&
+                        this->slots[this->capture.slot].score >
                             GetPhotoStageScoreEntry(
-                                g_PhotoStageGlobalState->scoreIndex)
+                                g_RuntimeGlobalStateOwner->bestShotIndex)
                                 ->scoreBreakdown.finalScore)
                     {
                         memcpy(
                             &GetPhotoStageScoreEntry(
-                                 g_PhotoStageGlobalState->scoreIndex)
+                                 g_RuntimeGlobalStateOwner->bestShotIndex)
                                  ->scoreBreakdown,
-                            GetPhotoStageDisplayScoreBreakdown(
-                                &this->slots[this->slots[0].captureSlot].display),
+                            &this->slots[this->capture.slot].scoreBreakdown,
                             sizeof(PhotoScoreBreakdownView));
                         g_ResultSaveData->UpdateBestShotRecord(
-                            g_PhotoStageGlobalState->scoreIndex);
+                            g_RuntimeGlobalStateOwner->bestShotIndex);
 
                         GetPhotoStageBestShotRecord(
-                            g_PhotoStageGlobalState->scoreIndex)->valid = 1;
+                            g_RuntimeGlobalStateOwner->bestShotIndex)->valid = 1;
                         GetPhotoStageBestShotRecord(
-                            g_PhotoStageGlobalState->scoreIndex)->magic =
+                            g_RuntimeGlobalStateOwner->bestShotIndex)->magic =
                             0x53545342;
                         GetPhotoStageBestShotRecord(
-                            g_PhotoStageGlobalState->scoreIndex)->width =
-                            (u16)this->slots[0].captureWidth;
+                            g_RuntimeGlobalStateOwner->bestShotIndex)->width =
+                            (u16)this->capture.width;
                         GetPhotoStageBestShotRecord(
-                            g_PhotoStageGlobalState->scoreIndex)->height =
-                            (u16)this->slots[0].captureHeight;
+                            g_RuntimeGlobalStateOwner->bestShotIndex)->height =
+                            (u16)this->capture.height;
                         GetPhotoStageBestShotRecord(
-                            g_PhotoStageGlobalState->scoreIndex)->score =
-                                this->slots[this->slots[0].captureSlot]
-                                    .display.score;
+                            g_RuntimeGlobalStateOwner->bestShotIndex)->score =
+                                this->slots[this->capture.slot]
+                                    .score;
                         GetPhotoStageBestShotRecord(
-                            g_PhotoStageGlobalState->scoreIndex)->group =
+                            g_RuntimeGlobalStateOwner->bestShotIndex)->group =
                                 (u16)(g_SelectedScene->group + 1);
                         GetPhotoStageBestShotRecord(
-                            g_PhotoStageGlobalState->scoreIndex)->scene =
+                            g_RuntimeGlobalStateOwner->bestShotIndex)->scene =
                                 (u16)(g_SelectedScene->scene + 1);
-#ifdef DIFFBUILD
                         GetPhotoStageBestShotRecord(
-                            g_PhotoStageGlobalState->scoreIndex)->type = 2;
-#else
-                        GetPhotoStageBestShotRecord(
-                            g_PhotoStageGlobalState->scoreIndex)->payloadFormat =
+                            g_RuntimeGlobalStateOwner->bestShotIndex)->payloadFormat =
                             RESULT_BEST_SHOT_PAYLOAD_COMMENT_AND_COMPRESSED_PIXELS;
-#endif
                         GetPhotoStageBestShotRecord(
-                            g_PhotoStageGlobalState->scoreIndex)->version =
+                            g_RuntimeGlobalStateOwner->bestShotIndex)->version =
                             0x102;
                         GetPhotoStageBestShotRecord(
-                            g_PhotoStageGlobalState->scoreIndex)
+                            g_RuntimeGlobalStateOwner->bestShotIndex)
                             ->componentCount =
-                            (u8)((reinterpret_cast<PhotoStageTextureEntry *>(
-                                      this->anm->textures)
-                                      [this->slots[0].captureSlot]
+                            (u8)((this->anm->textures
+                                      [this->capture.slot]
                                           .bytesPerPixel == 4) +
                                 2);
                         GetPhotoStageScoreEntry(
-                            g_PhotoStageGlobalState->scoreIndex)->bestShotSlowRate =
-                            this->slots[this->slots[0].captureSlot].slowRate;
+                            g_RuntimeGlobalStateOwner->bestShotIndex)->bestShotSlowRate =
+                            this->slots[this->capture.slot].slowRate;
                         GetPhotoStageScoreEntry(
-                            g_PhotoStageGlobalState->scoreIndex)->captureTime =
-                            this->slots[this->slots[0].captureSlot].timestamp;
-                        if (TH095_PHOTO_STAGE_CARD_INFO != NULL)
+                            g_RuntimeGlobalStateOwner->bestShotIndex)->captureTime =
+                            this->slots[this->capture.slot].timestamp;
+                        if (g_PhotoCardInfo != NULL)
                         {
                             strcpy(
                                 GetPhotoStageBestShotRecord(
-                                    g_PhotoStageGlobalState->scoreIndex)
+                                    g_RuntimeGlobalStateOwner->bestShotIndex)
                                     ->comment,
-                                TH095_PHOTO_STAGE_CARD_INFO->text);
+                                g_PhotoCardInfo->text);
                         }
                         else
                         {
                             memset(
                                 GetPhotoStageBestShotRecord(
-                                    g_PhotoStageGlobalState->scoreIndex)
+                                    g_RuntimeGlobalStateOwner->bestShotIndex)
                                     ->comment,
                                 0, 0x50);
                         }
 
-                        if (this->slots[0].captureSlot != 10)
+                        if (this->capture.slot != 10)
                         {
                             GetPhotoStageBestShotRecord(
-                                g_PhotoStageGlobalState->scoreIndex)
-                                ->photoIndex = this->slots[0].captureSlot;
+                                g_RuntimeGlobalStateOwner->bestShotIndex)
+                                ->photoIndex = this->capture.slot;
                         }
                         else
                         {
                             GetPhotoStageBestShotRecord(
-                                g_PhotoStageGlobalState->scoreIndex)
+                                g_RuntimeGlobalStateOwner->bestShotIndex)
                                 ->photoIndex = -1;
                             this->CapturePhotoPixels(
-                                this->slots[0].captureSlot);
+                                this->capture.slot);
                         }
                     }
                 }
 
-#ifdef DIFFBUILD
-                g_PhotoStageEffectManager->CommitCapturedObjects();
-                g_PhotoStageBulletManager->ClearCapturedBullets();
-#else
-                PhotoEffectManagerView::CheckCollisionStored(
-                    TH095_RUNTIME_GLOBAL_PTR(
-                        PhotoEffectManagerView, g_RuntimeEffectManagerOwner));
-                TH095_RUNTIME_GLOBAL_PTR(
-                    PhotoBulletManagerView, g_RuntimeBulletManagerOwner)
-                    ->ClearCapturedBullets();
-#endif
+                PhotoEffectManagerView::CheckCollisionStored(g_PhotoEffectManager);
+                g_PhotoBulletManager->ClearCapturedBullets();
             }
         }
         else if (this->captureFrame == 10)
         {
             if (this->waitingForTexture == 0 &&
-                this->slots[0].captureSlot != 10)
+                this->capture.slot != 10)
             {
                 PhotoStageInterruptCurrentEntryPhase(
                     this, resultDrawFrameIndex000);
@@ -1180,31 +847,27 @@ i32 PhotoStageStateView::Update()
         else if (this->captureFrame == 35)
         {
             if (this->waitingForTexture == 0 &&
-                this->slots[0].captureSlot != 10)
+                this->capture.slot != 10)
             {
-                entryIndex = PhotoStagePlayer()->camera.photoIndex - 1;
-                TH095_PHOTO_STAGE_ANM_SET_INTERRUPT(
-                    this->slots[0].entryVms[entryIndex].value, 1);
+                entryIndex = g_RuntimePlayerOwner->camera.GetPhotoIndex() - 1;
+                g_AnmManager->SetInterrupt(
+                    *reinterpret_cast<AnmVmId *>(&this->capture.entryVms[entryIndex]), 1);
 
-                frame35Vm =
-                    TH095_PHOTO_STAGE_ANM_GET_VM(
-                        this->capturedPhotoVms[this->slots[0].captureSlot]
-                            .value);
+                frame35Vm = g_AnmManager->GetVm(
+                    *reinterpret_cast<AnmVmId *>(&this->capturedPhotoVms[this->capture.slot]));
                 PhotoStageInitFrame35Position(
                     &frame35Position,
                     (-frame35Vm->spriteSize.y * 0.4f) / 2.0f);
                 Rotate(&frame35Position, &frame35Position, frame35Vm->rotation.z);
                 frame35Position += frame35Vm->position;
-                this->slots[0].entryVms[entryIndex] =
-                    g_PhotoStageSupervisor->photoAnm->CreateVmAtScreen(
-                        10, &frame35Position);
+                *reinterpret_cast<AnmVmId *>(&this->capture.entryVms[entryIndex]) =
+                    g_PhotoFrontManager->frontAnm->CreateVmAtScreen(10, &frame35Position);
                 frame35Position.y -= 6.0f;
-                g_PhotoStageSupervisor->photoAnm->CreateVmAtScreen(
-                    11, &frame35Position);
+                g_PhotoFrontManager->frontAnm->CreateVmAtScreen(11, &frame35Position);
             }
 
             ClearPhotoStageGlobalCapturedPhotoActive(
-                g_PhotoStageGlobalState);
+                g_RuntimeGlobalStateOwner);
             this->flags &= ~PHOTO_STAGE_CAPTURING;
         }
 
@@ -1221,12 +884,12 @@ i32 PhotoStageStateView::Update()
 
     if (this->playerPassed == 0)
     {
-        if (this->boundaryY + 32.0f >
-                PhotoStagePlayer()->playerPosition.y &&
-            ((this->boundaryX < 320.0f &&
-              PhotoStagePlayer()->playerPosition.x < 0.0f) ||
-             (this->boundaryX >= 320.0f &&
-              PhotoStagePlayer()->playerPosition.x >= 0.0f)))
+        if (this->displayBoundary.y + 32.0f >
+                g_RuntimePlayerOwner->playerPosition.y &&
+            ((this->displayBoundary.x < 320.0f &&
+              g_RuntimePlayerOwner->playerPosition.x < 0.0f) ||
+             (this->displayBoundary.x >= 320.0f &&
+              g_RuntimePlayerOwner->playerPosition.x >= 0.0f)))
         {
             this->flags |= PHOTO_STAGE_PLAYER_PASSED;
             fadeVm1 = this->displayVms;
@@ -1239,12 +902,12 @@ i32 PhotoStageStateView::Update()
             }
         }
     }
-    else if (!(this->boundaryY + 32.0f >
-                   PhotoStagePlayer()->playerPosition.y &&
-               ((this->boundaryX < 320.0f &&
-                 PhotoStagePlayer()->playerPosition.x < 0.0f) ||
-                (this->boundaryX >= 320.0f &&
-                 PhotoStagePlayer()->playerPosition.x >= 0.0f))))
+    else if (!(this->displayBoundary.y + 32.0f >
+                   g_RuntimePlayerOwner->playerPosition.y &&
+               ((this->displayBoundary.x < 320.0f &&
+                 g_RuntimePlayerOwner->playerPosition.x < 0.0f) ||
+                (this->displayBoundary.x >= 320.0f &&
+                 g_RuntimePlayerOwner->playerPosition.x >= 0.0f))))
     {
         this->flags &= ~PHOTO_STAGE_PLAYER_PASSED;
         fadeVm2 = this->displayVms;
@@ -1290,11 +953,7 @@ i32 PhotoStageStateView::Update()
 
 i32 __fastcall UpdatePhotoStage(PhotoStageStateView *stage)
 {
-#if defined(TH095_MATCH_EXACT)
-    if (((g_PhotoStageGlobalState->flags >> 2) & 1) != 0)
-#else
-    if (g_PhotoStageGlobalState->gameplayLoadActive != 0)
-#endif
+    if (g_RuntimeGlobalStateOwner->gameplayLoadActive != 0)
     {
         return 1;
     }
@@ -1303,7 +962,7 @@ i32 __fastcall UpdatePhotoStage(PhotoStageStateView *stage)
 
 i32 PhotoStageStateView::SavePhoto(
     i32 slotIndex, const Float3 *position, i32 width, i32 height,
-    i32 score, const i32 *scoreData)
+    i32 score, const PhotoScoreBreakdownView *scoreData)
 {
     PhotoStageSaveLocals locals;
 
@@ -1313,16 +972,16 @@ i32 PhotoStageStateView::SavePhoto(
     }
 
     this->flags |= PHOTO_STAGE_CAPTURING;
-    locals.globalState = g_PhotoStageGlobalState;
-    locals.globalState->flags |= 1;
+    locals.globalState = g_RuntimeGlobalStateOwner;
+    locals.globalState->captureActive = 1;
     this->captureFrame = 0;
     *this->GetCapturePosition() = *position;
     this->GetCaptureWidth() = width;
     this->GetCaptureHeight() = height;
     this->GetCaptureSlot() = slotIndex;
 
-    if (PhotoStagePlayer()->playerPosition.y < 224.0f &&
-        PhotoStagePlayer()->playerPosition.x < 0.0f)
+    if (g_RuntimePlayerOwner->playerPosition.y < 224.0f &&
+        g_RuntimePlayerOwner->playerPosition.x < 0.0f)
     {
         locals.photoX = 352.0f;
     }
@@ -1347,7 +1006,7 @@ i32 PhotoStageStateView::SavePhoto(
         440.0f - (f32)(slotIndex % 5) * 80.0f;
     locals.entryPosition.z = 0.0f;
 
-    this->slots[slotIndex].display.Build(
+    this->slots[slotIndex].Build(
         score, &locals.photoPosition,
         slotIndex == 10 ? NULL : &locals.entryPosition,
         scoreData);
@@ -1362,36 +1021,35 @@ i32 PhotoStageStateView::CapturePhotoPixels(i32 photoIndex)
     locals.allocationSize =
         GetPhotoStagePixelCount(
             (u32)g_ResultSaveData
-                ->bestShotRecords[g_PhotoStageGlobalState->scoreIndex]
+                ->bestShotRecords[g_RuntimeGlobalStateOwner->bestShotIndex]
                 .width,
             (u32)g_ResultSaveData
-                ->bestShotRecords[g_PhotoStageGlobalState->scoreIndex]
+                ->bestShotRecords[g_RuntimeGlobalStateOwner->bestShotIndex]
                 .height) *
         (u32)g_ResultSaveData
-            ->bestShotRecords[g_PhotoStageGlobalState->scoreIndex]
+            ->bestShotRecords[g_RuntimeGlobalStateOwner->bestShotIndex]
             .componentCount;
-    locals.record = reinterpret_cast<PhotoStageBestShotRecord *>(
-        &g_ResultSaveData
-             ->bestShotRecords[g_PhotoStageGlobalState->scoreIndex]);
+    locals.record = &g_ResultSaveData
+        ->bestShotRecords[g_RuntimeGlobalStateOwner->bestShotIndex];
     locals.record->pixelData =
         reinterpret_cast<u8 *>(malloc(locals.allocationSize));
 
-    reinterpret_cast<PhotoStageTextureEntry *>(this->anm->textures)
+    this->anm->textures
         [photoIndex]
             .texture->GetSurfaceLevel(0, &locals.surface);
     locals.surface->LockRect(&locals.lockedRect, NULL, 0);
 
     locals.destination = g_ResultSaveData
-        ->bestShotRecords[g_PhotoStageGlobalState->scoreIndex]
+        ->bestShotRecords[g_RuntimeGlobalStateOwner->bestShotIndex]
         .pixelData;
     if (g_ResultSaveData
-            ->bestShotRecords[g_PhotoStageGlobalState->scoreIndex]
+            ->bestShotRecords[g_RuntimeGlobalStateOwner->bestShotIndex]
             .componentCount == 3)
     {
         for (locals.y = 0;
              locals.y <
                  (i32)g_ResultSaveData
-                     ->bestShotRecords[g_PhotoStageGlobalState->scoreIndex]
+                     ->bestShotRecords[g_RuntimeGlobalStateOwner->bestShotIndex]
                      .height;
              locals.y++)
         {
@@ -1401,7 +1059,7 @@ i32 PhotoStageStateView::CapturePhotoPixels(i32 photoIndex)
             for (locals.x = 0;
                  locals.x <
                      (i32)g_ResultSaveData
-                         ->bestShotRecords[g_PhotoStageGlobalState->scoreIndex]
+                         ->bestShotRecords[g_RuntimeGlobalStateOwner->bestShotIndex]
                          .width;
                  locals.x++, locals.source += 4, locals.destination += 3)
             {
@@ -1416,7 +1074,7 @@ i32 PhotoStageStateView::CapturePhotoPixels(i32 photoIndex)
         for (locals.y = 0;
              locals.y <
                  (i32)g_ResultSaveData
-                     ->bestShotRecords[g_PhotoStageGlobalState->scoreIndex]
+                     ->bestShotRecords[g_RuntimeGlobalStateOwner->bestShotIndex]
                      .height;
              locals.y++)
         {
@@ -1426,7 +1084,7 @@ i32 PhotoStageStateView::CapturePhotoPixels(i32 photoIndex)
             for (locals.x = 0;
                  locals.x <
                      (i32)g_ResultSaveData
-                         ->bestShotRecords[g_PhotoStageGlobalState->scoreIndex]
+                         ->bestShotRecords[g_RuntimeGlobalStateOwner->bestShotIndex]
                          .width;
                  locals.x++, locals.source += 2, locals.destination += 2)
             {
@@ -1443,5 +1101,3 @@ i32 PhotoStageStateView::CapturePhotoPixels(i32 photoIndex)
 }
 
 } // namespace th095
-
-#endif // TH095_MATCH_EXACT

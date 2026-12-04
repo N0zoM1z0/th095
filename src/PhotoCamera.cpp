@@ -1,24 +1,20 @@
 #include "Background.hpp"
-#include "PhotoCamera.hpp"
+#include "PhotoGamePlayer.hpp"
 #include "PhotoCameraBulletEmission.inl"
 #include "PhotoBulletManager.hpp"
 #include "PhotoEnemy.hpp"
 #include "PhotoEnemyManager.hpp"
 #include "PhotoGameTask.hpp"
 #include "GameplayGlobals.hpp"
-#ifndef DIFFBUILD
-#include "InputRuntime.hpp"
-#endif
+#include "Global.hpp"
+#include "ControllerInputSlot.hpp"
 #include "PhotoEffectRuntime.hpp"
 #include "SoundPlayer.hpp"
-#if !defined(TH095_MATCH_EXACT) && !defined(DIFFBUILD)
-#include "ScoreData.hpp"
 #include "PhotoStage.hpp"
-#endif
+#include "PhotoScoreFlags.hpp"
+
 namespace th095
 {
-
-#include "PhotoCameraPlayerEmission.inl"
 
 struct PhotoAnmVmIdValue
 {
@@ -29,10 +25,6 @@ struct PhotoAnmVmIdValue
         this->value = value;
     }
 };
-
-#if defined(TH095_MATCH_EXACT) || defined(DIFFBUILD)
-#include "PhotoCameraStageEmission.inl"
-#endif
 
 static __forceinline const AnmVmId &PhotoAnmId(const i32 &value)
 {
@@ -69,45 +61,6 @@ static inline SoundPlayer *PhotoSoundPlayer()
     return &g_SoundPlayer;
 }
 
-extern PhotoEnemyManagerView *g_PhotoRuntime;
-extern PhotoGameTaskView *g_PhotoGlobalState;
-extern PhotoBulletManagerView *g_PhotoBulletManager;
-extern PhotoEffectManagerView *g_PhotoEffectManager;
-#ifndef DIFFBUILD
-#define g_PhotoRuntime \
-    TH095_RUNTIME_GLOBAL_PTR(PhotoEnemyManagerView, g_RuntimeEnemyManagerOwner)
-#define g_PhotoEffectManager \
-    TH095_RUNTIME_GLOBAL_PTR(PhotoEffectManagerView, g_RuntimeEffectManagerOwner)
-#endif
-extern PhotoStageStateView *g_PhotoStageState;
-#ifndef DIFFBUILD
-#define g_PhotoStageState \
-    TH095_RUNTIME_GLOBAL_PTR(PhotoStageStateView, g_RuntimeStageStateOwner)
-#endif
-extern u16 g_PhotoInput;
-extern u16 g_PhotoInputPressed;
-#ifndef DIFFBUILD
-#define g_PhotoInput (RuntimeHistoryCurrent())
-#define g_PhotoInputPressed (RuntimeHistoryPressed())
-#endif
-
-#ifndef DIFFBUILD
-#define g_PhotoBulletManager \
-    TH095_RUNTIME_GLOBAL_PTR(PhotoBulletManagerView, g_RuntimeBulletManagerOwner)
-#define g_PhotoGame \
-    TH095_RUNTIME_GLOBAL_PTR(PhotoGameStateView, g_RuntimePlayerOwner)
-#define g_PhotoGlobalState \
-    TH095_RUNTIME_GLOBAL_PTR(PhotoGameTaskView, g_RuntimeGlobalStateOwner)
-#endif
-
-#define TH095_PHOTO_CAMERA_PLAYER_STORAGE() \
-    reinterpret_cast<PhotoPlayerRuntimeView *>(g_PhotoGame)
-#define TH095_PHOTO_CAMERA_PLAYER_EFFECT_ANM() \
-    reinterpret_cast<PhotoAnmLoadedView *>( \
-        TH095_PHOTO_CAMERA_PLAYER_STORAGE()->effectAnm)
-
-#define PHOTO_SOUND_SUPPRESSED (g_PhotoGlobalState->photoSoundSuppressed)
-
 Float3 *__fastcall PhotoToScreen(Float3 *output, const Float3 *position);
 f32 NormalizeAngle(f32 angle);
 
@@ -127,28 +80,6 @@ enum PhotoCameraFlags
 #define PHOTO_CAMERA_FOCUSED(flags) (((flags) >> 1) & 1)
 #define PHOTO_CAMERA_TARGET_FRAME_ACTIVE(flags) (((flags) >> 2) & 1)
 #define PHOTO_CAMERA_TARGET_SOUND_PLAYED(flags) (((flags) >> 6) & 1)
-
-#if defined(TH095_MATCH_EXACT) || defined(DIFFBUILD)
-enum PhotoScoreFlags
-{
-    PHOTO_SCORE_ENEMY = 1 << 0,
-    PHOTO_SCORE_SELF = 1 << 1,
-    PHOTO_SCORE_TWO_SHOT = 1 << 2,
-    PHOTO_SCORE_BOSS_RATE = 1 << 3,
-    PHOTO_SCORE_NEARBY = 1 << 4,
-    PHOTO_SCORE_COLOR_1 = 1 << 6,
-    PHOTO_SCORE_COLOR_2 = 1 << 7,
-    PHOTO_SCORE_COLOR_3 = 1 << 8,
-    PHOTO_SCORE_COLOR_4 = 1 << 9,
-    PHOTO_SCORE_COLOR_5 = 1 << 10,
-    PHOTO_SCORE_COLOR_6 = 1 << 11,
-    PHOTO_SCORE_COLOR_7 = 1 << 12,
-    PHOTO_SCORE_COLORFUL = 1 << 13,
-    PHOTO_SCORE_RAINBOW = 1 << 14,
-    PHOTO_SCORE_EMPTY = 1 << 15,
-    PHOTO_SCORE_NO_BULLETS = 1 << 16,
-};
-#endif
 
 enum PhotoViewfinderDirection
 {
@@ -223,14 +154,10 @@ static inline u32 PhotoEitherFlag(u32 left, u32 right)
     return left | right;
 }
 
-f32 PhotoGameStateView::AngleToPoint(const Float3 *point)
+f32 PhotoGameUpdateView::AngleToPoint(const Float3 *point)
 {
-    f32 deltaX = point->x -
-                 reinterpret_cast<PhotoPlayerRuntimeView *>(this)
-                     ->playerPosition.x;
-    f32 deltaY = point->y -
-                 reinterpret_cast<PhotoPlayerRuntimeView *>(this)
-                     ->playerPosition.y;
+    f32 deltaX = point->x - this->playerPosition.x;
+    f32 deltaY = point->y - this->playerPosition.y;
 
     if (deltaY == 0.0f && deltaX == 0.0f)
     {
@@ -268,31 +195,11 @@ void PhotoCameraState::BeginCapture()
         TH095_PHOTO_ANM_MARK_DELETE(this->vmIds[10].value);
         this->vmIds[10].value = PreservePhotoId(0);
     }
-    if (PHOTO_SOUND_SUPPRESSED == 0)
+    if (g_RuntimeGlobalStateOwner->photoSoundSuppressed == 0)
     {
         PhotoSoundPlayer()->PlaySoundByIdx(SOUND_CAMERA_FOCUS, 0);
     }
 }
-
-#ifdef TH095_MATCH_EXACT
-#define TH095_PHOTO_INPUT_UP 0x10
-#define TH095_PHOTO_INPUT_DOWN 0x20
-#define TH095_PHOTO_INPUT_LEFT 0x40
-#define TH095_PHOTO_INPUT_RIGHT 0x80
-#define TH095_PHOTO_INPUT_UP_LEFT 0x50
-#define TH095_PHOTO_INPUT_DOWN_LEFT 0x60
-#define TH095_PHOTO_INPUT_UP_RIGHT 0x90
-#define TH095_PHOTO_INPUT_DOWN_RIGHT 0xa0
-#else
-#define TH095_PHOTO_INPUT_UP TH_BUTTON_UP
-#define TH095_PHOTO_INPUT_DOWN TH_BUTTON_DOWN
-#define TH095_PHOTO_INPUT_LEFT TH_BUTTON_LEFT
-#define TH095_PHOTO_INPUT_RIGHT TH_BUTTON_RIGHT
-#define TH095_PHOTO_INPUT_UP_LEFT TH_BUTTON_UP_LEFT
-#define TH095_PHOTO_INPUT_DOWN_LEFT TH_BUTTON_DOWN_LEFT
-#define TH095_PHOTO_INPUT_UP_RIGHT TH_BUTTON_UP_RIGHT
-#define TH095_PHOTO_INPUT_DOWN_RIGHT TH_BUTTON_DOWN_RIGHT
-#endif
 
 void PhotoCameraState::UpdateViewfinder()
 {
@@ -309,35 +216,35 @@ void PhotoCameraState::UpdateViewfinder()
     locals.offsetX = 0.0f;
     locals.offsetY = 0.0f;
 
-    if (PhotoInputMask(g_PhotoInput, TH095_PHOTO_INPUT_UP_LEFT) == TH095_PHOTO_INPUT_UP_LEFT)
+    if (PhotoInputMask(g_ControllerInputSlots[0].replayHistory.current, TH_BUTTON_UP_LEFT) == TH_BUTTON_UP_LEFT)
     {
         locals.direction = PHOTO_DIRECTION_UP_LEFT;
     }
-    else if (PhotoInputMask(g_PhotoInput, TH095_PHOTO_INPUT_DOWN_LEFT) == TH095_PHOTO_INPUT_DOWN_LEFT)
+    else if (PhotoInputMask(g_ControllerInputSlots[0].replayHistory.current, TH_BUTTON_DOWN_LEFT) == TH_BUTTON_DOWN_LEFT)
     {
         locals.direction = PHOTO_DIRECTION_DOWN_LEFT;
     }
-    else if (PhotoInputMask(g_PhotoInput, TH095_PHOTO_INPUT_UP_RIGHT) == TH095_PHOTO_INPUT_UP_RIGHT)
+    else if (PhotoInputMask(g_ControllerInputSlots[0].replayHistory.current, TH_BUTTON_UP_RIGHT) == TH_BUTTON_UP_RIGHT)
     {
         locals.direction = PHOTO_DIRECTION_UP_RIGHT;
     }
-    else if (PhotoInputMask(g_PhotoInput, TH095_PHOTO_INPUT_DOWN_RIGHT) == TH095_PHOTO_INPUT_DOWN_RIGHT)
+    else if (PhotoInputMask(g_ControllerInputSlots[0].replayHistory.current, TH_BUTTON_DOWN_RIGHT) == TH_BUTTON_DOWN_RIGHT)
     {
         locals.direction = PHOTO_DIRECTION_DOWN_RIGHT;
     }
-    else if (PhotoInputMask(g_PhotoInput, TH095_PHOTO_INPUT_DOWN) != 0)
+    else if (PhotoInputMask(g_ControllerInputSlots[0].replayHistory.current, TH_BUTTON_DOWN) != 0)
     {
         locals.direction = PHOTO_DIRECTION_DOWN;
     }
-    else if (PhotoInputMask(g_PhotoInput, TH095_PHOTO_INPUT_UP) != 0)
+    else if (PhotoInputMask(g_ControllerInputSlots[0].replayHistory.current, TH_BUTTON_UP) != 0)
     {
         locals.direction = PHOTO_DIRECTION_UP;
     }
-    else if (PhotoInputMask(g_PhotoInput, TH095_PHOTO_INPUT_LEFT) != 0)
+    else if (PhotoInputMask(g_ControllerInputSlots[0].replayHistory.current, TH_BUTTON_LEFT) != 0)
     {
         locals.direction = PHOTO_DIRECTION_LEFT;
     }
-    else if (PhotoInputMask(g_PhotoInput, TH095_PHOTO_INPUT_RIGHT) != 0)
+    else if (PhotoInputMask(g_ControllerInputSlots[0].replayHistory.current, TH_BUTTON_RIGHT) != 0)
     {
         locals.direction = PHOTO_DIRECTION_RIGHT;
     }
@@ -398,9 +305,9 @@ void PhotoCameraState::UpdateViewfinder()
         this->viewfinderPosition.y = 436.0f;
     }
 
-    this->viewfinderSize.x = this->charge * 160.0f + 48.0f;
+    this->viewfinderSize.x = this->charge * 160.0f + 96.0f;
     this->viewfinderSize.y =
-        (this->charge * 160.0f + 48.0f) * 0.75f;
+        (this->charge * 160.0f + 96.0f) * 0.75f;
     this->viewfinderSize.z = 0.0f;
 
     PhotoToScreen(&locals.screenPosition, &this->viewfinderPosition);
@@ -440,18 +347,18 @@ void PhotoCameraState::UpdateViewfinder()
         this->vmIds[6].value,
         PhotoToScreen(&locals.screenPosition, &this->viewfinderPosition));
 }
-#undef TH095_PHOTO_INPUT_DOWN_RIGHT
-#undef TH095_PHOTO_INPUT_UP_RIGHT
-#undef TH095_PHOTO_INPUT_DOWN_LEFT
-#undef TH095_PHOTO_INPUT_UP_LEFT
-#undef TH095_PHOTO_INPUT_RIGHT
-#undef TH095_PHOTO_INPUT_LEFT
-#undef TH095_PHOTO_INPUT_DOWN
-#undef TH095_PHOTO_INPUT_UP
+#undef TH_BUTTON_DOWN_RIGHT
+#undef TH_BUTTON_UP_RIGHT
+#undef TH_BUTTON_DOWN_LEFT
+#undef TH_BUTTON_UP_LEFT
+#undef TH_BUTTON_RIGHT
+#undef TH_BUTTON_LEFT
+#undef TH_BUTTON_DOWN
+#undef TH_BUTTON_UP
 
 u32 PhotoCameraState::TakePhoto()
 {
-    i32 scoreData[8];
+    PhotoScoreBreakdownView scoreData;
 
     TH095_PHOTO_ANM_MARK_DELETE(this->vmIds[2].value);
     TH095_PHOTO_ANM_MARK_DELETE(this->vmIds[3].value);
@@ -459,12 +366,12 @@ u32 PhotoCameraState::TakePhoto()
     TH095_PHOTO_ANM_MARK_DELETE(this->vmIds[5].value);
     TH095_PHOTO_ANM_MARK_DELETE(this->vmIds[6].value);
 
-    scoreData[3] = g_PhotoBulletManager->CountNearbyTargets(
+    scoreData.nearbyTargetCount = g_PhotoBulletManager->CountNearbyTargets(
         reinterpret_cast<PhotoBulletVector *>(
-            &TH095_PHOTO_CAMERA_PLAYER_STORAGE()->playerPosition),
+            &g_RuntimePlayerOwner->playerPosition),
         22.0f);
-    scoreData[3] += g_PhotoEffectManager->CountNearbyTargets(
-        &TH095_PHOTO_CAMERA_PLAYER_STORAGE()->playerPosition, 22.0f);
+    scoreData.nearbyTargetCount += g_PhotoEffectManager->CountNearbyTargets(
+        &g_RuntimePlayerOwner->playerPosition, 22.0f);
 
     this->CalculatePhotoScore(
         g_PhotoBulletManager->CapturePhotoTargets(
@@ -472,8 +379,8 @@ u32 PhotoCameraState::TakePhoto()
                 &this->viewfinderPosition),
             reinterpret_cast<PhotoBulletVector *>(
                 &this->viewfinderSize)),
-        scoreData,
-        g_PhotoRuntime->CountPhotoTargets(
+        &scoreData,
+        g_PhotoEnemyManager->CountPhotoTargets(
             &this->viewfinderPosition, &this->viewfinderSize),
         g_PhotoEffectManager->CountPhotoTargets(
             &this->viewfinderPosition, &this->viewfinderSize));
@@ -483,7 +390,7 @@ u32 PhotoCameraState::TakePhoto()
         g_PhotoStageState->SavePhoto(
             this->photoIndex, &this->viewfinderPosition,
             (i32)this->viewfinderSize.x, (i32)this->viewfinderSize.y,
-            scoreData[0], scoreData);
+            scoreData.finalScore, &scoreData);
         this->photoIndex++;
     }
     else
@@ -491,7 +398,7 @@ u32 PhotoCameraState::TakePhoto()
         g_PhotoStageState->SavePhoto(
             10, &this->viewfinderPosition,
             (i32)this->viewfinderSize.x, (i32)this->viewfinderSize.y,
-            scoreData[0], scoreData);
+            scoreData.finalScore, &scoreData);
     }
 
     this->photosTaken++;
@@ -504,9 +411,9 @@ u32 PhotoCameraState::TakePhoto()
     {
         this->charge = 0.0f;
         this->mode = PHOTO_CAMERA_DISABLED;
-        TH095_PHOTO_CAMERA_PLAYER_STORAGE()->mode =
+        g_RuntimePlayerOwner->mode =
             PHOTO_PLAYER_MODE_PHOTO_LIMIT_TRANSITION;
-        TH095_PHOTO_CAMERA_PLAYER_STORAGE()->completionTimer = 0;
+        g_RuntimePlayerOwner->completionTimer = 0;
     }
     else
     {
@@ -515,25 +422,25 @@ u32 PhotoCameraState::TakePhoto()
     g_AnmGameSpeed = 1.0f;
     this->modeTimer = 0;
     PhotoSoundPlayer()->StopSoundByIdx(SOUND_CAMERA_FOCUS);
-    if (PHOTO_SOUND_SUPPRESSED == 0)
+    if (g_RuntimeGlobalStateOwner->photoSoundSuppressed == 0)
     {
-        PhotoSoundPlayer()->PlaySoundByIdx(static_cast<SoundIdx>(0x29), 0);
+        PhotoSoundPlayer()->PlaySoundByIdx(SOUND_TAKE_PHOTO, 0);
     }
     return this->flags & PHOTO_FLAG_ALTERNATE_CAPTURE;
 }
 
 void PhotoCameraState::CancelCapture()
 {
-    i32 scoreData[8];
+    PhotoScoreBreakdownView scoreData;
 
     TH095_PHOTO_ANM_MARK_DELETE(this->vmIds[2].value);
     TH095_PHOTO_ANM_MARK_DELETE(this->vmIds[3].value);
     TH095_PHOTO_ANM_MARK_DELETE(this->vmIds[4].value);
     TH095_PHOTO_ANM_MARK_DELETE(this->vmIds[5].value);
     TH095_PHOTO_ANM_MARK_DELETE(this->vmIds[6].value);
-    memset(scoreData, 0, sizeof(scoreData));
+    memset(&scoreData, 0, sizeof(scoreData));
     g_PhotoStageState->SavePhoto(
-        10, &this->viewfinderPosition, 0, 0, 0, scoreData);
+        10, &this->viewfinderPosition, 0, 0, 0, &scoreData);
     this->charge = 0.5f;
     g_AnmGameSpeed = 1.0f;
     this->modeTimer = 0;
@@ -549,16 +456,8 @@ struct PhotoScoreCameraFlagBits
     u32 alternateCapture : 1;
 };
 
-struct PhotoScoreDataFlagBits
-{
-    u32 enemy : 1;
-    u32 self : 1;
-    u32 noBullets : 1;
-    u32 bossRate : 1;
-};
-
 i32 PhotoCameraState::CalculatePhotoScore(
-    PhotoBulletView *bulletTargets, i32 *scoreData,
+    PhotoBulletView *bulletTargets, PhotoScoreBreakdownView *scoreData,
     i32 runtimeTargets, i32 stageTargets)
 {
     struct PhotoScoreLocals
@@ -577,15 +476,15 @@ i32 PhotoCameraState::CalculatePhotoScore(
         i32 totalScore;
     } locals;
 
-    locals.preservedNearbyTargets = scoreData[3];
-    memset(scoreData, 0, sizeof(i32) * 8);
-    scoreData[3] = locals.preservedNearbyTargets;
+    locals.preservedNearbyTargets = scoreData->nearbyTargetCount;
+    memset(scoreData, 0, sizeof(*scoreData));
+    scoreData->nearbyTargetCount = locals.preservedNearbyTargets;
     locals.totalScore = 0;
     locals.firstBullet = bulletTargets;
-    scoreData[2] = 0;
+    scoreData->capturedBulletCount = 0;
     while (bulletTargets != NULL)
     {
-        scoreData[2]++;
+        scoreData->capturedBulletCount++;
         if (bulletTargets->vm.loadedSprite == NULL ||
             bulletTargets->vm.loadedSprite->widthPx <= 8.0f)
         {
@@ -621,16 +520,16 @@ i32 PhotoCameraState::CalculatePhotoScore(
 
     locals.totalScore += runtimeTargets * 170;
     locals.totalScore += stageTargets * 10;
-    scoreData[1] = locals.totalScore;
+    scoreData->baseScore = locals.totalScore;
 
     reinterpret_cast<PhotoScoreCameraFlagBits *>(&this->flags)
         ->alternateCapture =
         this->CountPhotoTargets(&locals.closestDistance, &locals.bossRate) != 0;
-    reinterpret_cast<PhotoScoreDataFlagBits *>(&scoreData[7])->enemy =
+    scoreData->enemyPhotographed =
         reinterpret_cast<PhotoScoreCameraFlagBits *>(&this->flags)
             ->alternateCapture;
 
-    *reinterpret_cast<f32 *>(&scoreData[5]) =
+    scoreData->enemyDistanceMultiplier =
         locals.closestDistance >= 96.0f
             ? 1.2f
             : (locals.closestDistance <= 8.0f
@@ -638,9 +537,9 @@ i32 PhotoCameraState::CalculatePhotoScore(
                    : 2.0f -
                          ((locals.closestDistance - 8.0f) / 88.0f) * 0.8f);
 
-    reinterpret_cast<PhotoScoreDataFlagBits *>(&scoreData[7])->bossRate =
+    scoreData->bossRateApplied =
         locals.bossRate > 0.0f;
-    *reinterpret_cast<f32 *>(&scoreData[6]) =
+    scoreData->bossRateMultiplier =
         locals.bossRate >= 0.8f
             ? 1.5f
             : locals.bossRate * 0.3f / 0.8f + 1.2f;
@@ -658,7 +557,7 @@ i32 PhotoCameraState::CalculatePhotoScore(
     bounds.playerHalfHeight = 16.0f;
     bounds.playerHalfWidth = 16.0f;
     bounds.playerPosition =
-        &TH095_PHOTO_CAMERA_PLAYER_STORAGE()->playerPosition;
+        &g_RuntimePlayerOwner->playerPosition;
     bounds.playerHalfWidth *= 0.5f;
     bounds.playerHalfHeight *= 0.5f;
     locals.viewfinderHalfWidth *= 0.5f;
@@ -672,41 +571,41 @@ i32 PhotoCameraState::CalculatePhotoScore(
         bounds.playerPosition->y + bounds.playerHalfHeight <=
             bounds.viewfinderPosition->y + locals.viewfinderHalfHeight) ? 1 : 0)
     {
-        scoreData[7] |= PHOTO_SCORE_SELF;
+        scoreData->scoringFlags |= PHOTO_SCORE_SELF;
     }
 
-    if (((static_cast<u32>(scoreData[7]) >> 0) & 1) != 0 &&
-        ((static_cast<u32>(scoreData[7]) >> 1) & 1) != 0)
+    if (PHOTO_SCORE_FLAG_SET(scoreData->scoringFlags, PHOTO_SCORE_ENEMY) &&
+        PHOTO_SCORE_FLAG_SET(scoreData->scoringFlags, PHOTO_SCORE_SELF))
     {
         goto score_flag_done;
     }
-    if (((static_cast<u32>(scoreData[7]) >> 0) & 1) != 0)
+    if (PHOTO_SCORE_FLAG_SET(scoreData->scoringFlags, PHOTO_SCORE_ENEMY))
     {
-        if (scoreData[2] == 0)
+        if (scoreData->capturedBulletCount == 0)
         {
-            scoreData[7] |= PHOTO_SCORE_NO_BULLETS;
+            scoreData->scoringFlags |= PHOTO_SCORE_NO_BULLETS;
             locals.totalScore += 100;
         }
     }
-    else if (((static_cast<u32>(scoreData[7]) >> 1) & 1) != 0)
+    else if (PHOTO_SCORE_FLAG_SET(scoreData->scoringFlags, PHOTO_SCORE_SELF))
     {
-        if (scoreData[2] == 0)
+        if (scoreData->capturedBulletCount == 0)
         {
-            scoreData[7] |= PHOTO_SCORE_NO_BULLETS;
+            scoreData->scoringFlags |= PHOTO_SCORE_NO_BULLETS;
             locals.totalScore += 100;
         }
     }
-    else if (scoreData[2] == 0)
+    else if (scoreData->capturedBulletCount == 0)
     {
-        scoreData[7] |= PHOTO_SCORE_EMPTY;
+        scoreData->scoringFlags |= PHOTO_SCORE_EMPTY;
     }
 score_flag_done:
 
-    if (scoreData[3] > 2)
+    if (scoreData->nearbyTargetCount > 2)
     {
-        scoreData[4] =
-            scoreData[3] >= 20 ? 2000 : scoreData[3] * 100;
-        scoreData[7] |= PHOTO_SCORE_NEARBY;
+        scoreData->nearbyTargetBonus =
+            scoreData->nearbyTargetCount >= 20 ? 2000 : scoreData->nearbyTargetCount * 100;
+        scoreData->scoringFlags |= PHOTO_SCORE_NEARBY;
     }
 
     bulletTargets = locals.firstBullet;
@@ -743,37 +642,37 @@ score_flag_done:
 
     if (locals.colorCounts[0] >= 100)
     {
-        scoreData[7] |= PHOTO_SCORE_COLOR_1 << 0;
+        scoreData->scoringFlags |= PHOTO_SCORE_COLOR_1;
         locals.totalScore += 300;
     }
     if (locals.colorCounts[1] >= 100)
     {
-        scoreData[7] |= PHOTO_SCORE_COLOR_1 << 1;
+        scoreData->scoringFlags |= PHOTO_SCORE_COLOR_2;
         locals.totalScore += 300;
     }
     if (locals.colorCounts[2] >= 100)
     {
-        scoreData[7] |= PHOTO_SCORE_COLOR_1 << 2;
+        scoreData->scoringFlags |= PHOTO_SCORE_COLOR_3;
         locals.totalScore += 300;
     }
     if (locals.colorCounts[3] >= 100)
     {
-        scoreData[7] |= PHOTO_SCORE_COLOR_1 << 3;
+        scoreData->scoringFlags |= PHOTO_SCORE_COLOR_4;
         locals.totalScore += 300;
     }
     if (locals.colorCounts[4] >= 100)
     {
-        scoreData[7] |= PHOTO_SCORE_COLOR_1 << 4;
+        scoreData->scoringFlags |= PHOTO_SCORE_COLOR_5;
         locals.totalScore += 300;
     }
     if (locals.colorCounts[5] >= 100)
     {
-        scoreData[7] |= PHOTO_SCORE_COLOR_1 << 5;
+        scoreData->scoringFlags |= PHOTO_SCORE_COLOR_6;
         locals.totalScore += 300;
     }
     if (locals.colorCounts[6] >= 100)
     {
-        scoreData[7] |= PHOTO_SCORE_COLOR_1 << 6;
+        scoreData->scoringFlags |= PHOTO_SCORE_COLOR_7;
         locals.totalScore += 300;
     }
 
@@ -786,7 +685,7 @@ score_flag_done:
     }
     if (locals.colorPresenceCount >= 3)
     {
-        scoreData[7] |= PHOTO_SCORE_COLORFUL;
+        scoreData->scoringFlags |= PHOTO_SCORE_COLORFUL;
         locals.totalScore += 900;
     }
 
@@ -799,35 +698,35 @@ score_flag_done:
     }
     if (locals.colorPresenceCount >= 7)
     {
-        scoreData[7] |= PHOTO_SCORE_RAINBOW;
+        scoreData->scoringFlags |= PHOTO_SCORE_RAINBOW;
         locals.totalScore += 2100;
     }
 
-    if (((static_cast<u32>(scoreData[7]) >> 0) & 1) != 0 &&
-        ((static_cast<u32>(scoreData[7]) >> 1) & 1) != 0)
+    if (PHOTO_SCORE_FLAG_SET(scoreData->scoringFlags, PHOTO_SCORE_ENEMY) &&
+        PHOTO_SCORE_FLAG_SET(scoreData->scoringFlags, PHOTO_SCORE_SELF))
     {
-        scoreData[7] |= PHOTO_SCORE_TWO_SHOT;
+        scoreData->scoringFlags |= PHOTO_SCORE_TWO_SHOT;
         locals.totalScore = (i32)(
             (f32)locals.totalScore *
-            *reinterpret_cast<f32 *>(&scoreData[5]) * 1.5f * 1.2f);
+            scoreData->enemyDistanceMultiplier * 1.5f * 1.2f);
     }
-    else if (((static_cast<u32>(scoreData[7]) >> 0) & 1) != 0)
+    else if (PHOTO_SCORE_FLAG_SET(scoreData->scoringFlags, PHOTO_SCORE_ENEMY))
     {
         locals.totalScore = (i32)((f32)locals.totalScore *
-            *reinterpret_cast<f32 *>(&scoreData[5]));
+            scoreData->enemyDistanceMultiplier);
     }
-    else if (((static_cast<u32>(scoreData[7]) >> 1) & 1) != 0)
+    else if (PHOTO_SCORE_FLAG_SET(scoreData->scoringFlags, PHOTO_SCORE_SELF))
     {
         locals.totalScore = (i32)((f32)locals.totalScore * 1.2f);
     }
-    if (((static_cast<u32>(scoreData[7]) >> 3) & 1) != 0)
+    if (PHOTO_SCORE_FLAG_SET(scoreData->scoringFlags, PHOTO_SCORE_BOSS_RATE))
     {
         locals.totalScore = (i32)((f32)locals.totalScore *
-            *reinterpret_cast<f32 *>(&scoreData[6]));
+            scoreData->bossRateMultiplier);
     }
     locals.totalScore =
         (i32)((f32)locals.totalScore * g_PhotoStageState->scoreMultiplier);
-    scoreData[0] = locals.totalScore - locals.totalScore % 10;
+    scoreData->finalScore = locals.totalScore - locals.totalScore % 10;
     return 0;
 }
 
@@ -848,41 +747,41 @@ i32 PhotoCameraState::CountPhotoTargets(f32 *closestDistance, f32 *bossRate)
     for (locals.enemyIndex = 0; locals.enemyIndex < 8;
          locals.enemyIndex++)
     {
-        if (g_PhotoRuntime->photoTargets[locals.enemyIndex] == NULL)
+        if (g_PhotoEnemyManager->photoTargets[locals.enemyIndex] == NULL)
         {
             continue;
         }
-        if (g_PhotoRuntime->photoTargets[locals.enemyIndex]
-                    ->hiddenFromDrawGroups != 0 ||
-            ((g_PhotoRuntime->photoTargets[locals.enemyIndex]
+        if (g_PhotoEnemyManager->photoTargets[locals.enemyIndex]
+                    ->control.hiddenFromDrawGroups != 0 ||
+            ((g_PhotoEnemyManager->photoTargets[locals.enemyIndex]
                     ->flags1 >> 5) & 1) != 0 ||
-            g_PhotoRuntime->photoTargets[locals.enemyIndex]
-                    ->showPhotoMarker != 0)
+            g_PhotoEnemyManager->photoTargets[locals.enemyIndex]
+                    ->secondaryControl.showPhotoMarker != 0)
         {
             continue;
         }
 
         if (!PhotoEnemyIsOffscreen(
-                &g_PhotoRuntime->photoTargets[locals.enemyIndex]->position))
+                &g_PhotoEnemyManager->photoTargets[locals.enemyIndex]->position))
         {
             if (PhotoRectangleContains(
-                    &g_PhotoRuntime->photoTargets[locals.enemyIndex]->position,
+                    &g_PhotoEnemyManager->photoTargets[locals.enemyIndex]->position,
                     8.0f, 8.0f, &this->viewfinderPosition,
                     this->viewfinderSize.x, this->viewfinderSize.y))
             {
                 locals.currentValue = PhotoDistance2D(
-                    &g_PhotoRuntime->photoTargets[locals.enemyIndex]->position,
+                    &g_PhotoEnemyManager->photoTargets[locals.enemyIndex]->position,
                     &this->viewfinderPosition);
                 if (locals.currentValue < locals.nearestTarget)
                 {
                     locals.nearestTarget = locals.currentValue;
                 }
-                if (g_PhotoRuntime->photoTargets[locals.enemyIndex]
+                if (g_PhotoEnemyManager->photoTargets[locals.enemyIndex]
                             ->HasActivePhotoPulse() &&
                     (locals.currentValue = PhotoRatio(
-                         g_PhotoRuntime->photoTargets[locals.enemyIndex]
+                         g_PhotoEnemyManager->photoTargets[locals.enemyIndex]
                              ->photoPulseDurationTimer.subFrame,
-                         g_PhotoRuntime->photoTargets[locals.enemyIndex]
+                         g_PhotoEnemyManager->photoTargets[locals.enemyIndex]
                              ->photoPulseTimer.subFrame),
                      locals.currentValue > locals.highestBossRate))
                 {
@@ -918,14 +817,14 @@ void PhotoCameraState::UpdateCharge()
     {
         if (this->charge < 1.0f)
         {
-            if (PhotoInputMask(g_PhotoInput, 2) != 0 &&
-                PhotoInputMask(g_PhotoInput, 1) != 0)
+            if (PhotoInputMask(g_ControllerInputSlots[0].replayHistory.current, TH_BUTTON_BOMB) != 0 &&
+                PhotoInputMask(g_ControllerInputSlots[0].replayHistory.current, TH_BUTTON_SHOOT) != 0)
             {
                 this->focusChargeFrames++;
                 if (this->focusChargeFrames >= 5)
                 {
                     this->flags |= PHOTO_FLAG_FOCUSED;
-                    if (PHOTO_SOUND_SUPPRESSED == 0)
+                    if (g_RuntimeGlobalStateOwner->photoSoundSuppressed == 0)
                     {
                         PhotoSoundPlayer()->PlaySoundByIdx(
                             SOUND_FOCUS_CHARGE, 0);
@@ -943,7 +842,7 @@ void PhotoCameraState::UpdateCharge()
             }
         }
 
-        if (PhotoInputMask(g_PhotoInput, 1) == 0)
+        if (PhotoInputMask(g_ControllerInputSlots[0].replayHistory.current, TH_BUTTON_SHOOT) == 0)
         {
             this->focusHeldFrames++;
             this->flags &= ~PHOTO_FLAG_CHARGE_EFFECT_ACTIVE;
@@ -971,7 +870,7 @@ normalCharge:
     }
     else
     {
-        if (PHOTO_SOUND_SUPPRESSED != 0)
+        if (g_RuntimeGlobalStateOwner->photoSoundSuppressed != 0)
         {
             PhotoSoundPlayer()->StopSoundByIdx(SOUND_FOCUS_CHARGE);
         }
@@ -980,13 +879,13 @@ normalCharge:
         {
             TH095_PHOTO_BULLET_SPAWN_WORLD(
                 g_PhotoBulletManager->bulletAnm, &locals.effect, 0x124,
-                &TH095_PHOTO_CAMERA_PLAYER_STORAGE()->playerPosition);
+                &g_RuntimePlayerOwner->playerPosition);
         }
         this->focusChargeFrames++;
         this->flags |= PHOTO_FLAG_CHARGE_EFFECT_ACTIVE;
         this->focusHeldFrames = 0;
-        if (PhotoInputMask(g_PhotoInput, 2) == 0 ||
-            PhotoInputMask(g_PhotoInput, 1) == 0)
+        if (PhotoInputMask(g_ControllerInputSlots[0].replayHistory.current, TH_BUTTON_BOMB) == 0 ||
+            PhotoInputMask(g_ControllerInputSlots[0].replayHistory.current, TH_BUTTON_SHOOT) == 0)
         {
             this->flags &= ~PHOTO_FLAG_FOCUSED;
             this->focusChargeFrames = 0;
@@ -998,7 +897,7 @@ focusedCharge:
         {
             this->charge +=
                 this->focusChargeFrames < 70
-                    ? (((f32)this->focusChargeFrames * 40.0f / 800.0f) / 30.0f +
+                    ? (((f32)this->focusChargeFrames * 3.0f / 800.0f) / 70.0f +
                        0.00125f) * g_AnmGameSpeed
                     : 0.005f * g_AnmGameSpeed;
             if (this->charge > 1.0f)
@@ -1016,8 +915,8 @@ focusedCharge:
 
 void PhotoCameraState::Draw()
 {
-    if (PhotoEitherFlag(g_PhotoGlobalState->captureActive,
-                        g_PhotoGlobalState->gameplayLoadActive) == 0)
+    if (PhotoEitherFlag(g_RuntimeGlobalStateOwner->captureActive,
+                        g_RuntimeGlobalStateOwner->gameplayLoadActive) == 0)
     {
         this->viewfinderVms[0].Draw();
         this->viewfinderVms[1].Draw();
@@ -1025,8 +924,8 @@ void PhotoCameraState::Draw()
         this->viewfinderVms[3].Draw();
     }
 
-    if (PhotoEitherFlag(g_PhotoGlobalState->captureActive,
-                        g_PhotoGlobalState->gameplayLoadActive) != 0)
+    if (PhotoEitherFlag(g_RuntimeGlobalStateOwner->captureActive,
+                        g_RuntimeGlobalStateOwner->gameplayLoadActive) != 0)
     {
         AnmVm *vm;
         for (i32 index = 0; index < 9; index++)
@@ -1113,28 +1012,28 @@ void __fastcall UpdatePhotoCamera(PhotoCameraState *camera)
     case PHOTO_CAMERA_TRACKING:
         if (PHOTO_CAMERA_FOCUSED(camera->flags) == 0)
         {
-            if (g_PhotoRuntime->photoTargets[0] == NULL)
+            if (g_PhotoEnemyManager->photoTargets[0] == NULL)
             {
                 camera->cameraOffset =
-                    TH095_PHOTO_CAMERA_PLAYER_STORAGE()->playerPosition;
+                    g_RuntimePlayerOwner->playerPosition;
                 camera->cameraOffset.y -= 64.0f;
             }
             else
             {
-                if (TH095_PHOTO_CAMERA_PLAYER_STORAGE()->cameraTrackingMode ==
-                    TH095_PHOTO_PLAYER_CAMERA_TRACKING_TARGET_SLOW)
+                if (g_RuntimePlayerOwner->cameraTrackingMode ==
+                    PHOTO_PLAYER_CAMERA_TRACKING_TARGET_SLOW)
                 {
                     camera->trackingRadius = 56.0f;
                 }
-                else if (TH095_PHOTO_CAMERA_PLAYER_STORAGE()->cameraTrackingMode ==
-                         TH095_PHOTO_PLAYER_CAMERA_TRACKING_TARGET)
+                else if (g_RuntimePlayerOwner->cameraTrackingMode ==
+                         PHOTO_PLAYER_CAMERA_TRACKING_TARGET)
                 {
                     f32 playerDistance = PhotoDistance2D(
-                        &TH095_PHOTO_CAMERA_PLAYER_STORAGE()->playerPosition,
+                        &g_RuntimePlayerOwner->playerPosition,
                         &camera->viewfinderPosition);
                     f32 bossDistance = PhotoDistance2D(
-                        &g_PhotoRuntime->photoTargets[0]->position,
-                        &TH095_PHOTO_CAMERA_PLAYER_STORAGE()->playerPosition);
+                        &g_PhotoEnemyManager->photoTargets[0]->position,
+                        &g_RuntimePlayerOwner->playerPosition);
                     if (playerDistance < 56.0f)
                     {
                         camera->trackingRadius = 56.0f;
@@ -1161,12 +1060,12 @@ void __fastcall UpdatePhotoCamera(PhotoCameraState *camera)
                     camera->trackingRadius += 1.0f;
                 }
 
-                if (TH095_PHOTO_CAMERA_PLAYER_STORAGE()->cameraTrackingMode !=
-                    TH095_PHOTO_PLAYER_CAMERA_TRACKING_FREE)
+                if (g_RuntimePlayerOwner->cameraTrackingMode !=
+                    PHOTO_PLAYER_CAMERA_TRACKING_FREE)
                 {
                     camera->cameraOffset = PhotoCameraTrackingDifference(
-                        g_PhotoRuntime->photoTargets[0]->position,
-                        TH095_PHOTO_CAMERA_PLAYER_STORAGE()->playerPosition);
+                        g_PhotoEnemyManager->photoTargets[0]->position,
+                        g_RuntimePlayerOwner->playerPosition);
                     NormalizeAndScalePhotoOffset(
                         camera->cameraOffset,
                         &camera->cameraOffset,
@@ -1175,13 +1074,13 @@ void __fastcall UpdatePhotoCamera(PhotoCameraState *camera)
                 else
                 {
                     Float3 playerDelta =
-                        TH095_PHOTO_CAMERA_PLAYER_STORAGE()->playerPosition -
+                        g_RuntimePlayerOwner->playerPosition -
                         camera->previousTrackingOrigin;
                     f32 targetAngle;
                     if (playerDelta.y * playerDelta.y + playerDelta.x * playerDelta.x < 0.1f)
                     {
-                        targetAngle = g_PhotoGame->AngleToPoint(
-                            &g_PhotoRuntime->photoTargets[0]->position);
+                        targetAngle = g_RuntimePlayerOwner->AngleToPoint(
+                            &g_PhotoEnemyManager->photoTargets[0]->position);
                     }
                     else
                     {
@@ -1194,14 +1093,14 @@ void __fastcall UpdatePhotoCamera(PhotoCameraState *camera)
                         camera->trackingAngle, camera->trackingRadius);
                 }
                 camera->cameraOffset =
-                    TH095_PHOTO_CAMERA_PLAYER_STORAGE()->playerPosition +
+                    g_RuntimePlayerOwner->playerPosition +
                     camera->cameraOffset;
                 camera->previousTrackingOrigin =
-                    TH095_PHOTO_CAMERA_PLAYER_STORAGE()->playerPosition;
+                    g_RuntimePlayerOwner->playerPosition;
             }
 
-            if (TH095_PHOTO_CAMERA_PLAYER_STORAGE()->cameraTrackingMode !=
-                TH095_PHOTO_PLAYER_CAMERA_TRACKING_FREE)
+            if (g_RuntimePlayerOwner->cameraTrackingMode !=
+                PHOTO_PLAYER_CAMERA_TRACKING_FREE)
             {
                 camera->viewfinderPosition =
                     (camera->cameraOffset - camera->viewfinderPosition) *
@@ -1209,10 +1108,10 @@ void __fastcall UpdatePhotoCamera(PhotoCameraState *camera)
                     camera->viewfinderPosition;
                 Float3 angleDelta =
                     camera->viewfinderPosition -
-                    TH095_PHOTO_CAMERA_PLAYER_STORAGE()->playerPosition;
+                    g_RuntimePlayerOwner->playerPosition;
                 camera->trackingAngle = atan2f(angleDelta.y, angleDelta.x);
             }
-            else if (TH095_PHOTO_CAMERA_PLAYER_STORAGE()->movementState !=
+            else if (g_RuntimePlayerOwner->movementState !=
                      PHOTO_PLAYER_DIRECTION_NONE)
             {
                 camera->viewfinderPosition =
@@ -1231,7 +1130,7 @@ void __fastcall UpdatePhotoCamera(PhotoCameraState *camera)
         else
         {
             camera->cameraOffset =
-                TH095_PHOTO_CAMERA_PLAYER_STORAGE()->playerPosition;
+                g_RuntimePlayerOwner->playerPosition;
             camera->viewfinderPosition =
                 (camera->cameraOffset - camera->viewfinderPosition) * 0.4f +
                 camera->viewfinderPosition;
@@ -1255,7 +1154,7 @@ updateCharge:
                 if (((camera->flags >> 3) & 3) !=
                     PHOTO_CAMERA_CHARGE_UI_FULL)
                 {
-                    if (PHOTO_SOUND_SUPPRESSED == 0)
+                    if (g_RuntimeGlobalStateOwner->photoSoundSuppressed == 0)
                     {
                         PhotoSoundPlayer()->PlaySoundByIdx(
                             SOUND_CHARGE_FULL, 0);
@@ -1324,21 +1223,21 @@ updateCharge:
             }
         }
 
-        if (PhotoInputMask(g_PhotoInputPressed, 2) != 0)
+        if (PhotoInputMask(g_ControllerInputSlots[0].replayHistory.pressed, TH_BUTTON_BOMB) != 0)
             camera->captureRequested = 1;
-        else if (PhotoInputMask(g_PhotoInput, 2) == 0)
+        else if (PhotoInputMask(g_ControllerInputSlots[0].replayHistory.current, TH_BUTTON_BOMB) == 0)
             camera->captureRequested = 0;
-        else if (PhotoInputMask(g_PhotoInput, 1) != 0 &&
-                 PhotoInputMask(g_PhotoInput, 2) != 0)
+        else if (PhotoInputMask(g_ControllerInputSlots[0].replayHistory.current, TH_BUTTON_SHOOT) != 0 &&
+                 PhotoInputMask(g_ControllerInputSlots[0].replayHistory.current, TH_BUTTON_BOMB) != 0)
             camera->captureRequested = 1;
 
         if (PHOTO_CAMERA_FOCUSED(camera->flags) == 0 &&
             camera->charge >= 1.0f &&
-            PhotoInputMask(g_PhotoInput, 2) != 0 &&
-            PhotoInputMask(g_PhotoInput, 1) == 0 &&
+            PhotoInputMask(g_ControllerInputSlots[0].replayHistory.current, TH_BUTTON_BOMB) != 0 &&
+            PhotoInputMask(g_ControllerInputSlots[0].replayHistory.current, TH_BUTTON_SHOOT) == 0 &&
             camera->captureRequested != 0 &&
             (camera->focusHeldFrames > 4 ||
-             PhotoInputMask(g_PhotoInputPressed, 2) != 0))
+             PhotoInputMask(g_ControllerInputSlots[0].replayHistory.pressed, TH_BUTTON_BOMB) != 0))
         {
             camera->BeginCapture();
             camera->flags |= PHOTO_FLAG_TARGET_FRAME_ACTIVE;
@@ -1348,7 +1247,7 @@ updateCharge:
 
     case PHOTO_CAMERA_CHARGING:
         camera->UpdateViewfinder();
-        if (PhotoInputMask(g_PhotoInput, 2) == 0)
+        if (PhotoInputMask(g_ControllerInputSlots[0].replayHistory.current, TH_BUTTON_BOMB) == 0)
         {
             camera->TakePhoto();
             break;
@@ -1362,7 +1261,7 @@ updateCharge:
             camera->CancelCapture();
             break;
         }
-        if (PHOTO_SOUND_SUPPRESSED != 0)
+        if (g_RuntimeGlobalStateOwner->photoSoundSuppressed != 0)
         {
             PhotoSoundPlayer()->StopSoundByIdx(SOUND_CAMERA_FOCUS);
         }
@@ -1370,25 +1269,23 @@ updateCharge:
 cameraActive:
         {
             f32 targetAngle =
-                g_PhotoGame->AngleToPoint(&camera->viewfinderPosition);
+                g_RuntimePlayerOwner->AngleToPoint(&camera->viewfinderPosition);
             targetAngle += 0.3926991f;
             if (targetAngle < 0.0f)
                 targetAngle += 6.2831855f;
             i32 angleSector = (i32)(targetAngle / 0.7853982f);
-            TH095_PHOTO_CAMERA_PLAYER_EFFECT_ANM()->SetAndExecuteScriptIdx(
-                reinterpret_cast<AnmVm *>(
-                    &TH095_PHOTO_CAMERA_PLAYER_STORAGE()->effectVm),
+            g_RuntimePlayerOwner->effectAnm->SetAndExecuteScriptIdx(
+                &g_RuntimePlayerOwner->effectVm,
                 5);
-            TH095_PHOTO_CAMERA_PLAYER_EFFECT_ANM()->SetSprite(
-                reinterpret_cast<AnmVm *>(
-                    &TH095_PHOTO_CAMERA_PLAYER_STORAGE()->effectVm),
+            g_RuntimePlayerOwner->effectAnm->SetSprite(
+                &g_RuntimePlayerOwner->effectVm,
                 angleSector + 0x18);
 
             if (camera->CountPhotoTargets(NULL, NULL) != 0)
             {
                 if (PHOTO_CAMERA_TARGET_SOUND_PLAYED(camera->flags) == 0)
                 {
-                    if (PHOTO_SOUND_SUPPRESSED == 0)
+                    if (g_RuntimeGlobalStateOwner->photoSoundSuppressed == 0)
                         PhotoSoundPlayer()->PlaySoundByIdx(
                             SOUND_TARGET_ACQUIRED, 0);
                     camera->flags |= PHOTO_FLAG_TARGET_SOUND_PLAYED;
@@ -1456,24 +1353,23 @@ cameraActive:
     {
         if (PhotoTimerAdvancedTo(&camera->modeTimer, 20) != 0)
         {
-            if (TH095_PHOTO_CAMERA_PLAYER_STORAGE()->movementState ==
+            if (g_RuntimePlayerOwner->movementState ==
                     PHOTO_PLAYER_DIRECTION_NONE ||
-                TH095_PHOTO_CAMERA_PLAYER_STORAGE()->movementState ==
+                g_RuntimePlayerOwner->movementState ==
                     PHOTO_PLAYER_DIRECTION_UP ||
-                TH095_PHOTO_CAMERA_PLAYER_STORAGE()->movementState ==
+                g_RuntimePlayerOwner->movementState ==
                     PHOTO_PLAYER_DIRECTION_DOWN)
             {
-                TH095_PHOTO_CAMERA_PLAYER_EFFECT_ANM()->InitializeVm(
-                    reinterpret_cast<AnmVm *>(
-                        &TH095_PHOTO_CAMERA_PLAYER_STORAGE()->effectVm),
+                g_RuntimePlayerOwner->effectAnm->InitializeVm(
+                    &g_RuntimePlayerOwner->effectVm,
                     0);
             }
             if ((camera->flags & PHOTO_FLAG_ALTERNATE_CAPTURE) != 0)
             {
-                if (PHOTO_SOUND_SUPPRESSED == 0)
+                if (g_RuntimeGlobalStateOwner->photoSoundSuppressed == 0)
                 {
                     PhotoSoundPlayer()->PlaySoundPositionedByIdx(
-                        static_cast<SoundIdx>(0x21),
+                        SOUND_PHOTO_ACCEPTED,
                         camera->viewfinderPosition.x);
                 }
                 Float3 effectPosition;
@@ -1482,14 +1378,14 @@ cameraActive:
                         g_PhotoStageState->anm, 0x21, 0).value,
                     PhotoToScreen(
                         &effectPosition,
-                        &TH095_PHOTO_CAMERA_PLAYER_STORAGE()->playerPosition));
+                        &g_RuntimePlayerOwner->playerPosition));
             }
             else
             {
-                if (PHOTO_SOUND_SUPPRESSED == 0)
+                if (g_RuntimeGlobalStateOwner->photoSoundSuppressed == 0)
                 {
                     PhotoSoundPlayer()->PlaySoundPositionedByIdx(
-                        static_cast<SoundIdx>(0x25),
+                        SOUND_INVALID,
                         camera->viewfinderPosition.x);
                 }
                 Float3 effectPosition;
@@ -1498,7 +1394,7 @@ cameraActive:
                         g_PhotoStageState->anm, 0x22, 0).value,
                     PhotoToScreen(
                         &effectPosition,
-                        &TH095_PHOTO_CAMERA_PLAYER_STORAGE()->playerPosition));
+                        &g_RuntimePlayerOwner->playerPosition));
             }
         }
         if (camera->modeTimer >= 60)
@@ -1535,11 +1431,7 @@ finish:
     TH095_PHOTO_ANM_SET_POSITION(camera->vmIds[1].value, &screenPosition);
     TH095_PHOTO_ANM_SET_POSITION(camera->vmIds[9].value, &screenPosition);
     TH095_PHOTO_ANM_SET_POSITION(camera->vmIds[10].value, &screenPosition);
-#if defined(TH095_MATCH_EXACT) || defined(DIFFBUILD)
-    if (((g_PhotoStageState->flags >> 2) & 1) != 0)
-#else
     if (g_PhotoStageState->firstCaptureFrame != 0)
-#endif
     {
         TH095_PHOTO_ANM_SET_INTERRUPT(camera->vmIds[0].value, 5);
         TH095_PHOTO_ANM_SET_INTERRUPT(camera->vmIds[1].value, 5);
@@ -1588,6 +1480,5 @@ finish:
     camera->auxiliaryTimer.Tick();
 }
 
-#undef PHOTO_SOUND_SUPPRESSED
 
 } // namespace th095

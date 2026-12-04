@@ -1,33 +1,12 @@
-#include "EnemyManager.hpp"
+#include "AnmManager.hpp"
 #include "GameplayGlobals.hpp"
-#include "PhotoEnemyEclAccess.hpp"
+#include "PhotoEnemyEclManager.hpp"
+#include "PhotoEnemyManagerLayout.hpp"
+#include "PhotoGamePlayer.hpp"
 #include "ecl/EclOperands.hpp"
 
 namespace th095
 {
-
-struct EclSharedFloatLValueView
-{
-    u8 unknown000[0x178];
-    f32 floatVariables[4];
-};
-
-struct EclFloatLValuePlayerView
-{
-    u8 unknown0000[0x1e30];
-    Float3 position;
-};
-
-extern PhotoEnemyEclOperandRuntimeOwner *g_EclFloatLValueRuntime;
-extern EclFloatLValuePlayerView *g_EclFloatLValuePlayer;
-
-#ifndef DIFFBUILD
-#define g_EclFloatLValueRuntime \
-    TH095_RUNTIME_GLOBAL_PTR( \
-        PhotoEnemyEclOperandRuntimeOwner, g_RuntimeEnemyManagerOwner)
-#define g_EclFloatLValuePlayer \
-    TH095_RUNTIME_GLOBAL_PTR(EclFloatLValuePlayerView, g_RuntimePlayerOwner)
-#endif
 
 namespace EclOperands
 {
@@ -35,58 +14,58 @@ namespace EclOperands
 // FUNCTION: TH095 0x00410DB0.  This is the writable subset of the float
 // resolver.  The source order follows the target's sparse-switch handlers.
 f32 *__fastcall ResolveFloatLValue(
-    Enemy *enemy, f32 *operand, u16 flags, i32 flagIndex)
+    PhotoEnemyView *enemy, f32 *operand, u16 flags, i32 flagIndex)
 {
     if (flagIndex >= 0 && !(flags & (1 << flagIndex)))
         return operand;
 
     switch ((i32)*operand)
     {
-    case 0x2718: return &TH095_ECL_CONTEXT_FLOAT_VARIABLE(enemy, 0);
-    case 0x2719: return &TH095_ECL_CONTEXT_FLOAT_VARIABLE(enemy, 1);
-    case 0x271a: return &TH095_ECL_CONTEXT_FLOAT_VARIABLE(enemy, 2);
-    case 0x271b: return &TH095_ECL_CONTEXT_FLOAT_VARIABLE(enemy, 3);
-    case 0x271c: return &TH095_ECL_CONTEXT_FLOAT_VARIABLE(enemy, 4);
-    case 0x271d: return &TH095_ECL_CONTEXT_FLOAT_VARIABLE(enemy, 5);
-    case 0x271e: return &TH095_ECL_CONTEXT_FLOAT_VARIABLE(enemy, 6);
-    case 0x271f: return &TH095_ECL_CONTEXT_FLOAT_VARIABLE(enemy, 7);
+    case 0x2718: return &enemy->activeEclContext->scriptState.floatVariables[0];
+    case 0x2719: return &enemy->activeEclContext->scriptState.floatVariables[1];
+    case 0x271a: return &enemy->activeEclContext->scriptState.floatVariables[2];
+    case 0x271b: return &enemy->activeEclContext->scriptState.floatVariables[3];
+    case 0x271c: return &enemy->activeEclContext->scriptState.floatVariables[4];
+    case 0x271d: return &enemy->activeEclContext->scriptState.floatVariables[5];
+    case 0x271e: return &enemy->activeEclContext->scriptState.floatVariables[6];
+    case 0x271f: return &enemy->activeEclContext->scriptState.floatVariables[7];
 
-    case TH095_ECL_CALL_PARAMETER_FLOAT0: return &TH095_ECL_CONTEXT_CALL_PARAMETER_FLOAT(enemy, 0);
-    case TH095_ECL_CALL_PARAMETER_FLOAT1: return &TH095_ECL_CONTEXT_CALL_PARAMETER_FLOAT(enemy, 1);
-    case TH095_ECL_CALL_PARAMETER_FLOAT2: return &TH095_ECL_CONTEXT_CALL_PARAMETER_FLOAT(enemy, 2);
-    case TH095_ECL_CALL_PARAMETER_FLOAT3: return &TH095_ECL_CONTEXT_CALL_PARAMETER_FLOAT(enemy, 3);
+    case ECL_CALL_PARAMETER_FLOAT0: return &enemy->activeEclContext->scriptState.callParameters.floats[0];
+    case ECL_CALL_PARAMETER_FLOAT1: return &enemy->activeEclContext->scriptState.callParameters.floats[1];
+    case ECL_CALL_PARAMETER_FLOAT2: return &enemy->activeEclContext->scriptState.callParameters.floats[2];
+    case ECL_CALL_PARAMETER_FLOAT3: return &enemy->activeEclContext->scriptState.callParameters.floats[3];
 
-    case 0x272a: return &TH095_ECL_ENEMY_POSITION(enemy, 0);
-    case 0x272b: return &TH095_ECL_ENEMY_POSITION(enemy, 1);
-    case 0x272c: return &TH095_ECL_ENEMY_POSITION(enemy, 2);
-    case 0x272d: return &g_EclFloatLValuePlayer->position.x;
-    case 0x272e: return &g_EclFloatLValuePlayer->position.y;
-    case 0x272f: return &g_EclFloatLValuePlayer->position.z;
+    case ECL_ENEMY_POSITION_X: return &enemy->position.x;
+    case ECL_ENEMY_POSITION_Y: return &enemy->position.y;
+    case ECL_ENEMY_POSITION_Z: return &enemy->position.z;
+    case ECL_PLAYER_POSITION_X: return &g_RuntimePlayerOwner->playerPosition.x;
+    case ECL_PLAYER_POSITION_Y: return &g_RuntimePlayerOwner->playerPosition.y;
+    case ECL_PLAYER_POSITION_Z: return &g_RuntimePlayerOwner->playerPosition.z;
 
-    case 0x275d: return &TH095_ECL_CONTEXT_EXTRA_FLOAT_VARIABLE(enemy, 0);
-    case 0x275e: return &TH095_ECL_CONTEXT_EXTRA_FLOAT_VARIABLE(enemy, 1);
-    case 0x275f: return &TH095_ECL_CONTEXT_EXTRA_FLOAT_VARIABLE(enemy, 2);
-    case 0x2760: return &TH095_ECL_CONTEXT_EXTRA_FLOAT_VARIABLE(enemy, 3);
+    case 0x275d: return &enemy->activeEclContext->scriptState.extraFloatVariables[0];
+    case 0x275e: return &enemy->activeEclContext->scriptState.extraFloatVariables[1];
+    case 0x275f: return &enemy->activeEclContext->scriptState.extraFloatVariables[2];
+    case 0x2760: return &enemy->activeEclContext->scriptState.extraFloatVariables[3];
 
-    case 0x2740: return &TH095_ECL_RUNTIME_SHARED_OPERANDS(g_EclFloatLValueRuntime, EclSharedFloatLValueView)->floatVariables[0];
-    case 0x2741: return &TH095_ECL_RUNTIME_SHARED_OPERANDS(g_EclFloatLValueRuntime, EclSharedFloatLValueView)->floatVariables[1];
-    case 0x2742: return &TH095_ECL_RUNTIME_SHARED_OPERANDS(g_EclFloatLValueRuntime, EclSharedFloatLValueView)->floatVariables[2];
-    case 0x2743: return &TH095_ECL_RUNTIME_SHARED_OPERANDS(g_EclFloatLValueRuntime, EclSharedFloatLValueView)->floatVariables[3];
+    case ECL_MANAGER_PARAMETER_FLOAT0: return &g_PhotoEnemyManager->eclManager->callParameters.floats[0];
+    case ECL_MANAGER_PARAMETER_FLOAT1: return &g_PhotoEnemyManager->eclManager->callParameters.floats[1];
+    case ECL_MANAGER_PARAMETER_FLOAT2: return &g_PhotoEnemyManager->eclManager->callParameters.floats[2];
+    case ECL_MANAGER_PARAMETER_FLOAT3: return &g_PhotoEnemyManager->eclManager->callParameters.floats[3];
 
-    case 0x2749: return &TH095_ECL_MOVEMENT_INTERPOLATION_ORIGIN(enemy, 0);
-    case 0x274a: return &TH095_ECL_MOVEMENT_INTERPOLATION_ORIGIN(enemy, 1);
-    case 0x274b: return &TH095_ECL_MOVEMENT_INTERPOLATION_ORIGIN(enemy, 2);
-    case 0x274e: return &TH095_ECL_MOVEMENT_INTERPOLATION_DELTA(enemy, 0);
-    case 0x274f: return &TH095_ECL_MOVEMENT_INTERPOLATION_DELTA(enemy, 1);
-    case 0x2750: return &TH095_ECL_MOVEMENT_INTERPOLATION_DELTA(enemy, 2);
+    case ECL_ENEMY_INTERPOLATION_ORIGIN_X: return &enemy->movementInterpolationOrigin.x;
+    case ECL_ENEMY_INTERPOLATION_ORIGIN_Y: return &enemy->movementInterpolationOrigin.y;
+    case ECL_ENEMY_INTERPOLATION_ORIGIN_Z: return &enemy->movementInterpolationOrigin.z;
+    case ECL_ENEMY_INTERPOLATION_DELTA_X: return &enemy->movementInterpolationDelta.x;
+    case ECL_ENEMY_INTERPOLATION_DELTA_Y: return &enemy->movementInterpolationDelta.y;
+    case ECL_ENEMY_INTERPOLATION_DELTA_Z: return &enemy->movementInterpolationDelta.z;
 
-    case 0x2744: return &TH095_ECL_MOVEMENT_ANGLE(enemy);
-    case 0x2745: return &TH095_ECL_ANGULAR_VELOCITY(enemy);
-    case 0x2746: return &TH095_ECL_SPEED(enemy);
-    case 0x2747: return &TH095_ECL_ACCELERATION(enemy);
-    case 0x2748: return &TH095_ECL_ORBIT_RADIUS(enemy);
-    case 0x274c: return &TH095_ECL_ORBIT_ANGLE(enemy);
-    case 0x274d: return &TH095_ECL_ORBIT_ANGULAR_VELOCITY(enemy);
+    case ECL_ENEMY_MOVEMENT_ANGLE: return &enemy->movementAngle;
+    case ECL_ENEMY_ANGULAR_VELOCITY: return &enemy->angularVelocity;
+    case ECL_ENEMY_SPEED: return &enemy->speed;
+    case ECL_ENEMY_ACCELERATION: return &enemy->acceleration;
+    case ECL_ENEMY_ORBIT_RADIUS: return &enemy->orbitRadius;
+    case ECL_ENEMY_ORBIT_ANGLE: return &enemy->orbitAngle;
+    case ECL_ENEMY_ORBIT_ANGULAR_VELOCITY: return &enemy->orbitAngularVelocity;
     default: return operand;
     }
 }

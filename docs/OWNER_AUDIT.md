@@ -76,15 +76,15 @@ this table while exact builds retain their target-facing symbol spellings.
 | `0x004C4CC0` | Worker stop/completion word, worker `+0x08` | `replayScanWorker.stopRequested` | shared field |
 | `0x004C4CC4` | Worker active word, worker `+0x0C` | `replayScanWorker.active` | shared field |
 | `0x004C4DF4` | Front-end task publication, Supervisor `+0x784` | `g_Supervisor.photoGameTask` | distinct embedded slot |
-| `0x004C4E6C` | Photo stage state | `g_RuntimeStageStateOwner` | shared |
-| `0x004C4E70` | Player/photo-game controller | `g_RuntimePlayerOwner` | shared |
+| `0x004C4E6C` | Photo stage state | `g_PhotoStageState` | shared typed pointer |
+| `0x004C4E70` | PlayerInf | `g_RuntimePlayerOwner` | shared typed pointer |
 | `0x004C4E74` | Replay manager | real `g_ReplayManager` pointer | shared |
 | `0x004C4E78` | Persistent score/save data | `g_ResultSaveData` lifecycle | shared |
 | `0x004C4EE8` | Sound player object | real `g_SoundPlayer` | embedded fields shared |
 | `0x004CA1B8` | ANM manager | real `g_AnmManager` pointer | shared |
 | `0x004CA2F0` | Selected scene record | real selected-scene pointer | shared |
 | `0x004CA2F4` | Active front-end/pause controller | `g_ActiveMenuController` | neutral shared pointer |
-| `0x004E24A8` | 8 KiB LZSS compression/decompression dictionary | `g_DecompressionRing`; production `Lzss::m_Dict` accesses route here | shared array |
+| `0x004E24A8` | 8 KiB LZSS compression/decompression dictionary | `g_LzssDictionary` in both builds | shared array |
 
 The remaining mutable relocation groups are scalars, arrays, tables, or fields
 with a single production owner. Important examples include the replay path at

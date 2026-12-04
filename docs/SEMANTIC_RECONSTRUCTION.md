@@ -1,5 +1,11 @@
 # Semantic reconstruction policy
 
+> Current workflow: follow the **Highest priority** section in `AGENTS.md`.
+> Prefer affected exact comparisons and useful Markdown knowledge. Ordinary
+> notes do not require full CI, native replay or document-hash/pin refreshes.
+> Older broad validation instructions apply only when their impact is relevant.
+
+
 **Status: active-incomplete.** This policy governs semantic acceptance for the
 original Japanese TH095 v1.02a target. Current subsystem navigation lives in
 [SEMANTIC_INDEX.md](SEMANTIC_INDEX.md), accepted batch narratives live in
@@ -44,8 +50,8 @@ or function bodies:
 4. the split must be recorded in `SOURCE_MAP.md` until it is removed or
    justified as a narrow compiler-emission boundary.
 
-A report of `696/696 exact` therefore cannot establish that normal production
-source is meaningful, canonical, portable, or behaviorally validated.
+Even a fully matching exact profile does not establish acceptance of a
+separately selected normal implementation.
 
 TH08's completed source does not scatter build-profile-selected semantic
 classes or bodies: outside `diffbuild.hpp` itself its `src/` tree has no
@@ -92,8 +98,9 @@ the listed source.
    representations for serialized files, instruction streams, tagged unions,
    and platform ABI glue.
 7. Run focused exact comparisons and the applicable normal/portable oracle.
-   Shared headers, layouts, compiler flags, and object ownership require the
-   aggregate gates in `RE_WORKFLOW.md`.
+   Recheck affected consumers of shared headers, layouts, compiler flags,
+   and object ownership. Use an aggregate check only when requested or when
+   the impact cannot be narrowed.
 8. Add or extend a protocol guard when a closed namespace could regress to raw
    literals. Append one concise accepted record to `SEMANTIC_HISTORY.md`.
 9. Update the short handoff only when the active state, blocker, or next route
@@ -126,16 +133,154 @@ the listed source.
 | --- | --- | --- |
 | Private rename in one shared body | Replay every accepted unit in its object. | Compile the normal object/product. |
 | Exact/normal conditional rename | Replay proves only the exact branch. | Target evidence plus normal compile; do not cite replay as normal-body proof. |
-| Shared header, layout, inline, or owner | Replay affected objects, then the cold aggregate. | Cold normal product build and layout checks. |
+| Shared header, layout, inline, or owner | Replay all affected exact units, including known consumers. | Rebuild affected normal consumers; relink or run layout checks where relevant. |
 | Behavior, lifetime, persistence, callback, or rendering interpretation | Compare every touched target function. | Smallest relevant runtime/state-transition check when available. |
 | Compiler-shape exception | Minimal pinned-VC7.1 oracle and exact comparison. | Keep the semantic body readable and independently compiled. |
 
-The current normal oracle is still weaker than TH08's modern portable build:
-TH095 has pinned-VC7.1 normal compile/link closure but no maintained modern
-compiler product yet. Record this limitation; do not quietly substitute exact
-success for the missing oracle.
+The whole-game normal oracle is still weaker than TH08's modern portable
+build: TH095 has pinned-VC7.1 normal compile/link closure but no maintained
+modern game product yet. SEM-327..339 add bounded native x86-64 cursor,
+pending-texture-data, raw queue, preview-address, and worker-lifecycle oracles
+(`scripts/check-portable-front-end.py`) that compile and execute the actual
+shared declarations and behavior with UBSan. Pending-data tests use real
+allocated pointers above 4 GB; the raw queue test checks all eighteen target
+words, including Pop's count-to-payload transfer and post-shift return. Raw
+selector/length queue words remain 32-bit storage. The two preview-address
+channels retain actual high pointers through the production publication and
+word-shift code; metadata words follow address width and Size remains i32.
+These validate only their component contracts and sequential transitions; they
+do not exercise game workers or graphics. The worker fixture executes the shared lifecycle with
+typed API bindings, covering failure/timeout/close ordering and native-width
+handles/arguments. Request tests execute the canonical exit-only store at its
+native offset, retaining thread ID and other neighbors. It does not invoke the
+historical CRT callback cast or prove
+thread scheduling, joins, or data-race freedom.
+A seventh oracle compiles the actual standard C++ SupervisorFlags owner and
+checks its complete physical-word representation and isolated field updates.
+The wait fixture also reads the real flags type; this does not establish the
+parent Supervisor ABI or cross-thread memory ordering.
+The sixth component oracle runs the shared asset-wait/cancellation statements
+and final address publication against target-derived branch traces. This proves
+neither the enclosing controller ABI nor whole-game reachable counts/releases.
+Record this limitation; do not substitute exact success or one portable
+component for a whole-game portable/runtime oracle.
+An eighth executes typed CRT launch transport on real native host threads, with
+fault-injected allocation/creation failures, CRT null-callback rejection and
+early/deferred callbacks. Both
+callback and argument retain native width; context release precedes user code.
+The exact legacy conversion is isolated in a named emission adapter. These
+transport tests do not exercise cross-thread worker flags or establish the
+Win32/portable OS wait/close backend or whole-game joins.
+
+A ninth executes shared worker signal access with real threads: explicit
+acquire/release operations retain one signed-word layout and source route,
+including on pinned VC7.1. It tests cancellation before completion and payload
+publication before callback return. Volatile alone is never synchronization;
+the legacy backend relies on an explicit x86/x64 compiler/hardware contract,
+while GCC/Clang use atomic builtins. Neither individual flag, the two flag stores,
+nor one component test establishes a whole-game join, race-free payload ownership
+or a portable OS backend. See [the bounded contract](WORKER_LIFECYCLE.md).
+
+A tenth uses actual queue methods, address/null publication and the shared word
+access layer in 512 real-thread handoffs. Size is an atomic status observation;
+payload reads acquire after a positive count test. Stores and the metadata word
+read by Pop use the same width-aware contract, without changing the owner layout.
+The controlled fixture serializes mutators with a host mutex and releases old
+fronts. It does not establish all game queue counts/interleavings, safe post-shift
+release, parent ABI or whole-game race freedom. Platform/compiler binding and
+pinned-versus-native evidence are documented in FRONT_END_PREVIEW_PROTOCOL.md.
+
+An eleventh executes one shared Render body with canonical output constants,
+real host-thread worker/core and actual queue wait/publication fragments.
+Eighteen cases distinguish Render stop attempts from fixture cleanup, active
+flags from callback return, and old-front data from post-shift words. Explicit
+I/O/owner fixtures do not establish a native GameWindow/Supervisor/D3D ABI.
+Successful fixture waits and actual CRT/Wine cases are independent of full-game
+scheduling, all wait failures and global queue lifetime acceptance.
+
+A separate compile-only Windows ABI oracle includes the real GameWindow.hpp
+with actual SDK headers under VC7.1 x86 and MinGW x86/x64. It validates that
+owner's native handle/message widths, field offsets, QPC bindings and callback
+type independently of the Render fixtures. It does not execute a window or
+accept Supervisor/D3D layouts, a Linux owner or a complete 64-bit game. See
+[the reproducible scope and commands](ORACLES.md#gamewindow-windows-abi-oracle).
+
+A twelfth executes the actual shared FPS sampler and frame-count producer with
+explicit clock/task/lock bindings. It covers global versus receiver storage,
+sample/anomaly/lag thresholds, photography gates, frame-count wrap and producer
+flow. The two Main-owned clock globals retain i32/double widths independent of
+pointer size and Supervisor growth. The producer lock does not synchronize the
+unlocked sampler by itself; native fixture success supplies no real timer/OS
+lock, parent ABI or game scheduling guarantee. See [the evidence boundary and
+transitions](FPS_SAMPLING.md).
+
+A thirteenth executes shared DirectInput setup, global device selection and
+availability publication with named API/object fixtures. It verifies native
+module-pointer transport, client failure/release/log order, callback continuation,
+pointer-derived flag publication and signed axis-range configuration. Device and
+normal axis callbacks execute through fixture enumeration backends. The axis
+semantic statements are shared with the exact wrapper; its existing unused
+context copy remains emission debt and is absent from the normal callback.
+Real Windows/DirectInput SDK x86/x64 compiles validate the API and callback types
+independently; SEM-342's old-getter control rejects the x64 return-width mismatch.
+Normal-axis acceptance also uses the target and a pinned instruction/CFG oracle;
+exact replay alone validates only its distinct legacy wrapper.
+Neither component binds a complete native Supervisor, establishes flag
+synchronization or executes real window/COM enumeration. See
+[the client/platform boundary](WINDOW_INPUT_INITIALIZATION.md).
 
 ## Completion and batch records
+
+The primary Supervisor declaration is shared by both Main headers, runtime
+clients and lifecycle through SupervisorRuntime.hpp. Its actual-header Win32 layout oracle
+uses pinned VC7.1 and a bounded Clang type-only path; the existing math branch
+selected for Clang accepts no helper behavior or portable product. Lifecycle's
+partial parent and viewport adapter are retired; the shared fieldless configuration
+construction policy is still required. The actual Win32/Wine lifetime checker
+executes both real embedded workers independently of the native component fixtures.
+Bounded emission projections and native layout work remain open. See
+[the declaration and oracle boundary](SUPERVISOR_DECLARATION.md).
+
+The gameplay viewport initializer, selector and Apply now share the canonical
+parent/elements and typed scalar shake publication. Its old normal aggregate
+copy is replaced by the target-shaped scalar form and accepted independently
+through normal-object comparisons and actual Win32 owner/D3DX execution with
+typed SDK API bindings. This does not accept a graphics driver or native parent;
+see [the ownership and oracle boundary](GAMEPLAY_VIEWPORT.md).
+
+Background camera publication and viewport methods also share that parent and
+element in both profiles. Independent normal-target comparisons cover both
+changed methods, and actual stage streams feed the canonical fields into D3DX.
+The stage interpreter's normal extent and other selected bodies remain open;
+see [the camera and profile boundary](BACKGROUND_VIEWPORT.md).
+
+AnmDrawCore also consumes the canonical active configuration and fixed camera
+in both products. Its eighteen exact/normal comparisons and unchanged normal
+graphs accompany 64 actual projection/boundary cases; no new x87 exception or
+native parent is accepted. See [the consumption boundary](ANM_VIEWPORT.md).
+
+The prebuilt ANM quad also has canonical, distinct XYZ/UV and 24-byte-copy
+owners. Scalar Float3/Float2 publication retires integer bit-pattern casts,
+while global-versus-receiver buffer binding and DrawMode7's U-as-W read remain
+explicit target behavior. The copy's unused word and rendering role stay
+unknown; see [the vertex contract](ANM_QUAD_VERTICES.md).
+
+The 28-byte ANM batch/generated/trail wire likewise has one Float3/RHW/BGRA/UV
+owner in both products. The DrawInner
+flags have one shared enum; [the batch contract](ANM_VERTEX_BATCH.md) separates
+packet ownership from unbounded enqueue, advancing flush cursors, explicit
+rewind and cache/API timing. This does not accept general capacity safety or
+a native renderer.
+
+ScreenEffect now has one header/body and uses canonical ZunTimer, full
+Supervisor/task owners and typed configured/applied shake fields. Minimal
+pinned controls retire the custom timer and complete exact-body route without
+an emission adapter. Normal target comparison and actual gate/time/RNG/draw/
+reset/Chain execution remain independent evidence. DrawSquare also shares its isolated body, full parents and canonical Float3
+wire while preserving all six cache-clear phases; [its wire/cache contract](SCREEN_EFFECT_QUAD.md)
+keeps RHW/diffuse separate from the same-stride ANM XYZ/UV carrier. The opaque
+cancel gate and remaining naming/lifecycle work stay explicit in
+[the shake contract](SCREEN_EFFECT_SHAKE.md).
 
 A bounded family is closed only when its representation, consumers,
 transitions, ownership axes, unknowns, and applicable oracles are explicit.

@@ -1,6 +1,13 @@
 #include "MainExact.hpp"
 #include "AnmManager.hpp"
 #include "AsciiManager.hpp"
+#include "Controller.hpp"
+#include "FrontEndController.hpp"
+#include "PhotoGameTask.hpp"
+#include "ResultScreen.hpp"
+#include "SupervisorViewportSlot.hpp"
+#include "TextRenderer.hpp"
+#include "pbg/PbgArchive.hpp"
 
 #include <direct.h>
 #include <math.h>
@@ -17,103 +24,6 @@ using namespace th095;
 
 namespace th095
 {
-struct SupervisorGameTaskView
-{
-    u8 unknown000[0xfc];
-    u32 active : 1;
-    u32 unknownFlag1 : 1;
-    u32 timingBlocked2 : 1;
-    u32 unknownFlag3 : 1;
-    u32 timingBlocked4 : 1;
-    u32 timingBlocked5 : 1;
-    u32 timingBlocked6 : 1;
-    u32 resetFpsSample : 1;
-    u32 unknownFlags8 : 24;
-};
-
-extern SupervisorGameTaskView *g_SupervisorGameTask;
-
-struct FrontEndControllerView
-{
-    static FrontEndControllerView *__fastcall Create(i32 mode);
-    void Destroy();
-};
-
-struct PhotoGameTaskView
-{
-    u8 unknown000[0x120];
-    i32 replayMode;
-
-    static PhotoGameTaskView *__fastcall Create(i32 replayMode);
-    void Destroy();
-};
-
-extern PhotoGameTaskView *g_PhotoGameTask;
-extern u32 g_ControllerRuntimeFlags;
-
-struct SupervisorSoundPlayerView
-{
-    void UpdateFades();
-};
-
-struct SupervisorControllerView
-{
-    static u16 GetInput(i32 inputIndex);
-};
-
-struct SupervisorAnmManagerView
-{
-    u32 mixColor;                              // +0x0000
-    i32 useMixColor;                           // +0x0004
-    i32 captureSurfaceIdx;                     // +0x0008
-    i32 captureAnmIdx;                         // +0x000c
-    i32 scriptsStartedThisFrame;               // +0x0010
-    i32 scriptsExecutedThisFrame;              // +0x0014
-    i32 renderStateChangesThisFrame;           // +0x0018
-    i32 flushesThisFrame;                      // +0x001c
-    Float2 screenShakeOffset;                  // +0x0020
-    u8 unknown028[0x1760 - 0x28];
-    IDirect3DTexture8 *currentTexture;          // +0x1760
-    u8 currentBlendMode;                       // +0x1764
-    u8 currentColorOp;                         // +0x1765
-    u8 currentVertexShader;                    // +0x1766
-    u8 disableZWrite;                          // +0x1767
-    u8 cameraMode;                             // +0x1768
-    u8 unknown1769[3];
-    void *currentSprite;                       // +0x176c
-
-    ZunResult ServicePreloadedAnims();
-
-    void ClearSprite() { this->currentSprite = NULL; }
-    void ClearTexture() { this->currentTexture = NULL; }
-    void ClearColorOp() { this->currentColorOp = 0xff; }
-    void ClearBlendMode() { this->currentBlendMode = 3; }
-    void ClearZWrite() { this->disableZWrite = 0xff; }
-    void ResetFrameDebugInfo()
-    {
-        this->scriptsExecutedThisFrame = 0;
-        this->renderStateChangesThisFrame = 0;
-        this->scriptsStartedThisFrame = 0;
-        this->flushesThisFrame = 0;
-    }
-    void ClearCameraSettings() { this->cameraMode = 0xff; }
-    void SetMixColorDefault()
-    {
-        this->useMixColor = 0;
-        this->mixColor = 0x80808080;
-    }
-    void ClearVertexShader() { this->currentVertexShader = 0xff; }
-};
-
-extern SupervisorSoundPlayerView g_SupervisorSoundPlayer;
-extern SupervisorAnmManagerView *g_SupervisorAnmManager;
-
-struct TextHelperView
-{
-    static void CreateTextBuffer();
-    static void ReleaseTextBuffer();
-};
-
 struct MidiTimer
 {
     MidiTimer();
@@ -139,15 +49,8 @@ struct DummyMidiTimer : MidiTimer
 typedef char MainMidiTimerSizeIs10[(sizeof(MidiTimer) == 0x10) ? 1 : -1];
 typedef char MainDummyMidiTimerSizeIs14[(sizeof(DummyMidiTimer) == 0x14) ? 1 : -1];
 
-struct PbgArchiveView
-{
-    bool Load(const char *path);
-    void Release();
-};
-
 extern ReplayScanWorker g_SupervisorInputWorker;
-extern PbgArchiveView g_PbgArchive;
-extern u32 g_PhotoScreenFadeColor;
+extern PbgArchive g_PbgArchive;
 
 // WinMain's target has one four-byte compiler allocation class between the
 // operator-new temporaries and the lifecycle merge-result family.  Keep that
@@ -168,10 +71,8 @@ void InitializeScoreData();
 void ReleaseScoreData();
 HANDLE StartSoundLoadThread();
 i32 ReleasePhotoBulletAnm();
-i32 ReleaseResultAnm();
-i32 ReleaseReplayAnm();
+i32 ReleasePhotoAnm();
 i32 ReleasePhotoFrontAnm();
-void ReleaseSceneSelectAnms();
 i32 ReleasePhotoPlayerAnm();
 }
 
@@ -366,63 +267,11 @@ stop:
 #undef renderResult
 #undef i
 
-RenderResult GameWindow::Render()
-{
-    i32 calcChainResult;
-
-    this->currentTimestamp = this->GetTimestamp();
-    if (this->lastTimestamp > this->currentTimestamp)
-        this->lastFrameTime = this->currentTimestamp;
-    this->lastTimestamp = this->currentTimestamp;
-
-    if (this->lastFrameTime < this->currentTimestamp)
-    {
-        while (this->lastFrameTime < this->currentTimestamp)
-            this->lastFrameTime += 1.0 / 60.0;
-
-        g_AnmManager->FlushVertexBuffer();
-        g_Supervisor.ConfigureGameplayViewport(1);
-        calcChainResult = g_Chain.RunCalcChain();
-        g_SoundPlayer.ProcessQueues();
-
-        if (calcChainResult == 0)
-        {
-            g_Supervisor.ThreadClose();
-            return RENDER_RESULT_EXIT_SUCCESS;
-        }
-        if (calcChainResult == -1)
-        {
-            g_Supervisor.ThreadClose();
-            return RENDER_RESULT_RESTART;
-        }
-
-        this->framesSinceRedraw++;
-        if (g_Supervisor.config.frameskipConfig + 1 <= this->framesSinceRedraw)
-        {
-            g_Supervisor.d3dDevice->BeginScene();
-            g_AnmManager->ClearVertexBuffer();
-            g_Supervisor.fogState = SUPERVISOR_FOG_CACHE_INVALID;
-            g_Supervisor.DisableFog();
-            g_Chain.RunDrawChain();
-            g_AnmManager->FlushVertexBuffer();
-            g_Supervisor.d3dDevice->SetTexture(0, NULL);
-            g_Supervisor.d3dDevice->EndScene();
-            this->framesSinceRedraw = 0;
-        }
-
-        this->currentTimestamp = this->GetTimestamp();
-        Present();
-    }
-    else
-    {
-        Sleep(0);
-    }
-    return RENDER_RESULT_KEEP_RUNNING;
-}
+#include "GameWindowRender.inl"
 
 inline u16 WasPressed(u16 buttons)
 {
-    return g_PressedButtons & buttons;
+    return g_ControllerInputSlots[0].pressed & buttons;
 }
 
 #pragma var_order(i, screenshotPath)
@@ -445,13 +294,13 @@ void GameWindow::Present()
     }
 
     g_AnmManager->TakeScreenshots();
-    if (WasPressed(0x800) != 0)
+    if (WasPressed(TH_BUTTON_HOME) != 0)
     {
         _mkdir("snapshot");
         for (i = 0; i < 1000; i++)
         {
             sprintf(screenshotPath, "snapshot/th%.3d.bmp", i);
-            if (!FileSystem::FileExists(screenshotPath))
+            if (!FileSystem::CheckIfFileAlreadyExists(screenshotPath))
                 break;
         }
         if (i < 1000)
@@ -917,9 +766,9 @@ void GameWindow::ResetRenderState()
 
     if (g_AnmManager != NULL)
     {
-        g_AnmManager->ClearBlendMode();
+        g_AnmManager->InvalidateBlendMode();
         g_AnmManager->ClearColorOp();
-        g_AnmManager->ClearVertexShader();
+        g_AnmManager->InvalidateDrawPath();
         g_AnmManager->ClearTexture();
         g_AnmManager->ClearCameraSettings();
     }
@@ -954,7 +803,7 @@ i32 GameWindow::CheckForRunningGameInstance(HINSTANCE hInstance)
     if (startupInfo.lpTitle != NULL)
     {
         fileExtension = strrchr(startupInfo.lpTitle, '.');
-        if (FileSystem::FileExists(startupInfo.lpTitle) && fileExtension != NULL)
+        if (FileSystem::CheckIfFileAlreadyExists(startupInfo.lpTitle) && fileExtension != NULL)
         {
             if (_stricmp(fileExtension, ".lnk") == 0)
             {
@@ -1118,360 +967,24 @@ i32 Supervisor::RegisterChain()
 #undef result
 #undef supervisor
 
-// FUNCTION: TH095 0x00423440.
-i32 __fastcall Supervisor::OnUpdate(void *arg)
-{
-    struct OnUpdateLocals
-    {
-        i32 replayScanActive;
-        i32 result;
-    } locals;
+#include "SupervisorOnUpdate.inl"
 
-#define supervisor reinterpret_cast<Supervisor *>(arg)
-    if (supervisor->flags.receivedCloseMsg)
-    {
-        locals.replayScanActive = supervisor->replayScanWorker.active;
-        if (locals.replayScanActive == 0)
-            return 4;
-    }
-
-    g_SupervisorSoundPlayer.UpdateFades();
-    SupervisorControllerView::GetInput(0);
-
-    g_SupervisorAnmManager->ClearSprite();
-    g_SupervisorAnmManager->ClearTexture();
-    g_SupervisorAnmManager->ClearColorOp();
-    g_SupervisorAnmManager->ClearBlendMode();
-    g_SupervisorAnmManager->ClearZWrite();
-    g_SupervisorAnmManager->ResetFrameDebugInfo();
-    g_SupervisorAnmManager->ClearCameraSettings();
-    g_SupervisorAnmManager->SetMixColorDefault();
-    g_SupervisorAnmManager->screenShakeOffset.x =
-        g_SupervisorAnmManager->screenShakeOffset.y = 0.0f;
-
-    if (g_SupervisorAnmManager->ServicePreloadedAnims() != ZUN_SUCCESS)
-        return 4;
-
-    g_SupervisorAnmManager->ClearVertexShader();
-    if (supervisor->startupThreadState != SUPERVISOR_STARTUP_PHASE_IDLE)
-    {
-        if (supervisor->startupThreadState == SUPERVISOR_STARTUP_PHASE_FAILED)
-            return 4;
-        return 1;
-    }
-
-    locals.result = supervisor->UpdateSceneState();
-    if (locals.result != 1)
-        return locals.result;
-    return 1;
-#undef supervisor
-}
-
-static __forceinline void GetSupervisorAnmSurface(
-    IDirect3DSurface8 **output, AnmManager *manager, i32 surfaceIndex)
-{
-    *output = manager->surfaces[surfaceIndex];
-}
-
-// FUNCTION: TH095 0x004235D0.
-i32 __fastcall Supervisor::OnDraw2(Supervisor *s)
-{
-    struct OnDraw2Locals
-    {
-        IDirect3DSurface8 *surface;
-        i32 color2;
-        i32 color1;
-        Float3 position;
-    } locals;
-
-    s->ConfigureGameplayViewport(1);
-    if (g_Supervisor.backbufferClearColor != 0)
-    {
-        g_Supervisor.d3dDevice->Clear(
-            0, NULL, D3DCLEAR_TARGET, g_Supervisor.backbufferClearColor, 1.0f, 0);
-    }
-
-    if (s->loadingVmsHaveBeenSetup >= 2)
-    {
-        s->loadingVmsHaveBeenSetup++;
-        if (s->loadingVmsHaveBeenSetup >= 5)
-        {
-            locals.position.x = 288.0f;
-            locals.position.y = 454.0f;
-            locals.position.z = 0.0f;
-            g_AsciiManager.scaleX = 0.5f;
-            g_AsciiManager.scaleY = 0.5f;
-            if (s->loadingVmsHaveBeenSetup < 35)
-            {
-                locals.color1 = 255 - (((s->loadingVmsHaveBeenSetup - 5) << 7) / 30);
-                g_AsciiManager.color.a = locals.color1;
-            }
-            else
-            {
-                locals.color2 = 255 - (((65 - s->loadingVmsHaveBeenSetup) << 7) / 30);
-                g_AsciiManager.color.a = locals.color2;
-            }
-            g_AsciiManager.AddFormatText(&locals.position, "Press Shot Button");
-            g_AsciiManager.scaleX = 1.0f;
-            g_AsciiManager.scaleY = 1.0f;
-            g_AsciiManager.DrawStrings();
-            g_AsciiManager.numStrings = 0;
-            g_AsciiManager.numGuiStrings = 0;
-
-            if (s->loadingVmsHaveBeenSetup >= 65)
-            {
-                s->loadingVmsHaveBeenSetup = 5;
-            }
-        }
-    }
-
-    if (s->loadingVmsHaveBeenSetup != 0)
-    {
-        g_AnmManager->CopySurfaceToBackbuffer(8, 0, 0, 0, 0);
-    }
-    else
-    {
-        GetSupervisorAnmSurface(&locals.surface, g_AnmManager, 8);
-        if (locals.surface != NULL)
-        {
-            g_AnmManager->ReleaseSurface(8);
-        }
-    }
-    return 1;
-}
-
-// FUNCTION: TH095 0x00423790.
-i32 __fastcall Supervisor::DrawFpsCounter(Supervisor *s)
-{
-    struct DrawFpsCounterLocals
-    {
-        D3DCOLOR color;
-        Float3 position;
-        f32 currentFps;
-    } locals;
-
-    g_Supervisor.CalculateFps();
-    locals.currentFps = g_Supervisor.currentFps;
-    if (locals.currentFps < 30.0f)
-    {
-        locals.color = 0xff5050ff;
-    }
-    else
-    {
-        locals.color = locals.currentFps < 40.0f ? 0xffa0a0ff : 0xffffffff;
-    }
-
-    g_AsciiManager.color.color = locals.color;
-    locals.position.x = 288.0f;
-    locals.position.y = 0.0f;
-    locals.position.z = 0.0f;
-    g_AsciiManager.AddFormatText(
-        &locals.position, "%2.1ffps", locals.currentFps);
-    g_AsciiManager.color.color = 0xffffffff;
-    return 1;
-}
+#include "SupervisorDrawCallbacks.inl"
 
 // FUNCTION: TH095 0x00424720.
-void Supervisor::CalculateFps()
-{
-    struct CalculateFpsLocals
-    {
-        f64 elapsed;
-        f64 currentTime;
-    } locals;
-
-    locals.currentTime = g_GameWindow.GetTimestamp();
-    if (g_Supervisor.lastFpsTimestamp > locals.currentTime)
-    {
-        g_Supervisor.lastFpsTimestamp = locals.currentTime;
-    }
-
-    if (locals.currentTime - g_Supervisor.lastFpsTimestamp >= 0.5)
-    {
-        locals.elapsed = locals.currentTime - g_Supervisor.lastFpsTimestamp;
-        g_Supervisor.lastFpsTimestamp += locals.elapsed;
-        this->currentFps =
-            static_cast<f64>(this->fpsFrameCount) / locals.elapsed;
-
-        if (this->currentFps > 65.0f)
-        {
-            g_Supervisor.fpsClockAnomalyCount++;
-            if (g_Supervisor.fpsClockAnomalyCount == 2)
-            {
-                g_GameWindow.lastTimestamp =
-                    g_GameWindow.currentTimestamp =
-                        g_GameWindow.lastFrameTime =
-                            g_GameWindow.timeOrigin =
-                                g_GameWindow.GetTimestamp();
-            }
-            else if (g_Supervisor.fpsClockAnomalyCount == 4)
-            {
-                g_GameWindow.performanceFrequency.QuadPart = 0;
-                g_GameWindow.lastTimestamp =
-                    g_GameWindow.currentTimestamp =
-                        g_GameWindow.lastFrameTime =
-                            g_GameWindow.timeOrigin =
-                                g_GameWindow.GetTimestamp();
-                g_Supervisor.fpsClockAnomalyCount = 0;
-            }
-        }
-        else
-        {
-            g_Supervisor.fpsClockAnomalyCount = 0;
-        }
-
-        if (g_SupervisorGameTask != NULL &&
-            g_SupervisorGameTask->timingBlocked4 == 0 &&
-            g_SupervisorGameTask->active == 0 &&
-            g_SupervisorGameTask->timingBlocked2 == 0 &&
-            g_SupervisorGameTask->timingBlocked5 == 0 &&
-            g_SupervisorGameTask->timingBlocked6 == 0 &&
-            g_SupervisorGameTask->resetFpsSample == 0)
-        {
-            this->lagDenominator += 60.0;
-            if (this->currentFps > 57.0f)
-            {
-                this->lagNumerator += 60.0;
-            }
-            else
-            {
-                this->lagNumerator += this->currentFps;
-            }
-        }
-
-        if (g_SupervisorGameTask != NULL)
-        {
-            g_SupervisorGameTask->resetFpsSample = 0;
-        }
-        this->fpsFrameCount = 0;
-    }
-}
+#include "SupervisorCalculateFps.inl"
 
 // FUNCTION: TH095 0x00423840.
-i32 __fastcall Supervisor::FinalizeFrame(Supervisor *s)
-{
-    g_AnmManager->FlushVertexBuffer();
-    s->EnterCriticalSectionWrapper(5);
-    s->criticalSectionLockCounts[5]++;
-    s->fpsFrameCount += g_Supervisor.config.frameskipConfig + 1;
-    s->LeaveCriticalSectionWrapper(5);
-    s->criticalSectionLockCounts[5]--;
-    return 1;
-}
+#include "SupervisorFinalizeFrame.inl"
 
 // FUNCTION: TH095 0x004238E0.
-void __fastcall Supervisor::InitializeInput(Supervisor *s)
-{
-    g_Supervisor.flags.keyboardAvailable = 0;
-    g_Supervisor.flags.controllerAvailable = 0;
-    g_Supervisor.SetupDInput();
-    g_Supervisor.flags.keyboardAvailable = g_Supervisor.keyboard != NULL;
-    g_Supervisor.flags.controllerAvailable = g_Supervisor.controller != NULL;
-}
+#include "SupervisorInitializeInput.inl"
 
 // FUNCTION: TH095 0x00423960.
-i32 Supervisor::SetupDInput()
-{
-    HINSTANCE instance = (HINSTANCE)GetWindowLongA(this->gameWindow, GWL_HINSTANCE);
-
-    if (this->config.options.disableDirectInput != 0)
-    {
-        return -1;
-    }
-
-    if (DirectInput8Create(instance, DIRECTINPUT_VERSION, IID_IDirectInput8A,
-                           (void **)&this->directInput, NULL) < 0)
-    {
-        this->directInput = NULL;
-        g_GameErrorContext.Log("DirectInput \x82\xaa\x8e\x67\x97\x70\x82\xc5\x82\xab\x82\xdc\x82\xb9\x82\xf1\r\n");
-        return -1;
-    }
-
-    if (this->directInput->CreateDevice(GUID_SysKeyboard, &this->keyboard, NULL) < 0)
-    {
-        if (this->directInput != NULL)
-        {
-            this->directInput->Release();
-            this->directInput = NULL;
-        }
-        g_GameErrorContext.Log("DirectInput \x82\xaa\x8e\x67\x97\x70\x82\xc5\x82\xab\x82\xdc\x82\xb9\x82\xf1\r\n");
-        return -1;
-    }
-
-    if (this->keyboard->SetDataFormat(&c_dfDIKeyboard) < 0)
-    {
-        if (this->keyboard != NULL)
-        {
-            this->keyboard->Release();
-            this->keyboard = NULL;
-        }
-        if (this->directInput != NULL)
-        {
-            this->directInput->Release();
-            this->directInput = NULL;
-        }
-        g_GameErrorContext.Log(
-            "DirectInput SetDataFormat \x82\xaa\x8e\x67\x97\x70\x82\xc5\x82\xab\x82\xdc\x82\xb9\x82\xf1\r\n");
-        return -1;
-    }
-
-    if (this->keyboard->SetCooperativeLevel(
-            this->gameWindow, DISCL_FOREGROUND | DISCL_NONEXCLUSIVE | DISCL_NOWINKEY) < 0)
-    {
-        if (this->keyboard != NULL)
-        {
-            this->keyboard->Release();
-            this->keyboard = NULL;
-        }
-        if (this->directInput != NULL)
-        {
-            this->directInput->Release();
-            this->directInput = NULL;
-        }
-        g_GameErrorContext.Log(
-            "DirectInput SetCooperativeLevel \x82\xaa\x8e\x67\x97\x70\x82\xc5\x82\xab\x82\xdc\x82\xb9\x82\xf1\r\n");
-        return -1;
-    }
-
-    this->keyboard->Acquire();
-    g_GameErrorContext.Log(
-        "DirectInput \x82\xcd\x90\xb3\x8f\xed\x82\xc9\x8f\x89\x8a\xfa\x89\xbb\x82\xb3\x82\xea\x82\xdc\x82\xb5\x82\xbd\r\n");
-    this->directInput->EnumDevices(
-        DI8DEVCLASS_GAMECTRL, Supervisor::EnumGameControllersCb, NULL, DIEDFL_ATTACHEDONLY);
-
-    if (this->controller != NULL)
-    {
-        this->controller->SetDataFormat(&c_dfDIJoystick2);
-        this->controller->SetCooperativeLevel(
-            this->gameWindow, DISCL_BACKGROUND | DISCL_NONEXCLUSIVE);
-        g_Supervisor.controllerCaps.dwSize = sizeof(DIDEVCAPS);
-        this->controller->GetCapabilities(&g_Supervisor.controllerCaps);
-        this->controller->EnumObjects(Supervisor::ControllerCallback, NULL, 0);
-        g_GameErrorContext.Log(
-            "\x97\x4c\x8c\xf8\x82\xc8\x83\x70\x83\x62\x83\x68\x82\xf0\x94\xad\x8c\xa9\x82\xb5\x82\xdc\x82\xb5\x82\xbd\r\n");
-    }
-
-    return 0;
-}
+#include "SupervisorSetupDInput.inl"
 
 // FUNCTION: TH095 0x00423C20.
-BOOL CALLBACK Supervisor::EnumGameControllersCb(
-    LPCDIDEVICEINSTANCEA instance, LPVOID context)
-{
-    HRESULT result;
-
-    if (g_Supervisor.controller == NULL)
-    {
-        result = g_Supervisor.directInput->CreateDevice(
-            instance->guidInstance, &g_Supervisor.controller, NULL);
-        if (result < 0)
-        {
-            return TRUE;
-        }
-    }
-
-    return FALSE;
-}
+#include "SupervisorEnumGameControllers.inl"
 
 // FUNCTION: TH095 0x00423C70.
 BOOL CALLBACK Supervisor::ControllerCallback(
@@ -1482,511 +995,29 @@ BOOL CALLBACK Supervisor::ControllerCallback(
 
     callbackContext = context;
 
-    if ((object->dwType & 3) != 0)
-    {
-        range.diph.dwSize = sizeof(DIPROPRANGE);
-        range.diph.dwHeaderSize = sizeof(DIPROPHEADER);
-        range.diph.dwHow = DIPH_BYID;
-        range.diph.dwObj = object->dwType;
-        range.lMin = -1000;
-        range.lMax = 1000;
-
-        if (g_Supervisor.controller->SetProperty(DIPROP_RANGE, &range.diph) < 0)
-        {
-            return FALSE;
-        }
-    }
-
-    return TRUE;
+    // Existing target-observed emission debt: 0x00423C76 copies context to
+    // EBP-0x1C, with no later read. The minimal VC7.1 clean-body oracle emits
+    // 104 rather than 109 bytes and changes register allocation. Keep this
+    // pre-existing copy only in this legacy wrapper; normal has no such local.
+    // This is not a second axis protocol: both wrappers emit the same core.
+#include "SupervisorControllerAxisRange.inl"
 }
 
 // FUNCTION: TH095 0x00423CE0.
 void Supervisor::StartInputWorker()
 {
     g_SupervisorInputWorker.Start(
-        (void (__fastcall *)(void *))Supervisor::InitializeInput,
+        Supervisor::InitializeInput,
         &g_Supervisor);
 }
 
-// FUNCTION: TH095 0x00423D00.
-void Supervisor::ReleaseGameManagers()
-{
-    if (this->frontEndController != NULL)
-    {
-        this->frontEndController->Destroy();
-    }
-    this->frontEndController = NULL;
+#include "SupervisorSceneState.inl"
 
-    if (this->photoGameTask != NULL)
-    {
-        this->photoGameTask->Destroy();
-    }
-    this->photoGameTask = NULL;
-}
+#include "SupervisorAddedCallback.inl"
 
-// FUNCTION: TH095 0x00425EF0.
-i32 Supervisor::UpdateSceneState()
-{
-    struct
-    {
-        i32 resultMode;
-        i32 replayMode;
-    } locals;
+#include "SupervisorStartup.inl"
 
-    if (this->activeSceneState != this->requestedSceneState)
-    {
-        this->EnterCriticalSectionWrapper(5);
-        this->criticalSectionLockCounts[5]++;
-        this->previousActiveSceneState = this->activeSceneState;
-        utils::DebugPrint(
-            "scene %d -> %d\r\n", this->activeSceneState, this->requestedSceneState);
-        this->backbufferClearColor = 0xff000000;
-
-        switch (this->activeSceneState)
-        {
-        case 0:
-            this->requestedSceneState = SUPERVISOR_STATE_FRONT_END;
-            this->frontEndController = FrontEndControllerView::Create(0);
-            if (this->frontEndController == NULL)
-            {
-                goto failure;
-            }
-            break;
-
-        case SUPERVISOR_STATE_FRONT_END:
-            switch (this->requestedSceneState)
-            {
-            case SUPERVISOR_STATE_ERROR:
-                goto failure;
-
-            case SUPERVISOR_STATE_EXIT:
-                this->frontEndController->Destroy();
-                this->frontEndController = NULL;
-                this->LeaveCriticalSectionWrapper(5);
-                this->criticalSectionLockCounts[5]--;
-                return 4;
-
-            case SUPERVISOR_STATE_PHOTO_GAME:
-                this->frontEndController->Destroy();
-                this->frontEndController = NULL;
-                break;
-
-            case SUPERVISOR_STATE_START_REPLAY:
-                this->requestedSceneState = SUPERVISOR_STATE_PHOTO_GAME;
-                this->frontEndController->Destroy();
-                this->frontEndController = NULL;
-                break;
-            }
-            break;
-
-        case SUPERVISOR_STATE_PHOTO_GAME:
-            switch (this->requestedSceneState)
-            {
-            case SUPERVISOR_STATE_EXIT:
-                this->photoGameTask->Destroy();
-                this->photoGameTask = NULL;
-                return 4;
-
-            case SUPERVISOR_STATE_FRONT_END:
-                locals.replayMode = this->photoGameTask->replayMode;
-                this->photoGameTask->Destroy();
-                this->photoGameTask = NULL;
-                this->frontEndController =
-                    FrontEndControllerView::Create(
-                        locals.replayMode != 0 ? 2 : 1);
-                if (this->frontEndController == NULL)
-                {
-                    goto failure;
-                }
-                break;
-
-            case SUPERVISOR_STATE_ERROR:
-                goto failure;
-
-            case SUPERVISOR_STATE_RETRY_PHOTO_GAME:
-                this->photoGameTask->Destroy();
-                this->photoGameTask = NULL;
-                this->flags.restartPhotoGame = 1;
-                this->photoGameTask = PhotoGameTaskView::Create(0);
-                if (this->photoGameTask == NULL)
-                {
-                    goto failure;
-                }
-                this->requestedSceneState = SUPERVISOR_STATE_PHOTO_GAME;
-                break;
-
-            case SUPERVISOR_STATE_RESTART_PHOTO_GAME:
-                locals.resultMode = g_PhotoGameTask->replayMode;
-                g_ControllerRuntimeFlags |= 0x200;
-                this->photoGameTask->Destroy();
-                this->photoGameTask = NULL;
-                this->photoGameTask =
-                    PhotoGameTaskView::Create(locals.resultMode);
-                if (this->photoGameTask == NULL)
-                {
-                    goto failure;
-                }
-                this->requestedSceneState = SUPERVISOR_STATE_PHOTO_GAME;
-                break;
-            }
-            break;
-
-        case SUPERVISOR_STATE_ERROR:
-        failure:
-            this->ReleaseGameManagers();
-            this->LeaveCriticalSectionWrapper(5);
-            this->criticalSectionLockCounts[5]--;
-            return 4;
-        }
-
-        this->activeSceneState = this->requestedSceneState;
-        this->LeaveCriticalSectionWrapper(5);
-        this->criticalSectionLockCounts[5]--;
-    }
-    return 1;
-}
-
-// FUNCTION: TH095 0x00423E70.
-i32 __fastcall Supervisor::AddedCallback(Supervisor *s)
-{
-    g_AnmGameSpeed = 1.0f;
-    g_Supervisor.InitializeViewports();
-    g_Supervisor.totalPlayTime = timeGetTime();
-    g_Rng.seed = (u16)g_Supervisor.totalPlayTime;
-    g_Rng2.seed = (u16)g_Supervisor.totalPlayTime;
-
-    if (Supervisor::LoadDat() != 0)
-    {
-        return -1;
-    }
-
-    g_PhotoScreenFadeColor = 0xff000000;
-    InitializeScoreData();
-    g_AnmManager->LoadSurface(8, "title/th08logo.jpg");
-    g_Supervisor.suppressFpsDisplay = 1;
-
-    if (!g_Supervisor.disableVsync && Supervisor::CheckFps() != 0)
-    {
-        g_AnmManager->ReleaseSurface(0);
-        return -2;
-    }
-
-    StartSoundLoadThread();
-    Supervisor::StartInputWorker();
-    s->loadingAnm = g_AnmManager->LoadAnm(2, "nowloading.anm");
-    if (s->loadingAnm == NULL)
-    {
-        g_AnmManager->ReleaseSurface(0);
-        return -1;
-    }
-
-    g_AnmManager->SetupVertexBuffer();
-    TextHelperView::CreateTextBuffer();
-
-    Float3 position(500.0f, 440.0f, 0.0f);
-    g_Supervisor.SetupLoadingVms(&position);
-    g_Supervisor.startupThreadState = SUPERVISOR_STARTUP_PHASE_RUNNING;
-    g_Supervisor.StartReplayScan(
-        (void (__fastcall *)(void *))Supervisor::StartupThread, s);
-    return 0;
-}
-
-// Stock VC7.1 hashes local identifiers when assigning /Od stack homes. Keep
-// the semantic fileSize spelling while using the target-proven shallow bucket.
-#define fileSize averagedPanLocal12
-// FUNCTION: TH095 0x00423FB0.
-i32 Supervisor::LoadDat()
-{
-    i32 fileSize;
-    char versionFileName[128];
-
-    if (g_PbgArchive.Load("th095.dat"))
-    {
-        sprintf(versionFileName, "th095_%.4x%c.ver", 0x102, 'a');
-        g_Supervisor.versionData =
-            FileSystem::OpenFile(versionFileName, &fileSize, 0);
-        g_Supervisor.versionDataSize = fileSize;
-        if (g_Supervisor.versionData == NULL)
-        {
-            g_GameErrorContext.Fatal(
-                "error : \x83\x66\x81\x5b\x83\x5e\x82\xcc\x83\x6f\x81\x5b\x83\x57\x83\x87\x83\x93\x82\xaa\x88\xe1\x82\xa2\x82\xdc\x82\xb7\r\n");
-            return -1;
-        }
-    }
-    else
-    {
-        g_GameErrorContext.Fatal(
-            "error : \x83\x66\x81\x5b\x83\x5e\x83\x74\x83\x40\x83\x43\x83\x8b\x82\xaa\x91\xb6\x8d\xdd\x82\xb5\x82\xdc\x82\xb9\x82\xf1\r\n");
-        return -1;
-    }
-    return 0;
-}
-#undef fileSize
-
-// Stock VC7.1 allocates locals through identifier hash chains. These scoped
-// backing names reproduce the target order without adding inert locals.
-#define frameIndex restartCommandProcessingLocal05
-#define framesInWindow averagedPanLocal12
-#define lastTime iLocal11
-#define samples commandCursorLocal02
-#define sampleCount soundIndexLocal01
-#define currentTime jLocal00
-#define deltaTime preloadBufferLocal03
-#define fps bgmPathLocal18
-#define averageIndex bgmFormatIndexLocal05
-#define average reopenedBufferLocal01
-#pragma var_order(frameIndex, framesInWindow, lastTime, samples, sampleCount, currentTime, deltaTime, fps,            \
-                  averageIndex, average)
-// FUNCTION: TH095 0x00424050.
-i32 Supervisor::CheckFps()
-{
-    i32 frameIndex;
-    i32 framesInWindow;
-    f64 lastTime;
-    f32 samples[30];
-    i32 sampleCount;
-    f64 currentTime;
-    f64 deltaTime;
-    f64 fps;
-    i32 averageIndex;
-    f32 average;
-
-    frameIndex = 0;
-    framesInWindow = 0;
-    lastTime = 0.0;
-    sampleCount = 0;
-    lastTime = g_GameWindow.GetTimestamp();
-
-    while (frameIndex < 600 && sampleCount < 8)
-    {
-        g_Supervisor.d3dDevice->BeginScene();
-        g_AnmManager->CopySurfaceToBackbuffer(8, 0, 0, 0, 0);
-        g_Supervisor.d3dDevice->EndScene();
-        if (g_Supervisor.d3dDevice->Present(NULL, NULL, NULL, NULL) < 0)
-        {
-            g_Supervisor.d3dDevice->Reset(&g_Supervisor.presentParameters);
-        }
-
-        frameIndex++;
-        currentTime = g_GameWindow.GetTimestamp();
-        framesInWindow++;
-        deltaTime = currentTime - lastTime;
-        if (deltaTime >= 0.7)
-        {
-            lastTime = currentTime;
-            framesInWindow = 0;
-        }
-        else if (deltaTime >= 0.5)
-        {
-            fps = (f64)framesInWindow / deltaTime;
-            if (fps >= 57.0)
-            {
-                samples[sampleCount] = (f32)fps;
-                sampleCount++;
-            }
-            lastTime = currentTime;
-            framesInWindow = 0;
-        }
-    }
-
-    if (!g_Supervisor.config.options.disableVsync)
-    {
-        average = 0.0f;
-        if (sampleCount >= 2)
-        {
-            for (averageIndex = 0; averageIndex < sampleCount; averageIndex++)
-            {
-                average += samples[averageIndex];
-            }
-            average /= averageIndex;
-        }
-        else
-        {
-            average = 1000.0f;
-        }
-
-        if (average >= 65.0f)
-        {
-            g_GameErrorContext.Log(
-                "\x90\x82\x92\xbc\x93\xaf\x8a\xfa\x82\xaa\x8e\xe6\x82\xea\x82\xc4\x82\xc8"
-                "\x82\xa2\x82\xa9\x81\x41\x83\x8a\x83\x74\x83\x8c\x83\x62\x83\x56\x83\x85"
-                "\x83\x8c\x81\x5b\x83\x67\x82\xaa\x8d\x82\x82\xb7\x82\xac\x82\xdc\x82\xb7"
-                "\x81\x42\r\n");
-            g_GameErrorContext.Log(
-                "\x8b\xad\x90\xa7\x82\x55\x82\x4f\x83\x74\x83\x8c\x81\x5b\x83\x80\x83\x82"
-                "\x81\x5b\x83\x68\x82\xc5\x93\xae\x8d\xec\x82\xb5\x82\xdc\x82\xb7\r\n");
-            g_Supervisor.disableVsync = 1;
-            return -2;
-        }
-    }
-    return 0;
-}
-#undef frameIndex
-#undef framesInWindow
-#undef lastTime
-#undef samples
-#undef sampleCount
-#undef currentTime
-#undef deltaTime
-#undef fps
-#undef averageIndex
-#undef average
-
-// FUNCTION: TH095 0x004242B0.
-void __fastcall Supervisor::StartupThread(Supervisor *s)
-{
-    f32 volume;
-
-    g_AnmGameSpeed = 1.0f;
-    g_Supervisor.suppressFpsDisplay = 0;
-    g_Supervisor.screenTransitionCountdown = 0;
-    g_Supervisor.textAnm = g_AnmManager->PreloadAnm(0, "text.anm");
-    if (g_Supervisor.textAnm == NULL)
-    {
-        goto error;
-    }
-
-    if (AsciiManager::RegisterChain() != 0)
-    {
-        g_GameErrorContext.Log(
-            "error : \x95\xb6\x8e\x9a\x82\xcc\x8f\x89\x8a\xfa\x89\xbb\x82\xc9\x8e\xb8\x94\x73\x82\xb5\x82\xdc\x82\xb5\x82\xbd\r\n");
-        goto error;
-    }
-
-    if (g_SoundPlayer.LoadFmt("bgm/thbgm.fmt") != 0)
-    {
-        g_GameErrorContext.Log(
-            "error : BGM \x82\xcc\x8f\x89\x8a\xfa\x89\xbb\x82\xc9\x8e\xb8\x94\x73\x82\xb5\x82\xdc\x82\xb5\x82\xbd\r\n");
-    }
-
-    g_SoundPlayer.bgmVolume = g_Supervisor.config.musicVolume;
-    g_SoundPlayer.sfxVolume = g_Supervisor.config.sfxVolume;
-    volume = (f32)g_SoundPlayer.bgmVolume / 100.0f;
-    if (g_SoundPlayer.sfxVolume != 0)
-    {
-        volume = 1.0f - volume;
-        volume *= volume;
-        volume *= volume;
-        volume = 1.0f - volume;
-        g_SoundPlayer.unconsumedBgmAttenuation =
-            (i32)(5000.0f * volume) - 5000;
-    }
-    else
-    {
-        g_SoundPlayer.unconsumedBgmAttenuation = -10000;
-    }
-
-    if (g_Supervisor.flags.dummyMidiTimerEnabled)
-    {
-        g_Supervisor.dummyMidiTimer = new DummyMidiTimer(0);
-        if (g_Supervisor.dummyMidiTimer != NULL)
-        {
-            g_Supervisor.dummyMidiTimer->StartTimer();
-        }
-    }
-
-    g_Supervisor.ThreadClose();
-    g_Supervisor.startupThreadState = SUPERVISOR_STARTUP_PHASE_IDLE;
-    g_Supervisor.flags.scoreBackupPending = 0;
-    g_Supervisor.replayScanWorker.active = 0;
-    g_Supervisor.replayScanWorker.exitSignal = 1;
-    return;
-
-error:
-    g_Supervisor.ThreadClose();
-    g_Supervisor.startupThreadState = SUPERVISOR_STARTUP_PHASE_FAILED;
-    g_Supervisor.flags.receivedCloseMsg = 1;
-    g_Supervisor.replayScanWorker.active = 0;
-    g_Supervisor.replayScanWorker.exitSignal = 1;
-}
-
-// Keep the real version-data ownership local inside its teardown phase so
-// VC7.1 allocates it with the target destructor chronology.
-static __forceinline void ReleaseSupervisorVersionData()
-{
-    if (g_Supervisor.versionData != NULL)
-    {
-        void *versionData = g_Supervisor.versionData;
-        free(versionData);
-        g_Supervisor.versionData = NULL;
-    }
-}
-
-// The ANM vertex-buffer owner has a separate lifetime from later shutdown
-// delete expressions; a bounded inline helper preserves that live local phase.
-static __forceinline void ReleaseSupervisorAnmVertexBuffer()
-{
-    AnmManager *anmManager = g_AnmManager;
-    if (anmManager->quadVertexBuffer != NULL)
-    {
-        anmManager->quadVertexBuffer->Release();
-        anmManager->quadVertexBuffer = NULL;
-    }
-}
-
-// FUNCTION: TH095 0x004244D0.
-i32 __fastcall Supervisor::DeletedCallback(void *arg)
-{
-    g_SupervisorInputWorker.Stop();
-    g_SoundPlayer.RequestThreadStop();
-    g_Supervisor.StopReplayScan();
-
-    ReleaseSupervisorVersionData();
-
-    ((Supervisor *)arg)->ReleaseGameManagers();
-    ReleasePhotoBulletAnm();
-    ReleaseResultAnm();
-    ReleaseReplayAnm();
-    ReleasePhotoFrontAnm();
-    ReleaseSceneSelectAnms();
-    ReleasePhotoPlayerAnm();
-    ReleaseScoreData();
-
-    ReleaseSupervisorAnmVertexBuffer();
-    g_AnmManager->ReleaseAnm(0);
-    g_AnmManager->ReleaseAnm(2);
-    g_AnmManager->ReleaseSurface(8);
-    AsciiManager::CutChain();
-    g_SoundPlayer.QueueCommand(4, 0, "dummy");
-    TextHelperView::ReleaseTextBuffer();
-
-    if (((Supervisor *)arg)->keyboard != NULL)
-    {
-        utils::DebugPrint("DirectInput Release\n");
-        ((Supervisor *)arg)->keyboard->Unacquire();
-        if (((Supervisor *)arg)->keyboard != NULL)
-        {
-            ((Supervisor *)arg)->keyboard->Release();
-            ((Supervisor *)arg)->keyboard = NULL;
-        }
-    }
-
-    if (((Supervisor *)arg)->controller != NULL)
-    {
-        utils::DebugPrint("DirectInput(Pad) Release\n");
-        ((Supervisor *)arg)->controller->Unacquire();
-        if (((Supervisor *)arg)->controller != NULL)
-        {
-            ((Supervisor *)arg)->controller->Release();
-            ((Supervisor *)arg)->controller = NULL;
-        }
-    }
-
-    if (((Supervisor *)arg)->directInput != NULL)
-    {
-        ((Supervisor *)arg)->directInput->Release();
-        ((Supervisor *)arg)->directInput = NULL;
-    }
-
-    g_PbgArchive.Release();
-    if (g_Supervisor.dummyMidiTimer != NULL)
-    {
-        g_Supervisor.dummyMidiTimer->StopTimer();
-        delete g_Supervisor.dummyMidiTimer;
-        g_Supervisor.dummyMidiTimer = NULL;
-    }
-    return 0;
-}
+#include "SupervisorDeletedCallback.inl"
 
 // FUNCTION: TH095 0x00424980.
 void __fastcall Supervisor::ScreenshotThread(void *unused)
@@ -2141,7 +1172,7 @@ void Supervisor::ThreadClose()
     {
         CloseHandle((HANDLE)worker->threadHandle);
         worker->threadHandle = 0;
-        worker->active = 0;
+        WriteWorkerSignal(worker->active, 0);
     }
     this->LeaveCriticalSectionWrapper(6);
     this->criticalSectionLockCounts[6]--;
@@ -2166,16 +1197,16 @@ void GameConfiguration::Initialize()
     this->version = 0x95001;
     this->padXAxis = 600;
     this->padYAxis = 600;
-    this->musicMode = 1;
+    this->musicMode = GAME_MUSIC_MODE_WAV;
     this->playSounds = 1;
     this->windowed = 0;
     this->frameskipConfig = 0;
-    this->controllerMapping.bindings[0] = g_ControllerMapping.primaryBindings[0];
-    this->controllerMapping.bindings[1] = g_ControllerMapping.primaryBindings[1];
-    this->controllerMapping.bindings[2] = g_ControllerMapping.primaryBindings[2];
-    this->controllerMapping.bindings[3] = g_ControllerMapping.secondaryBindings[0];
-    this->controllerMapping.bindings[4] = g_ControllerMapping.secondaryBindings[1];
-    this->controllerMapping.bindings[5] = g_ControllerMapping.secondaryBindings[2];
+    this->controllerMapping.bindings[0] = g_ControllerInputSlots[0].mappings[0];
+    this->controllerMapping.bindings[1] = g_ControllerInputSlots[0].mappings[1];
+    this->controllerMapping.bindings[2] = g_ControllerInputSlots[0].mappings[2];
+    this->controllerMapping.bindings[3] = g_ControllerInputSlots[1].mappings[0];
+    this->controllerMapping.bindings[4] = g_ControllerInputSlots[1].mappings[1];
+    this->controllerMapping.bindings[5] = g_ControllerInputSlots[1].mappings[2];
     this->effectQuality = 2;
     this->musicVolume = 100;
     this->sfxVolume = 80;
@@ -2214,11 +1245,11 @@ i32 Supervisor::LoadConfig(char *configFile)
         {
             ReadFile(bgmHandle, bgmBuffer, 16, &bytesRead, NULL);
             CloseHandle(bgmHandle);
-            g_Supervisor.config.musicMode = 1;
+            g_Supervisor.config.musicMode = GAME_MUSIC_MODE_WAV;
         }
         else
         {
-            g_Supervisor.config.musicMode = 2;
+            g_Supervisor.config.musicMode = GAME_MUSIC_MODE_MIDI;
             utils::DebugPrint(
                 "\x77\x61\x76\x65\x20\x83\x66\x81\x5b\x83\x5e\x82\xaa\x96\xb3\x82\xa2"
                 "\x82\xcc\x82\xc5\x81\x41\x6d\x69\x64\x69\x20\x82\xc9\x82\xb5\x82\xdc"
@@ -2229,7 +1260,7 @@ i32 Supervisor::LoadConfig(char *configFile)
     {
         g_Supervisor.config = *(GameConfiguration *)configFileBuffer;
         free(configFileBuffer);
-        if (g_Supervisor.config.colorMode16bit >= 2 || g_Supervisor.config.musicMode >= 3 ||
+        if (g_Supervisor.config.colorMode16bit >= 2 || g_Supervisor.config.musicMode >= GAME_MUSIC_MODE_COUNT ||
             g_Supervisor.config.playSounds >= 2 || g_Supervisor.config.windowed >= 2 ||
             g_Supervisor.config.frameskipConfig >= 3 || g_Supervisor.config.effectQuality >= 3 ||
             g_Supervisor.config.version != 0x95001 || fileSize != sizeof(GameConfiguration))
@@ -2240,12 +1271,12 @@ i32 Supervisor::LoadConfig(char *configFile)
                 "\x8a\xfa\x89\xbb\x82\xb5\x82\xdc\x82\xb5\x82\xbd\x0d\x0a");
             goto SET_DEFAULT;
         }
-        g_ControllerMapping.primaryBindings[0] = g_Supervisor.config.controllerMapping.bindings[0];
-        g_ControllerMapping.primaryBindings[1] = g_Supervisor.config.controllerMapping.bindings[1];
-        g_ControllerMapping.primaryBindings[2] = g_Supervisor.config.controllerMapping.bindings[2];
-        g_ControllerMapping.secondaryBindings[0] = g_Supervisor.config.controllerMapping.bindings[3];
-        g_ControllerMapping.secondaryBindings[1] = g_Supervisor.config.controllerMapping.bindings[4];
-        g_ControllerMapping.secondaryBindings[2] = g_Supervisor.config.controllerMapping.bindings[5];
+        g_ControllerInputSlots[0].mappings[0] = g_Supervisor.config.controllerMapping.bindings[0];
+        g_ControllerInputSlots[0].mappings[1] = g_Supervisor.config.controllerMapping.bindings[1];
+        g_ControllerInputSlots[0].mappings[2] = g_Supervisor.config.controllerMapping.bindings[2];
+        g_ControllerInputSlots[1].mappings[0] = g_Supervisor.config.controllerMapping.bindings[3];
+        g_ControllerInputSlots[1].mappings[1] = g_Supervisor.config.controllerMapping.bindings[4];
+        g_ControllerInputSlots[1].mappings[2] = g_Supervisor.config.controllerMapping.bindings[5];
     }
 
     this->disableVsync = 0;
@@ -2276,7 +1307,7 @@ i32 Supervisor::LoadConfig(char *configFile)
     if (this->config.options.preloadMusic)
         g_GameErrorContext.Log(
             "\x82\x61\x82\x66\x82\x6c\x82\xf0\x83\x81\x83\x82\x83\x8a\x82\xc9\x93\xc7"
-            "\xdd\x8d\x9e\x82\xdd\x82\xdc\x82\xb7\x0d\x0a");
+            "\x82\xdd\x8d\x9e\x82\xdd\x82\xdc\x82\xb7\x0d\x0a");
     if (this->config.options.disableVsync)
     {
         g_GameErrorContext.Log(
@@ -2323,20 +1354,20 @@ i32 Supervisor::LoadMusic(i32 preloadSlot, char *path)
 #define wavPath locals.wavPath
 #define extension locals.extension
 
-    if (g_Supervisor.config.musicMode == 2)
+    if (g_Supervisor.config.musicMode == GAME_MUSIC_MODE_MIDI)
     {
         if (g_Supervisor.midiOutput != NULL)
             g_Supervisor.midiOutput->ReadFileData(preloadSlot, path);
         return 0;
     }
-    else if (g_Supervisor.config.musicMode == 1)
+    else if (g_Supervisor.config.musicMode == GAME_MUSIC_MODE_WAV)
     {
         strcpy(wavPath, path);
         extension = strrchr(wavPath, '.');
         extension[1] = 'w';
         extension[2] = 'a';
         extension[3] = 'v';
-        g_SoundPlayer.QueueCommand(1, preloadSlot, wavPath);
+        g_SoundPlayer.QueueCommand(SOUNDPLAYER_COMMAND_PRELOAD_BGM, preloadSlot, wavPath);
     }
 #undef wavPath
 #undef extension
@@ -2348,7 +1379,7 @@ i32 Supervisor::PlayMusic(i32 musicIndex, i32 unused)
 {
     MidiOutput *midiOutput;
 
-    if (g_Supervisor.config.musicMode == 2)
+    if (g_Supervisor.config.musicMode == GAME_MUSIC_MODE_MIDI)
     {
         if (g_Supervisor.midiOutput != NULL)
         {
@@ -2359,11 +1390,11 @@ i32 Supervisor::PlayMusic(i32 musicIndex, i32 unused)
         }
         return 0;
     }
-    else if (g_Supervisor.config.musicMode == 1)
+    else if (g_Supervisor.config.musicMode == GAME_MUSIC_MODE_WAV)
     {
         if (g_Supervisor.config.options.preloadMusic)
-            g_SoundPlayer.QueueCommand(4, 0, "dummy");
-        g_SoundPlayer.QueueCommand(2, musicIndex, "dummy");
+            g_SoundPlayer.QueueCommand(SOUNDPLAYER_COMMAND_RELEASE_BGM, 0, "dummy");
+        g_SoundPlayer.QueueCommand(SOUNDPLAYER_COMMAND_LOAD_BGM, musicIndex, "dummy");
     }
     return 0;
 }
@@ -2371,17 +1402,17 @@ i32 Supervisor::PlayMusic(i32 musicIndex, i32 unused)
 // FUNCTION: TH095 0x00425390.
 i32 Supervisor::StopAudio()
 {
-    if (g_Supervisor.config.musicMode == 2)
+    if (g_Supervisor.config.musicMode == GAME_MUSIC_MODE_MIDI)
     {
         if (g_Supervisor.midiOutput != NULL)
             g_Supervisor.midiOutput->StopPlayback();
     }
-    else if (g_Supervisor.config.musicMode == 1)
+    else if (g_Supervisor.config.musicMode == GAME_MUSIC_MODE_WAV)
     {
         if (g_Supervisor.config.options.preloadMusic)
-            g_SoundPlayer.QueueCommand(4, 0, "dummy");
+            g_SoundPlayer.QueueCommand(SOUNDPLAYER_COMMAND_RELEASE_BGM, 0, "dummy");
         else
-            g_SoundPlayer.QueueCommand(3, 0, "dummy");
+            g_SoundPlayer.QueueCommand(SOUNDPLAYER_COMMAND_STOP_BGM, 0, "dummy");
     }
     else
     {
@@ -2395,13 +1426,13 @@ i32 Supervisor::FadeOutMusic(f32 durationSeconds)
 {
     f32 fadeTime;
 
-    if (g_Supervisor.config.musicMode == 2)
+    if (g_Supervisor.config.musicMode == GAME_MUSIC_MODE_MIDI)
     {
         if (g_Supervisor.midiOutput != NULL)
             g_Supervisor.midiOutput->SetFadeOut(
                 (u32)(1000.0f * durationSeconds));
     }
-    else if (g_Supervisor.config.musicMode == 1)
+    else if (g_Supervisor.config.musicMode == GAME_MUSIC_MODE_WAV)
     {
         if (g_AnmGameSpeed == 0.0f)
             fadeTime = durationSeconds;
@@ -2409,7 +1440,7 @@ i32 Supervisor::FadeOutMusic(f32 durationSeconds)
             fadeTime = durationSeconds;
         else
             fadeTime = durationSeconds / g_AnmGameSpeed;
-        g_SoundPlayer.QueueCommand(5, (i32)fadeTime, "");
+        g_SoundPlayer.QueueCommand(SOUNDPLAYER_COMMAND_FADE_OUT, (i32)fadeTime, "");
     }
     else
     {
@@ -2449,55 +1480,4 @@ void Supervisor::SetRenderState(D3DRENDERSTATETYPE state, i32 value)
     this->d3dDevice->SetRenderState(state, value);
 }
 
-// FUNCTION: TH095 0x00425660.
-void Supervisor::SetupLoadingVms(Float3 *position)
-{
-    if (this->loadingVmsHaveBeenSetup == 0)
-    {
-        g_SupervisorLoadingVms[0] = this->loadingAnm->CreateVm(0, 7);
-        g_SupervisorLoadingVms[1] = this->loadingAnm->CreateVm(1, 7);
-        g_SupervisorLoadingVms[2] = this->loadingAnm->CreateVm(2, 7);
-        this->loadingVmsHaveBeenSetup = 1;
-        g_AnmManager->SetPosition(g_SupervisorLoadingVms[0], position);
-        g_AnmManager->SetPosition(g_SupervisorLoadingVms[1], position);
-        g_AnmManager->SetPosition(g_SupervisorLoadingVms[2], position);
-    }
-}
-
-// FUNCTION: TH095 0x00425730.
-void Supervisor::HideLoadingVms()
-{
-    if (this->loadingVmsHaveBeenSetup == 1)
-    {
-        g_AnmManager->SetInterrupt(g_SupervisorLoadingVms[0], 1);
-        g_AnmManager->SetInterrupt(g_SupervisorLoadingVms[1], 1);
-        g_AnmManager->SetInterrupt(g_SupervisorLoadingVms[2], 1);
-        g_SupervisorLoadingVms[0] = AnmVmId();
-        g_SupervisorLoadingVms[1] = AnmVmId();
-        g_SupervisorLoadingVms[2] = AnmVmId();
-        this->loadingVmsHaveBeenSetup = 0;
-    }
-    if (g_SupervisorScreenEffect != NULL)
-    {
-        g_SupervisorScreenEffect = NULL;
-    }
-}
-
-// FUNCTION: TH095 0x004257E0.
-void Supervisor::BeginLoadingCompletion()
-{
-    if (this->loadingVmsHaveBeenSetup == 1)
-    {
-        g_AnmManager->SetInterrupt(g_SupervisorLoadingVms[0], 2);
-        g_AnmManager->SetInterrupt(g_SupervisorLoadingVms[1], 2);
-        g_AnmManager->SetInterrupt(g_SupervisorLoadingVms[2], 2);
-        g_SupervisorLoadingVms[0] = AnmVmId();
-        g_SupervisorLoadingVms[1] = AnmVmId();
-        g_SupervisorLoadingVms[2] = AnmVmId();
-        this->loadingVmsHaveBeenSetup = 2;
-    }
-    if (g_SupervisorScreenEffect != NULL)
-    {
-        g_SupervisorScreenEffect = NULL;
-    }
-}
+#include "SupervisorLoadingVms.inl"

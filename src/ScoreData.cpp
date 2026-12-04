@@ -1,42 +1,21 @@
-#ifdef TH095_MATCH_EXACT
-#include "ScoreDataExact.inl"
-#else
 #include "ScoreData.hpp"
 #include "GameplayGlobals.hpp"
 
 #include "Checksum.hpp"
-#include "FileSystem.hpp"
-#include "SceneSelect.hpp"
-#ifndef DIFFBUILD
+#include "Main.hpp"
+#include "SceneData.hpp"
 #include "PhotoStage.hpp"
-#endif
 
 #include <direct.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
-#ifdef TH095_MATCH_EXACT
-#define ZUN_SUCCESS TH095_LEGACY_ZUN_SUCCESS
-#define ZUN_ERROR TH095_LEGACY_ZUN_ERROR
-#endif
-
 namespace th095
 {
 
 u8 *__fastcall CompressData(u8 *input, i32 inputSize, i32 *outputSize);
 
-#ifdef DIFFBUILD
-struct ScorePhotoStageView
-{
-    void CapturePhotoPixels(i32 photoIndex);
-};
-
-extern ScorePhotoStageView *g_ScorePhotoStage;
-#else
-#define g_ScorePhotoStage \
-    TH095_RUNTIME_GLOBAL_PTR(PhotoStageStateView, g_RuntimeStageStateOwner)
-#endif
 
 struct ScoreWriteLocals
 {
@@ -61,7 +40,7 @@ typedef char ScoreWriteLocalsPathAt20[
 typedef char ScoreWriteLocalsRawBufferAt12C[
     (offsetof(ScoreWriteLocals, rawBuffer) == 0x12c) ? 1 : -1];
 
-ScoreDataResult ResultSaveDataView::WriteBestShotData()
+ZunResult ResultSaveDataView::WriteBestShotData()
 {
     ScoreWriteLocals locals;
 
@@ -80,22 +59,22 @@ ScoreDataResult ResultSaveDataView::WriteBestShotData()
             if (this->bestShotRecords[locals.pendingBestShotIndex].photoIndex >=
                 0)
             {
-                g_ScorePhotoStage->CapturePhotoPixels(
+                g_PhotoStageState->CapturePhotoPixels(
                     this->bestShotRecords[locals.pendingBestShotIndex]
                         .photoIndex);
             }
 
             locals.scoreEntry =
                 &this->scoreEntries[locals.pendingBestShotIndex];
-            locals.scoreEntry->magic = 0x4353;
-            locals.scoreEntry->version = 1;
+            locals.scoreEntry->magic = SCENE_SCORE_RECORD_MAGIC;
+            locals.scoreEntry->version = SCENE_SCORE_RECORD_VERSION;
             locals.scoreEntry->size = sizeof(ResultScoreEntryView);
             this->scoreEntries[locals.pendingBestShotIndex]
                 .bestShotChecksum =
                 CalculateAlignedChecksum(
                     reinterpret_cast<i32 *>(
                         &this->bestShotRecords[locals.pendingBestShotIndex]),
-                    0x18) +
+                    RESULT_BEST_SHOT_FILE_HEADER_SIZE) +
                 CalculateAlignedChecksum(
                     reinterpret_cast<i32 *>(
                         this->bestShotRecords[locals.pendingBestShotIndex]
@@ -111,21 +90,22 @@ ScoreDataResult ResultSaveDataView::WriteBestShotData()
                         this->bestShotRecords[locals.pendingBestShotIndex]
                             .componentCount);
 
-            if (g_SelectedScene->titleArgument1 != 10)
+            if (g_SelectedScene->group != 10)
             {
                 sprintf(locals.path, "bestshot/bs_%.2d_%d.dat",
-                        g_SelectedScene->titleArgument1 + 1,
-                        g_SelectedScene->titleArgument2 + 1);
+                        g_SelectedScene->group + 1,
+                        g_SelectedScene->scene + 1);
             }
             else
             {
                 sprintf(locals.path, "bestshot/bs_ex_%d.dat",
-                        g_SelectedScene->titleArgument2 + 1);
+                        g_SelectedScene->scene + 1);
             }
 
             FileSystem::OpenWriteFile(locals.path);
             FileSystem::WriteToOpenFile(
-                &this->bestShotRecords[locals.pendingBestShotIndex], 0x18);
+                &this->bestShotRecords[locals.pendingBestShotIndex],
+                RESULT_BEST_SHOT_FILE_HEADER_SIZE);
             FileSystem::WriteToOpenFile(
                 this->bestShotRecords[locals.pendingBestShotIndex].comment,
                 sizeof(this->bestShotRecords[0].comment));
@@ -157,7 +137,7 @@ ScoreDataResult ResultSaveDataView::WriteBestShotData()
          locals.scoreIndex < ARRAY_SIZE(this->scoreEntries);
          locals.scoreIndex++)
     {
-        if (this->scoreEntries[locals.scoreIndex].magic == 0x4353)
+        if (this->scoreEntries[locals.scoreIndex].magic == SCENE_SCORE_RECORD_MAGIC)
         {
             this->scoreEntries[locals.scoreIndex].index = locals.scoreIndex;
             this->scoreEntries[locals.scoreIndex].checksum = 0;
@@ -173,12 +153,12 @@ ScoreDataResult ResultSaveDataView::WriteBestShotData()
         }
     }
 
-    this->profile.profileChecksum = 0;
-    this->profile.profileChecksum = CalculateAlignedChecksum(
-        reinterpret_cast<i32 *>(this->profileData), sizeof(this->profileData));
-    memcpy(locals.rawBuffer + locals.outputOffset, this->profileData,
-           sizeof(this->profileData));
-    locals.outputOffset += sizeof(this->profileData);
+    this->profile.recordHeader.checksum = 0;
+    this->profile.recordHeader.checksum = CalculateAlignedChecksum(
+        reinterpret_cast<i32 *>(&this->profile), sizeof(this->profile));
+    memcpy(locals.rawBuffer + locals.outputOffset, &this->profile,
+           sizeof(this->profile));
+    locals.outputOffset += sizeof(this->profile);
 
     locals.rawCopyStart = locals.rawBuffer;
     this->fileHeader->uncompressedSize =
@@ -207,5 +187,3 @@ ScoreDataResult ResultSaveDataView::WriteBestShotData()
 }
 
 } // namespace th095
-
-#endif // TH095_MATCH_EXACT

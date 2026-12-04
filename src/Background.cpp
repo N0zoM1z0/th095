@@ -1,98 +1,18 @@
-#ifdef TH095_MATCH_EXACT
-#define g_SelectedScene th095_BackgroundSharedSelectedSceneDeclaration
-#define g_PhotoScreenFadeColor th095_BackgroundSharedPhotoScreenFadeColorDeclaration
-#endif
 #define TH095_DECLARE_ANM_LOADED_INITIALIZE_VM
+#include "SupervisorRuntime.hpp"
 #include "AnmManager.hpp"
 #include "AnmVmId.hpp"
 #include "Background.hpp"
 #include "GameplayGlobals.hpp"
-#if !defined(TH095_MATCH_EXACT) && !defined(DIFFBUILD)
+#include "PhotoGameTask.hpp"
+#include "PhotoStage.hpp"
 #include "PhotoEnemyManager.hpp"
-#endif
+#include "RuntimeAbi.hpp"
 #include "SceneData.hpp"
 #include "SupervisorViewportConfiguration.hpp"
-#ifdef TH095_MATCH_EXACT
-#undef g_SelectedScene
-#undef g_PhotoScreenFadeColor
-#endif
 namespace th095
 {
 
-#if defined(TH095_MATCH_EXACT) || defined(DIFFBUILD)
-#define TH095_BACKGROUND_DIRECT_3D_DRAW_MODE 8
-#else
-#define TH095_BACKGROUND_DIRECT_3D_DRAW_MODE ANM_VM_DRAW_MODE_DIRECT_3D
-#endif
-
-#ifdef TH095_MATCH_EXACT
-struct BackgroundSelectedSceneView
-{
-    u8 unknown000[0x0c];
-    const char *stageDataPath;
-};
-extern BackgroundSelectedSceneView *g_SelectedScene;
-#endif
-
-
-struct BackgroundGlobalStateView
-{
-    u8 unknown000[0xfc];
-    union
-    {
-        u32 flags;
-        struct
-        {
-#if defined(TH095_MATCH_EXACT)
-            u32 unknownFlag0 : 1;
-#else
-            u32 captureActive : 1;
-#endif
-#if defined(TH095_MATCH_EXACT)
-            u32 freezeBackground : 1;
-#else
-            u32 capturedPhotoActive : 1;
-#endif
-#if defined(TH095_MATCH_EXACT)
-            u32 suppressBackground : 1;
-#else
-            u32 gameplayLoadActive : 1;
-#endif
-            u32 unknownFlags3 : 7;
-#if defined(TH095_MATCH_EXACT)
-            u32 blockBackgroundUpdate : 1;
-#else
-            u32 photoTransitionActive : 1;
-#endif
-            u32 unknownFlags11 : 21;
-        };
-    };
-};
-
-struct BackgroundSupervisorFlagsView
-{
-    u32 unknown00 : 9;
-    u32 disableResourceReload : 1;
-    u32 unknown10 : 22;
-};
-
-#if defined(DIFFBUILD) || defined(TH095_MATCH_EXACT)
-#define TH095_BACKGROUND_STAGE_OPCODE_HALT 0
-#define TH095_BACKGROUND_STAGE_OPCODE_JUMP 1
-#define TH095_BACKGROUND_STAGE_OPCODE_SET_CAMERA_POSITION 2
-#define TH095_BACKGROUND_STAGE_OPCODE_INTERPOLATE_CAMERA_POSITION 3
-#define TH095_BACKGROUND_STAGE_OPCODE_SET_CAMERA_LOOK_AT 4
-#define TH095_BACKGROUND_STAGE_OPCODE_INTERPOLATE_CAMERA_LOOK_AT 5
-#define TH095_BACKGROUND_STAGE_OPCODE_SET_CAMERA_UP 6
-#define TH095_BACKGROUND_STAGE_OPCODE_SET_FIELD_OF_VIEW 7
-#define TH095_BACKGROUND_STAGE_OPCODE_SET_PHOTO_BLEND 8
-#define TH095_BACKGROUND_STAGE_OPCODE_INTERPOLATE_PHOTO_BLEND 9
-#define TH095_BACKGROUND_STAGE_OPCODE_INTERPOLATE_CAMERA_POSITION_HERMITE 10
-#define TH095_BACKGROUND_STAGE_OPCODE_INTERPOLATE_CAMERA_LOOK_AT_HERMITE 11
-#define TH095_BACKGROUND_STAGE_OPCODE_SET_CAMERA_MOTION_MODE 12
-#define TH095_BACKGROUND_STAGE_OPCODE_SET_BACKBUFFER_CLEAR_COLOR 13
-#define TH095_BACKGROUND_STAGE_OPCODE_CONFIGURE_STAGE_VM 14
-#else
 typedef i16 BackgroundStageOpcode;
 enum BackgroundStageOpcodeValue
 {
@@ -112,34 +32,26 @@ enum BackgroundStageOpcodeValue
     BACKGROUND_STAGE_OPCODE_SET_BACKBUFFER_CLEAR_COLOR = 13,
     BACKGROUND_STAGE_OPCODE_CONFIGURE_STAGE_VM = 14,
 };
-#define TH095_BACKGROUND_STAGE_OPCODE_HALT BACKGROUND_STAGE_OPCODE_HALT
-#define TH095_BACKGROUND_STAGE_OPCODE_JUMP BACKGROUND_STAGE_OPCODE_JUMP
-#define TH095_BACKGROUND_STAGE_OPCODE_SET_CAMERA_POSITION BACKGROUND_STAGE_OPCODE_SET_CAMERA_POSITION
-#define TH095_BACKGROUND_STAGE_OPCODE_INTERPOLATE_CAMERA_POSITION BACKGROUND_STAGE_OPCODE_INTERPOLATE_CAMERA_POSITION
-#define TH095_BACKGROUND_STAGE_OPCODE_SET_CAMERA_LOOK_AT BACKGROUND_STAGE_OPCODE_SET_CAMERA_LOOK_AT
-#define TH095_BACKGROUND_STAGE_OPCODE_INTERPOLATE_CAMERA_LOOK_AT BACKGROUND_STAGE_OPCODE_INTERPOLATE_CAMERA_LOOK_AT
-#define TH095_BACKGROUND_STAGE_OPCODE_SET_CAMERA_UP BACKGROUND_STAGE_OPCODE_SET_CAMERA_UP
-#define TH095_BACKGROUND_STAGE_OPCODE_SET_FIELD_OF_VIEW BACKGROUND_STAGE_OPCODE_SET_FIELD_OF_VIEW
-#define TH095_BACKGROUND_STAGE_OPCODE_SET_PHOTO_BLEND BACKGROUND_STAGE_OPCODE_SET_PHOTO_BLEND
-#define TH095_BACKGROUND_STAGE_OPCODE_INTERPOLATE_PHOTO_BLEND BACKGROUND_STAGE_OPCODE_INTERPOLATE_PHOTO_BLEND
-#define TH095_BACKGROUND_STAGE_OPCODE_INTERPOLATE_CAMERA_POSITION_HERMITE BACKGROUND_STAGE_OPCODE_INTERPOLATE_CAMERA_POSITION_HERMITE
-#define TH095_BACKGROUND_STAGE_OPCODE_INTERPOLATE_CAMERA_LOOK_AT_HERMITE BACKGROUND_STAGE_OPCODE_INTERPOLATE_CAMERA_LOOK_AT_HERMITE
-#define TH095_BACKGROUND_STAGE_OPCODE_SET_CAMERA_MOTION_MODE BACKGROUND_STAGE_OPCODE_SET_CAMERA_MOTION_MODE
-#define TH095_BACKGROUND_STAGE_OPCODE_SET_BACKBUFFER_CLEAR_COLOR BACKGROUND_STAGE_OPCODE_SET_BACKBUFFER_CLEAR_COLOR
-#define TH095_BACKGROUND_STAGE_OPCODE_CONFIGURE_STAGE_VM BACKGROUND_STAGE_OPCODE_CONFIGURE_STAGE_VM
-#endif
+
+union BackgroundStageOperand
+{
+    i32 asInt;
+    f32 asFloat;
+    u8 lowByte;
+};
 
 struct BackgroundStageInstruction
 {
     i32 time;
-#if defined(DIFFBUILD) || defined(TH095_MATCH_EXACT)
-    i16 opcode;
-#else
     BackgroundStageOpcode opcode;
-#endif
     i16 size;
-    i32 args[1];
+    BackgroundStageOperand args[1];
 };
+
+typedef char BackgroundStageOperandSizeIs4[
+    (sizeof(BackgroundStageOperand) == 4) ? 1 : -1];
+typedef char BackgroundStageInstructionArgsAt8[
+    (offsetof(BackgroundStageInstruction, args) == 8) ? 1 : -1];
 
 struct BackgroundStageHeader
 {
@@ -181,14 +93,6 @@ struct BackgroundStageObjectInstance
     Float3 position;
 };
 
-#if defined(DIFFBUILD) || defined(TH095_MATCH_EXACT)
-#define TH095_BACKGROUND_CAMERA_MOTION_NONE 0
-#define TH095_BACKGROUND_CAMERA_MOTION_POSITION_X 1
-#define TH095_BACKGROUND_CAMERA_MOTION_POSITION_X_WITH_UP_X 2
-#define TH095_BACKGROUND_CAMERA_MOTION_UP_XZ 3
-#define TH095_BACKGROUND_CAMERA_MOTION_POSITION_XZ_WITH_UP_X 4
-#else
-typedef u8 BackgroundCameraMotionMode;
 enum BackgroundCameraMotionModeValue
 {
     BACKGROUND_CAMERA_MOTION_NONE = 0,
@@ -197,32 +101,11 @@ enum BackgroundCameraMotionModeValue
     BACKGROUND_CAMERA_MOTION_UP_XZ = 3,
     BACKGROUND_CAMERA_MOTION_POSITION_XZ_WITH_UP_X = 4,
 };
-#define TH095_BACKGROUND_CAMERA_MOTION_NONE BACKGROUND_CAMERA_MOTION_NONE
-#define TH095_BACKGROUND_CAMERA_MOTION_POSITION_X BACKGROUND_CAMERA_MOTION_POSITION_X
-#define TH095_BACKGROUND_CAMERA_MOTION_POSITION_X_WITH_UP_X \
-    BACKGROUND_CAMERA_MOTION_POSITION_X_WITH_UP_X
-#define TH095_BACKGROUND_CAMERA_MOTION_UP_XZ BACKGROUND_CAMERA_MOTION_UP_XZ
-#define TH095_BACKGROUND_CAMERA_MOTION_POSITION_XZ_WITH_UP_X \
-    BACKGROUND_CAMERA_MOTION_POSITION_XZ_WITH_UP_X
-#endif
 
-#if defined(DIFFBUILD) || defined(TH095_MATCH_EXACT)
-#define TH095_BACKGROUND_INTERPOLATION_CURVE_MASK 0xff
-#define TH095_BACKGROUND_INTERPOLATION_EASE_IN_QUADRATIC 1
-#define TH095_BACKGROUND_INTERPOLATION_EASE_IN_CUBIC 2
-#define TH095_BACKGROUND_INTERPOLATION_EASE_IN_QUARTIC 3
-#define TH095_BACKGROUND_INTERPOLATION_EASE_OUT_QUADRATIC 4
-#define TH095_BACKGROUND_INTERPOLATION_EASE_OUT_CUBIC 5
-#define TH095_BACKGROUND_INTERPOLATION_EASE_OUT_QUARTIC 6
-#define TH095_BACKGROUND_INTERPOLATION_CUBIC_HERMITE_PATH 0x800
-#define TH095_BACKGROUND_INTERPOLATION_USES_LINEAR_PATH(mode) \
-    (((mode) >> 8) & 0xff) == 0
-#else
-typedef u16 BackgroundInterpolationMode;
 enum BackgroundInterpolationModeValue
 {
     BACKGROUND_INTERPOLATION_CURVE_MASK = 0x00ff,
-    BACKGROUND_INTERPOLATION_PATH_MASK = 0xff00,
+    BACKGROUND_INTERPOLATION_PATH_SHIFT = 8,
     BACKGROUND_INTERPOLATION_EASE_IN_QUADRATIC = 1,
     BACKGROUND_INTERPOLATION_EASE_IN_CUBIC = 2,
     BACKGROUND_INTERPOLATION_EASE_IN_QUARTIC = 3,
@@ -230,119 +113,6 @@ enum BackgroundInterpolationModeValue
     BACKGROUND_INTERPOLATION_EASE_OUT_CUBIC = 5,
     BACKGROUND_INTERPOLATION_EASE_OUT_QUARTIC = 6,
     BACKGROUND_INTERPOLATION_CUBIC_HERMITE_PATH = 0x0800,
-};
-#define TH095_BACKGROUND_INTERPOLATION_CURVE_MASK \
-    BACKGROUND_INTERPOLATION_CURVE_MASK
-#define TH095_BACKGROUND_INTERPOLATION_EASE_IN_QUADRATIC \
-    BACKGROUND_INTERPOLATION_EASE_IN_QUADRATIC
-#define TH095_BACKGROUND_INTERPOLATION_EASE_IN_CUBIC \
-    BACKGROUND_INTERPOLATION_EASE_IN_CUBIC
-#define TH095_BACKGROUND_INTERPOLATION_EASE_IN_QUARTIC \
-    BACKGROUND_INTERPOLATION_EASE_IN_QUARTIC
-#define TH095_BACKGROUND_INTERPOLATION_EASE_OUT_QUADRATIC \
-    BACKGROUND_INTERPOLATION_EASE_OUT_QUADRATIC
-#define TH095_BACKGROUND_INTERPOLATION_EASE_OUT_CUBIC \
-    BACKGROUND_INTERPOLATION_EASE_OUT_CUBIC
-#define TH095_BACKGROUND_INTERPOLATION_EASE_OUT_QUARTIC \
-    BACKGROUND_INTERPOLATION_EASE_OUT_QUARTIC
-#define TH095_BACKGROUND_INTERPOLATION_CUBIC_HERMITE_PATH \
-    BACKGROUND_INTERPOLATION_CUBIC_HERMITE_PATH
-#define TH095_BACKGROUND_INTERPOLATION_USES_LINEAR_PATH(mode) \
-    (((mode) & BACKGROUND_INTERPOLATION_PATH_MASK) == 0)
-#endif
-
-struct BackgroundStageStateView
-{
-    u8 unknown00000[0x2571c];
-    AnmLoaded *anm;
-};
-
-#ifdef TH095_MATCH_EXACT
-struct BackgroundAnmSpawnerView
-{
-    AnmVmId CreateVm(i32 scriptIndex, Float3 *position);
-};
-#endif
-
-#if defined(TH095_MATCH_EXACT) || defined(DIFFBUILD)
-struct BackgroundRuntimeView
-{
-    u8 unknown0000[0x4df8];
-#ifdef TH095_MATCH_EXACT
-    BackgroundAnmSpawnerView *anmSpawner;
-#else
-    AnmLoaded *anmSpawner;
-#endif
-};
-#define TH095_BACKGROUND_ENEMY_ANM(runtime) ((runtime)->anmSpawner)
-#else
-typedef PhotoEnemyManagerView BackgroundRuntimeView;
-#define TH095_BACKGROUND_ENEMY_ANM(runtime) ((runtime)->enemyAnm)
-#endif
-
-#ifdef TH095_MATCH_EXACT
-#define TH095_BACKGROUND_CREATE_WORLD_VM(spawner, script, position) \
-    (spawner)->CreateVm((script), (position))
-#else
-#define TH095_BACKGROUND_CREATE_WORLD_VM(spawner, script, position) \
-    (spawner)->CreateVmAtWorld((script), (position))
-#endif
-
-// Fieldless compiler-emission adapter for the historical Background method
-// decorations.  It does not own a second viewport layout.
-struct BackgroundViewportConfigurationView : SupervisorViewportConfiguration
-{
-};
-
-struct BackgroundSupervisorView
-{
-    u8 unknown000[8];
-    IDirect3DDevice8 *d3dDevice;                         // +0x008
-    u8 unknown00c[0x1e4 - 0x00c];
-    BackgroundViewportConfigurationView configurations[TH095_SUPERVISOR_VIEWPORT_SLOT_COUNT]; // +0x1e4
-    BackgroundViewportConfigurationView *currentViewport;   // +0x3c4
-    i32 currentViewportIndex;                               // +0x3c8
-
-    void ApplyBackgroundViewport(
-        BackgroundViewportConfigurationView *configuration);
-    void ConfigureBackgroundViewport(i32 index);
-    void SetRenderState(D3DRENDERSTATETYPE renderStateType, i32 value);
-    void DisableFog();
-    void EnableFog();
-};
-
-#ifdef TH095_MATCH_EXACT
-#define TH095_BACKGROUND_SUPERVISOR \
-    (reinterpret_cast<BackgroundSupervisorView *>(&g_Supervisor))
-#define TH095_BACKGROUND_CONFIGURE_RECEIVER BackgroundSupervisorView
-#else
-#define TH095_BACKGROUND_SUPERVISOR (&g_Supervisor)
-#define TH095_BACKGROUND_CONFIGURE_RECEIVER Supervisor
-#endif
-
-struct BackgroundAnmManagerView
-{
-    ZunColor color;
-    i32 useMixColor;
-    u8 unknown008[0x1760];
-    u8 cameraMode;
-
-    void SetMixColorDefault()
-    {
-        this->useMixColor = 0;
-        this->color.color = 0x80808080;
-    }
-
-    void SetMixColor(u32 color)
-    {
-        this->useMixColor = 1;
-        this->color.color = color;
-    }
-
-    void SetCameraMode(u8 mode)
-    {
-        this->cameraMode = mode;
-    }
 };
 
 typedef char BackgroundSpellFrameCounterAt175C[
@@ -379,80 +149,18 @@ typedef char BackgroundStageObjectInstructionPositionAt8[
     (offsetof(BackgroundStageObjectInstruction, position) == 8) ? 1 : -1];
 typedef char BackgroundStageObjectInstanceSizeIs10[
     (sizeof(BackgroundStageObjectInstance) == 0x10) ? 1 : -1];
-typedef char BackgroundViewportOffsetAt3C[
-    (offsetof(BackgroundViewportConfigurationView, cameraPositionOffset) == 0x3c) ? 1 : -1];
-typedef char BackgroundViewportD3DAtCC[
-    (offsetof(BackgroundViewportConfigurationView, viewport) == 0xcc) ? 1 : -1];
-typedef char BackgroundViewportSizeIsF0[
-    (sizeof(BackgroundViewportConfigurationView) == 0xf0) ? 1 : -1];
-typedef char BackgroundSupervisorViewportAt3C4[
-    (offsetof(BackgroundSupervisorView, currentViewport) == 0x3c4) ? 1 : -1];
-typedef char BackgroundAnmCameraModeAt1768[
-    (offsetof(BackgroundAnmManagerView, cameraMode) == 0x1768) ? 1 : -1];
-
-extern BackgroundStageStateView *g_BackgroundStageState;
-extern BackgroundRuntimeView *g_BackgroundRuntime;
-extern BackgroundGlobalStateView *g_PhotoGlobalState;
-#ifndef DIFFBUILD
-#define g_BackgroundStageState \
-    TH095_RUNTIME_GLOBAL_PTR(BackgroundStageStateView, g_RuntimeStageStateOwner)
-#define g_BackgroundRuntime \
-    TH095_RUNTIME_GLOBAL_PTR(BackgroundRuntimeView, g_RuntimeEnemyManagerOwner)
-#endif
-#ifdef TH095_MATCH_EXACT
-extern ZunColor g_PhotoScreenFadeColor;
-#elif defined(DIFFBUILD)
-extern u32 g_PhotoScreenFadeColor;
-#endif
-
-#ifndef DIFFBUILD
-#define g_PhotoGlobalState \
-    TH095_RUNTIME_GLOBAL_PTR(BackgroundGlobalStateView, g_RuntimeGlobalStateOwner)
-#endif
 
 DIFFABLE_STATIC(Background *, g_Background);
-#if defined(DIFFBUILD) || defined(TH095_MATCH_EXACT)
-DIFFABLE_STATIC(u8 *, g_BackgroundStageDataCache);
-DIFFABLE_STATIC(i32, g_BackgroundStageDataSize);
-#define TH095_BACKGROUND_STAGE_DATA_CACHE g_BackgroundStageDataCache
-#define TH095_BACKGROUND_STAGE_DATA_CACHE_SIZE g_BackgroundStageDataSize
-#else
+// The loader copies the retained source blob before rebasing its private stage data.
 DIFFABLE_STATIC(u8 *, g_OwnedBackgroundStageDataCache);
 DIFFABLE_STATIC(i32, g_BackgroundStageDataCacheSize);
-#define TH095_BACKGROUND_STAGE_DATA_CACHE g_OwnedBackgroundStageDataCache
-#define TH095_BACKGROUND_STAGE_DATA_CACHE_SIZE g_BackgroundStageDataCacheSize
-#endif
-#if defined(DIFFBUILD) || defined(TH095_MATCH_EXACT)
-DIFFABLE_STATIC(Float3, g_BackgroundCameraPosition);
-DIFFABLE_STATIC(Float3, g_BackgroundCameraLookAt);
-DIFFABLE_STATIC(Float3, g_BackgroundCameraForward);
-DIFFABLE_STATIC(Float3, g_BackgroundCameraUp);
-#ifdef TH095_MATCH_EXACT
-extern f32 g_BackgroundCameraValue0;
-extern f32 g_BackgroundCameraValue1;
-extern f32 g_BackgroundCameraValue2;
-#else
-#define g_BackgroundCameraValue0 g_BackgroundCameraUp.x
-#define g_BackgroundCameraValue1 g_BackgroundCameraUp.y
-#define g_BackgroundCameraValue2 g_BackgroundCameraUp.z
-#endif
-DIFFABLE_STATIC(f32, g_BackgroundWaveX);
-DIFFABLE_STATIC(f32, g_BackgroundWaveY);
-DIFFABLE_STATIC(i32, g_BackgroundModeValue);
-#else
-// These target symbols are fields of Supervisor background configuration 0,
-// not independent globals.  Target Initialize writes cameraPosition at
-// 0x004c4854, cameraLookAtOffset at 0x004c4860, and cameraUp at 0x004c486c;
-// Update normalizes the look vector into cameraForward at 0x004c4878.  Stage
-// script commands likewise write cameraPositionOffset.x/z at 0x004c4890/
-// 0x004c4898 and fieldOfView at 0x004c489c.  All of those addresses are
-// g_Supervisor + 0x1e4 plus the offsets described above.
-//
-// Keeping separate production statics made RunStageScript animate one copy
-// while ConfigureBackgroundViewport rendered another, still-default copy.  In
-// particular its coincident eye/look-at produced the observed black stage.
-// Exact-match and DIFFBUILD objects retain their canonical symbol definitions;
-// only the runnable whole-program link aliases source names to the real owner.
+
+// These lvalue aliases refer to the one real Supervisor configuration in every
+// profile. Target camera writes at 0x004C4854/60/6C/78 and 0x004C4890/98/9C
+// are fields of viewportConfigurations[PLAYFIELD], not independent globals.
+// Keeping separate runtime statics previously split script animation from the
+// viewport actually rendered. The pinned common-alias control preserves all
+// twenty exact units with reviewed Supervisor-base/addend relocations.
 #define TH095_BACKGROUND_VIEWPORT0 \
     (g_Supervisor.viewportConfigurations[SUPERVISOR_VIEWPORT_PLAYFIELD])
 #define g_BackgroundCameraPosition (TH095_BACKGROUND_VIEWPORT0.cameraPosition)
@@ -464,13 +172,7 @@ DIFFABLE_STATIC(i32, g_BackgroundModeValue);
 #define g_BackgroundCameraValue2 (TH095_BACKGROUND_VIEWPORT0.cameraUp.z)
 #define g_BackgroundWaveX (TH095_BACKGROUND_VIEWPORT0.cameraPositionOffset.x)
 #define g_BackgroundWaveY (TH095_BACKGROUND_VIEWPORT0.cameraPositionOffset.z)
-#define g_BackgroundModeValue                                           \
-    (*reinterpret_cast<i32 *>(&TH095_BACKGROUND_VIEWPORT0.fieldOfView))
-#endif
-#ifdef TH095_MATCH_EXACT
-DIFFABLE_STATIC(BackgroundViewportConfigurationView *,
-                g_CurrentBackgroundViewport);
-#else
+#define g_BackgroundFieldOfView (TH095_BACKGROUND_VIEWPORT0.fieldOfView)
 // The target address named g_CurrentBackgroundViewport is not an independent
 // global.  It is the active-view pointer embedded at g_Supervisor + 0x3c4.
 // ConfigureBackgroundViewport publishes that field after selecting one of the
@@ -478,7 +180,6 @@ DIFFABLE_STATIC(BackgroundViewportConfigurationView *,
 // owner instead of creating a zero-initialized duplicate pointer.
 #define g_CurrentBackgroundViewport                                      \
     g_Supervisor.currentViewportConfiguration
-#endif
 
 f32 __stdcall CubicHermiteInterpolate(
     f32 startValue, f32 endValue, f32 startTangent, f32 endTangent, f32 time);
@@ -488,27 +189,10 @@ static inline i32 BackgroundEitherFlag(i32 first, i32 second)
     return first | second;
 }
 
-// Two exact-facing Background error relocations retain historical proxy names
-// whose target callees have the opposite severity. Preserve those relocation
-// tokens for exact/DIFF objects while normal production follows the target's
-// diagnostic escalation: the inner ANM failure logs context and the outer
-// stage-load failure raises the fatal/message-box latch.
-#if defined(DIFFBUILD) || defined(TH095_MATCH_EXACT)
-#define TH095_BACKGROUND_STAGE_DATA_FAILURE(message) \
-    g_GameErrorContext.Log(message)
-#define TH095_BACKGROUND_ANM_FAILURE(message) \
-    g_GameErrorContext.Fatal(message)
-#else
-#define TH095_BACKGROUND_STAGE_DATA_FAILURE(message) \
-    g_GameErrorContext.Fatal(message)
-#define TH095_BACKGROUND_ANM_FAILURE(message) \
-    g_GameErrorContext.Log(message)
-#endif
-
 // FUNCTION: TH095 0x00425AA0.
 #pragma var_order(eye, lookAt, this)
-void BackgroundSupervisorView::ApplyBackgroundViewport(
-    BackgroundViewportConfigurationView *configuration)
+void Supervisor::ApplyBackgroundViewport(
+    SupervisorViewportConfiguration *configuration)
 {
     if (g_AnmManager != NULL)
         g_AnmManager->FlushVertexBuffer();
@@ -542,35 +226,24 @@ void BackgroundSupervisorView::ApplyBackgroundViewport(
         reinterpret_cast<D3DXVECTOR3 *>(&configuration->cameraRight),
         reinterpret_cast<D3DXVECTOR3 *>(&configuration->cameraRight));
 
+    // Target 0x00425C91..0x00425CB2 publishes each float component with its
+    // own ANM-owner load. Typed scalar assignments preserve those thirteen
+    // relocations and all 539 bytes; aggregate Float2 copying emits 530 bytes.
+    // Both profiles use this one body, without the old integer-alias stores.
     if (g_AnmManager != NULL)
     {
-#if defined(TH095_MATCH_EXACT)
-        g_AnmManager->unknown020 =
-            *reinterpret_cast<i32 *>(&configuration->screenShakeOffset.x);
-        g_AnmManager->unknown024 =
-            *reinterpret_cast<i32 *>(&configuration->screenShakeOffset.y);
-#else
-        g_AnmManager->screenShakeOffset = configuration->screenShakeOffset;
-#endif
+        g_AnmManager->screenShakeOffset.x = configuration->screenShakeOffset.x;
+        g_AnmManager->screenShakeOffset.y = configuration->screenShakeOffset.y;
     }
 }
 
 // FUNCTION: TH095 0x00401B70.
-void TH095_BACKGROUND_CONFIGURE_RECEIVER::ConfigureBackgroundViewport(i32 index)
+void Supervisor::ConfigureBackgroundViewport(i32 index)
 {
-#ifdef TH095_MATCH_EXACT
-    this->currentViewport = &this->configurations[index];
-    this->ApplyBackgroundViewport(this->currentViewport);
-    this->d3dDevice->SetViewport(&this->currentViewport->viewport);
+    this->currentViewportConfiguration = &this->viewportConfigurations[index];
+    this->ApplyBackgroundViewport(this->currentViewportConfiguration);
+    this->d3dDevice->SetViewport(&this->currentViewportConfiguration->viewport);
     this->currentViewportIndex = index;
-#else
-    BackgroundSupervisorView *view =
-        reinterpret_cast<BackgroundSupervisorView *>(this);
-    view->currentViewport = &view->configurations[index];
-    view->ApplyBackgroundViewport(view->currentViewport);
-    view->d3dDevice->SetViewport(&view->currentViewport->viewport);
-    view->currentViewportIndex = index;
-#endif
 }
 
 // FUNCTION: TH095 0x004020C0 is implemented in BackgroundLifecycle.cpp.
@@ -623,7 +296,7 @@ i32 Background::Initialize()
 {
     if (this->LoadStageData(g_SelectedScene->stageDataPath) != 0)
     {
-        TH095_BACKGROUND_STAGE_DATA_FAILURE(
+        g_GameErrorContext.Fatal(
             "\x83\x58\x83\x65\x81\x5b\x83\x57\x83\x66\x81\x5b"
             "\x83\x5e\x82\xaa\x93\xc7\x82\xdd\x8d\x9e\x82\xdf"
             "\x82\xdc\x82\xb9\x82\xf1\x81\x42\x83\x66\x81\x5b"
@@ -679,18 +352,18 @@ i32 Background::DrawHighPrio()
 {
     u32 vmIndex;
 
-    TH095_BACKGROUND_SUPERVISOR->SetRenderState(
+    g_Supervisor.SetRenderState(
         D3DRS_ZWRITEENABLE, TRUE);
-    TH095_BACKGROUND_SUPERVISOR->SetRenderState(
+    g_Supervisor.SetRenderState(
         D3DRS_ZFUNC, D3DCMP_LESSEQUAL);
-    TH095_BACKGROUND_SUPERVISOR->SetRenderState(
+    g_Supervisor.SetRenderState(
         D3DRS_FOGCOLOR,
         this->photoBlendCurrent.color.color);
-    TH095_BACKGROUND_SUPERVISOR->SetRenderState(
+    g_Supervisor.SetRenderState(
         D3DRS_FOGSTART,
         *reinterpret_cast<i32 *>(
             &this->photoBlendCurrent.nearDistance));
-    TH095_BACKGROUND_SUPERVISOR->SetRenderState(
+    g_Supervisor.SetRenderState(
         D3DRS_FOGEND,
         *reinterpret_cast<i32 *>(
             &this->photoBlendCurrent.farDistance));
@@ -699,7 +372,7 @@ i32 Background::DrawHighPrio()
 
     if (this->photoColor.a != 0)
     {
-        reinterpret_cast<BackgroundAnmManagerView *>(g_AnmManager)->SetMixColor(
+        g_AnmManager->SetMixColor(
             this->photoColor.color);
     }
 
@@ -710,9 +383,9 @@ i32 Background::DrawHighPrio()
                 .loadedSprite != NULL)
         {
             g_Supervisor.ConfigureGameplayViewport(TH095_SUPERVISOR_VIEWPORT_PLAYFIELD);
-            TH095_BACKGROUND_SUPERVISOR->DisableFog();
+            g_Supervisor.DisableFog();
             g_AnmManager->FlushVertexBuffer();
-            TH095_BACKGROUND_SUPERVISOR->SetRenderState(D3DRS_ZWRITEENABLE, FALSE);
+            g_Supervisor.SetRenderState(D3DRS_ZWRITEENABLE, FALSE);
             for (vmIndex = 0; vmIndex < 8; vmIndex++)
             {
                 if (this
@@ -724,10 +397,10 @@ i32 Background::DrawHighPrio()
                         .Draw();
                 }
             }
-            TH095_BACKGROUND_SUPERVISOR->SetRenderState(D3DRS_ZWRITEENABLE, TRUE);
+            g_Supervisor.SetRenderState(D3DRS_ZWRITEENABLE, TRUE);
         }
 
-        TH095_BACKGROUND_SUPERVISOR->EnableFog();
+        g_Supervisor.EnableFog();
         this->RenderObjects(0);
         this->RenderObjects(1);
         this->RenderObjects(2);
@@ -737,17 +410,17 @@ i32 Background::DrawHighPrio()
     }
 
     g_Supervisor.ConfigureGameplayViewport(TH095_SUPERVISOR_VIEWPORT_PLAYFIELD);
-    reinterpret_cast<BackgroundAnmManagerView *>(g_AnmManager)
+    g_AnmManager
         ->SetMixColorDefault();
-    TH095_BACKGROUND_SUPERVISOR->DisableFog();
+    g_Supervisor.DisableFog();
     if (this->photoAreaActive != 0)
     {
-        reinterpret_cast<BackgroundAnmManagerView *>(g_AnmManager)->SetMixColor(
+        g_AnmManager->SetMixColor(
             0xff404040);
     }
-    TH095_BACKGROUND_SUPERVISOR->SetRenderState(
+    g_Supervisor.SetRenderState(
         D3DRS_ZWRITEENABLE, FALSE);
-    TH095_BACKGROUND_SUPERVISOR->SetRenderState(
+    g_Supervisor.SetRenderState(
         D3DRS_ZFUNC, D3DCMP_ALWAYS);
     return 1;
 }
@@ -769,7 +442,7 @@ i32 Background::DrawLowPrio()
 
     if (this->photoAreaActive != 0)
     {
-        reinterpret_cast<BackgroundAnmManagerView *>(g_AnmManager)
+        g_AnmManager
             ->SetMixColorDefault();
 
         locals.left = (i32)(this
@@ -810,9 +483,9 @@ i32 Background::DrawLowPrio()
         locals.clearRect.y2 = locals.bottom;
         g_Supervisor.d3dDevice->Clear(
             1, &locals.clearRect, D3DCLEAR_ZBUFFER, 0, 0.0f, 0);
-        TH095_BACKGROUND_SUPERVISOR->SetRenderState(
+        g_Supervisor.SetRenderState(
             D3DRS_ZWRITEENABLE, TRUE);
-        TH095_BACKGROUND_SUPERVISOR->SetRenderState(
+        g_Supervisor.SetRenderState(
             D3DRS_ZFUNC, D3DCMP_LESSEQUAL);
         this->photoAreaVms[0].Draw();
         this->photoAreaVms[1].Draw();
@@ -820,20 +493,19 @@ i32 Background::DrawLowPrio()
         g_AnmManager->FlushVertexBuffer();
     }
 
-    TH095_BACKGROUND_SUPERVISOR->SetRenderState(
+    g_Supervisor.SetRenderState(
         D3DRS_ZWRITEENABLE, FALSE);
-    TH095_BACKGROUND_SUPERVISOR->SetRenderState(
+    g_Supervisor.SetRenderState(
         D3DRS_ZFUNC, D3DCMP_ALWAYS);
     return 1;
 }
 
 // FUNCTION: TH095 0x00402F60.
 static __forceinline void BackgroundSetCameraModePhase(
-    BackgroundAnmManagerView *anmManager, i32 mode)
+    AnmManager *anmManager, i32 mode)
 {
     anmManager->cameraMode = (u8)mode;
 }
-
 
 // TH08's exact RenderObjects source keeps the full stage-quad workspace in
 // front of hidden this and uses switch(curQuad->type), whose VC7 control value
@@ -871,9 +543,9 @@ i32 Background::RenderObjects(i32 mode)
     AnmVm *curQuadVm;
     BackgroundStageObjectInstance *instance =
         this->stageObjectInstances;
-    TH095_BACKGROUND_SUPERVISOR->ConfigureBackgroundViewport(TH095_SUPERVISOR_VIEWPORT_PLAYFIELD);
+    g_Supervisor.ConfigureBackgroundViewport(TH095_SUPERVISOR_VIEWPORT_PLAYFIELD);
     BackgroundSetCameraModePhase(
-        reinterpret_cast<BackgroundAnmManagerView *>(g_AnmManager), 1);
+        g_AnmManager, 1);
     {
         Float3 ancestralProjectSrc;
         while (instance->objectId >= 0)
@@ -926,10 +598,10 @@ i32 Background::RenderObjects(i32 mode)
                     }
                 }
 
-                if (curQuadVm->renderModeBits == TH095_BACKGROUND_DIRECT_3D_DRAW_MODE)
-                    TH095_BACKGROUND_SUPERVISOR->EnableFog();
+                if (curQuadVm->renderModeBits == ANM_VM_DRAW_MODE_DIRECT_3D)
+                    g_Supervisor.EnableFog();
                 else
-                    TH095_BACKGROUND_SUPERVISOR->DisableFog();
+                    g_Supervisor.DisableFog();
                 g_AnmManager->Draw(curQuadVm);
 
             }
@@ -944,7 +616,6 @@ i32 Background::RenderObjects(i32 mode)
     }
     return 0;
 }
-
 
 // FUNCTION: TH095 0x004031A0.
 // Target-proven identifier buckets restore the seven live culling locals.
@@ -1042,28 +713,14 @@ i32 Background::UpdateStageObjectVms()
 // FUNCTION: TH095 0x00402B80.
 i32 __fastcall Background::OnUpdate(Background *background)
 {
-#if defined(TH095_MATCH_EXACT)
     if (BackgroundEitherFlag(
-            g_PhotoGlobalState->unknownFlag0,
-            g_PhotoGlobalState->suppressBackground) != 0 ||
-#else
-    if (BackgroundEitherFlag(
-            g_PhotoGlobalState->captureActive,
-            g_PhotoGlobalState->gameplayLoadActive) != 0 ||
-#endif
-#if defined(TH095_MATCH_EXACT)
-        g_PhotoGlobalState->freezeBackground != 0)
-#else
-        g_PhotoGlobalState->capturedPhotoActive != 0)
-#endif
+            g_RuntimeGlobalStateOwner->captureActive,
+            g_RuntimeGlobalStateOwner->gameplayLoadActive) != 0 ||
+        g_RuntimeGlobalStateOwner->capturedPhotoActive != 0)
     {
         return 1;
     }
-#if defined(TH095_MATCH_EXACT)
-    if (g_PhotoGlobalState->blockBackgroundUpdate != 0)
-#else
-    if (g_PhotoGlobalState->photoTransitionActive != 0)
-#endif
+    if (g_RuntimeGlobalStateOwner->photoTransitionActive != 0)
     {
         return 1;
     }
@@ -1073,11 +730,7 @@ i32 __fastcall Background::OnUpdate(Background *background)
 // FUNCTION: TH095 0x00402BF0.
 i32 __fastcall Background::OnDrawHighPrio(Background *background)
 {
-#if defined(TH095_MATCH_EXACT)
-    if (g_PhotoGlobalState->suppressBackground != 0)
-#else
-    if (g_PhotoGlobalState->gameplayLoadActive != 0)
-#endif
+    if (g_RuntimeGlobalStateOwner->gameplayLoadActive != 0)
     {
         return 1;
     }
@@ -1087,11 +740,7 @@ i32 __fastcall Background::OnDrawHighPrio(Background *background)
 // FUNCTION: TH095 0x00402C20.
 i32 __fastcall Background::OnDrawLowPrio(Background *background)
 {
-#if defined(TH095_MATCH_EXACT)
-    if (g_PhotoGlobalState->suppressBackground != 0)
-#else
-    if (g_PhotoGlobalState->gameplayLoadActive != 0)
-#endif
+    if (g_RuntimeGlobalStateOwner->gameplayLoadActive != 0)
     {
         return 1;
     }
@@ -1122,27 +771,26 @@ i32 Background::LoadStageDataInner(const char *path)
     i32 objectIndex;
     i32 vmIndex;
 
-    if (TH095_BACKGROUND_STAGE_DATA_CACHE == NULL)
+    if (g_OwnedBackgroundStageDataCache == NULL)
     {
-        TH095_BACKGROUND_STAGE_DATA_CACHE = FileSystem::OpenFile(
-            const_cast<char *>(path), &TH095_BACKGROUND_STAGE_DATA_CACHE_SIZE, FALSE);
-        if (TH095_BACKGROUND_STAGE_DATA_CACHE == NULL)
+        g_OwnedBackgroundStageDataCache = FileSystem::OpenFile(
+            const_cast<char *>(path), &g_BackgroundStageDataCacheSize, FALSE);
+        if (g_OwnedBackgroundStageDataCache == NULL)
             return -1;
     }
 
-    i32 stageDataAllocationSize = TH095_BACKGROUND_STAGE_DATA_CACHE_SIZE;
+    i32 stageDataAllocationSize = g_BackgroundStageDataCacheSize;
     background->stageData = reinterpret_cast<BackgroundStageHeader *>(
         malloc(stageDataAllocationSize));
     memcpy(
         background->stageData,
-        TH095_BACKGROUND_STAGE_DATA_CACHE,
-        TH095_BACKGROUND_STAGE_DATA_CACHE_SIZE);
+        g_OwnedBackgroundStageDataCache,
+        g_BackgroundStageDataCacheSize);
 
-    background->anm = TH095_ANM_PRELOAD_COMPAT(g_AnmManager,
-        4, background->stageData->anmPath);
+    background->anm = g_AnmManager->PreloadAnm(4, background->stageData->anmPath);
     if (background->anm == NULL)
     {
-        TH095_BACKGROUND_ANM_FAILURE(
+        g_GameErrorContext.Log(
             "\x83\x58\x83\x65\x81\x5b\x83\x57\x83\x66\x81\x5b"
             "\x83\x5e\x82\xaa\x8c\xa9\x82\xc2\x82\xa9\x82\xe8"
             "\x82\xdc\x82\xb9\x82\xf1\x81\x42\x83\x66\x81\x5b"
@@ -1157,10 +805,10 @@ i32 Background::LoadStageDataInner(const char *path)
     background->stageObjectInstances =
         reinterpret_cast<BackgroundStageObjectInstance *>(
             background->stageData->objectInstancesOffset +
-            reinterpret_cast<u32>(background->stageData));
+            reinterpret_cast<uintptr_t>(background->stageData));
     background->stageScript = reinterpret_cast<u8 *>(
         background->stageData->scriptOffset +
-        reinterpret_cast<u32>(background->stageData));
+        reinterpret_cast<uintptr_t>(background->stageData));
     for (objectIndex = 0;
          objectIndex < background->stageData->objectCount;
          objectIndex++)
@@ -1168,7 +816,7 @@ i32 Background::LoadStageDataInner(const char *path)
         background->stageObjects[objectIndex] =
             reinterpret_cast<BackgroundStageObject *>(
                 reinterpret_cast<u32 *>(background->stageObjects)[objectIndex] +
-                reinterpret_cast<u32>(background->stageData));
+                reinterpret_cast<uintptr_t>(background->stageData));
     }
 
     // Semantic owner: stageVmAllocationSize; this backing identifier reproduces
@@ -1204,9 +852,6 @@ i32 Background::LoadStageDataInner(const char *path)
     #undef background
     return 0;
 }
-
-#undef TH095_BACKGROUND_STAGE_DATA_FAILURE
-#undef TH095_BACKGROUND_ANM_FAILURE
 
 // FUNCTION: TH095 0x00403440. Variable-size stage-script interpreter and
 // TH095-specific photograph-mask/camera interpolation owner.
@@ -1246,163 +891,155 @@ read_instruction:
     {
         switch (instruction->opcode)
         {
-        case TH095_BACKGROUND_STAGE_OPCODE_HALT:
+        case BACKGROUND_STAGE_OPCODE_HALT:
             goto interpolate;
 
-        case TH095_BACKGROUND_STAGE_OPCODE_JUMP:
-            background->stageScriptTimer = instruction->args[1];
+        case BACKGROUND_STAGE_OPCODE_JUMP:
+            background->stageScriptTimer = instruction->args[1].asInt;
             background->stageInstruction =
                 reinterpret_cast<BackgroundStageInstruction *>(
-                    background->stageScript + instruction->args[0]);
+                    background->stageScript + instruction->args[0].asInt);
             goto read_instruction;
 
-        case TH095_BACKGROUND_STAGE_OPCODE_SET_CAMERA_POSITION:
-            g_BackgroundCameraPosition.x = *reinterpret_cast<f32 *>(&instruction->args[0]);
-            g_BackgroundCameraPosition.y = *reinterpret_cast<f32 *>(&instruction->args[1]);
-            g_BackgroundCameraPosition.z = *reinterpret_cast<f32 *>(&instruction->args[2]);
+        case BACKGROUND_STAGE_OPCODE_SET_CAMERA_POSITION:
+            g_BackgroundCameraPosition.x = instruction->args[0].asFloat;
+            g_BackgroundCameraPosition.y = instruction->args[1].asFloat;
+            g_BackgroundCameraPosition.z = instruction->args[2].asFloat;
             break;
 
-        case TH095_BACKGROUND_STAGE_OPCODE_INTERPOLATE_CAMERA_POSITION:
+        case BACKGROUND_STAGE_OPCODE_INTERPOLATE_CAMERA_POSITION:
             BackgroundInitializeStageTimer(&background->interpolationCurrentTimers[0]);
-            background->interpolationEndTimers[0] = instruction->args[0];
-            background->interpolationModes[0] = instruction->args[1];
+            background->interpolationEndTimers[0] = instruction->args[0].asInt;
+            background->interpolationModes[0] = instruction->args[1].asInt;
             background->cameraPositionInitial = g_BackgroundCameraPosition;
-            background->cameraPositionFinal.x = *reinterpret_cast<f32 *>(&instruction->args[2]);
-            background->cameraPositionFinal.y = *reinterpret_cast<f32 *>(&instruction->args[3]);
-            background->cameraPositionFinal.z = *reinterpret_cast<f32 *>(&instruction->args[4]);
+            background->cameraPositionFinal.x = instruction->args[2].asFloat;
+            background->cameraPositionFinal.y = instruction->args[3].asFloat;
+            background->cameraPositionFinal.z = instruction->args[4].asFloat;
             break;
 
-        case TH095_BACKGROUND_STAGE_OPCODE_SET_CAMERA_LOOK_AT:
-            g_BackgroundCameraLookAt.x = *reinterpret_cast<f32 *>(&instruction->args[0]);
-            g_BackgroundCameraLookAt.y = *reinterpret_cast<f32 *>(&instruction->args[1]);
-            g_BackgroundCameraLookAt.z = *reinterpret_cast<f32 *>(&instruction->args[2]);
+        case BACKGROUND_STAGE_OPCODE_SET_CAMERA_LOOK_AT:
+            g_BackgroundCameraLookAt.x = instruction->args[0].asFloat;
+            g_BackgroundCameraLookAt.y = instruction->args[1].asFloat;
+            g_BackgroundCameraLookAt.z = instruction->args[2].asFloat;
             break;
 
-        case TH095_BACKGROUND_STAGE_OPCODE_INTERPOLATE_CAMERA_LOOK_AT:
+        case BACKGROUND_STAGE_OPCODE_INTERPOLATE_CAMERA_LOOK_AT:
             BackgroundInitializeStageTimer(&background->interpolationCurrentTimers[1]);
-            background->interpolationEndTimers[1] = instruction->args[0];
-            background->interpolationModes[1] = instruction->args[1];
+            background->interpolationEndTimers[1] = instruction->args[0].asInt;
+            background->interpolationModes[1] = instruction->args[1].asInt;
             background->cameraLookAtInitial = g_BackgroundCameraLookAt;
-            background->cameraLookAtFinal.x = *reinterpret_cast<f32 *>(&instruction->args[2]);
-            background->cameraLookAtFinal.y = *reinterpret_cast<f32 *>(&instruction->args[3]);
-            background->cameraLookAtFinal.z = *reinterpret_cast<f32 *>(&instruction->args[4]);
+            background->cameraLookAtFinal.x = instruction->args[2].asFloat;
+            background->cameraLookAtFinal.y = instruction->args[3].asFloat;
+            background->cameraLookAtFinal.z = instruction->args[4].asFloat;
             break;
 
-        case TH095_BACKGROUND_STAGE_OPCODE_SET_CAMERA_UP:
+        case BACKGROUND_STAGE_OPCODE_SET_CAMERA_UP:
             g_BackgroundCameraValue0 =
-                *reinterpret_cast<f32 *>(&instruction->args[0]);
+                instruction->args[0].asFloat;
             g_BackgroundCameraValue1 =
-                *reinterpret_cast<f32 *>(&instruction->args[1]);
+                instruction->args[1].asFloat;
             g_BackgroundCameraValue2 =
-                *reinterpret_cast<f32 *>(&instruction->args[2]);
+                instruction->args[2].asFloat;
             break;
 
-        case TH095_BACKGROUND_STAGE_OPCODE_SET_FIELD_OF_VIEW:
-            g_BackgroundModeValue = instruction->args[0];
+        case BACKGROUND_STAGE_OPCODE_SET_FIELD_OF_VIEW:
+            g_BackgroundFieldOfView = instruction->args[0].asFloat;
             break;
 
-        case TH095_BACKGROUND_STAGE_OPCODE_SET_PHOTO_BLEND:
-            background->photoBlendCurrent.color.color = instruction->args[0];
+        case BACKGROUND_STAGE_OPCODE_SET_PHOTO_BLEND:
+            background->photoBlendCurrent.color.color = instruction->args[0].asInt;
             background->photoBlendCurrent.nearDistance =
-                *reinterpret_cast<f32 *>(&instruction->args[1]);
+                instruction->args[1].asFloat;
             background->photoBlendCurrent.farDistance =
-                *reinterpret_cast<f32 *>(&instruction->args[2]);
+                instruction->args[2].asFloat;
             background->photoBlendFinal = background->photoBlendCurrent;
-#ifdef TH095_MATCH_EXACT
-            TH095_BACKBUFFER_CLEAR_COLOR = background->photoBlendCurrent.color;
-#else
-            TH095_BACKBUFFER_CLEAR_COLOR = background->photoBlendCurrent.color.color;
-#endif
+            g_Supervisor.backbufferClearColor = background->photoBlendCurrent.color.color;
             break;
 
-        case TH095_BACKGROUND_STAGE_OPCODE_INTERPOLATE_PHOTO_BLEND:
+        case BACKGROUND_STAGE_OPCODE_INTERPOLATE_PHOTO_BLEND:
             BackgroundInitializeStageTimer(&background->interpolationCurrentTimers[2]);
-            background->interpolationEndTimers[2] = instruction->args[0];
-            background->interpolationModes[2] = instruction->args[1];
+            background->interpolationEndTimers[2] = instruction->args[0].asInt;
+            background->interpolationModes[2] = instruction->args[1].asInt;
             background->photoBlendInitial = background->photoBlendCurrent;
-            background->photoBlendFinal.color.color = instruction->args[2];
+            background->photoBlendFinal.color.color = instruction->args[2].asInt;
             background->photoBlendFinal.nearDistance =
-                *reinterpret_cast<f32 *>(&instruction->args[3]);
+                instruction->args[3].asFloat;
             background->photoBlendFinal.farDistance =
-                *reinterpret_cast<f32 *>(&instruction->args[4]);
+                instruction->args[4].asFloat;
             break;
 
-        case TH095_BACKGROUND_STAGE_OPCODE_INTERPOLATE_CAMERA_POSITION_HERMITE:
+        case BACKGROUND_STAGE_OPCODE_INTERPOLATE_CAMERA_POSITION_HERMITE:
             BackgroundInitializeStageTimer(&background->interpolationCurrentTimers[0]);
-            background->interpolationEndTimers[0] = instruction->args[0];
+            background->interpolationEndTimers[0] = instruction->args[0].asInt;
             background->interpolationModes[0] =
-                instruction->args[1] | TH095_BACKGROUND_INTERPOLATION_CUBIC_HERMITE_PATH;
+                instruction->args[1].asInt | BACKGROUND_INTERPOLATION_CUBIC_HERMITE_PATH;
             background->cameraPositionInitial = g_BackgroundCameraPosition;
             background->cameraPositionTangentInitial.x =
-                *reinterpret_cast<f32 *>(&instruction->args[2]);
+                instruction->args[2].asFloat;
             background->cameraPositionTangentInitial.y =
-                *reinterpret_cast<f32 *>(&instruction->args[3]);
+                instruction->args[3].asFloat;
             background->cameraPositionTangentInitial.z =
-                *reinterpret_cast<f32 *>(&instruction->args[4]);
+                instruction->args[4].asFloat;
             background->cameraPositionFinal.x =
-                *reinterpret_cast<f32 *>(&instruction->args[5]);
+                instruction->args[5].asFloat;
             background->cameraPositionFinal.y =
-                *reinterpret_cast<f32 *>(&instruction->args[6]);
+                instruction->args[6].asFloat;
             background->cameraPositionFinal.z =
-                *reinterpret_cast<f32 *>(&instruction->args[7]);
+                instruction->args[7].asFloat;
             background->cameraPositionTangentFinal.x =
-                *reinterpret_cast<f32 *>(&instruction->args[8]);
+                instruction->args[8].asFloat;
             background->cameraPositionTangentFinal.y =
-                *reinterpret_cast<f32 *>(&instruction->args[9]);
+                instruction->args[9].asFloat;
             background->cameraPositionTangentFinal.z =
-                *reinterpret_cast<f32 *>(&instruction->args[10]);
+                instruction->args[10].asFloat;
             break;
 
-        case TH095_BACKGROUND_STAGE_OPCODE_INTERPOLATE_CAMERA_LOOK_AT_HERMITE:
+        case BACKGROUND_STAGE_OPCODE_INTERPOLATE_CAMERA_LOOK_AT_HERMITE:
             BackgroundInitializeStageTimer(&background->interpolationCurrentTimers[1]);
-            background->interpolationEndTimers[1] = instruction->args[0];
+            background->interpolationEndTimers[1] = instruction->args[0].asInt;
             background->interpolationModes[1] =
-                instruction->args[1] | TH095_BACKGROUND_INTERPOLATION_CUBIC_HERMITE_PATH;
+                instruction->args[1].asInt | BACKGROUND_INTERPOLATION_CUBIC_HERMITE_PATH;
             background->cameraLookAtInitial = g_BackgroundCameraLookAt;
             background->cameraLookAtTangentInitial.x =
-                *reinterpret_cast<f32 *>(&instruction->args[2]);
+                instruction->args[2].asFloat;
             background->cameraLookAtTangentInitial.y =
-                *reinterpret_cast<f32 *>(&instruction->args[3]);
+                instruction->args[3].asFloat;
             background->cameraLookAtTangentInitial.z =
-                *reinterpret_cast<f32 *>(&instruction->args[4]);
+                instruction->args[4].asFloat;
             background->cameraLookAtFinal.x =
-                *reinterpret_cast<f32 *>(&instruction->args[5]);
+                instruction->args[5].asFloat;
             background->cameraLookAtFinal.y =
-                *reinterpret_cast<f32 *>(&instruction->args[6]);
+                instruction->args[6].asFloat;
             background->cameraLookAtFinal.z =
-                *reinterpret_cast<f32 *>(&instruction->args[7]);
+                instruction->args[7].asFloat;
             background->cameraLookAtTangentFinal.x =
-                *reinterpret_cast<f32 *>(&instruction->args[8]);
+                instruction->args[8].asFloat;
             background->cameraLookAtTangentFinal.y =
-                *reinterpret_cast<f32 *>(&instruction->args[9]);
+                instruction->args[9].asFloat;
             background->cameraLookAtTangentFinal.z =
-                *reinterpret_cast<f32 *>(&instruction->args[10]);
+                instruction->args[10].asFloat;
             break;
 
-        case TH095_BACKGROUND_STAGE_OPCODE_SET_CAMERA_MOTION_MODE:
+        case BACKGROUND_STAGE_OPCODE_SET_CAMERA_MOTION_MODE:
             background->cameraMotionMode =
-                *reinterpret_cast<u8 *>(&instruction->args[0]);
+                instruction->args[0].lowByte;
             break;
 
-        case TH095_BACKGROUND_STAGE_OPCODE_SET_BACKBUFFER_CLEAR_COLOR:
-#ifdef TH095_MATCH_EXACT
-            TH095_BACKBUFFER_CLEAR_COLOR.color = instruction->args[0];
-#else
-            TH095_BACKBUFFER_CLEAR_COLOR = instruction->args[0];
-#endif
+        case BACKGROUND_STAGE_OPCODE_SET_BACKBUFFER_CLEAR_COLOR:
+            g_Supervisor.backbufferClearColor = instruction->args[0].asInt;
             break;
 
-        case TH095_BACKGROUND_STAGE_OPCODE_CONFIGURE_STAGE_VM:
-            if (instruction->args[1] >= 0)
+        case BACKGROUND_STAGE_OPCODE_CONFIGURE_STAGE_VM:
+            if (instruction->args[1].asInt >= 0)
             {
                 background->anm->InitializeVm(
-                    &background->stageVms[instruction->args[0]],
-                    instruction->args[1]);
+                    &background->stageVms[instruction->args[0].asInt],
+                    instruction->args[1].asInt);
             }
             else
             {
                 BackgroundDisableStageVmPhase(
-                    &background->stageVms[instruction->args[0]]);
+                    &background->stageVms[instruction->args[0].asInt]);
             }
             break;
         }
@@ -1436,29 +1073,29 @@ interpolate:
                     (f32)background->interpolationEndTimers[interpolationSlotIndex];
             }
 
-            switch (background->interpolationModes[interpolationSlotIndex] & TH095_BACKGROUND_INTERPOLATION_CURVE_MASK)
+            switch (background->interpolationModes[interpolationSlotIndex] & BACKGROUND_INTERPOLATION_CURVE_MASK)
             {
-            case TH095_BACKGROUND_INTERPOLATION_EASE_IN_QUADRATIC:
+            case BACKGROUND_INTERPOLATION_EASE_IN_QUADRATIC:
                 interpolationTime *= interpolationTime;
                 break;
-            case TH095_BACKGROUND_INTERPOLATION_EASE_IN_CUBIC:
+            case BACKGROUND_INTERPOLATION_EASE_IN_CUBIC:
                 interpolationTime *= interpolationTime * interpolationTime;
                 break;
-            case TH095_BACKGROUND_INTERPOLATION_EASE_IN_QUARTIC:
+            case BACKGROUND_INTERPOLATION_EASE_IN_QUARTIC:
                 interpolationTime *= interpolationTime;
                 interpolationTime *= interpolationTime;
                 break;
-            case TH095_BACKGROUND_INTERPOLATION_EASE_OUT_QUADRATIC:
+            case BACKGROUND_INTERPOLATION_EASE_OUT_QUADRATIC:
                 interpolationTime = 1.0f - interpolationTime;
                 interpolationTime *= interpolationTime;
                 interpolationTime = 1.0f - interpolationTime;
                 break;
-            case TH095_BACKGROUND_INTERPOLATION_EASE_OUT_CUBIC:
+            case BACKGROUND_INTERPOLATION_EASE_OUT_CUBIC:
                 interpolationTime = 1.0f - interpolationTime;
                 interpolationTime *= interpolationTime * interpolationTime;
                 interpolationTime = 1.0f - interpolationTime;
                 break;
-            case TH095_BACKGROUND_INTERPOLATION_EASE_OUT_QUARTIC:
+            case BACKGROUND_INTERPOLATION_EASE_OUT_QUARTIC:
                 interpolationTime = 1.0f - interpolationTime;
                 interpolationTime *= interpolationTime;
                 interpolationTime *= interpolationTime;
@@ -1466,8 +1103,8 @@ interpolate:
                 break;
             }
 
-            if (TH095_BACKGROUND_INTERPOLATION_USES_LINEAR_PATH(
-                    background->interpolationModes[interpolationSlotIndex]))
+            if (((background->interpolationModes[interpolationSlotIndex] >>
+                  BACKGROUND_INTERPOLATION_PATH_SHIFT) & 0xff) == 0)
             {
                 switch (interpolationSlotIndex)
                 {
@@ -1511,13 +1148,8 @@ interpolate:
                          background->photoBlendInitial.farDistance) *
                             interpolationTime +
                         background->photoBlendInitial.farDistance;
-#ifdef TH095_MATCH_EXACT
-                    TH095_BACKBUFFER_CLEAR_COLOR =
-                        background->photoBlendCurrent.color;
-#else
-                    TH095_BACKBUFFER_CLEAR_COLOR =
+                    g_Supervisor.backbufferClearColor =
                         background->photoBlendCurrent.color.color;
-#endif
                     break;
                 }
             }
@@ -1576,11 +1208,11 @@ interpolate:
         }
     }
 
-    if (background->cameraMotionMode != TH095_BACKGROUND_CAMERA_MOTION_NONE)
+    if (background->cameraMotionMode != BACKGROUND_CAMERA_MOTION_NONE)
     {
         switch (background->cameraMotionMode)
         {
-        case TH095_BACKGROUND_CAMERA_MOTION_POSITION_X:
+        case BACKGROUND_CAMERA_MOTION_POSITION_X:
         {
             f32 angle = (f32)background->interpolationCurrentTimers[3] *
                             3.1415927f * 2.0f / 480.0f -
@@ -1591,7 +1223,7 @@ interpolate:
                 BackgroundInitializeStageTimer(&background->interpolationCurrentTimers[3]);
             break;
         }
-        case TH095_BACKGROUND_CAMERA_MOTION_POSITION_X_WITH_UP_X:
+        case BACKGROUND_CAMERA_MOTION_POSITION_X_WITH_UP_X:
         {
             f32 angle = (f32)background->interpolationCurrentTimers[3] *
                             3.1415927f * 2.0f / 480.0f -
@@ -1603,7 +1235,7 @@ interpolate:
                 BackgroundInitializeStageTimer(&background->interpolationCurrentTimers[3]);
             break;
         }
-        case TH095_BACKGROUND_CAMERA_MOTION_POSITION_XZ_WITH_UP_X:
+        case BACKGROUND_CAMERA_MOTION_POSITION_XZ_WITH_UP_X:
         {
             f32 angle = (f32)background->interpolationCurrentTimers[3] *
                             3.1415927f * 2.0f / 2048.0f -
@@ -1616,7 +1248,7 @@ interpolate:
                 BackgroundInitializeStageTimer(&background->interpolationCurrentTimers[3]);
             break;
         }
-        case TH095_BACKGROUND_CAMERA_MOTION_UP_XZ:
+        case BACKGROUND_CAMERA_MOTION_UP_XZ:
         {
             f32 angle = (f32)background->interpolationCurrentTimers[3] *
                             3.1415927f * 2.0f / 4800.0f -
@@ -1680,13 +1312,13 @@ static __forceinline void BackgroundSetPhotoAreaPhase(
     if ((view
              ->photoAreaVms[0].flagsWord & 1) == 0)
     {
-        g_BackgroundStageState->anm->InitializeVm(
+        g_PhotoStageState->anm->InitializeVm(
             &view->photoAreaVms[0],
             0x25);
-        g_BackgroundStageState->anm->InitializeVm(
+        g_PhotoStageState->anm->InitializeVm(
             &view->photoAreaVms[1],
             0x26);
-        g_BackgroundStageState->anm->InitializeVm(
+        g_PhotoStageState->anm->InitializeVm(
             &view->photoAreaVms[2],
             0x27);
     }
@@ -1704,14 +1336,12 @@ void Background::StartSpellBackground()
     this->spellBackgroundFrameCounter = 1;
     *reinterpret_cast<AnmVmId *>(
         &this->spellBackgroundVmIds[0]) =
-        TH095_BACKGROUND_CREATE_WORLD_VM(
-            TH095_BACKGROUND_ENEMY_ANM(g_BackgroundRuntime),
+        g_PhotoEnemyManager->enemyAnm->CreateVmAtWorld(
             0, &Float3(0.0f, 0.0f, 0.0f));
 
     *reinterpret_cast<AnmVmId *>(
         &this->spellBackgroundVmIds[1]) =
-        TH095_BACKGROUND_CREATE_WORLD_VM(
-            TH095_BACKGROUND_ENEMY_ANM(g_BackgroundRuntime),
+        g_PhotoEnemyManager->enemyAnm->CreateVmAtWorld(
             1, &Float3(0.0f, 0.0f, 0.0f));
 }
 

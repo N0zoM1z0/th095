@@ -7,11 +7,10 @@
 namespace th095
 {
 
-#ifdef TH095_MATCH_EXACT
-typedef ::ZunResult ReplayManagerResult;
-#else
-typedef ZunResult ReplayManagerResult;
-#endif
+enum
+{
+    REPLAY_RECORDING_INPUT_ALLOCATION_SIZE = 0x69780,
+};
 
 // Persistent replay container header. The game writer emits the complete
 // 0x24-byte block. LoadReplay trusts the payload sizes directly and does not
@@ -35,12 +34,7 @@ struct ReplayInputData
     i8 scene;                        // +0x03
     u16 rngSeed;                     // +0x04
     u8 unknown006;
-#if defined(TH095_MATCH_EXACT)
-    char replayName[8];              // +0x07
-    u8 unknown00f;
-#else
     char replayName[9];              // +0x07, eight visible bytes plus NUL
-#endif
     i32 timestamp;                   // +0x10
     i32 score;                       // +0x14
     u8 globalStateSnapshot[0xc8];     // +0x18
@@ -52,35 +46,20 @@ struct ReplayInputData
 
 typedef char ReplayFileHeaderSizeIs24[
     (sizeof(ReplayFileHeader) == 0x24) ? 1 : -1];
-#if !defined(TH095_MATCH_EXACT)
 typedef char ReplayInputDataReplayNameAt07[
     (offsetof(ReplayInputData, replayName) == 0x07 &&
      sizeof(((ReplayInputData *)0)->replayName) == 9) ? 1 : -1];
 typedef char ReplayInputDataTimestampAt10[
     (offsetof(ReplayInputData, timestamp) == 0x10) ? 1 : -1];
-#endif
 typedef char ReplayInputDataSizeIsF8[
     (sizeof(ReplayInputData) == 0xf8) ? 1 : -1];
 
 struct ReplayManager
 {
-#if defined(TH095_MATCH_EXACT) || defined(DIFFBUILD)
-    i32 mode;                        // +0x000
-#else
     ReplayManagerMode mode;          // +0x000
-#endif
-#if defined(TH095_MATCH_EXACT)
-    ReplayFileHeader *fileHeader;    // +0x004
-#else
     ReplayFileHeader *ownedFileHeader; // +0x004; owning allocation root
-#endif
-#if defined(TH095_MATCH_EXACT) || defined(DIFFBUILD)
-    ReplayInputData *inputData;      // +0x008
-    u8 *fpsData;                     // +0x00c
-#else
     ReplayInputData *ownedInputData; // +0x008; allocation root in every mode
     u8 *fpsStreamBase;               // +0x00c; record owner, playback/load interior view
-#endif
     u8 *inputCursor;                 // +0x010
     u8 *fpsCursor;                   // +0x014
     u8 replayFps;                    // +0x018
@@ -94,9 +73,9 @@ struct ReplayManager
     ReplayManager();
     ~ReplayManager();
 
-    ReplayManagerResult Initialize(i32 mode, char *path);
-    ReplayManagerResult WriteReplay(char *path, char *replayName);
-    ReplayManagerResult LoadReplay(char *path);
+    ZunResult Initialize(i32 mode, char *path);
+    ZunResult WriteReplay(char *path, char *replayName);
+    ZunResult LoadReplay(char *path);
 
     static ReplayManager *Create(i32 mode, char *path);
     static ReplayManager *Load(char *path);
@@ -112,7 +91,7 @@ typedef char ReplayManagerCalcChainAt124[
 typedef char ReplayManagerSizeIs12C[
     (sizeof(ReplayManager) == 0x12c) ? 1 : -1];
 
-extern ReplayManager *g_ReplayManager;
+DIFFABLE_EXTERN(ReplayManager *, g_ReplayManager);
 
 } // namespace th095
 

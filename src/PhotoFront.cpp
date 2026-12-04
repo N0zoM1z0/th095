@@ -1,83 +1,17 @@
-#ifdef TH095_MATCH_EXACT
-#include "PhotoFrontExact.inl"
-#else
 #include "AnmManager.hpp"
-#include "FileSystem.hpp"
-#include "GameplayGlobals.hpp"
-#include "Main.hpp"
-#include "PhotoGameTask.hpp"
-#ifndef DIFFBUILD
-#include "PhotoPlayerRuntime.hpp"
-#endif
+#include "ReplayPlayback.hpp"
+#include "SupervisorRuntime.hpp"
 #include "SceneData.hpp"
+#include "PhotoFront.hpp"
+#include "PhotoStage.hpp"
+#include "PhotoGamePlayer.hpp"
+#include "GameplayGlobals.hpp"
+#include "PhotoGameTask.hpp"
 
 #include <string.h>
 
 namespace th095
 {
-
-#ifdef DIFFBUILD
-struct PhotoFrontGameTaskView
-{
-    u8 unknown000[0xfc];
-    u32 flags;                 // +0x0fc
-    i32 bestShotIndex;         // +0x100
-    i32 completionActive;      // +0x104
-    ZunTimer completionTimer;  // +0x108
-};
-#endif
-
-#ifdef DIFFBUILD
-struct PhotoFrontRuntimeView
-{
-    u8 unknown000[0x1e34];
-    f32 hudFade;                // +0x1e34
-};
-#endif
-
-struct PhotoFrontStageStateView
-{
-    u8 unknown000[0x25720];
-#ifdef DIFFBUILD
-    u32 flags;                  // +0x25720
-#else
-    union
-    {
-        u32 flags;
-        struct
-        {
-            u32 unknownFlag0 : 1;
-            u32 unknownFlag1 : 1;
-            u32 firstCaptureFrame : 1;
-            u32 unknownFlags3 : 29;
-        };
-    };
-#endif
-};
-
-struct PhotoFrontManagerView
-{
-    AnmVm vms[6];               // +0x0000
-    AnmLoaded *frontAnm;              // +0x10c8
-    ChainElem *calcChain;              // +0x10cc
-    ChainElem *drawChain;              // +0x10d0
-
-    PhotoFrontManagerView();
-    ~PhotoFrontManagerView();
-
-    static PhotoFrontManagerView *Create();
-    void Destroy();
-    i32 Initialize();
-    i32 Update();
-    i32 Draw();
-    static i32 __fastcall OnUpdate(PhotoFrontManagerView *front);
-    static i32 __fastcall OnDraw(PhotoFrontManagerView *front);
-};
-
-typedef char PhotoFrontManagerSizeIs10D4[
-    (sizeof(PhotoFrontManagerView) == 0x10d4) ? 1 : -1];
-typedef char PhotoFrontManagerAnmAt10C8[
-    (offsetof(PhotoFrontManagerView, frontAnm) == 0x10c8) ? 1 : -1];
 
 struct PhotoFrontUpdateLocals
 {
@@ -87,47 +21,11 @@ struct PhotoFrontUpdateLocals
     i32 alpha;
 };
 
-#ifdef DIFFBUILD
-extern PhotoFrontGameTaskView *g_PhotoFrontGameTask;
-#endif
-#ifdef DIFFBUILD
-extern PhotoFrontRuntimeView *g_PhotoFrontRuntime;
-#endif
-extern PhotoFrontStageStateView *g_PhotoFrontStageState;
-extern PhotoFrontManagerView *g_PhotoFrontManager;
-
-#ifndef DIFFBUILD
-#define g_PhotoFrontManager \
-    TH095_RUNTIME_GLOBAL_PTR(PhotoFrontManagerView, g_RuntimeBackgroundManagerOwner)
-#define g_PhotoFrontStageState \
-    TH095_RUNTIME_GLOBAL_PTR(PhotoFrontStageStateView, g_RuntimeStageStateOwner)
-#define g_PhotoFrontGameTask \
-    TH095_RUNTIME_GLOBAL_PTR(PhotoGameTaskView, g_RuntimeGlobalStateOwner)
-#endif
-
-#ifdef DIFFBUILD
-#define TH095_PHOTO_FRONT_COMPLETION_ACTIVE \
-    (g_PhotoFrontGameTask->completionActive)
-#define TH095_PHOTO_FRONT_COMPLETION_TIMER \
-    (g_PhotoFrontGameTask->completionTimer)
-#else
-#define TH095_PHOTO_FRONT_COMPLETION_ACTIVE \
-    (g_PhotoFrontGameTask->completion.completionActive)
-#define TH095_PHOTO_FRONT_COMPLETION_TIMER \
-    (g_PhotoFrontGameTask->completion.timer)
-#endif
-
-#ifdef DIFFBUILD
-#define TH095_PHOTO_FRONT_PLAYER_Y (g_PhotoFrontRuntime->hudFade)
-#else
-#define TH095_PHOTO_FRONT_PLAYER_Y \
-    (TH095_RUNTIME_GLOBAL_PTR(PhotoPlayerRuntimeView, g_RuntimePlayerOwner) \
-         ->playerPosition.y)
-#endif
+PhotoFrontManagerView *g_PhotoFrontManager; // Retail 0x004BDDC4
 
 i32 LoadPhotoFrontAnm()
 {
-    if (TH095_ANM_PRELOAD_COMPAT(g_AnmManager, 5, "front.anm") == NULL)
+    if (g_AnmManager->PreloadAnm(5, "front.anm") == NULL)
     {
         g_GameErrorContext.Log(
             "\x89\xe6\x96\xca\x8d\x5c\x90\xac"
@@ -160,8 +58,7 @@ PhotoFrontManagerView::~PhotoFrontManagerView()
     utils::DebugPrint("shitdown FrontInf\n");
     g_Chain.Cut(this->calcChain);
     g_Chain.Cut(this->drawChain);
-    g_AnmManager->MarkVmsForDeletion(
-        reinterpret_cast<AnmLoaded *>(this->frontAnm));
+    g_AnmManager->MarkVmsForDeletion(this->frontAnm);
     g_PhotoFrontManager = NULL;
 }
 
@@ -173,9 +70,9 @@ static __forceinline void PhotoFrontInitializeFirstVmPhase(PhotoFrontManagerView
 
 i32 PhotoFrontManagerView::Initialize()
 {
-    AnmVmId vmIds[4];
+    PhotoAnmVmId vmIds[4];
 
-    this->frontAnm = TH095_ANM_PRELOAD_COMPAT(g_AnmManager, 5, "front.anm");
+    this->frontAnm = g_AnmManager->PreloadAnm(5, "front.anm");
     if (this->frontAnm == NULL)
     {
         g_GameErrorContext.Log(
@@ -184,22 +81,22 @@ i32 PhotoFrontManagerView::Initialize()
             "\x8c\xa9\x82\xc2\x82\xa9\x82\xe8"
             "\x82\xdc\x82\xb9\x82\xf1\x81\x42"
             "\x83\x66\x81\x5b\x83\x5e\x82\xaa"
-            "\x89\xf3\x82\xea\x82Ä\x82\xa2"
+            "\x89\xf3\x82\xea\x82\xc4\x82\xa2"
             "\x82\xdc\x82\xb7\r\n");
         return ZUN_ERROR;
     }
 
-    vmIds[0] = this->frontAnm->CreateVm(0, 7);
-    vmIds[1] = this->frontAnm->CreateVm(1, 7);
-    vmIds[2] = this->frontAnm->CreateVm(2, 7);
-    vmIds[3] = this->frontAnm->CreateVm(3, 7);
+    *reinterpret_cast<AnmVmId *>(&vmIds[0]) = this->frontAnm->CreateVm(0, 7);
+    *reinterpret_cast<AnmVmId *>(&vmIds[1]) = this->frontAnm->CreateVm(1, 7);
+    *reinterpret_cast<AnmVmId *>(&vmIds[2]) = this->frontAnm->CreateVm(2, 7);
+    *reinterpret_cast<AnmVmId *>(&vmIds[3]) = this->frontAnm->CreateVm(3, 7);
 
     if (g_Supervisor.flags.resultRestartActive != 0)
     {
-        vmIds[0].SetInterrupt(2);
-        vmIds[1].SetInterrupt(2);
-        vmIds[2].SetInterrupt(2);
-        vmIds[3].SetInterrupt(2);
+        reinterpret_cast<AnmVmId *>(&vmIds[0])->SetInterrupt(2);
+        reinterpret_cast<AnmVmId *>(&vmIds[1])->SetInterrupt(2);
+        reinterpret_cast<AnmVmId *>(&vmIds[2])->SetInterrupt(2);
+        reinterpret_cast<AnmVmId *>(&vmIds[3])->SetInterrupt(2);
     }
     else
     {
@@ -207,7 +104,7 @@ i32 PhotoFrontManagerView::Initialize()
             g_SelectedScene->frontScriptIndex + 0xd, 7);
     }
 
-    if (g_ReplayUsesArchive == REPLAY_PLAYBACK_SOURCE_ARCHIVE)
+    if (g_ReplayUsesArchive != REPLAY_PLAYBACK_SOURCE_LOOSE_FILE)
     {
         this->frontAnm->CreateVm(0x12, 7);
     }
@@ -276,10 +173,10 @@ i32 PhotoFrontManagerView::Update()
 {
     PhotoFrontUpdateLocals locals;
 
-    if (TH095_PHOTO_FRONT_COMPLETION_ACTIVE != 0)
+    if (g_RuntimeGlobalStateOwner->completion.completionActive != 0)
     {
         locals.displayedTime =
-            static_cast<i32>(TH095_PHOTO_FRONT_COMPLETION_TIMER) / 60;
+            static_cast<i32>(g_RuntimeGlobalStateOwner->completion.timer) / 60;
         if (locals.displayedTime >= 1000)
         {
             locals.displayedTime = 999;
@@ -299,7 +196,7 @@ i32 PhotoFrontManagerView::Update()
         else
         {
             locals.displayedTime = static_cast<i32>(
-                (static_cast<f32>(TH095_PHOTO_FRONT_COMPLETION_TIMER) -
+                (static_cast<f32>(g_RuntimeGlobalStateOwner->completion.timer) -
                  locals.displayedTime * 60.0f) *
                 100.0f / 60.0f);
         }
@@ -315,14 +212,14 @@ i32 PhotoFrontManagerView::Update()
         }
 
         locals.alpha = 0xff;
-        if (TH095_PHOTO_FRONT_PLAYER_Y < 64.0f)
+        if (g_RuntimePlayerOwner->playerPosition.y < 64.0f)
         {
             locals.alpha = 0x40;
         }
-        else if (TH095_PHOTO_FRONT_PLAYER_Y < 128.0f)
+        else if (g_RuntimePlayerOwner->playerPosition.y < 128.0f)
         {
             locals.alpha =
-                (static_cast<u32>(TH095_PHOTO_FRONT_PLAYER_Y - 64.0f) *
+                (static_cast<u32>(g_RuntimePlayerOwner->playerPosition.y - 64.0f) *
                  0xbf >> 6) +
                 0x40;
         }
@@ -337,12 +234,12 @@ i32 PhotoFrontManagerView::Update()
             this->vms[5].color1.a = (u8)locals.alpha;
         }
 
-        if (TH095_PHOTO_FRONT_COMPLETION_TIMER > 0)
+        if (g_RuntimeGlobalStateOwner->completion.timer > 0)
         {
             locals.nextSecond =
-                (static_cast<i32>(TH095_PHOTO_FRONT_COMPLETION_TIMER) + 1) /
+                (static_cast<i32>(g_RuntimeGlobalStateOwner->completion.timer) + 1) /
                 60;
-            if (static_cast<i32>(TH095_PHOTO_FRONT_COMPLETION_TIMER) / 60 <
+            if (static_cast<i32>(g_RuntimeGlobalStateOwner->completion.timer) / 60 <
                     10 &&
                 locals.nextSecond >= 10)
             {
@@ -354,7 +251,7 @@ i32 PhotoFrontManagerView::Update()
                 this->vms[5].pendingInterrupt = 7;
             }
             else if (
-                static_cast<i32>(TH095_PHOTO_FRONT_COMPLETION_TIMER) / 60 <
+                static_cast<i32>(g_RuntimeGlobalStateOwner->completion.timer) / 60 <
                     5 &&
                 locals.nextSecond >= 5)
             {
@@ -375,11 +272,7 @@ i32 PhotoFrontManagerView::Draw()
 {
     u32 vmIndex;
 
-#ifdef DIFFBUILD
-    if (((g_PhotoFrontStageState->flags >> 2) & 1) == 0)
-#else
-    if (g_PhotoFrontStageState->firstCaptureFrame == 0)
-#endif
+    if (g_PhotoStageState->firstCaptureFrame == 0)
     {
         for (vmIndex = 0; vmIndex < 6; vmIndex++)
         {
@@ -391,11 +284,7 @@ i32 PhotoFrontManagerView::Draw()
 
 i32 __fastcall PhotoFrontManagerView::OnUpdate(PhotoFrontManagerView *front)
 {
-#ifdef DIFFBUILD
-    if (((g_PhotoFrontGameTask->flags >> 2) & 1) != 0)
-#else
-    if (g_PhotoFrontGameTask->gameplayLoadActive != 0)
-#endif
+    if (g_RuntimeGlobalStateOwner->gameplayLoadActive != 0)
     {
         return 1;
     }
@@ -404,11 +293,7 @@ i32 __fastcall PhotoFrontManagerView::OnUpdate(PhotoFrontManagerView *front)
 
 i32 __fastcall PhotoFrontManagerView::OnDraw(PhotoFrontManagerView *front)
 {
-#ifdef DIFFBUILD
-    if (((g_PhotoFrontGameTask->flags >> 2) & 1) != 0)
-#else
-    if (g_PhotoFrontGameTask->gameplayLoadActive != 0)
-#endif
+    if (g_RuntimeGlobalStateOwner->gameplayLoadActive != 0)
     {
         return 1;
     }
@@ -416,5 +301,3 @@ i32 __fastcall PhotoFrontManagerView::OnDraw(PhotoFrontManagerView *front)
 }
 
 } // namespace th095
-
-#endif // TH095_MATCH_EXACT

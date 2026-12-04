@@ -1,5 +1,7 @@
 #include "AsciiManager.hpp"
 #include "GameplayGlobals.hpp"
+#include "PhotoGameTask.hpp"
+#include "PhotoStage.hpp"
 #include "SupervisorViewportSlot.hpp"
 #include <stdarg.h>
 #include <stdio.h>
@@ -7,20 +9,6 @@
 
 namespace th095
 {
-
-#ifdef TH095_MATCH_EXACT
-struct AsciiBackgroundSupervisorView
-{
-    void ConfigureBackgroundViewport(i32 index);
-};
-#define TH095_ASCII_CONFIGURE_BACKGROUND(index) \
-    reinterpret_cast<AsciiBackgroundSupervisorView *>(&g_Supervisor) \
-        ->ConfigureBackgroundViewport(index)
-#else
-#define TH095_ASCII_CONFIGURE_BACKGROUND(index) \
-    g_Supervisor.ConfigureBackgroundViewport(index)
-#endif
-
 
 struct AsciiAnmLoadedView : AnmLoaded
 {
@@ -31,42 +19,6 @@ struct AsciiAnmLoadedView : AnmLoaded
         this->SetSprite(vm, sprite);
     }
 };
-
-struct AsciiGlobalStateView
-{
-    u8 unknown000[0xfc];
-    u32 active : 1;
-    u32 unknownFlag1 : 1;
-#if defined(TH095_MATCH_EXACT) || defined(DIFFBUILD)
-    u32 suppressStringReset : 1;
-#else
-    u32 gameplayLoadActive : 1;
-#endif
-    u32 unknownFlags3 : 29;
-};
-
-struct AsciiStageStateView
-{
-    u8 unknown000[0x25720];
-    u32 active : 1;
-    u32 unknownFlag1 : 1;
-#if defined(TH095_MATCH_EXACT) || defined(DIFFBUILD)
-    u32 suppressGuiStrings : 1;
-#else
-    u32 firstCaptureFrame : 1;
-#endif
-    u32 unknownFlags3 : 29;
-};
-
-extern AsciiGlobalStateView *g_AsciiGlobalState;
-extern AsciiStageStateView *g_AsciiStageState;
-
-#ifndef DIFFBUILD
-#define g_AsciiStageState \
-    TH095_RUNTIME_GLOBAL_PTR(AsciiStageStateView, g_RuntimeStageStateOwner)
-#define g_AsciiGlobalState \
-    TH095_RUNTIME_GLOBAL_PTR(AsciiGlobalStateView, g_RuntimeGlobalStateOwner)
-#endif
 
 DIFFABLE_STATIC(AsciiManager, g_AsciiManager);
 DIFFABLE_STATIC(ChainElem, g_AsciiManagerCalcChain);
@@ -81,15 +33,10 @@ static __forceinline i32 AsciiEitherFlag(i32 first, i32 second)
 // FUNCTION: TH095 0x00401000.
 i32 AsciiManager::OnUpdate(AsciiManager *ascii)
 {
-    if (g_AsciiGlobalState != NULL &&
-        AsciiEitherFlag(g_AsciiGlobalState->active,
-#if defined(TH095_MATCH_EXACT) || defined(DIFFBUILD)
-                        g_AsciiGlobalState->suppressStringReset) != 0 &&
-        g_AsciiGlobalState->suppressStringReset == 0)
-#else
-                        g_AsciiGlobalState->gameplayLoadActive) != 0 &&
-        g_AsciiGlobalState->gameplayLoadActive == 0)
-#endif
+    if (g_RuntimeGlobalStateOwner != NULL &&
+        AsciiEitherFlag(g_RuntimeGlobalStateOwner->captureActive,
+                        g_RuntimeGlobalStateOwner->gameplayLoadActive) != 0 &&
+        g_RuntimeGlobalStateOwner->gameplayLoadActive == 0)
     {
         return 1;
     }
@@ -110,12 +57,8 @@ i32 AsciiManager::OnDrawLowPrio(AsciiManager *ascii)
 // FUNCTION: TH095 0x004010B0.
 i32 AsciiManager::OnDrawHighPrio(AsciiManager *ascii)
 {
-    if (g_AsciiStageState != NULL &&
-#if defined(TH095_MATCH_EXACT) || defined(DIFFBUILD)
-        g_AsciiStageState->suppressGuiStrings != 0)
-#else
-        g_AsciiStageState->firstCaptureFrame != 0)
-#endif
+    if (g_PhotoStageState != NULL &&
+        g_PhotoStageState->firstCaptureFrame != 0)
     {
         return 1;
     }
@@ -212,13 +155,13 @@ ZunResult AsciiManager::RegisterChain()
 ZunResult AsciiManager::AddedCallback(AsciiManager *ascii)
 {
     memset(ascii, 0, sizeof(AsciiManager));
-    ascii->asciiAnm = TH095_ANM_PRELOAD_COMPAT(g_AnmManager, 1, "ascii.anm");
+    ascii->asciiAnm = g_AnmManager->PreloadAnm(1, "ascii.anm");
     if (ascii->asciiAnm == NULL)
     {
         return ZUN_ERROR;
     }
 
-    ascii->captureAnm = TH095_ANM_PRELOAD_COMPAT(g_AnmManager, 3, "capture.anm");
+    ascii->captureAnm = g_AnmManager->PreloadAnm(3, "capture.anm");
     if (ascii->captureAnm == NULL)
     {
         return ZUN_ERROR;
@@ -335,8 +278,8 @@ void AsciiManager::DrawStrings()
 
     asciiDrawString = &this->strings[0];
     this->largeText.visible = true;
-    this->largeText.renderStateA = 1;
-    this->largeText.renderStateB = 1;
+    this->largeText.alignmentX = ANM_ALIGNMENT_START;
+    this->largeText.alignmentY = ANM_ALIGNMENT_START;
 
     for (asciiDrawIndex = 0; asciiDrawIndex < this->numStrings; asciiDrawIndex++, asciiDrawString++)
     {
@@ -352,11 +295,11 @@ void AsciiManager::DrawStrings()
             g_AnmManager->FlushVertexBuffer();
             if (asciiDrawIsGui != 0)
             {
-                TH095_ASCII_CONFIGURE_BACKGROUND(TH095_SUPERVISOR_VIEWPORT_PLAYFIELD);
+                g_Supervisor.ConfigureBackgroundViewport(SUPERVISOR_VIEWPORT_PLAYFIELD);
             }
             else
             {
-                TH095_ASCII_CONFIGURE_BACKGROUND(TH095_SUPERVISOR_VIEWPORT_FULL_WINDOW);
+                g_Supervisor.ConfigureBackgroundViewport(SUPERVISOR_VIEWPORT_FULL_WINDOW);
             }
         }
 
@@ -364,7 +307,7 @@ void AsciiManager::DrawStrings()
         {
             if (*asciiDrawText == '\n')
             {
-                this->largeText.position.y += 16.0f * asciiDrawString->scaleY;
+                this->largeText.position.y += 14.0f * asciiDrawString->scaleY;
                 this->largeText.position.x = asciiDrawString->position.x;
             }
             else if (*asciiDrawText == ' ')
@@ -386,7 +329,7 @@ void AsciiManager::DrawStrings()
     if (asciiDrawIsGui != 0)
     {
         g_AnmManager->FlushVertexBuffer();
-        TH095_ASCII_CONFIGURE_BACKGROUND(TH095_SUPERVISOR_VIEWPORT_FULL_WINDOW);
+        g_Supervisor.ConfigureBackgroundViewport(SUPERVISOR_VIEWPORT_FULL_WINDOW);
     }
 }
 
@@ -402,8 +345,8 @@ void AsciiManager::DrawGuiStrings()
 
     asciiDrawString = &this->guiStrings[0];
     this->largeText.visible = true;
-    this->largeText.renderStateA = 1;
-    this->largeText.renderStateB = 1;
+    this->largeText.alignmentX = ANM_ALIGNMENT_START;
+    this->largeText.alignmentY = ANM_ALIGNMENT_START;
 
     for (asciiDrawIndex = 0; asciiDrawIndex < this->numGuiStrings; asciiDrawIndex++, asciiDrawString++)
     {
@@ -419,11 +362,11 @@ void AsciiManager::DrawGuiStrings()
             g_AnmManager->FlushVertexBuffer();
             if (asciiDrawIsGui != 0)
             {
-                TH095_ASCII_CONFIGURE_BACKGROUND(TH095_SUPERVISOR_VIEWPORT_PLAYFIELD);
+                g_Supervisor.ConfigureBackgroundViewport(SUPERVISOR_VIEWPORT_PLAYFIELD);
             }
             else
             {
-                TH095_ASCII_CONFIGURE_BACKGROUND(TH095_SUPERVISOR_VIEWPORT_FULL_WINDOW);
+                g_Supervisor.ConfigureBackgroundViewport(SUPERVISOR_VIEWPORT_FULL_WINDOW);
             }
         }
 
@@ -431,7 +374,7 @@ void AsciiManager::DrawGuiStrings()
         {
             if (*asciiDrawText == '\n')
             {
-                this->largeText.position.y += 16.0f * asciiDrawString->scaleY;
+                this->largeText.position.y += 14.0f * asciiDrawString->scaleY;
                 this->largeText.position.x = asciiDrawString->position.x;
             }
             else if (*asciiDrawText == ' ')
@@ -460,7 +403,7 @@ void AsciiManager::DrawGuiStrings()
     if (asciiDrawIsGui != 0)
     {
         g_AnmManager->FlushVertexBuffer();
-        TH095_ASCII_CONFIGURE_BACKGROUND(TH095_SUPERVISOR_VIEWPORT_FULL_WINDOW);
+        g_Supervisor.ConfigureBackgroundViewport(SUPERVISOR_VIEWPORT_FULL_WINDOW);
     }
 }
 

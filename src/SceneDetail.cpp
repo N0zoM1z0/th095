@@ -1,21 +1,37 @@
-#ifdef TH095_MATCH_EXACT
-#include "SceneDetailExact.inl"
-#else
+#include "FrontEndController.hpp"
+#include "FrontEndLocalTime.hpp"
 #include "SceneSelect.hpp"
 
 namespace th095
 {
 
+inline void FrontEndControllerView::SetDetailDigitSpriteInline(
+    i32 vmIndex, i32 spriteIndex)
+{
+    reinterpret_cast<SceneAnmLoadedView *>(this->sceneAnm)->SetSprite(
+        SCENE_DETAIL_MANAGER->GetVm(this->vmIds.values[vmIndex]), spriteIndex);
+}
+
+inline void FrontEndControllerView::ShowDetailDigitInline(i32 vmIndex)
+{
+    SCENE_DETAIL_SHOW(SCENE_DETAIL_MANAGER->GetVm(this->vmIds.values[vmIndex]));
+}
+
+inline void FrontEndControllerView::HideDetailDigitInline(i32 vmIndex)
+{
+    SCENE_DETAIL_HIDE(SCENE_DETAIL_MANAGER->GetVm(this->vmIds.values[vmIndex]));
+}
+
+
 #define SET_DETAIL_SPRITE(vmIndex, spriteIndex)                               \
     this->SetDetailDigitSpriteInline(vmIndex, spriteIndex)
 
-void SceneSelectControllerView::UpdateSelectedSceneDetails()
+void FrontEndControllerView::UpdateSelectedSceneDetails()
 {
     i32 value;
-    time_t captureTimeValue;
     tm *captureTime;
 
-    if (g_ResultSaveData->sceneScores[this->selectedScoreEntryIndex]
+    if (g_ResultSaveData->scoreEntries[this->selectedScoreEntryIndex]
             .captureTime == 0)
     {
         SET_DETAIL_SPRITE(0x4c, 0x34);
@@ -35,10 +51,9 @@ void SceneSelectControllerView::UpdateSelectedSceneDetails()
     }
     else
     {
-        captureTimeValue = (time_t)g_ResultSaveData
-                               ->sceneScores[this->selectedScoreEntryIndex]
-                               .captureTime;
-        captureTime = localtime(&captureTimeValue);
+        captureTime = LocalTimeFromStoredTimestamp(
+            &g_ResultSaveData->scoreEntries[this->selectedScoreEntryIndex]
+                 .captureTime);
 
         SET_DETAIL_SPRITE(0x4c, (captureTime->tm_mon + 1) / 10 + 0x27);
         SET_DETAIL_SPRITE(0x4d, (captureTime->tm_mon + 1) % 10 + 0x27);
@@ -50,7 +65,7 @@ void SceneSelectControllerView::UpdateSelectedSceneDetails()
         SET_DETAIL_SPRITE(0x55, captureTime->tm_min % 10 + 0x27);
 
         value = g_ResultSaveData
-                    ->sceneScores[this->selectedScoreEntryIndex]
+                    ->scoreEntries[this->selectedScoreEntryIndex]
                     .detailScore;
         SET_DETAIL_SPRITE(0x56, value / 100000 % 10 + 0x27);
         SET_DETAIL_SPRITE(0x57, value / 10000 % 10 + 0x27);
@@ -60,7 +75,7 @@ void SceneSelectControllerView::UpdateSelectedSceneDetails()
         SET_DETAIL_SPRITE(0x5b, value % 10 + 0x27);
     }
 
-    value = g_ResultSaveData->sceneScores[this->selectedScoreEntryIndex]
+    value = g_ResultSaveData->scoreEntries[this->selectedScoreEntryIndex]
                 .attemptCount;
     if (value / 100000 != 0)
     {
@@ -115,25 +130,22 @@ void SceneSelectControllerView::UpdateSelectedSceneDetails()
     this->SetDetailDigitSprite(0x63, value % 10 + 0x4b);
 }
 
-void SceneSelectControllerView::SetDetailDigitSprite(i32 vmIndex,
-                                                      i32 spriteIndex)
-{
-    this->sceneAnm->SetSprite(
-        g_AnmManager->GetVm(this->vmIds.values[vmIndex]), spriteIndex);
-}
-
-void SceneSelectControllerView::ShowDetailDigit(i32 vmIndex)
-{
-    g_AnmManager->GetVm(this->vmIds.values[vmIndex])->drawEnabled = 1;
-}
-
-void SceneSelectControllerView::HideDetailDigit(i32 vmIndex)
-{
-    g_AnmManager->GetVm(this->vmIds.values[vmIndex])->drawEnabled = 0;
-}
-
 #undef SET_DETAIL_SPRITE
+#undef LocalTimeFromStoredTimestamp
+
+void FrontEndControllerView::SetDetailDigitSprite(i32 vmIndex, i32 spriteIndex)
+{
+    this->SetDetailDigitSpriteInline(vmIndex, spriteIndex);
+}
+
+void FrontEndControllerView::ShowDetailDigit(i32 vmIndex)
+{
+    this->ShowDetailDigitInline(vmIndex);
+}
+
+void FrontEndControllerView::HideDetailDigit(i32 vmIndex)
+{
+    this->HideDetailDigitInline(vmIndex);
+}
 
 } // namespace th095
-
-#endif // TH095_MATCH_EXACT

@@ -1,39 +1,12 @@
 #include "AnmManager.hpp"
 #include "GameplayGlobals.hpp"
+#include "PhotoEnemyEclManager.hpp"
 #include "PhotoEnemy.hpp"
 #include "PhotoEnemyManager.hpp"
+#include "PhotoItemManager.hpp"
 
 namespace th095
 {
-struct PhotoEnemyEclContextView;
-struct PhotoEnemyEclManagerView
-{
-    i32 InitializeContext(PhotoEnemyEclContextView *context, i16 subroutineId);
-};
-#ifndef DIFFBUILD
-struct EnemyEclContext;
-struct EclManager
-{
-    ::ZunResult CallEclSub(EnemyEclContext *context, i16 subId);
-};
-#define TH095_PHOTO_RUNTIME_ECL_INIT(manager, context, subroutineId) \
-    reinterpret_cast<EclManager *>(manager)->CallEclSub( \
-        reinterpret_cast<EnemyEclContext *>(context), (subroutineId))
-#else
-#define TH095_PHOTO_RUNTIME_ECL_INIT(manager, context, subroutineId) \
-    (manager)->InitializeContext((context), (subroutineId))
-#endif
-
-struct PhotoItemManagerView
-{
-    i32 Spawn(i32 type, Float3 *position, u32 color);
-};
-extern PhotoItemManagerView *g_PhotoItemManager;
-#ifndef DIFFBUILD
-#define g_PhotoItemManager \
-    TH095_RUNTIME_GLOBAL_PTR(PhotoItemManagerView, g_RuntimeItemManagerOwner)
-#endif
-
 // Keep the TH08 Float3 divide body in this call-site allocation phase.
 static __forceinline Float3 DividePhotoVector(
     const Float3 &value, f32 scalar)
@@ -71,15 +44,15 @@ int PhotoEnemyManagerView::CountPhotoTargets(
 
     for (locals.i = 0; locals.i < 128; ++locals.i, ++locals.enemy)
     {
-        if (locals.enemy->active == 0)
+        if (locals.enemy->control.active == 0)
             continue;
-        if (locals.enemy->photoTarget != 0)
+        if (locals.enemy->control.photoTarget != 0)
             continue;
-        if (locals.enemy->lifecycleState != 0)
+        if (locals.enemy->control.lifecycleState != 0)
             continue;
-        if (locals.enemy->hiddenFromDrawGroups != 0 ||
+        if (locals.enemy->control.hiddenFromDrawGroups != 0 ||
             ((locals.enemy->flags1 >> 5) & 1U) != 0 ||
-            locals.enemy->showPhotoMarker != 0)
+            locals.enemy->secondaryControl.showPhotoMarker != 0)
             continue;
 
         locals.enemyMinimum =
@@ -97,12 +70,11 @@ int PhotoEnemyManagerView::CountPhotoTargets(
 
         if (locals.enemy->photoCaptureEclSubroutineId < 0)
         {
-            locals.enemy->lifecycleState = 1;
+            locals.enemy->control.lifecycleState = 1;
         }
         else
         {
-            TH095_PHOTO_RUNTIME_ECL_INIT(
-                this->eclManager,
+            this->eclManager->InitializeContext(
                 &locals.enemy->mainEclContext,
                 locals.enemy->photoCaptureEclSubroutineId);
         }
