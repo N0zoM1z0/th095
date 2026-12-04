@@ -71,6 +71,16 @@ enum EclContextOpcode
 // The write is known, but no consumer establishes the meaning of this bit.
 const i16 ECL_OPCODE_SET_ENEMY_CONTROL_BIT_23 = 120;
 
+enum EclEnemyVisualOpcode
+{
+    ECL_OPCODE_QUEUE_ENEMY_VM_INTERRUPT = 124,
+    ECL_OPCODE_SET_DRAW_GROUP_2_AND_CONTROL_BIT_7 = 130,
+    ECL_OPCODE_CONFIGURE_ENEMY_TRAIL = 131,
+    ECL_OPCODE_SET_ENEMY_DRAW_GROUP = 132,
+    ECL_OPCODE_SET_ENEMY_TIMER_4CAC = 133,
+    ECL_OPCODE_SET_ENEMY_VM_ROTATION_Z = 135,
+};
+
 struct SpawnAtOffsetOperands
 {
     i32 subroutineId; // Raw even when operand flag 0 is set.

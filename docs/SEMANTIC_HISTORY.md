@@ -21107,3 +21107,17 @@ failure, replacement, immediate and retained callback execution, direct
 and indirect time operands and raw control bits. RunEcl preserves all
 27,747 bytes and 647 relocation destinations in exact and normal; the
 private labels are renumbered. Evidence is in `.analysis/ecl-context-callback-opcodes/`.
+
+### SEM-543 — name ECL enemy VM and draw-state commands
+
+Opcode 124 queues a signed halfword interrupt on the embedded VM; 135 writes
+only its Z rotation. Opcode 130 writes an unnamed control bit and selects
+draw group 2, while 132 writes the draw-group byte directly. Opcode 131 sets
+the trail configuration and initializes geometry only when the strip flag is
+set. The intermediate halfword and the timer written by opcode 133 still
+lack established readers, so their names describe storage only.
+
+Retail and both normal layouts agree on 258 cases covering signed narrowing,
+flagged operands, trail strip length, rotation bits, and unhandled opcodes
+122/123/125/127/129/134. Both profiles preserve the complete RunEcl extent
+and all 647 relocation destinations. Evidence is in `.analysis/ecl-enemy-visual-opcodes/`.

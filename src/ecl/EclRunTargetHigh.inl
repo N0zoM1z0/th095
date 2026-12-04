@@ -97,7 +97,7 @@
         }
         break;
 
-    case 132:
+    case ECL_OPCODE_SET_ENEMY_DRAW_GROUP:
         enemy->drawGroup =
             static_cast<u8>(ECL_READ_INT(0));
         break;
@@ -271,7 +271,7 @@ enter_registered_subroutine:
         PhotoEnemyManagerView::ResetNonPhotoTargets(g_PhotoEnemyManager);
         break;
 
-    case 124:
+    case ECL_OPCODE_QUEUE_ENEMY_VM_INTERRUPT:
         enemy->vm.pendingInterrupt =
             static_cast<i16>(ECL_READ_INT(0));
         break;
@@ -305,13 +305,13 @@ enter_registered_subroutine:
         break;
     }
 
-    case 130:
+    case ECL_OPCODE_SET_DRAW_GROUP_2_AND_CONTROL_BIT_7:
         enemy->control.unknown007 =
             instruction->operands[0].lowByte;
         enemy->drawGroup = 2;
         break;
 
-    case 131:
+    case ECL_OPCODE_CONFIGURE_ENEMY_TRAIL:
     {
         enemy->trailConfig.flags =
             static_cast<u8>(ECL_RAW_INT(0));
@@ -333,14 +333,14 @@ enter_registered_subroutine:
         break;
     }
 
-    case 133:
+    case ECL_OPCODE_SET_ENEMY_TIMER_4CAC:
     {
         enemy->timer4cac =
             ECL_READ_INT(0);
         break;
     }
 
-    case 135:
+    case ECL_OPCODE_SET_ENEMY_VM_ROTATION_Z:
         enemy->vm.rotation.z =
             (instruction->operandFlags & 1U)
                 ? TH095_ECL_RESOLVE_FLOAT(enemy, instruction->operands[0])

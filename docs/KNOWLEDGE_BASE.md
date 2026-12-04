@@ -779,6 +779,13 @@ enemies. A negative selector clears the callback, not the retained
 instruction. [SEM-542](SEMANTIC_HISTORY.md#sem-542--name-ecl-child-context-callback-and-time-commands)
 also records replacement and allocation failure for the child-context slot.
 
+**ECL visual commands (SEM-543).** Opcode 130 always selects draw group 2
+in addition to its raw bit-7 write. Opcode 132 stores a resolved byte
+without checking it against the four draw groups. The trail strip at 131
+uses twice the signed length/stride quotient when its strip flag is set.
+The timer at `+0x4CAC` and the third trail operand have no established reader.
+See [SEM-543](SEMANTIC_HISTORY.md#sem-543--name-ecl-enemy-vm-and-draw-state-commands).
+
 **ECL interactions (SEM-535).** Opcodes 77/78 write X and Y, leaving each
 size record's Z alone. Opcode 79 replaces the six controlled bits; 80 and
 81 apply or clear only the selected bits, across both control words. Opcode
