@@ -2560,7 +2560,12 @@ residual. A conditional reference instead leaves one frontend result home and
 one backend merge slot; it moves `inputIndex` to `-0x120` and accesses both
 extra homes. A real `GetDeviceState` status owner written in place also keeps
 the one-byte residual, whereas returning that owner by value moves
-`inputIndex` to `-0x124` and emits the copies. In the linked micro-probe,
+`inputIndex` to `-0x124` and emits the copies. Returning a Win32 buffer view
+with a `BOOL` status is the same allocation class: the trace places the
+view and its C++ temporaries before `inputIndex`, whether the caller reads
+through the view or discards it. See `c2-temps/capture-view-result.py`.
+
+In the linked micro-probe,
 `/O2 /GL` status helpers inline into an `/Od /GL` caller but keep the caller's
 allocation behavior: branch returns leave no extra frame, and `switch`
 returns keep their selector store. A catch around the capture wrapper is
@@ -2612,9 +2617,11 @@ leaves their bytes and relocations unchanged when the TU defaults to `/Gd`
 or `/Gz` instead of `/Gr`; changing the inline helpers' conventions does not
 change the result. Changing the slot parameter to another 32-bit scalar
 or an enum preserves the same `0x11C` frame and bytes with signed dispatch
-retained; a 16-bit parameter stores CX instead of ECX. See
-`c2-temps/{discarded-report-arguments,intrinsic-buffer-residue,
-controller-explicit-abi,slot-abi-representations}.py`.
+retained; a 16-bit parameter stores CX instead of ECX. Aligning the formal
+or its typedef to four bytes changes nothing. Build 3077 rejects eight
+or sixteen on a by-value formal (`C2719`). See `c2-temps/{discarded-report-arguments,
+intrinsic-buffer-residue,controller-explicit-abi,slot-abi-representations,
+slot-home-alignment}.py`.
 
 SDK C-interface controls compiled through both `/TC` and `/TP` have identical
 bodies and relocation records in their diagnostic carrier. They both retain
