@@ -2,6 +2,7 @@
 #include "Global.hpp"
 #include "Main.hpp"
 
+#include <assert.h>
 #include <mmsystem.h>
 #include <string.h>
 
@@ -116,6 +117,119 @@ u16 GetJoystickCaps()
     return 0;
 }
 
+namespace
+{
+
+static __forceinline int KeyAction(const u8 &key, u16 action)
+{
+    return (key & 0x80) ? action : 0;
+}
+
+#define KEYBOARD_KEY_PRESSED(button, key) (((keys[(key)] & 0x80) != 0) ? (button) : 0)
+
+struct Win32KeyboardLayout
+{
+    static __forceinline void Apply(u16 *out, const u8 *keys)
+    {
+        *out |= KEYBOARD_KEY_PRESSED(TH_BUTTON_UP, VK_UP);
+        *out |= KEYBOARD_KEY_PRESSED(TH_BUTTON_DOWN, VK_DOWN);
+        *out |= KEYBOARD_KEY_PRESSED(TH_BUTTON_LEFT, VK_LEFT);
+        *out |= KEYBOARD_KEY_PRESSED(TH_BUTTON_RIGHT, VK_RIGHT);
+        *out |= KEYBOARD_KEY_PRESSED(TH_BUTTON_BOMB, 'Z');
+        *out |= KEYBOARD_KEY_PRESSED(TH_BUTTON_SHOOT, 'X');
+        *out |= KEYBOARD_KEY_PRESSED(TH_BUTTON_SHOOT | TH_BUTTON_FOCUS, VK_SHIFT);
+        *out |= KEYBOARD_KEY_PRESSED(TH_BUTTON_UP, VK_NUMPAD8);
+        *out |= KEYBOARD_KEY_PRESSED(TH_BUTTON_DOWN, VK_NUMPAD2);
+        *out |= KEYBOARD_KEY_PRESSED(TH_BUTTON_LEFT, VK_NUMPAD4);
+        *out |= KEYBOARD_KEY_PRESSED(TH_BUTTON_RIGHT, VK_NUMPAD6);
+        *out |= KEYBOARD_KEY_PRESSED(TH_BUTTON_UP_LEFT, VK_NUMPAD7);
+        *out |= KEYBOARD_KEY_PRESSED(TH_BUTTON_UP_RIGHT, VK_NUMPAD9);
+        *out |= KEYBOARD_KEY_PRESSED(TH_BUTTON_DOWN_LEFT, VK_NUMPAD1);
+        *out |= KEYBOARD_KEY_PRESSED(TH_BUTTON_DOWN_RIGHT, VK_NUMPAD3);
+        *out |= KEYBOARD_KEY_PRESSED(TH_BUTTON_SKIP, VK_CONTROL);
+        *out |= KEYBOARD_KEY_PRESSED(TH_BUTTON_MENU, VK_ESCAPE);
+        *out |= KEYBOARD_KEY_PRESSED(TH_BUTTON_ENTER, VK_RETURN);
+        *out |= KEYBOARD_KEY_PRESSED(TH_BUTTON_HOME, VK_HOME);
+        *out |= KEYBOARD_KEY_PRESSED(TH_BUTTON_HOME, 'P');
+        *out |= KEYBOARD_KEY_PRESSED(TH_BUTTON_D, 'D');
+        *out |= KEYBOARD_KEY_PRESSED(TH_BUTTON_Q, 'Q');
+        *out |= KEYBOARD_KEY_PRESSED(TH_BUTTON_S, 'S');
+        *out |= KEYBOARD_KEY_PRESSED(TH_BUTTON_RESET, 'R');
+        *out |= KEYBOARD_KEY_PRESSED(TH_BUTTON_L, 'L');
+    }
+};
+
+struct DirectInputKeyboardLayout
+{
+    static __forceinline void Apply(u16 *out, const u8 *keys)
+    {
+        *out |= KEYBOARD_KEY_PRESSED(TH_BUTTON_UP, DIK_UP);
+        *out |= KEYBOARD_KEY_PRESSED(TH_BUTTON_DOWN, DIK_DOWN);
+        *out |= KEYBOARD_KEY_PRESSED(TH_BUTTON_LEFT, DIK_LEFT);
+        *out |= KEYBOARD_KEY_PRESSED(TH_BUTTON_RIGHT, DIK_RIGHT);
+        *out |= KEYBOARD_KEY_PRESSED(TH_BUTTON_BOMB, DIK_Z);
+        *out |= KEYBOARD_KEY_PRESSED(TH_BUTTON_SHOOT, DIK_X);
+        *out |= KEYBOARD_KEY_PRESSED(TH_BUTTON_SHOOT | TH_BUTTON_FOCUS, DIK_LSHIFT);
+        *out |= KEYBOARD_KEY_PRESSED(TH_BUTTON_UP, DIK_NUMPAD8);
+        *out |= KEYBOARD_KEY_PRESSED(TH_BUTTON_DOWN, DIK_NUMPAD2);
+        *out |= KEYBOARD_KEY_PRESSED(TH_BUTTON_LEFT, DIK_NUMPAD4);
+        *out |= KEYBOARD_KEY_PRESSED(TH_BUTTON_RIGHT, DIK_NUMPAD6);
+        *out |= KEYBOARD_KEY_PRESSED(TH_BUTTON_UP_LEFT, DIK_NUMPAD7);
+        *out |= KEYBOARD_KEY_PRESSED(TH_BUTTON_UP_RIGHT, DIK_NUMPAD9);
+        *out |= KEYBOARD_KEY_PRESSED(TH_BUTTON_DOWN_LEFT, DIK_NUMPAD1);
+        *out |= KEYBOARD_KEY_PRESSED(TH_BUTTON_DOWN_RIGHT, DIK_NUMPAD3);
+
+        // GetInput starts the keyboard mask at zero. The first group only
+        // adds movement and attack bits; command bits begin at Left Control.
+        enum { GameplayButtons = TH_BUTTON_DIRECTION | TH_BUTTON_SHOOT | TH_BUTTON_BOMB | TH_BUTTON_FOCUS };
+        if ((*out & GameplayButtons) != *out)
+        {
+            assert(false && "DirectInput commands must follow gameplay keys");
+            __assume(0);
+        }
+
+        *out |= KEYBOARD_KEY_PRESSED(TH_BUTTON_SKIP, DIK_LCONTROL);
+        *out |= KEYBOARD_KEY_PRESSED(TH_BUTTON_MENU, DIK_ESCAPE);
+        *out |= KEYBOARD_KEY_PRESSED(TH_BUTTON_ENTER, DIK_RETURN);
+        *out |= KEYBOARD_KEY_PRESSED(TH_BUTTON_HOME, DIK_HOME);
+        *out |= KEYBOARD_KEY_PRESSED(TH_BUTTON_HOME, DIK_P);
+        *out |= KEYBOARD_KEY_PRESSED(TH_BUTTON_D, DIK_D);
+        *out |= KEYBOARD_KEY_PRESSED(TH_BUTTON_Q, DIK_Q);
+        *out |= KEYBOARD_KEY_PRESSED(TH_BUTTON_S, DIK_S);
+        *out |= KEYBOARD_KEY_PRESSED(TH_BUTTON_RESET, DIK_R);
+        *out |= KEYBOARD_KEY_PRESSED(TH_BUTTON_L, DIK_L);
+    }
+};
+
+#undef KEYBOARD_KEY_PRESSED
+
+// A configured gamepad button supplies its scan and action instead of a fixed layout.
+struct ConfiguredPadButton
+{
+};
+
+template <class Layout>
+static __forceinline void MergeDigitalInput(u16 *out, const u8 *keys, i32 scan = 0, u16 action = 0)
+{
+    // A fixed layout handles the whole snapshot; the pad path merges one
+    // configured button. GetInput always passes its live local arrays/state.
+    // Keep this early-return form: VC7.1 sizes the frame before pruning
+    // the single-button path from the fixed-layout instantiations.
+    __if_exists(Layout::Apply)
+    {
+        if (!keys || !out)
+        {
+            assert(false && "Keyboard layout requires a snapshot and output mask");
+            __assume(0);
+        }
+        Layout::Apply(out, keys);
+        return;
+    }
+    *out |= KeyAction(keys[scan], action);
+}
+
+} // namespace
+
 u32 SetButtonFromDirectInputJoystate(u16 *outButtons,
                                      i16 controllerButtonToTest,
                                      u16 touhouButton, u8 *inputButtons)
@@ -125,10 +239,8 @@ u32 SetButtonFromDirectInputJoystate(u16 *outButtons,
         return 0;
     }
 
-    *outButtons |= inputButtons[controllerButtonToTest] & 0x80
-                       ? touhouButton
-                       : 0;
-    return inputButtons[controllerButtonToTest] & 0x80 ? touhouButton : 0;
+    MergeDigitalInput<ConfiguredPadButton>(outButtons, inputButtons, controllerButtonToTest, touhouButton);
+    return KeyAction(inputButtons[controllerButtonToTest], touhouButton);
 }
 
 u32 SetButtonFromControllerInputs(u16 *outButtons,
@@ -326,9 +438,6 @@ u8 *GetControllerState(i32 deviceIndex)
     return g_ControllerButtons;
 }
 
-#define KEYBOARD_KEY_PRESSED(button, key) \
-    keyboardState[key] & 0x80 ? button : 0
-
 // Stock VC7.1 ranks these six real locals by identifier hash rather than source
 // declaration order.  Keep readable semantic aliases while using the
 // target-proven backing buckets; this gives GetInput all 212 observed EBP homes
@@ -356,36 +465,7 @@ u16 GetInput(i32 inputIndex)
         if (g_Supervisor.flags.keyboardAvailable == 0)
         {
             GetKeyboardState(keyboardState);
-            inputButtons |= KEYBOARD_KEY_PRESSED(TH_BUTTON_UP, VK_UP);
-            inputButtons |= KEYBOARD_KEY_PRESSED(TH_BUTTON_DOWN, VK_DOWN);
-            inputButtons |= KEYBOARD_KEY_PRESSED(TH_BUTTON_LEFT, VK_LEFT);
-            inputButtons |= KEYBOARD_KEY_PRESSED(TH_BUTTON_RIGHT, VK_RIGHT);
-            inputButtons |= KEYBOARD_KEY_PRESSED(TH_BUTTON_BOMB, 'Z');
-            inputButtons |= KEYBOARD_KEY_PRESSED(TH_BUTTON_SHOOT, 'X');
-            inputButtons |= KEYBOARD_KEY_PRESSED(
-                TH_BUTTON_SHOOT | TH_BUTTON_FOCUS, VK_SHIFT);
-            inputButtons |= KEYBOARD_KEY_PRESSED(TH_BUTTON_UP, VK_NUMPAD8);
-            inputButtons |= KEYBOARD_KEY_PRESSED(TH_BUTTON_DOWN, VK_NUMPAD2);
-            inputButtons |= KEYBOARD_KEY_PRESSED(TH_BUTTON_LEFT, VK_NUMPAD4);
-            inputButtons |= KEYBOARD_KEY_PRESSED(TH_BUTTON_RIGHT, VK_NUMPAD6);
-            inputButtons |= KEYBOARD_KEY_PRESSED(
-                TH_BUTTON_UP_LEFT, VK_NUMPAD7);
-            inputButtons |= KEYBOARD_KEY_PRESSED(
-                TH_BUTTON_UP_RIGHT, VK_NUMPAD9);
-            inputButtons |= KEYBOARD_KEY_PRESSED(
-                TH_BUTTON_DOWN_LEFT, VK_NUMPAD1);
-            inputButtons |= KEYBOARD_KEY_PRESSED(
-                TH_BUTTON_DOWN_RIGHT, VK_NUMPAD3);
-            inputButtons |= KEYBOARD_KEY_PRESSED(TH_BUTTON_SKIP, VK_CONTROL);
-            inputButtons |= KEYBOARD_KEY_PRESSED(TH_BUTTON_MENU, VK_ESCAPE);
-            inputButtons |= KEYBOARD_KEY_PRESSED(TH_BUTTON_ENTER, VK_RETURN);
-            inputButtons |= KEYBOARD_KEY_PRESSED(TH_BUTTON_HOME, VK_HOME);
-            inputButtons |= KEYBOARD_KEY_PRESSED(TH_BUTTON_HOME, 'P');
-            inputButtons |= KEYBOARD_KEY_PRESSED(TH_BUTTON_D, 'D');
-            inputButtons |= KEYBOARD_KEY_PRESSED(TH_BUTTON_Q, 'Q');
-            inputButtons |= KEYBOARD_KEY_PRESSED(TH_BUTTON_S, 'S');
-            inputButtons |= KEYBOARD_KEY_PRESSED(TH_BUTTON_RESET, 'R');
-            inputButtons |= KEYBOARD_KEY_PRESSED(TH_BUTTON_L, 'L');
+            MergeDigitalInput<Win32KeyboardLayout>(&inputButtons, keyboardState);
         }
         else
         {
@@ -402,36 +482,7 @@ u16 GetInput(i32 inputIndex)
             }
             else
             {
-                inputButtons |= KEYBOARD_KEY_PRESSED(TH_BUTTON_UP, DIK_UP);
-                inputButtons |= KEYBOARD_KEY_PRESSED(TH_BUTTON_DOWN, DIK_DOWN);
-                inputButtons |= KEYBOARD_KEY_PRESSED(TH_BUTTON_LEFT, DIK_LEFT);
-                inputButtons |= KEYBOARD_KEY_PRESSED(TH_BUTTON_RIGHT, DIK_RIGHT);
-                inputButtons |= KEYBOARD_KEY_PRESSED(TH_BUTTON_BOMB, DIK_Z);
-                inputButtons |= KEYBOARD_KEY_PRESSED(TH_BUTTON_SHOOT, DIK_X);
-                inputButtons |= KEYBOARD_KEY_PRESSED(
-                    TH_BUTTON_SHOOT | TH_BUTTON_FOCUS, DIK_LSHIFT);
-                inputButtons |= KEYBOARD_KEY_PRESSED(TH_BUTTON_UP, DIK_NUMPAD8);
-                inputButtons |= KEYBOARD_KEY_PRESSED(TH_BUTTON_DOWN, DIK_NUMPAD2);
-                inputButtons |= KEYBOARD_KEY_PRESSED(TH_BUTTON_LEFT, DIK_NUMPAD4);
-                inputButtons |= KEYBOARD_KEY_PRESSED(TH_BUTTON_RIGHT, DIK_NUMPAD6);
-                inputButtons |= KEYBOARD_KEY_PRESSED(
-                    TH_BUTTON_UP_LEFT, DIK_NUMPAD7);
-                inputButtons |= KEYBOARD_KEY_PRESSED(
-                    TH_BUTTON_UP_RIGHT, DIK_NUMPAD9);
-                inputButtons |= KEYBOARD_KEY_PRESSED(
-                    TH_BUTTON_DOWN_LEFT, DIK_NUMPAD1);
-                inputButtons |= KEYBOARD_KEY_PRESSED(
-                    TH_BUTTON_DOWN_RIGHT, DIK_NUMPAD3);
-                inputButtons |= KEYBOARD_KEY_PRESSED(TH_BUTTON_SKIP, DIK_LCONTROL);
-                inputButtons |= KEYBOARD_KEY_PRESSED(TH_BUTTON_MENU, DIK_ESCAPE);
-                inputButtons |= KEYBOARD_KEY_PRESSED(TH_BUTTON_ENTER, DIK_RETURN);
-                inputButtons |= KEYBOARD_KEY_PRESSED(TH_BUTTON_HOME, DIK_HOME);
-                inputButtons |= KEYBOARD_KEY_PRESSED(TH_BUTTON_HOME, DIK_P);
-                inputButtons |= KEYBOARD_KEY_PRESSED(TH_BUTTON_D, DIK_D);
-                inputButtons |= KEYBOARD_KEY_PRESSED(TH_BUTTON_Q, DIK_Q);
-                inputButtons |= KEYBOARD_KEY_PRESSED(TH_BUTTON_S, DIK_S);
-                inputButtons |= KEYBOARD_KEY_PRESSED(TH_BUTTON_RESET, DIK_R);
-                inputButtons |= KEYBOARD_KEY_PRESSED(TH_BUTTON_L, DIK_L);
+                MergeDigitalInput<DirectInputKeyboardLayout>(&inputButtons, keyboardState);
             }
         }
     }
@@ -505,8 +556,6 @@ void ResetKeyboard()
     }
     SetKeyboardState(keyboardState);
 }
-
-#undef KEYBOARD_KEY_PRESSED
 
 } // namespace Controller
 } // namespace th095

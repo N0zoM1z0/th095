@@ -80,7 +80,7 @@ included.
 | --- | --- | --- |
 | Authored source | **Complete** | Every confirmed authored function has maintained source. |
 | Origin and boundary review | **Complete** | No candidate remains pending review. |
-| Strict authored comparison | **One deferred residual** | `Controller::GetInput` is the only unmatched authored function. The maintained source passes the linked input fixture but is not byte-exact. |
+| Strict authored comparison | **Complete** | Every confirmed authored function passes its canonical relocation-aware comparison. The final match was [`Controller::GetInput`](docs/BUILD_MATCHING.md#getinput-canonical-exact-closure). |
 | Whole-program build | **Complete** | The production graph cold-compiles and links with pinned VC7.1 into a runnable PE32 i386 Windows GUI executable. |
 | Windows i386 runtime | **Playable** | A full manual endurance pass and separate normal death, retry, menu, save, and replay tests completed successfully. |
 | Windows i386 link-time position independence | **Verified** | Regular and reversed links pass the [relocation, storage and replay checks](docs/POSITION_INDEPENDENCE.md). |

@@ -182,12 +182,11 @@ canonical exact for 2,358 authored bytes, with its five-entry compiler switch
 table covered by a 2,378-byte comparison extent. The 10,103-byte options state
 machine at `0x0044E4B0` is canonical exact with all 372 relocations; its
 controller dependency chain at `0x004193A0..0x00419ADB` is exact for
-another 1,820 bytes. The complete `Controller::GetInput @ 0x00419AE0` source
-proves TH095's two independently assigned devices, third aggregate input slot,
-and per-bit repeat/pressed/released histories; its seven-byte compiler-shape
-residual remains uncredited. The adjacent 110-byte keyboard reset and four
-FileSystem functions at
-`0x0041A550..0x0041AC4E`, now exact for another 1,789 bytes. The FileSystem
+another 1,820 bytes. `Controller::GetInput @ 0x00419AE0` is exact for 2,662
+bytes, including its two independently assigned devices, third aggregate input
+slot, and per-bit repeat/pressed/released histories. The adjacent 110-byte
+keyboard reset and four FileSystem functions at `0x0041A550..0x0041AC4E` are
+exact for another 1,789 bytes. The FileSystem
 cluster proves the shared replay/resource codec, archive/disk loader, and
 critical-section-2 accounting. The Supervisor draw spine now has target-local
 ownership: `OnDraw2 @ 0x004235D0` is the priority-0 viewport/prompt/surface

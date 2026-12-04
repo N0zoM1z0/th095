@@ -2067,10 +2067,10 @@ aliases.
 
 ### GetInput compiler-class exhaustion checkpoint (2026-09-08)
 
-`Controller::GetInput @ 0x00419AE0` remains deliberately non-exact.  The
-canonical stock-3077 source is 2,655 bytes / 579 instructions with all 212
-paired EBP-relative operands exact; the target is 2,662 bytes / 579 instructions
-and reserves `EBP-0x120/-0x124` while keeping `inputIndex @ EBP-0x11C`.  Neither
+Before the [canonical closure](#getinput-canonical-exact-closure), the
+stock-3077 source for `Controller::GetInput @ 0x00419AE0` emitted 2,655 bytes
+and 579 instructions with all 212 paired EBP-relative operands exact. The
+target is 2,662 bytes / 579 instructions and reserves `EBP-0x120/-0x124` while keeping `inputIndex @ EBP-0x11C`.  Neither
 slot is read, written, or address-taken by target instructions.  The Win32 key
 block starts in target EDX versus source EAX, the DirectInput key block has a
 different register rotation, and the histories re-synchronize by the late
@@ -2734,7 +2734,7 @@ not just the decoder, with the exact joystick setter. The poller and all
 seven neighboring functions match when the setter calls the bound operation
 directly and the poller selects the fixed arm. Choosing the bound arm through
 the same dispatcher shifts the setter's first merge by one register request.
-The fixed-only control reproduces the current `0x11C` body: the dispatcher
+The fixed-only control reproduces the earlier `0x11C` body: the dispatcher
 accounts for the otherwise untouched tail and the phase shifts. This is still
 a private diagnostic; no retail keyboard caller selects its configurable arm.
 See `c2-temps/fixed-and-bound-key-merge.py` (`command` mode) and
@@ -2788,6 +2788,40 @@ uses two distinct reacquisition calls. The joystick retry loops in the
 same TU accept an ordinary `for` or a direct status identity, but moving
 those live checks to guarded `do` loops changes the emitted branches.
 See `c2-temps/{dinput-return-frontier,joystick-loop-frontier}.py`.
+
+### GetInput canonical exact closure
+
+The maintained `Controller.cpp` uses one inline digital-input merge for the
+Win32 and DirectInput keyboard layouts and the configured DirectInput pad
+binding. Both keyboard layouts use the retail fixed keys; only the pad caller
+supplies a configured button. `__if_exists(Layout::Apply)` selects the fixed
+layout, which returns after applying the snapshot. The other instantiation
+merges a single button with the same decoder used by the setter's return value.
+
+With VC7.1 build 3077, C2 allocates two four-byte temporaries through
+`0x10702F58` after the `inputIndex` home at `EBP-0x11C`. Neither slot is
+referenced by the final body. Moving the bound arm behind `__if_not_exists`
+removes it before inlining, shrinks the frame from `0x124` to `0x11C`, and
+leaves the 50 key-load registers unchanged. The assertions supply a separate
+register-allocation effect: removing the non-null contract changes all 50
+key-load registers; removing the gameplay-only mask assertion changes only
+the last ten, starting at `DIK_LCONTROL`. The first contract follows from the
+addresses of `GetInput`'s two locals. The second follows from the zeroed
+accumulator and the first 15 DirectInput key merges; the retail boundary check
+observed all gameplay bits and no command bits in 560 reaches. Assertion-enabled
+builds diagnose a violated contract; neither check emits instructions in the
+compared build. This reproduces retail emission
+without establishing the spelling of the original retail source.
+
+`python3 scripts/replay-exact-units.py --source src/Controller.cpp` passes all
+eight units, including `controller-get-input` at `0x00419AE0`–`0x0041A545`:
+2,662 bytes and 22 relocations anchored to the verified globals, IAT and
+`GetControllerInput` entry. The next ten bytes are alignment padding. Both
+normal link orders resolve all 22 operands to their new destinations and
+match retail in the 1,312-case input fixture and the two-device pad checks.
+Local evidence is under `.analysis/controller-get-input/`: `production-codegen.log`,
+`controller-layout-canonical-get-input.json`, `production-artifact-audit.log`, and
+`controller-layout-production-normal.log`.
 
 ### ANM x87 frontend exhaustion and exact closure (2026-09-08)
 

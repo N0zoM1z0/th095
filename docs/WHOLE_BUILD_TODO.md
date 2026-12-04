@@ -27,10 +27,9 @@ As of 2026-09-10, a cold production build:
 - produces SHA-256
   `8e009628f6e41af753b0eb765877c41b877d9f412b020f1b3607cfdbdcfac97f`.
 
-The reconstruction ledgers remain at 697 source-present functions and 696
-accepted exact functions. `Controller::GetInput @ 0x00419AE0` is the sole
-accepted/deferred non-exact authored function; it does not prevent the whole
-program from compiling, linking, or running.
+At this checkpoint, the ledgers recorded 697 source-present functions and 696
+exact functions. `Controller::GetInput @ 0x00419AE0` was the remaining
+non-exact authored function at the time.
 
 ## Runtime evidence
 

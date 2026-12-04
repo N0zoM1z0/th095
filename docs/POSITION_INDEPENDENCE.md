@@ -415,8 +415,10 @@ Playback does not overwrite the adjacent task flags at `+0xFC` or write a
 second task. The ten snapshot cases in
 `.analysis/pi/result-playback-state/check-replay-snapshot.py` check both
 copy directions, load-only, and failed-load behavior against retail and
-both links. The current links also agree with retail in all 1,312
-`GetInput` cases. That function remains unmatched at the byte level.
+both links. The later [exact `GetInput` checkpoint](BUILD_MATCHING.md#getinput-canonical-exact-closure)
+relinked `Controller.cpp` in both orders. The two new links agreed with retail
+in all 1,312 `GetInput` cases, and all 22 relocated operands resolved to their
+linked owners in both layouts.
 
 The EnemyInf constructor runs at different addresses in the two links.
 It initializes the same `0x26AE30` bytes as retail, preserves canaries on

@@ -8,14 +8,14 @@ planned or playable port never receives byte-exact credit.
 
 Tag `v0.1.0-windows-i386` freezes the first playable reconstruction milestone
 at commit `3442dcf`. It is the native PE32 i386 build produced with the pinned
-Visual C++ 7.1 toolchain. All confirmed authored functions have maintained
-source, origin/boundary review is complete, the whole production graph builds,
-and the only uncredited authored residual is `Controller::GetInput`.
+Visual C++ 7.1 toolchain. Since that tag, `Controller::GetInput` closed the
+last authored exact-match gap. Origin/boundary review is complete and the
+whole production graph builds.
 
 | Product lane | Status | Exit condition |
 | --- | --- | --- |
 | VC7.1 Windows i386 reconstruction | **Playable** | Preserve the tagged cold-build, link, exact-unit, and exercised runtime baseline. |
-| Remaining exact work | **Optional / deferred** | Resolve `Controller::GetInput` only with a natural, reproducible 100% comparison; never block ports on it. |
+| Authored exact comparisons | **Complete** | Preserve canonical matches as shared source evolves. |
 | Semantic reconstruction | **Active, incomplete** | Replace layout-shaped source with evidence-backed types, names, protocols, and canonical owners while preserving exactness and the tagged playable baseline. |
 | Portable runtime foundation | **Planned after semantics** | The reconstructed game sources build under a modern compiler behind explicit platform interfaces. |
 | Windows x86-64 game port | **Planned after the portable boundary** | A native 64-bit Windows build meets the playable acceptance criteria below. |
