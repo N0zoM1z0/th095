@@ -32,11 +32,11 @@ for ownership. Get current totals from
   The maintained body passes 1,312 linked behavior cases. The latest
   [C2 probes](BUILD_MATCHING.md#getinput-observe-the-vc71-backend-directly)
   reproduce the full retail body and all 22 relocations in private Controller
-  objects by bypassing two layout switches. Both TH09's fixed alternate maps
-  and TH095's stored keyboard rows work in that diagnostic, so the result
-  does not distinguish their source provenance. No TH095 split-layout
-  behavior has been found. Seek a live TH095 source path that accounts for
-  the same temporary allocation and pruning.
+  objects using compile-time optional key reports, without a split-layout
+  path. The real joystick setter already returns a per-key result and can
+  share a factored decoder, but using the same optional policy for that
+  active consumer changes its code. Seek a shared report implementation
+  that preserves both the active setter and the disabled poller.
   Keep replay scoped to `Controller.cpp`; the seven existing units passed.
 - For subsequent semantic work, pick one split from
   `config/semantic-profile-selector-debt.txt`. Options and Scene Select still

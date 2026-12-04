@@ -2712,9 +2712,21 @@ range check still emits both stores, `fild`, and `fcomp`; it does not behave
 like the narrow integer assumption. Moving the slot tests into the
 argument of `__assume` instead preserves the one-byte-off control exactly,
 even with conditional capacities or an inline switch. An optional action
-report on the real key merge also falls short: an imperative return is
-shallow, and the ternary reserves two dwords but writes both. See
-`c2-temps/{assumed-input-domain,optional-key-report-policy}.py`.
+report returning a ternary reserves two dwords but writes both. Passing a
+null sink likewise leaves its guard and stores. A compile-time report
+policy with an entry `__assume(Report)` gives a different result: two
+switch reports before the first key merge of each backend and an ordinary
+conditional report before Skip reproduce all 2,662 bytes and 22 anchored
+relocations without split layouts or API-status phase wrappers.
+
+The actual joystick setter independently matches with its decoding factored
+into `KeyAction`. Sharing that decoder with the optional reports changes
+the poller's allocation or phase; directly using the compile-time report
+policy for the setter adds a return join and grows it from 118 to 124
+bytes. The exact disabled-policy probes therefore do not yet have an
+exact active consumer of the same reporting path. See
+`c2-temps/{assumed-input-domain,optional-key-receiver,shared-key-result}.py`
+and `c2-temps/mixed-conditional-optional-key-receiver-compare.json`.
 MMX capture-report probes realign the
 frame and retain MMX instructions even when the report's result is ignored
 (`c2-temps/mmx-capture-reports.py`). In a scan of target bodies with an
