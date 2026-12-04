@@ -351,7 +351,7 @@ i32 PhotoRotatingLaserView::Draw()
     return 0;
 }
 
-// The straight and rotating secondary-draw paths share the same target-proven
+// The straight and rotating despawn paths share the same target-proven
 // VC7.1 local hash order. Hoisting the real VM pointer keeps all six live
 // locals in one allocation lane; no scratch or padding locals are used.
 #define secondaryStep restartCommandProcessingLocal05
@@ -360,7 +360,7 @@ i32 PhotoRotatingLaserView::Draw()
 #define secondaryDistance commandCursorLocal02
 #define secondaryVm soundIndexLocal01
 #define secondaryStartPosition jLocal00
-i32 PhotoStraightLaserView::DrawSecondary()
+i32 PhotoStraightLaserView::DespawnWithParticles()
 {
     i32 secondaryCount = 0;
     f32 secondaryDistance = 6.0f;
@@ -386,7 +386,7 @@ i32 PhotoStraightLaserView::DrawSecondary()
     return secondaryCount;
 }
 
-i32 PhotoRotatingLaserView::DrawSecondary()
+i32 PhotoRotatingLaserView::DespawnWithParticles()
 {
     i32 secondaryCount = 0;
     f32 secondaryDistance = 6.0f;
@@ -740,7 +740,7 @@ i32 PhotoEffectBaseView::Cleanup()
     return 0;
 }
 
-i32 PhotoEffectBaseView::DrawSecondary()
+i32 PhotoEffectBaseView::DespawnWithParticles()
 {
     return 0;
 }
@@ -1066,7 +1066,7 @@ i32 __fastcall PhotoEffectManagerView::CheckCollisionStored(
     return count;
 }
 
-i32 __fastcall PhotoEffectManagerView::DrawSecondary(
+i32 __fastcall PhotoEffectManagerView::DespawnAllLasers(
     PhotoEffectManagerView *manager)
 {
     PhotoEffectBaseView *effect = manager->listRoot.next;
@@ -1075,7 +1075,7 @@ i32 __fastcall PhotoEffectManagerView::DrawSecondary(
         PhotoEffectBaseView *next = effect->next;
         if (effect->state != PHOTO_EFFECT_STATE_RETIRED)
         {
-            effect->DrawSecondary();
+            effect->DespawnWithParticles();
         }
         effect = next;
     }

@@ -21178,3 +21178,19 @@ exact and normal RunEcl comparisons pass. A direct audit of the verified
 158-entry retail table finds 148 named cases, including explicit no-op 3;
 57, 61, 110, 111, 122, 123, 125, 127, 129 and 134 share the advance path.
 Evidence is in `.analysis/ecl-world-vm-opcodes/`.
+
+### SEM-548 — describe laser despawn instead of a secondary draw
+
+`PhotoEffectManagerView::DespawnAllLasers` replaces `DrawSecondary` in ECL
+projectile cleanup and in the player photo-limit transition. The traversal
+skips retired nodes and calls `DespawnWithParticles` in the same virtual
+slot. Both concrete laser methods emit script-`0x126` particles, copy the
+laser color and mark the node retired; neither draws another laser pass.
+
+All 106 exact units in the seven-source header closure pass. Only the two
+callers' relocation names change, keeping the same destinations. The normal
+PhotoEffect and PhotoGame bodies preserve code and references, and normal
+RunEcl independently matches retail. All eight slots keep their destinations
+in the base, straight and rotating vtables in both link orders. The actual
+cleanup and its photo-limit caller agree with retail on 48 ECL and nine
+transition cases. Evidence is in `.analysis/photo-laser-despawn/`.

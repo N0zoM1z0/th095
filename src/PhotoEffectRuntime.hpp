@@ -80,7 +80,7 @@ struct PhotoEffectBaseView
     virtual i32 Update();
     virtual i32 Draw();
     virtual i32 Cleanup();
-    virtual i32 DrawSecondary();
+    virtual i32 DespawnWithParticles();
     virtual i32 CountPhotoTargets(
         Float3 *position, Float3 *size, i32 capture);
     virtual i32 CheckCollision(
@@ -145,7 +145,7 @@ struct PhotoEffectManagerView
     i32 CountPhotoTargets(Float3 *position, Float3 *size);
     static i32 __fastcall CheckCollisionStored(
         PhotoEffectManagerView *manager);
-    static i32 __fastcall DrawSecondary(PhotoEffectManagerView *manager);
+    static i32 __fastcall DespawnAllLasers(PhotoEffectManagerView *manager);
     i32 CountNearbyTargets(Float3 *position, f32 radius);
 };
 

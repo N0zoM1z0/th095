@@ -27,7 +27,7 @@ struct PhotoStraightLaserView : PhotoEffectBaseView
     i32 Initialize(void *args);
     i32 Update();
     i32 Draw();
-    i32 DrawSecondary();
+    i32 DespawnWithParticles();
     i32 CountPhotoTargets(
         Float3 *position, Float3 *size, i32 capture);
     i32 CheckCollision(Float3 *position, Float3 *size, i32 capture);

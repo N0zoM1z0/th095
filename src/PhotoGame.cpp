@@ -655,7 +655,7 @@ i32 PhotoGameUpdateView::Update()
         else if (this->completionTimer == 15)
         {
             g_PhotoBulletManager->DespawnAllBullets();
-            PhotoEffectManagerView::DrawSecondary(g_PhotoEffectManager);
+            PhotoEffectManagerView::DespawnAllLasers(g_PhotoEffectManager);
         }
         else if (this->completionTimer == 30)
         {

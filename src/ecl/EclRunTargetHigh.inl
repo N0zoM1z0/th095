@@ -417,7 +417,7 @@ enter_registered_subroutine:
 
     case ECL_OPCODE_DESPAWN_BULLETS_AND_LASERS:
         g_PhotoBulletManager->DespawnAllBullets();
-        PhotoEffectManagerView::DrawSecondary(g_PhotoEffectManager);
+        PhotoEffectManagerView::DespawnAllLasers(g_PhotoEffectManager);
         break;
 
     case ECL_OPCODE_BEGIN_PHOTO_CARD_SESSION:
