@@ -21362,3 +21362,18 @@ shrinks from 64 to 56 bytes and preserves its call destination. Both normal
 links pass the actual calc-chain check, worker publication and callback
 forwarding cases, and six ready initializations through the wrapper. The
 draw bodies are unchanged. Evidence is in `.analysis/title-load-gate/`.
+
+### SEM-559 — copy the canonical enemy spawn template
+
+`Spawn` and `SpawnWithContext` assign `spawnTemplate` to the first inactive
+pool element instead of reinterpreting the manager as an array of dwords.
+They assign the existing `Float3` position directly. The typed assignment
+emits the target's whole-element copy; `memcpy` emitted the same copy with
+a different register-setup order under VC7.1 `/Od`.
+
+All 22 exact units pass. Normal code and relocation sites are unchanged,
+as are executable code and writable data in both links. The actual spawn
+functions agree with retail on 32 cases covering the complete `0x4CC0`
+copy, slot selection, optional script state, life and score overrides,
+and interpreter success/failure dispatch. Evidence is in
+`.analysis/enemy-spawn-copy/`.

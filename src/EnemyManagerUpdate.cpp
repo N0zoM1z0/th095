@@ -487,10 +487,6 @@ PhotoEnemyView *PhotoEnemyManagerView::Spawn(
     i32 score,
     u32 mirrorMovementX)
 {
-    struct EnemySpawnCopy
-    {
-        u32 words[sizeof(PhotoEnemyView) / sizeof(u32)];
-    };
     i32 enemyIndex;
     PhotoEnemyView *enemy;
 
@@ -502,15 +498,14 @@ PhotoEnemyView *PhotoEnemyManagerView::Spawn(
             continue;
         }
 
-        *reinterpret_cast<EnemySpawnCopy *>(enemy) =
-            *reinterpret_cast<const EnemySpawnCopy *>(this);
+        *enemy = this->spawnTemplate;
         enemy->enemyIndex = enemyIndex;
         enemy->control.mirrorMovementX = mirrorMovementX;
         if (life >= 0)
         {
             enemy->life = life;
         }
-        *reinterpret_cast<Float3 *>(&enemy->position) = *position;
+        enemy->position = *position;
         this->eclManager->InitializeContext(
             &enemy->mainEclContext,
             static_cast<i16>(subroutineId));
@@ -544,10 +539,6 @@ PhotoEnemyView *PhotoEnemyManagerView::SpawnWithContext(
     i32 score,
     const EclScriptState *scriptState)
 {
-    struct EnemySpawnCopy
-    {
-        u32 words[sizeof(PhotoEnemyView) / sizeof(u32)];
-    };
     i32 enemyIndex;
     PhotoEnemyView *enemy;
 
@@ -559,14 +550,13 @@ PhotoEnemyView *PhotoEnemyManagerView::SpawnWithContext(
             continue;
         }
 
-        *reinterpret_cast<EnemySpawnCopy *>(enemy) =
-            *reinterpret_cast<const EnemySpawnCopy *>(this);
+        *enemy = this->spawnTemplate;
         enemy->enemyIndex = enemyIndex;
         if (life >= 0)
         {
             enemy->life = life;
         }
-        *reinterpret_cast<Float3 *>(&enemy->position) = *position;
+        enemy->position = *position;
         this->eclManager->InitializeContext(
             &enemy->mainEclContext,
             static_cast<i16>(subroutineId));
