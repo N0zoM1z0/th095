@@ -2399,6 +2399,27 @@ reader and mutating key-merge templates returning the accumulated mask.
 No source or exact ledger changed; all seven existing Controller units
 replayed with no relocation retags.
 
+A fresh phase-only control narrows the register problem. The three discarded
+short-circuit expressions before `VK_UP`, `DIK_UP` and `DIK_LCONTROL` each
+consume two local register requests. GDB sees the byte and word requests
+advance the cursor at `0x10776893`, but the six nodes never reach the emitter.
+The 2,662-byte object resolves all 22 relocation fields and matches
+2,573/2,574 comparable bytes: only the immediate byte at `+0x5` (`0x11C`
+versus `0x124`) differs. The isolated and full-TU controls agree. These
+expressions are diagnostics, not input logic. Casting the discarded logical
+result to `bool` instead materializes a temporary below the parameter and
+adds instructions; two boolean values in the same expression can fill the
+whole `0x124` frame, but their stores remain. Status-returning inline helpers
+with real checks likewise retain the temporary accesses or emit the baseline.
+A switch storing its selector keeps the store even when every label leads to
+the same body. See `phase-cursor/` and `c2-trace/logical-all-three.trace` under
+`.analysis/controller-get-input/`.
+
+SDK C-interface controls compiled through both `/TC` and `/TP` have identical
+bodies and relocation records in their diagnostic carrier. They both retain
+the baseline `0x11C` frame and Win32 EAX start, so changing the frontend dialect
+alone is not a route to the missing phase or frame.
+
 ### ANM x87 frontend exhaustion and exact closure (2026-09-08)
 
 The three former ANM residuals are independently target-attested and now
