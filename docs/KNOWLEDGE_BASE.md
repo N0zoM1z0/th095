@@ -772,6 +772,13 @@ two still-unconsumed words and resets the ECL timer; 128 copies the capture
 ID to the second word and resets the same timer. See
 [SEM-541](SEMANTIC_HISTORY.md#sem-541--name-ecl-life-countdown-and-timed-state-commands).
 
+**ECL callbacks (SEM-542).** Opcode 118 calls an extension immediately,
+including with nonpositive enemy life. Opcode 119 retains the extension and
+its instruction for the frame tail, which runs callbacks only for live
+enemies. A negative selector clears the callback, not the retained
+instruction. [SEM-542](SEMANTIC_HISTORY.md#sem-542--name-ecl-child-context-callback-and-time-commands)
+also records replacement and allocation failure for the child-context slot.
+
 **ECL interactions (SEM-535).** Opcodes 77/78 write X and Y, leaving each
 size record's Z alone. Opcode 79 replaces the six controlled bits; 80 and
 81 apply or clear only the selected bits, across both control words. Opcode

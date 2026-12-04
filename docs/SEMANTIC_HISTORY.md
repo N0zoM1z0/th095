@@ -21090,3 +21090,20 @@ both normal layouts agree on 237 cases, including thresholds below, equal to,
 and above the current photo index, signed call IDs, and the active-task gate.
 Exact and independently compiled normal RunEcl preserve all 27,747 bytes and
 647 relocation destinations. Evidence is in `.analysis/ecl-timed-state-opcodes/`.
+
+### SEM-542 — name ECL child-context, callback and time commands
+
+Opcode 117 frees the previous child before optionally allocating and
+initializing a replacement with a copy of the active script state. Opcode
+118 invokes the extension immediately. Opcode 119 stores both the callback
+and its instruction for the live-enemy frame tail, or clears just the
+callback for a negative index. Opcode 121 adds a signed, game-speed-scaled
+value to the context's script clock. Opcodes 120 and 126 write raw low-byte
+values into primary bits 23 and 24; bit 23's role remains unknown, whereas
+bit 24 suppresses saving callers.
+
+Retail and both normal links agree on 178 cases covering child allocation
+failure, replacement, immediate and retained callback execution, direct
+and indirect time operands and raw control bits. RunEcl preserves all
+27,747 bytes and 647 relocation destinations in exact and normal; the
+private labels are renumbered. Evidence is in `.analysis/ecl-context-callback-opcodes/`.

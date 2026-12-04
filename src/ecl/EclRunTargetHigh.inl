@@ -173,7 +173,7 @@ enter_registered_subroutine:
         break;
     }
 
-    case 117:
+    case ECL_OPCODE_REPLACE_CHILD_CONTEXT:
     {
         lhsInt = ECL_READ_INT(0);
         if (enemy->childEclBlocks[lhsInt])
@@ -202,16 +202,16 @@ enter_registered_subroutine:
         break;
     }
 
-    case 120:
+    case ECL_OPCODE_SET_ENEMY_CONTROL_BIT_23:
         enemy->control.unknown023 =
             instruction->operands[0].lowByte;
         break;
 
-    case 118:
+    case ECL_OPCODE_CALL_EXTENDED_CALLBACK:
         g_EclExtendedCallbacks[ECL_READ_INT(0)](enemy, instruction);
         break;
 
-    case 119:
+    case ECL_OPCODE_SET_PER_FRAME_CALLBACK:
         if (ECL_READ_INT(0) >= 0)
         {
             enemy->activeEclContext->perFrameCallback =
@@ -224,7 +224,7 @@ enter_registered_subroutine:
         }
         break;
 
-    case 121:
+    case ECL_OPCODE_ADD_SCRIPT_TIME:
         AddTimerValue(&enemy->activeEclContext->time,
                       ECL_READ_INT(0));
         break;
@@ -292,7 +292,7 @@ enter_registered_subroutine:
             ECL_READ_INT(1);
         break;
 
-    case 126:
+    case ECL_OPCODE_SET_CALL_STACK_SUPPRESSION:
         enemy->control.suppressEclCallStack =
             instruction->operands[0].lowByte;
         break;

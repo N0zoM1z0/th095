@@ -59,6 +59,18 @@ enum EclEnemyPhaseOpcode
     ECL_OPCODE_SET_PHASE_STARTING_LIFE = 139,
 };
 
+enum EclContextOpcode
+{
+    ECL_OPCODE_REPLACE_CHILD_CONTEXT = 117,
+    ECL_OPCODE_CALL_EXTENDED_CALLBACK = 118,
+    ECL_OPCODE_SET_PER_FRAME_CALLBACK = 119,
+    ECL_OPCODE_ADD_SCRIPT_TIME = 121,
+    ECL_OPCODE_SET_CALL_STACK_SUPPRESSION = 126,
+};
+
+// The write is known, but no consumer establishes the meaning of this bit.
+const i16 ECL_OPCODE_SET_ENEMY_CONTROL_BIT_23 = 120;
+
 struct SpawnAtOffsetOperands
 {
     i32 subroutineId; // Raw even when operand flag 0 is set.
