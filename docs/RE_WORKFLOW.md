@@ -35,7 +35,8 @@ On this Linux/systemd-user host the bounded build invocation is:
 ```bash
 systemd-run --user --scope --quiet \
   -p CPUQuota=50% -p MemoryHigh=768M -p MemoryMax=1G -- \
-  taskset -c 1 nice -n 19 python3 -B scripts/replay-exact-units.py
+  taskset -c 1 nice -n 19 python3 -B scripts/replay-exact-units.py \
+  --source src/YourFile.cpp
 ```
 
 Ghidra's shipped analyzeHeadless supports dedicated heap/JVM environment

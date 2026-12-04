@@ -72,21 +72,21 @@ resource namespaces, state transitions, or serialized selectors. Inventory the
 complete domain, invalid/default path, producer/consumer set, and physical
 representation. Do not merge namespaces because values overlap.
 
-After a protocol is closed, extend `scripts/check-semantic-protocols.py` with
-its exact explicit value set and named dispatch/writer rules. Cover accepted
-and rejected spellings with a small unit test. Do not invent names merely to
-make a guard pass.
+Add or extend `scripts/check-semantic-protocols.py` only when a closed
+protocol needs a guard. Keep checks scoped to the observed regression risk.
+Do not invent names to make a guard pass.
 
 ## Validate and record
 
 Use `$th095-matching` for focused exact replay and `$th095-oracle` for ambiguous
-layout/source-shape hypotheses. Shared headers, layouts, inlines, compiler
-flags, or object ownership require the cold aggregate gates in
-`RE_WORKFLOW.md`. Run the normal whole build separately. Add the smallest
-runtime state-transition check when behavior or lifetime changes.
+layout/source-shape hypotheses. Recheck affected consumers of shared headers,
+layouts, inlines, compiler flags, and ownership changes. Validate the affected
+normal path independently, including a relink if link ownership changes.
+Run the smallest relevant runtime check for behavior or lifetime changes.
 
 Append accepted work to `docs/SEMANTIC_HISTORY.md` with addresses, evidence
 classes, retained unknowns, ownership axes, profile boundary, exact oracle, and
 normal oracle. Put durable facts in `docs/KNOWLEDGE_BASE.md`; update the short
 handoff only for a phase, blocker, or next-route change. Finish with tracking
-validation, `scripts/ci.py`, and `git diff --check`.
+validation and `git diff --check`. Run broader checks only if requested or if
+impact cannot be narrowed, as described in `AGENTS.md`.

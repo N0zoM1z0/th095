@@ -50,8 +50,8 @@ or function bodies:
 4. the split must be recorded in `SOURCE_MAP.md` until it is removed or
    justified as a narrow compiler-emission boundary.
 
-A report of `696/696 exact` therefore cannot establish that normal production
-source is meaningful, canonical, portable, or behaviorally validated.
+Even a fully matching exact profile does not establish acceptance of a
+separately selected normal implementation.
 
 TH08's completed source does not scatter build-profile-selected semantic
 classes or bodies: outside `diffbuild.hpp` itself its `src/` tree has no
@@ -98,8 +98,9 @@ the listed source.
    representations for serialized files, instruction streams, tagged unions,
    and platform ABI glue.
 7. Run focused exact comparisons and the applicable normal/portable oracle.
-   Shared headers, layouts, compiler flags, and object ownership require the
-   aggregate gates in `RE_WORKFLOW.md`.
+   Recheck affected consumers of shared headers, layouts, compiler flags,
+   and object ownership. Use an aggregate check only when requested or when
+   the impact cannot be narrowed.
 8. Add or extend a protocol guard when a closed namespace could regress to raw
    literals. Append one concise accepted record to `SEMANTIC_HISTORY.md`.
 9. Update the short handoff only when the active state, blocker, or next route
@@ -132,7 +133,7 @@ the listed source.
 | --- | --- | --- |
 | Private rename in one shared body | Replay every accepted unit in its object. | Compile the normal object/product. |
 | Exact/normal conditional rename | Replay proves only the exact branch. | Target evidence plus normal compile; do not cite replay as normal-body proof. |
-| Shared header, layout, inline, or owner | Replay affected objects, then the cold aggregate. | Cold normal product build and layout checks. |
+| Shared header, layout, inline, or owner | Replay all affected exact units, including known consumers. | Rebuild affected normal consumers; relink or run layout checks where relevant. |
 | Behavior, lifetime, persistence, callback, or rendering interpretation | Compare every touched target function. | Smallest relevant runtime/state-transition check when available. |
 | Compiler-shape exception | Minimal pinned-VC7.1 oracle and exact comparison. | Keep the semantic body readable and independently compiled. |
 

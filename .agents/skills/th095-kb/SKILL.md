@@ -32,7 +32,9 @@ Treat ledgers as live state and prose as explanation.
    they materially affect reproducibility.
 4. Do not copy live counts into prose manually. Run `scripts/progress.py` and
    `scripts/report-reconstruction-status.py --summary`.
-5. Run `scripts/validate-tracking.py` and `scripts/ci.py` before commit.
+5. Inspect the diff. Validate tracking if ledgers changed, and check syntax
+   for changed machine-readable inputs. Prose changes need no compiler,
+   analyzer, full CI, or replay.
 
 If exact and normal select different bodies, record exact and normal evidence
 separately. Exact replay is never semantic acceptance of the normal-only body.

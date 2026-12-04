@@ -16,7 +16,7 @@ i386 baseline and the latest semantic source revision have separate validation.
 | Where does a subsystem or build product belong? | [Semantic index](SEMANTIC_INDEX.md), [source ownership map](SOURCE_MAP.md) |
 | What is proven about the target? | [Knowledge base](KNOWLEDGE_BASE.md), then the evidence document linked by the semantic index |
 | How are strict comparisons reproduced? | [VC7.1 matching](BUILD_MATCHING.md), `config/match-units.toml` |
-| What runtime evidence and limits exist? | [Whole-build status](WHOLE_BUILD_TODO.md), [runtime issues](RUNTIME_ISSUES.md), [owner audit](OWNER_AUDIT.md) |
+| What runtime evidence and limits exist? | [Windows i386 PI audit](POSITION_INDEPENDENCE.md), [whole-build status](WHOLE_BUILD_TODO.md), [runtime issues](RUNTIME_ISSUES.md), [owner audit](OWNER_AUDIT.md) |
 
 The ledgers in `config/` govern addresses, origin, mapping, source presence and
 exactness. Generated progress reports their totals. Prose explains those facts;

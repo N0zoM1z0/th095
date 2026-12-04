@@ -7,11 +7,11 @@ provisional until each boundary is reconciled with exact target control flow.
 | --- | ---: |
 | Tracked 1.02a function candidates | 1,880 |
 | Origin/boundary review pending | 0 |
-| Confirmed authored functions | 697 |
-| Classified exclusions | 1,183 |
-| Source-present authored mappings | 697 |
-| Canonical exact functions | 696 |
-| Canonical exact authored bytes | 336,486 |
+| Confirmed authored functions | 698 |
+| Classified exclusions | 1,182 |
+| Source-present authored mappings | 698 |
+| Canonical exact functions | 697 |
+| Canonical exact authored bytes | 336,581 |
 | Exact / currently confirmed authored bytes | 99.22% |
 
 Exact totals count only functions whose configured VC7.1 unit passes the
