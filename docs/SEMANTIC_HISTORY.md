@@ -21194,3 +21194,23 @@ RunEcl independently matches retail. All eight slots keep their destinations
 in the base, straight and rotating vtables in both link orders. The actual
 cleanup and its photo-limit caller agree with retail on 48 ECL and nine
 transition cases. Evidence is in `.analysis/photo-laser-despawn/`.
+
+### SEM-549 — share title menu ANM call sites
+
+The title coordinator and menu now create VMs and send interrupts through
+one fieldless call boundary in `FrontEndAnmEmission.hpp`. `AnmLoaded` and
+`g_AnmManager` remain the resource and VM owners; the adapter only carries
+the controller's existing four-byte `SceneAnmVmId`. Screen-space creation
+names `CreateVmAtScreen @ 0x00444FA0` in both builds. This removes both
+selectors in `FrontEndController.cpp` without changing the title-load guard.
+
+Under VC7.1, routing the interrupt calls through the array member grew the
+selection extent from `0x313` to `0x3B2`. Using the constructed `AnmVmId`
+return directly grew the main-menu extent from `0xCFB` to `0xECF`. The
+shared adapter passes all four strict title units, including their owned
+extents and relocations. Normal selection and main-menu update also pass
+complete retail comparisons. Both normal link orders bind all 55 adapter
+calls to the canonical methods and pass 51 retail cases, including the
+18 screen-positioned creations and both 154-handle exit loops. The update
+coordinator's remaining handle lookups still use the existing Scene Select
+boundary. Evidence is in `.analysis/title-menu-anm-shared/`.

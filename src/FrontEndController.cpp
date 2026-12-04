@@ -1,5 +1,6 @@
 #include "AnmManager.hpp"
 #include "FrontEndController.hpp"
+#include "FrontEndAnmEmission.hpp"
 #include "SceneSelect.hpp"
 #include "FrontEndGlobals.hpp"
 #include "ReplayPlayback.hpp"
@@ -15,10 +16,6 @@
 
 namespace th095
 {
-
-#ifdef TH095_MATCH_EXACT
-#define CreateVmAtScreen CreateVm
-#endif
 
 struct FrontEndUpdateLocals
 {
@@ -63,11 +60,7 @@ struct MainMenuVmPositions
 typedef char FrontEndUpdateLocalsSizeIs3C[
     (sizeof(FrontEndUpdateLocals) == 0x3c) ? 1 : -1];
 
-#ifdef TH095_MATCH_EXACT
-#define TH095_FRONT_ANM_MANAGER g_SceneAnmManager
-#else
-#define TH095_FRONT_ANM_MANAGER g_AnmManager
-#endif
+#define FRONT_END_ANM_MANAGER (reinterpret_cast<FrontEndAnmManagerEmission *>(g_AnmManager))
 
 // Returning to the title resets the idle counter, not the demo rotation.
 struct TitleAttractState
@@ -119,7 +112,7 @@ static __forceinline void FrontEndCreateSceneVm(
     i32 scriptIndex)
 {
     controller->vmIds[scriptIndex] =
-        reinterpret_cast<SceneAnmLoadedView *>(controller->sceneAnm)->CreateVm(scriptIndex, 7);
+        reinterpret_cast<FrontEndAnmLoadedEmission *>(controller->sceneAnm)->CreateVm(scriptIndex, 7);
 }
 
 ChainCallbackResult FrontEndControllerView::Update()
@@ -305,7 +298,7 @@ ChainCallbackResult FrontEndControllerView::Update()
                  locals.gameInterruptIndex < SceneAnmVmIdArray::COUNT;
                  locals.gameInterruptIndex++)
             {
-                TH095_FRONT_ANM_MANAGER->SetInterrupt(
+                FRONT_END_ANM_MANAGER->SetInterrupt(
                     this->vmIds[locals.gameInterruptIndex], 1);
             }
             this->transitionVm.SetInterrupt(1);
@@ -352,7 +345,7 @@ ChainCallbackResult FrontEndControllerView::Update()
                  locals.replayInterruptIndex < SceneAnmVmIdArray::COUNT;
                  locals.replayInterruptIndex++)
             {
-                TH095_FRONT_ANM_MANAGER->SetInterrupt(
+                FRONT_END_ANM_MANAGER->SetInterrupt(
                     this->vmIds[locals.replayInterruptIndex], 1);
             }
             this->transitionVm.SetInterrupt(1);
@@ -434,42 +427,24 @@ void FrontEndControllerView::CloseMainMenu()
 
 void FrontEndControllerView::UpdateMainMenuSelection()
 {
-    TH095_FRONT_ANM_MANAGER->SetInterrupt(
-        this->vmIds.values[0], (this->GetSelectedGroup() != 0) + 2);
-    TH095_FRONT_ANM_MANAGER->SetInterrupt(
-        this->vmIds.values[6], (this->GetSelectedGroup() != 0) + 2);
-    TH095_FRONT_ANM_MANAGER->SetInterrupt(
-        this->vmIds.values[1], (this->GetSelectedGroup() != 1) + 2);
-    TH095_FRONT_ANM_MANAGER->SetInterrupt(
-        this->vmIds.values[7], (this->GetSelectedGroup() != 1) + 2);
-    TH095_FRONT_ANM_MANAGER->SetInterrupt(
-        this->vmIds.values[2], (this->GetSelectedGroup() != 2) + 2);
-    TH095_FRONT_ANM_MANAGER->SetInterrupt(
-        this->vmIds.values[8], (this->GetSelectedGroup() != 2) + 2);
-    TH095_FRONT_ANM_MANAGER->SetInterrupt(
-        this->vmIds.values[3], (this->GetSelectedGroup() != 3) + 2);
-    TH095_FRONT_ANM_MANAGER->SetInterrupt(
-        this->vmIds.values[9], (this->GetSelectedGroup() != 3) + 2);
-    TH095_FRONT_ANM_MANAGER->SetInterrupt(
-        this->vmIds.values[4], (this->GetSelectedGroup() != 4) + 2);
-    TH095_FRONT_ANM_MANAGER->SetInterrupt(
-        this->vmIds.values[10], (this->GetSelectedGroup() != 4) + 2);
-    TH095_FRONT_ANM_MANAGER->SetInterrupt(
-        this->vmIds.values[5], (this->GetSelectedGroup() != 5) + 2);
-    TH095_FRONT_ANM_MANAGER->SetInterrupt(
-        this->vmIds.values[11], (this->GetSelectedGroup() != 5) + 2);
-    TH095_FRONT_ANM_MANAGER->SetInterrupt(
-        this->vmIds.values[12], (this->GetSelectedGroup() != 0) + 2);
-    TH095_FRONT_ANM_MANAGER->SetInterrupt(
-        this->vmIds.values[13], (this->GetSelectedGroup() != 1) + 2);
-    TH095_FRONT_ANM_MANAGER->SetInterrupt(
-        this->vmIds.values[14], (this->GetSelectedGroup() != 2) + 2);
-    TH095_FRONT_ANM_MANAGER->SetInterrupt(
-        this->vmIds.values[15], (this->GetSelectedGroup() != 3) + 2);
-    TH095_FRONT_ANM_MANAGER->SetInterrupt(
-        this->vmIds.values[16], (this->GetSelectedGroup() != 4) + 2);
-    TH095_FRONT_ANM_MANAGER->SetInterrupt(
-        this->vmIds.values[17], (this->GetSelectedGroup() != 5) + 2);
+    FRONT_END_ANM_MANAGER->SetInterrupt(this->vmIds.values[0], (this->GetSelectedGroup() != 0) + 2);
+    FRONT_END_ANM_MANAGER->SetInterrupt(this->vmIds.values[6], (this->GetSelectedGroup() != 0) + 2);
+    FRONT_END_ANM_MANAGER->SetInterrupt(this->vmIds.values[1], (this->GetSelectedGroup() != 1) + 2);
+    FRONT_END_ANM_MANAGER->SetInterrupt(this->vmIds.values[7], (this->GetSelectedGroup() != 1) + 2);
+    FRONT_END_ANM_MANAGER->SetInterrupt(this->vmIds.values[2], (this->GetSelectedGroup() != 2) + 2);
+    FRONT_END_ANM_MANAGER->SetInterrupt(this->vmIds.values[8], (this->GetSelectedGroup() != 2) + 2);
+    FRONT_END_ANM_MANAGER->SetInterrupt(this->vmIds.values[3], (this->GetSelectedGroup() != 3) + 2);
+    FRONT_END_ANM_MANAGER->SetInterrupt(this->vmIds.values[9], (this->GetSelectedGroup() != 3) + 2);
+    FRONT_END_ANM_MANAGER->SetInterrupt(this->vmIds.values[4], (this->GetSelectedGroup() != 4) + 2);
+    FRONT_END_ANM_MANAGER->SetInterrupt(this->vmIds.values[10], (this->GetSelectedGroup() != 4) + 2);
+    FRONT_END_ANM_MANAGER->SetInterrupt(this->vmIds.values[5], (this->GetSelectedGroup() != 5) + 2);
+    FRONT_END_ANM_MANAGER->SetInterrupt(this->vmIds.values[11], (this->GetSelectedGroup() != 5) + 2);
+    FRONT_END_ANM_MANAGER->SetInterrupt(this->vmIds.values[12], (this->GetSelectedGroup() != 0) + 2);
+    FRONT_END_ANM_MANAGER->SetInterrupt(this->vmIds.values[13], (this->GetSelectedGroup() != 1) + 2);
+    FRONT_END_ANM_MANAGER->SetInterrupt(this->vmIds.values[14], (this->GetSelectedGroup() != 2) + 2);
+    FRONT_END_ANM_MANAGER->SetInterrupt(this->vmIds.values[15], (this->GetSelectedGroup() != 3) + 2);
+    FRONT_END_ANM_MANAGER->SetInterrupt(this->vmIds.values[16], (this->GetSelectedGroup() != 4) + 2);
+    FRONT_END_ANM_MANAGER->SetInterrupt(this->vmIds.values[17], (this->GetSelectedGroup() != 5) + 2);
 }
 
 ChainCallbackResult FrontEndControllerView::UpdateMainMenu()
@@ -489,7 +464,7 @@ ChainCallbackResult FrontEndControllerView::UpdateMainMenu()
     positions.position.y = yValue;                                            \
     positions.position.z = 0.0f;                                              \
     this->vmIds[index] =                                                      \
-        reinterpret_cast<SceneAnmLoadedView *>(this->sceneAnm)->CreateVmAtScreen(index, &positions.position)
+        reinterpret_cast<FrontEndAnmLoadedEmission *>(this->sceneAnm)->CreateVmAtScreen(index, &positions.position)
         CREATE_MAIN_MENU_VM(position0, 0, 130.0f);
         CREATE_MAIN_MENU_VM(position1, 1, 168.0f);
         CREATE_MAIN_MENU_VM(position2, 2, 206.0f);

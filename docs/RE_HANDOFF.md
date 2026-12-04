@@ -1,6 +1,6 @@
 # TH095 reconstruction handoff
 
-Continue on `semantic-readable` from semantic checkpoint SEM-548. The target
+Continue on `semantic-readable` from semantic checkpoint SEM-549. The target
 is the original Japanese TH095 v1.02a at `resources/th095.exe`, pinned by
 `config/target.toml`.
 Use [Factory's runtime](SHARED_TOOLS.md), VC7.1 build 3077, and the [bounded
@@ -22,16 +22,15 @@ workflow](RE_WORKFLOW.md). Get live totals with
 
 ## Next bounded task
 
-[SEM-547](SEMANTIC_HISTORY.md#sem-547--complete-the-ecl-dispatch-names-with-world-vm-commands)
-reconciles all ECL case names with the retail table. [SEM-548](SEMANTIC_HISTORY.md#sem-548--describe-laser-despawn-instead-of-a-secondary-draw)
-names the shared laser cleanup and preserves its virtual slots. Next inspect
-`SceneControllerDraw.cpp` and its existing exact include route. Isolate
-remaining ANM call or wrapper differences before trying to share them; keep
-the normal title-load guard unless target and runtime evidence support a
-shared replacement.
-The POD handle boundary still affects VC7.1 in front-end consumers. The ANM
-preload lock addresses an observed race; Result Screen state 10 still has no
-established writer.
+[SEM-549](SEMANTIC_HISTORY.md#sem-549--share-title-menu-anm-call-sites)
+removes both title ANM selectors. The other front-end POD call sites still
+need comparison; check the handle lookup and interrupt methods before
+changing the shared declaration. The split in `SceneControllerDraw.cpp`
+is the RT-001 pending-load guard, not a drawing difference: retail returns
+`BREAK` with its worker active, normal returns `CONTINUE` without calling
+Update while pending. Preserve it unless timing and Chain evidence supports
+a shared replacement. The ANM preload lock addresses an observed race;
+Result Screen state 10 still has no established writer.
 
 ## Retained local inputs
 
@@ -41,10 +40,9 @@ established writer.
   `scripts/runtime-diff.py` are separate work. The SEM-341 stash is historical;
   do not apply it on top of this source.
 - Current normal PE/map pairs are in
-  `build/position-independence/photo-laser-despawn/{regular,reordered}/`.
-  `.analysis/photo-laser-despawn/build-normal.py` layers SEM-525/526,
-  Controller, front-end VM changes, ECL naming and laser cleanup on the base
-  normal objects.
+  `build/position-independence/title-menu-anm-shared/{regular,reordered}/`.
+  `.analysis/title-menu-anm-shared/build-normal.py` layers the current title,
+  photo, ECL and input objects over the base normal cache.
   A bare `--link-only` on the base cache omits those updates. If caches are
   absent, build a fresh normal object set with `python3 scripts/build-whole.py`
   and the resource limits.
