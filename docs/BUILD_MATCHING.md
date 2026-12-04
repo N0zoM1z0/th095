@@ -2486,10 +2486,20 @@ relocation records agree with the full diagnostic, and the only remaining
 byte difference is again the frame at `+0x5`. A wide guard reaches `0x124`
 only with target-absent stores; short-circuiting its wide operand removes both
 the stores and the reservation. This distinguishes pruning a reachable test
-from pruning a whole block that already owns temporaries. In the same profile,
-constant backend template arguments do not make `switch` remove either key
-map, and the logical-dispatch form removes the unselected map but leaves
-literal tests. The actual joystick setter's discarded scalar return also
+from pruning a whole block that already owns temporaries. A separate
+full-TU diagnostic puts `__assume(0)` at the start of an arm containing two
+switches. Both selector stores and uses survive frame sizing and C2
+preparation, then vanish before lowering, leaving the `0x124` frame. Moving
+the assumption after the switches preserves both stores and uses. With three
+narrow tests on the eliminated edge, the first variant also matches all
+2,662 bytes and 22 anchored relocations. Unlike this intrinsic, literal
+constant and type-range guards leave the switch bodies in the output. See
+`c2-temps/folded-dispatch-edges.py` and the paired `temp-flow-flags` traces
+for `assert-guarded-handler-same-load-count` and `assert-after-handler`.
+
+In the same profile, constant backend template arguments do not make
+`switch` remove either key map. Logical dispatch removes the unselected map
+but leaves literal tests. The joystick setter's discarded scalar return also
 leaves the baseline unchanged when inlined without its runtime binding guard.
 See `c2-temps/{eliminated-guards,specialized-keymaps,joystick-precedents}.py`.
 
@@ -2537,6 +2547,13 @@ likewise retain their handler bodies. In a smaller fastcall probe, the
 bypassed-switch control leaves the expected eight-byte gap, but none of the
 109 live status-return forms does. See `c2-temps/{late-constant-mask,
 retry-loop-residue,static-dispatch-residue,micro-return-spills}.py`.
+Discarded inline call arguments either vanish before stack allocation or
+retain their merge stores. An ignored intrinsic `memcmp` also vanishes
+without a frame change. Explicit `__fastcall` on the seven Controller APIs
+leaves their bytes and relocations unchanged when the TU defaults to `/Gd`
+or `/Gz` instead of `/Gr`; changing the inline helpers' conventions does not
+change the result. See `c2-temps/{discarded-report-arguments,
+intrinsic-buffer-residue,controller-explicit-abi}.py`.
 
 SDK C-interface controls compiled through both `/TC` and `/TP` have identical
 bodies and relocation records in their diagnostic carrier. They both retain
