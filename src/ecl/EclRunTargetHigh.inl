@@ -347,7 +347,7 @@ enter_registered_subroutine:
                 : instruction->operands[0].asFloat;
         break;
 
-    case 136:
+    case ECL_OPCODE_POLAR_TO_CARTESIAN_Y_THEN_X:
         *ECL_WRITE_FLOAT(1) =
             sinf(ECL_READ_FLOAT_BITS(2)) *
                 ECL_READ_FLOAT_BITS(3);
@@ -356,7 +356,7 @@ enter_registered_subroutine:
                 ECL_READ_FLOAT_BITS(3);
         break;
 
-    case 137:
+    case ECL_OPCODE_RANDOM_ANGLE_BY_HORIZONTAL_REGION:
         if (((g_RuntimePlayerOwner->playerPosition.x <
               enemy->position.x) &&
              (enemy->position.x > 96.0f)) ||
@@ -375,7 +375,7 @@ enter_registered_subroutine:
         }
         break;
 
-    case 138:
+    case ECL_OPCODE_SET_ENEMY_CONTROL_BIT_28:
         enemy->control.unknown028 =
             ECL_READ_INT(0);
         break;
@@ -391,7 +391,7 @@ enter_registered_subroutine:
         enemy->phaseStartingLife = ECL_READ_INT(0);
         break;
 
-    case 140:
+    case ECL_OPCODE_SET_SECONDARY_CONTROL_BIT_5:
         enemy->secondaryControl.unknown005 =
             ECL_READ_INT(0);
         break;

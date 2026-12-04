@@ -21121,3 +21121,17 @@ Retail and both normal layouts agree on 258 cases covering signed narrowing,
 flagged operands, trail strip length, rotation bits, and unhandled opcodes
 122/123/125/127/129/134. Both profiles preserve the complete RunEcl extent
 and all 647 relocation destinations. Evidence is in `.analysis/ecl-enemy-visual-opcodes/`.
+
+### SEM-544 — name ECL angle operations and opaque bit writes
+
+Opcode 136 writes Y before X, unlike opcode 38, and does not normalize its
+angle. When both operands designate the same destination, the X value is
+left there. Opcode 137 samples a leftward or rightward sector from the
+enemy's local X, the player's X, and the 96/288 bounds. Opcodes 138 and 140
+store the low bit of a resolved integer in separate control words. Their
+names identify the written bits, not an unproved gameplay effect.
+
+Retail and both normal links agree on 188 cases: aliased and separate
+operands, thresholds on both sides of 96 and 288, RNG advancement, and
+isolated bit writes. Exact and normal RunEcl still compare all 27,747 bytes
+and 647 relocations. Evidence is in `.analysis/ecl-angle-bit-opcodes/`.

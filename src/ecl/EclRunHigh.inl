@@ -68,8 +68,13 @@ enum EclContextOpcode
     ECL_OPCODE_SET_CALL_STACK_SUPPRESSION = 126,
 };
 
-// The write is known, but no consumer establishes the meaning of this bit.
-const i16 ECL_OPCODE_SET_ENEMY_CONTROL_BIT_23 = 120;
+// These writes are known, but no consumer establishes the bits' roles.
+enum EclOpaqueControlOpcode
+{
+    ECL_OPCODE_SET_ENEMY_CONTROL_BIT_23 = 120,
+    ECL_OPCODE_SET_ENEMY_CONTROL_BIT_28 = 138,
+    ECL_OPCODE_SET_SECONDARY_CONTROL_BIT_5 = 140,
+};
 
 enum EclEnemyVisualOpcode
 {

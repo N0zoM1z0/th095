@@ -786,6 +786,11 @@ uses twice the signed length/stride quotient when its strip flag is set.
 The timer at `+0x4CAC` and the third trail operand have no established reader.
 See [SEM-543](SEMANTIC_HISTORY.md#sem-543--name-ecl-enemy-vm-and-draw-state-commands).
 
+**ECL angles (SEM-544).** Opcode 136 writes Y then X, so aliased destinations
+retain X. Opcode 137 uses local enemy X, not world X; the leftward sector
+requires X > 288 or both X > 96 and the player to the left. Only one sample
+is consumed (two RNG words). See [SEM-544](SEMANTIC_HISTORY.md#sem-544--name-ecl-angle-operations-and-opaque-bit-writes).
+
 **ECL interactions (SEM-535).** Opcodes 77/78 write X and Y, leaving each
 size record's Z alone. Opcode 79 replaces the six controlled bits; 80 and
 81 apply or clear only the selected bits, across both control words. Opcode
