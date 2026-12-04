@@ -2553,8 +2553,12 @@ the one-byte residual, whereas returning that owner by value moves
 `inputIndex` to `-0x124` and emits the copies. In the linked micro-probe,
 `/O2 /GL` status helpers inline into an `/Od /GL` caller but keep the caller's
 allocation behavior: branch returns leave no extra frame, and `switch`
-returns keep their selector store. See `c2-temps/{status-carriers,
-live-dinput-status,ltcg-status-carriers}.py`.
+returns keep their selector store. A catch around the capture wrapper is
+rejected for inlining: even with a late definition of the nonthrowing reader,
+GetInput's Win32 IAT relocation becomes a direct call to the wrapper. A
+linked `/GL /LTCG` micro-probe keeps that call out of line as well, including
+when the helper is built with `/O2`. See `c2-temps/{status-carriers,
+live-dinput-status,ltcg-status-carriers,late-exception-edges,ltcg-exception-edges}.py`.
 
 Factoring the two real keyboard paths into inline helpers still reproduces
 that one-byte residual with imperative dispatch. A conditional call to two
@@ -2585,8 +2589,12 @@ Discarded inline call arguments either vanish before stack allocation or
 retain their merge stores. Equal literal key-code arms fold before either
 selector is allocated. The same constants returned by inline getters leave
 both merge homes live, even when both arms call the same getter. Moving the
-capture into a comma expression does not change that allocation. See
-`c2-temps/{equal-status-joins,capture-use-edge}.py`.
+capture into a comma expression does not change that allocation. A micro
+probe of conditional aliases and lvalues likewise retains the writes to
+its merge homes. The only small gap in those live variants is two bytes of
+alignment after two byte-sized homes; the bypassed control still leaves
+an untouched eight bytes. See `c2-temps/{equal-status-joins,capture-use-edge,
+micro-alias-lowering}.py`.
 
 An ignored intrinsic `memcmp` also vanishes without a frame change.
 Explicit `__fastcall` on the seven Controller APIs
