@@ -2488,6 +2488,18 @@ leaves the frame unchanged, while routing it through `switch` retains a
 selector store and changes the body. See
 `c2-temps/conditional-return-paths.py` and `branch-status-live-conditions-compare.json`.
 
+The remaining gap is not a return-width or cross-TU inlining choice. Chained
+reference and pointer returns from the capture helper preserve the one-byte
+residual. A conditional reference instead leaves one frontend result home and
+one backend merge slot; it moves `inputIndex` to `-0x120` and accesses both
+extra homes. A real `GetDeviceState` status owner written in place also keeps
+the one-byte residual, whereas returning that owner by value moves
+`inputIndex` to `-0x124` and emits the copies. In the linked micro-probe,
+`/O2 /GL` status helpers inline into an `/Od /GL` caller but keep the caller's
+allocation behavior: branch returns leave no extra frame, and `switch`
+returns keep their selector store. See `c2-temps/{status-carriers,
+live-dinput-status,ltcg-status-carriers}.py`.
+
 SDK C-interface controls compiled through both `/TC` and `/TP` have identical
 bodies and relocation records in their diagnostic carrier. They both retain
 the baseline `0x11C` frame and Win32 EAX start, so changing the frontend dialect
