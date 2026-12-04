@@ -8,8 +8,8 @@
 namespace th095
 {
 
-// Spawn packet for PhotoEffectManagerView::Spawn @ 0x0041DBD0 kind 0.  The
-// manager forwards the complete 0x28-byte value to PhotoStraightLaserView;
+// Spawn packet for PhotoEffectManager::Spawn @ 0x0041DBD0 kind 0.  The
+// manager forwards the complete 0x28-byte value to PhotoStraightLaser;
 // Initialize @ 0x0041E0C0 and Update @ 0x0041E2C0 independently establish
 // every float slot.
 // Keep this owner constructor-free because ECL initializes the packet with an

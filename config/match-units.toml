@@ -5159,8 +5159,8 @@ relocations = [
   { offset = 0x4063, type = "REL32", symbol = "?ResolveInt@EclOperands@th095@@YIHPAUPhotoEnemyView@2@H@Z", target = 0x0040FAE0 },
   { offset = 0x40BB, type = "DIR32", symbol = "?g_PhotoBulletManager@th095@@3PAUPhotoBulletManagerView@1@A", target = 0x004BDD98 },
   { offset = 0x40C0, type = "REL32", symbol = "?DespawnAllBullets@PhotoBulletManagerView@th095@@QAEXXZ", target = 0x004081B0 },
-  { offset = 0x40C6, type = "DIR32", symbol = "?g_PhotoEffectManager@th095@@3PAUPhotoEffectManagerView@1@A", target = 0x004C45E0 },
-  { offset = 0x40CB, type = "REL32", symbol = "?DespawnAllLasers@PhotoEffectManagerView@th095@@SIHPAU12@@Z", target = 0x0041E010 },
+  { offset = 0x40C6, type = "DIR32", symbol = "?g_PhotoEffectManager@th095@@3PAUPhotoEffectManager@1@A", target = 0x004C45E0 },
+  { offset = 0x40CB, type = "REL32", symbol = "?DespawnAllLasers@PhotoEffectManager@th095@@SIHPAU12@@Z", target = 0x0041E010 },
   { offset = 0x40D5, type = "DIR32", symbol = "?g_PhotoEnemyManager@th095@@3PAUPhotoEnemyManagerView@1@A", target = 0x004BDDC0 },
   { offset = 0x40E4, type = "DIR32", symbol = "?g_PhotoEnemyManager@th095@@3PAUPhotoEnemyManagerView@1@A", target = 0x004BDDC0 },
   { offset = 0x40EF, type = "REL32", symbol = "?Destroy@PhotoCardInfoView@th095@@QAEXXZ", target = 0x00408990 },
@@ -5197,8 +5197,8 @@ relocations = [
   { offset = 0x44C5, type = "REL32", symbol = "?AddNormalizeAngle@th095@@YIMMM@Z", target = 0x0041B500 },
   { offset = 0x44E3, type = "REL32", symbol = "?ResolveFloat@PhotoEnemyView@th095@@QAEMM@Z", target = 0x004105A0 },
   { offset = 0x451B, type = "REL32", symbol = "?ResolveFloat@PhotoEnemyView@th095@@QAEMM@Z", target = 0x004105A0 },
-  { offset = 0x454B, type = "DIR32", symbol = "?g_PhotoEffectManager@th095@@3PAUPhotoEffectManagerView@1@A", target = 0x004C45E0 },
-  { offset = 0x4550, type = "REL32", symbol = "?Spawn@PhotoEffectManagerView@th095@@QAEHHPAX@Z", target = 0x0041DBD0 },
+  { offset = 0x454B, type = "DIR32", symbol = "?g_PhotoEffectManager@th095@@3PAUPhotoEffectManager@1@A", target = 0x004C45E0 },
+  { offset = 0x4550, type = "REL32", symbol = "?Spawn@PhotoEffectManager@th095@@QAEHHPAX@Z", target = 0x0041DBD0 },
   { offset = 0x464A, type = "REL32", symbol = "?ResolveInt@EclOperands@th095@@YIHPAUPhotoEnemyView@2@H@Z", target = 0x0040FAE0 },
   { offset = 0x4683, type = "REL32", symbol = "?ResolveInt@EclOperands@th095@@YIHPAUPhotoEnemyView@2@H@Z", target = 0x0040FAE0 },
   { offset = 0x46BD, type = "REL32", symbol = "?ResolveFloat@PhotoEnemyView@th095@@QAEMM@Z", target = 0x004105A0 },
@@ -5208,8 +5208,8 @@ relocations = [
   { offset = 0x472B, type = "REL32", symbol = "?AddNormalizeAngle@th095@@YIMMM@Z", target = 0x0041B500 },
   { offset = 0x474C, type = "REL32", symbol = "?ResolveFloat@PhotoEnemyView@th095@@QAEMM@Z", target = 0x004105A0 },
   { offset = 0x4787, type = "REL32", symbol = "?ResolveFloat@PhotoEnemyView@th095@@QAEMM@Z", target = 0x004105A0 },
-  { offset = 0x47BA, type = "DIR32", symbol = "?g_PhotoEffectManager@th095@@3PAUPhotoEffectManagerView@1@A", target = 0x004C45E0 },
-  { offset = 0x47BF, type = "REL32", symbol = "?Spawn@PhotoEffectManagerView@th095@@QAEHHPAX@Z", target = 0x0041DBD0 },
+  { offset = 0x47BA, type = "DIR32", symbol = "?g_PhotoEffectManager@th095@@3PAUPhotoEffectManager@1@A", target = 0x004C45E0 },
+  { offset = 0x47BF, type = "REL32", symbol = "?Spawn@PhotoEffectManager@th095@@QAEHHPAX@Z", target = 0x0041DBD0 },
   { offset = 0x48A2, type = "REL32", symbol = "?ResolveInt@EclOperands@th095@@YIHPAUPhotoEnemyView@2@H@Z", target = 0x0040FAE0 },
   { offset = 0x48DE, type = "REL32", symbol = "?ResolveInt@EclOperands@th095@@YIHPAUPhotoEnemyView@2@H@Z", target = 0x0040FAE0 },
   { offset = 0x491B, type = "REL32", symbol = "?ResolveFloat@PhotoEnemyView@th095@@QAEMM@Z", target = 0x004105A0 },
@@ -5222,8 +5222,8 @@ relocations = [
   { offset = 0x4A93, type = "REL32", symbol = "?ResolveInt@EclOperands@th095@@YIHPAUPhotoEnemyView@2@H@Z", target = 0x0040FAE0 },
   { offset = 0x4AD1, type = "REL32", symbol = "?ResolveFloat@PhotoEnemyView@th095@@QAEMM@Z", target = 0x004105A0 },
   { offset = 0x4AF3, type = "REL32", symbol = "?AddNormalizeAngle@th095@@YIMMM@Z", target = 0x0041B500 },
-  { offset = 0x4B22, type = "DIR32", symbol = "?g_PhotoEffectManager@th095@@3PAUPhotoEffectManagerView@1@A", target = 0x004C45E0 },
-  { offset = 0x4B27, type = "REL32", symbol = "?Spawn@PhotoEffectManagerView@th095@@QAEHHPAX@Z", target = 0x0041DBD0 },
+  { offset = 0x4B22, type = "DIR32", symbol = "?g_PhotoEffectManager@th095@@3PAUPhotoEffectManager@1@A", target = 0x004C45E0 },
+  { offset = 0x4B27, type = "REL32", symbol = "?Spawn@PhotoEffectManager@th095@@QAEHHPAX@Z", target = 0x0041DBD0 },
   { offset = 0x4C0A, type = "REL32", symbol = "?ResolveInt@EclOperands@th095@@YIHPAUPhotoEnemyView@2@H@Z", target = 0x0040FAE0 },
   { offset = 0x4C46, type = "REL32", symbol = "?ResolveInt@EclOperands@th095@@YIHPAUPhotoEnemyView@2@H@Z", target = 0x0040FAE0 },
   { offset = 0x4C83, type = "REL32", symbol = "?ResolveFloat@PhotoEnemyView@th095@@QAEMM@Z", target = 0x004105A0 },
@@ -5238,8 +5238,8 @@ relocations = [
   { offset = 0x4E0F, type = "REL32", symbol = "?ResolveInt@EclOperands@th095@@YIHPAUPhotoEnemyView@2@H@Z", target = 0x0040FAE0 },
   { offset = 0x4E4D, type = "REL32", symbol = "?ResolveFloat@PhotoEnemyView@th095@@QAEMM@Z", target = 0x004105A0 },
   { offset = 0x4E6F, type = "REL32", symbol = "?AddNormalizeAngle@th095@@YIMMM@Z", target = 0x0041B500 },
-  { offset = 0x4E9E, type = "DIR32", symbol = "?g_PhotoEffectManager@th095@@3PAUPhotoEffectManagerView@1@A", target = 0x004C45E0 },
-  { offset = 0x4EA3, type = "REL32", symbol = "?Spawn@PhotoEffectManagerView@th095@@QAEHHPAX@Z", target = 0x0041DBD0 },
+  { offset = 0x4E9E, type = "DIR32", symbol = "?g_PhotoEffectManager@th095@@3PAUPhotoEffectManager@1@A", target = 0x004C45E0 },
+  { offset = 0x4EA3, type = "REL32", symbol = "?Spawn@PhotoEffectManager@th095@@QAEHHPAX@Z", target = 0x0041DBD0 },
   { offset = 0x4F86, type = "REL32", symbol = "?ResolveInt@EclOperands@th095@@YIHPAUPhotoEnemyView@2@H@Z", target = 0x0040FAE0 },
   { offset = 0x4FC2, type = "REL32", symbol = "?ResolveInt@EclOperands@th095@@YIHPAUPhotoEnemyView@2@H@Z", target = 0x0040FAE0 },
   { offset = 0x4FFF, type = "REL32", symbol = "?ResolveFloat@PhotoEnemyView@th095@@QAEMM@Z", target = 0x004105A0 },
@@ -5252,8 +5252,8 @@ relocations = [
   { offset = 0x5175, type = "REL32", symbol = "?ResolveInt@EclOperands@th095@@YIHPAUPhotoEnemyView@2@H@Z", target = 0x0040FAE0 },
   { offset = 0x51B3, type = "REL32", symbol = "?ResolveFloat@PhotoEnemyView@th095@@QAEMM@Z", target = 0x004105A0 },
   { offset = 0x51D5, type = "REL32", symbol = "?AddNormalizeAngle@th095@@YIMMM@Z", target = 0x0041B500 },
-  { offset = 0x5204, type = "DIR32", symbol = "?g_PhotoEffectManager@th095@@3PAUPhotoEffectManagerView@1@A", target = 0x004C45E0 },
-  { offset = 0x5209, type = "REL32", symbol = "?Spawn@PhotoEffectManagerView@th095@@QAEHHPAX@Z", target = 0x0041DBD0 },
+  { offset = 0x5204, type = "DIR32", symbol = "?g_PhotoEffectManager@th095@@3PAUPhotoEffectManager@1@A", target = 0x004C45E0 },
+  { offset = 0x5209, type = "REL32", symbol = "?Spawn@PhotoEffectManager@th095@@QAEHHPAX@Z", target = 0x0041DBD0 },
   { offset = 0x52EC, type = "REL32", symbol = "?ResolveInt@EclOperands@th095@@YIHPAUPhotoEnemyView@2@H@Z", target = 0x0040FAE0 },
   { offset = 0x5328, type = "REL32", symbol = "?ResolveInt@EclOperands@th095@@YIHPAUPhotoEnemyView@2@H@Z", target = 0x0040FAE0 },
   { offset = 0x5365, type = "REL32", symbol = "?ResolveFloat@PhotoEnemyView@th095@@QAEMM@Z", target = 0x004105A0 },
@@ -5268,8 +5268,8 @@ relocations = [
   { offset = 0x54EF, type = "REL32", symbol = "?ResolveInt@EclOperands@th095@@YIHPAUPhotoEnemyView@2@H@Z", target = 0x0040FAE0 },
   { offset = 0x552D, type = "REL32", symbol = "?ResolveFloat@PhotoEnemyView@th095@@QAEMM@Z", target = 0x004105A0 },
   { offset = 0x554F, type = "REL32", symbol = "?AddNormalizeAngle@th095@@YIMMM@Z", target = 0x0041B500 },
-  { offset = 0x557E, type = "DIR32", symbol = "?g_PhotoEffectManager@th095@@3PAUPhotoEffectManagerView@1@A", target = 0x004C45E0 },
-  { offset = 0x5583, type = "REL32", symbol = "?Spawn@PhotoEffectManagerView@th095@@QAEHHPAX@Z", target = 0x0041DBD0 },
+  { offset = 0x557E, type = "DIR32", symbol = "?g_PhotoEffectManager@th095@@3PAUPhotoEffectManager@1@A", target = 0x004C45E0 },
+  { offset = 0x5583, type = "REL32", symbol = "?Spawn@PhotoEffectManager@th095@@QAEHHPAX@Z", target = 0x0041DBD0 },
   { offset = 0x5666, type = "REL32", symbol = "?ResolveInt@EclOperands@th095@@YIHPAUPhotoEnemyView@2@H@Z", target = 0x0040FAE0 },
   { offset = 0x56A2, type = "REL32", symbol = "?ResolveInt@EclOperands@th095@@YIHPAUPhotoEnemyView@2@H@Z", target = 0x0040FAE0 },
   { offset = 0x56DF, type = "REL32", symbol = "?ResolveFloat@PhotoEnemyView@th095@@QAEMM@Z", target = 0x004105A0 },
@@ -5284,8 +5284,8 @@ relocations = [
   { offset = 0x58B4, type = "REL32", symbol = "?AddNormalizeAngle@th095@@YIMMM@Z", target = 0x0041B500 },
   { offset = 0x58F2, type = "REL32", symbol = "?ResolveFloat@PhotoEnemyView@th095@@QAEMM@Z", target = 0x004105A0 },
   { offset = 0x5930, type = "REL32", symbol = "?ResolveFloat@PhotoEnemyView@th095@@QAEMM@Z", target = 0x004105A0 },
-  { offset = 0x5969, type = "DIR32", symbol = "?g_PhotoEffectManager@th095@@3PAUPhotoEffectManagerView@1@A", target = 0x004C45E0 },
-  { offset = 0x596E, type = "REL32", symbol = "?Spawn@PhotoEffectManagerView@th095@@QAEHHPAX@Z", target = 0x0041DBD0 },
+  { offset = 0x5969, type = "DIR32", symbol = "?g_PhotoEffectManager@th095@@3PAUPhotoEffectManager@1@A", target = 0x004C45E0 },
+  { offset = 0x596E, type = "REL32", symbol = "?Spawn@PhotoEffectManager@th095@@QAEHHPAX@Z", target = 0x0041DBD0 },
   { offset = 0x5A51, type = "REL32", symbol = "?ResolveInt@EclOperands@th095@@YIHPAUPhotoEnemyView@2@H@Z", target = 0x0040FAE0 },
   { offset = 0x5A8D, type = "REL32", symbol = "?ResolveInt@EclOperands@th095@@YIHPAUPhotoEnemyView@2@H@Z", target = 0x0040FAE0 },
   { offset = 0x5ACA, type = "REL32", symbol = "?ResolveFloat@PhotoEnemyView@th095@@QAEMM@Z", target = 0x004105A0 },
@@ -5300,8 +5300,8 @@ relocations = [
   { offset = 0x5CA2, type = "REL32", symbol = "?AddNormalizeAngle@th095@@YIMMM@Z", target = 0x0041B500 },
   { offset = 0x5CE0, type = "REL32", symbol = "?ResolveFloat@PhotoEnemyView@th095@@QAEMM@Z", target = 0x004105A0 },
   { offset = 0x5D1D, type = "REL32", symbol = "?ResolveFloat@PhotoEnemyView@th095@@QAEMM@Z", target = 0x004105A0 },
-  { offset = 0x5D56, type = "DIR32", symbol = "?g_PhotoEffectManager@th095@@3PAUPhotoEffectManagerView@1@A", target = 0x004C45E0 },
-  { offset = 0x5D5B, type = "REL32", symbol = "?Spawn@PhotoEffectManagerView@th095@@QAEHHPAX@Z", target = 0x0041DBD0 },
+  { offset = 0x5D56, type = "DIR32", symbol = "?g_PhotoEffectManager@th095@@3PAUPhotoEffectManager@1@A", target = 0x004C45E0 },
+  { offset = 0x5D5B, type = "REL32", symbol = "?Spawn@PhotoEffectManager@th095@@QAEHHPAX@Z", target = 0x0041DBD0 },
   { offset = 0x5E3F, type = "REL32", symbol = "?ResolveInt@EclOperands@th095@@YIHPAUPhotoEnemyView@2@H@Z", target = 0x0040FAE0 },
   { offset = 0x5E7B, type = "REL32", symbol = "?ResolveInt@EclOperands@th095@@YIHPAUPhotoEnemyView@2@H@Z", target = 0x0040FAE0 },
   { offset = 0x5EB8, type = "REL32", symbol = "?ResolveFloat@PhotoEnemyView@th095@@QAEMM@Z", target = 0x004105A0 },
@@ -5318,8 +5318,8 @@ relocations = [
   { offset = 0x60A1, type = "REL32", symbol = "?AddNormalizeAngle@th095@@YIMMM@Z", target = 0x0041B500 },
   { offset = 0x60DF, type = "REL32", symbol = "?ResolveFloat@PhotoEnemyView@th095@@QAEMM@Z", target = 0x004105A0 },
   { offset = 0x611D, type = "REL32", symbol = "?ResolveFloat@PhotoEnemyView@th095@@QAEMM@Z", target = 0x004105A0 },
-  { offset = 0x6156, type = "DIR32", symbol = "?g_PhotoEffectManager@th095@@3PAUPhotoEffectManagerView@1@A", target = 0x004C45E0 },
-  { offset = 0x615B, type = "REL32", symbol = "?Spawn@PhotoEffectManagerView@th095@@QAEHHPAX@Z", target = 0x0041DBD0 },
+  { offset = 0x6156, type = "DIR32", symbol = "?g_PhotoEffectManager@th095@@3PAUPhotoEffectManager@1@A", target = 0x004C45E0 },
+  { offset = 0x615B, type = "REL32", symbol = "?Spawn@PhotoEffectManager@th095@@QAEHHPAX@Z", target = 0x0041DBD0 },
   { offset = 0x617B, type = "REL32", symbol = "?ResolveFloat@PhotoEnemyView@th095@@QAEMM@Z", target = 0x004105A0 },
   { offset = 0x6194, type = "DIR32", symbol = "?g_PhotoStageState@th095@@3PAUPhotoStageStateView@1@A", target = 0x004C4E6C },
   { offset = 0x6246, type = "REL32", symbol = "?ResolveInt@EclOperands@th095@@YIHPAUPhotoEnemyView@2@H@Z", target = 0x0040FAE0 },
@@ -7253,10 +7253,10 @@ relocations = [
   { offset = 0x77, type = "DIR32", symbol = "?g_PhotoBulletManager@th095@@3PAUPhotoBulletManagerView@1@A", target = 0x004BDD98 },
   { offset = 0x7C, type = "REL32", symbol = "?CountNearbyTargets@PhotoBulletManagerView@th095@@QAEHPAUPhotoBulletVector@2@M@Z", target = 0x00408220 },
   { offset = 0x8A, type = "DIR32", symbol = "?g_RuntimePlayerOwner@th095@@3PAUPhotoGameUpdateView@1@A", target = 0x004C4E70 },
-  { offset = 0x97, type = "DIR32", symbol = "?g_PhotoEffectManager@th095@@3PAUPhotoEffectManagerView@1@A", target = 0x004C45E0 },
-  { offset = 0x9C, type = "REL32", symbol = "?CountNearbyTargets@PhotoEffectManagerView@th095@@QAEHPAUFloat3@2@M@Z", target = 0x0041E060 },
-  { offset = 0xBB, type = "DIR32", symbol = "?g_PhotoEffectManager@th095@@3PAUPhotoEffectManagerView@1@A", target = 0x004C45E0 },
-  { offset = 0xC0, type = "REL32", symbol = "?CountPhotoTargets@PhotoEffectManagerView@th095@@QAEHPAUFloat3@2@0@Z", target = 0x0041DF10 },
+  { offset = 0x97, type = "DIR32", symbol = "?g_PhotoEffectManager@th095@@3PAUPhotoEffectManager@1@A", target = 0x004C45E0 },
+  { offset = 0x9C, type = "REL32", symbol = "?CountNearbyTargets@PhotoEffectManager@th095@@QAEHPAUFloat3@2@M@Z", target = 0x0041E060 },
+  { offset = 0xBB, type = "DIR32", symbol = "?g_PhotoEffectManager@th095@@3PAUPhotoEffectManager@1@A", target = 0x004C45E0 },
+  { offset = 0xC0, type = "REL32", symbol = "?CountPhotoTargets@PhotoEffectManager@th095@@QAEHPAUFloat3@2@0@Z", target = 0x0041DF10 },
   { offset = 0xDA, type = "DIR32", symbol = "?g_PhotoEnemyManager@th095@@3PAUPhotoEnemyManagerView@1@A", target = 0x004BDDC0 },
   { offset = 0xDF, type = "REL32", symbol = "?CountPhotoTargets@PhotoEnemyManagerView@th095@@QAEHPBUFloat3@2@0@Z", target = 0x004168D0 },
   { offset = 0xFD, type = "DIR32", symbol = "?g_PhotoBulletManager@th095@@3PAUPhotoBulletManagerView@1@A", target = 0x004BDD98 },
@@ -9972,8 +9972,8 @@ relocations = [
   { offset = 0x108, type = "REL32", symbol = "?ResetNonPhotoTargetsAndPhotoTargetEcls@PhotoEnemyManagerView@th095@@SIXPAU12@@Z", target = 0x00416810 },
   { offset = 0x123, type = "DIR32", symbol = "?g_PhotoBulletManager@th095@@3PAUPhotoBulletManagerView@1@A", target = 0x004BDD98 },
   { offset = 0x128, type = "REL32", symbol = "?DespawnAllBullets@PhotoBulletManagerView@th095@@QAEXXZ", target = 0x004081B0 },
-  { offset = 0x12E, type = "DIR32", symbol = "?g_PhotoEffectManager@th095@@3PAUPhotoEffectManagerView@1@A", target = 0x004C45E0 },
-  { offset = 0x133, type = "REL32", symbol = "?DespawnAllLasers@PhotoEffectManagerView@th095@@SIHPAU12@@Z", target = 0x0041E010 },
+  { offset = 0x12E, type = "DIR32", symbol = "?g_PhotoEffectManager@th095@@3PAUPhotoEffectManager@1@A", target = 0x004C45E0 },
+  { offset = 0x133, type = "REL32", symbol = "?DespawnAllLasers@PhotoEffectManager@th095@@SIHPAU12@@Z", target = 0x0041E010 },
   { offset = 0x14D, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
   { offset = 0x15C, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
   { offset = 0x17A, type = "REL32", symbol = "?ExecuteScript@AnmManager@th095@@SIHPAUAnmVm@2@@Z", target = 0x0043A600 },
@@ -10499,8 +10499,8 @@ relocations = [
   { offset = 0xE52, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
   { offset = 0xE61, type = "DIR32", symbol = "?g_ResultSaveData@th095@@3PAUResultSaveDataView@1@A", target = 0x004C4E78 },
   { offset = 0xE81, type = "REL32", symbol = "?CapturePhotoPixels@PhotoStageStateView@th095@@QAEHH@Z", target = 0x0042E7B0 },
-  { offset = 0xE87, type = "DIR32", symbol = "?g_PhotoEffectManager@th095@@3PAUPhotoEffectManagerView@1@A", target = 0x004C45E0 },
-  { offset = 0xE8C, type = "REL32", symbol = "?CheckCollisionStored@PhotoEffectManagerView@th095@@SIHPAU12@@Z", target = 0x0041DFA0 },
+  { offset = 0xE87, type = "DIR32", symbol = "?g_PhotoEffectManager@th095@@3PAUPhotoEffectManager@1@A", target = 0x004C45E0 },
+  { offset = 0xE8C, type = "REL32", symbol = "?CheckCollisionStored@PhotoEffectManager@th095@@SIHPAU12@@Z", target = 0x0041DFA0 },
   { offset = 0xE92, type = "DIR32", symbol = "?g_PhotoBulletManager@th095@@3PAUPhotoBulletManagerView@1@A", target = 0x004BDD98 },
   { offset = 0xE97, type = "REL32", symbol = "?ClearCapturedBullets@PhotoBulletManagerView@th095@@QAEHXZ", target = 0x00407C90 },
   { offset = 0xED0, type = "DIR32", symbol = "?g_RuntimePlayerOwner@th095@@3PAUPhotoGameUpdateView@1@A", target = 0x004C4E70 },
@@ -11249,8 +11249,8 @@ relocations = [
 source = "src/PhotoEffect.cpp"
 object = "build/matching/PhotoEffect.obj"
 profile = ["/MT", "/EHsc", "/Gs", "/DNDEBUG", "/Zi", "/Gy", "/GF", "/Oi", "/Gr", "/Od", "/Ob1", "/I", "src"]
-functions = ["th095::PhotoStraightLaserView::Update"]
-symbol = "?Update@PhotoStraightLaserView@th095@@UAEHXZ"
+functions = ["th095::PhotoStraightLaser::Update"]
+symbol = "?Update@PhotoStraightLaser@th095@@UAEHXZ"
 target_address = 0x0041E2C0
 size = 0x405
 relocations = [
@@ -11287,8 +11287,8 @@ relocations = [
 source = "src/PhotoEffect.cpp"
 object = "build/matching/PhotoEffect.obj"
 profile = ["/MT", "/EHsc", "/Gs", "/DNDEBUG", "/Zi", "/Gy", "/GF", "/Oi", "/Gr", "/Od", "/Ob1", "/I", "src"]
-functions = ["th095::PhotoRotatingLaserView::Update"]
-symbol = "?Update@PhotoRotatingLaserView@th095@@UAEHXZ"
+functions = ["th095::PhotoRotatingLaser::Update"]
+symbol = "?Update@PhotoRotatingLaser@th095@@UAEHXZ"
 target_address = 0x0041F550
 size = 0x426
 compare_size = 0x436
@@ -11322,8 +11322,8 @@ relocations = [
 source = "src/PhotoEffect.cpp"
 object = "build/matching/PhotoEffect.obj"
 profile = ["/MT", "/EHsc", "/Gs", "/DNDEBUG", "/Zi", "/Gy", "/GF", "/Oi", "/Gr", "/Od", "/Ob1", "/I", "src"]
-functions = ["th095::PhotoStraightLaserView::Draw"]
-symbol = "?Draw@PhotoStraightLaserView@th095@@UAEHXZ"
+functions = ["th095::PhotoStraightLaser::Draw"]
+symbol = "?Draw@PhotoStraightLaser@th095@@UAEHXZ"
 target_address = 0x0041E6D0
 size = 0x7D
 relocations = [
@@ -11339,8 +11339,8 @@ relocations = [
 source = "src/PhotoEffect.cpp"
 object = "build/matching/PhotoEffect.obj"
 profile = ["/MT", "/EHsc", "/Gs", "/DNDEBUG", "/Zi", "/Gy", "/GF", "/Oi", "/Gr", "/Od", "/Ob1", "/I", "src"]
-functions = ["th095::PhotoRotatingLaserView::Draw"]
-symbol = "?Draw@PhotoRotatingLaserView@th095@@UAEHXZ"
+functions = ["th095::PhotoRotatingLaser::Draw"]
+symbol = "?Draw@PhotoRotatingLaser@th095@@UAEHXZ"
 target_address = 0x0041F990
 size = 0x80
 relocations = [
@@ -11356,16 +11356,16 @@ relocations = [
 source = "src/PhotoEffect.cpp"
 object = "build/matching/PhotoEffect.obj"
 profile = ["/MT", "/EHsc", "/Gs", "/DNDEBUG", "/Zi", "/Gy", "/GF", "/Oi", "/Gr", "/Od", "/Ob1", "/I", "src"]
-functions = ["th095::PhotoEffectManagerView::Update"]
-symbol = "?Update@PhotoEffectManagerView@th095@@SIHPAU12@@Z"
+functions = ["th095::PhotoEffectManager::Update"]
+symbol = "?Update@PhotoEffectManager@th095@@SIHPAU12@@Z"
 target_address = 0x0041D930
 size = 0x11B
 relocations = [
-  { offset = 0x5E, type = "REL32", symbol = "?Remove@PhotoEffectManagerView@th095@@QAEXPAUPhotoEffectBaseView@2@@Z", target = 0x0041DA50 },
+  { offset = 0x5E, type = "REL32", symbol = "?Remove@PhotoEffectManager@th095@@QAEXPAUPhotoEffect@2@@Z", target = 0x0041DA50 },
   { offset = 0x6D, type = "REL32", symbol = "??3@YAXPAX@Z", target = 0x0048564F },
-  { offset = 0x9C, type = "REL32", symbol = "?Remove@PhotoEffectManagerView@th095@@QAEXPAUPhotoEffectBaseView@2@@Z", target = 0x0041DA50 },
+  { offset = 0x9C, type = "REL32", symbol = "?Remove@PhotoEffectManager@th095@@QAEXPAUPhotoEffect@2@@Z", target = 0x0041DA50 },
   { offset = 0xAB, type = "REL32", symbol = "??3@YAXPAX@Z", target = 0x0048564F },
-  { offset = 0xDD, type = "REL32", symbol = "?Remove@PhotoEffectManagerView@th095@@QAEXPAUPhotoEffectBaseView@2@@Z", target = 0x0041DA50 },
+  { offset = 0xDD, type = "REL32", symbol = "?Remove@PhotoEffectManager@th095@@QAEXPAUPhotoEffect@2@@Z", target = 0x0041DA50 },
   { offset = 0xEC, type = "REL32", symbol = "??3@YAXPAX@Z", target = 0x0048564F },
   { offset = 0x103, type = "REL32", symbol = "?Tick@ZunTimer@th095@@QAEHXZ", target = 0x0041B8A0 },
 ]
@@ -11374,8 +11374,8 @@ relocations = [
 source = "src/PhotoEffect.cpp"
 object = "build/matching/PhotoEffect.obj"
 profile = ["/MT", "/EHsc", "/Gs", "/DNDEBUG", "/Zi", "/Gy", "/GF", "/Oi", "/Gr", "/Od", "/Ob1", "/I", "src"]
-functions = ["th095::PhotoEffectManagerView::Remove"]
-symbol = "?Remove@PhotoEffectManagerView@th095@@QAEXPAUPhotoEffectBaseView@2@@Z"
+functions = ["th095::PhotoEffectManager::Remove"]
+symbol = "?Remove@PhotoEffectManager@th095@@QAEXPAUPhotoEffect@2@@Z"
 target_address = 0x0041DA50
 size = 0x5A
 relocations = []
@@ -11384,8 +11384,8 @@ relocations = []
 source = "src/PhotoEffect.cpp"
 object = "build/matching/PhotoEffect.obj"
 profile = ["/MT", "/EHsc", "/Gs", "/DNDEBUG", "/Zi", "/Gy", "/GF", "/Oi", "/Gr", "/Od", "/Ob1", "/I", "src"]
-functions = ["th095::PhotoEffectManagerView::Draw"]
-symbol = "?Draw@PhotoEffectManagerView@th095@@SIHPAU12@@Z"
+functions = ["th095::PhotoEffectManager::Draw"]
+symbol = "?Draw@PhotoEffectManager@th095@@SIHPAU12@@Z"
 target_address = 0x0041DAB0
 size = 0x46
 relocations = []
@@ -11394,8 +11394,8 @@ relocations = []
 source = "src/PhotoEffect.cpp"
 object = "build/matching/PhotoEffect.obj"
 profile = ["/MT", "/EHsc", "/Gs", "/DNDEBUG", "/Zi", "/Gy", "/GF", "/Oi", "/Gr", "/Od", "/Ob1", "/I", "src"]
-functions = ["th095::PhotoEffectManagerView::OnUpdate"]
-symbol = "?OnUpdate@PhotoEffectManagerView@th095@@SIHPAU12@@Z"
+functions = ["th095::PhotoEffectManager::OnUpdate"]
+symbol = "?OnUpdate@PhotoEffectManager@th095@@SIHPAU12@@Z"
 target_address = 0x0041DB00
 size = 0x98
 relocations = [
@@ -11405,30 +11405,30 @@ relocations = [
   { offset = 0x50, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
   { offset = 0x63, type = "DIR32", symbol = "?g_AnmGameSpeed@th095@@3MA", target = 0x004BDED8 },
   { offset = 0x6C, type = "DIR32", symbol = "?g_AnmGameSpeed@th095@@3MA", target = 0x004BDED8 },
-  { offset = 0x78, type = "REL32", symbol = "?Update@PhotoEffectManagerView@th095@@SIHPAU12@@Z", target = 0x0041D930 },
+  { offset = 0x78, type = "REL32", symbol = "?Update@PhotoEffectManager@th095@@SIHPAU12@@Z", target = 0x0041D930 },
   { offset = 0x83, type = "DIR32", symbol = "?g_AnmGameSpeed@th095@@3MA", target = 0x004BDED8 },
-  { offset = 0x90, type = "REL32", symbol = "?Update@PhotoEffectManagerView@th095@@SIHPAU12@@Z", target = 0x0041D930 },
+  { offset = 0x90, type = "REL32", symbol = "?Update@PhotoEffectManager@th095@@SIHPAU12@@Z", target = 0x0041D930 },
 ]
 
 [units.photo-effect-manager-on-draw]
 source = "src/PhotoEffect.cpp"
 object = "build/matching/PhotoEffect.obj"
 profile = ["/MT", "/EHsc", "/Gs", "/DNDEBUG", "/Zi", "/Gy", "/GF", "/Oi", "/Gr", "/Od", "/Ob1", "/I", "src"]
-functions = ["th095::PhotoEffectManagerView::OnDraw"]
-symbol = "?OnDraw@PhotoEffectManagerView@th095@@SIHPAU12@@Z"
+functions = ["th095::PhotoEffectManager::OnDraw"]
+symbol = "?OnDraw@PhotoEffectManager@th095@@SIHPAU12@@Z"
 target_address = 0x0041DBA0
 size = 0x2D
 relocations = [
   { offset = 0x8, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
-  { offset = 0x25, type = "REL32", symbol = "?Draw@PhotoEffectManagerView@th095@@SIHPAU12@@Z", target = 0x0041DAB0 },
+  { offset = 0x25, type = "REL32", symbol = "?Draw@PhotoEffectManager@th095@@SIHPAU12@@Z", target = 0x0041DAB0 },
 ]
 
 [units.photo-effect-manager-count-photo-targets]
 source = "src/PhotoEffect.cpp"
 object = "build/matching/PhotoEffect.obj"
 profile = ["/MT", "/EHsc", "/Gs", "/DNDEBUG", "/Zi", "/Gy", "/GF", "/Oi", "/Gr", "/Od", "/Ob1", "/I", "src"]
-functions = ["th095::PhotoEffectManagerView::CountPhotoTargets"]
-symbol = "?CountPhotoTargets@PhotoEffectManagerView@th095@@QAEHPAUFloat3@2@0@Z"
+functions = ["th095::PhotoEffectManager::CountPhotoTargets"]
+symbol = "?CountPhotoTargets@PhotoEffectManager@th095@@QAEHPAUFloat3@2@0@Z"
 target_address = 0x0041DF10
 size = 0x8F
 relocations = []
@@ -11437,8 +11437,8 @@ relocations = []
 source = "src/PhotoEffect.cpp"
 object = "build/matching/PhotoEffect.obj"
 profile = ["/MT", "/EHsc", "/Gs", "/DNDEBUG", "/Zi", "/Gy", "/GF", "/Oi", "/Gr", "/Od", "/Ob1", "/I", "src"]
-functions = ["th095::PhotoEffectManagerView::CheckCollisionStored"]
-symbol = "?CheckCollisionStored@PhotoEffectManagerView@th095@@SIHPAU12@@Z"
+functions = ["th095::PhotoEffectManager::CheckCollisionStored"]
+symbol = "?CheckCollisionStored@PhotoEffectManager@th095@@SIHPAU12@@Z"
 target_address = 0x0041DFA0
 size = 0x61
 relocations = []
@@ -11447,8 +11447,8 @@ relocations = []
 source = "src/PhotoEffect.cpp"
 object = "build/matching/PhotoEffect.obj"
 profile = ["/MT", "/EHsc", "/Gs", "/DNDEBUG", "/Zi", "/Gy", "/GF", "/Oi", "/Gr", "/Od", "/Ob1", "/I", "src"]
-functions = ["th095::PhotoEffectManagerView::DespawnAllLasers"]
-symbol = "?DespawnAllLasers@PhotoEffectManagerView@th095@@SIHPAU12@@Z"
+functions = ["th095::PhotoEffectManager::DespawnAllLasers"]
+symbol = "?DespawnAllLasers@PhotoEffectManager@th095@@SIHPAU12@@Z"
 target_address = 0x0041E010
 size = 0x46
 relocations = []
@@ -11457,8 +11457,8 @@ relocations = []
 source = "src/PhotoEffect.cpp"
 object = "build/matching/PhotoEffect.obj"
 profile = ["/MT", "/EHsc", "/Gs", "/DNDEBUG", "/Zi", "/Gy", "/GF", "/Oi", "/Gr", "/Od", "/Ob1", "/I", "src"]
-functions = ["th095::PhotoEffectManagerView::CountNearbyTargets"]
-symbol = "?CountNearbyTargets@PhotoEffectManagerView@th095@@QAEHPAUFloat3@2@M@Z"
+functions = ["th095::PhotoEffectManager::CountNearbyTargets"]
+symbol = "?CountNearbyTargets@PhotoEffectManager@th095@@QAEHPAUFloat3@2@M@Z"
 target_address = 0x0041E060
 size = 0x5B
 relocations = []
@@ -11467,16 +11467,16 @@ relocations = []
 source = "src/PhotoEffect.cpp"
 object = "build/matching/PhotoEffect.obj"
 profile = ["/MT", "/EHsc", "/Gs", "/DNDEBUG", "/Zi", "/Gy", "/GF", "/Oi", "/Gr", "/Od", "/Ob1", "/I", "src"]
-functions = ["th095::PhotoStraightLaserView::PhotoStraightLaserView"]
-symbol = "??0PhotoStraightLaserView@th095@@QAE@XZ"
+functions = ["th095::PhotoStraightLaser::PhotoStraightLaser"]
+symbol = "??0PhotoStraightLaser@th095@@QAE@XZ"
 target_address = 0x0041DD80
 size = 0xC7
 relocations = [
-  { offset = 0x6, type = "DIR32", symbol = "__ehhandler$??0PhotoStraightLaserView@th095@@QAE@XZ", target = 0x004936DB },
+  { offset = 0x6, type = "DIR32", symbol = "__ehhandler$??0PhotoStraightLaser@th095@@QAE@XZ", target = 0x004936DB },
   { offset = 0xC, type = "DIR32", symbol = "__except_list", target = 0x00000000 },
   { offset = 0x14, type = "DIR32", symbol = "__except_list", target = 0x00000000 },
-  { offset = 0x24, type = "DIR32", symbol = "??_7PhotoEffectBaseView@th095@@6B@", target = 0x004958B0 },
-  { offset = 0x5F, type = "DIR32", symbol = "??_7PhotoStraightLaserView@th095@@6B@", target = 0x004958E4 },
+  { offset = 0x24, type = "DIR32", symbol = "??_7PhotoEffect@th095@@6B@", target = 0x004958B0 },
+  { offset = 0x5F, type = "DIR32", symbol = "??_7PhotoStraightLaser@th095@@6B@", target = 0x004958E4 },
   { offset = 0x95, type = "REL32", symbol = "??0AnmVm@th095@@QAE@XZ", target = 0x00401EB0 },
   { offset = 0xAA, type = "REL32", symbol = "??0AnmVm@th095@@QAE@XZ", target = 0x00401EB0 },
   { offset = 0xBE, type = "DIR32", symbol = "__except_list", target = 0x00000000 },
@@ -11486,16 +11486,16 @@ relocations = [
 source = "src/PhotoEffect.cpp"
 object = "build/matching/PhotoEffect.obj"
 profile = ["/MT", "/EHsc", "/Gs", "/DNDEBUG", "/Zi", "/Gy", "/GF", "/Oi", "/Gr", "/Od", "/Ob1", "/I", "src"]
-functions = ["th095::PhotoRotatingLaserView::PhotoRotatingLaserView"]
-symbol = "??0PhotoRotatingLaserView@th095@@QAE@XZ"
+functions = ["th095::PhotoRotatingLaser::PhotoRotatingLaser"]
+symbol = "??0PhotoRotatingLaser@th095@@QAE@XZ"
 target_address = 0x0041DE50
 size = 0xBE
 relocations = [
-  { offset = 0x6, type = "DIR32", symbol = "__ehhandler$??0PhotoRotatingLaserView@th095@@QAE@XZ", target = 0x004936FE },
+  { offset = 0x6, type = "DIR32", symbol = "__ehhandler$??0PhotoRotatingLaser@th095@@QAE@XZ", target = 0x004936FE },
   { offset = 0xC, type = "DIR32", symbol = "__except_list", target = 0x00000000 },
   { offset = 0x14, type = "DIR32", symbol = "__except_list", target = 0x00000000 },
-  { offset = 0x24, type = "DIR32", symbol = "??_7PhotoEffectBaseView@th095@@6B@", target = 0x004958B0 },
-  { offset = 0x5F, type = "DIR32", symbol = "??_7PhotoRotatingLaserView@th095@@6B@", target = 0x00495904 },
+  { offset = 0x24, type = "DIR32", symbol = "??_7PhotoEffect@th095@@6B@", target = 0x004958B0 },
+  { offset = 0x5F, type = "DIR32", symbol = "??_7PhotoRotatingLaser@th095@@6B@", target = 0x00495904 },
   { offset = 0x8C, type = "REL32", symbol = "??0AnmVm@th095@@QAE@XZ", target = 0x00401EB0 },
   { offset = 0xA1, type = "REL32", symbol = "??0AnmVm@th095@@QAE@XZ", target = 0x00401EB0 },
   { offset = 0xB5, type = "DIR32", symbol = "__except_list", target = 0x00000000 },
@@ -11668,35 +11668,35 @@ relocations = [
 source = "src/PhotoEffect.cpp"
 object = "build/matching/PhotoEffect.obj"
 profile = ["/MT", "/EHsc", "/Gs", "/DNDEBUG", "/Zi", "/Gy", "/GF", "/Oi", "/Gr", "/Od", "/Ob1", "/I", "src"]
-functions = ["th095::PhotoEffectManagerView::PhotoEffectManagerView"]
-symbol = "??0PhotoEffectManagerView@th095@@QAE@XZ"
+functions = ["th095::PhotoEffectManager::PhotoEffectManager"]
+symbol = "??0PhotoEffectManager@th095@@QAE@XZ"
 target_address = 0x0041D580
 size = 0x3B
 relocations = [
-  { offset = 0xE, type = "REL32", symbol = "??0PhotoEffectBaseView@th095@@QAE@XZ", target = 0x0041D5C0 },
+  { offset = 0xE, type = "REL32", symbol = "??0PhotoEffect@th095@@QAE@XZ", target = 0x0041D5C0 },
   { offset = 0x13, type = "DIR32", symbol = "??_C@_0BF@HKHPDEIE@initialize?5LaserInf?6?$AA@", target = 0x00495898 },
   { offset = 0x18, type = "REL32", symbol = "?DebugPrint@utils@th095@@YAXPADZZ", target = 0x00412180 },
-  { offset = 0x2F, type = "DIR32", symbol = "?g_PhotoEffectManager@th095@@3PAUPhotoEffectManagerView@1@A", target = 0x004C45E0 },
+  { offset = 0x2F, type = "DIR32", symbol = "?g_PhotoEffectManager@th095@@3PAUPhotoEffectManager@1@A", target = 0x004C45E0 },
 ]
 
 [units.photo-effect-base-constructor]
 source = "src/PhotoEffect.cpp"
 object = "build/matching/PhotoEffect.obj"
 profile = ["/MT", "/EHsc", "/Gs", "/DNDEBUG", "/Zi", "/Gy", "/GF", "/Oi", "/Gr", "/Od", "/Ob1", "/I", "src"]
-functions = ["th095::PhotoEffectBaseView::PhotoEffectBaseView"]
-symbol = "??0PhotoEffectBaseView@th095@@QAE@XZ"
+functions = ["th095::PhotoEffect::PhotoEffect"]
+symbol = "??0PhotoEffect@th095@@QAE@XZ"
 target_address = 0x0041D5C0
 size = 0x4D
 relocations = [
-  { offset = 0xF, type = "DIR32", symbol = "??_7PhotoEffectBaseView@th095@@6B@", target = 0x004958B0 },
+  { offset = 0xF, type = "DIR32", symbol = "??_7PhotoEffect@th095@@6B@", target = 0x004958B0 },
 ]
 
 [units.photo-effect-base-initialize]
 source = "src/PhotoEffect.cpp"
 object = "build/matching/PhotoEffect.obj"
 profile = ["/MT", "/EHsc", "/Gs", "/DNDEBUG", "/Zi", "/Gy", "/GF", "/Oi", "/Gr", "/Od", "/Ob1", "/I", "src"]
-functions = ["th095::PhotoEffectBaseView::Initialize"]
-symbol = "?Initialize@PhotoEffectBaseView@th095@@UAEHPAX@Z"
+functions = ["th095::PhotoEffect::Initialize"]
+symbol = "?Initialize@PhotoEffect@th095@@UAEHPAX@Z"
 target_address = 0x0041D610
 size = 0xF
 relocations = []
@@ -11705,8 +11705,8 @@ relocations = []
 source = "src/PhotoEffect.cpp"
 object = "build/matching/PhotoEffect.obj"
 profile = ["/MT", "/EHsc", "/Gs", "/DNDEBUG", "/Zi", "/Gy", "/GF", "/Oi", "/Gr", "/Od", "/Ob1", "/I", "src"]
-functions = ["th095::PhotoEffectBaseView::Cleanup"]
-symbol = "?Cleanup@PhotoEffectBaseView@th095@@UAEHXZ"
+functions = ["th095::PhotoEffect::Cleanup"]
+symbol = "?Cleanup@PhotoEffect@th095@@UAEHXZ"
 target_address = 0x0041D620
 size = 0x34
 relocations = []
@@ -11715,8 +11715,8 @@ relocations = []
 source = "src/PhotoEffect.cpp"
 object = "build/matching/PhotoEffect.obj"
 profile = ["/MT", "/EHsc", "/Gs", "/DNDEBUG", "/Zi", "/Gy", "/GF", "/Oi", "/Gr", "/Od", "/Ob1", "/I", "src"]
-functions = ["th095::PhotoEffectBaseView::CountPhotoTargets"]
-symbol = "?CountPhotoTargets@PhotoEffectBaseView@th095@@UAEHPAUFloat3@2@0H@Z"
+functions = ["th095::PhotoEffect::CountPhotoTargets"]
+symbol = "?CountPhotoTargets@PhotoEffect@th095@@UAEHPAUFloat3@2@0H@Z"
 target_address = 0x0041D660
 size = 0xF
 relocations = []
@@ -11725,8 +11725,8 @@ relocations = []
 source = "src/PhotoEffect.cpp"
 object = "build/matching/PhotoEffect.obj"
 profile = ["/MT", "/EHsc", "/Gs", "/DNDEBUG", "/Zi", "/Gy", "/GF", "/Oi", "/Gr", "/Od", "/Ob1", "/I", "src"]
-functions = ["th095::PhotoEffectBaseView::CountNearbyTargets"]
-symbol = "?CountNearbyTargets@PhotoEffectBaseView@th095@@UAEHPAUFloat3@2@M@Z"
+functions = ["th095::PhotoEffect::CountNearbyTargets"]
+symbol = "?CountNearbyTargets@PhotoEffect@th095@@UAEHPAUFloat3@2@M@Z"
 target_address = 0x0041D670
 size = 0xF
 relocations = []
@@ -11735,8 +11735,8 @@ relocations = []
 source = "src/PhotoEffect.cpp"
 object = "build/matching/PhotoEffect.obj"
 profile = ["/MT", "/EHsc", "/Gs", "/DNDEBUG", "/Zi", "/Gy", "/GF", "/Oi", "/Gr", "/Od", "/Ob1", "/I", "src"]
-functions = ["th095::PhotoEffectManagerView::Initialize"]
-symbol = "?Initialize@PhotoEffectManagerView@th095@@QAEHXZ"
+functions = ["th095::PhotoEffectManager::Initialize"]
+symbol = "?Initialize@PhotoEffectManager@th095@@QAEHXZ"
 target_address = 0x0041D680
 size = 0x4E
 relocations = [
@@ -11752,8 +11752,8 @@ relocations = [
 source = "src/PhotoEffect.cpp"
 object = "build/matching/PhotoEffect.obj"
 profile = ["/MT", "/EHsc", "/Gs", "/DNDEBUG", "/Zi", "/Gy", "/GF", "/Oi", "/Gr", "/Od", "/Ob1", "/I", "src"]
-functions = ["th095::PhotoEffectManagerView::~PhotoEffectManagerView"]
-symbol = "??1PhotoEffectManagerView@th095@@QAE@XZ"
+functions = ["th095::PhotoEffectManager::~PhotoEffectManager"]
+symbol = "??1PhotoEffectManager@th095@@QAE@XZ"
 target_address = 0x0041D6D0
 size = 0xB1
 relocations = [
@@ -11764,35 +11764,35 @@ relocations = [
   { offset = 0x2F, type = "DIR32", symbol = "?g_Chain@th095@@3VChain@1@A", target = 0x004BE3C8 },
   { offset = 0x34, type = "REL32", symbol = "?Cut@Chain@th095@@QAEXPAVChainElem@2@@Z", target = 0x00419160 },
   { offset = 0x8D, type = "REL32", symbol = "??3@YAXPAX@Z", target = 0x0048564F },
-  { offset = 0xA5, type = "DIR32", symbol = "?g_PhotoEffectManager@th095@@3PAUPhotoEffectManagerView@1@A", target = 0x004C45E0 },
+  { offset = 0xA5, type = "DIR32", symbol = "?g_PhotoEffectManager@th095@@3PAUPhotoEffectManager@1@A", target = 0x004C45E0 },
 ]
 
 [units.photo-effect-manager-create]
 source = "src/PhotoEffect.cpp"
 object = "build/matching/PhotoEffect.obj"
 profile = ["/MT", "/EHsc", "/Gs", "/DNDEBUG", "/Zi", "/Gy", "/GF", "/Oi", "/Gr", "/Od", "/Ob1", "/I", "src"]
-functions = ["th095::PhotoEffectManagerView::Create"]
-symbol = "?Create@PhotoEffectManagerView@th095@@SIPAU12@XZ"
+functions = ["th095::PhotoEffectManager::Create"]
+symbol = "?Create@PhotoEffectManager@th095@@SIPAU12@XZ"
 target_address = 0x0041D790
 size = 0x136
 relocations = [
-  { offset = 0x6, type = "DIR32", symbol = "__ehhandler$?Create@PhotoEffectManagerView@th095@@SIPAU12@XZ", target = 0x0049369B },
+  { offset = 0x6, type = "DIR32", symbol = "__ehhandler$?Create@PhotoEffectManager@th095@@SIPAU12@XZ", target = 0x0049369B },
   { offset = 0xC, type = "DIR32", symbol = "__except_list", target = 0x00000000 },
   { offset = 0x14, type = "DIR32", symbol = "__except_list", target = 0x00000000 },
   { offset = 0x21, type = "REL32", symbol = "??2@YAPAXI@Z", target = 0x00485654 },
-  { offset = 0x3C, type = "REL32", symbol = "??0PhotoEffectManagerView@th095@@QAE@XZ", target = 0x0041D580 },
-  { offset = 0x63, type = "REL32", symbol = "?Initialize@PhotoEffectManagerView@th095@@QAEHXZ", target = 0x0041D680 },
-  { offset = 0x6E, type = "DIR32", symbol = "?OnUpdate@PhotoEffectManagerView@th095@@SIHPAU12@@Z", target = 0x0041DB00 },
+  { offset = 0x3C, type = "REL32", symbol = "??0PhotoEffectManager@th095@@QAE@XZ", target = 0x0041D580 },
+  { offset = 0x63, type = "REL32", symbol = "?Initialize@PhotoEffectManager@th095@@QAEHXZ", target = 0x0041D680 },
+  { offset = 0x6E, type = "DIR32", symbol = "?OnUpdate@PhotoEffectManager@th095@@SIHPAU12@@Z", target = 0x0041DB00 },
   { offset = 0x73, type = "DIR32", symbol = "?g_Chain@th095@@3VChain@1@A", target = 0x004BE3C8 },
   { offset = 0x78, type = "REL32", symbol = "?CreateElem@Chain@th095@@QAEPAVChainElem@2@P6I?AW4ChainCallbackResult@2@PAX@Z@Z", target = 0x004190B0 },
   { offset = 0x8F, type = "DIR32", symbol = "?g_Chain@th095@@3VChain@1@A", target = 0x004BE3C8 },
   { offset = 0x94, type = "REL32", symbol = "?AddToCalcChain@Chain@th095@@QAEHPAVChainElem@2@H@Z", target = 0x00418A20 },
-  { offset = 0xA2, type = "DIR32", symbol = "?OnDraw@PhotoEffectManagerView@th095@@SIHPAU12@@Z", target = 0x0041DBA0 },
+  { offset = 0xA2, type = "DIR32", symbol = "?OnDraw@PhotoEffectManager@th095@@SIHPAU12@@Z", target = 0x0041DBA0 },
   { offset = 0xA7, type = "DIR32", symbol = "?g_Chain@th095@@3VChain@1@A", target = 0x004BE3C8 },
   { offset = 0xAC, type = "REL32", symbol = "?CreateElem@Chain@th095@@QAEPAVChainElem@2@P6I?AW4ChainCallbackResult@2@PAX@Z@Z", target = 0x004190B0 },
   { offset = 0xC3, type = "DIR32", symbol = "?g_Chain@th095@@3VChain@1@A", target = 0x004BE3C8 },
   { offset = 0xC8, type = "REL32", symbol = "?AddToDrawChain@Chain@th095@@QAEHPAVChainElem@2@H@Z", target = 0x00418B30 },
-  { offset = 0xF6, type = "REL32", symbol = "??1PhotoEffectManagerView@th095@@QAE@XZ", target = 0x0041D6D0 },
+  { offset = 0xF6, type = "REL32", symbol = "??1PhotoEffectManager@th095@@QAE@XZ", target = 0x0041D6D0 },
   { offset = 0x109, type = "REL32", symbol = "??3@YAXPAX@Z", target = 0x0048564F },
   { offset = 0x12E, type = "DIR32", symbol = "__except_list", target = 0x00000000 },
 ]
@@ -11801,12 +11801,12 @@ relocations = [
 source = "src/PhotoEffect.cpp"
 object = "build/matching/PhotoEffect.obj"
 profile = ["/MT", "/EHsc", "/Gs", "/DNDEBUG", "/Zi", "/Gy", "/GF", "/Oi", "/Gr", "/Od", "/Ob1", "/I", "src"]
-functions = ["th095::PhotoEffectManagerView::Destroy"]
-symbol = "?Destroy@PhotoEffectManagerView@th095@@QAEXXZ"
+functions = ["th095::PhotoEffectManager::Destroy"]
+symbol = "?Destroy@PhotoEffectManager@th095@@QAEXXZ"
 target_address = 0x0041D8D0
 size = 0x5F
 relocations = [
-  { offset = 0x2B, type = "REL32", symbol = "??1PhotoEffectManagerView@th095@@QAE@XZ", target = 0x0041D6D0 },
+  { offset = 0x2B, type = "REL32", symbol = "??1PhotoEffectManager@th095@@QAE@XZ", target = 0x0041D6D0 },
   { offset = 0x3E, type = "REL32", symbol = "??3@YAXPAX@Z", target = 0x0048564F },
 ]
 
@@ -11860,7 +11860,7 @@ relocations = [
   { offset = 0x1E6, type = "REL32", symbol = "?Create@PhotoEnemyManagerView@th095@@SIPAU12@XZ", target = 0x004149F0 },
   { offset = 0x208, type = "REL32", symbol = "?Create@PhotoItemManagerView@th095@@SIPAU12@XZ", target = 0x0041CCC0 },
   { offset = 0x227, type = "REL32", symbol = "?Create@ResultScreen@th095@@SIPAU12@XZ", target = 0x00426A50 },
-  { offset = 0x246, type = "REL32", symbol = "?Create@PhotoEffectManagerView@th095@@SIPAU12@XZ", target = 0x0041D790 },
+  { offset = 0x246, type = "REL32", symbol = "?Create@PhotoEffectManager@th095@@SIPAU12@XZ", target = 0x0041D790 },
   { offset = 0x265, type = "DIR32", symbol = "?g_Supervisor@th095@@3USupervisor@1@A", target = 0x004C4670, addend = 0x444 },
   { offset = 0x273, type = "DIR32", symbol = "?g_ReplayUsesArchive@th095@@3W4ReplayPlaybackSource@1@A", target = 0x004BDED0 },
   { offset = 0x27C, type = "DIR32", symbol = "?g_SelectedScene@th095@@3PAUSceneDefinitionView@1@A", target = 0x004CA2F0 },
@@ -11926,7 +11926,7 @@ relocations = [
   { offset = 0x5C, type = "REL32", symbol = "?Destroy@PhotoStageStateView@th095@@QAEXXZ", target = 0x0042AD00 },
   { offset = 0x67, type = "REL32", symbol = "?Destroy@PhotoItemManagerView@th095@@QAEXXZ", target = 0x0041CE00 },
   { offset = 0x72, type = "REL32", symbol = "?Destroy@ResultScreen@th095@@QAEXXZ", target = 0x00426B90 },
-  { offset = 0x7D, type = "REL32", symbol = "?Destroy@PhotoEffectManagerView@th095@@QAEXXZ", target = 0x0041D8D0 },
+  { offset = 0x7D, type = "REL32", symbol = "?Destroy@PhotoEffectManager@th095@@QAEXXZ", target = 0x0041D8D0 },
   { offset = 0x83, type = "DIR32", symbol = "?g_PhotoCardInfo@th095@@3PAUPhotoCardInfoView@1@A", target = 0x004BDD9C },
   { offset = 0x8C, type = "DIR32", symbol = "?g_PhotoCardInfo@th095@@3PAUPhotoCardInfoView@1@A", target = 0x004BDD9C },
   { offset = 0x91, type = "REL32", symbol = "?Destroy@PhotoCardInfoView@th095@@QAEXXZ", target = 0x00408990 },
@@ -15130,8 +15130,8 @@ relocations = [
 source = "src/PhotoEffect.cpp"
 object = "build/matching/PhotoEffect.obj"
 profile = ["/MT", "/EHsc", "/Gs", "/DNDEBUG", "/Zi", "/Gy", "/GF", "/Oi", "/Gr", "/Od", "/Ob1", "/I", "src"]
-functions = ["th095::PhotoStraightLaserView::CountNearbyTargets"]
-symbol = "?CountNearbyTargets@PhotoStraightLaserView@th095@@UAEHPAUFloat3@2@M@Z"
+functions = ["th095::PhotoStraightLaser::CountNearbyTargets"]
+symbol = "?CountNearbyTargets@PhotoStraightLaser@th095@@UAEHPAUFloat3@2@M@Z"
 target_address = 0x0041F280
 size = 0xF9
 relocations = [
@@ -15145,14 +15145,14 @@ relocations = [
 source = "src/PhotoEffect.cpp"
 object = "build/matching/PhotoEffect.obj"
 profile = ["/MT", "/EHsc", "/Gs", "/DNDEBUG", "/Zi", "/Gy", "/GF", "/Oi", "/Gr", "/Od", "/Ob1", "/I", "src"]
-functions = ["th095::PhotoStraightLaserView::DespawnWithParticles"]
-symbol = "?DespawnWithParticles@PhotoStraightLaserView@th095@@UAEHXZ"
+functions = ["th095::PhotoStraightLaser::DespawnWithParticles"]
+symbol = "?DespawnWithParticles@PhotoStraightLaser@th095@@UAEHXZ"
 target_address = 0x0041F140
 size = 0x135
 relocations = [
   { offset = 0x27, type = "REL32", symbol = "?FromAngleMagnitude@Float3@th095@@QAEXMM@Z", target = 0x00441DA0 },
   { offset = 0x9B, type = "DIR32", symbol = "__real@40c00000", target = 0x00495928 },
-  { offset = 0xC4, type = "DIR32", symbol = "?g_PhotoEffectManager@th095@@3PAUPhotoEffectManagerView@1@A", target = 0x004C45E0 },
+  { offset = 0xC4, type = "DIR32", symbol = "?g_PhotoEffectManager@th095@@3PAUPhotoEffectManager@1@A", target = 0x004C45E0 },
   { offset = 0xCC, type = "REL32", symbol = "?CreateVmAtWorld@AnmLoaded@th095@@QAE?AUAnmVmId@2@HPAUFloat3@2@@Z", target = 0x00445060 },
   { offset = 0xD5, type = "DIR32", symbol = "?g_AnmManager@th095@@3PAUAnmManager@1@A", target = 0x004CA1B8 },
   { offset = 0xDA, type = "REL32", symbol = "?GetVm@AnmManager@th095@@QAEPAUAnmVm@2@UAnmVmId@2@@Z", target = 0x00445110 },
@@ -15164,14 +15164,14 @@ relocations = [
 source = "src/PhotoEffect.cpp"
 object = "build/matching/PhotoEffect.obj"
 profile = ["/MT", "/EHsc", "/Gs", "/DNDEBUG", "/Zi", "/Gy", "/GF", "/Oi", "/Gr", "/Od", "/Ob1", "/I", "src"]
-functions = ["th095::PhotoRotatingLaserView::DespawnWithParticles"]
-symbol = "?DespawnWithParticles@PhotoRotatingLaserView@th095@@UAEHXZ"
+functions = ["th095::PhotoRotatingLaser::DespawnWithParticles"]
+symbol = "?DespawnWithParticles@PhotoRotatingLaser@th095@@UAEHXZ"
 target_address = 0x00420100
 size = 0x138
 relocations = [
   { offset = 0x27, type = "REL32", symbol = "?FromAngleMagnitude@Float3@th095@@QAEXMM@Z", target = 0x00441DA0 },
   { offset = 0x9B, type = "DIR32", symbol = "__real@40c00000", target = 0x00495928 },
-  { offset = 0xC4, type = "DIR32", symbol = "?g_PhotoEffectManager@th095@@3PAUPhotoEffectManagerView@1@A", target = 0x004C45E0 },
+  { offset = 0xC4, type = "DIR32", symbol = "?g_PhotoEffectManager@th095@@3PAUPhotoEffectManager@1@A", target = 0x004C45E0 },
   { offset = 0xCC, type = "REL32", symbol = "?CreateVmAtWorld@AnmLoaded@th095@@QAE?AUAnmVmId@2@HPAUFloat3@2@@Z", target = 0x00445060 },
   { offset = 0xD5, type = "DIR32", symbol = "?g_AnmManager@th095@@3PAUAnmManager@1@A", target = 0x004CA1B8 },
   { offset = 0xDA, type = "REL32", symbol = "?GetVm@AnmManager@th095@@QAEPAUAnmVm@2@UAnmVmId@2@@Z", target = 0x00445110 },
@@ -18150,8 +18150,8 @@ relocations = [
 source = "src/PhotoEffect.cpp"
 object = "build/matching/PhotoEffect.obj"
 profile = ["/MT", "/EHsc", "/Gs", "/DNDEBUG", "/Zi", "/Gy", "/GF", "/Oi", "/Gr", "/Od", "/Ob1", "/I", "src"]
-functions = ["th095::PhotoStraightLaserView::CheckCollision"]
-symbol = "?CheckCollision@PhotoStraightLaserView@th095@@UAEHPAUFloat3@2@0H@Z"
+functions = ["th095::PhotoStraightLaser::CheckCollision"]
+symbol = "?CheckCollision@PhotoStraightLaser@th095@@UAEHPAUFloat3@2@0H@Z"
 target_address = 0x0041E9C0
 size = 0x776
 relocations = [
@@ -18159,7 +18159,7 @@ relocations = [
   { offset = 0x63, type = "DIR32", symbol = "__real@40000000", target = 0x00495338 },
   { offset = 0x1F5, type = "REL32", symbol = "?FromAngleMagnitude@Float3@th095@@QAEXMM@Z", target = 0x00441DA0 },
   { offset = 0x29F, type = "DIR32", symbol = "__real@40c00000", target = 0x00495928 },
-  { offset = 0x31B, type = "DIR32", symbol = "?g_PhotoEffectManager@th095@@3PAUPhotoEffectManagerView@1@A", target = 0x004C45E0 },
+  { offset = 0x31B, type = "DIR32", symbol = "?g_PhotoEffectManager@th095@@3PAUPhotoEffectManager@1@A", target = 0x004C45E0 },
   { offset = 0x323, type = "REL32", symbol = "?CreateVmAtWorld@AnmLoaded@th095@@QAE?AUAnmVmId@2@HPAUFloat3@2@@Z", target = 0x00445060 },
   { offset = 0x32C, type = "DIR32", symbol = "?g_AnmManager@th095@@3PAUAnmManager@1@A", target = 0x004CA1B8 },
   { offset = 0x331, type = "REL32", symbol = "?GetVm@AnmManager@th095@@QAEPAUAnmVm@2@UAnmVmId@2@@Z", target = 0x00445110 },
@@ -18172,16 +18172,16 @@ relocations = [
   { offset = 0x575, type = "DIR32", symbol = "__real@41400000", target = 0x00495924 },
   { offset = 0x59C, type = "DIR32", symbol = "__real@41400000", target = 0x00495924 },
   { offset = 0x667, type = "DIR32", symbol = "__real@41400000", target = 0x00495924 },
-  { offset = 0x75D, type = "DIR32", symbol = "?g_PhotoEffectManager@th095@@3PAUPhotoEffectManagerView@1@A", target = 0x004C45E0 },
-  { offset = 0x762, type = "REL32", symbol = "?Spawn@PhotoEffectManagerView@th095@@QAEHHPAX@Z", target = 0x0041DBD0 },
+  { offset = 0x75D, type = "DIR32", symbol = "?g_PhotoEffectManager@th095@@3PAUPhotoEffectManager@1@A", target = 0x004C45E0 },
+  { offset = 0x762, type = "REL32", symbol = "?Spawn@PhotoEffectManager@th095@@QAEHHPAX@Z", target = 0x0041DBD0 },
 ]
 
 [units.photo-rotating-laser-check-collision]
 source = "src/PhotoEffect.cpp"
 object = "build/matching/PhotoEffect.obj"
 profile = ["/MT", "/EHsc", "/Gs", "/DNDEBUG", "/Zi", "/Gy", "/GF", "/Oi", "/Gr", "/Od", "/Ob1", "/I", "src"]
-functions = ["th095::PhotoRotatingLaserView::CheckCollision"]
-symbol = "?CheckCollision@PhotoRotatingLaserView@th095@@UAEHPAUFloat3@2@0H@Z"
+functions = ["th095::PhotoRotatingLaser::CheckCollision"]
+symbol = "?CheckCollision@PhotoRotatingLaser@th095@@UAEHPAUFloat3@2@0H@Z"
 target_address = 0x0041FA10
 size = 0x6E7
 relocations = [
@@ -18189,7 +18189,7 @@ relocations = [
   { offset = 0x62, type = "DIR32", symbol = "__real@40000000", target = 0x00495338 },
   { offset = 0x1F4, type = "REL32", symbol = "?FromAngleMagnitude@Float3@th095@@QAEXMM@Z", target = 0x00441DA0 },
   { offset = 0x29E, type = "DIR32", symbol = "__real@40c00000", target = 0x00495928 },
-  { offset = 0x31A, type = "DIR32", symbol = "?g_PhotoEffectManager@th095@@3PAUPhotoEffectManagerView@1@A", target = 0x004C45E0 },
+  { offset = 0x31A, type = "DIR32", symbol = "?g_PhotoEffectManager@th095@@3PAUPhotoEffectManager@1@A", target = 0x004C45E0 },
   { offset = 0x322, type = "REL32", symbol = "?CreateVmAtWorld@AnmLoaded@th095@@QAE?AUAnmVmId@2@HPAUFloat3@2@@Z", target = 0x00445060 },
   { offset = 0x32B, type = "DIR32", symbol = "?g_AnmManager@th095@@3PAUAnmManager@1@A", target = 0x004CA1B8 },
   { offset = 0x330, type = "REL32", symbol = "?GetVm@AnmManager@th095@@QAEPAUAnmVm@2@UAnmVmId@2@@Z", target = 0x00445110 },
@@ -18200,8 +18200,8 @@ relocations = [
   { offset = 0x47B, type = "DIR32", symbol = "__real@41400000", target = 0x00495924 },
   { offset = 0x56E, type = "DIR32", symbol = "__real@41400000", target = 0x00495924 },
   { offset = 0x6B1, type = "DIR32", symbol = "__real@41400000", target = 0x00495924 },
-  { offset = 0x6CF, type = "DIR32", symbol = "?g_PhotoEffectManager@th095@@3PAUPhotoEffectManagerView@1@A", target = 0x004C45E0 },
-  { offset = 0x6D4, type = "REL32", symbol = "?Spawn@PhotoEffectManagerView@th095@@QAEHHPAX@Z", target = 0x0041DBD0 },
+  { offset = 0x6CF, type = "DIR32", symbol = "?g_PhotoEffectManager@th095@@3PAUPhotoEffectManager@1@A", target = 0x004C45E0 },
+  { offset = 0x6D4, type = "REL32", symbol = "?Spawn@PhotoEffectManager@th095@@QAEHHPAX@Z", target = 0x0041DBD0 },
 ]
 
 [units.ascii-manager-on-update]
@@ -18455,8 +18455,8 @@ relocations = [
 source = "src/PhotoEffect.cpp"
 object = "build/matching/PhotoEffect.obj"
 profile = ["/MT", "/EHsc", "/Gs", "/DNDEBUG", "/Zi", "/Gy", "/GF", "/Oi", "/Gr", "/Od", "/Ob1", "/I", "src"]
-functions = ["th095::PhotoStraightLaserView::CountPhotoTargets"]
-symbol = "?CountPhotoTargets@PhotoStraightLaserView@th095@@UAEHPAUFloat3@2@0H@Z"
+functions = ["th095::PhotoStraightLaser::CountPhotoTargets"]
+symbol = "?CountPhotoTargets@PhotoStraightLaser@th095@@UAEHPAUFloat3@2@0H@Z"
 target_address = 0x0041E750
 size = 0x266
 relocations = [
@@ -19233,16 +19233,16 @@ relocations = [
 source = "src/PhotoEffect.cpp"
 object = "build/matching/PhotoEffect.obj"
 profile = ["/MT", "/EHsc", "/Gs", "/DNDEBUG", "/Zi", "/Gy", "/GF", "/Oi", "/Gr", "/Od", "/Ob1", "/I", "src"]
-functions = ["th095::PhotoStraightLaserView::Initialize"]
-symbol = "?Initialize@PhotoStraightLaserView@th095@@UAEHPAX@Z"
+functions = ["th095::PhotoStraightLaser::Initialize"]
+symbol = "?Initialize@PhotoStraightLaser@th095@@UAEHPAX@Z"
 target_address = 0x0041E0C0
 size = 0x1F4
 relocations = [
   { offset = 0x2D, type = "REL32", symbol = "?GetPhotoBulletScriptBase@th095@@YIHH@Z", target = 0x00404C60 },
-  { offset = 0x43, type = "DIR32", symbol = "?g_PhotoEffectManager@th095@@3PAUPhotoEffectManagerView@1@A", target = 0x004C45E0 },
+  { offset = 0x43, type = "DIR32", symbol = "?g_PhotoEffectManager@th095@@3PAUPhotoEffectManager@1@A", target = 0x004C45E0 },
   { offset = 0x4B, type = "REL32", symbol = "?InitializeVm@AnmLoaded@th095@@QAEXPAUAnmVm@2@H@Z", target = 0x00404B80 },
   { offset = 0x62, type = "REL32", symbol = "?ExecuteScript@AnmManager@th095@@SIHPAUAnmVm@2@@Z", target = 0x0043A600 },
-  { offset = 0xF4, type = "DIR32", symbol = "?g_PhotoEffectManager@th095@@3PAUPhotoEffectManagerView@1@A", target = 0x004C45E0 },
+  { offset = 0xF4, type = "DIR32", symbol = "?g_PhotoEffectManager@th095@@3PAUPhotoEffectManager@1@A", target = 0x004C45E0 },
   { offset = 0xFC, type = "REL32", symbol = "?InitializeVm@AnmLoaded@th095@@QAEXPAUAnmVm@2@H@Z", target = 0x00404B80 },
   { offset = 0x116, type = "REL32", symbol = "?ExecuteScript@AnmManager@th095@@SIHPAUAnmVm@2@@Z", target = 0x0043A600 },
   { offset = 0x1B0, type = "DIR32", symbol = "__real@00000000", target = 0x004A05C4 },
@@ -19253,16 +19253,16 @@ relocations = [
 source = "src/PhotoEffect.cpp"
 object = "build/matching/PhotoEffect.obj"
 profile = ["/MT", "/EHsc", "/Gs", "/DNDEBUG", "/Zi", "/Gy", "/GF", "/Oi", "/Gr", "/Od", "/Ob1", "/I", "src"]
-functions = ["th095::PhotoRotatingLaserView::Initialize"]
-symbol = "?Initialize@PhotoRotatingLaserView@th095@@UAEHPAX@Z"
+functions = ["th095::PhotoRotatingLaser::Initialize"]
+symbol = "?Initialize@PhotoRotatingLaser@th095@@UAEHPAX@Z"
 target_address = 0x0041F380
 size = 0x1C2
 relocations = [
   { offset = 0x30, type = "REL32", symbol = "?GetPhotoBulletScriptBase@th095@@YIHH@Z", target = 0x00404C60 },
-  { offset = 0x4C, type = "DIR32", symbol = "?g_PhotoEffectManager@th095@@3PAUPhotoEffectManagerView@1@A", target = 0x004C45E0 },
+  { offset = 0x4C, type = "DIR32", symbol = "?g_PhotoEffectManager@th095@@3PAUPhotoEffectManager@1@A", target = 0x004C45E0 },
   { offset = 0x54, type = "REL32", symbol = "?InitializeVm@AnmLoaded@th095@@QAEXPAUAnmVm@2@H@Z", target = 0x00404B80 },
   { offset = 0x6E, type = "REL32", symbol = "?ExecuteScript@AnmManager@th095@@SIHPAUAnmVm@2@@Z", target = 0x0043A600 },
-  { offset = 0x106, type = "DIR32", symbol = "?g_PhotoEffectManager@th095@@3PAUPhotoEffectManagerView@1@A", target = 0x004C45E0 },
+  { offset = 0x106, type = "DIR32", symbol = "?g_PhotoEffectManager@th095@@3PAUPhotoEffectManager@1@A", target = 0x004C45E0 },
   { offset = 0x10E, type = "REL32", symbol = "?InitializeVm@AnmLoaded@th095@@QAEXPAUAnmVm@2@H@Z", target = 0x00404B80 },
   { offset = 0x128, type = "REL32", symbol = "?ExecuteScript@AnmManager@th095@@SIHPAUAnmVm@2@@Z", target = 0x0043A600 },
 ]
@@ -19563,18 +19563,18 @@ relocations = [
 source = "src/PhotoEffect.cpp"
 object = "build/matching/PhotoEffect.obj"
 profile = ["/MT", "/EHsc", "/Gs", "/DNDEBUG", "/Zi", "/Gy", "/GF", "/Oi", "/Gr", "/Od", "/Ob1", "/I", "src"]
-functions = ["th095::PhotoEffectManagerView::Spawn"]
-symbol = "?Spawn@PhotoEffectManagerView@th095@@QAEHHPAX@Z"
+functions = ["th095::PhotoEffectManager::Spawn"]
+symbol = "?Spawn@PhotoEffectManager@th095@@QAEHHPAX@Z"
 target_address = 0x0041DBD0
 size = 0x1B0
 relocations = [
-  { offset = 0x6, type = "DIR32", symbol = "__ehhandler$?Spawn@PhotoEffectManagerView@th095@@QAEHHPAX@Z", target = 0x004936C6 },
+  { offset = 0x6, type = "DIR32", symbol = "__ehhandler$?Spawn@PhotoEffectManager@th095@@QAEHHPAX@Z", target = 0x004936C6 },
   { offset = 0xC, type = "DIR32", symbol = "__except_list", target = 0x00000000 },
   { offset = 0x14, type = "DIR32", symbol = "__except_list", target = 0x00000000 },
   { offset = 0x79, type = "REL32", symbol = "??2@YAPAXI@Z", target = 0x00485654 },
-  { offset = 0x94, type = "REL32", symbol = "??0PhotoStraightLaserView@th095@@QAE@XZ", target = 0x0041DD80 },
+  { offset = 0x94, type = "REL32", symbol = "??0PhotoStraightLaser@th095@@QAE@XZ", target = 0x0041DD80 },
   { offset = 0x10F, type = "REL32", symbol = "??2@YAPAXI@Z", target = 0x00485654 },
-  { offset = 0x12A, type = "REL32", symbol = "??0PhotoRotatingLaserView@th095@@QAE@XZ", target = 0x0041DE50 },
+  { offset = 0x12A, type = "REL32", symbol = "??0PhotoRotatingLaser@th095@@QAE@XZ", target = 0x0041DE50 },
   { offset = 0x1A6, type = "DIR32", symbol = "__except_list", target = 0x00000000 },
 ]
 
@@ -21379,10 +21379,10 @@ symbol = "?Callback10@EclExtended@th095@@YIXPAUPhotoEnemyView@2@PAUEclRawInstruc
 target_address = 0x00413DF0
 size = 0x194
 relocations = [
-  { offset = 0x106, type = "DIR32", symbol = "?g_PhotoEffectManager@th095@@3PAUPhotoEffectManagerView@1@A", target = 0x004C45E0 },
-  { offset = 0x10B, type = "REL32", symbol = "?Spawn@PhotoEffectManagerView@th095@@QAEHHPAX@Z", target = 0x0041DBD0 },
-  { offset = 0x114, type = "DIR32", symbol = "?g_PhotoEffectManager@th095@@3PAUPhotoEffectManagerView@1@A", target = 0x004C45E0 },
-  { offset = 0x129, type = "DIR32", symbol = "?g_PhotoEffectManager@th095@@3PAUPhotoEffectManagerView@1@A", target = 0x004C45E0 },
+  { offset = 0x106, type = "DIR32", symbol = "?g_PhotoEffectManager@th095@@3PAUPhotoEffectManager@1@A", target = 0x004C45E0 },
+  { offset = 0x10B, type = "REL32", symbol = "?Spawn@PhotoEffectManager@th095@@QAEHHPAX@Z", target = 0x0041DBD0 },
+  { offset = 0x114, type = "DIR32", symbol = "?g_PhotoEffectManager@th095@@3PAUPhotoEffectManager@1@A", target = 0x004C45E0 },
+  { offset = 0x129, type = "DIR32", symbol = "?g_PhotoEffectManager@th095@@3PAUPhotoEffectManager@1@A", target = 0x004C45E0 },
   { offset = 0x16B, type = "DIR32", symbol = "?g_PhotoEnemyManager@th095@@3PAUPhotoEnemyManagerView@1@A", target = 0x004BDDC0 },
   { offset = 0x176, type = "REL32", symbol = "?InitializeVm@AnmLoaded@th095@@QAEXPAUAnmVm@2@H@Z", target = 0x00404B80 },
 ]
@@ -21396,10 +21396,10 @@ symbol = "?Callback14@EclExtended@th095@@YIXPAUPhotoEnemyView@2@PAUEclRawInstruc
 target_address = 0x00414090
 size = 0x194
 relocations = [
-  { offset = 0x106, type = "DIR32", symbol = "?g_PhotoEffectManager@th095@@3PAUPhotoEffectManagerView@1@A", target = 0x004C45E0 },
-  { offset = 0x10B, type = "REL32", symbol = "?Spawn@PhotoEffectManagerView@th095@@QAEHHPAX@Z", target = 0x0041DBD0 },
-  { offset = 0x114, type = "DIR32", symbol = "?g_PhotoEffectManager@th095@@3PAUPhotoEffectManagerView@1@A", target = 0x004C45E0 },
-  { offset = 0x129, type = "DIR32", symbol = "?g_PhotoEffectManager@th095@@3PAUPhotoEffectManagerView@1@A", target = 0x004C45E0 },
+  { offset = 0x106, type = "DIR32", symbol = "?g_PhotoEffectManager@th095@@3PAUPhotoEffectManager@1@A", target = 0x004C45E0 },
+  { offset = 0x10B, type = "REL32", symbol = "?Spawn@PhotoEffectManager@th095@@QAEHHPAX@Z", target = 0x0041DBD0 },
+  { offset = 0x114, type = "DIR32", symbol = "?g_PhotoEffectManager@th095@@3PAUPhotoEffectManager@1@A", target = 0x004C45E0 },
+  { offset = 0x129, type = "DIR32", symbol = "?g_PhotoEffectManager@th095@@3PAUPhotoEffectManager@1@A", target = 0x004C45E0 },
   { offset = 0x16B, type = "DIR32", symbol = "?g_PhotoEnemyManager@th095@@3PAUPhotoEnemyManagerView@1@A", target = 0x004BDDC0 },
   { offset = 0x176, type = "REL32", symbol = "?InitializeVm@AnmLoaded@th095@@QAEXPAUAnmVm@2@H@Z", target = 0x00404B80 },
 ]
@@ -21413,10 +21413,10 @@ symbol = "?Callback17@EclExtended@th095@@YIXPAUPhotoEnemyView@2@PAUEclRawInstruc
 target_address = 0x00414290
 size = 0x194
 relocations = [
-  { offset = 0x106, type = "DIR32", symbol = "?g_PhotoEffectManager@th095@@3PAUPhotoEffectManagerView@1@A", target = 0x004C45E0 },
-  { offset = 0x10B, type = "REL32", symbol = "?Spawn@PhotoEffectManagerView@th095@@QAEHHPAX@Z", target = 0x0041DBD0 },
-  { offset = 0x114, type = "DIR32", symbol = "?g_PhotoEffectManager@th095@@3PAUPhotoEffectManagerView@1@A", target = 0x004C45E0 },
-  { offset = 0x129, type = "DIR32", symbol = "?g_PhotoEffectManager@th095@@3PAUPhotoEffectManagerView@1@A", target = 0x004C45E0 },
+  { offset = 0x106, type = "DIR32", symbol = "?g_PhotoEffectManager@th095@@3PAUPhotoEffectManager@1@A", target = 0x004C45E0 },
+  { offset = 0x10B, type = "REL32", symbol = "?Spawn@PhotoEffectManager@th095@@QAEHHPAX@Z", target = 0x0041DBD0 },
+  { offset = 0x114, type = "DIR32", symbol = "?g_PhotoEffectManager@th095@@3PAUPhotoEffectManager@1@A", target = 0x004C45E0 },
+  { offset = 0x129, type = "DIR32", symbol = "?g_PhotoEffectManager@th095@@3PAUPhotoEffectManager@1@A", target = 0x004C45E0 },
   { offset = 0x16B, type = "DIR32", symbol = "?g_PhotoEnemyManager@th095@@3PAUPhotoEnemyManagerView@1@A", target = 0x004BDDC0 },
   { offset = 0x176, type = "REL32", symbol = "?InitializeVm@AnmLoaded@th095@@QAEXPAUAnmVm@2@H@Z", target = 0x00404B80 },
 ]

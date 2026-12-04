@@ -444,7 +444,7 @@ i32 PhotoGameTaskView::InitializeSubsystems()
     {
         return ZUN_ERROR;
     }
-    this->lasers = PhotoEffectManagerView::Create();
+    this->lasers = PhotoEffectManager::Create();
     if (this->lasers == NULL)
     {
         return ZUN_ERROR;

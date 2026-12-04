@@ -8,8 +8,8 @@
 namespace th095
 {
 
-// Spawn packet for PhotoEffectManagerView::Spawn @ 0x0041DBD0 kind 1.  The
-// manager forwards all 0x48 bytes to PhotoRotatingLaserView; Initialize @
+// Spawn packet for PhotoEffectManager::Spawn @ 0x0041DBD0 kind 1.  The
+// manager forwards all 0x48 bytes to PhotoRotatingLaser; Initialize @
 // 0x0041F380 and Update @ 0x0041F550 independently establish the fields.
 // Keep this owner constructor-free because all ECL producers explicitly zero
 // their stack packet before publishing it.

@@ -33,9 +33,9 @@ enum PhotoEffectState
 typedef char PhotoEffectStateSizeIs4[
     (sizeof(PhotoEffectState) == sizeof(i32)) ? 1 : -1];
 
-struct PhotoEffectBaseView
+struct PhotoEffect
 {
-    PhotoEffectBaseView()
+    PhotoEffect()
     {
         memset(this, 0, sizeof(*this));
     }
@@ -51,8 +51,8 @@ struct PhotoEffectBaseView
         Float3 *position, Float3 *size, i32 capture);
     virtual i32 CountNearbyTargets(Float3 *position, f32 radius);
 
-    PhotoEffectBaseView *previous;          // +0x04
-    PhotoEffectBaseView *next;              // +0x08
+    PhotoEffect *previous;          // +0x04
+    PhotoEffect *next;              // +0x08
     PhotoEffectState state;                 // +0x0c
     ZunTimer timer;                         // +0x10
     Float3 position;                        // +0x1c
@@ -67,20 +67,20 @@ struct PhotoEffectBaseView
     i32 id;                                 // +0x4c
 };
 
-typedef char PhotoEffectBaseSizeIs50[
-    (sizeof(PhotoEffectBaseView) == 0x50) ? 1 : -1];
-typedef char PhotoEffectBaseListFields[
-    (offsetof(PhotoEffectBaseView, next) == 0x08 &&
-     offsetof(PhotoEffectBaseView, state) == 0x0c &&
-     offsetof(PhotoEffectBaseView, id) == 0x4c) ? 1 : -1];
+typedef char PhotoEffectSizeIs50[
+    (sizeof(PhotoEffect) == 0x50) ? 1 : -1];
+typedef char PhotoEffectListFields[
+    (offsetof(PhotoEffect, next) == 0x08 &&
+     offsetof(PhotoEffect, state) == 0x0c &&
+     offsetof(PhotoEffect, id) == 0x4c) ? 1 : -1];
 typedef char PhotoEffectMotionAt1C[
-    (offsetof(PhotoEffectBaseView, position) == 0x1c &&
-     offsetof(PhotoEffectBaseView, velocity) == 0x28) ? 1 : -1];
+    (offsetof(PhotoEffect, position) == 0x1c &&
+     offsetof(PhotoEffect, velocity) == 0x28) ? 1 : -1];
 
-struct PhotoEffectManagerView
+struct PhotoEffectManager
 {
-    PhotoEffectBaseView listRoot;           // +0x00
-    PhotoEffectBaseView *last;              // +0x50
+    PhotoEffect listRoot;           // +0x00
+    PhotoEffect *last;              // +0x50
     i32 effectCount;                        // +0x54
     i32 nextId;                             // +0x58
     Float3 collisionPosition;               // +0x5c
@@ -89,46 +89,46 @@ struct PhotoEffectManagerView
     ChainElem *calcChain;                   // +0x78
     ChainElem *drawChain;                   // +0x7c
 
-    PhotoEffectManagerView();
-    ~PhotoEffectManagerView();
+    PhotoEffectManager();
+    ~PhotoEffectManager();
 
-    static PhotoEffectManagerView *Create();
+    static PhotoEffectManager *Create();
     void Destroy();
     i32 Initialize();
 
-    void Remove(PhotoEffectBaseView *effect);
-    static i32 __fastcall Update(PhotoEffectManagerView *manager);
-    static i32 __fastcall Draw(PhotoEffectManagerView *manager);
-    static i32 __fastcall OnUpdate(PhotoEffectManagerView *manager);
-    static i32 __fastcall OnDraw(PhotoEffectManagerView *manager);
+    void Remove(PhotoEffect *effect);
+    static i32 __fastcall Update(PhotoEffectManager *manager);
+    static i32 __fastcall Draw(PhotoEffectManager *manager);
+    static i32 __fastcall OnUpdate(PhotoEffectManager *manager);
+    static i32 __fastcall OnDraw(PhotoEffectManager *manager);
     i32 Spawn(i32 type, void *args);
-    void Append(PhotoEffectBaseView *effect)
+    void Append(PhotoEffect *effect)
     {
-        PhotoEffectBaseView *previous = this->last;
+        PhotoEffect *previous = this->last;
         effect->previous = previous;
         previous->next = effect;
         this->last = effect;
     }
     i32 CountPhotoTargets(Float3 *position, Float3 *size);
     static i32 __fastcall CheckCollisionStored(
-        PhotoEffectManagerView *manager);
-    static i32 __fastcall DespawnAllLasers(PhotoEffectManagerView *manager);
+        PhotoEffectManager *manager);
+    static i32 __fastcall DespawnAllLasers(PhotoEffectManager *manager);
     i32 CountNearbyTargets(Float3 *position, f32 radius);
 };
 
 typedef char PhotoEffectManagerSizeIs80[
-    (sizeof(PhotoEffectManagerView) == 0x80) ? 1 : -1];
+    (sizeof(PhotoEffectManager) == 0x80) ? 1 : -1];
 typedef char PhotoEffectManagerLastAt50[
-    (offsetof(PhotoEffectManagerView, last) == 0x50) ? 1 : -1];
+    (offsetof(PhotoEffectManager, last) == 0x50) ? 1 : -1];
 typedef char PhotoEffectManagerNextIdAt58[
-    (offsetof(PhotoEffectManagerView, nextId) == 0x58) ? 1 : -1];
+    (offsetof(PhotoEffectManager, nextId) == 0x58) ? 1 : -1];
 typedef char PhotoEffectManagerBoundsAt5C[
-    (offsetof(PhotoEffectManagerView, collisionPosition) == 0x5c &&
-     offsetof(PhotoEffectManagerView, collisionSize) == 0x68) ? 1 : -1];
+    (offsetof(PhotoEffectManager, collisionPosition) == 0x5c &&
+     offsetof(PhotoEffectManager, collisionSize) == 0x68) ? 1 : -1];
 typedef char PhotoEffectManagerAnmAt74[
-    (offsetof(PhotoEffectManagerView, anm) == 0x74) ? 1 : -1];
+    (offsetof(PhotoEffectManager, anm) == 0x74) ? 1 : -1];
 
 
-extern PhotoEffectManagerView *g_PhotoEffectManager;
+extern PhotoEffectManager *g_PhotoEffectManager;
 
 } // namespace th095

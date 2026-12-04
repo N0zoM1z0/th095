@@ -26,8 +26,8 @@ void ClearVisual(Visual &v)
 void RetireBeams()
 {
     if(!ownsBeams)return;
-    PhotoEffectManagerView *m=TH095_RUNTIME_GLOBAL_PTR(PhotoEffectManagerView,g_RuntimeEffectManagerOwner);
-    if(m!=NULL)for(PhotoEffectBaseView *p=m->listRoot.next;p!=NULL;p=p->next)p->state=PHOTO_EFFECT_STATE_RETIRED;
+    PhotoEffectManager *m=TH095_RUNTIME_GLOBAL_PTR(PhotoEffectManager,g_RuntimeEffectManagerOwner);
+    if(m!=NULL)for(PhotoEffect *p=m->listRoot.next;p!=NULL;p=p->next)p->state=PHOTO_EFFECT_STATE_RETIRED;
     ownsBeams=false;
 }
 void UpdateVisuals(float elapsed)
@@ -147,7 +147,7 @@ void Spawn(const ym::Batch &b)
 }
 void SpawnBeam(const ym::Beam &b)
 {
-    PhotoEffectManagerView *m=TH095_RUNTIME_GLOBAL_PTR(PhotoEffectManagerView,g_RuntimeEffectManagerOwner);if(m==NULL)return;
+    PhotoEffectManager *m=TH095_RUNTIME_GLOBAL_PTR(PhotoEffectManager,g_RuntimeEffectManagerOwner);if(m==NULL)return;
     PhotoRotatingLaserSpawnArgs a;memset(&a,0,sizeof(a));a.position=Float3(b.origin.x,b.origin.y,0);
     a.angle=b.angle;a.maximumLength=b.length;a.maximumWidth=b.width;a.speed=b.growthSpeed;a.initialLength=0;
     a.startupDuration=b.startup;a.growthDuration=b.growth;a.sustainDuration=b.sustain;a.fadeDuration=b.fade;
@@ -186,8 +186,8 @@ void __fastcall GogaiYoumuTick(Enemy *opaque,EclRawInstruction *)
     ym::Point p=choreography.Sample(accumulated);actor->position.x=actor->worldPosition.x=p.x;actor->position.y=actor->worldPosition.y=p.y;
     actor->position.z=actor->worldPosition.z=0;actor->collidable=1;lean+=(published.lean-lean)*elapsed*.3f;
     actor->vm.rotation.z=lean;actor->vm.updateRotation=1;actor->vm.renderModeBits=ANM_VM_DRAW_MODE_2D;UpdateSoul(actor);
-    PhotoEffectManagerView *effects=TH095_RUNTIME_GLOBAL_PTR(PhotoEffectManagerView,g_RuntimeEffectManagerOwner);int active=0;
-    if(effects!=NULL)for(PhotoEffectBaseView *e=effects->listRoot.next;e!=NULL;e=e->next)if(e->state!=PHOTO_EFFECT_STATE_RETIRED)++active;
+    PhotoEffectManager *effects=TH095_RUNTIME_GLOBAL_PTR(PhotoEffectManager,g_RuntimeEffectManagerOwner);int active=0;
+    if(effects!=NULL)for(PhotoEffect *e=effects->listRoot.next;e!=NULL;e=e->next)if(e->state!=PHOTO_EFFECT_STATE_RETIRED)++active;
     PhotoBulletManagerView *bullets=TH095_RUNTIME_GLOBAL_PTR(PhotoBulletManagerView,g_RuntimeBulletManagerOwner);int held=0;
     if(bullets!=NULL)for(int i=0;i<0x640;++i){PhotoBulletView &b=bullets->bullets[i];if(b.state==PHOTO_BULLET_STATE_ACTIVE && (static_cast<unsigned>(b.ownerTag)>>24)==0x59 && b.speed==0)++held;}
     GogaiYoumuTelemetry &t=g_GogaiYoumuTelemetry;t.normalFrame=choreography.frame;t.cycle=choreography.cycle;t.sceneId=choreography.mode;t.phase=published.phase;

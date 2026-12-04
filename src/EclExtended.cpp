@@ -419,7 +419,7 @@ void __fastcall RunPhotoTransition(
 struct ExtendedEffectCallbackLocals
 {
     PhotoRotatingLaserSpawnArgs args;
-    PhotoRotatingLaserView *effect;
+    PhotoRotatingLaser *effect;
     i32 spawnId;
     __forceinline void DisableTailDraw()
     {
@@ -436,13 +436,13 @@ static __forceinline void FindSpawnedExtendedEffect(ExtendedEffectCallbackLocals
 {
     // The original callbacks search the current manager ID even at capacity,
     // where Spawn returns zero and leaves that ID unchanged.
-    PhotoEffectBaseView *cursor;
+    PhotoEffect *cursor;
     cursor = g_PhotoEffectManager->listRoot.next;
     while (cursor != NULL)
     {
         if (cursor->id == g_PhotoEffectManager->nextId)
         {
-            locals->effect = static_cast<PhotoRotatingLaserView *>(cursor);
+            locals->effect = static_cast<PhotoRotatingLaser *>(cursor);
             return;
         }
         cursor = cursor->next;

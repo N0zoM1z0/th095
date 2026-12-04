@@ -322,7 +322,7 @@ address,name,module,confidence,evidence
 0x00436920,th095::ScreenEffect::DrawSquare,ScreenEffect,exact,Exact screen-space diffuse quad draw; isolated TU preserves six inline ANM cache-clear this homes and TH095 omits TH08 conditional Z-write device call
 0x00436DD0,th095::ScreenEffect::RegisterChain,ScreenEffect,exact,Exact eight-case ScreenEffect factory/Chain registration; 598-byte authored body plus 32-byte compiler switch table; TH095 swaps enum values 3/4 relative to TH08
 0x00401000,th095::AsciiManager::OnUpdate,AsciiManager,exact,Exact replay/photo reset gate; source-local EitherFlag preserves target OR accumulator register
-0x0041E9C0,th095::PhotoStraightLaserView::CheckCollision,PhotoEffect,exact,"Exact 12-unit straight-laser collision sampling, capture particles, gap trimming and fragment spawning"
+0x0041E9C0,th095::PhotoStraightLaser::CheckCollision,PhotoEffect,exact,"Exact 12-unit straight-laser collision sampling, capture particles, gap trimming and fragment spawning"
 0x00430180,th095::PhotoGameUpdateView::OnUpdate,PhotoGame,exact,Exact player calc-chain photo-global gate and direct capture-input path
 0x004356D0,th095::ResultSaveDataView::ParseScoreFile,ScoreData,exact,Exact TH95 score-file version/decrypt/decompress/record parser with reset fallback and dual raw/decompressed ownership
 0x0041B580,th095::NormalizeAngle,Global,exact,Exact single-angle normalization with 32-iteration guard and shared pi/two-pi constants
@@ -332,7 +332,7 @@ address,name,module,confidence,evidence
 0x00422800,th095::MidiOutput::OnTimerElapsed,Midi,exact,Exact multimedia timer playback/fade loop; target-proven live BOOL bucket restores 64-bit event comparison homes
 0x00423310,th095::MidiOutput::FadeOutSetVolume,Midi,exact,Exact 16-channel fade volume publisher; fully live five-field local aggregate restores TH08 var-order
 0x004020C0,th095::Background::Background,Background,exact,Exact 0x201C BackgroundInf member construction/reset/singleton lifecycle
-0x0041E750,th095::PhotoStraightLaserView::CountPhotoTargets,PhotoEffect,exact,Exact 12-unit laser photo-target sampling with collision-family local rank
+0x0041E750,th095::PhotoStraightLaser::CountPhotoTargets,PhotoEffect,exact,Exact 12-unit laser photo-target sampling with collision-family local rank
 0x00426350,th095::Supervisor::Supervisor,Supervisor,exact,Exact global Supervisor 0x7BC-prefix member lifecycle and reset
 0x00426450,th095::Supervisor::~Supervisor,Supervisor,exact,Exact reverse destruction of the two Supervisor worker members
 0x00402330,th095::Background::~Background,Background,exact,Exact BackgroundInf teardown with three ownership-call homes and automatic 3+8 AnmVm vector destruction

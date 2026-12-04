@@ -41,13 +41,13 @@ void ClearOrnaments()
 void RetireBeams()
 {
     if(!ownsBeams) return;
-    PhotoEffectManagerView *manager=TH095_RUNTIME_GLOBAL_PTR(PhotoEffectManagerView,g_RuntimeEffectManagerOwner);
+    PhotoEffectManager *manager=TH095_RUNTIME_GLOBAL_PTR(PhotoEffectManager,g_RuntimeEffectManagerOwner);
     if(manager!=NULL)
     {
         // This isolated one-subject issue owns the laser population, including
         // native fragments produced by photography. Retire through the native
         // owner; never retain an effect pointer across a capture or free it here.
-        for(PhotoEffectBaseView *effect=manager->listRoot.next;effect!=NULL;effect=effect->next)
+        for(PhotoEffect *effect=manager->listRoot.next;effect!=NULL;effect=effect->next)
             effect->state=PHOTO_EFFECT_STATE_RETIRED;
     }
     ownsBeams=false;
@@ -178,7 +178,7 @@ void Spawn(const kg::Batch &batch)
 
 void SpawnBeam(const kg::Beam &beam)
 {
-    PhotoEffectManagerView *manager=TH095_RUNTIME_GLOBAL_PTR(PhotoEffectManagerView,g_RuntimeEffectManagerOwner);
+    PhotoEffectManager *manager=TH095_RUNTIME_GLOBAL_PTR(PhotoEffectManager,g_RuntimeEffectManagerOwner);
     if(manager==NULL) return;
     PhotoRotatingLaserSpawnArgs args;memset(&args,0,sizeof(args));
     args.position=Float3(beam.origin.x,beam.origin.y,0);args.angle=beam.angle;
@@ -231,9 +231,9 @@ void __fastcall GogaiKaguyaTick(Enemy *opaque,EclRawInstruction *)
     lean+=(published.lean-lean)*elapsed*0.22f;
     actor->vm.rotation.z=lean;actor->vm.updateRotation=1;actor->vm.renderModeBits=ANM_VM_DRAW_MODE_2D;
     UpdateOrnaments(actor);
-    PhotoEffectManagerView *effects=TH095_RUNTIME_GLOBAL_PTR(PhotoEffectManagerView,g_RuntimeEffectManagerOwner);
+    PhotoEffectManager *effects=TH095_RUNTIME_GLOBAL_PTR(PhotoEffectManager,g_RuntimeEffectManagerOwner);
     int active=0;
-    if(effects!=NULL) for(PhotoEffectBaseView *p=effects->listRoot.next;p!=NULL;p=p->next)
+    if(effects!=NULL) for(PhotoEffect *p=effects->listRoot.next;p!=NULL;p=p->next)
         if(p->state!=PHOTO_EFFECT_STATE_RETIRED) ++active;
     PhotoBulletManagerView *bullets=TH095_RUNTIME_GLOBAL_PTR(PhotoBulletManagerView,g_RuntimeBulletManagerOwner);
     int held=0;

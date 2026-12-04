@@ -3854,7 +3854,7 @@ def check_photo_camera_state_owner() -> None:
     effect_header = (SRC / "PhotoEffectRuntime.hpp").read_text(encoding="utf-8")
     if any(name in effect_header for name in PROFILE_NAMES):
         fail("PhotoEffectRuntime.hpp must use one profile-independent layout")
-    if "extern PhotoEffectManagerView *g_PhotoEffectManager;" not in effect_header:
+    if "extern PhotoEffectManager *g_PhotoEffectManager;" not in effect_header:
         fail("PhotoEffectRuntime.hpp lost the shared PhotoEffect manager slot")
 
     exact_sources = (
@@ -3887,9 +3887,9 @@ def check_photo_camera_state_owner() -> None:
         "?SetSprite@AnmLoaded@th095@@",
         "?SetAndExecuteScript@AnmLoaded@th095@@",
         "?InitializeVm@AnmLoaded@th095@@",
-        "?g_PhotoEffectManager@th095@@3PAUPhotoEffectManagerView@1@A",
-        "?CountNearbyTargets@PhotoEffectManagerView@th095@@QAEHPAUFloat3@2@M@Z",
-        "?CountPhotoTargets@PhotoEffectManagerView@th095@@QAEHPAUFloat3@2@0@Z",
+        "?g_PhotoEffectManager@th095@@3PAUPhotoEffectManager@1@A",
+        "?CountNearbyTargets@PhotoEffectManager@th095@@QAEHPAUFloat3@2@M@Z",
+        "?CountPhotoTargets@PhotoEffectManager@th095@@QAEHPAUFloat3@2@0@Z",
         "?GetVm@AnmManager@th095@@QAEPAUAnmVm@2@UAnmVmId@2@@Z",
         "?SetInterrupt@AnmManager@th095@@QAEXUAnmVmId@2@H@Z",
         "?MarkVmForDeletion@AnmManager@th095@@QAEXUAnmVmId@2@@Z",
@@ -4065,10 +4065,10 @@ def check_photo_straight_laser_packet() -> None:
     if any(profile in owner for profile in PROFILE_NAMES):
         fail("PhotoStraightLaser.hpp must declare one profile-independent owner")
     for fact in (
-        "sizeof(PhotoStraightLaserView) == 0x610",
-        "offsetof(PhotoStraightLaserView, spawn) == 0x50",
-        "offsetof(PhotoStraightLaserView, bodyVm) == 0x78",
-        "offsetof(PhotoStraightLaserView, tailVm) == 0x344",
+        "sizeof(PhotoStraightLaser) == 0x610",
+        "offsetof(PhotoStraightLaser, spawn) == 0x50",
+        "offsetof(PhotoStraightLaser, bodyVm) == 0x78",
+        "offsetof(PhotoStraightLaser, tailVm) == 0x344",
     ):
         if fact not in owner:
             fail(f"PhotoStraightLaser.hpp lost canonical layout: {fact}")
@@ -4183,10 +4183,10 @@ def check_photo_rotating_laser_packet() -> None:
     if any(profile in owner for profile in PROFILE_NAMES):
         fail("PhotoRotatingLaser.hpp must declare one profile-independent owner")
     for fact in (
-        "sizeof(PhotoRotatingLaserView) == 0x630",
-        "offsetof(PhotoRotatingLaserView, spawn) == 0x50",
-        "offsetof(PhotoRotatingLaserView, bodyVm) == 0x98",
-        "offsetof(PhotoRotatingLaserView, tailVm) == 0x364",
+        "sizeof(PhotoRotatingLaser) == 0x630",
+        "offsetof(PhotoRotatingLaser, spawn) == 0x50",
+        "offsetof(PhotoRotatingLaser, bodyVm) == 0x98",
+        "offsetof(PhotoRotatingLaser, tailVm) == 0x364",
     ):
         if fact not in owner:
             fail(f"PhotoRotatingLaser.hpp lost canonical layout: {fact}")

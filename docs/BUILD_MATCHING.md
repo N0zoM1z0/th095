@@ -253,7 +253,7 @@ Additional stock-VC7.1 local-allocation oracles are now canonical:
   identifier-hash buckets; do not rewrite the dispatch loop when only their
   homes are exchanged.
 - Non-trivial vector objects must not be bundled merely to force layout.
-  `PhotoStraightLaserView::CountNearbyTargets @ 0x0041F280` is exact with
+  `PhotoStraightLaser::CountNearbyTargets @ 0x0041F280` is exact with
   three independent `Float3` locals mapped through backing identifiers so the
   physical order is `difference -> delta -> local`. An aggregate of those
   `Float3`s makes VC7 emit constructor machinery and is a negative oracle.
@@ -265,7 +265,7 @@ Additional stock-VC7.1 local-allocation oracles are now canonical:
   aggregate changes codegen even when the storage is semantically equivalent.
 
 The straight-laser collision lane adds a larger var-order/x87 oracle. For
-`PhotoStraightLaserView::CheckCollision @ 0x0041E9C0`, keep the five long-lived
+`PhotoStraightLaser::CheckCollision @ 0x0041E9C0`, keep the five long-lived
 scan locals outside the inner `hits[256]` scope; mapping them through the
 established shallow identifier rank reproduces `sample/minimum/hitCount/
 sampleCount/step @ EBP-0x2C..-0x04`, while the inner hit array naturally begins
@@ -285,7 +285,7 @@ explicit float locals, cast-return helpers, assignment-expression locals, and
 extra vector intermediates are negative oracles. The fragment packet then writes
 the computed gap length to `initialLength` before copying it to `maximumLength`;
 the reverse assignment direction leaves exactly three displacement bytes.
-`PhotoRotatingLaserView::CheckCollision` now closes the same lane exactly for
+`PhotoRotatingLaser::CheckCollision` now closes the same lane exactly for
 all 1,767 authored bytes and seventeen relocations.  The former one-byte
 "branch-lowering barrier" was a source-CFG error, not an irreducible backend
 choice.  After the leading run of captured samples is skipped, the target's
@@ -991,8 +991,8 @@ intervals with neither direct references nor an EBP-base `lea`/escaped pointer
 remain compiler-reservation evidence; do not synthesize storage for them.
 
 Target-attested compiler storage has one narrower positive rule. The paired
-`PhotoStraightLaserView::Initialize @ 0x0041E0C0` and
-`PhotoRotatingLaserView::Initialize @ 0x0041F380` targets independently expose
+`PhotoStraightLaser::Initialize @ 0x0041E0C0` and
+`PhotoRotatingLaser::Initialize @ 0x0041F380` targets independently expose
 the same two `0x30` frontend phases: a `0x2C` instruction-unreferenced
 reservation followed by the hidden `AnmVm *this` home used by
 `SetBlendModeAdditive`. A source-local `__forceinline` phase containing exactly
@@ -1091,7 +1091,7 @@ Construction and ownership phases need the same precision. `Supervisor::StartupT
 @ 0x004242B0` uses a source-only tagged `DummyMidiTimer` constructor with eight
 bytes of construction storage; operator-new and post-construction temporaries stay
 in their original homes while only the constructor result and worker receiver move.
-`PhotoEffectManagerView::Spawn @ 0x0041DBD0` keeps both `new` expressions and
+`PhotoEffectManager::Spawn @ 0x0041DBD0` keeps both `new` expressions and
 virtual `Initialize` calls untouched; its two real inline `Append` operations own
 eight- and twelve-byte case-specific phases, placing both previous-tail locals and
 the later factory homes exactly. All four functions replay full bytes and

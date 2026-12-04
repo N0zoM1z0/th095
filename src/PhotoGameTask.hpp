@@ -12,7 +12,7 @@ namespace th095
 
 struct Background;
 struct PhotoBulletManagerView;
-struct PhotoEffectManagerView;
+struct PhotoEffectManager;
 struct PhotoEnemyManagerView;
 struct PhotoFrontManagerView;
 struct PhotoGameUpdateView;
@@ -39,7 +39,7 @@ struct PhotoGameTaskView
     PhotoStageStateView *photoOverlay;        // +0x018
     PhotoItemManagerView *items;             // +0x01c
     ResultScreen *pause;                     // +0x020
-    PhotoEffectManagerView *lasers;          // +0x024
+    PhotoEffectManager *lasers;              // +0x024
     ZunTimer stageTimer;                     // +0x028
     GameConfigurationConstructionAdapter runtimeConfig;        // +0x034
     union

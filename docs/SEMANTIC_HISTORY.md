@@ -21295,3 +21295,20 @@ code and writable data in both link orders. Retail and both links agree
 on 16 laser collision cases, six rotating spawn/capacity cases and eight
 stored-rectangle cases that overwrite the input vectors before collision.
 Evidence is in `.analysis/photo-effect-vector/`.
+
+### SEM-555 — name the owning photo-effect hierarchy
+
+`PhotoEffectManager` owns the list and publishes the `0x004C45E0` slot.
+`PhotoEffect` is both its inline sentinel and the base of the allocated
+`PhotoStraightLaser` and `PhotoRotatingLaser` nodes. These are the real
+allocations and virtual receivers, not overlays. The task and consumers use
+those names directly; the old `*View` spellings are retired from source and
+the matching ledgers.
+
+All 345 exact units in the 21-source include closure pass. The normal COFF
+comparison sees only the corresponding relocation symbol renames. Both
+normal links preserve executable code, writable data and all eight entries
+in each of the three vtables. Collision, spawn and saved-rectangle fixtures
+agree with retail. The four expansion sources take the new type names, but
+their shared overlay fails to apply at the same upstream hunks before and
+after the rename. Evidence is in `.analysis/photo-effect-owners/`.

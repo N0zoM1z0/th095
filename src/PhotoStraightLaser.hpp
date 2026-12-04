@@ -17,13 +17,13 @@ struct PhotoStraightLaserParameters : PhotoStraightLaserSpawnArgs
     }
 };
 
-struct PhotoStraightLaserView : PhotoEffectBaseView
+struct PhotoStraightLaser : PhotoEffect
 {
     PhotoStraightLaserParameters spawn;       // +0x050
     AnmVm bodyVm;                            // +0x078
     AnmVm tailVm;                            // +0x344
 
-    PhotoStraightLaserView();
+    PhotoStraightLaser();
     i32 Initialize(void *args);
     i32 Update();
     i32 Draw();
@@ -35,12 +35,12 @@ struct PhotoStraightLaserView : PhotoEffectBaseView
 };
 
 typedef char PhotoStraightLaserSizeIs610[
-    (sizeof(PhotoStraightLaserView) == 0x610) ? 1 : -1];
+    (sizeof(PhotoStraightLaser) == 0x610) ? 1 : -1];
 typedef char PhotoStraightLaserSpawnAt50[
-    (offsetof(PhotoStraightLaserView, spawn) == 0x50) ? 1 : -1];
+    (offsetof(PhotoStraightLaser, spawn) == 0x50) ? 1 : -1];
 typedef char PhotoStraightLaserBodyVmAt78[
-    (offsetof(PhotoStraightLaserView, bodyVm) == 0x78) ? 1 : -1];
+    (offsetof(PhotoStraightLaser, bodyVm) == 0x78) ? 1 : -1];
 typedef char PhotoStraightLaserTailVmAt344[
-    (offsetof(PhotoStraightLaserView, tailVm) == 0x344) ? 1 : -1];
+    (offsetof(PhotoStraightLaser, tailVm) == 0x344) ? 1 : -1];
 
 } // namespace th095

@@ -831,7 +831,7 @@ i32 PhotoStageStateView::Update()
                     }
                 }
 
-                PhotoEffectManagerView::CheckCollisionStored(g_PhotoEffectManager);
+                PhotoEffectManager::CheckCollisionStored(g_PhotoEffectManager);
                 g_PhotoBulletManager->ClearCapturedBullets();
             }
         }
