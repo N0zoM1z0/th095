@@ -2352,9 +2352,36 @@ See `.analysis/controller-get-input/key-groups/`.
 
 TH09 uses the same `c2.dll` as TH095 (SHA-256 `bcd28f39b1798b07989c30a1df471cf87fc20e3802d130901a08f83800e6b81e`). Its [scratch-register trace](../../../th09-reconstruction/th09/docs/KNOWLEDGE_BASE.md#2026-11-21-player-movement-direction-join-and-scratch-allocation) identifies the local request at `0x10775ACC`, cursor update at `0x10776893`, and emission at `0x107B1490`. Trace an isolated `GetInput` with the canonical `/Od /Ob1` profile; its body and 22 COFF relocations are identical to the full Controller object. The rolling cursor requests EAX for the slot-index load, ECX for the keyboard-availability load, and EDX for the keyboard-buffer LEA. The call itself does not advance the cursor. The first Win32 key load is the next request, so it gets EAX; retail keeps the same LEA and call but loads the first key in EDX. All 172 baseline requests can be associated with emitted nodes. Reproducing the initial register difference requires changing allocation before or at that first load, not just renaming the later locals.
 
-The conditional-accumulator control's assembly listing identifies its two new slots as backend temporaries `tv78` and `tv325`. They are below `inputIndex`, which stays at `EBP-0x11C`, but both are written and read. The trace still starts the first Win32 key in EAX. This is a positive control for the *location* of a compiler temporary, not for retail's two unused slots or for its register phase. Use it to locate the frame-size decision separately from the cursor trace. See `.analysis/controller-get-input/c2-trace/` and the listings under `build/controller-get-input/c2-trace/`.
+The frame and register cursors are separate. At `0x10775120`, C2 records the
+frame size by rounding the stack cursor at `0x108A9218`. Both builds reach
+`-0x11C` while allocating the named locals and the argument home through the
+caller at `0x1076EE19`. Only the conditional-accumulator control then calls
+through `0x10702F58` twice, to put backend temporaries `tv78` and `tv325`
+below `inputIndex`. Both temporaries are written and read, and the first
+Win32 key still gets EAX. The prologue constructor at `0x1077AFD7` consumes
+the already computed `0x11C` or `0x124`; it does not add the eight bytes.
+See `.analysis/controller-get-input/c2-trace/*-stack-cursor.log` and the
+assembly listings under `build/controller-get-input/c2-trace/`.
 
-TH09's exact long OR expression is not the TH095 source shape: it compiles to 2,011 bytes here and removes the target's repeated accumulator stores. Keeping those stores in a comma expression produces the original 2,655 bytes. TH10's exact poller packs keys with shifts and uses a different VC7.1 backend (6030, `/GL`); its source and breakpoint addresses do not explain this 3077 body. Further typed mask/return probes and a real buffer-conversion helper did not produce both the register phase and frame. See `.analysis/controller-get-input/{phase-expressions,typed-key-phase}/`. No source or exact ledger changed; all seven existing Controller units replayed with no relocation retags.
+An explicit-frame scan of the current target finds one smaller gap of this
+kind: `GameWindow::Present @ 0x00420920` has four bytes below its deepest
+EBP access. Its inherited reproduction uses an unused local and offers no
+natural temporary-lowering precedent. Discarded ternaries, identical arms,
+inline aggregate/reference arguments and a helper-local `optimize("g", on)`
+also did not yield a micro-probe that reserves the extra frame without using
+it. The pragma on the caller changes its real local allocation instead. See
+`.analysis/controller-get-input/c2-temps/`.
+
+TH09's exact long OR expression compiles to 2,011 bytes here and removes the
+target's repeated accumulator stores. Keeping those stores in a comma
+expression produces the original 2,655 bytes. TH10's exact poller packs keys
+with shifts and uses VC7.1 build 6030 with `/GL`. Adding `/GL` to TH095's
+3077 Controller-only compile and linking with the otherwise unchanged normal
+object set leaves the entire 2,655-byte nonrelocation shape, `0x11C` frame
+and first-key EAX unchanged. Further typed mask/return and buffer conversion
+probes do not reproduce the target register phase and frame either. No source
+or exact ledger changed; all seven existing Controller units replayed with no
+relocation retags.
 
 ### ANM x87 frontend exhaustion and exact closure (2026-09-08)
 
