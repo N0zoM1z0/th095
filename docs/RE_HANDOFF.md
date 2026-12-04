@@ -1,6 +1,6 @@
 # TH095 reconstruction handoff
 
-Continue on `main` from semantic checkpoint SEM-527. The target is the original
+Continue on `semantic-readable` from semantic checkpoint SEM-528. The target is the original
 Japanese TH095 v1.02a at `resources/th095.exe`, pinned by `config/target.toml`.
 Use [Factory's runtime](SHARED_TOOLS.md), VC7.1 build 3077, and the [bounded
 workflow](RE_WORKFLOW.md). Get live totals with
@@ -21,14 +21,14 @@ workflow](RE_WORKFLOW.md). Get live totals with
 
 ## Next bounded task
 
-[SEM-527](SEMANTIC_HISTORY.md#sem-527--share-options-digit-vm-access) removed the
-Options-only selector and adapter. Options now uses typed visibility and
-canonical sprite calls; the Scene Select POD lookup and creation boundary
-still affects VC7.1 emission. Test Scene Select's visibility and color writes
-separately in `SceneSelectUpdate.cpp` before changing its shared call ABI.
-Start with [SEM-489](SEMANTIC_HISTORY.md#sem-489--run-scene-select-on-the-allocated-front-end-controller)
-and the [source map](SOURCE_MAP.md). The ANM preload lock addresses an observed
-race; Result Screen state 10 still has no established writer.
+[SEM-527](SEMANTIC_HISTORY.md#sem-527--share-options-digit-vm-access) and
+[SEM-528](SEMANTIC_HISTORY.md#sem-528--use-the-real-anm-vm-in-scene-select-update)
+removed two selectors and moved Options and Scene Select update onto the
+canonical VM fields and sprite calls. Try the same typed visibility in
+`SceneDetail.cpp`, the last caller of `SCENE_DETAIL_SHOW`/`HIDE`. Measure the
+consumer closure before removing those macros from the shared headers. The
+POD handle call boundary still affects VC7.1. The ANM preload lock addresses
+an observed race; Result Screen state 10 still has no established writer.
 
 ## Retained local inputs
 
@@ -38,12 +38,12 @@ race; Result Screen state 10 still has no established writer.
   `scripts/runtime-diff.py` are separate work. The SEM-341 stash is historical;
   do not apply it on top of this source.
 - Current normal PE/map pairs are in
-  `build/position-independence/options-vm-shared/{regular,reordered}/`.
-  `.analysis/options-vm-shared/build-normal.py` layers the SEM-525/526,
-  Controller and Options updates on the base normal objects. A bare
-  `--link-only` on the base cache omits those updates. If caches are absent,
-  build a fresh normal object set with `python3 scripts/build-whole.py` and the
-  resource limits.
+  `build/position-independence/scene-select-vm-shared/{regular,reordered}/`.
+  `.analysis/scene-select-vm-shared/build-normal.py` layers the SEM-525/526,
+  Controller, Options and Scene Select updates on the base normal objects.
+  A bare `--link-only` on the base cache omits those updates. If caches are
+  absent, build a fresh normal object set with `python3 scripts/build-whole.py`
+  and the resource limits.
 - Canonical objects live in `build/matching/`. The Controller evidence is
   under `.analysis/controller-get-input/`; PI recipes, traces, and private
   replay inputs are retained. Old probe intermediates and redundant historic

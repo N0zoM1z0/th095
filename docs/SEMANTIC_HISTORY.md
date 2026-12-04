@@ -20853,3 +20853,22 @@ inlining moves some call sites. Both cached-object relinks verify all 54
 lookup and 30 sprite destinations; both match retail on the 27 Options
 cases, including neighboring VM flags, digits, bindings, and exit. The
 serial probes, replay and normal checks are in `.analysis/options-vm-shared/`.
+
+### SEM-528 — use the real ANM VM in Scene Select update
+
+`UpdateSceneSelect @ 0x00447D00` now uses `AnmVm` for the draw gate,
+current color, and Best Shot preview dimensions and UVs, and calls
+`AnmLoaded::SetSprite` directly. The update-only selector and adapter are
+gone. The allocated controller still owns the handles, not the VMs;
+lookup, creation and deletion retain the existing Scene Select POD call
+boundary. The color interpolation call and stale-handle behavior are
+unchanged.
+
+The pinned compiler preserves the target `0x3EC2` extent with a lexical
+lookup expression, but an inline lookup function grows it to `0x3EE4`.
+The final strict replay covers all 16,066 bytes and 520 relocations. The
+ten sprite calls now name the canonical symbol without moving their
+operands or changing their target. The normal update's bytes and complete
+reference graph match the previous normal object. Cached-object relinks in
+both orders match retail on 36 preview, 54 visibility/stale-handle and eight
+pending texture cases. Evidence is in `.analysis/scene-select-vm-shared/`.

@@ -1,12 +1,3 @@
-#ifdef TH095_MATCH_EXACT
-#include "SceneSelectUpdateEmission.hpp"
-#else
-#define SCENE_ANM_MANAGER g_AnmManager
-#define SCENE_VM_SHOW(vm) ((vm)->drawEnabled = 1)
-#define SCENE_VM_HIDE(vm) ((vm)->drawEnabled = 0)
-#define SCENE_VM_COLOR(vm) ((vm)->color1.color)
-#endif
-
 #include "SceneSelect.hpp"
 #include "FrontEndController.hpp"
 #include "AnmManager.hpp"
@@ -40,17 +31,17 @@ struct SceneSelectShallowLocals
 {
     void *pendingSecondaryFree;
     void *pendingPrimaryFree;
-    SceneAnmVmView *previewVm;
+    AnmVm *previewVm;
     i32 menuExitVmIndex;
     i32 menuExitSceneIndex;
     i32 gameExitVmIndex;
     i32 selected;
     i32 selectionIndex;
-    SceneAnmVmView *transitionGroupVm;
+    AnmVm *transitionGroupVm;
     i32 newGroupIndex;
     i32 previousGroupIndex;
     i32 initialSelectionIndex;
-    SceneAnmVmView *initialGroupVm;
+    AnmVm *initialGroupVm;
     i32 initialVmIndex;
     i32 initialSceneIndex;
     i32 initialCursorIndex;
@@ -65,7 +56,10 @@ struct SceneSelectShallowLocals
  * hole before the shallow selector locals.
  */
 
-// The old Scene Select view serves the remaining POD VM handle calls.
+// Keep the lookup expression at each call site: wrapping it in an inline
+// function changes VC7.1 temporary allocation. The POD call returns the
+// canonical VM, so the rest of this update uses AnmVm directly.
+#define SCENE_MENU_VM(handle) (reinterpret_cast<AnmVm *>(SCENE_DETAIL_MANAGER->GetVm(handle)))
 
 static __forceinline void FreeSceneOwned(void *Block)
 {
@@ -110,14 +104,14 @@ static __forceinline void SceneSelectQueuePopPhase(Queue *queue)
 }
 
 
-#define SET_SCENE_VM_VISIBILITY(view, vmIndex, condition)                    \
-    if (!(condition))                                                         \
-    {                                                                         \
-        SCENE_VM_HIDE(SCENE_ANM_MANAGER->GetVm(view->vmIds[vmIndex]));   \
-    }                                                                         \
-    else                                                                      \
-    {                                                                         \
-        SCENE_VM_SHOW(SCENE_ANM_MANAGER->GetVm(view->vmIds[vmIndex]));     \
+#define SET_SCENE_VM_VISIBILITY(view, vmIndex, condition)      \
+    if (!(condition))                                          \
+    {                                                          \
+        SCENE_MENU_VM(view->vmIds[vmIndex])->drawEnabled = 0;  \
+    }                                                          \
+    else                                                       \
+    {                                                          \
+        SCENE_MENU_VM(view->vmIds[vmIndex])->drawEnabled = 1;  \
     }
 
 static __forceinline void SceneSelectInitialTimerViewPhase(FrontEndControllerView *view)
@@ -169,9 +163,9 @@ static __forceinline void SceneSelectInitialSceneVmPhase(FrontEndControllerView 
     if (g_ResultSaveData->IsSceneGroupUnlocked(
             view->groupCursor.GetCurrent()) == 0)
     {
-        SCENE_VM_HIDE(SCENE_ANM_MANAGER->GetVm(view->vmIds[initialSceneIndex * 3 + 0x25]));
-        SCENE_VM_HIDE(SCENE_ANM_MANAGER->GetVm(view->vmIds[initialSceneIndex * 3 + 0x26]));
-        SCENE_VM_HIDE(SCENE_ANM_MANAGER->GetVm(view->vmIds[initialSceneIndex * 3 + 0x27]));
+        SCENE_MENU_VM(view->vmIds[initialSceneIndex * 3 + 0x25])->drawEnabled = 0;
+        SCENE_MENU_VM(view->vmIds[initialSceneIndex * 3 + 0x26])->drawEnabled = 0;
+        SCENE_MENU_VM(view->vmIds[initialSceneIndex * 3 + 0x27])->drawEnabled = 0;
     }
 }
 
@@ -206,9 +200,9 @@ static __forceinline void SceneSelectNewGroupSceneVmPhase(FrontEndControllerView
     if (g_ResultSaveData->IsSceneGroupUnlocked(
             view->groupCursor.GetCurrent()) == 0)
     {
-        SCENE_VM_HIDE(SCENE_ANM_MANAGER->GetVm(view->vmIds[newGroupIndex * 3 + 0x25]));
-        SCENE_VM_HIDE(SCENE_ANM_MANAGER->GetVm(view->vmIds[newGroupIndex * 3 + 0x26]));
-        SCENE_VM_HIDE(SCENE_ANM_MANAGER->GetVm(view->vmIds[newGroupIndex * 3 + 0x27]));
+        SCENE_MENU_VM(view->vmIds[newGroupIndex * 3 + 0x25])->drawEnabled = 0;
+        SCENE_MENU_VM(view->vmIds[newGroupIndex * 3 + 0x26])->drawEnabled = 0;
+        SCENE_MENU_VM(view->vmIds[newGroupIndex * 3 + 0x27])->drawEnabled = 0;
     }
 }
 
@@ -276,8 +270,7 @@ static __forceinline void SceneSelectProcessLoadedSceneQueue(
                 view->vmIds.SetInterrupt(0x82, 1);
                 SceneSelectCreateVmAt(view, 0x82);
                 g_AnmManager->DrawTextCentered(
-                    reinterpret_cast<AnmVm *>(
-                        SCENE_ANM_MANAGER->GetVm(view->vmIds.values[0x82])),
+                    SCENE_MENU_VM(view->vmIds.values[0x82]),
                     0x00efcfcf, 0,
                     g_ResultSaveData->bestShotRecords[
                         (&view->loadedSceneQueue)->Front()].comment);
@@ -649,15 +642,15 @@ ChainCallbackResult FrontEndControllerView::UpdateSceneSelect()
         if (this->groupCursor.GetCurrent() <= 10)
         {
             SceneSelectCreateVmAt(this, 0x20);
-            reinterpret_cast<SceneAnmLoadedView *>(this->sceneAnm)->SetSprite(
-                SCENE_ANM_MANAGER->GetVm(this->vmIds[0x22]),
+            this->sceneAnm->SetSprite(
+                SCENE_MENU_VM(this->vmIds[0x22]),
                 this->groupCursor.GetCurrent() + 0x37);
         }
         else
         {
             SceneSelectCreateVmAt(this, 0x21);
-            reinterpret_cast<SceneAnmLoadedView *>(this->sceneAnm)->SetSprite(
-                SCENE_ANM_MANAGER->GetVm(this->vmIds[0x22]),
+            this->sceneAnm->SetSprite(
+                SCENE_MENU_VM(this->vmIds[0x22]),
                 this->groupCursor.GetCurrent() + 0x2c);
         }
         SceneSelectCreateVmAt(this, 0x23);
@@ -704,14 +697,14 @@ ChainCallbackResult FrontEndControllerView::UpdateSceneSelect()
         SceneSelectCreateVmAt(this, 0x4a);
         SceneSelectCreateVmAt(this, 0x4b);
 
-        reinterpret_cast<SceneAnmLoadedView *>(this->sceneAnm)->SetSprite(
-            SCENE_ANM_MANAGER->GetVm(this->vmIds[0x49]),
+        this->sceneAnm->SetSprite(
+            SCENE_MENU_VM(this->vmIds[0x49]),
             (this->groupCursor.GetCurrent() >= 11
                  ? this->groupCursor.GetCurrent() - 11
                  : this->groupCursor.GetCurrent()) +
                 0x28);
-        reinterpret_cast<SceneAnmLoadedView *>(this->sceneAnm)->SetSprite(
-            SCENE_ANM_MANAGER->GetVm(this->vmIds[0x4b]),
+        this->sceneAnm->SetSprite(
+            SCENE_MENU_VM(this->vmIds[0x4b]),
             this->sceneCursors[this->groupCursor.GetCurrent()].GetCurrent() + 0x28);
 
         for (initialVmIndex = 0; initialVmIndex < 16; initialVmIndex++)
@@ -728,14 +721,14 @@ ChainCallbackResult FrontEndControllerView::UpdateSceneSelect()
         SceneSelectCreateVmAt(this, 0x63);
 
         initialGroupVm =
-            reinterpret_cast<SceneAnmVmView *>(this->vmIds.values[0x68].GetVm());
+            this->vmIds.values[0x68].GetVm();
         if (g_ResultSaveData->IsSceneGroupUnlocked(
                 this->groupCursor.GetCurrent()) != 0)
         {
             reinterpret_cast<AnmVmColorInterpolationView *>(
                 initialGroupVm)
                 ->SetColor1Interpolation(
-                    60, 0, SCENE_VM_COLOR(initialGroupVm),
+                    60, 0, initialGroupVm->color1.color,
                     g_SceneGroupColors[this->groupCursor.GetCurrent()]);
         }
         else
@@ -743,7 +736,7 @@ ChainCallbackResult FrontEndControllerView::UpdateSceneSelect()
             reinterpret_cast<AnmVmColorInterpolationView *>(
                 initialGroupVm)
                 ->SetColor1Interpolation(
-                    60, 0, SCENE_VM_COLOR(initialGroupVm),
+                    60, 0, initialGroupVm->color1.color,
                     g_SceneLockedInitialColor);
         }
         this->UpdateSelectedSceneDetails();
@@ -788,39 +781,39 @@ ChainCallbackResult FrontEndControllerView::UpdateSceneSelect()
 
     if (SceneInputAnd(g_ControllerInputSlots[0].current, TH_BUTTON_SKIP) != 0)
     {
-        SCENE_VM_HIDE(SCENE_ANM_MANAGER->GetVm(this->vmIds[0x15]));
-        SCENE_VM_HIDE(SCENE_ANM_MANAGER->GetVm(this->vmIds[0x16]));
-        SCENE_VM_HIDE(SCENE_ANM_MANAGER->GetVm(this->vmIds[0x45]));
+        SCENE_MENU_VM(this->vmIds[0x15])->drawEnabled = 0;
+        SCENE_MENU_VM(this->vmIds[0x16])->drawEnabled = 0;
+        SCENE_MENU_VM(this->vmIds[0x45])->drawEnabled = 0;
         if (this->previewTextVmIds[0].GetVm() != NULL)
         {
-            SCENE_VM_HIDE(this->previewTextVmIds[0].GetVm());
+            this->previewTextVmIds[0].GetVm()->drawEnabled = 0;
         }
         if (this->previewTextVmIds[1].GetVm() != NULL)
         {
-            SCENE_VM_HIDE(this->previewTextVmIds[1].GetVm());
+            this->previewTextVmIds[1].GetVm()->drawEnabled = 0;
         }
         if (this->previewTextVmIds[2].GetVm() != NULL)
         {
-            SCENE_VM_HIDE(this->previewTextVmIds[2].GetVm());
+            this->previewTextVmIds[2].GetVm()->drawEnabled = 0;
         }
         this->flagBits.sceneDetailsVisible = 0;
     }
     else
     {
-        SCENE_VM_SHOW(SCENE_ANM_MANAGER->GetVm(this->vmIds[0x15]));
-        SCENE_VM_SHOW(SCENE_ANM_MANAGER->GetVm(this->vmIds[0x16]));
-        SCENE_VM_SHOW(SCENE_ANM_MANAGER->GetVm(this->vmIds[0x45]));
+        SCENE_MENU_VM(this->vmIds[0x15])->drawEnabled = 1;
+        SCENE_MENU_VM(this->vmIds[0x16])->drawEnabled = 1;
+        SCENE_MENU_VM(this->vmIds[0x45])->drawEnabled = 1;
         if (this->previewTextVmIds[0].GetVm() != NULL)
         {
-            SCENE_VM_SHOW(this->previewTextVmIds[0].GetVm());
+            this->previewTextVmIds[0].GetVm()->drawEnabled = 1;
         }
         if (this->previewTextVmIds[1].GetVm() != NULL)
         {
-            SCENE_VM_SHOW(this->previewTextVmIds[1].GetVm());
+            this->previewTextVmIds[1].GetVm()->drawEnabled = 1;
         }
         if (this->previewTextVmIds[2].GetVm() != NULL)
         {
-            SCENE_VM_SHOW(this->previewTextVmIds[2].GetVm());
+            this->previewTextVmIds[2].GetVm()->drawEnabled = 1;
         }
         this->flagBits.sceneDetailsVisible = 1;
     }
@@ -848,22 +841,22 @@ ChainCallbackResult FrontEndControllerView::UpdateSceneSelect()
     if (this->groupCursor.HasChanged())
     {
         g_SoundPlayer.PlaySoundByIdx(SOUND_MOVE_MENU, 0);
-        SCENE_ANM_MANAGER->MarkVmForDeletion(this->vmIds[0x20]);
-        SCENE_ANM_MANAGER->MarkVmForDeletion(this->vmIds[0x21]);
-        SCENE_ANM_MANAGER->MarkVmForDeletion(this->vmIds[0x22]);
+        SCENE_DETAIL_MANAGER->MarkVmForDeletion(this->vmIds[0x20]);
+        SCENE_DETAIL_MANAGER->MarkVmForDeletion(this->vmIds[0x21]);
+        SCENE_DETAIL_MANAGER->MarkVmForDeletion(this->vmIds[0x22]);
         SceneSelectCreateVmAt(this, 0x22);
         if (this->groupCursor.GetCurrent() <= 10)
         {
             SceneSelectCreateVmAt(this, 0x20);
-            reinterpret_cast<SceneAnmLoadedView *>(this->sceneAnm)->SetSprite(
-                SCENE_ANM_MANAGER->GetVm(this->vmIds[0x22]),
+            this->sceneAnm->SetSprite(
+                SCENE_MENU_VM(this->vmIds[0x22]),
                 this->groupCursor.GetCurrent() + 0x37);
         }
         else
         {
             SceneSelectCreateVmAt(this, 0x21);
-            reinterpret_cast<SceneAnmLoadedView *>(this->sceneAnm)->SetSprite(
-                SCENE_ANM_MANAGER->GetVm(this->vmIds[0x22]),
+            this->sceneAnm->SetSprite(
+                SCENE_MENU_VM(this->vmIds[0x22]),
                 this->groupCursor.GetCurrent() + 0x2c);
         }
 
@@ -900,14 +893,14 @@ ChainCallbackResult FrontEndControllerView::UpdateSceneSelect()
         this->vmIds.SetInterrupt(0x12, groupDirection > 0 ? 10 : 9);
         this->vmIds.SetInterrupt(0x14, 5);
         this->stateTimer.Set(20);
-        reinterpret_cast<SceneAnmLoadedView *>(this->sceneAnm)->SetSprite(
-            SCENE_ANM_MANAGER->GetVm(this->vmIds[0x49]),
+        this->sceneAnm->SetSprite(
+            SCENE_MENU_VM(this->vmIds[0x49]),
             (this->groupCursor.GetCurrent() >= 11
                  ? this->groupCursor.GetCurrent() - 11
                  : this->groupCursor.GetCurrent()) +
                 0x28);
-        reinterpret_cast<SceneAnmLoadedView *>(this->sceneAnm)->SetSprite(
-            SCENE_ANM_MANAGER->GetVm(this->vmIds[0x4b]),
+        this->sceneAnm->SetSprite(
+            SCENE_MENU_VM(this->vmIds[0x4b]),
             activeSceneCursor.GetCurrent() + 0x28);
         this->vmIds.SetInterrupt(0x49, 2);
         this->vmIds.SetInterrupt(0x4a, 2);
@@ -925,14 +918,14 @@ ChainCallbackResult FrontEndControllerView::UpdateSceneSelect()
             this->groupCursor.GetCurrent() != this->groupCursor.GetCount() - 1);
 
         transitionGroupVm =
-            reinterpret_cast<SceneAnmVmView *>(this->vmIds.values[0x68].GetVm());
+            this->vmIds.values[0x68].GetVm();
         if (g_ResultSaveData->IsSceneGroupUnlocked(
                 this->groupCursor.GetCurrent()) != 0)
         {
             reinterpret_cast<AnmVmColorInterpolationView *>(
                 transitionGroupVm)
                 ->SetColor1Interpolation(
-                    60, 0, SCENE_VM_COLOR(transitionGroupVm),
+                    60, 0, transitionGroupVm->color1.color,
                     g_SceneGroupColors[this->groupCursor.GetCurrent()]);
         }
         else
@@ -940,7 +933,7 @@ ChainCallbackResult FrontEndControllerView::UpdateSceneSelect()
             reinterpret_cast<AnmVmColorInterpolationView *>(
                 transitionGroupVm)
                 ->SetColor1Interpolation(
-                    60, 0, SCENE_VM_COLOR(transitionGroupVm),
+                    60, 0, transitionGroupVm->color1.color,
                     g_SceneLockedTransitionColor);
         }    }
     else
@@ -996,14 +989,14 @@ ChainCallbackResult FrontEndControllerView::UpdateSceneSelect()
                     this->selectedScoreEntryIndex);
                 this->vmIds.SetInterrupt(0x12, 5);
                 this->vmIds.SetInterrupt(0x14, 5);
-                reinterpret_cast<SceneAnmLoadedView *>(this->sceneAnm)->SetSprite(
-                    SCENE_ANM_MANAGER->GetVm(this->vmIds[0x49]),
+                this->sceneAnm->SetSprite(
+                    SCENE_MENU_VM(this->vmIds[0x49]),
                     (this->groupCursor.GetCurrent() >= 11
                          ? this->groupCursor.GetCurrent() - 11
                          : this->groupCursor.GetCurrent()) +
                         0x28);
-                reinterpret_cast<SceneAnmLoadedView *>(this->sceneAnm)->SetSprite(
-                    SCENE_ANM_MANAGER->GetVm(this->vmIds[0x4b]),
+                this->sceneAnm->SetSprite(
+                    SCENE_MENU_VM(this->vmIds[0x4b]),
                     activeSceneCursor.GetCurrent() + 0x28);
                 this->vmIds.SetInterrupt(0x49, 2);
                 this->vmIds.SetInterrupt(0x4a, 2);
@@ -1151,7 +1144,7 @@ update_preview_text:
         if (this->flagBits.previewPending != 0)
         {
             previewVm =
-                SCENE_ANM_MANAGER->GetVm(this->vmIds.values[0x12]);
+                SCENE_MENU_VM(this->vmIds.values[0x12]);
             if (g_ResultSaveData->bestShotRecords[
                     this->selectedScoreEntryIndex].componentsLoaded != 0)
             {
@@ -1169,13 +1162,13 @@ update_preview_text:
                 previewVm->spriteHeight =
                     (f32)g_ResultSaveData->bestShotRecords[
                         this->selectedScoreEntryIndex].height;
-                SCENE_VM_SHOW(previewVm);
+                previewVm->drawEnabled = 1;
             }
             else
             {
-                SCENE_VM_HIDE(previewVm);
+                previewVm->drawEnabled = 0;
             }
-            SCENE_ANM_MANAGER->SetInterrupt(this->vmIds.values[0x12], 2);
+            SCENE_DETAIL_MANAGER->SetInterrupt(this->vmIds.values[0x12], 2);
             this->flagBits.previewPending = 0;
         }
     }
@@ -1227,9 +1220,6 @@ update_preview_text:
 }
 
 #undef SET_SCENE_VM_VISIBILITY
-#undef SCENE_ANM_MANAGER
-#undef SCENE_VM_SHOW
-#undef SCENE_VM_HIDE
-#undef SCENE_VM_COLOR
+#undef SCENE_MENU_VM
 
 } // namespace th095
