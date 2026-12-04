@@ -20960,3 +20960,20 @@ matches the full target extent and relocations; the ten normal dependencies
 retain their emitted bodies and references. Retail and both link orders pass
 118 cases for opcode dispatch, bank selection, and the independent direction
 update consumer. Evidence is in `.analysis/ecl-enemy-anm-opcodes/`.
+
+### SEM-534 — name enemy movement opcodes
+
+Low ECL opcodes 63–76 now name the movement state they publish. Opcode 64
+computes displacement from world position but stores local position as the
+interpolation origin. Opcode 68 changes aim and speed without restarting the
+mode or timer. Opcode 69 adds the player's angle only on the untimed path;
+positive durations use the same operand angle as opcode 66. Orbit setup,
+changing orbital velocities, and setting or disabling XY bounds stay
+separate commands.
+
+Retail and both normal link orders agree on 848 cases covering literal and
+resolved operands, mirrored motion, duration branches, player-side and clamp
+inputs, and the first real movement update for each orbit command. Exact and
+independent normal RunEcl comparisons preserve the full 27,747 bytes and 647
+relocation destinations; 166 compiler-private labels changed spelling.
+Evidence is in `.analysis/ecl-movement-opcodes/`.

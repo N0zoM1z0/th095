@@ -1,6 +1,6 @@
 # TH095 reconstruction handoff
 
-Continue on `semantic-readable` from semantic checkpoint SEM-533. The target
+Continue on `semantic-readable` from semantic checkpoint SEM-534. The target
 is the original Japanese TH095 v1.02a at `resources/th095.exe`, pinned by
 `config/target.toml`.
 Use [Factory's runtime](SHARED_TOOLS.md), VC7.1 build 3077, and the [bounded
@@ -22,13 +22,12 @@ workflow](RE_WORKFLOW.md). Get live totals with
 
 ## Next bounded task
 
-The first 62 ECL opcodes now have named handlers wherever TH095 dispatches
-work. [SEM-533](SEMANTIC_HISTORY.md#sem-533--name-the-enemy-animation-opcodes-and-shared-script-setter)
-distinguishes the two ANM banks without inferring a publisher for EnemyInf
-`+0x4DFC`. Next, follow the movement setter/consumer pairs for low opcodes
-63–76. The POD handle boundary still affects VC7.1 in front-end consumers.
-The ANM preload lock addresses an observed race; Result Screen state 10
-still has no established writer.
+TH095 dispatch now names the implemented opcodes through 76. Next verify
+77–82 against the hitbox, interaction and proximity consumers before naming
+the handlers. Keep unproved control-bit meanings and the non-null publisher
+for EnemyInf `+0x4DFC` unknown. The POD handle boundary still affects VC7.1 in
+front-end consumers. The ANM preload lock addresses an observed race;
+Result Screen state 10 still has no established writer.
 
 ## Retained local inputs
 
@@ -38,8 +37,8 @@ still has no established writer.
   `scripts/runtime-diff.py` are separate work. The SEM-341 stash is historical;
   do not apply it on top of this source.
 - Current normal PE/map pairs are in
-  `build/position-independence/ecl-enemy-anm-opcodes/{regular,reordered}/`.
-  `.analysis/ecl-enemy-anm-opcodes/build-normal.py` layers SEM-525/526,
+  `build/position-independence/ecl-movement-opcodes/{regular,reordered}/`.
+  `.analysis/ecl-movement-opcodes/build-normal.py` layers SEM-525/526,
   Controller, front-end VM changes and ECL naming on the base normal objects.
   A bare `--link-only` on the base cache omits those updates. If caches are
   absent, build a fresh normal object set with `python3 scripts/build-whole.py`

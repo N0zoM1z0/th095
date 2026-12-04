@@ -107,6 +107,26 @@ enum EclEnemyAnmOpcode
     ECL_OPCODE_PLAY_SPECIAL_ANM = 62,
 };
 
+// These commands publish the compact enemy's movement state. The per-frame
+// movement update consumes the selected mode separately from the clamp flag.
+enum EclEnemyMovementOpcode
+{
+    ECL_OPCODE_SET_POSITION = 63,
+    ECL_OPCODE_INTERPOLATE_TO_WORLD_POINT = 64,
+    ECL_OPCODE_SET_POLAR_MOTION = 65,
+    ECL_OPCODE_MOVE_IN_DIRECTION = 66,
+    ECL_OPCODE_MOVE_WITH_BOUNDARY_BIASED_ANGLE = 67,
+    ECL_OPCODE_SET_AIMED_ANGLE_AND_SPEED = 68,
+    ECL_OPCODE_MOVE_IN_DIRECTION_AIM_IF_UNTIMED = 69,
+    ECL_OPCODE_SET_ANGULAR_VELOCITY = 70,
+    ECL_OPCODE_SET_ACCELERATION = 71,
+    ECL_OPCODE_ORBIT_AROUND_POINT = 72,
+    ECL_OPCODE_ORBIT_AROUND_CURRENT_POSITION = 73,
+    ECL_OPCODE_UPDATE_ORBIT_VELOCITIES = 74,
+    ECL_OPCODE_SET_MOVEMENT_BOUNDS = 75,
+    ECL_OPCODE_DISABLE_MOVEMENT_BOUNDS = 76,
+};
+
 // Opcodes 79-81 use these bits in their first operand.
 enum EclEnemyControlOperand
 {
@@ -415,23 +435,23 @@ EclRawInstruction *__fastcall CompareOperands(
         }
         break;
 
-    case 63:
+    case ECL_OPCODE_SET_POSITION:
         enemy->position.x = ReadFloat(0);
         enemy->position.y = ReadFloat(1);
         enemy->position.z = 0.0f;
         enemy->ClampPosition();
         break;
-    case 64:
+    case ECL_OPCODE_INTERPOLATE_TO_WORLD_POINT:
         EclHelpers::ConfigureRelativeMotion(enemy, instruction);
         break;
-    case 65:
+    case ECL_OPCODE_SET_POLAR_MOTION:
         enemy->movementAngle = AddNormalizeAngle(ReadFloat(0), 0.0f);
         enemy->speed = ReadFloat(1);
         enemy->control.movementMode = PHOTO_ENEMY_MOVEMENT_POLAR;
         enemy->movementDuration = 0;
         enemy->movementTimer = 0;
         break;
-    case 66:
+    case ECL_OPCODE_MOVE_IN_DIRECTION:
         if (ReadInt(enemy, instruction, 0) <= 0)
         {
             enemy->movementAngle = AddNormalizeAngle(ReadFloat(2), 0.0f);
@@ -440,12 +460,16 @@ EclRawInstruction *__fastcall CompareOperands(
             enemy->movementDuration = 0;
             enemy->movementTimer = 0;
         }
-        else EclHelpers::ConfigurePolarMotion(enemy, instruction);
+        else
+        {
+            EclHelpers::ConfigurePolarMotion(enemy, instruction);
+        }
         break;
-    case 67:
+    case ECL_OPCODE_MOVE_WITH_BOUNDARY_BIASED_ANGLE:
         BeginBoundaryAwareMove(enemy, instruction);
         break;
-    case 68:
+    case ECL_OPCODE_SET_AIMED_ANGLE_AND_SPEED:
+        // Change the aim without restarting the active movement mode.
         enemy->movementAngle =
             AddNormalizeAngle(
                 ReadFloat(0),
@@ -453,7 +477,7 @@ EclRawInstruction *__fastcall CompareOperands(
                     &enemy->position));
         enemy->speed = ReadFloat(1);
         break;
-    case 69:
+    case ECL_OPCODE_MOVE_IN_DIRECTION_AIM_IF_UNTIMED:
         if (ReadInt(enemy, instruction, 0) <= 0)
         {
             enemy->movementAngle =
@@ -463,7 +487,8 @@ EclRawInstruction *__fastcall CompareOperands(
                         &enemy->position));
             enemy->speed = ReadFloat(3);
             enemy->control.movementMode = PHOTO_ENEMY_MOVEMENT_POLAR;
-            // The target resolves operand 0 again before timer assignment.
+            // Only this untimed path aims at the player; it also resolves the
+            // duration again rather than reusing the value from the branch.
             enemy->movementTimer =
                 (enemy->movementDuration = ReadInt(enemy, instruction, 0));
         }
@@ -473,15 +498,15 @@ EclRawInstruction *__fastcall CompareOperands(
         }
         break;
 
-    case 70:
+    case ECL_OPCODE_SET_ANGULAR_VELOCITY:
         enemy->angularVelocity = ReadFloat(0);
         enemy->control.movementMode = PHOTO_ENEMY_MOVEMENT_POLAR;
         break;
-    case 71:
+    case ECL_OPCODE_SET_ACCELERATION:
         enemy->acceleration = ReadFloat(0);
         enemy->control.movementMode = PHOTO_ENEMY_MOVEMENT_POLAR;
         break;
-    case 72:
+    case ECL_OPCODE_ORBIT_AROUND_POINT:
         enemy->movementTimer =
             (enemy->movementDuration = ReadInt(enemy, instruction, 0));
         enemy->movementInterpolationOrigin.x = ReadFloat(1);
@@ -492,7 +517,7 @@ EclRawInstruction *__fastcall CompareOperands(
         enemy->radialVelocity = ReadFloat(6);
         enemy->control.movementMode = PHOTO_ENEMY_MOVEMENT_ORBIT;
         break;
-    case 73:
+    case ECL_OPCODE_ORBIT_AROUND_CURRENT_POSITION:
         enemy->movementTimer =
             (enemy->movementDuration = ReadInt(enemy, instruction, 0));
         enemy->movementInterpolationOrigin = enemy->position;
@@ -502,21 +527,21 @@ EclRawInstruction *__fastcall CompareOperands(
         enemy->radialVelocity = ReadFloat(3);
         enemy->control.movementMode = PHOTO_ENEMY_MOVEMENT_ORBIT;
         break;
-    case 74:
+    case ECL_OPCODE_UPDATE_ORBIT_VELOCITIES:
         enemy->movementTimer =
             (enemy->movementDuration = ReadInt(enemy, instruction, 0));
         enemy->orbitAngularVelocity = ReadFloat(1);
         enemy->radialVelocity = ReadFloat(2);
         enemy->control.movementMode = PHOTO_ENEMY_MOVEMENT_ORBIT;
         break;
-    case 75:
+    case ECL_OPCODE_SET_MOVEMENT_BOUNDS:
         enemy->movementBounds.lower.x = ReadFloat(0);
         enemy->movementBounds.lower.y = ReadFloat(1);
         enemy->movementBounds.upper.x = ReadFloat(2);
         enemy->movementBounds.upper.y = ReadFloat(3);
         enemy->control.clampToMovementBounds = 1;
         break;
-    case 76:
+    case ECL_OPCODE_DISABLE_MOVEMENT_BOUNDS:
         enemy->control.clampToMovementBounds = 0;
         break;
     case 77:

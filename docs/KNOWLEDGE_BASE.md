@@ -731,6 +731,12 @@ Position writes restore all three coordinates after the callbacks, but only
 X/Y deltas update velocity. See [SEM-532](SEMANTIC_HISTORY.md#sem-532--name-ecl-interpolation-opcodes-and-easing)
 for the slot and frame fixtures.
 
+**ECL movement (SEM-534).** Opcode 69 is player-relative only for a
+nonpositive duration, while its timed path takes the same absolute angle as
+66. Opcode 68 changes angle and speed without selecting a mode or restarting
+its timer. The named motion handlers use the existing compact enemy fields;
+see [SEM-534](SEMANTIC_HISTORY.md#sem-534--name-enemy-movement-opcodes).
+
 | ID | Class | Durable fact | Evidence |
 | --- | --- | --- | --- |
 | ECL-001 | exact | `EclManager::RunEcl` at `0x00408E70` reproduces its complete 0x69D3-byte authored body. The canonical comparison extends to 0x6C63 and reproduces all 647 relocation fields. | `ecl-manager-run-ecl`; pinned VC7.1 build 3077 |
