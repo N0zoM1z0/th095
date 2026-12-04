@@ -2567,10 +2567,14 @@ with a `BOOL` status is the same allocation class: the trace places the
 view and its C++ temporaries before `inputIndex`, whether the caller reads
 through the view or discards it. See `c2-temps/capture-view-result.py`.
 
-In the linked micro-probe,
-`/O2 /GL` status helpers inline into an `/Od /GL` caller but keep the caller's
-allocation behavior: branch returns leave no extra frame, and `switch`
-returns keep their selector store. A catch around the capture wrapper is
+Native inlining inherits the caller's optimization settings in these
+probes. With `/O2` and `#pragma optimize("g", off)` on `GetInput`, enabling
+`g` on a capture helper shrinks the separately emitted switch reader from
+154 to 73 bytes. The complete inlined `GetInput` bytes and relocations do
+not change; both selector stores remain (`c2-temps/native-helper-opts.py`).
+Likewise, `/O2 /GL` status helpers inline into an `/Od /GL` caller but keep
+the caller's allocation behavior: branch returns leave no extra frame, and
+`switch` returns keep their selector store. A catch around the capture wrapper is
 rejected for inlining: even with a late definition of the nonthrowing reader,
 GetInput's Win32 IAT relocation becomes a direct call to the wrapper. A
 linked `/GL /LTCG` micro-probe keeps that call out of line as well, including
