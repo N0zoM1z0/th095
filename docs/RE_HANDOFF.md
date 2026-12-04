@@ -28,17 +28,18 @@ for ownership. Get current totals from
 
 ## Where to resume
 
-- Pick one remaining exact/normal split from
+- `Controller::GetInput @ 0x00419AE0` is the only unmatched authored function.
+  The maintained body passes 1,312 linked behavior cases. The latest
+  [C2 trace](BUILD_MATCHING.md#getinput-observe-the-vc71-backend-directly)
+  explains the baseline's first keyboard register and identifies a control
+  that allocates two post-parameter temporaries. Trace the frame-size decision
+  separately from the register cursor before trying another natural form.
+  Keep the work scoped to `Controller.cpp`; the seven existing units passed.
+- For subsequent semantic work, pick one split from
   `config/semantic-profile-selector-debt.txt`. Options and Scene Select still
   have ANM emission adapters; inspect the earlier pinned probes before changing
-  their call shapes. The normal ANM preload lock handles an observed race;
-  don't drop it to reduce the selector count. Result state 10 has a known
-  consumer but no established writer.
-- `Controller::GetInput @ 0x00419AE0` is the only unmatched authored function
-  and is deferred. The maintained body passes 1,312 linked behavior cases.
-  The target has two unused frame slots and different keyboard register
-  allocation. Use [the compiler notes](BUILD_MATCHING.md#getinput-keyboard-expression-probes)
-  and `.analysis/controller-get-input/` before trying another natural form.
+  their call shapes. The normal ANM preload lock handles an observed race.
+  Result state 10 has a known consumer but no established writer.
 
 ## Local inputs and caches
 
