@@ -2514,8 +2514,14 @@ retains both homes. A skipped `for` increment behaves like the skipped
 would need a real continuation path. The two keyboard mapping rows do not
 provide one: the target copies them between the configuration and slot
 arrays, but `GetInput` uses fixed key codes and `GetControllerInput` reads
-only the joystick row. See `c2-temps/{implicit-transfer,slot-binding-xrefs}.py`
-and the paired `temp-flow-flags` traces for the return and continue controls.
+only the joystick row. The bypass, assumption and early return all reach
+`0x107B0B1F` from `0x107B3233` with an already-terminating IR node;
+the live `continue` control never unlinks the selector expressions there.
+An actually reachable scan stays in the output even when the caller ignores
+its result. A direct slot-range assumption leaves the shallow frame;
+giving the same check a switch or a wide comparison keeps the resulting
+stack stores. See `c2-trace/selector-delete-parent.py` and
+`c2-temps/{implicit-transfer,slot-binding-xrefs,live-scan-loop,precondition-flow}.py`.
 
 In the same profile, constant backend template arguments do not make
 `switch` remove either key map. Logical dispatch removes the unselected map
@@ -2562,8 +2568,10 @@ Reporting which directions changed caches a live before-mask and moves the
 formal instead. A stateless reader policy leaves an unused named home and
 moves `inputIndex` to `-0x120`, even if the surrounding poller's index is
 passed by reference. The tested C2 compatibility flags, traced through
-`_InvokeCompilerPass`, do not change either allocation behavior. See
-`c2-temps/{backend-join-results,pad-commit-status,input-policies,backend-option-guards}.py`.
+`_InvokeCompilerPass`, do not change either allocation behavior. Starting
+with `/O2` and disabling global optimization per function also preserves
+the live merge and conversion homes. See `c2-temps/{backend-join-results,
+pad-commit-status,input-policies,backend-option-guards,selective-profiles}.py`.
 
 Returning the Up mask from an inline constant getter delays folding enough
 for two real selector homes after `inputIndex`. Unlike the literal mask,
