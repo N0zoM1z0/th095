@@ -28,13 +28,13 @@ inline u16 IsOptionsMenuInputPressed(u16 buttons)
 
 static __forceinline void OptionsCreateFixedVm(FrontEndControllerView *menu, i32 scriptIndex)
 {
-    menu->vmIds[scriptIndex] = reinterpret_cast<SceneAnmLoadedView *>(menu->sceneAnm)->CreateVm(scriptIndex, 7);
+    menu->vmIds[scriptIndex] = FRONT_END_ANM_LOADED(menu->sceneAnm)->CreateVm(scriptIndex, 7);
 }
 
 static __forceinline void OptionsCreateInitialVm(
     FrontEndControllerView *menu, i32 scriptIndex)
 {
-    menu->vmIds[scriptIndex] = reinterpret_cast<SceneAnmLoadedView *>(menu->sceneAnm)->CreateVm(scriptIndex, 7);
+    menu->vmIds[scriptIndex] = FRONT_END_ANM_LOADED(menu->sceneAnm)->CreateVm(scriptIndex, 7);
 }
 
 
@@ -42,7 +42,7 @@ static __forceinline AnmVm *FindOptionsVm(FrontEndControllerView *menu, i32 inde
 {
     // The Scene Select call boundary keeps the POD handle for VC7.1.
     // GetVm still returns the real AnmVm; the menu does not own its storage.
-    return SCENE_DETAIL_MANAGER->GetVm(menu->vmIds[index]);
+    return FRONT_END_ANM_MANAGER->GetVm(menu->vmIds[index]);
 }
 
 __forceinline void FrontEndControllerView::SetOptionDigitSprite(i32 vmIndex, i32 digit)

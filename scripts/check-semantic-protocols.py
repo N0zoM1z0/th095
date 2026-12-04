@@ -2422,7 +2422,7 @@ def check_front_end_transition_vm_owner(owner_text: str | None = None) -> None:
         fail("the menu VM table no longer ends before the mission data pointer")
     if any(token in table for token in PROFILE_NAMES):
         fail("the menu VM table became profile-selected")
-    for name in ("SceneSelect.hpp", "SceneSelectEmission.hpp"):
+    for name in ("SceneSelect.hpp", "FrontEndAnmEmission.hpp"):
         body = source_without_comments((SRC / name).read_text(encoding="utf-8"))
         if "struct SceneSelectControllerView" in body or "SceneAnmVmIdArray vmIds;" in body:
             fail(f"{name} restored the controller overlay")
@@ -2453,9 +2453,9 @@ def check_front_end_transition_vm_owner(owner_text: str | None = None) -> None:
         for marker in markers:
             if marker not in body:
                 fail(f"{name} lost a transition-VM producer/consumer: {marker}")
-        if name == "FrontEndController.cpp" and body.count(
-            "SCENE_MENU_AUX_HANDLE(this->transitionVm) = this->transitionAnm->CreateVm(0, 7);"
-        ) != 3:
+        if name == "FrontEndController.cpp" and len(re.findall(
+            r"this->transitionVm\s*=\s*[^;]+->CreateVm\(0, 7\);", body
+        )) != 3:
             fail("FrontEnd coordinator lost one of three transition-VM creations")
     for name in (
         "OptionsMenu.cpp",

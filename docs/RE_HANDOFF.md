@@ -1,6 +1,6 @@
 # TH095 reconstruction handoff
 
-Continue on `semantic-readable` from semantic checkpoint SEM-550. The target
+Continue on `semantic-readable` from semantic checkpoint SEM-551. The target
 is the original Japanese TH095 v1.02a at `resources/th095.exe`, pinned by
 `config/target.toml`.
 Use [Factory's runtime](SHARED_TOOLS.md), VC7.1 build 3077, and the [bounded
@@ -22,16 +22,15 @@ workflow](RE_WORKFLOW.md). Get live totals with
 
 ## Next bounded task
 
-[SEM-549](SEMANTIC_HISTORY.md#sem-549--share-title-menu-anm-call-sites)
-removes both title ANM selectors. [SEM-550](SEMANTIC_HISTORY.md#sem-550--use-the-canonical-vm-type-at-front-end-lookup-sites)
-removes the old VM and sprite layouts. Next try sharing the remaining
-front-end POD calls: keep the stored handle's trivial representation and
-separately check creation, lookup, and interrupt emission. The split in `SceneControllerDraw.cpp`
-is the RT-001 pending-load guard, not a drawing difference: retail returns
-`BREAK` with its worker active, normal returns `CONTINUE` without calling
-Update while pending. Preserve it unless timing and Chain evidence supports
-a shared replacement. The ANM preload lock addresses an observed race;
-Result Screen state 10 still has no established writer.
+[SEM-551](SEMANTIC_HISTORY.md#sem-551--use-one-front-end-anm-handle-boundary)
+shares the front-end ANM calls and removes the `SceneSelect.hpp` selector.
+Next compare the remaining parallel bodies in `Main.cpp` and `MainExact.inl`.
+Extract an identical or proven equivalent family before changing startup or
+workers. Front-end exceptions still include the fixed-format normal preview
+text call and the RT-001 title-load guard (`BREAK` in retail when the worker
+is active; normal returns `CONTINUE` without calling `Update` while pending).
+The ANM preload lock addresses an observed race; Result Screen state 10 still
+has no established writer.
 
 ## Retained local inputs
 
@@ -41,9 +40,9 @@ Result Screen state 10 still has no established writer.
   `scripts/runtime-diff.py` are separate work. The SEM-341 stash is historical;
   do not apply it on top of this source.
 - Current normal PE/map pairs are in
-  `build/position-independence/scene-canonical-vm/{regular,reordered}/`.
-  `.analysis/scene-canonical-vm/build-normal.py` layers the current title,
-  photo, ECL and input objects over the base normal cache.
+  `build/position-independence/front-end-shared-handles/{regular,reordered}/`.
+  `.analysis/front-end-shared-handles/build-normal.py` layers the current
+  front-end, photo, ECL and input objects over the base normal cache.
   A bare `--link-only` on the base cache omits those updates. If caches are
   absent, build a fresh normal object set with `python3 scripts/build-whole.py`
   and the resource limits.

@@ -60,8 +60,6 @@ struct MainMenuVmPositions
 typedef char FrontEndUpdateLocalsSizeIs3C[
     (sizeof(FrontEndUpdateLocals) == 0x3c) ? 1 : -1];
 
-#define FRONT_END_ANM_MANAGER (reinterpret_cast<FrontEndAnmManagerEmission *>(g_AnmManager))
-
 // Returning to the title resets the idle counter, not the demo rotation.
 struct TitleAttractState
 {
@@ -112,7 +110,7 @@ static __forceinline void FrontEndCreateSceneVm(
     i32 scriptIndex)
 {
     controller->vmIds[scriptIndex] =
-        reinterpret_cast<FrontEndAnmLoadedEmission *>(controller->sceneAnm)->CreateVm(scriptIndex, 7);
+        FRONT_END_ANM_LOADED(controller->sceneAnm)->CreateVm(scriptIndex, 7);
 }
 
 ChainCallbackResult FrontEndControllerView::Update()
@@ -200,7 +198,7 @@ ChainCallbackResult FrontEndControllerView::Update()
             FrontEndCreateSceneVm(this, 0x67);
             FrontEndCreateSceneVm(this, 0x19);
             FrontEndCreateSceneVm(this, 0x1a);
-            SCENE_MENU_AUX_HANDLE(this->transitionVm) = this->transitionAnm->CreateVm(0, 7);
+            this->transitionVm = FRONT_END_ANM_LOADED(this->transitionAnm)->CreateVm(0, 7);
             FrontEndCreateSceneVm(this, 0x1b);
             FrontEndCreateSceneVm(this, 0x64);
             FrontEndCreateSceneVm(this, 0x65);
@@ -213,7 +211,7 @@ ChainCallbackResult FrontEndControllerView::Update()
             FrontEndResetTimer(&this->stateTimer);
             FrontEndCreateSceneVm(this, 0x19);
             FrontEndCreateSceneVm(this, 0x1a);
-            SCENE_MENU_AUX_HANDLE(this->transitionVm) = this->transitionAnm->CreateVm(0, 7);
+            this->transitionVm = FRONT_END_ANM_LOADED(this->transitionAnm)->CreateVm(0, 7);
             FrontEndCreateSceneVm(this, 0x1b);
             FrontEndCreateSceneVm(this, 0x64);
             FrontEndCreateSceneVm(this, 0x65);
@@ -228,7 +226,7 @@ ChainCallbackResult FrontEndControllerView::Update()
             this->groupCursor.Set(1);
             FrontEndCreateSceneVm(this, 0x19);
             FrontEndCreateSceneVm(this, 0x1a);
-            SCENE_MENU_AUX_HANDLE(this->transitionVm) = this->transitionAnm->CreateVm(0, 7);
+            this->transitionVm = FRONT_END_ANM_LOADED(this->transitionAnm)->CreateVm(0, 7);
             FrontEndCreateSceneVm(this, 0x1b);
             FrontEndCreateSceneVm(this, 0x64);
             FrontEndCreateSceneVm(this, 0x65);
@@ -464,7 +462,7 @@ ChainCallbackResult FrontEndControllerView::UpdateMainMenu()
     positions.position.y = yValue;                                            \
     positions.position.z = 0.0f;                                              \
     this->vmIds[index] =                                                      \
-        reinterpret_cast<FrontEndAnmLoadedEmission *>(this->sceneAnm)->CreateVmAtScreen(index, &positions.position)
+        FRONT_END_ANM_LOADED(this->sceneAnm)->CreateVmAtScreen(index, &positions.position)
         CREATE_MAIN_MENU_VM(position0, 0, 130.0f);
         CREATE_MAIN_MENU_VM(position1, 1, 168.0f);
         CREATE_MAIN_MENU_VM(position2, 2, 206.0f);

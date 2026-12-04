@@ -1,51 +1,29 @@
-#ifdef TH095_MATCH_EXACT
-#include "SceneSelectEmission.hpp"
-#else
-#ifndef TH095_SCENE_SELECT_HPP
-#define TH095_SCENE_SELECT_HPP
+#pragma once
 
-#include "AnmManager.hpp"
+#include "Global.hpp"
 #include "FrontEndGlobals.hpp"
 #include "FrontEndPendingTextureData.hpp"
 #include "SceneValueQueue.hpp"
 #include "ScenePreviewDataQueue.hpp"
-#include "Global.hpp"
-#include "SceneMenuVmIds.hpp"
+#include "FrontEndAnmEmission.hpp"
 #include "PixelFormats.hpp"
+#include "ReplayScanWorker.hpp"
+#include "SupervisorFlags.hpp"
 #include "ResultScreen.hpp"
 #include "ScoreData.hpp"
 #include "SceneData.hpp"
+#include "ZunTimer.hpp"
+#include <time.h>
 
 namespace th095
 {
 
-inline AnmVm *SceneAnmVmId::GetVm()
-{
-    AnmVmId id = *this;
-    AnmVm *vm = id.GetVm();
-    if (vm == NULL)
-    {
-        this->value = id.value;
-    }
-    return vm;
-}
-
-inline void SceneAnmVmId::SetInterrupt(i32 interrupt)
-{
-    g_AnmManager->SetInterrupt(*this, interrupt);
-}
-
 i32 __fastcall GetAnmFormat(i32 format);
-
-typedef AnmLoaded SceneAnmLoadedView;
 
 inline void SceneAnmVmIdArray::SetInterrupt(i32 index, i32 interrupt)
 {
-    g_AnmManager->SetInterrupt(this->values[index], interrupt);
+    FRONT_END_ANM_MANAGER->SetInterrupt(this->values[index], interrupt);
 }
-
-#define SCENE_MENU_AUX_HANDLE(stored) (stored)
-#define SCENE_DETAIL_MANAGER g_AnmManager
 
 extern u8 g_SceneTextBuffer[0x40];
 extern u32 g_SceneGroupColors[11];
@@ -59,7 +37,3 @@ void __cdecl SceneWriteText(AnmManager *manager,
                             const char *text);
 
 } // namespace th095
-
-#endif
-
-#endif // TH095_MATCH_EXACT

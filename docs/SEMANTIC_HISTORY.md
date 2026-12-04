@@ -21229,3 +21229,22 @@ and reference sites are unchanged, as are the linked `.text` and writable
 data in both link orders. The images agree with retail on 27 Options, 48
 detail, 36 preview, 54 visibility and eight pending-texture cases.
 Evidence is in `.analysis/scene-canonical-vm/`.
+
+### SEM-551 — use one front-end ANM handle boundary
+
+Scene Select, title, Options, Help, Music Room and Replay Browser now use
+one `FrontEndAnmEmission.hpp` call surface in both profiles. The controller
+still stores `SceneAnmVmId` directly, including the three preview text VMs
+and transition VM. Creation returns that handle without casting its storage
+to `AnmVmId &`. The two handle member calls resolve to `AnmVmId::GetVm` and
+`SetInterrupt`: a failed lookup clears the stored word, while interrupting a
+missing VM does not. ANM owns both implementations and the manager slot.
+`SceneSelect.hpp` no longer selects an exact header.
+
+All 33 exact units across the ten-source include closure pass. Thirty-two
+normal units independently match the complete retail extents and relocation
+targets. The preview builder still sends decoded text through a fixed
+format in normal. Both link orders bind all 558 adapter calls and 450 ANM
+manager loads to their canonical destinations. Retail and both normal images
+agree on 282 focused title, scene, Options, Help, Music Room and replay
+browser cases. Evidence is in `.analysis/front-end-shared-handles/`.
