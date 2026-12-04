@@ -21149,3 +21149,17 @@ executes the real update that expires the pulse, and the score test executes
 the real camera scorer after the multiplier write. Both profiles preserve
 the complete RunEcl extent and 647 relocation destinations. Evidence is in
 `.analysis/ecl-photo-progress-opcodes/`.
+
+### SEM-546 — name straight and rotating ECL laser opcodes
+
+Opcodes 145/146 produce the straight packet. The rotating variants start at
+full length or at zero, optionally aim from the shot origin, and supply a
+velocity only for 155–157. Opcode 157 uses extension speed 5 rather than 2
+without changing the velocity operands. The follow-target flag comes from
+raw operand 10 even when its flag requests resolution.
+
+Retail and both normal links agree on 324 packet cases, including aim
+quadrants, coincident aim, literal/resolved inputs, and the raw follow bit.
+The test compares the complete straight and rotating spawn packets. Exact
+and normal RunEcl preserve all 27,747 bytes and 647 relocation destinations.
+Evidence is in `.analysis/ecl-laser-opcodes/`.

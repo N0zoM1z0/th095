@@ -1,4 +1,4 @@
-    case 145:
+    case ECL_OPCODE_SPAWN_STRAIGHT_LASER:
     {
         PhotoStraightLaserSpawnArgs args;
         memset(&args, 0, sizeof(args));
@@ -15,7 +15,7 @@
         break;
     }
 
-    case 146:
+    case ECL_OPCODE_SPAWN_STRAIGHT_LASER_AIMED:
     {
         PhotoStraightLaserSpawnArgs args;
         memset(&args, 0, sizeof(args));
@@ -33,7 +33,7 @@
         break;
     }
 
-    case 147:
+    case ECL_OPCODE_SPAWN_ROTATING_LASER:
     {
         PhotoRotatingLaserSpawnArgs args;
         memset(&args, 0, sizeof(args));
@@ -57,7 +57,7 @@
         break;
     }
 
-    case 148:
+    case ECL_OPCODE_SPAWN_ROTATING_LASER_AIMED:
     {
         PhotoRotatingLaserSpawnArgs args;
         memset(&args, 0, sizeof(args));
@@ -82,7 +82,7 @@
         break;
     }
 
-    case 153:
+    case ECL_OPCODE_SPAWN_EXTENDING_ROTATING_LASER:
     {
         PhotoRotatingLaserSpawnArgs args;
         memset(&args, 0, sizeof(args));
@@ -106,7 +106,7 @@
         break;
     }
 
-    case 154:
+    case ECL_OPCODE_SPAWN_EXTENDING_ROTATING_LASER_AIMED:
     {
         PhotoRotatingLaserSpawnArgs args;
         memset(&args, 0, sizeof(args));
@@ -131,7 +131,7 @@
         break;
     }
 
-    case 155:
+    case ECL_OPCODE_SPAWN_MOVING_ROTATING_LASER:
     {
         PhotoRotatingLaserSpawnArgs args;
         memset(&args, 0, sizeof(args));
@@ -158,7 +158,7 @@
         break;
     }
 
-    case 157:
+    case ECL_OPCODE_SPAWN_MOVING_ROTATING_LASER_FAST_EXTENSION:
     {
         PhotoRotatingLaserSpawnArgs args;
         memset(&args, 0, sizeof(args));
@@ -185,7 +185,7 @@
         break;
     }
 
-    case 156:
+    case ECL_OPCODE_SPAWN_MOVING_ROTATING_LASER_AIMED:
     {
         PhotoRotatingLaserSpawnArgs args;
         memset(&args, 0, sizeof(args));

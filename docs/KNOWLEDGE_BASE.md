@@ -797,6 +797,12 @@ Opcode 149 changes the active PhotoInf multiplier and the camera scorer uses
 that value when rounding the total to tens. See
 [SEM-545](SEMANTIC_HISTORY.md#sem-545--name-ecl-photography-progress-commands).
 
+**ECL laser variants (SEM-546).** Rotating opcodes 153/154 start with zero
+length; 147/148 and 155–157 start at maximum length. Only 155–157 take
+velocity operands. Opcode 157 raises the length extension speed from 2 to 5,
+not the velocity. The follow bit in all rotating packets uses raw operand 10.
+See [SEM-546](SEMANTIC_HISTORY.md#sem-546--name-straight-and-rotating-ecl-laser-opcodes).
+
 **ECL interactions (SEM-535).** Opcodes 77/78 write X and Y, leaving each
 size record's Z alone. Opcode 79 replaces the six controlled bits; 80 and
 81 apply or clear only the selected bits, across both control words. Opcode
