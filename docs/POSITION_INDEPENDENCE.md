@@ -446,7 +446,7 @@ timer starts one tick later than retail in all four runs. The two current
 reversed runs use byte-identical executables.
 
 The replay callback runs at priority 7 and the player at priority 11.
-Both check the gameplay-loading bit at `PhotoGameTaskView + 0xFC`. A
+Both check the gameplay-loading bit at `PhotoGameTask + 0xFC`. A
 linked-code fixture clears the bit before, between and after those
 callbacks. When it clears between them, the player updates while the
 replay cursor stays put. Retail and the pre-change and current links

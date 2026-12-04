@@ -21,17 +21,17 @@ struct PhotoStageStateView;
 struct ReplayManager;
 struct ResultScreen;
 
-struct PhotoCompletionStateTaskView
+struct PhotoCompletionCountdown
 {
-    i32 completionActive;
+    i32 hudEnabled; // ECL stores the initial countdown value; the HUD tests for nonzero.
     ZunTimer timer;
 };
 
 // The active photography task and its owned subsystem pointers.
-struct PhotoGameTaskView
+struct PhotoGameTask
 {
     Background *background;                 // +0x000
-    PhotoFrontManager *front;            // +0x004
+    PhotoFrontManager *front;                // +0x004
     PhotoBulletManagerView *bullets;         // +0x008
     PhotoGameUpdateView *player;             // +0x00c
     ReplayManager *replay;                   // +0x010
@@ -62,39 +62,39 @@ struct PhotoGameTaskView
         };
     };
     i32 bestShotIndex;                       // +0x100
-    PhotoCompletionStateTaskView completion; // +0x104
+    PhotoCompletionCountdown completion;    // +0x104
     i32 score;                               // +0x114
     ChainElem *calcChain;                    // +0x118
     ChainElem *drawChain;                    // +0x11c
     ReplayManagerMode replayMode;            // +0x120
 
-    PhotoGameTaskView();
-    ~PhotoGameTaskView();
+    PhotoGameTask();
+    ~PhotoGameTask();
 
-    static PhotoGameTaskView *__fastcall Create(i32 replayMode);
+    static PhotoGameTask *__fastcall Create(ReplayManagerMode replayMode);
     void Destroy();
     static void __fastcall Load(void *argument);
-    static i32 __fastcall OnUpdate(PhotoGameTaskView *task);
-    static i32 __fastcall OnDraw(PhotoGameTaskView *task);
+    static ChainCallbackResult __fastcall OnUpdate(void *argument);
+    static ChainCallbackResult __fastcall OnDraw(void *argument);
     i32 InitializeSubsystems();
-    i32 Update();
-    i32 DrawHud();
+    ChainCallbackResult Update();
+    ChainCallbackResult DrawHud();
 };
 
 typedef char PhotoGameTaskSizeIs124[
-    (sizeof(PhotoGameTaskView) == 0x124) ? 1 : -1];
+    (sizeof(PhotoGameTask) == 0x124) ? 1 : -1];
 typedef char PhotoGameTaskConfigAt34[
-    (offsetof(PhotoGameTaskView, runtimeConfig) == 0x34) ? 1 : -1];
+    (offsetof(PhotoGameTask, runtimeConfig) == 0x34) ? 1 : -1];
 typedef char PhotoGameTaskFlagsAtFC[
-    (offsetof(PhotoGameTaskView, flags) == 0xfc) ? 1 : -1];
+    (offsetof(PhotoGameTask, flags) == 0xfc) ? 1 : -1];
 typedef char PhotoGameTaskCompletionAt104[
-    (offsetof(PhotoGameTaskView, completion) == 0x104) ? 1 : -1];
+    (offsetof(PhotoGameTask, completion) == 0x104) ? 1 : -1];
 typedef char PhotoGameTaskCompletionActiveAt104[
-    (offsetof(PhotoGameTaskView, completion.completionActive) == 0x104) ? 1 : -1];
+    (offsetof(PhotoGameTask, completion.hudEnabled) == 0x104) ? 1 : -1];
 typedef char PhotoGameTaskCompletionTimerAt108[
-    (offsetof(PhotoGameTaskView, completion.timer) == 0x108) ? 1 : -1];
+    (offsetof(PhotoGameTask, completion.timer) == 0x108) ? 1 : -1];
 typedef char PhotoGameTaskChainsAt118[
-    (offsetof(PhotoGameTaskView, calcChain) == 0x118) ? 1 : -1];
+    (offsetof(PhotoGameTask, calcChain) == 0x118) ? 1 : -1];
 
 } // namespace th095
 

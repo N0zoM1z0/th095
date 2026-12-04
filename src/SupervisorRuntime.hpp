@@ -32,7 +32,7 @@ struct DummyMidiTimer;
 struct Float3;
 class MidiOutput;
 struct FrontEndControllerView;
-struct PhotoGameTaskView;
+struct PhotoGameTask;
 
 // Canonical declaration for the target Win32 0x7BC Supervisor used by Main,
 // MainExact, runtime clients and the lifecycle definition. The fieldless config
@@ -102,7 +102,7 @@ struct Supervisor
     u8 *versionData;                                 // +0x778
     u8 unknown77c[4];
     FrontEndControllerView *frontEndController;      // +0x780
-    PhotoGameTaskView *photoGameTask;                // +0x784
+    PhotoGameTask *photoGameTask;                // +0x784
     u32 fpsFrameCount;                               // +0x788
     f64 lagNumerator;                                // +0x78c
     f64 lagDenominator;                              // +0x794

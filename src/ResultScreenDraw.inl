@@ -144,7 +144,7 @@ ChainCallbackResult ResultScreen::Draw()
         scorePosition.z = 0.0f;
         g_AsciiManager.AddFormatText(
             &scorePosition, "      Score  %.7d",
-            g_RuntimeGlobalStateOwner->score);
+            g_ActivePhotoGameTask->score);
 
         highScorePosition.x = 230.0f;
         highScorePosition.y = 54.0f;
@@ -152,7 +152,7 @@ ChainCallbackResult ResultScreen::Draw()
         g_AsciiManager.AddFormatText(
             &highScorePosition, " High Score  %.7d",
             g_ResultSaveData
-                ->scoreEntries[g_RuntimeGlobalStateOwner->bestShotIndex]
+                ->scoreEntries[g_ActivePhotoGameTask->bestShotIndex]
                 .score);
 
         DrawResultTotalScorePhase(&totalScorePosition);
@@ -173,7 +173,7 @@ ChainCallbackResult ResultScreen::Draw()
         g_AsciiManager.AddFormatText(
             &slowRatePosition, "  Slow Rate      %2.0f%%",
             g_ResultSaveData
-                ->scoreEntries[g_RuntimeGlobalStateOwner->bestShotIndex]
+                ->scoreEntries[g_ActivePhotoGameTask->bestShotIndex]
                 .highScoreSlowRate);
         g_AsciiManager.color.color = 0xffffffff;
 
@@ -294,7 +294,7 @@ ChainCallbackResult ResultScreen::Draw()
             replayNameSceneText, replayNameTimestamp->tm_mon + 1,
             replayNameTimestamp->tm_mday, replayNameTimestamp->tm_hour,
             replayNameTimestamp->tm_min,
-            g_RuntimeGlobalStateOwner->score);
+            g_ActivePhotoGameTask->score);
 
         rowY = 320.0f;
         positionZ = 0.0f;

@@ -229,11 +229,11 @@ ChainCallbackResult PhotoCardInfo::Draw()
 // FUNCTION: TH095 0x00408C60.
 ChainCallbackResult __fastcall PhotoCardInfo::OnUpdate(void *argument)
 {
-    if (g_RuntimeGlobalStateOwner->gameplayLoadActive != 0)
+    if (g_ActivePhotoGameTask->gameplayLoadActive != 0)
     {
         return CHAIN_CALLBACK_RESULT_CONTINUE;
     }
-    if (g_RuntimeGlobalStateOwner->photoTransitionActive != 0)
+    if (g_ActivePhotoGameTask->photoTransitionActive != 0)
     {
         return CHAIN_CALLBACK_RESULT_CONTINUE;
     }
@@ -243,7 +243,7 @@ ChainCallbackResult __fastcall PhotoCardInfo::OnUpdate(void *argument)
 // FUNCTION: TH095 0x00408CB0.
 ChainCallbackResult __fastcall PhotoCardInfo::OnDraw(void *argument)
 {
-    if (g_RuntimeGlobalStateOwner->gameplayLoadActive != 0)
+    if (g_ActivePhotoGameTask->gameplayLoadActive != 0)
     {
         return CHAIN_CALLBACK_RESULT_CONTINUE;
     }

@@ -923,7 +923,7 @@ PhotoBulletView *PhotoBulletManagerView::CapturePhotoTargets(
         capturePrevious = captureBullet;
     }
 
-    if (g_RuntimeGlobalStateOwner->photoSoundSuppressed == 0)
+    if (g_ActivePhotoGameTask->photoSoundSuppressed == 0)
         g_SoundPlayer.PlaySoundByIdx(static_cast<SoundIdx>(0x0f), 0);
     return captureFirst;
 }
@@ -1152,8 +1152,8 @@ static __forceinline i32 PhotoBulletEitherFlag(i32 first, i32 second)
 i32 __fastcall PhotoBulletManagerView::OnUpdate(
     PhotoBulletManagerView *bulletManager)
 {
-    if (PhotoBulletEitherFlag(g_RuntimeGlobalStateOwner->captureActive,
-                              g_RuntimeGlobalStateOwner->gameplayLoadActive) != 0)
+    if (PhotoBulletEitherFlag(g_ActivePhotoGameTask->captureActive,
+                              g_ActivePhotoGameTask->gameplayLoadActive) != 0)
     {
         return 1;
     }
@@ -1164,7 +1164,7 @@ i32 __fastcall PhotoBulletManagerView::OnUpdate(
 i32 __fastcall PhotoBulletManagerView::OnDraw(
     PhotoBulletManagerView *bulletManager)
 {
-    if (g_RuntimeGlobalStateOwner->gameplayLoadActive != 0)
+    if (g_ActivePhotoGameTask->gameplayLoadActive != 0)
     {
         return 1;
     }
@@ -1199,11 +1199,11 @@ i32 PhotoBulletManagerView::Update()
             continue;
         }
 
-        if (g_RuntimeGlobalStateOwner->capturedPhotoActive != 0)
+        if (g_ActivePhotoGameTask->capturedPhotoActive != 0)
         {
             goto enqueueBullet;
         }
-        if (g_RuntimeGlobalStateOwner->photoTransitionActive != 0)
+        if (g_ActivePhotoGameTask->photoTransitionActive != 0)
         {
             goto enqueueBullet;
         }

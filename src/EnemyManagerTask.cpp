@@ -80,9 +80,9 @@ i32 __fastcall PhotoEnemyManagerView::OnTaskUpdate(
     // VC7.1 reads gameplayLoadActive before captureActive in this call.
     // Both branches of the gate share the return-1 tail.
     if (PhotoEnemyEitherFlag(
-            g_RuntimeGlobalStateOwner->captureActive,
-            g_RuntimeGlobalStateOwner->gameplayLoadActive) != 0 ||
-        g_RuntimeGlobalStateOwner->capturedPhotoActive != 0)
+            g_ActivePhotoGameTask->captureActive,
+            g_ActivePhotoGameTask->gameplayLoadActive) != 0 ||
+        g_ActivePhotoGameTask->capturedPhotoActive != 0)
     {
         return 1;
     }
@@ -93,7 +93,7 @@ i32 __fastcall PhotoEnemyManagerView::OnTaskUpdate(
 i32 __fastcall PhotoEnemyManagerView::OnTaskDraw(
     PhotoEnemyManagerView *manager)
 {
-    if (g_RuntimeGlobalStateOwner->gameplayLoadActive != 0)
+    if (g_ActivePhotoGameTask->gameplayLoadActive != 0)
         return 1;
     return manager->Draw();
 }

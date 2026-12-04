@@ -188,7 +188,7 @@ void PhotoCameraState::BeginCapture()
         g_AnmManager->MarkVmForDeletion(PhotoAnmId(this->vmIds[10]));
         this->vmIds[10].value = PreservePhotoId(0);
     }
-    if (g_RuntimeGlobalStateOwner->photoSoundSuppressed == 0)
+    if (g_ActivePhotoGameTask->photoSoundSuppressed == 0)
     {
         PhotoSoundPlayer()->PlaySoundByIdx(SOUND_CAMERA_FOCUS, 0);
     }
@@ -415,7 +415,7 @@ u32 PhotoCameraState::TakePhoto()
     g_AnmGameSpeed = 1.0f;
     this->modeTimer = 0;
     PhotoSoundPlayer()->StopSoundByIdx(SOUND_CAMERA_FOCUS);
-    if (g_RuntimeGlobalStateOwner->photoSoundSuppressed == 0)
+    if (g_ActivePhotoGameTask->photoSoundSuppressed == 0)
     {
         PhotoSoundPlayer()->PlaySoundByIdx(SOUND_TAKE_PHOTO, 0);
     }
@@ -817,7 +817,7 @@ void PhotoCameraState::UpdateCharge()
                 if (this->focusChargeFrames >= 5)
                 {
                     this->flags |= PHOTO_FLAG_FOCUSED;
-                    if (g_RuntimeGlobalStateOwner->photoSoundSuppressed == 0)
+                    if (g_ActivePhotoGameTask->photoSoundSuppressed == 0)
                     {
                         PhotoSoundPlayer()->PlaySoundByIdx(
                             SOUND_FOCUS_CHARGE, 0);
@@ -863,7 +863,7 @@ normalCharge:
     }
     else
     {
-        if (g_RuntimeGlobalStateOwner->photoSoundSuppressed != 0)
+        if (g_ActivePhotoGameTask->photoSoundSuppressed != 0)
         {
             PhotoSoundPlayer()->StopSoundByIdx(SOUND_FOCUS_CHARGE);
         }
@@ -908,8 +908,8 @@ focusedCharge:
 
 void PhotoCameraState::Draw()
 {
-    if (PhotoEitherFlag(g_RuntimeGlobalStateOwner->captureActive,
-                        g_RuntimeGlobalStateOwner->gameplayLoadActive) == 0)
+    if (PhotoEitherFlag(g_ActivePhotoGameTask->captureActive,
+                        g_ActivePhotoGameTask->gameplayLoadActive) == 0)
     {
         this->viewfinderVms[0].Draw();
         this->viewfinderVms[1].Draw();
@@ -917,8 +917,8 @@ void PhotoCameraState::Draw()
         this->viewfinderVms[3].Draw();
     }
 
-    if (PhotoEitherFlag(g_RuntimeGlobalStateOwner->captureActive,
-                        g_RuntimeGlobalStateOwner->gameplayLoadActive) != 0)
+    if (PhotoEitherFlag(g_ActivePhotoGameTask->captureActive,
+                        g_ActivePhotoGameTask->gameplayLoadActive) != 0)
     {
         AnmVm *vm;
         for (i32 index = 0; index < 9; index++)
@@ -1147,7 +1147,7 @@ updateCharge:
                 if (((camera->flags >> 3) & 3) !=
                     PHOTO_CAMERA_CHARGE_UI_FULL)
                 {
-                    if (g_RuntimeGlobalStateOwner->photoSoundSuppressed == 0)
+                    if (g_ActivePhotoGameTask->photoSoundSuppressed == 0)
                     {
                         PhotoSoundPlayer()->PlaySoundByIdx(
                             SOUND_CHARGE_FULL, 0);
@@ -1254,7 +1254,7 @@ updateCharge:
             camera->CancelCapture();
             break;
         }
-        if (g_RuntimeGlobalStateOwner->photoSoundSuppressed != 0)
+        if (g_ActivePhotoGameTask->photoSoundSuppressed != 0)
         {
             PhotoSoundPlayer()->StopSoundByIdx(SOUND_CAMERA_FOCUS);
         }
@@ -1278,7 +1278,7 @@ cameraActive:
             {
                 if (PHOTO_CAMERA_TARGET_SOUND_PLAYED(camera->flags) == 0)
                 {
-                    if (g_RuntimeGlobalStateOwner->photoSoundSuppressed == 0)
+                    if (g_ActivePhotoGameTask->photoSoundSuppressed == 0)
                         PhotoSoundPlayer()->PlaySoundByIdx(
                             SOUND_TARGET_ACQUIRED, 0);
                     camera->flags |= PHOTO_FLAG_TARGET_SOUND_PLAYED;
@@ -1359,7 +1359,7 @@ cameraActive:
             }
             if ((camera->flags & PHOTO_FLAG_ALTERNATE_CAPTURE) != 0)
             {
-                if (g_RuntimeGlobalStateOwner->photoSoundSuppressed == 0)
+                if (g_ActivePhotoGameTask->photoSoundSuppressed == 0)
                 {
                     PhotoSoundPlayer()->PlaySoundPositionedByIdx(
                         SOUND_PHOTO_ACCEPTED,
@@ -1375,7 +1375,7 @@ cameraActive:
             }
             else
             {
-                if (g_RuntimeGlobalStateOwner->photoSoundSuppressed == 0)
+                if (g_ActivePhotoGameTask->photoSoundSuppressed == 0)
                 {
                     PhotoSoundPlayer()->PlaySoundPositionedByIdx(
                         SOUND_INVALID,

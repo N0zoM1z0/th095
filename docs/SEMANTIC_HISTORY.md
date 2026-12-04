@@ -21463,3 +21463,22 @@ data and agree with retail on six lifetime, 180 stage marker, and 108
 initialization, update and draw cases. The constructor, destructor and
 PhotoStage use the same relocated slot in each link. Evidence is in
 `.analysis/photo-front-owner/`.
+
+### SEM-565 — name GameTaskInf and type its Chain callbacks
+
+`PhotoGameTask` is the 0x124-byte owner of the gameplay subsystems. Its
+factory publishes `g_ActivePhotoGameTask` at `0x004BDEC8` before starting
+the loader; teardown clears that slot. `Supervisor::photoGameTask` at
+`0x004C4DF4` remains a separate scene-transition reference. The factory now
+accepts `ReplayManagerMode` directly and registers typed Chain callbacks.
+Ending the current calc run (`BREAK`) is distinct from continuing. The
+countdown's `hudEnabled` field retains the signed initial value written by
+ECL opcode 114; only the HUD tests it for nonzero.
+
+All 607 exact units in the 69-source include closure pass without private
+label changes. Both normal links preserve executable code and writable
+data, and all 229 active-task references reach the published slot. Retail
+and both links agree on factory/teardown and subsystem setup, 540 update
+and 80 draw cases, nine actual calc-chain runs, 22 countdown cases and 24
+ECL countdown writes. The Win32 shake client passed 171 checks. Evidence
+is in `.analysis/photo-game-task-owner/`.

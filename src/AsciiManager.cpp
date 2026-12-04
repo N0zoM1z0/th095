@@ -33,10 +33,10 @@ static __forceinline i32 AsciiEitherFlag(i32 first, i32 second)
 // FUNCTION: TH095 0x00401000.
 i32 AsciiManager::OnUpdate(AsciiManager *ascii)
 {
-    if (g_RuntimeGlobalStateOwner != NULL &&
-        AsciiEitherFlag(g_RuntimeGlobalStateOwner->captureActive,
-                        g_RuntimeGlobalStateOwner->gameplayLoadActive) != 0 &&
-        g_RuntimeGlobalStateOwner->gameplayLoadActive == 0)
+    if (g_ActivePhotoGameTask != NULL &&
+        AsciiEitherFlag(g_ActivePhotoGameTask->captureActive,
+                        g_ActivePhotoGameTask->gameplayLoadActive) != 0 &&
+        g_ActivePhotoGameTask->gameplayLoadActive == 0)
     {
         return 1;
     }

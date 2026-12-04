@@ -104,7 +104,7 @@ i32 PhotoStageStateView::Draw()
                     0xffffffff;
             else if (this->slots[locals.slotIndex].score >=
                      g_ResultSaveData->scoreEntries[
-                         g_RuntimeGlobalStateOwner->bestShotIndex].detailScore)
+                         g_ActivePhotoGameTask->bestShotIndex].detailScore)
                 this->slots[locals.slotIndex]
                     .overlayVms[locals.vmIndex].color1.color =
                     0xffffff00;
@@ -126,7 +126,7 @@ i32 PhotoStageStateView::Draw()
 i32 __fastcall DrawPhotoStage(PhotoStageStateView *manager)
 {
     g_Supervisor.ConfigureGameplayViewport(TH095_SUPERVISOR_VIEWPORT_FULL_WINDOW);
-    if (g_RuntimeGlobalStateOwner->gameplayLoadActive != 0)
+    if (g_ActivePhotoGameTask->gameplayLoadActive != 0)
     {
         return 1;
     }

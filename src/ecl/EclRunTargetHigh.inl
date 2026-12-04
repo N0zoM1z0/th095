@@ -150,8 +150,8 @@ enter_registered_subroutine:
 
     case ECL_OPCODE_SET_COMPLETION_COUNTDOWN:
     {
-        g_RuntimeGlobalStateOwner->completion.timer =
-            g_RuntimeGlobalStateOwner->completion.completionActive =
+        g_ActivePhotoGameTask->completion.timer =
+            g_ActivePhotoGameTask->completion.hudEnabled =
                 ECL_READ_INT(0);
         break;
     }
@@ -403,7 +403,7 @@ enter_registered_subroutine:
         break;
 
     case ECL_OPCODE_SIGNAL_PLAYER_DEATH_TRANSITION_COMPLETE:
-        g_RuntimeGlobalStateOwner->playerDeathTransitionComplete = 1;
+        g_ActivePhotoGameTask->playerDeathTransitionComplete = 1;
         break;
 
     case ECL_OPCODE_SET_PHOTO_MARKER_PULSE:
@@ -437,7 +437,7 @@ enter_registered_subroutine:
                 &enemy->position);
         TH095_ECL_ANM_GET_VM(
             enemy->attachedVmId.value)
-            ->counterVar0 = Th095PreserveI32(g_RuntimeGlobalStateOwner->completion.timer.current);
+            ->counterVar0 = Th095PreserveI32(g_ActivePhotoGameTask->completion.timer.current);
         break;
     }
 

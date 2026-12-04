@@ -406,7 +406,7 @@ void ApplyFrame(Enemy *opaque, PhotoEnemyView *actor, const gogai::Frame &frame)
 
 void __fastcall GogaiSakuyaReset(Enemy *, EclRawInstruction *)
 {
-    if (ownsFreeze && g_RuntimeGlobalStateOwner != NULL && g_Background != NULL)
+    if (ownsFreeze && g_ActivePhotoGameTask != NULL && g_Background != NULL)
         EclExtended::DisablePhotoTransition(NULL, NULL);
     ownsFreeze = false;
     choreography.Reset(gogai::SakuyaChoreography::PERIODIC, gogai::Point());

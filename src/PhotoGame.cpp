@@ -317,7 +317,7 @@ void PhotoGameUpdateView::Die()
             &screenPosition);
     }
     this->completionTimer = 0;
-    if (g_RuntimeGlobalStateOwner->photoSoundSuppressed == 0)
+    if (g_ActivePhotoGameTask->photoSoundSuppressed == 0)
     {
         g_SoundPlayer.PlaySoundByIdx(SOUND_PICHUN, 0);
     }
@@ -349,14 +349,14 @@ static __forceinline i32 PhotoGameEitherFlag(i32 first, i32 second)
 
 i32 __fastcall PhotoGameUpdateView::OnUpdate(PhotoGameUpdateView *player)
 {
-    if (PhotoGameEitherFlag(g_RuntimeGlobalStateOwner->captureActive,
-                            g_RuntimeGlobalStateOwner->gameplayLoadActive) != 0 ||
-        g_RuntimeGlobalStateOwner->capturedPhotoActive != 0)
+    if (PhotoGameEitherFlag(g_ActivePhotoGameTask->captureActive,
+                            g_ActivePhotoGameTask->gameplayLoadActive) != 0 ||
+        g_ActivePhotoGameTask->capturedPhotoActive != 0)
     {
         return 1;
     }
 
-    if (g_RuntimeGlobalStateOwner->photoTransitionActive != 0)
+    if (g_ActivePhotoGameTask->photoTransitionActive != 0)
     {
         if (PhotoGameInputMask(g_ControllerInputSlots[0].replayHistory.pressed, 2) != 0)
         {
@@ -369,7 +369,7 @@ i32 __fastcall PhotoGameUpdateView::OnUpdate(PhotoGameUpdateView *player)
 
 i32 __fastcall PhotoGameUpdateView::OnDrawPlayer(PhotoGameUpdateView *player)
 {
-    if (g_RuntimeGlobalStateOwner->gameplayLoadActive != 0)
+    if (g_ActivePhotoGameTask->gameplayLoadActive != 0)
     {
         return 1;
     }
@@ -640,7 +640,7 @@ i32 PhotoGameUpdateView::Update()
     case PHOTO_PLAYER_MODE_DEATH_TRANSITION:
         if (this->completionTimer >= 30)
         {
-            g_RuntimeGlobalStateOwner->playerDeathTransitionComplete = 1;
+            g_ActivePhotoGameTask->playerDeathTransitionComplete = 1;
             g_AnmGameSpeed = 1.0f;
         }
         break;
@@ -658,7 +658,7 @@ i32 PhotoGameUpdateView::Update()
         }
         else if (this->completionTimer == 30)
         {
-            g_RuntimeGlobalStateOwner->photoLimitTransitionComplete = 1;
+            g_ActivePhotoGameTask->photoLimitTransitionComplete = 1;
         }
         break;
     }

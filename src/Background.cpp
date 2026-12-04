@@ -714,13 +714,13 @@ i32 Background::UpdateStageObjectVms()
 i32 __fastcall Background::OnUpdate(Background *background)
 {
     if (BackgroundEitherFlag(
-            g_RuntimeGlobalStateOwner->captureActive,
-            g_RuntimeGlobalStateOwner->gameplayLoadActive) != 0 ||
-        g_RuntimeGlobalStateOwner->capturedPhotoActive != 0)
+            g_ActivePhotoGameTask->captureActive,
+            g_ActivePhotoGameTask->gameplayLoadActive) != 0 ||
+        g_ActivePhotoGameTask->capturedPhotoActive != 0)
     {
         return 1;
     }
-    if (g_RuntimeGlobalStateOwner->photoTransitionActive != 0)
+    if (g_ActivePhotoGameTask->photoTransitionActive != 0)
     {
         return 1;
     }
@@ -730,7 +730,7 @@ i32 __fastcall Background::OnUpdate(Background *background)
 // FUNCTION: TH095 0x00402BF0.
 i32 __fastcall Background::OnDrawHighPrio(Background *background)
 {
-    if (g_RuntimeGlobalStateOwner->gameplayLoadActive != 0)
+    if (g_ActivePhotoGameTask->gameplayLoadActive != 0)
     {
         return 1;
     }
@@ -740,7 +740,7 @@ i32 __fastcall Background::OnDrawHighPrio(Background *background)
 // FUNCTION: TH095 0x00402C20.
 i32 __fastcall Background::OnDrawLowPrio(Background *background)
 {
-    if (g_RuntimeGlobalStateOwner->gameplayLoadActive != 0)
+    if (g_ActivePhotoGameTask->gameplayLoadActive != 0)
     {
         return 1;
     }

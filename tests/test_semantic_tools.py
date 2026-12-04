@@ -248,13 +248,13 @@ class SemanticProtocolGuardTests(unittest.TestCase):
         )
         self.assertNotIn("TH095_MATCH_EXACT", state)
         self.assertNotIn("DIFFBUILD", state)
-        self.assertIn("offsetof(PhotoGameTaskView, flags) == 0xfc", state)
+        self.assertIn("offsetof(PhotoGameTask, flags) == 0xfc", state)
         extended = (ROOT / "src" / "EclExtended.cpp").read_text(
             encoding="utf-8"
         )
         self.assertNotIn("g_PhotoGlobalState->flags", extended)
         self.assertNotIn("TH095_PHOTO_GAME_TASK_FLAGS", extended)
-        self.assertIn("g_RuntimeGlobalStateOwner->photoTransitionActive", extended)
+        self.assertIn("g_ActivePhotoGameTask->photoTransitionActive", extended)
         camera = (ROOT / "src" / "PhotoCamera.cpp").read_text(encoding="utf-8")
         manifest = (ROOT / "config" / "match-units.toml").read_text(
             encoding="utf-8"
@@ -263,14 +263,14 @@ class SemanticProtocolGuardTests(unittest.TestCase):
         self.assertNotIn("struct PhotoGlobalStateView", camera)
         self.assertNotIn("unknownFlag0", camera)
         self.assertNotIn("unknownFlag2", camera)
-        self.assertIn("g_RuntimeGlobalStateOwner->captureActive", camera)
-        self.assertIn("g_RuntimeGlobalStateOwner->gameplayLoadActive", camera)
-        self.assertIn("g_RuntimeGlobalStateOwner->photoSoundSuppressed", camera)
+        self.assertIn("g_ActivePhotoGameTask->captureActive", camera)
+        self.assertIn("g_ActivePhotoGameTask->gameplayLoadActive", camera)
+        self.assertIn("g_ActivePhotoGameTask->photoSoundSuppressed", camera)
         self.assertNotIn(
             "?g_PhotoGlobalState@th095@@3PAUPhotoGlobalStateView@1@A", manifest
         )
         self.assertIn(
-            "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", manifest
+            "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", manifest
         )
 
     def test_photo_card_info_owner_guard_accepts_canonical_layout(self) -> None:

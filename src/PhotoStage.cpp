@@ -41,7 +41,7 @@ struct PhotoStageSaveLocals
 {
     f32 entryX;
     f32 photoX;
-    PhotoGameTaskView *globalState;
+    PhotoGameTask *globalState;
     Float3 entryPosition;
     Float3 photoPosition;
 };
@@ -86,19 +86,19 @@ static inline ResultBestShotRecordView *GetPhotoStageBestShotRecord(i32 index)
 }
 
 static __forceinline void ClearPhotoStageGlobalCaptureActive(
-    PhotoGameTaskView *state)
+    PhotoGameTask *state)
 {
     state->captureActive = 0;
 }
 
 static __forceinline void ClearPhotoStageGlobalCapturedPhotoActive(
-    PhotoGameTaskView *state)
+    PhotoGameTask *state)
 {
     state->capturedPhotoActive = 0;
 }
 
 static __forceinline void SetPhotoStageGlobalCapturedPhotoActive(
-    PhotoGameTaskView *state)
+    PhotoGameTask *state)
 {
     state->capturedPhotoActive = 1;
 }
@@ -411,10 +411,10 @@ static __forceinline void PhotoStageAccumulateCapturedScore(PhotoStageStateView 
 {
     if ((state->slots[state->capture.slot].scoreBreakdown.scoringFlags & PHOTO_SCORE_ENEMY) != 0)
     {
-        PhotoGameTaskView *globalState;
+        PhotoGameTask *globalState;
         i32 bgmFormatIndexLocal05 =
             state->slots[state->capture.slot].score;
-        globalState = g_RuntimeGlobalStateOwner;
+        globalState = g_ActivePhotoGameTask;
         globalState->score += bgmFormatIndexLocal05;
     }
 }
@@ -422,7 +422,7 @@ static __forceinline void PhotoStageAccumulateCapturedScore(PhotoStageStateView 
 static __forceinline void PhotoStagePublishSlowRate(PhotoStageStateView *state)
 {
     state->slots[state->capture.slot].slowRate =
-        GetPhotoStageBestShotRecord(g_RuntimeGlobalStateOwner->bestShotIndex)->slowRate =
+        GetPhotoStageBestShotRecord(g_ActivePhotoGameTask->bestShotIndex)->slowRate =
             100.0f -
             (f32)(g_Supervisor.lagNumerator / g_Supervisor.lagDenominator) * 100.0f;
 }
@@ -603,7 +603,7 @@ i32 PhotoStageStateView::Update()
 
                 // The capture texture needs a draw even when frameskip is enabled.
                 g_GameWindow.framesSinceRedraw = 99;
-                g_RuntimeGlobalStateOwner->resetFpsSample = 1;
+                g_ActivePhotoGameTask->resetFpsSample = 1;
                 this->flags &= ~PHOTO_STAGE_WAITING_FOR_TEXTURE;
             }
             else
@@ -696,9 +696,9 @@ i32 PhotoStageStateView::Update()
                 *reinterpret_cast<AnmVmId *>(&this->capturedPhotoVms[this->capture.slot]),
                 &resultDrawBacking012);
 
-            ClearPhotoStageGlobalCaptureActive(g_RuntimeGlobalStateOwner);
+            ClearPhotoStageGlobalCaptureActive(g_ActivePhotoGameTask);
             SetPhotoStageGlobalCapturedPhotoActive(
-                g_RuntimeGlobalStateOwner);
+                g_ActivePhotoGameTask);
         }
         else if (this->captureFrame == 2)
         {
@@ -709,14 +709,14 @@ i32 PhotoStageStateView::Update()
 
                 PhotoStageAccumulateCapturedScore(this);
 
-                if (g_RuntimeGlobalStateOwner->replayMode == REPLAY_MANAGER_RECORD)
+                if (g_ActivePhotoGameTask->replayMode == REPLAY_MANAGER_RECORD)
                 {
                     if (GetPhotoStageScoreEntry(
-                            g_RuntimeGlobalStateOwner->bestShotIndex)
+                            g_ActivePhotoGameTask->bestShotIndex)
                             ->attemptCount < 999999)
                     {
                         GetPhotoStageScoreEntry(
-                            g_RuntimeGlobalStateOwner->bestShotIndex)
+                            g_ActivePhotoGameTask->bestShotIndex)
                             ->attemptCount++;
                     }
 
@@ -741,67 +741,67 @@ i32 PhotoStageStateView::Update()
                     }
 
                     if (!GetPhotoStageScoreEntry(
-                             g_RuntimeGlobalStateOwner->bestShotIndex)
+                             g_ActivePhotoGameTask->bestShotIndex)
                              ->flagBits.bestShotLocked &&
                         this->slots[this->capture.slot].score >
                             GetPhotoStageScoreEntry(
-                                g_RuntimeGlobalStateOwner->bestShotIndex)
+                                g_ActivePhotoGameTask->bestShotIndex)
                                 ->scoreBreakdown.finalScore)
                     {
                         memcpy(
                             &GetPhotoStageScoreEntry(
-                                 g_RuntimeGlobalStateOwner->bestShotIndex)
+                                 g_ActivePhotoGameTask->bestShotIndex)
                                  ->scoreBreakdown,
                             &this->slots[this->capture.slot].scoreBreakdown,
                             sizeof(PhotoScoreBreakdownView));
                         g_ResultSaveData->UpdateBestShotRecord(
-                            g_RuntimeGlobalStateOwner->bestShotIndex);
+                            g_ActivePhotoGameTask->bestShotIndex);
 
                         GetPhotoStageBestShotRecord(
-                            g_RuntimeGlobalStateOwner->bestShotIndex)->valid = 1;
+                            g_ActivePhotoGameTask->bestShotIndex)->valid = 1;
                         GetPhotoStageBestShotRecord(
-                            g_RuntimeGlobalStateOwner->bestShotIndex)->magic =
+                            g_ActivePhotoGameTask->bestShotIndex)->magic =
                             0x53545342;
                         GetPhotoStageBestShotRecord(
-                            g_RuntimeGlobalStateOwner->bestShotIndex)->width =
+                            g_ActivePhotoGameTask->bestShotIndex)->width =
                             (u16)this->capture.width;
                         GetPhotoStageBestShotRecord(
-                            g_RuntimeGlobalStateOwner->bestShotIndex)->height =
+                            g_ActivePhotoGameTask->bestShotIndex)->height =
                             (u16)this->capture.height;
                         GetPhotoStageBestShotRecord(
-                            g_RuntimeGlobalStateOwner->bestShotIndex)->score =
+                            g_ActivePhotoGameTask->bestShotIndex)->score =
                                 this->slots[this->capture.slot]
                                     .score;
                         GetPhotoStageBestShotRecord(
-                            g_RuntimeGlobalStateOwner->bestShotIndex)->group =
+                            g_ActivePhotoGameTask->bestShotIndex)->group =
                                 (u16)(g_SelectedScene->group + 1);
                         GetPhotoStageBestShotRecord(
-                            g_RuntimeGlobalStateOwner->bestShotIndex)->scene =
+                            g_ActivePhotoGameTask->bestShotIndex)->scene =
                                 (u16)(g_SelectedScene->scene + 1);
                         GetPhotoStageBestShotRecord(
-                            g_RuntimeGlobalStateOwner->bestShotIndex)->payloadFormat =
+                            g_ActivePhotoGameTask->bestShotIndex)->payloadFormat =
                             RESULT_BEST_SHOT_PAYLOAD_COMMENT_AND_COMPRESSED_PIXELS;
                         GetPhotoStageBestShotRecord(
-                            g_RuntimeGlobalStateOwner->bestShotIndex)->version =
+                            g_ActivePhotoGameTask->bestShotIndex)->version =
                             0x102;
                         GetPhotoStageBestShotRecord(
-                            g_RuntimeGlobalStateOwner->bestShotIndex)
+                            g_ActivePhotoGameTask->bestShotIndex)
                             ->componentCount =
                             (u8)((this->anm->textures
                                       [this->capture.slot]
                                           .bytesPerPixel == 4) +
                                 2);
                         GetPhotoStageScoreEntry(
-                            g_RuntimeGlobalStateOwner->bestShotIndex)->bestShotSlowRate =
+                            g_ActivePhotoGameTask->bestShotIndex)->bestShotSlowRate =
                             this->slots[this->capture.slot].slowRate;
                         GetPhotoStageScoreEntry(
-                            g_RuntimeGlobalStateOwner->bestShotIndex)->captureTime =
+                            g_ActivePhotoGameTask->bestShotIndex)->captureTime =
                             this->slots[this->capture.slot].timestamp;
                         if (g_PhotoCardInfo != NULL)
                         {
                             strcpy(
                                 GetPhotoStageBestShotRecord(
-                                    g_RuntimeGlobalStateOwner->bestShotIndex)
+                                    g_ActivePhotoGameTask->bestShotIndex)
                                     ->comment,
                                 g_PhotoCardInfo->text);
                         }
@@ -809,7 +809,7 @@ i32 PhotoStageStateView::Update()
                         {
                             memset(
                                 GetPhotoStageBestShotRecord(
-                                    g_RuntimeGlobalStateOwner->bestShotIndex)
+                                    g_ActivePhotoGameTask->bestShotIndex)
                                     ->comment,
                                 0, 0x50);
                         }
@@ -817,13 +817,13 @@ i32 PhotoStageStateView::Update()
                         if (this->capture.slot != 10)
                         {
                             GetPhotoStageBestShotRecord(
-                                g_RuntimeGlobalStateOwner->bestShotIndex)
+                                g_ActivePhotoGameTask->bestShotIndex)
                                 ->photoIndex = this->capture.slot;
                         }
                         else
                         {
                             GetPhotoStageBestShotRecord(
-                                g_RuntimeGlobalStateOwner->bestShotIndex)
+                                g_ActivePhotoGameTask->bestShotIndex)
                                 ->photoIndex = -1;
                             this->CapturePhotoPixels(
                                 this->capture.slot);
@@ -867,7 +867,7 @@ i32 PhotoStageStateView::Update()
             }
 
             ClearPhotoStageGlobalCapturedPhotoActive(
-                g_RuntimeGlobalStateOwner);
+                g_ActivePhotoGameTask);
             this->flags &= ~PHOTO_STAGE_CAPTURING;
         }
 
@@ -953,7 +953,7 @@ i32 PhotoStageStateView::Update()
 
 i32 __fastcall UpdatePhotoStage(PhotoStageStateView *stage)
 {
-    if (g_RuntimeGlobalStateOwner->gameplayLoadActive != 0)
+    if (g_ActivePhotoGameTask->gameplayLoadActive != 0)
     {
         return 1;
     }
@@ -972,7 +972,7 @@ i32 PhotoStageStateView::SavePhoto(
     }
 
     this->flags |= PHOTO_STAGE_CAPTURING;
-    locals.globalState = g_RuntimeGlobalStateOwner;
+    locals.globalState = g_ActivePhotoGameTask;
     locals.globalState->captureActive = 1;
     this->captureFrame = 0;
     *this->GetCapturePosition() = *position;
@@ -1021,16 +1021,16 @@ i32 PhotoStageStateView::CapturePhotoPixels(i32 photoIndex)
     locals.allocationSize =
         GetPhotoStagePixelCount(
             (u32)g_ResultSaveData
-                ->bestShotRecords[g_RuntimeGlobalStateOwner->bestShotIndex]
+                ->bestShotRecords[g_ActivePhotoGameTask->bestShotIndex]
                 .width,
             (u32)g_ResultSaveData
-                ->bestShotRecords[g_RuntimeGlobalStateOwner->bestShotIndex]
+                ->bestShotRecords[g_ActivePhotoGameTask->bestShotIndex]
                 .height) *
         (u32)g_ResultSaveData
-            ->bestShotRecords[g_RuntimeGlobalStateOwner->bestShotIndex]
+            ->bestShotRecords[g_ActivePhotoGameTask->bestShotIndex]
             .componentCount;
     locals.record = &g_ResultSaveData
-        ->bestShotRecords[g_RuntimeGlobalStateOwner->bestShotIndex];
+        ->bestShotRecords[g_ActivePhotoGameTask->bestShotIndex];
     locals.record->pixelData =
         reinterpret_cast<u8 *>(malloc(locals.allocationSize));
 
@@ -1040,16 +1040,16 @@ i32 PhotoStageStateView::CapturePhotoPixels(i32 photoIndex)
     locals.surface->LockRect(&locals.lockedRect, NULL, 0);
 
     locals.destination = g_ResultSaveData
-        ->bestShotRecords[g_RuntimeGlobalStateOwner->bestShotIndex]
+        ->bestShotRecords[g_ActivePhotoGameTask->bestShotIndex]
         .pixelData;
     if (g_ResultSaveData
-            ->bestShotRecords[g_RuntimeGlobalStateOwner->bestShotIndex]
+            ->bestShotRecords[g_ActivePhotoGameTask->bestShotIndex]
             .componentCount == 3)
     {
         for (locals.y = 0;
              locals.y <
                  (i32)g_ResultSaveData
-                     ->bestShotRecords[g_RuntimeGlobalStateOwner->bestShotIndex]
+                     ->bestShotRecords[g_ActivePhotoGameTask->bestShotIndex]
                      .height;
              locals.y++)
         {
@@ -1059,7 +1059,7 @@ i32 PhotoStageStateView::CapturePhotoPixels(i32 photoIndex)
             for (locals.x = 0;
                  locals.x <
                      (i32)g_ResultSaveData
-                         ->bestShotRecords[g_RuntimeGlobalStateOwner->bestShotIndex]
+                         ->bestShotRecords[g_ActivePhotoGameTask->bestShotIndex]
                          .width;
                  locals.x++, locals.source += 4, locals.destination += 3)
             {
@@ -1074,7 +1074,7 @@ i32 PhotoStageStateView::CapturePhotoPixels(i32 photoIndex)
         for (locals.y = 0;
              locals.y <
                  (i32)g_ResultSaveData
-                     ->bestShotRecords[g_RuntimeGlobalStateOwner->bestShotIndex]
+                     ->bestShotRecords[g_ActivePhotoGameTask->bestShotIndex]
                      .height;
              locals.y++)
         {
@@ -1084,7 +1084,7 @@ i32 PhotoStageStateView::CapturePhotoPixels(i32 photoIndex)
             for (locals.x = 0;
                  locals.x <
                      (i32)g_ResultSaveData
-                         ->bestShotRecords[g_RuntimeGlobalStateOwner->bestShotIndex]
+                         ->bestShotRecords[g_ActivePhotoGameTask->bestShotIndex]
                          .width;
                  locals.x++, locals.source += 2, locals.destination += 2)
             {

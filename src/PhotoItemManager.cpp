@@ -186,7 +186,7 @@ i32 PhotoItemManagerView::Update()
             {
                 AddFixedItemCameraCharge(g_RuntimePlayerOwner);
             }
-            if (g_RuntimeGlobalStateOwner->photoSoundSuppressed == 0)
+            if (g_ActivePhotoGameTask->photoSoundSuppressed == 0)
             {
                 g_SoundPlayer.PlaySoundPositionedByIdx(
                     SOUND_ITEM, locals.item->position.x);
@@ -223,12 +223,12 @@ i32 PhotoItemManagerView::Draw()
 i32 __fastcall PhotoItemManagerView::OnUpdate(PhotoItemManagerView *manager)
 {
     if (ItemEitherFlag(
-            g_RuntimeGlobalStateOwner->captureActive,
-            g_RuntimeGlobalStateOwner->gameplayLoadActive) != 0)
+            g_ActivePhotoGameTask->captureActive,
+            g_ActivePhotoGameTask->gameplayLoadActive) != 0)
     {
         return 1;
     }
-    if (g_RuntimeGlobalStateOwner->photoTransitionActive != 0)
+    if (g_ActivePhotoGameTask->photoTransitionActive != 0)
     {
         return 1;
     }
@@ -237,7 +237,7 @@ i32 __fastcall PhotoItemManagerView::OnUpdate(PhotoItemManagerView *manager)
 
 i32 __fastcall PhotoItemManagerView::OnDraw(PhotoItemManagerView *manager)
 {
-    if (g_RuntimeGlobalStateOwner->gameplayLoadActive != 0)
+    if (g_ActivePhotoGameTask->gameplayLoadActive != 0)
     {
         return 1;
     }

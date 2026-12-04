@@ -1381,7 +1381,7 @@ frame-10/frame-35 `SetInterrupt` operations changes the body extent to
 This still does **not** satisfy the same-operation/repeated-target promotion
 rule.  Exact ECL integer/float operand resolvers independently read the same
 `camera.photoIndex @ +0x29E4` field with ordinary four-byte compiler result
-homes, while exact `PhotoGameTaskView::Update/DrawHud` read the same counter
+homes, while exact `PhotoGameTask::Update/DrawHud` read the same counter
 through ordinary field/aggregate copies; none repeats the eight-byte getter
 phase.  Treat frame-10 `GetPhotoIndex()` as the current unique zero-diff owner
 hypothesis, not accepted provenance.

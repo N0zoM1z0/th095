@@ -2940,7 +2940,7 @@ def check_supervisor_fps_boundary(overrides: dict[str, str] | None = None) -> No
                  "else if (g_FpsClockAnomalyCount == 4)",
                  "g_GameWindow.performanceFrequency.QuadPart = 0;",
                  "if (this->currentFps > 57.0f)",
-                 "g_RuntimeGlobalStateOwner->resetFpsSample = 0;",
+                 "g_ActivePhotoGameTask->resetFpsSample = 0;",
                  "this->fpsFrameCount = 0;"):
         if fact not in sampler:
             fail(f"FPS sampler lost its target transition: {fact}")
@@ -3506,14 +3506,14 @@ def check_photo_game_task_ecl_owner() -> None:
         fail("canonical PhotoGameTask.hpp must not select a build-profile layout")
     if any(name in mode_header for name in PROFILE_NAMES):
         fail("ReplayManagerMode.hpp must be profile-independent")
-    if len(re.findall(r"\bstruct\s+PhotoGameTaskView\s*\{", header)) != 1:
+    if len(re.findall(r"\bstruct\s+PhotoGameTask\s*\{", header)) != 1:
         fail("PhotoGameTask.hpp must define exactly one canonical task owner")
     required_layout = (
-        "sizeof(PhotoGameTaskView) == 0x124",
-        "offsetof(PhotoGameTaskView, flags) == 0xfc",
-        "offsetof(PhotoGameTaskView, completion) == 0x104",
-        "offsetof(PhotoGameTaskView, completion.completionActive) == 0x104",
-        "offsetof(PhotoGameTaskView, completion.timer) == 0x108",
+        "sizeof(PhotoGameTask) == 0x124",
+        "offsetof(PhotoGameTask, flags) == 0xfc",
+        "offsetof(PhotoGameTask, completion) == 0x104",
+        "offsetof(PhotoGameTask, completion.hudEnabled) == 0x104",
+        "offsetof(PhotoGameTask, completion.timer) == 0x108",
         "ReplayManagerMode replayMode",
     )
     for fact in required_layout:
@@ -3534,9 +3534,9 @@ def check_photo_game_task_ecl_owner() -> None:
         if retired in camera or retired in manifest:
             fail(f"PhotoCamera restored duplicate global-state projection: {retired}")
     for fact in (
-        "g_RuntimeGlobalStateOwner->captureActive",
-        "g_RuntimeGlobalStateOwner->gameplayLoadActive",
-        "g_RuntimeGlobalStateOwner->photoSoundSuppressed",
+        "g_ActivePhotoGameTask->captureActive",
+        "g_ActivePhotoGameTask->gameplayLoadActive",
+        "g_ActivePhotoGameTask->photoSoundSuppressed",
     ):
         if fact not in camera:
             fail(f"PhotoCamera lost canonical PhotoGameTask access: {fact}")
@@ -3575,7 +3575,7 @@ def check_photo_game_task_ecl_owner() -> None:
             row for row in units[name]["relocations"] if row["target"] == 0x004BDEC8
         ]
         if not task_refs or any(
-            row["symbol"] != "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A"
+            row["symbol"] != "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A"
             for row in task_refs
         ):
             fail(f"{name} lost the active task slot")

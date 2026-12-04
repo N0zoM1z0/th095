@@ -38,7 +38,7 @@ struct AnmManager;
 struct AnmLoaded;
 struct Float3;
 struct FrontEndControllerView;
-struct PhotoGameTaskView;
+struct PhotoGameTask;
 struct DummyMidiTimer;
 
 // Supervisor storage/API is declared once in SupervisorRuntime.hpp.

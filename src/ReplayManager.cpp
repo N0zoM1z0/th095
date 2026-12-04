@@ -120,7 +120,7 @@ ZunResult ReplayManager::Initialize(i32 mode, char *path)
         this->activeInputData->scene =
             static_cast<i8>(g_SelectedScene->scene);
         memcpy(this->activeInputData->globalStateSnapshot,
-               &g_RuntimeGlobalStateOwner->runtimeConfig,
+               &g_ActivePhotoGameTask->runtimeConfig,
                sizeof(this->activeInputData->globalStateSnapshot));
         this->activeInputData->rngSeed = g_Rng.seed;
     }
@@ -141,7 +141,7 @@ ZunResult ReplayManager::Initialize(i32 mode, char *path)
         g_SelectedScene =
             g_SceneGroups[this->activeInputData->level] +
             this->activeInputData->scene;
-        memcpy(&g_RuntimeGlobalStateOwner->runtimeConfig,
+        memcpy(&g_ActivePhotoGameTask->runtimeConfig,
                this->activeInputData->globalStateSnapshot,
                sizeof(this->activeInputData->globalStateSnapshot));
     }
@@ -528,7 +528,7 @@ ChainCallbackResult ReplayManager::ProcessFrame()
 
 ChainCallbackResult ReplayManager::OnUpdate(ReplayManager *replayManager)
 {
-    if (g_RuntimeGlobalStateOwner->gameplayLoadActive)
+    if (g_ActivePhotoGameTask->gameplayLoadActive)
     {
         return CHAIN_CALLBACK_RESULT_CONTINUE;
     }
@@ -537,7 +537,7 @@ ChainCallbackResult ReplayManager::OnUpdate(ReplayManager *replayManager)
 
 ChainCallbackResult ReplayManager::OnDraw(ReplayManager *replayManager)
 {
-    if (g_RuntimeGlobalStateOwner->gameplayLoadActive)
+    if (g_ActivePhotoGameTask->gameplayLoadActive)
     {
         return CHAIN_CALLBACK_RESULT_CONTINUE;
     }

@@ -99,7 +99,7 @@ i32 Supervisor::UpdateSceneState()
                 this->photoGameTask->Destroy();
                 this->photoGameTask = NULL;
                 this->flags.restartPhotoGame = 1;
-                this->photoGameTask = PhotoGameTaskView::Create(REPLAY_MANAGER_RECORD);
+                this->photoGameTask = PhotoGameTask::Create(REPLAY_MANAGER_RECORD);
                 if (this->photoGameTask == NULL)
                 {
                     goto failure;
@@ -108,12 +108,12 @@ i32 Supervisor::UpdateSceneState()
                 break;
 
             case SUPERVISOR_STATE_RESTART_PHOTO_GAME:
-                locals.resultMode = g_RuntimeGlobalStateOwner->replayMode;
+                locals.resultMode = g_ActivePhotoGameTask->replayMode;
                 g_Supervisor.flags.resultRestartActive = 1;
                 this->photoGameTask->Destroy();
                 this->photoGameTask = NULL;
                 this->photoGameTask =
-                    PhotoGameTaskView::Create(locals.resultMode);
+                    PhotoGameTask::Create(locals.resultMode);
                 if (this->photoGameTask == NULL)
                 {
                     goto failure;

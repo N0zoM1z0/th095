@@ -99,11 +99,11 @@ i32 AnmManager::UpdateVms()
     while (vm != NULL)
     {
         next = vm->next;
-        if (g_RuntimeGlobalStateOwner != NULL && !vm->bypassPhotoGameSuppression &&
-            (AnmUpdateEitherFlag((i32)g_RuntimeGlobalStateOwner->captureActive,
-                                 g_RuntimeGlobalStateOwner->gameplayLoadActive) != 0 ||
-             g_RuntimeGlobalStateOwner->capturedPhotoActive != 0 ||
-             g_RuntimeGlobalStateOwner->photoTransitionActive != 0))
+        if (g_ActivePhotoGameTask != NULL && !vm->bypassPhotoGameSuppression &&
+            (AnmUpdateEitherFlag((i32)g_ActivePhotoGameTask->captureActive,
+                                 g_ActivePhotoGameTask->gameplayLoadActive) != 0 ||
+             g_ActivePhotoGameTask->capturedPhotoActive != 0 ||
+             g_ActivePhotoGameTask->photoTransitionActive != 0))
         {
             goto addToDrawLayer;
         }
@@ -139,9 +139,9 @@ i32 AnmManager::DrawLayer(i32 layer)
     vm = this->drawLayerHeads[layer].nextInDrawLayer;
     while (vm != NULL)
     {
-        if (g_RuntimeGlobalStateOwner != NULL &&
+        if (g_ActivePhotoGameTask != NULL &&
             vm->bypassPhotoGameSuppression == 0 &&
-            g_RuntimeGlobalStateOwner->gameplayLoadActive != 0)
+            g_ActivePhotoGameTask->gameplayLoadActive != 0)
         {
         }
         else if (!vm->pendingDeletion)

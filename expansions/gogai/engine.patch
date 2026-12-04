@@ -199,7 +199,7 @@
  #ifndef DIFFBUILD
 @@ -643,6 +644,8 @@
  
- PhotoGameTaskView::~PhotoGameTaskView()
+ PhotoGameTask::~PhotoGameTask()
  {
 +    // Release fan-owned freeze state and ghosts before native subsystems.
 +    GogaiSakuyaReset(NULL, NULL);

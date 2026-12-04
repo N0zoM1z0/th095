@@ -275,7 +275,7 @@ ChainCallbackResult FrontEndControllerView::Update()
             }
             g_Supervisor.StopReplayScan();
             g_Supervisor.photoGameTask =
-                PhotoGameTaskView::Create(REPLAY_MANAGER_RECORD);
+                PhotoGameTask::Create(REPLAY_MANAGER_RECORD);
             if (g_Supervisor.photoGameTask == NULL)
             {
                 g_Supervisor.requestedSceneState = SUPERVISOR_STATE_EXIT;
@@ -287,7 +287,7 @@ ChainCallbackResult FrontEndControllerView::Update()
         }
         if (this->transitionReady != 0)
         {
-            if (g_RuntimeGlobalStateOwner->gameplayLoadFailed)
+            if (g_ActivePhotoGameTask->gameplayLoadFailed)
             {
                 g_Supervisor.requestedSceneState = SUPERVISOR_STATE_EXIT;
                 break;
@@ -322,7 +322,7 @@ ChainCallbackResult FrontEndControllerView::Update()
             }
             g_Supervisor.StopReplayScan();
             g_Supervisor.photoGameTask =
-                PhotoGameTaskView::Create(REPLAY_MANAGER_PLAYBACK);
+                PhotoGameTask::Create(REPLAY_MANAGER_PLAYBACK);
             if (g_Supervisor.photoGameTask == NULL)
             {
                 g_Supervisor.requestedSceneState = SUPERVISOR_STATE_EXIT;
@@ -334,7 +334,7 @@ ChainCallbackResult FrontEndControllerView::Update()
         }
         if (this->transitionReady != 0)
         {
-            if (g_RuntimeGlobalStateOwner->gameplayLoadFailed)
+            if (g_ActivePhotoGameTask->gameplayLoadFailed)
             {
                 g_Supervisor.requestedSceneState = SUPERVISOR_STATE_EXIT;
                 break;

@@ -173,10 +173,10 @@ ChainCallbackResult PhotoFrontManager::Update()
 {
     PhotoFrontUpdateLocals locals;
 
-    if (g_RuntimeGlobalStateOwner->completion.completionActive != 0)
+    if (g_ActivePhotoGameTask->completion.hudEnabled != 0)
     {
         locals.displayedTime =
-            static_cast<i32>(g_RuntimeGlobalStateOwner->completion.timer) / 60;
+            static_cast<i32>(g_ActivePhotoGameTask->completion.timer) / 60;
         if (locals.displayedTime >= 1000)
         {
             locals.displayedTime = 999;
@@ -196,7 +196,7 @@ ChainCallbackResult PhotoFrontManager::Update()
         else
         {
             locals.displayedTime = static_cast<i32>(
-                (static_cast<f32>(g_RuntimeGlobalStateOwner->completion.timer) -
+                (static_cast<f32>(g_ActivePhotoGameTask->completion.timer) -
                  locals.displayedTime * 60.0f) *
                 100.0f / 60.0f);
         }
@@ -234,12 +234,12 @@ ChainCallbackResult PhotoFrontManager::Update()
             this->vms[5].color1.a = (u8)locals.alpha;
         }
 
-        if (g_RuntimeGlobalStateOwner->completion.timer > 0)
+        if (g_ActivePhotoGameTask->completion.timer > 0)
         {
             locals.nextSecond =
-                (static_cast<i32>(g_RuntimeGlobalStateOwner->completion.timer) + 1) /
+                (static_cast<i32>(g_ActivePhotoGameTask->completion.timer) + 1) /
                 60;
-            if (static_cast<i32>(g_RuntimeGlobalStateOwner->completion.timer) / 60 <
+            if (static_cast<i32>(g_ActivePhotoGameTask->completion.timer) / 60 <
                     10 &&
                 locals.nextSecond >= 10)
             {
@@ -251,7 +251,7 @@ ChainCallbackResult PhotoFrontManager::Update()
                 this->vms[5].pendingInterrupt = PHOTO_FRONT_TIMER_TEN_SECOND_INTERRUPT;
             }
             else if (
-                static_cast<i32>(g_RuntimeGlobalStateOwner->completion.timer) / 60 <
+                static_cast<i32>(g_ActivePhotoGameTask->completion.timer) / 60 <
                     5 &&
                 locals.nextSecond >= 5)
             {
@@ -284,7 +284,7 @@ ChainCallbackResult PhotoFrontManager::Draw()
 
 ChainCallbackResult __fastcall PhotoFrontManager::OnUpdate(void *argument)
 {
-    if (g_RuntimeGlobalStateOwner->gameplayLoadActive != 0)
+    if (g_ActivePhotoGameTask->gameplayLoadActive != 0)
     {
         return CHAIN_CALLBACK_RESULT_CONTINUE;
     }
@@ -293,7 +293,7 @@ ChainCallbackResult __fastcall PhotoFrontManager::OnUpdate(void *argument)
 
 ChainCallbackResult __fastcall PhotoFrontManager::OnDraw(void *argument)
 {
-    if (g_RuntimeGlobalStateOwner->gameplayLoadActive != 0)
+    if (g_ActivePhotoGameTask->gameplayLoadActive != 0)
     {
         return CHAIN_CALLBACK_RESULT_CONTINUE;
     }

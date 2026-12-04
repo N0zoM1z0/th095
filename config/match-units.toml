@@ -5084,8 +5084,8 @@ relocations = [
   { offset = 0x314C, type = "REL32", symbol = "?InitializeContext@PhotoEnemyEclManagerView@th095@@QAEHPAUEnemyEclContext@2@F@Z", target = 0x00408DE0 },
   { offset = 0x319E, type = "REL32", symbol = "?ResolveInt@EclOperands@th095@@YIHPAUPhotoEnemyView@2@H@Z", target = 0x0040FAE0 },
   { offset = 0x31FE, type = "REL32", symbol = "?ResolveInt@EclOperands@th095@@YIHPAUPhotoEnemyView@2@H@Z", target = 0x0040FAE0 },
-  { offset = 0x3217, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
-  { offset = 0x3229, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
+  { offset = 0x3217, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
+  { offset = 0x3229, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0x327E, type = "REL32", symbol = "?ResolveInt@EclOperands@th095@@YIHPAUPhotoEnemyView@2@H@Z", target = 0x0040FAE0 },
   { offset = 0x32AC, type = "REL32", symbol = "?ResolveInt@EclOperands@th095@@YIHPAUPhotoEnemyView@2@H@Z", target = 0x0040FAE0 },
   { offset = 0x32F0, type = "REL32", symbol = "?ResolveInt@EclOperands@th095@@YIHPAUPhotoEnemyView@2@H@Z", target = 0x0040FAE0 },
@@ -5153,8 +5153,8 @@ relocations = [
   { offset = 0x3F45, type = "REL32", symbol = "?ResolveInt@EclOperands@th095@@YIHPAUPhotoEnemyView@2@H@Z", target = 0x0040FAE0 },
   { offset = 0x3F9B, type = "REL32", symbol = "?ResolveInt@EclOperands@th095@@YIHPAUPhotoEnemyView@2@H@Z", target = 0x0040FAE0 },
   { offset = 0x3FB5, type = "DIR32", symbol = "?g_RuntimePlayerOwner@th095@@3PAUPhotoGameUpdateView@1@A", target = 0x004C4E70 },
-  { offset = 0x3FDE, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
-  { offset = 0x3FED, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
+  { offset = 0x3FDE, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
+  { offset = 0x3FED, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0x4012, type = "REL32", symbol = "?ResolveInt@EclOperands@th095@@YIHPAUPhotoEnemyView@2@H@Z", target = 0x0040FAE0 },
   { offset = 0x4063, type = "REL32", symbol = "?ResolveInt@EclOperands@th095@@YIHPAUPhotoEnemyView@2@H@Z", target = 0x0040FAE0 },
   { offset = 0x40BB, type = "DIR32", symbol = "?g_PhotoBulletManager@th095@@3PAUPhotoBulletManagerView@1@A", target = 0x004BDD98 },
@@ -5173,7 +5173,7 @@ relocations = [
   { offset = 0x4135, type = "REL32", symbol = "?PlaySoundByIdx@SoundPlayer@th095@@QAEXW4SoundIdx@2@H@Z", target = 0x00438F20 },
   { offset = 0x4150, type = "DIR32", symbol = "?g_PhotoBulletManager@th095@@3PAUPhotoBulletManagerView@1@A", target = 0x004BDD98 },
   { offset = 0x415B, type = "REL32", symbol = "?CreateVmAtWorld@WorldVmSpawnEmission@EclRunHigh@th095@@QAE?AUPhotoEnemyAnmVmIdStorage@3@HPAUFloat3@3@@Z", target = 0x00445060 },
-  { offset = 0x416B, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
+  { offset = 0x416B, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0x4187, type = "DIR32", symbol = "?g_AnmManager@th095@@3PAUAnmManager@1@A", target = 0x004CA1B8 },
   { offset = 0x418C, type = "REL32", symbol = "?GetVm@EclAnmHandleEmission@th095@@QAEPAUAnmVm@2@H@Z", target = 0x00445110 },
   { offset = 0x41A3, type = "DIR32", symbol = "?g_PhotoEnemyManager@th095@@3PAUPhotoEnemyManagerView@1@A", target = 0x004BDDC0 },
@@ -6232,19 +6232,19 @@ relocations = [
   { offset = 0x117, type = "DIR32", symbol = "?g_GameWindow@th095@@3UGameWindow@1@A", target = 0x004C45E8, addend = 0x3C },
   { offset = 0x11D, type = "DIR32", symbol = "?g_FpsClockAnomalyCount@th095@@3HA", target = 0x004C4E2C, addend = 0x0 },
   { offset = 0x129, type = "DIR32", symbol = "?g_FpsClockAnomalyCount@th095@@3HA", target = 0x004C4E2C, addend = 0x0 },
-  { offset = 0x133, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
-  { offset = 0x140, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
-  { offset = 0x158, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
-  { offset = 0x16C, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
-  { offset = 0x184, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
-  { offset = 0x19C, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
-  { offset = 0x1AF, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
+  { offset = 0x133, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
+  { offset = 0x140, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
+  { offset = 0x158, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
+  { offset = 0x16C, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
+  { offset = 0x184, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
+  { offset = 0x19C, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
+  { offset = 0x1AF, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0x1CC, type = "DIR32", symbol = "__real@404e000000000000", target = 0x004960C8 },
   { offset = 0x1E4, type = "DIR32", symbol = "__real@42640000", target = 0x004960C0 },
   { offset = 0x1FA, type = "DIR32", symbol = "__real@404e000000000000", target = 0x004960C8 },
-  { offset = 0x226, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
-  { offset = 0x22F, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
-  { offset = 0x240, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
+  { offset = 0x226, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
+  { offset = 0x22F, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
+  { offset = 0x240, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
 ]
 
 [units.main-finalize-frame]
@@ -6378,7 +6378,7 @@ target_address = 0x00423D00
 size = 0x59
 relocations = [
   { offset = 0x1D, type = "REL32", symbol = "?Destroy@FrontEndControllerView@th095@@QAEXXZ", target = 0x00445DE0 },
-  { offset = 0x44, type = "REL32", symbol = "?Destroy@PhotoGameTaskView@th095@@QAEXXZ", target = 0x004180A0 },
+  { offset = 0x44, type = "REL32", symbol = "?Destroy@PhotoGameTask@th095@@QAEXXZ", target = 0x004180A0 },
 ]
 
 # UpdateSceneState owns a 0x3AA-byte authored body and three immediately
@@ -6406,16 +6406,16 @@ relocations = [
   { offset = 0x16D, type = "REL32", symbol = "?Destroy@FrontEndControllerView@th095@@QAEXXZ", target = 0x00445DE0 },
   { offset = 0x197, type = "REL32", symbol = "?Destroy@FrontEndControllerView@th095@@QAEXXZ", target = 0x00445DE0 },
   { offset = 0x1D2, type = "DIR32", symbol = "$L90275", target = 0x004262D2 },
-  { offset = 0x1E0, type = "REL32", symbol = "?Destroy@PhotoGameTaskView@th095@@QAEXXZ", target = 0x004180A0 },
-  { offset = 0x217, type = "REL32", symbol = "?Destroy@PhotoGameTaskView@th095@@QAEXXZ", target = 0x004180A0 },
+  { offset = 0x1E0, type = "REL32", symbol = "?Destroy@PhotoGameTask@th095@@QAEXXZ", target = 0x004180A0 },
+  { offset = 0x217, type = "REL32", symbol = "?Destroy@PhotoGameTask@th095@@QAEXXZ", target = 0x004180A0 },
   { offset = 0x233, type = "REL32", symbol = "?Create@FrontEndControllerView@th095@@SIPAU12@H@Z", target = 0x00445CC0 },
-  { offset = 0x265, type = "REL32", symbol = "?Destroy@PhotoGameTaskView@th095@@QAEXXZ", target = 0x004180A0 },
-  { offset = 0x290, type = "REL32", symbol = "?Create@PhotoGameTaskView@th095@@SIPAU12@H@Z", target = 0x00417F80 },
-  { offset = 0x2BC, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
+  { offset = 0x265, type = "REL32", symbol = "?Destroy@PhotoGameTask@th095@@QAEXXZ", target = 0x004180A0 },
+  { offset = 0x290, type = "REL32", symbol = "?Create@PhotoGameTask@th095@@SIPAU12@W4ReplayManagerMode@2@@Z", target = 0x00417F80 },
+  { offset = 0x2BC, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0x2CB, type = "DIR32", symbol = "?g_Supervisor@th095@@3USupervisor@1@A", target = 0x004C4670, addend = 0x444 },
   { offset = 0x2D7, type = "DIR32", symbol = "?g_Supervisor@th095@@3USupervisor@1@A", target = 0x004C4670, addend = 0x444 },
-  { offset = 0x2E5, type = "REL32", symbol = "?Destroy@PhotoGameTaskView@th095@@QAEXXZ", target = 0x004180A0 },
-  { offset = 0x2FA, type = "REL32", symbol = "?Create@PhotoGameTaskView@th095@@SIPAU12@H@Z", target = 0x00417F80 },
+  { offset = 0x2E5, type = "REL32", symbol = "?Destroy@PhotoGameTask@th095@@QAEXXZ", target = 0x004180A0 },
+  { offset = 0x2FA, type = "REL32", symbol = "?Create@PhotoGameTask@th095@@SIPAU12@W4ReplayManagerMode@2@@Z", target = 0x00417F80 },
   { offset = 0x328, type = "REL32", symbol = "?ReleaseGameManagers@Supervisor@th095@@QAEXXZ", target = 0x00423D00 },
   { offset = 0x341, type = "DIR32", symbol = "__imp__LeaveCriticalSection@4", target = 0x0049505C },
   { offset = 0x388, type = "DIR32", symbol = "__imp__LeaveCriticalSection@4", target = 0x0049505C },
@@ -7163,7 +7163,7 @@ relocations = [
   { offset = 0x11E, type = "REL32", symbol = "?MarkVmForDeletion@AnmManager@th095@@QAEXUAnmVmId@2@@Z", target = 0x004451B0 },
   { offset = 0x14A, type = "DIR32", symbol = "?g_AnmManager@th095@@3PAUAnmManager@1@A", target = 0x004CA1B8 },
   { offset = 0x14F, type = "REL32", symbol = "?MarkVmForDeletion@AnmManager@th095@@QAEXUAnmVmId@2@@Z", target = 0x004451B0 },
-  { offset = 0x165, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
+  { offset = 0x165, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0x17C, type = "DIR32", symbol = "?g_SoundPlayer@th095@@3VSoundPlayer@1@A", target = 0x004C4EE8 },
   { offset = 0x181, type = "REL32", symbol = "?PlaySoundByIdx@SoundPlayer@th095@@QAEXW4SoundIdx@2@H@Z", target = 0x00438F20 },
 ]
@@ -7277,7 +7277,7 @@ relocations = [
   { offset = 0x274, type = "DIR32", symbol = "?g_AnmGameSpeed@th095@@3MA", target = 0x004BDED8 },
   { offset = 0x2A7, type = "DIR32", symbol = "?g_SoundPlayer@th095@@3VSoundPlayer@1@A", target = 0x004C4EE8 },
   { offset = 0x2AC, type = "REL32", symbol = "?StopSoundByIdx@SoundPlayer@th095@@QAEXW4SoundIdx@2@@Z", target = 0x00439160 },
-  { offset = 0x2B2, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
+  { offset = 0x2B2, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0x2C9, type = "DIR32", symbol = "?g_SoundPlayer@th095@@3VSoundPlayer@1@A", target = 0x004C4EE8 },
   { offset = 0x2CE, type = "REL32", symbol = "?PlaySoundByIdx@SoundPlayer@th095@@QAEXW4SoundIdx@2@H@Z", target = 0x00438F20 },
 ]
@@ -7402,7 +7402,7 @@ relocations = [
   { offset = 0x28, type = "DIR32", symbol = "__real@3f800000", target = 0x004952BC },
   { offset = 0x3F, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", target = 0x004BE218, addend = 0x2C },
   { offset = 0x58, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", target = 0x004BE218, addend = 0x2C },
-  { offset = 0xA1, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
+  { offset = 0xA1, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0xB8, type = "DIR32", symbol = "?g_SoundPlayer@th095@@3VSoundPlayer@1@A", target = 0x004C4EE8 },
   { offset = 0xBD, type = "REL32", symbol = "?PlaySoundByIdx@SoundPlayer@th095@@QAEXW4SoundIdx@2@H@Z", target = 0x00438F20 },
   { offset = 0x105, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", target = 0x004BE218, addend = 0x2C },
@@ -7416,7 +7416,7 @@ relocations = [
   { offset = 0x1A1, type = "DIR32", symbol = "?g_AnmGameSpeed@th095@@3MA", target = 0x004BDED8 },
   { offset = 0x1C8, type = "DIR32", symbol = "__real@3f800000", target = 0x004952BC },
   { offset = 0x1EA, type = "REL32", symbol = "?Tick@ZunTimer@th095@@QAEHXZ", target = 0x0041B8A0 },
-  { offset = 0x1F5, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
+  { offset = 0x1F5, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0x20A, type = "DIR32", symbol = "?g_SoundPlayer@th095@@3VSoundPlayer@1@A", target = 0x004C4EE8 },
   { offset = 0x20F, type = "REL32", symbol = "?StopSoundByIdx@SoundPlayer@th095@@QAEXW4SoundIdx@2@@Z", target = 0x00439160 },
   { offset = 0x267, type = "DIR32", symbol = "?g_RuntimePlayerOwner@th095@@3PAUPhotoGameUpdateView@1@A", target = 0x004C4E70 },
@@ -7447,14 +7447,14 @@ symbol = "?Draw@PhotoCameraState@th095@@QAEXXZ"
 target_address = 0x004340F0
 size = 0x128
 relocations = [
-  { offset = 0xA, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
-  { offset = 0x1C, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
+  { offset = 0xA, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
+  { offset = 0x1C, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0x34, type = "REL32", symbol = "?Draw@AnmVm@th095@@QAEXXZ", target = 0x004452D0 },
   { offset = 0x42, type = "REL32", symbol = "?Draw@AnmVm@th095@@QAEXXZ", target = 0x004452D0 },
   { offset = 0x50, type = "REL32", symbol = "?Draw@AnmVm@th095@@QAEXXZ", target = 0x004452D0 },
   { offset = 0x5E, type = "REL32", symbol = "?Draw@AnmVm@th095@@QAEXXZ", target = 0x004452D0 },
-  { offset = 0x64, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
-  { offset = 0x75, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
+  { offset = 0x64, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
+  { offset = 0x75, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0xAB, type = "DIR32", symbol = "?g_AnmManager@th095@@3PAUAnmManager@1@A", target = 0x004CA1B8 },
   { offset = 0xB0, type = "REL32", symbol = "?GetVm@AnmManager@th095@@QAEPAUAnmVm@2@UAnmVmId@2@@Z", target = 0x00445110 },
   { offset = 0xFB, type = "DIR32", symbol = "?g_AnmManager@th095@@3PAUAnmManager@1@A", target = 0x004CA1B8 },
@@ -7525,14 +7525,14 @@ relocations = [
   { offset = 0x109, type = "DIR32", symbol = "?g_SelectedScene@th095@@3PAUSceneDefinitionView@1@A", target = 0x004CA2F0 },
   { offset = 0x11A, type = "DIR32", symbol = "?g_SelectedScene@th095@@3PAUSceneDefinitionView@1@A", target = 0x004CA2F0 },
   { offset = 0x12C, type = "DIR32", symbol = "?g_SelectedScene@th095@@3PAUSceneDefinitionView@1@A", target = 0x004CA2F0 },
-  { offset = 0x138, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
+  { offset = 0x138, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0x157, type = "DIR32", symbol = "?g_Rng@th095@@3VRng@1@A", target = 0x004BE208 },
   { offset = 0x175, type = "DIR32", symbol = "?g_ReplayManager@th095@@3PAUReplayManager@1@A", target = 0x004C4E74 },
   { offset = 0x181, type = "REL32", symbol = "?LoadReplay@ReplayManager@th095@@QAE?AW4ZunResult@2@PAD@Z", target = 0x00435130 },
   { offset = 0x1D0, type = "DIR32", symbol = "?g_Rng@th095@@3VRng@1@A", target = 0x004BE208 },
   { offset = 0x1EE, type = "DIR32", symbol = "?g_SceneGroups@th095@@3PAPAUSceneDefinitionView@1@A", target = 0x004A5800 },
   { offset = 0x1F4, type = "DIR32", symbol = "?g_SelectedScene@th095@@3PAUSceneDefinitionView@1@A", target = 0x004CA2F0 },
-  { offset = 0x203, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
+  { offset = 0x203, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0x223, type = "REL32", symbol = "?LoadReplay@ReplayManager@th095@@QAE?AW4ZunResult@2@PAD@Z", target = 0x00435130 },
 ]
 
@@ -7661,7 +7661,7 @@ symbol = "?OnUpdate@ReplayManager@th095@@SI?AW4ChainCallbackResult@2@PAU12@@Z"
 target_address = 0x00435350
 size = 0x2D
 relocations = [
-  { offset = 0x8, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
+  { offset = 0x8, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0x25, type = "REL32", symbol = "?ProcessFrame@ReplayManager@th095@@QAE?AW4ChainCallbackResult@2@XZ", target = 0x00434830 },
 ]
 
@@ -7674,7 +7674,7 @@ symbol = "?OnDraw@ReplayManager@th095@@SI?AW4ChainCallbackResult@2@PAU12@@Z"
 target_address = 0x00435380
 size = 0x2D
 relocations = [
-  { offset = 0x8, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
+  { offset = 0x8, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0x25, type = "REL32", symbol = "?DrawFps@ReplayManager@th095@@QAE?AW4ChainCallbackResult@2@XZ", target = 0x004349D0 },
 ]
 
@@ -7849,7 +7849,7 @@ symbol = "?OnUpdate@ResultScreen@th095@@SI?AW4ChainCallbackResult@2@PAU12@@Z"
 target_address = 0x0042A6B0
 size = 0x2D
 relocations = [
-  { offset = 0x8, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
+  { offset = 0x8, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0x25, type = "REL32", symbol = "?Update@ResultScreen@th095@@QAE?AW4ChainCallbackResult@2@XZ", target = 0x00426BF0 },
 ]
 
@@ -7993,7 +7993,7 @@ symbol = "?OnDraw@ResultScreen@th095@@SI?AW4ChainCallbackResult@2@PAU12@@Z"
 target_address = 0x0042A6E0
 size = 0x2D
 relocations = [
-  { offset = 0x8, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
+  { offset = 0x8, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0x25, type = "REL32", symbol = "?Draw@ResultScreen@th095@@QAE?AW4ChainCallbackResult@2@XZ", target = 0x00429C80 },
 ]
 
@@ -8025,11 +8025,11 @@ relocations = [
   { offset = 0x1E7, type = "DIR32", symbol = "??_C@_0BD@OEPLJPCB@?5?5?5?5?5?5?5Shot?5?5?5?$CF?46d?$AA@", target = 0x004965A0 },
   { offset = 0x1F3, type = "DIR32", symbol = "?g_AsciiManager@th095@@3UAsciiManager@1@A", target = 0x004A9F80 },
   { offset = 0x1F8, type = "REL32", symbol = "?AddFormatText@AsciiManager@th095@@QAAXPAUFloat3@2@PBDZZ", target = 0x00401610 },
-  { offset = 0x21F, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
+  { offset = 0x21F, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0x22B, type = "DIR32", symbol = "??_C@_0BC@EPOILHGH@?5?5?5?5?5?5Score?5?5?$CF?47d?$AA@", target = 0x0049658C },
   { offset = 0x237, type = "DIR32", symbol = "?g_AsciiManager@th095@@3UAsciiManager@1@A", target = 0x004A9F80 },
   { offset = 0x23C, type = "REL32", symbol = "?AddFormatText@AsciiManager@th095@@QAAXPAUFloat3@2@PBDZZ", target = 0x00401610 },
-  { offset = 0x263, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
+  { offset = 0x263, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0x272, type = "DIR32", symbol = "?g_ResultSaveData@th095@@3PAUResultSaveDataView@1@A", target = 0x004C4E78 },
   { offset = 0x27F, type = "DIR32", symbol = "??_C@_0BC@KACMKHD@?5High?5Score?5?5?$CF?47d?$AA@", target = 0x00496578 },
   { offset = 0x28B, type = "DIR32", symbol = "?g_AsciiManager@th095@@3UAsciiManager@1@A", target = 0x004A9F80 },
@@ -8040,7 +8040,7 @@ relocations = [
   { offset = 0x31F, type = "REL32", symbol = "?AddFormatText@AsciiManager@th095@@QAAXPAUFloat3@2@PBDZZ", target = 0x00401610 },
   { offset = 0x36B, type = "DIR32", symbol = "?g_AsciiManager@th095@@3UAsciiManager@1@A", target = 0x004A9F80 },
   { offset = 0x373, type = "DIR32", symbol = "?g_AsciiManager@th095@@3UAsciiManager@1@A", target = 0x004A9F80 },
-  { offset = 0x39B, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
+  { offset = 0x39B, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0x3AA, type = "DIR32", symbol = "?g_ResultSaveData@th095@@3PAUResultSaveDataView@1@A", target = 0x004C4E78 },
   { offset = 0x3BC, type = "DIR32", symbol = "??_C@_0BJ@ECABEOKA@?5?5Slow?5Rate?5?5?5?5?5?5?$CF2?40f?$CF?$CF?$AA@", target = 0x00496548 },
   { offset = 0x3C8, type = "DIR32", symbol = "?g_AsciiManager@th095@@3UAsciiManager@1@A", target = 0x004A9F80 },
@@ -8095,7 +8095,7 @@ relocations = [
   { offset = 0x796, type = "DIR32", symbol = "?g_SelectedScene@th095@@3PAUSceneDefinitionView@1@A", target = 0x004CA2F0 },
   { offset = 0x7A2, type = "DIR32", symbol = "??_C@_02DPKJAMEF@?$CFd?$AA@", target = 0x004964CC },
   { offset = 0x7AB, type = "REL32", symbol = "_sprintf", target = 0x00485A12 },
-  { offset = 0x7B3, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
+  { offset = 0x7B3, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0x7F9, type = "DIR32", symbol = "??_C@_0CJ@IIIPPBEF@No?4?$CF?42d?5?$CFs?5?$CFs?9?$CFs?5?$CF?42d?1?$CF?42d?5?$CF?42d?3@", target = 0x004964A0 },
   { offset = 0x802, type = "DIR32", symbol = "?g_AsciiManager@th095@@3UAsciiManager@1@A", target = 0x004A9F80 },
   { offset = 0x807, type = "REL32", symbol = "?AddFormatText@AsciiManager@th095@@QAAXPAUFloat3@2@PBDZZ", target = 0x00401610 },
@@ -9134,11 +9134,11 @@ relocations = [
   { offset = 0x7D6, type = "DIR32", symbol = "?g_Supervisor@th095@@3USupervisor@1@A", target = 0x004C4670 },
   { offset = 0x7F4, type = "DIR32", symbol = "?g_Supervisor@th095@@3USupervisor@1@A", target = 0x004C4670 },
   { offset = 0x7F9, type = "REL32", symbol = "?StopReplayScan@Supervisor@th095@@QAEXXZ", target = 0x00425640 },
-  { offset = 0x800, type = "REL32", symbol = "?Create@PhotoGameTaskView@th095@@SIPAU12@H@Z", target = 0x00417F80 },
+  { offset = 0x800, type = "REL32", symbol = "?Create@PhotoGameTask@th095@@SIPAU12@W4ReplayManagerMode@2@@Z", target = 0x00417F80 },
   { offset = 0x805, type = "DIR32", symbol = "?g_Supervisor@th095@@3USupervisor@1@A", target = 0x004C4670, addend = 0x784 },
   { offset = 0x80B, type = "DIR32", symbol = "?g_Supervisor@th095@@3USupervisor@1@A", target = 0x004C4670, addend = 0x784 },
   { offset = 0x814, type = "DIR32", symbol = "?g_Supervisor@th095@@3USupervisor@1@A", target = 0x004C4670, addend = 0x40C },
-  { offset = 0x848, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
+  { offset = 0x848, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0x85C, type = "DIR32", symbol = "?g_Supervisor@th095@@3USupervisor@1@A", target = 0x004C4670, addend = 0x40C },
   { offset = 0x899, type = "DIR32", symbol = "?g_AnmManager@th095@@3PAUAnmManager@1@A", target = 0x004CA1B8 },
   { offset = 0x89E, type = "REL32", symbol = "?SetInterrupt@FrontEndAnmManagerEmission@th095@@QAEXUSceneAnmVmId@2@H@Z", target = 0x00445170 },
@@ -9153,11 +9153,11 @@ relocations = [
   { offset = 0x90F, type = "DIR32", symbol = "?g_Supervisor@th095@@3USupervisor@1@A", target = 0x004C4670 },
   { offset = 0x92D, type = "DIR32", symbol = "?g_Supervisor@th095@@3USupervisor@1@A", target = 0x004C4670 },
   { offset = 0x932, type = "REL32", symbol = "?StopReplayScan@Supervisor@th095@@QAEXXZ", target = 0x00425640 },
-  { offset = 0x93C, type = "REL32", symbol = "?Create@PhotoGameTaskView@th095@@SIPAU12@H@Z", target = 0x00417F80 },
+  { offset = 0x93C, type = "REL32", symbol = "?Create@PhotoGameTask@th095@@SIPAU12@W4ReplayManagerMode@2@@Z", target = 0x00417F80 },
   { offset = 0x941, type = "DIR32", symbol = "?g_Supervisor@th095@@3USupervisor@1@A", target = 0x004C4670, addend = 0x784 },
   { offset = 0x947, type = "DIR32", symbol = "?g_Supervisor@th095@@3USupervisor@1@A", target = 0x004C4670, addend = 0x784 },
   { offset = 0x950, type = "DIR32", symbol = "?g_Supervisor@th095@@3USupervisor@1@A", target = 0x004C4670, addend = 0x40C },
-  { offset = 0x984, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
+  { offset = 0x984, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0x998, type = "DIR32", symbol = "?g_Supervisor@th095@@3USupervisor@1@A", target = 0x004C4670, addend = 0x40C },
   { offset = 0x9D5, type = "DIR32", symbol = "?g_AnmManager@th095@@3PAUAnmManager@1@A", target = 0x004CA1B8 },
   { offset = 0x9DA, type = "REL32", symbol = "?SetInterrupt@FrontEndAnmManagerEmission@th095@@QAEXUSceneAnmVmId@2@H@Z", target = 0x00445170 },
@@ -9766,7 +9766,7 @@ symbol = "?OnDrawPlayer@PhotoGameUpdateView@th095@@SIHPAU12@@Z"
 target_address = 0x00430210
 size = 0x2D
 relocations = [
-  { offset = 0x8, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
+  { offset = 0x8, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0x25, type = "REL32", symbol = "?DrawPlayer@PhotoGameUpdateView@th095@@QAEHXZ", target = 0x00430110 },
 ]
 
@@ -9863,7 +9863,7 @@ relocations = [
   { offset = 0x84, type = "REL32", symbol = "?CreateVm@AnmLoaded@th095@@QAE?AUAnmVmId@2@HH@Z", target = 0x00444EF0 },
   { offset = 0x8D, type = "DIR32", symbol = "?g_AnmManager@th095@@3PAUAnmManager@1@A", target = 0x004CA1B8 },
   { offset = 0x92, type = "REL32", symbol = "?SetPosition@AnmManager@th095@@QAEXUAnmVmId@2@PAUFloat3@2@@Z", target = 0x004451F0 },
-  { offset = 0xC3, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
+  { offset = 0xC3, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0xDA, type = "DIR32", symbol = "?g_SoundPlayer@th095@@3VSoundPlayer@1@A", target = 0x004C4EE8 },
   { offset = 0xDF, type = "REL32", symbol = "?PlaySoundByIdx@SoundPlayer@th095@@QAEXW4SoundIdx@2@H@Z", target = 0x00438F20 },
   { offset = 0xE5, type = "DIR32", symbol = "?g_AnmGameSpeed@th095@@3MA", target = 0x004BDED8 },
@@ -9965,8 +9965,8 @@ relocations = [
   { offset = 0x42, type = "DIR32", symbol = "__real@43f00000", target = 0x00495394 },
   { offset = 0x9E, type = "REL32", symbol = "?UpdateMainState@PhotoGameUpdateView@th095@@QAEHXZ", target = 0x0042F190 },
   { offset = 0xAC, type = "REL32", symbol = "?UpdatePhotoCamera@th095@@YIXPAUPhotoCameraState@1@@Z", target = 0x00430AB0 },
-  { offset = 0xC9, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
-  { offset = 0xD8, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
+  { offset = 0xC9, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
+  { offset = 0xD8, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0xE4, type = "DIR32", symbol = "?g_AnmGameSpeed@th095@@3MA", target = 0x004BDED8 },
   { offset = 0x103, type = "DIR32", symbol = "?g_PhotoEnemyManager@th095@@3PAUPhotoEnemyManagerView@1@A", target = 0x004BDDC0 },
   { offset = 0x108, type = "REL32", symbol = "?ResetNonPhotoTargetsAndPhotoTargetEcls@PhotoEnemyManagerView@th095@@SIXPAU12@@Z", target = 0x00416810 },
@@ -9974,8 +9974,8 @@ relocations = [
   { offset = 0x128, type = "REL32", symbol = "?DespawnAllBullets@PhotoBulletManagerView@th095@@QAEXXZ", target = 0x004081B0 },
   { offset = 0x12E, type = "DIR32", symbol = "?g_PhotoEffectManager@th095@@3PAUPhotoEffectManager@1@A", target = 0x004C45E0 },
   { offset = 0x133, type = "REL32", symbol = "?DespawnAllLasers@PhotoEffectManager@th095@@SIHPAU12@@Z", target = 0x0041E010 },
-  { offset = 0x14D, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
-  { offset = 0x15C, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
+  { offset = 0x14D, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
+  { offset = 0x15C, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0x17A, type = "REL32", symbol = "?ExecuteScript@AnmManager@th095@@SIHPAUAnmVm@2@@Z", target = 0x0043A600 },
   { offset = 0x188, type = "REL32", symbol = "?Tick@ZunTimer@th095@@QAEHXZ", target = 0x0041B8A0 },
   { offset = 0x195, type = "DIR32", symbol = "$L74276", target = 0x0042FF85 },
@@ -10424,8 +10424,8 @@ relocations = [
   { offset = 0x28B, type = "DIR32", symbol = "__real@43e80000", target = 0x0049663C },
   { offset = 0x2D2, type = "DIR32", symbol = "?g_AnmManager@th095@@3PAUAnmManager@1@A", target = 0x004CA1B8 },
   { offset = 0x394, type = "DIR32", symbol = "?g_GameWindow@th095@@3UGameWindow@1@A", target = 0x004C45E8, addend = 0x10 },
-  { offset = 0x39A, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
-  { offset = 0x3AC, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
+  { offset = 0x39A, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
+  { offset = 0x3AC, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0x6D9, type = "DIR32", symbol = "?g_AnmManager@th095@@3PAUAnmManager@1@A", target = 0x004CA1B8 },
   { offset = 0x6DE, type = "REL32", symbol = "?MarkVmForDeletion@AnmManager@th095@@QAEXUAnmVmId@2@@Z", target = 0x004451B0 },
   { offset = 0x704, type = "REL32", symbol = "?CreateVm@AnmLoaded@th095@@QAE?AUAnmVmId@2@HH@Z", target = 0x00444EF0 },
@@ -10435,17 +10435,17 @@ relocations = [
   { offset = 0x76B, type = "DIR32", symbol = "__real@43800000", target = 0x00496470 },
   { offset = 0x7B6, type = "DIR32", symbol = "?g_AnmManager@th095@@3PAUAnmManager@1@A", target = 0x004CA1B8 },
   { offset = 0x7BB, type = "REL32", symbol = "?SetPosition@AnmManager@th095@@QAEXUAnmVmId@2@PAUFloat3@2@@Z", target = 0x004451F0 },
-  { offset = 0x7C0, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
-  { offset = 0x7E7, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
+  { offset = 0x7C0, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
+  { offset = 0x7E7, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0x851, type = "REL32", symbol = "?RegisterChain@ScreenEffect@th095@@SIPAU12@W4ScreenEffectType@2@HHHHH@Z", target = 0x00436DD0 },
-  { offset = 0x89A, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
-  { offset = 0x8C4, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
-  { offset = 0x8D6, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
+  { offset = 0x89A, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
+  { offset = 0x8C4, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
+  { offset = 0x8D6, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0x8E5, type = "DIR32", symbol = "?g_ResultSaveData@th095@@3PAUResultSaveDataView@1@A", target = 0x004C4E78 },
-  { offset = 0x8F7, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
+  { offset = 0x8F7, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0x906, type = "DIR32", symbol = "?g_ResultSaveData@th095@@3PAUResultSaveDataView@1@A", target = 0x004C4E78 },
   { offset = 0x948, type = "REL32", symbol = "_time", target = 0x00486406 },
-  { offset = 0x951, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
+  { offset = 0x951, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0x960, type = "DIR32", symbol = "?g_ResultSaveData@th095@@3PAUResultSaveDataView@1@A", target = 0x004C4E78 },
   { offset = 0x973, type = "DIR32", symbol = "?g_Supervisor@th095@@3USupervisor@1@A", target = 0x004C4670, addend = 0x78C },
   { offset = 0x979, type = "DIR32", symbol = "?g_Supervisor@th095@@3USupervisor@1@A", target = 0x004C4670, addend = 0x794 },
@@ -10453,50 +10453,50 @@ relocations = [
   { offset = 0x98B, type = "DIR32", symbol = "__real@42c80000", target = 0x00495630 },
   { offset = 0xA07, type = "DIR32", symbol = "?g_PhotoCardInfo@th095@@3PAUPhotoCardInfo@1@A", target = 0x004BDD9C },
   { offset = 0xA14, type = "DIR32", symbol = "?g_PhotoCardInfo@th095@@3PAUPhotoCardInfo@1@A", target = 0x004BDD9C },
-  { offset = 0xABA, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
+  { offset = 0xABA, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0xAC9, type = "DIR32", symbol = "?g_ResultSaveData@th095@@3PAUResultSaveDataView@1@A", target = 0x004C4E78 },
-  { offset = 0xAEF, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
+  { offset = 0xAEF, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0xB04, type = "DIR32", symbol = "?g_ResultSaveData@th095@@3PAUResultSaveDataView@1@A", target = 0x004C4E78 },
-  { offset = 0xB39, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
+  { offset = 0xB39, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0xB48, type = "DIR32", symbol = "?g_ResultSaveData@th095@@3PAUResultSaveDataView@1@A", target = 0x004C4E78 },
-  { offset = 0xB5B, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
+  { offset = 0xB5B, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0xB68, type = "DIR32", symbol = "?g_ResultSaveData@th095@@3PAUResultSaveDataView@1@A", target = 0x004C4E78 },
   { offset = 0xB6D, type = "REL32", symbol = "?UpdateBestShotRecord@ResultSaveDataView@th095@@QAEXH@Z", target = 0x004299F0 },
-  { offset = 0xB73, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
+  { offset = 0xB73, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0xB82, type = "DIR32", symbol = "?g_ResultSaveData@th095@@3PAUResultSaveDataView@1@A", target = 0x004C4E78 },
-  { offset = 0xB90, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
+  { offset = 0xB90, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0xB9F, type = "DIR32", symbol = "?g_ResultSaveData@th095@@3PAUResultSaveDataView@1@A", target = 0x004C4E78 },
-  { offset = 0xBB0, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
+  { offset = 0xBB0, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0xBBF, type = "DIR32", symbol = "?g_ResultSaveData@th095@@3PAUResultSaveDataView@1@A", target = 0x004C4E78 },
-  { offset = 0xBD6, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
+  { offset = 0xBD6, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0xBE5, type = "DIR32", symbol = "?g_ResultSaveData@th095@@3PAUResultSaveDataView@1@A", target = 0x004C4E78 },
-  { offset = 0xC0B, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
+  { offset = 0xC0B, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0xC19, type = "DIR32", symbol = "?g_ResultSaveData@th095@@3PAUResultSaveDataView@1@A", target = 0x004C4E78 },
   { offset = 0xC32, type = "DIR32", symbol = "?g_SelectedScene@th095@@3PAUSceneDefinitionView@1@A", target = 0x004CA2F0 },
-  { offset = 0xC3E, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
+  { offset = 0xC3E, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0xC4D, type = "DIR32", symbol = "?g_ResultSaveData@th095@@3PAUResultSaveDataView@1@A", target = 0x004C4E78 },
   { offset = 0xC5A, type = "DIR32", symbol = "?g_SelectedScene@th095@@3PAUSceneDefinitionView@1@A", target = 0x004CA2F0 },
-  { offset = 0xC66, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
+  { offset = 0xC66, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0xC75, type = "DIR32", symbol = "?g_ResultSaveData@th095@@3PAUResultSaveDataView@1@A", target = 0x004C4E78 },
-  { offset = 0xC82, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
+  { offset = 0xC82, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0xC91, type = "DIR32", symbol = "?g_ResultSaveData@th095@@3PAUResultSaveDataView@1@A", target = 0x004C4E78 },
-  { offset = 0xC9E, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
+  { offset = 0xC9E, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0xCAD, type = "DIR32", symbol = "?g_ResultSaveData@th095@@3PAUResultSaveDataView@1@A", target = 0x004C4E78 },
-  { offset = 0xCE4, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
+  { offset = 0xCE4, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0xCF2, type = "DIR32", symbol = "?g_ResultSaveData@th095@@3PAUResultSaveDataView@1@A", target = 0x004C4E78 },
-  { offset = 0xD0D, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
+  { offset = 0xD0D, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0xD1B, type = "DIR32", symbol = "?g_ResultSaveData@th095@@3PAUResultSaveDataView@1@A", target = 0x004C4E78 },
-  { offset = 0xD44, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
+  { offset = 0xD44, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0xD53, type = "DIR32", symbol = "?g_ResultSaveData@th095@@3PAUResultSaveDataView@1@A", target = 0x004C4E78 },
   { offset = 0xD6D, type = "DIR32", symbol = "?g_PhotoCardInfo@th095@@3PAUPhotoCardInfo@1@A", target = 0x004BDD9C },
   { offset = 0xD7A, type = "DIR32", symbol = "?g_PhotoCardInfo@th095@@3PAUPhotoCardInfo@1@A", target = 0x004BDD9C },
-  { offset = 0xD88, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
+  { offset = 0xD88, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0xD97, type = "DIR32", symbol = "?g_ResultSaveData@th095@@3PAUResultSaveDataView@1@A", target = 0x004C4E78 },
-  { offset = 0xE02, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
+  { offset = 0xE02, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0xE11, type = "DIR32", symbol = "?g_ResultSaveData@th095@@3PAUResultSaveDataView@1@A", target = 0x004C4E78 },
-  { offset = 0xE2C, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
+  { offset = 0xE2C, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0xE3A, type = "DIR32", symbol = "?g_ResultSaveData@th095@@3PAUResultSaveDataView@1@A", target = 0x004C4E78 },
-  { offset = 0xE52, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
+  { offset = 0xE52, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0xE61, type = "DIR32", symbol = "?g_ResultSaveData@th095@@3PAUResultSaveDataView@1@A", target = 0x004C4E78 },
   { offset = 0xE81, type = "REL32", symbol = "?CapturePhotoPixels@PhotoStageStateView@th095@@QAEHH@Z", target = 0x0042E7B0 },
   { offset = 0xE87, type = "DIR32", symbol = "?g_PhotoEffectManager@th095@@3PAUPhotoEffectManager@1@A", target = 0x004C45E0 },
@@ -10519,7 +10519,7 @@ relocations = [
   { offset = 0x1050, type = "DIR32", symbol = "__real@40c00000", target = 0x00495928 },
   { offset = 0x1066, type = "DIR32", symbol = "?g_PhotoFrontManager@th095@@3PAUPhotoFrontManager@1@A", target = 0x004BDDC4 },
   { offset = 0x1071, type = "REL32", symbol = "?CreateVmAtScreen@AnmLoaded@th095@@QAE?AUAnmVmId@2@HPAUFloat3@2@@Z", target = 0x00444FA0 },
-  { offset = 0x1076, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
+  { offset = 0x1076, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0x113E, type = "DIR32", symbol = "__real@42000000", target = 0x00495440 },
   { offset = 0x1144, type = "DIR32", symbol = "?g_RuntimePlayerOwner@th095@@3PAUPhotoGameUpdateView@1@A", target = 0x004C4E70 },
   { offset = 0x1167, type = "DIR32", symbol = "__real@43a00000", target = 0x00496634 },
@@ -10877,7 +10877,7 @@ symbol = "?UpdatePhotoStage@th095@@YIHPAUPhotoStageStateView@1@@Z"
 target_address = 0x0042C3E0
 size = 0x2D
 relocations = [
-  { offset = 0x8, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
+  { offset = 0x8, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0x25, type = "REL32", symbol = "?Update@PhotoStageStateView@th095@@QAEHXZ", target = 0x0042AD60 },
 ]
 
@@ -10890,7 +10890,7 @@ symbol = "?SavePhoto@PhotoStageStateView@th095@@QAEHHPBUFloat3@2@HHHPBUPhotoScor
 target_address = 0x0042C450
 size = 0x164
 relocations = [
-  { offset = 0x36, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
+  { offset = 0x36, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0x95, type = "DIR32", symbol = "?g_RuntimePlayerOwner@th095@@3PAUPhotoGameUpdateView@1@A", target = 0x004C4E70 },
   { offset = 0xA1, type = "DIR32", symbol = "__real@43600000", target = 0x0049664C },
   { offset = 0xAD, type = "DIR32", symbol = "?g_RuntimePlayerOwner@th095@@3PAUPhotoGameUpdateView@1@A", target = 0x004C4E70 },
@@ -10924,26 +10924,26 @@ symbol = "?CapturePhotoPixels@PhotoStageStateView@th095@@QAEHH@Z"
 target_address = 0x0042E7B0
 size = 0x2B1
 relocations = [
-  { offset = 0x12, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
+  { offset = 0x12, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0x21, type = "DIR32", symbol = "?g_ResultSaveData@th095@@3PAUResultSaveDataView@1@A", target = 0x004C4E78 },
-  { offset = 0x2F, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
+  { offset = 0x2F, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0x3E, type = "DIR32", symbol = "?g_ResultSaveData@th095@@3PAUResultSaveDataView@1@A", target = 0x004C4E78 },
-  { offset = 0x4C, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
+  { offset = 0x4C, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0x5B, type = "DIR32", symbol = "?g_ResultSaveData@th095@@3PAUResultSaveDataView@1@A", target = 0x004C4E78 },
-  { offset = 0x72, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
+  { offset = 0x72, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0x81, type = "DIR32", symbol = "?g_ResultSaveData@th095@@3PAUResultSaveDataView@1@A", target = 0x004C4E78 },
   { offset = 0x94, type = "REL32", symbol = "_malloc", target = 0x00485780 },
-  { offset = 0xED, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
+  { offset = 0xED, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0xFC, type = "DIR32", symbol = "?g_ResultSaveData@th095@@3PAUResultSaveDataView@1@A", target = 0x004C4E78 },
-  { offset = 0x10B, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
+  { offset = 0x10B, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0x11A, type = "DIR32", symbol = "?g_ResultSaveData@th095@@3PAUResultSaveDataView@1@A", target = 0x004C4E78 },
-  { offset = 0x143, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
+  { offset = 0x143, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0x152, type = "DIR32", symbol = "?g_ResultSaveData@th095@@3PAUResultSaveDataView@1@A", target = 0x004C4E78 },
-  { offset = 0x196, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
+  { offset = 0x196, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0x1A4, type = "DIR32", symbol = "?g_ResultSaveData@th095@@3PAUResultSaveDataView@1@A", target = 0x004C4E78 },
-  { offset = 0x1F6, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
+  { offset = 0x1F6, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0x205, type = "DIR32", symbol = "?g_ResultSaveData@th095@@3PAUResultSaveDataView@1@A", target = 0x004C4E78 },
-  { offset = 0x249, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
+  { offset = 0x249, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0x258, type = "DIR32", symbol = "?g_ResultSaveData@th095@@3PAUResultSaveDataView@1@A", target = 0x004C4E78 },
 ]
 
@@ -11399,10 +11399,10 @@ symbol = "?OnUpdate@PhotoEffectManager@th095@@SIHPAU12@@Z"
 target_address = 0x0041DB00
 size = 0x98
 relocations = [
-  { offset = 0xA, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
-  { offset = 0x1C, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
-  { offset = 0x36, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
-  { offset = 0x50, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
+  { offset = 0xA, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
+  { offset = 0x1C, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
+  { offset = 0x36, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
+  { offset = 0x50, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0x63, type = "DIR32", symbol = "?g_AnmGameSpeed@th095@@3MA", target = 0x004BDED8 },
   { offset = 0x6C, type = "DIR32", symbol = "?g_AnmGameSpeed@th095@@3MA", target = 0x004BDED8 },
   { offset = 0x78, type = "REL32", symbol = "?Update@PhotoEffectManager@th095@@SIHPAU12@@Z", target = 0x0041D930 },
@@ -11419,7 +11419,7 @@ symbol = "?OnDraw@PhotoEffectManager@th095@@SIHPAU12@@Z"
 target_address = 0x0041DBA0
 size = 0x2D
 relocations = [
-  { offset = 0x8, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
+  { offset = 0x8, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0x25, type = "REL32", symbol = "?Draw@PhotoEffectManager@th095@@SIHPAU12@@Z", target = 0x0041DAB0 },
 ]
 
@@ -11645,9 +11645,9 @@ symbol = "?OnUpdate@PhotoItemManagerView@th095@@SIHPAU12@@Z"
 target_address = 0x0041D3D0
 size = 0x59
 relocations = [
-  { offset = 0x8, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
-  { offset = 0x1A, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
-  { offset = 0x34, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
+  { offset = 0x8, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
+  { offset = 0x1A, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
+  { offset = 0x34, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0x51, type = "REL32", symbol = "?Update@PhotoItemManagerView@th095@@QAEHXZ", target = 0x0041CE60 },
 ]
 
@@ -11660,7 +11660,7 @@ symbol = "?OnDraw@PhotoItemManagerView@th095@@SIHPAU12@@Z"
 target_address = 0x0041D430
 size = 0x2D
 relocations = [
-  { offset = 0x8, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
+  { offset = 0x8, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0x25, type = "REL32", symbol = "?Draw@PhotoItemManagerView@th095@@QAEHXZ", target = 0x0041D340 },
 ]
 
@@ -11814,8 +11814,8 @@ relocations = [
 source = "src/PhotoGameTask.cpp"
 object = "build/matching/PhotoGameTask.obj"
 profile = ["/MT", "/EHsc", "/Gs", "/DNDEBUG", "/Zi", "/Gy", "/GF", "/Oi", "/Gr", "/Od", "/Ob1", "/I", "src"]
-functions = ["th095::PhotoGameTaskView::PhotoGameTaskView"]
-symbol = "??0PhotoGameTaskView@th095@@QAE@XZ"
+functions = ["th095::PhotoGameTask::PhotoGameTask"]
+symbol = "??0PhotoGameTask@th095@@QAE@XZ"
 target_address = 0x004179D0
 size = 0x94
 relocations = [
@@ -11828,8 +11828,8 @@ relocations = [
 source = "src/PhotoGameTask.cpp"
 object = "build/matching/PhotoGameTask.obj"
 profile = ["/MT", "/EHsc", "/Gs", "/DNDEBUG", "/Zi", "/Gy", "/GF", "/Oi", "/Gr", "/Od", "/Ob1", "/I", "src"]
-functions = ["th095::PhotoGameTaskView::InitializeSubsystems"]
-symbol = "?InitializeSubsystems@PhotoGameTaskView@th095@@QAEHXZ"
+functions = ["th095::PhotoGameTask::InitializeSubsystems"]
+symbol = "?InitializeSubsystems@PhotoGameTask@th095@@QAEHXZ"
 target_address = 0x00417A70
 size = 0x2AA
 relocations = [
@@ -11875,17 +11875,17 @@ relocations = [
 source = "src/PhotoGameTask.cpp"
 object = "build/matching/PhotoGameTask.obj"
 profile = ["/MT", "/EHsc", "/Gs", "/DNDEBUG", "/Zi", "/Gy", "/GF", "/Oi", "/Gr", "/Od", "/Ob1", "/I", "src"]
-functions = ["th095::PhotoGameTaskView::Load"]
-symbol = "?Load@PhotoGameTaskView@th095@@SIXPAX@Z"
+functions = ["th095::PhotoGameTask::Load"]
+symbol = "?Load@PhotoGameTask@th095@@SIXPAX@Z"
 target_address = 0x00417D20
 size = 0x14F
 relocations = [
-  { offset = 0xA, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
+  { offset = 0xA, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0x28, type = "DIR32", symbol = "?g_AnmManager@th095@@3PAUAnmManager@1@A", target = 0x004CA1B8 },
   { offset = 0x34, type = "DIR32", symbol = "?g_AnmManager@th095@@3PAUAnmManager@1@A", target = 0x004CA1B8 },
   { offset = 0x3F, type = "DIR32", symbol = "?g_Supervisor@th095@@3USupervisor@1@A", target = 0x004C4670, addend = 0x444 },
   { offset = 0x54, type = "DIR32", symbol = "__imp__Sleep@4", target = 0x00495058 },
-  { offset = 0x5E, type = "REL32", symbol = "?InitializeSubsystems@PhotoGameTaskView@th095@@QAEHXZ", target = 0x00417A70 },
+  { offset = 0x5E, type = "REL32", symbol = "?InitializeSubsystems@PhotoGameTask@th095@@QAEHXZ", target = 0x00417A70 },
   { offset = 0x6D, type = "DIR32", symbol = "?g_SoundPlayer@th095@@3VSoundPlayer@1@A", target = 0x004C4EE8, addend = 0x1F88 },
   { offset = 0x78, type = "DIR32", symbol = "__imp__Sleep@4", target = 0x00495058 },
   { offset = 0x80, type = "DIR32", symbol = "?g_Supervisor@th095@@3USupervisor@1@A", target = 0x004C4670, addend = 0x444 },
@@ -11910,8 +11910,8 @@ relocations = [
 source = "src/PhotoGameTask.cpp"
 object = "build/matching/PhotoGameTask.obj"
 profile = ["/MT", "/EHsc", "/Gs", "/DNDEBUG", "/Zi", "/Gy", "/GF", "/Oi", "/Gr", "/Od", "/Ob1", "/I", "src"]
-functions = ["th095::PhotoGameTaskView::~PhotoGameTaskView"]
-symbol = "??1PhotoGameTaskView@th095@@QAE@XZ"
+functions = ["th095::PhotoGameTask::~PhotoGameTask"]
+symbol = "??1PhotoGameTask@th095@@QAE@XZ"
 target_address = 0x00417E70
 size = 0x10F
 relocations = [
@@ -11934,7 +11934,7 @@ relocations = [
   { offset = 0xA5, type = "REL32", symbol = "?Cut@Chain@th095@@QAEXPAVChainElem@2@@Z", target = 0x00419160 },
   { offset = 0xB4, type = "DIR32", symbol = "?g_Chain@th095@@3VChain@1@A", target = 0x004BE3C8 },
   { offset = 0xB9, type = "REL32", symbol = "?Cut@Chain@th095@@QAEXPAVChainElem@2@@Z", target = 0x00419160 },
-  { offset = 0xBF, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
+  { offset = 0xBF, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0xC9, type = "DIR32", symbol = "?g_Supervisor@th095@@3USupervisor@1@A", target = 0x004C4670, addend = 0x444 },
   { offset = 0xD7, type = "DIR32", symbol = "?g_ReplayUsesArchive@th095@@3W4ReplayPlaybackSource@1@A", target = 0x004BDED0 },
   { offset = 0xDF, type = "DIR32", symbol = "?g_Supervisor@th095@@3USupervisor@1@A", target = 0x004C4670 },
@@ -11948,28 +11948,28 @@ relocations = [
 source = "src/PhotoGameTask.cpp"
 object = "build/matching/PhotoGameTask.obj"
 profile = ["/MT", "/EHsc", "/Gs", "/DNDEBUG", "/Zi", "/Gy", "/GF", "/Oi", "/Gr", "/Od", "/Ob1", "/I", "src"]
-functions = ["th095::PhotoGameTaskView::Create"]
-symbol = "?Create@PhotoGameTaskView@th095@@SIPAU12@H@Z"
+functions = ["th095::PhotoGameTask::Create"]
+symbol = "?Create@PhotoGameTask@th095@@SIPAU12@W4ReplayManagerMode@2@@Z"
 target_address = 0x00417F80
 size = 0x11C
 relocations = [
-  { offset = 0x6, type = "DIR32", symbol = "__ehhandler$?Create@PhotoGameTaskView@th095@@SIPAU12@H@Z", target = 0x004935BB },
+  { offset = 0x6, type = "DIR32", symbol = "__ehhandler$?Create@PhotoGameTask@th095@@SIPAU12@W4ReplayManagerMode@2@@Z", target = 0x004935BB },
   { offset = 0xC, type = "DIR32", symbol = "__except_list", target = 0x00000000 },
   { offset = 0x14, type = "DIR32", symbol = "__except_list", target = 0x00000000 },
   { offset = 0x24, type = "REL32", symbol = "??2@YAPAXI@Z", target = 0x00485654 },
-  { offset = 0x3F, type = "REL32", symbol = "??0PhotoGameTaskView@th095@@QAE@XZ", target = 0x004179D0 },
-  { offset = 0x67, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
-  { offset = 0x8D, type = "DIR32", symbol = "?OnUpdate@PhotoGameTaskView@th095@@SIHPAU12@@Z", target = 0x00418690 },
+  { offset = 0x3F, type = "REL32", symbol = "??0PhotoGameTask@th095@@QAE@XZ", target = 0x004179D0 },
+  { offset = 0x67, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
+  { offset = 0x8D, type = "DIR32", symbol = "?OnUpdate@PhotoGameTask@th095@@SI?AW4ChainCallbackResult@2@PAX@Z", target = 0x00418690 },
   { offset = 0x92, type = "DIR32", symbol = "?g_Chain@th095@@3VChain@1@A", target = 0x004BE3C8 },
   { offset = 0x97, type = "REL32", symbol = "?CreateElem@Chain@th095@@QAEPAVChainElem@2@P6I?AW4ChainCallbackResult@2@PAX@Z@Z", target = 0x004190B0 },
   { offset = 0xAE, type = "DIR32", symbol = "?g_Chain@th095@@3VChain@1@A", target = 0x004BE3C8 },
   { offset = 0xB3, type = "REL32", symbol = "?AddToCalcChain@Chain@th095@@QAEHPAVChainElem@2@H@Z", target = 0x00418A20 },
-  { offset = 0xC4, type = "DIR32", symbol = "?OnDraw@PhotoGameTaskView@th095@@SIHPAU12@@Z", target = 0x004186B0 },
+  { offset = 0xC4, type = "DIR32", symbol = "?OnDraw@PhotoGameTask@th095@@SI?AW4ChainCallbackResult@2@PAX@Z", target = 0x004186B0 },
   { offset = 0xC9, type = "DIR32", symbol = "?g_Chain@th095@@3VChain@1@A", target = 0x004BE3C8 },
   { offset = 0xCE, type = "REL32", symbol = "?CreateElem@Chain@th095@@QAEPAVChainElem@2@P6I?AW4ChainCallbackResult@2@PAX@Z@Z", target = 0x004190B0 },
   { offset = 0xE5, type = "DIR32", symbol = "?g_Chain@th095@@3VChain@1@A", target = 0x004BE3C8 },
   { offset = 0xEA, type = "REL32", symbol = "?AddToDrawChain@Chain@th095@@QAEHPAVChainElem@2@H@Z", target = 0x00418B30 },
-  { offset = 0xFD, type = "DIR32", symbol = "?Load@PhotoGameTaskView@th095@@SIXPAX@Z", target = 0x00417D20 },
+  { offset = 0xFD, type = "DIR32", symbol = "?Load@PhotoGameTask@th095@@SIXPAX@Z", target = 0x00417D20 },
   { offset = 0x102, type = "DIR32", symbol = "?g_Supervisor@th095@@3USupervisor@1@A", target = 0x004C4670 },
   { offset = 0x107, type = "REL32", symbol = "?StartReplayScan@Supervisor@th095@@QAEHP6IXPAX@Z0@Z", target = 0x004255B0 },
   { offset = 0x114, type = "DIR32", symbol = "__except_list", target = 0x00000000 },
@@ -11979,12 +11979,12 @@ relocations = [
 source = "src/PhotoGameTask.cpp"
 object = "build/matching/PhotoGameTask.obj"
 profile = ["/MT", "/EHsc", "/Gs", "/DNDEBUG", "/Zi", "/Gy", "/GF", "/Oi", "/Gr", "/Od", "/Ob1", "/I", "src"]
-functions = ["th095::PhotoGameTaskView::Destroy"]
-symbol = "?Destroy@PhotoGameTaskView@th095@@QAEXXZ"
+functions = ["th095::PhotoGameTask::Destroy"]
+symbol = "?Destroy@PhotoGameTask@th095@@QAEXXZ"
 target_address = 0x004180A0
 size = 0x5F
 relocations = [
-  { offset = 0x2B, type = "REL32", symbol = "??1PhotoGameTaskView@th095@@QAE@XZ", target = 0x00417E70 },
+  { offset = 0x2B, type = "REL32", symbol = "??1PhotoGameTask@th095@@QAE@XZ", target = 0x00417E70 },
   { offset = 0x3E, type = "REL32", symbol = "??3@YAXPAX@Z", target = 0x0048564F },
 ]
 
@@ -11992,8 +11992,8 @@ relocations = [
 source = "src/PhotoGameTask.cpp"
 object = "build/matching/PhotoGameTask.obj"
 profile = ["/MT", "/EHsc", "/Gs", "/DNDEBUG", "/Zi", "/Gy", "/GF", "/Oi", "/Gr", "/Od", "/Ob1", "/I", "src"]
-functions = ["th095::PhotoGameTaskView::Update"]
-symbol = "?Update@PhotoGameTaskView@th095@@QAEHXZ"
+functions = ["th095::PhotoGameTask::Update"]
+symbol = "?Update@PhotoGameTask@th095@@QAE?AW4ChainCallbackResult@2@XZ"
 target_address = 0x00418100
 size = 0x316
 relocations = [
@@ -12031,8 +12031,8 @@ relocations = [
 source = "src/PhotoGameTask.cpp"
 object = "build/matching/PhotoGameTask.obj"
 profile = ["/MT", "/EHsc", "/Gs", "/DNDEBUG", "/Zi", "/Gy", "/GF", "/Oi", "/Gr", "/Od", "/Ob1", "/I", "src"]
-functions = ["th095::PhotoGameTaskView::DrawHud"]
-symbol = "?DrawHud@PhotoGameTaskView@th095@@QAEHXZ"
+functions = ["th095::PhotoGameTask::DrawHud"]
+symbol = "?DrawHud@PhotoGameTask@th095@@QAE?AW4ChainCallbackResult@2@XZ"
 target_address = 0x00418420
 size = 0x269
 relocations = [
@@ -12045,9 +12045,9 @@ relocations = [
   { offset = 0x8B, type = "DIR32", symbol = "__real@42800000", target = 0x00495454 },
   { offset = 0x90, type = "REL32", symbol = "__ftol2", target = 0x00485664 },
   { offset = 0xB1, type = "DIR32", symbol = "?g_AsciiManager@th095@@3UAsciiManager@1@A", target = 0x004A9F80, addend = 0x806C },
-  { offset = 0xB7, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
+  { offset = 0xB7, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0xC6, type = "DIR32", symbol = "?g_ResultSaveData@th095@@3PAUResultSaveDataView@1@A", target = 0x004C4E78 },
-  { offset = 0xDE, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
+  { offset = 0xDE, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0xEC, type = "DIR32", symbol = "?g_ResultSaveData@th095@@3PAUResultSaveDataView@1@A", target = 0x004C4E78 },
   { offset = 0x122, type = "DIR32", symbol = "??_C@_0N@KDIGDCFH@HiScore?5?$CF?47d?$AA@", target = 0x004956D8 },
   { offset = 0x12B, type = "DIR32", symbol = "?g_AsciiManager@th095@@3UAsciiManager@1@A", target = 0x004A9F80 },
@@ -12078,24 +12078,24 @@ relocations = [
 source = "src/PhotoGameTask.cpp"
 object = "build/matching/PhotoGameTask.obj"
 profile = ["/MT", "/EHsc", "/Gs", "/DNDEBUG", "/Zi", "/Gy", "/GF", "/Oi", "/Gr", "/Od", "/Ob1", "/I", "src"]
-functions = ["th095::PhotoGameTaskView::OnUpdate"]
-symbol = "?OnUpdate@PhotoGameTaskView@th095@@SIHPAU12@@Z"
+functions = ["th095::PhotoGameTask::OnUpdate"]
+symbol = "?OnUpdate@PhotoGameTask@th095@@SI?AW4ChainCallbackResult@2@PAX@Z"
 target_address = 0x00418690
 size = 0x13
 relocations = [
-  { offset = 0xB, type = "REL32", symbol = "?Update@PhotoGameTaskView@th095@@QAEHXZ", target = 0x00418100 },
+  { offset = 0xB, type = "REL32", symbol = "?Update@PhotoGameTask@th095@@QAE?AW4ChainCallbackResult@2@XZ", target = 0x00418100 },
 ]
 
 [units.photo-game-task-on-draw]
 source = "src/PhotoGameTask.cpp"
 object = "build/matching/PhotoGameTask.obj"
 profile = ["/MT", "/EHsc", "/Gs", "/DNDEBUG", "/Zi", "/Gy", "/GF", "/Oi", "/Gr", "/Od", "/Ob1", "/I", "src"]
-functions = ["th095::PhotoGameTaskView::OnDraw"]
-symbol = "?OnDraw@PhotoGameTaskView@th095@@SIHPAU12@@Z"
+functions = ["th095::PhotoGameTask::OnDraw"]
+symbol = "?OnDraw@PhotoGameTask@th095@@SI?AW4ChainCallbackResult@2@PAX@Z"
 target_address = 0x004186B0
 size = 0x13
 relocations = [
-  { offset = 0xB, type = "REL32", symbol = "?DrawHud@PhotoGameTaskView@th095@@QAEHXZ", target = 0x00418420 },
+  { offset = 0xB, type = "REL32", symbol = "?DrawHud@PhotoGameTask@th095@@QAE?AW4ChainCallbackResult@2@XZ", target = 0x00418420 },
 ]
 
 [units.photo-front-constructor]
@@ -12263,12 +12263,12 @@ symbol = "?Update@PhotoFrontManager@th095@@QAE?AW4ChainCallbackResult@2@XZ"
 target_address = 0x004175B0
 size = 0x369
 relocations = [
-  { offset = 0xA, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
-  { offset = 0x1D, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
+  { offset = 0xA, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
+  { offset = 0x1D, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0x6D, type = "REL32", symbol = "?SetSprite@AnmLoaded@th095@@QAE?AW4ZunResult@2@PAUAnmVm@2@H@Z", target = 0x00439E30 },
   { offset = 0x9C, type = "REL32", symbol = "?SetSprite@AnmLoaded@th095@@QAE?AW4ZunResult@2@PAUAnmVm@2@H@Z", target = 0x00439E30 },
   { offset = 0xC3, type = "REL32", symbol = "?SetSprite@AnmLoaded@th095@@QAE?AW4ZunResult@2@PAUAnmVm@2@H@Z", target = 0x00439E30 },
-  { offset = 0xDB, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
+  { offset = 0xDB, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0xED, type = "DIR32", symbol = "__real@42700000", target = 0x00495634 },
   { offset = 0xF6, type = "DIR32", symbol = "__real@42c80000", target = 0x00495630 },
   { offset = 0xFC, type = "DIR32", symbol = "__real@42700000", target = 0x00495634 },
@@ -12283,10 +12283,10 @@ relocations = [
   { offset = 0x1CC, type = "DIR32", symbol = "?g_RuntimePlayerOwner@th095@@3PAUPhotoGameUpdateView@1@A", target = 0x004C4E70 },
   { offset = 0x1D8, type = "DIR32", symbol = "__real@42800000", target = 0x00495454 },
   { offset = 0x1DD, type = "REL32", symbol = "__ftol2", target = 0x00485664 },
-  { offset = 0x24D, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
-  { offset = 0x266, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
-  { offset = 0x286, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
-  { offset = 0x2F5, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
+  { offset = 0x24D, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
+  { offset = 0x266, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
+  { offset = 0x286, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
+  { offset = 0x2F5, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
 ]
 
 [units.photo-front-draw]
@@ -12311,7 +12311,7 @@ symbol = "?OnUpdate@PhotoFrontManager@th095@@SI?AW4ChainCallbackResult@2@PAX@Z"
 target_address = 0x00417970
 size = 0x2D
 relocations = [
-  { offset = 0x8, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
+  { offset = 0x8, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0x25, type = "REL32", symbol = "?Update@PhotoFrontManager@th095@@QAE?AW4ChainCallbackResult@2@XZ", target = 0x004175B0 },
 ]
 
@@ -12324,7 +12324,7 @@ symbol = "?OnDraw@PhotoFrontManager@th095@@SI?AW4ChainCallbackResult@2@PAX@Z"
 target_address = 0x004179A0
 size = 0x2D
 relocations = [
-  { offset = 0x8, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
+  { offset = 0x8, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0x25, type = "REL32", symbol = "?Draw@PhotoFrontManager@th095@@QAE?AW4ChainCallbackResult@2@XZ", target = 0x00417920 },
 ]
 
@@ -12694,8 +12694,8 @@ symbol = "?OnUpdate@PhotoCardInfo@th095@@SI?AW4ChainCallbackResult@2@PAX@Z"
 target_address = 0x00408C60
 size = 0x48
 relocations = [
-  { offset = 0x8, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
-  { offset = 0x23, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
+  { offset = 0x8, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
+  { offset = 0x23, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0x40, type = "REL32", symbol = "?Update@PhotoCardInfo@th095@@QAE?AW4ChainCallbackResult@2@XZ", target = 0x004089F0 },
 ]
 
@@ -12708,7 +12708,7 @@ symbol = "?OnDraw@PhotoCardInfo@th095@@SI?AW4ChainCallbackResult@2@PAX@Z"
 target_address = 0x00408CB0
 size = 0x2D
 relocations = [
-  { offset = 0x8, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
+  { offset = 0x8, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0x25, type = "REL32", symbol = "?Draw@PhotoCardInfo@th095@@QAE?AW4ChainCallbackResult@2@XZ", target = 0x00408C50 },
 ]
 
@@ -12921,7 +12921,7 @@ symbol = "?OnDraw@PhotoBulletManagerView@th095@@SIHPAU12@@Z"
 target_address = 0x00405A00
 size = 0x2D
 relocations = [
-  { offset = 0x8, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
+  { offset = 0x8, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0x25, type = "REL32", symbol = "?Draw@PhotoBulletManagerView@th095@@QAEHXZ", target = 0x004058C0 },
 ]
 
@@ -13261,10 +13261,10 @@ symbol = "?OnUpdate@Background@th095@@SIHPAU12@@Z"
 target_address = 0x00402B80
 size = 0x6B
 relocations = [
-  { offset = 0x8, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
-  { offset = 0x1A, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
-  { offset = 0x2D, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
-  { offset = 0x46, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
+  { offset = 0x8, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
+  { offset = 0x1A, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
+  { offset = 0x2D, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
+  { offset = 0x46, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0x63, type = "REL32", symbol = "?Update@Background@th095@@QAEHXZ", target = 0x00402680 },
 ]
 
@@ -13277,7 +13277,7 @@ symbol = "?OnDrawHighPrio@Background@th095@@SIHPAU12@@Z"
 target_address = 0x00402BF0
 size = 0x2D
 relocations = [
-  { offset = 0x8, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
+  { offset = 0x8, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0x25, type = "REL32", symbol = "?DrawHighPrio@Background@th095@@QAEHXZ", target = 0x00402750 },
 ]
 
@@ -13290,7 +13290,7 @@ symbol = "?OnDrawLowPrio@Background@th095@@SIHPAU12@@Z"
 target_address = 0x00402C20
 size = 0x2D
 relocations = [
-  { offset = 0x8, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
+  { offset = 0x8, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0x25, type = "REL32", symbol = "?DrawLowPrio@Background@th095@@QAEHXZ", target = 0x00402990 },
 ]
 
@@ -15007,8 +15007,8 @@ symbol = "?DrawLayer@AnmManager@th095@@QAEHH@Z"
 target_address = 0x00444C80
 size = 0x88
 relocations = [
-  { offset = 0x27, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
-  { offset = 0x41, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
+  { offset = 0x27, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
+  { offset = 0x41, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0x6E, type = "REL32", symbol = "?Draw@AnmManager@th095@@QAE?AW4ZunResult@2@PAUAnmVm@2@@Z", target = 0x004415A0 },
 ]
 
@@ -15526,7 +15526,7 @@ relocations = [
   { offset = 0x1F0, type = "DIR32", symbol = "__real@40000000", target = 0x00495338 },
   { offset = 0x2D4, type = "DIR32", symbol = "__real@3f800000", target = 0x004952BC },
   { offset = 0x2DA, type = "DIR32", symbol = "__real@40000000", target = 0x00495338 },
-  { offset = 0x439, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
+  { offset = 0x439, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0x450, type = "DIR32", symbol = "?g_SoundPlayer@th095@@3VSoundPlayer@1@A", target = 0x004C4EE8 },
   { offset = 0x455, type = "REL32", symbol = "?PlaySoundByIdx@SoundPlayer@th095@@QAEXW4SoundIdx@2@H@Z", target = 0x00438F20 },
 ]
@@ -16004,8 +16004,8 @@ symbol = "?SetPhotoFlag200@EclExtended@th095@@YIXPAUPhotoEnemyView@2@PAUEclRawIn
 target_address = 0x00414230
 size = 0x2D
 relocations = [
-  { offset = 0xD, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
-  { offset = 0x1F, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
+  { offset = 0xD, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
+  { offset = 0x1F, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
 ]
 
 [units.ecl-extended-clear-photo-flag200]
@@ -16017,8 +16017,8 @@ symbol = "?ClearPhotoFlag200@EclExtended@th095@@YIXPAUPhotoEnemyView@2@PAUEclRaw
 target_address = 0x00414260
 size = 0x2D
 relocations = [
-  { offset = 0xD, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
-  { offset = 0x1F, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
+  { offset = 0xD, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
+  { offset = 0x1F, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
 ]
 
 [units.ecl-extended-enable-photo-transition]
@@ -16030,8 +16030,8 @@ symbol = "?EnablePhotoTransition@EclExtended@th095@@YIXPAUPhotoEnemyView@2@PAUEc
 target_address = 0x00414430
 size = 0xA1
 relocations = [
-  { offset = 0xD, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
-  { offset = 0x1F, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
+  { offset = 0xD, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
+  { offset = 0x1F, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0x2A, type = "DIR32", symbol = "?g_Background@th095@@3PAUBackground@1@A", target = 0x004BDD90 },
   { offset = 0x37, type = "DIR32", symbol = "?g_AnmManager@th095@@3PAUAnmManager@1@A", target = 0x004CA1B8 },
   { offset = 0x3C, type = "REL32", symbol = "?GetVm@EclAnmHandleEmission@th095@@QAEPAUAnmVm@2@H@Z", target = 0x00445110 },
@@ -16054,8 +16054,8 @@ symbol = "?DisablePhotoTransition@EclExtended@th095@@YIXPAUPhotoEnemyView@2@PAUE
 target_address = 0x004144E0
 size = 0x97
 relocations = [
-  { offset = 0xD, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
-  { offset = 0x1F, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
+  { offset = 0xD, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
+  { offset = 0x1F, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0x2A, type = "DIR32", symbol = "?g_Background@th095@@3PAUBackground@1@A", target = 0x004BDD90 },
   { offset = 0x37, type = "DIR32", symbol = "?g_AnmManager@th095@@3PAUAnmManager@1@A", target = 0x004CA1B8 },
   { offset = 0x3C, type = "REL32", symbol = "?GetVm@EclAnmHandleEmission@th095@@QAEPAUAnmVm@2@H@Z", target = 0x00445110 },
@@ -16117,8 +16117,8 @@ symbol = "?RunPhotoTransition@EclExtended@th095@@YIXPAUPhotoEnemyView@2@PAUEclRa
 target_address = 0x00414580
 size = 0x3AA
 relocations = [
-  { offset = 0x4E, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
-  { offset = 0x60, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
+  { offset = 0x4E, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
+  { offset = 0x60, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0x6B, type = "DIR32", symbol = "?g_Background@th095@@3PAUBackground@1@A", target = 0x004BDD90 },
   { offset = 0x78, type = "DIR32", symbol = "?g_AnmManager@th095@@3PAUAnmManager@1@A", target = 0x004CA1B8 },
   { offset = 0x7D, type = "REL32", symbol = "?GetVm@EclAnmHandleEmission@th095@@QAEPAUAnmVm@2@H@Z", target = 0x00445110 },
@@ -16129,12 +16129,12 @@ relocations = [
   { offset = 0xC2, type = "REL32", symbol = "?ExecuteScript@AnmManager@th095@@SIHPAUAnmVm@2@@Z", target = 0x0043A600 },
   { offset = 0xCB, type = "DIR32", symbol = "?g_SoundPlayer@th095@@3VSoundPlayer@1@A", target = 0x004C4EE8 },
   { offset = 0xD0, type = "REL32", symbol = "?PlaySoundByIdx@SoundPlayer@th095@@QAEXW4SoundIdx@2@H@Z", target = 0x00438F20 },
-  { offset = 0xD5, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
+  { offset = 0xD5, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0x100, type = "DIR32", symbol = "?g_RuntimePlayerOwner@th095@@3PAUPhotoGameUpdateView@1@A", target = 0x004C4E70 },
   { offset = 0x11E, type = "DIR32", symbol = "?g_RuntimePlayerOwner@th095@@3PAUPhotoGameUpdateView@1@A", target = 0x004C4E70 },
   { offset = 0x129, type = "REL32", symbol = "?CountPhotoTargets@PhotoCameraState@th095@@QAEHPAM0@Z", target = 0x004339F0 },
-  { offset = 0x136, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
-  { offset = 0x148, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
+  { offset = 0x136, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
+  { offset = 0x148, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0x153, type = "DIR32", symbol = "?g_Background@th095@@3PAUBackground@1@A", target = 0x004BDD90 },
   { offset = 0x160, type = "DIR32", symbol = "?g_AnmManager@th095@@3PAUAnmManager@1@A", target = 0x004CA1B8 },
   { offset = 0x165, type = "REL32", symbol = "?GetVm@EclAnmHandleEmission@th095@@QAEPAUAnmVm@2@H@Z", target = 0x00445110 },
@@ -16373,9 +16373,9 @@ symbol = "?OnTaskUpdate@PhotoEnemyManagerView@th095@@SIHPAU12@@Z"
 target_address = 0x00416290
 size = 0x51
 relocations = [
-  { offset = 0x8, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
-  { offset = 0x1A, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
-  { offset = 0x2D, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
+  { offset = 0x8, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
+  { offset = 0x1A, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
+  { offset = 0x2D, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0x49, type = "REL32", symbol = "?OnUpdate@PhotoEnemyManagerView@th095@@SIHPAU12@@Z", target = 0x00415970 },
 ]
 
@@ -16388,7 +16388,7 @@ symbol = "?OnTaskDraw@PhotoEnemyManagerView@th095@@SIHPAU12@@Z"
 target_address = 0x004162F0
 size = 0x2D
 relocations = [
-  { offset = 0x8, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
+  { offset = 0x8, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0x25, type = "REL32", symbol = "?Draw@PhotoEnemyManagerView@th095@@QAEHXZ", target = 0x004161F0 },
 ]
 
@@ -17485,7 +17485,7 @@ size = 0x39
 relocations = [
   { offset = 0xA, type = "DIR32", symbol = "?g_Supervisor@th095@@3USupervisor@1@A", target = 0x004C4670 },
   { offset = 0xF, type = "REL32", symbol = "?ConfigureGameplayViewport@Supervisor@th095@@QAEXH@Z", target = 0x00404B10 },
-  { offset = 0x14, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
+  { offset = 0x14, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0x31, type = "REL32", symbol = "?Draw@PhotoStageStateView@th095@@QAEHXZ", target = 0x0042C220 },
 ]
 
@@ -17961,13 +17961,13 @@ target_address = 0x004372D0
 size = 0x1D9
 relocations = [
   { offset = 0xB, type = "DIR32", symbol = "?g_ScreenEffectCounter@th095@@3HA", target = 0x004C4EAC },
-  { offset = 0x1B, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
-  { offset = 0x23, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
-  { offset = 0x35, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
-  { offset = 0x48, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
-  { offset = 0x5A, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
-  { offset = 0x6E, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
-  { offset = 0x82, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
+  { offset = 0x1B, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
+  { offset = 0x23, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
+  { offset = 0x35, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
+  { offset = 0x48, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
+  { offset = 0x5A, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
+  { offset = 0x6E, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
+  { offset = 0x82, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0xB1, type = "REL32", symbol = "?Tick@ZunTimer@th095@@QAEHXZ", target = 0x0041B8A0 },
   { offset = 0x114, type = "DIR32", symbol = "?g_Rng@th095@@3VRng@1@A", target = 0x004BE208 },
   { offset = 0x119, type = "REL32", symbol = "?GetRandomU32@Rng@th095@@QAEIXZ", target = 0x0041B470 },
@@ -17991,13 +17991,13 @@ target_address = 0x004374B0
 size = 0x250
 relocations = [
   { offset = 0xB, type = "DIR32", symbol = "?g_ScreenEffectCounter@th095@@3HA", target = 0x004C4EAC },
-  { offset = 0x1B, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
-  { offset = 0x23, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
-  { offset = 0x35, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
-  { offset = 0x48, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
-  { offset = 0x5A, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
-  { offset = 0x6E, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
-  { offset = 0x82, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
+  { offset = 0x1B, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
+  { offset = 0x23, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
+  { offset = 0x35, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
+  { offset = 0x48, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
+  { offset = 0x5A, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
+  { offset = 0x6E, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
+  { offset = 0x82, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0xB1, type = "REL32", symbol = "?Tick@ZunTimer@th095@@QAEHXZ", target = 0x0041B8A0 },
   { offset = 0x18B, type = "DIR32", symbol = "?g_Rng@th095@@3VRng@1@A", target = 0x004BE208 },
   { offset = 0x190, type = "REL32", symbol = "?GetRandomU32@Rng@th095@@QAEIXZ", target = 0x0041B470 },
@@ -18213,10 +18213,10 @@ symbol = "?OnUpdate@AsciiManager@th095@@SIHPAU12@@Z"
 target_address = 0x00401000
 size = 0x87
 relocations = [
-  { offset = 0x9, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
-  { offset = 0x11, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
-  { offset = 0x23, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
-  { offset = 0x36, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
+  { offset = 0x9, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
+  { offset = 0x11, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
+  { offset = 0x23, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
+  { offset = 0x36, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
 ]
 
 [units.photo-bullet-manager-on-update]
@@ -18228,8 +18228,8 @@ symbol = "?OnUpdate@PhotoBulletManagerView@th095@@SIHPAU12@@Z"
 target_address = 0x004059C0
 size = 0x3E
 relocations = [
-  { offset = 0x8, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
-  { offset = 0x1A, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
+  { offset = 0x8, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
+  { offset = 0x1A, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0x36, type = "REL32", symbol = "?Update@PhotoBulletManagerView@th095@@QAEHXZ", target = 0x00405120 },
 ]
 
@@ -18242,10 +18242,10 @@ symbol = "?OnUpdate@PhotoGameUpdateView@th095@@SIHPAU12@@Z"
 target_address = 0x00430180
 size = 0x8D
 relocations = [
-  { offset = 0x8, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
-  { offset = 0x1A, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
-  { offset = 0x2D, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
-  { offset = 0x46, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
+  { offset = 0x8, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
+  { offset = 0x1A, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
+  { offset = 0x2D, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
+  { offset = 0x46, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0x60, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", target = 0x004BE218, addend = 0x32 },
   { offset = 0x85, type = "REL32", symbol = "?Update@PhotoGameUpdateView@th095@@QAEHXZ", target = 0x0042FF60 },
 ]
@@ -18331,11 +18331,11 @@ symbol = "?UpdateVms@AnmManager@th095@@QAEHXZ"
 target_address = 0x00444B10
 size = 0x166
 relocations = [
-  { offset = 0x7E, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
-  { offset = 0x98, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
-  { offset = 0xAA, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
-  { offset = 0xBC, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
-  { offset = 0xCF, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
+  { offset = 0x7E, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
+  { offset = 0x98, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
+  { offset = 0xAA, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
+  { offset = 0xBC, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
+  { offset = 0xCF, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0xFC, type = "REL32", symbol = "?RemoveVm@AnmManager@th095@@QAEHPAUAnmVm@2@@Z", target = 0x00444E00 },
   { offset = 0x106, type = "REL32", symbol = "?ExecuteScript@AnmManager@th095@@SIHPAUAnmVm@2@@Z", target = 0x0043A600 },
   { offset = 0x116, type = "REL32", symbol = "?RemoveVm@AnmManager@th095@@QAEHPAUAnmVm@2@@Z", target = 0x00444E00 },
@@ -18577,7 +18577,7 @@ target_address = 0x0042C220
 size = 0x1B2
 relocations = [
   { offset = 0x92, type = "REL32", symbol = "?Draw@AnmVm@th095@@QAEXXZ", target = 0x004452D0 },
-  { offset = 0x109, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
+  { offset = 0x109, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0x11B, type = "DIR32", symbol = "?g_ResultSaveData@th095@@3PAUResultSaveDataView@1@A", target = 0x004C4E78 },
   { offset = 0x19A, type = "REL32", symbol = "?Draw@AnmVm@th095@@QAEXXZ", target = 0x004452D0 },
 ]
@@ -18641,7 +18641,7 @@ relocations = [
   { offset = 0x42F, type = "DIR32", symbol = "?g_RuntimePlayerOwner@th095@@3PAUPhotoGameUpdateView@1@A", target = 0x004C4E70 },
   { offset = 0x447, type = "DIR32", symbol = "__real@3b83126f", target = 0x00495888 },
   { offset = 0x465, type = "DIR32", symbol = "__real@3f800000", target = 0x004952BC },
-  { offset = 0x482, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
+  { offset = 0x482, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0x4A1, type = "DIR32", symbol = "?g_SoundPlayer@th095@@3VSoundPlayer@1@A", target = 0x004C4EE8 },
   { offset = 0x4A6, type = "REL32", symbol = "?PlaySoundPositionedByIdx@SoundPlayer@th095@@QAEXW4SoundIdx@2@M@Z", target = 0x00439030 },
   { offset = 0x4B3, type = "REL32", symbol = "?ExecuteScript@AnmManager@th095@@SIHPAUAnmVm@2@@Z", target = 0x0043A600 },
@@ -19402,47 +19402,47 @@ relocations = [
   { offset = 0x208, type = "REL32", symbol = "?PlaySoundByIdx@SoundPlayer@th095@@QAEXW4SoundIdx@2@H@Z", target = 0x00438F20 },
   { offset = 0x214, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", target = 0x004BE218, addend = 0x6 },
   { offset = 0x23C, type = "DIR32", symbol = "?g_PhotoStageState@th095@@3PAUPhotoStageStateView@1@A", target = 0x004C4E6C },
-  { offset = 0x249, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
+  { offset = 0x249, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0x258, type = "DIR32", symbol = "?g_ResultSaveData@th095@@3PAUResultSaveDataView@1@A", target = 0x004C4E78 },
-  { offset = 0x26C, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
+  { offset = 0x26C, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0x279, type = "DIR32", symbol = "?g_ResultSaveData@th095@@3PAUResultSaveDataView@1@A", target = 0x004C4E78 },
   { offset = 0x27E, type = "REL32", symbol = "?UpdateBestShotRecord@ResultSaveDataView@th095@@QAEXH@Z", target = 0x004299F0 },
-  { offset = 0x284, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
+  { offset = 0x284, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0x292, type = "DIR32", symbol = "?g_ResultSaveData@th095@@3PAUResultSaveDataView@1@A", target = 0x004C4E78 },
-  { offset = 0x2A0, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
+  { offset = 0x2A0, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0x2AE, type = "DIR32", symbol = "?g_ResultSaveData@th095@@3PAUResultSaveDataView@1@A", target = 0x004C4E78 },
-  { offset = 0x2C8, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
+  { offset = 0x2C8, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0x2D7, type = "DIR32", symbol = "?g_ResultSaveData@th095@@3PAUResultSaveDataView@1@A", target = 0x004C4E78 },
   { offset = 0x2DD, type = "DIR32", symbol = "?g_PhotoStageState@th095@@3PAUPhotoStageStateView@1@A", target = 0x004C4E6C },
-  { offset = 0x2FB, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
+  { offset = 0x2FB, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0x309, type = "DIR32", symbol = "?g_ResultSaveData@th095@@3PAUResultSaveDataView@1@A", target = 0x004C4E78 },
   { offset = 0x30F, type = "DIR32", symbol = "?g_PhotoStageState@th095@@3PAUPhotoStageStateView@1@A", target = 0x004C4E6C },
-  { offset = 0x32E, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
+  { offset = 0x32E, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0x33D, type = "DIR32", symbol = "?g_ResultSaveData@th095@@3PAUResultSaveDataView@1@A", target = 0x004C4E78 },
   { offset = 0x343, type = "DIR32", symbol = "?g_PhotoStageState@th095@@3PAUPhotoStageStateView@1@A", target = 0x004C4E6C },
   { offset = 0x357, type = "DIR32", symbol = "?g_SelectedScene@th095@@3PAUSceneDefinitionView@1@A", target = 0x004CA2F0 },
-  { offset = 0x362, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
+  { offset = 0x362, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0x370, type = "DIR32", symbol = "?g_ResultSaveData@th095@@3PAUResultSaveDataView@1@A", target = 0x004C4E78 },
   { offset = 0x37E, type = "DIR32", symbol = "?g_SelectedScene@th095@@3PAUSceneDefinitionView@1@A", target = 0x004CA2F0 },
-  { offset = 0x389, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
+  { offset = 0x389, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0x397, type = "DIR32", symbol = "?g_ResultSaveData@th095@@3PAUResultSaveDataView@1@A", target = 0x004C4E78 },
-  { offset = 0x3A5, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
+  { offset = 0x3A5, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0x3B3, type = "DIR32", symbol = "?g_ResultSaveData@th095@@3PAUResultSaveDataView@1@A", target = 0x004C4E78 },
-  { offset = 0x3C1, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
+  { offset = 0x3C1, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0x3CF, type = "DIR32", symbol = "?g_ResultSaveData@th095@@3PAUResultSaveDataView@1@A", target = 0x004C4E78 },
   { offset = 0x3DF, type = "DIR32", symbol = "?g_PhotoStageState@th095@@3PAUPhotoStageStateView@1@A", target = 0x004C4E6C },
-  { offset = 0x400, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
+  { offset = 0x400, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0x40E, type = "DIR32", symbol = "?g_ResultSaveData@th095@@3PAUResultSaveDataView@1@A", target = 0x004C4E78 },
-  { offset = 0x424, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
+  { offset = 0x424, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0x433, type = "DIR32", symbol = "?g_ResultSaveData@th095@@3PAUResultSaveDataView@1@A", target = 0x004C4E78 },
   { offset = 0x439, type = "DIR32", symbol = "?g_PhotoStageState@th095@@3PAUPhotoStageStateView@1@A", target = 0x004C4E6C },
-  { offset = 0x455, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
+  { offset = 0x455, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0x463, type = "DIR32", symbol = "?g_ResultSaveData@th095@@3PAUResultSaveDataView@1@A", target = 0x004C4E78 },
   { offset = 0x469, type = "DIR32", symbol = "?g_PhotoStageState@th095@@3PAUPhotoStageStateView@1@A", target = 0x004C4E6C },
   { offset = 0x486, type = "DIR32", symbol = "?g_PhotoStageState@th095@@3PAUPhotoStageStateView@1@A", target = 0x004C4E6C },
-  { offset = 0x495, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
+  { offset = 0x495, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0x4A4, type = "DIR32", symbol = "?g_ResultSaveData@th095@@3PAUResultSaveDataView@1@A", target = 0x004C4E78 },
-  { offset = 0x4E2, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
+  { offset = 0x4E2, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0x4F1, type = "DIR32", symbol = "?g_ResultSaveData@th095@@3PAUResultSaveDataView@1@A", target = 0x004C4E78 },
   { offset = 0x501, type = "DIR32", symbol = "?g_ResultSaveData@th095@@3PAUResultSaveDataView@1@A", target = 0x004C4E78 },
   { offset = 0x506, type = "REL32", symbol = "?WriteBestShotData@ResultSaveDataView@th095@@QAE?AW4ZunResult@2@XZ", target = 0x00435910 },
@@ -19671,14 +19671,14 @@ relocations = [
   { offset = 0x19, type = "REL32", symbol = "?PlaySoundByIdx@SoundPlayer@th095@@QAEXW4SoundIdx@2@H@Z", target = 0x00438F20 },
   { offset = 0x5A, type = "DIR32", symbol = "?g_AnmGameSpeed@th095@@3MA", target = 0x004BDED8 },
   { offset = 0x63, type = "DIR32", symbol = "?g_AnmGameSpeed@th095@@3MA", target = 0x004BDED8 },
-  { offset = 0x6D, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
-  { offset = 0x7B, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
-  { offset = 0x87, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
-  { offset = 0x98, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
+  { offset = 0x6D, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
+  { offset = 0x7B, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
+  { offset = 0x87, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
+  { offset = 0x98, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0xA4, type = "DIR32", symbol = "?g_AnmManager@th095@@3PAUAnmManager@1@A", target = 0x004CA1B8 },
   { offset = 0x153, type = "REL32", symbol = "?InitializeVm@AnmLoaded@th095@@QAEXPAUAnmVm@2@H@Z", target = 0x00404B80 },
   { offset = 0x178, type = "REL32", symbol = "?InitializeVm@AnmLoaded@th095@@QAEXPAUAnmVm@2@H@Z", target = 0x00404B80 },
-  { offset = 0x17D, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
+  { offset = 0x17D, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0x1B8, type = "REL32", symbol = "?InitializeVm@AnmLoaded@th095@@QAEXPAUAnmVm@2@H@Z", target = 0x00404B80 },
   { offset = 0x1DD, type = "REL32", symbol = "?InitializeVm@AnmLoaded@th095@@QAEXPAUAnmVm@2@H@Z", target = 0x00404B80 },
   { offset = 0x202, type = "REL32", symbol = "?InitializeVm@AnmLoaded@th095@@QAEXPAUAnmVm@2@H@Z", target = 0x00404B80 },
@@ -19698,14 +19698,14 @@ size = 0x5D1
 relocations = [
   { offset = 0x40, type = "DIR32", symbol = "?g_AnmGameSpeed@th095@@3MA", target = 0x004BDED8 },
   { offset = 0x49, type = "DIR32", symbol = "?g_AnmGameSpeed@th095@@3MA", target = 0x004BDED8 },
-  { offset = 0x52, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
-  { offset = 0x61, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
-  { offset = 0x6C, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
-  { offset = 0x7E, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
+  { offset = 0x52, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
+  { offset = 0x61, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
+  { offset = 0x6C, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
+  { offset = 0x7E, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0x89, type = "DIR32", symbol = "?g_AnmManager@th095@@3PAUAnmManager@1@A", target = 0x004CA1B8 },
   { offset = 0x13B, type = "REL32", symbol = "?InitializeVm@AnmLoaded@th095@@QAEXPAUAnmVm@2@H@Z", target = 0x00404B80 },
   { offset = 0x160, type = "REL32", symbol = "?InitializeVm@AnmLoaded@th095@@QAEXPAUAnmVm@2@H@Z", target = 0x00404B80 },
-  { offset = 0x166, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
+  { offset = 0x166, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0x1A5, type = "REL32", symbol = "?InitializeVm@AnmLoaded@th095@@QAEXPAUAnmVm@2@H@Z", target = 0x00404B80 },
   { offset = 0x1CA, type = "REL32", symbol = "?InitializeVm@AnmLoaded@th095@@QAEXPAUAnmVm@2@H@Z", target = 0x00404B80 },
   { offset = 0x1EF, type = "REL32", symbol = "?InitializeVm@AnmLoaded@th095@@QAEXPAUAnmVm@2@H@Z", target = 0x00404B80 },
@@ -19726,7 +19726,7 @@ relocations = [
   { offset = 0x3FF, type = "DIR32", symbol = "?g_ReplayManager@th095@@3PAUReplayManager@1@A", target = 0x004C4E74 },
   { offset = 0x40B, type = "REL32", symbol = "_time", target = 0x00486406 },
   { offset = 0x414, type = "DIR32", symbol = "?g_ReplayManager@th095@@3PAUReplayManager@1@A", target = 0x004C4E74 },
-  { offset = 0x41D, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
+  { offset = 0x41D, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0x45D, type = "REL32", symbol = "?InitializeVm@AnmLoaded@th095@@QAEXPAUAnmVm@2@H@Z", target = 0x00404B80 },
   { offset = 0x482, type = "REL32", symbol = "?InitializeVm@AnmLoaded@th095@@QAEXPAUAnmVm@2@H@Z", target = 0x00404B80 },
   { offset = 0x512, type = "DIR32", symbol = "?g_Supervisor@th095@@3USupervisor@1@A", target = 0x004C4670, addend = 0x43C },
@@ -19782,14 +19782,14 @@ size = 0x431
 relocations = [
   { offset = 0x34, type = "DIR32", symbol = "?g_AnmGameSpeed@th095@@3MA", target = 0x004BDED8 },
   { offset = 0x3D, type = "DIR32", symbol = "?g_AnmGameSpeed@th095@@3MA", target = 0x004BDED8 },
-  { offset = 0x46, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
-  { offset = 0x55, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
-  { offset = 0x60, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
-  { offset = 0x72, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
+  { offset = 0x46, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
+  { offset = 0x55, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
+  { offset = 0x60, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
+  { offset = 0x72, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0x7D, type = "DIR32", symbol = "?g_AnmManager@th095@@3PAUAnmManager@1@A", target = 0x004CA1B8 },
   { offset = 0x129, type = "REL32", symbol = "?InitializeVm@AnmLoaded@th095@@QAEXPAUAnmVm@2@H@Z", target = 0x00404B80 },
   { offset = 0x148, type = "REL32", symbol = "?InitializeVm@AnmLoaded@th095@@QAEXPAUAnmVm@2@H@Z", target = 0x00404B80 },
-  { offset = 0x14E, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
+  { offset = 0x14E, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0x184, type = "REL32", symbol = "?InitializeVm@AnmLoaded@th095@@QAEXPAUAnmVm@2@H@Z", target = 0x00404B80 },
   { offset = 0x1A3, type = "REL32", symbol = "?InitializeVm@AnmLoaded@th095@@QAEXPAUAnmVm@2@H@Z", target = 0x00404B80 },
   { offset = 0x1C2, type = "REL32", symbol = "?InitializeVm@AnmLoaded@th095@@QAEXPAUAnmVm@2@H@Z", target = 0x00404B80 },
@@ -19797,11 +19797,11 @@ relocations = [
   { offset = 0x246, type = "DIR32", symbol = "?g_SelectedScene@th095@@3PAUSceneDefinitionView@1@A", target = 0x004CA2F0 },
   { offset = 0x250, type = "DIR32", symbol = "?g_SceneGroupCounts@th095@@3PAHA", target = 0x004A5830 },
   { offset = 0x259, type = "DIR32", symbol = "?g_SelectedScene@th095@@3PAUSceneDefinitionView@1@A", target = 0x004CA2F0 },
-  { offset = 0x2A9, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
+  { offset = 0x2A9, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0x2B7, type = "DIR32", symbol = "?g_ResultSaveData@th095@@3PAUResultSaveDataView@1@A", target = 0x004C4E78 },
-  { offset = 0x2E4, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
-  { offset = 0x304, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
-  { offset = 0x317, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
+  { offset = 0x2E4, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
+  { offset = 0x304, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
+  { offset = 0x317, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0x326, type = "DIR32", symbol = "?g_Supervisor@th095@@3USupervisor@1@A", target = 0x004C4670, addend = 0x78C },
   { offset = 0x32C, type = "DIR32", symbol = "?g_Supervisor@th095@@3USupervisor@1@A", target = 0x004C4670, addend = 0x794 },
   { offset = 0x335, type = "DIR32", symbol = "__real@42c80000", target = 0x00495630 },
@@ -19812,7 +19812,7 @@ relocations = [
   { offset = 0x402, type = "DIR32", symbol = "?g_ReplayManager@th095@@3PAUReplayManager@1@A", target = 0x004C4E74 },
   { offset = 0x40E, type = "REL32", symbol = "_time", target = 0x00486406 },
   { offset = 0x417, type = "DIR32", symbol = "?g_ReplayManager@th095@@3PAUReplayManager@1@A", target = 0x004C4E74 },
-  { offset = 0x420, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
+  { offset = 0x420, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
 ]
 
 [units.scene-select-load-assets]
@@ -19954,9 +19954,9 @@ relocations = [
   { offset = 0x35, type = "DIR32", symbol = "$L75708", target = 0x00428537 },
   { offset = 0x41, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", target = 0x004BE218, addend = 0x6 },
   { offset = 0x55, type = "REL32", symbol = "?InitializeGameResultScreen@th095@@YIXPAUResultScreen@1@@Z", target = 0x00428590 },
-  { offset = 0x5F, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
+  { offset = 0x5F, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0x78, type = "REL32", symbol = "?InitializeReplayResultScreen@th095@@YIXPAUResultScreen@1@@Z", target = 0x004288B0 },
-  { offset = 0x83, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
+  { offset = 0x83, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0x9C, type = "REL32", symbol = "?InitializePhotoResultScreen@th095@@YIXPAUResultScreen@1@@Z", target = 0x00428E90 },
   { offset = 0xB3, type = "REL32", symbol = "?UpdateCursor@ResultScreen@th095@@QAEHH@Z", target = 0x00429AB0 },
   { offset = 0xC8, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", target = 0x004BE218, addend = 0x6 },
@@ -19970,16 +19970,16 @@ relocations = [
   { offset = 0x2F8, type = "DIR32", symbol = "?g_SoundPlayer@th095@@3VSoundPlayer@1@A", target = 0x004C4EE8 },
   { offset = 0x2FD, type = "REL32", symbol = "?PlaySoundByIdx@SoundPlayer@th095@@QAEXW4SoundIdx@2@H@Z", target = 0x00438F20 },
   { offset = 0x328, type = "DIR32", symbol = "?g_AnmGameSpeed@th095@@3MA", target = 0x004BDED8 },
-  { offset = 0x376, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
-  { offset = 0x384, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
+  { offset = 0x376, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
+  { offset = 0x384, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0x392, type = "DIR32", symbol = "?g_AnmGameSpeed@th095@@3MA", target = 0x004BDED8 },
   { offset = 0x39C, type = "DIR32", symbol = "?g_Supervisor@th095@@3USupervisor@1@A", target = 0x004C4670, addend = 0x40C },
   { offset = 0x3A8, type = "DIR32", symbol = "?g_AnmGameSpeed@th095@@3MA", target = 0x004BDED8 },
   { offset = 0x3B2, type = "DIR32", symbol = "?g_Supervisor@th095@@3USupervisor@1@A", target = 0x004C4670, addend = 0x40C },
   { offset = 0x3BC, type = "DIR32", symbol = "?g_ResultSaveData@th095@@3PAUResultSaveDataView@1@A", target = 0x004C4E78 },
   { offset = 0x3C1, type = "REL32", symbol = "?WriteBestShotData@ResultSaveDataView@th095@@QAE?AW4ZunResult@2@XZ", target = 0x00435910 },
-  { offset = 0x3C7, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
-  { offset = 0x3D8, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
+  { offset = 0x3C7, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
+  { offset = 0x3D8, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0x3F0, type = "REL32", symbol = "?UpdateCursor@ResultScreen@th095@@QAEHH@Z", target = 0x00429AB0 },
   { offset = 0x405, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", target = 0x004BE218, addend = 0x6 },
   { offset = 0x41B, type = "DIR32", symbol = "?g_SoundPlayer@th095@@3VSoundPlayer@1@A", target = 0x004C4EE8 },
@@ -19992,8 +19992,8 @@ relocations = [
   { offset = 0x635, type = "DIR32", symbol = "?g_SoundPlayer@th095@@3VSoundPlayer@1@A", target = 0x004C4EE8 },
   { offset = 0x63A, type = "REL32", symbol = "?PlaySoundByIdx@SoundPlayer@th095@@QAEXW4SoundIdx@2@H@Z", target = 0x00438F20 },
   { offset = 0x665, type = "DIR32", symbol = "?g_AnmGameSpeed@th095@@3MA", target = 0x004BDED8 },
-  { offset = 0x6B3, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
-  { offset = 0x6C1, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
+  { offset = 0x6B3, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
+  { offset = 0x6C1, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0x6CF, type = "DIR32", symbol = "?g_AnmGameSpeed@th095@@3MA", target = 0x004BDED8 },
   { offset = 0x6D9, type = "DIR32", symbol = "?g_Supervisor@th095@@3USupervisor@1@A", target = 0x004C4670, addend = 0x40C },
   { offset = 0x6E5, type = "DIR32", symbol = "?g_AnmGameSpeed@th095@@3MA", target = 0x004BDED8 },
@@ -20015,8 +20015,8 @@ relocations = [
   { offset = 0x916, type = "DIR32", symbol = "?g_Supervisor@th095@@3USupervisor@1@A", target = 0x004C4670, addend = 0x40C },
   { offset = 0x920, type = "DIR32", symbol = "?g_ResultSaveData@th095@@3PAUResultSaveDataView@1@A", target = 0x004C4E78 },
   { offset = 0x925, type = "REL32", symbol = "?WriteBestShotData@ResultSaveDataView@th095@@QAE?AW4ZunResult@2@XZ", target = 0x00435910 },
-  { offset = 0x92A, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
-  { offset = 0x93C, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
+  { offset = 0x92A, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
+  { offset = 0x93C, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0x954, type = "REL32", symbol = "?UpdateCursor@ResultScreen@th095@@QAEHH@Z", target = 0x00429AB0 },
   { offset = 0x968, type = "REL32", symbol = "?UpdatePhotoResultScreen@th095@@YIXPAUResultScreen@1@@Z", target = 0x004294C0 },
   { offset = 0x974, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", target = 0x004BE218, addend = 0x6 },
@@ -20037,8 +20037,8 @@ relocations = [
   { offset = 0xB71, type = "DIR32", symbol = "?g_SceneGroups@th095@@3PAPAUSceneDefinitionView@1@A", target = 0x004A5800 },
   { offset = 0xB77, type = "DIR32", symbol = "?g_SelectedScene@th095@@3PAUSceneDefinitionView@1@A", target = 0x004CA2F0 },
   { offset = 0xB7D, type = "DIR32", symbol = "?g_Supervisor@th095@@3USupervisor@1@A", target = 0x004C4670, addend = 0x40C },
-  { offset = 0xB87, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
-  { offset = 0xB98, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
+  { offset = 0xB87, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
+  { offset = 0xB98, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0xBB0, type = "REL32", symbol = "?UpdateCursor@ResultScreen@th095@@QAEHH@Z", target = 0x00429AB0 },
   { offset = 0xBC5, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", target = 0x004BE218, addend = 0x6 },
   { offset = 0xC4F, type = "DIR32", symbol = "?g_SoundPlayer@th095@@3VSoundPlayer@1@A", target = 0x004C4EE8 },
@@ -20048,8 +20048,8 @@ relocations = [
   { offset = 0xC82, type = "DIR32", symbol = "?g_AnmGameSpeed@th095@@3MA", target = 0x004BDED8 },
   { offset = 0xCCB, type = "DIR32", symbol = "?g_Supervisor@th095@@3USupervisor@1@A", target = 0x004C4670, addend = 0x40C },
   { offset = 0xCD7, type = "DIR32", symbol = "?g_Supervisor@th095@@3USupervisor@1@A", target = 0x004C4670, addend = 0x40C },
-  { offset = 0xCE1, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
-  { offset = 0xCF2, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
+  { offset = 0xCE1, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
+  { offset = 0xCF2, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0xD2C, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", target = 0x004BE218, addend = 0x6 },
   { offset = 0xD3C, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", target = 0x004BE218, addend = 0x4 },
   { offset = 0xD77, type = "REL32", symbol = "?Move@ResultScreenReplayCursor@th095@@QAEHH@Z", target = 0x0041B760 },
@@ -20067,13 +20067,13 @@ relocations = [
   { offset = 0xFAB, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", target = 0x004BE218, addend = 0x6 },
   { offset = 0xFC1, type = "DIR32", symbol = "?g_SoundPlayer@th095@@3VSoundPlayer@1@A", target = 0x004C4EE8 },
   { offset = 0xFC6, type = "REL32", symbol = "?PlaySoundByIdx@SoundPlayer@th095@@QAEXW4SoundIdx@2@H@Z", target = 0x00438F20 },
-  { offset = 0xFCC, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
+  { offset = 0xFCC, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0x1038, type = "REL32", symbol = "?InitializeVm@AnmLoaded@th095@@QAEXPAUAnmVm@2@H@Z", target = 0x00404B80 },
   { offset = 0x106A, type = "REL32", symbol = "?InitializeVm@AnmLoaded@th095@@QAEXPAUAnmVm@2@H@Z", target = 0x00404B80 },
   { offset = 0x108F, type = "REL32", symbol = "?InitializeVm@AnmLoaded@th095@@QAEXPAUAnmVm@2@H@Z", target = 0x00404B80 },
   { offset = 0x10B4, type = "REL32", symbol = "?InitializeVm@AnmLoaded@th095@@QAEXPAUAnmVm@2@H@Z", target = 0x00404B80 },
   { offset = 0x10C5, type = "REL32", symbol = "?Pop@ResultScreenReplayCursor@th095@@QAEXXZ", target = 0x0041B6E0 },
-  { offset = 0x10FF, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
+  { offset = 0x10FF, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0x1178, type = "REL32", symbol = "?InitializeVm@AnmLoaded@th095@@QAEXPAUAnmVm@2@H@Z", target = 0x00404B80 },
   { offset = 0x11AA, type = "REL32", symbol = "?InitializeVm@AnmLoaded@th095@@QAEXPAUAnmVm@2@H@Z", target = 0x00404B80 },
   { offset = 0x11CF, type = "REL32", symbol = "?InitializeVm@AnmLoaded@th095@@QAEXPAUAnmVm@2@H@Z", target = 0x00404B80 },
@@ -20949,8 +20949,8 @@ symbol = "?Update@PhotoBulletManagerView@th095@@QAEHXZ"
 target_address = 0x00405120
 size = 0x72B
 relocations = [
-  { offset = 0x102, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
-  { offset = 0x11A, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
+  { offset = 0x102, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
+  { offset = 0x11A, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0x16A, type = "DIR32", symbol = "?g_AnmGameSpeed@th095@@3MA", target = 0x004BDED8 },
   { offset = 0x1B4, type = "DIR32", symbol = "__real@3f800000", target = 0x004952BC },
   { offset = 0x1BA, type = "DIR32", symbol = "__real@40000000", target = 0x00495338 },
@@ -21179,7 +21179,7 @@ relocations = [
   { offset = 0xD07, type = "DIR32", symbol = "__real@43d80000", target = 0x00496704 },
   { offset = 0xD29, type = "REL32", symbol = "?UpdateCharge@PhotoCameraState@th095@@QAEXXZ", target = 0x00433D10 },
   { offset = 0xD55, type = "DIR32", symbol = "__real@3f800000", target = 0x004952BC },
-  { offset = 0xD81, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
+  { offset = 0xD81, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0xD98, type = "DIR32", symbol = "?g_SoundPlayer@th095@@3VSoundPlayer@1@A", target = 0x004C4EE8 },
   { offset = 0xD9D, type = "REL32", symbol = "?PlaySoundByIdx@SoundPlayer@th095@@QAEXW4SoundIdx@2@H@Z", target = 0x00438F20 },
   { offset = 0xDC5, type = "DIR32", symbol = "?g_AnmManager@th095@@3PAUAnmManager@1@A", target = 0x004CA1B8 },
@@ -21215,7 +21215,7 @@ relocations = [
   { offset = 0x1244, type = "DIR32", symbol = "__real@3cc30c31", target = 0x00496700 },
   { offset = 0x1262, type = "DIR32", symbol = "__real@00000000", target = 0x004A05C4 },
   { offset = 0x1274, type = "REL32", symbol = "?CancelCapture@PhotoCameraState@th095@@QAEXXZ", target = 0x00433000 },
-  { offset = 0x127E, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
+  { offset = 0x127E, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0x1293, type = "DIR32", symbol = "?g_SoundPlayer@th095@@3VSoundPlayer@1@A", target = 0x004C4EE8 },
   { offset = 0x1298, type = "REL32", symbol = "?StopSoundByIdx@SoundPlayer@th095@@QAEXW4SoundIdx@2@@Z", target = 0x00439160 },
   { offset = 0x12AB, type = "DIR32", symbol = "?g_RuntimePlayerOwner@th095@@3PAUPhotoGameUpdateView@1@A", target = 0x004C4E70 },
@@ -21232,7 +21232,7 @@ relocations = [
   { offset = 0x1364, type = "DIR32", symbol = "?g_RuntimePlayerOwner@th095@@3PAUPhotoGameUpdateView@1@A", target = 0x004C4E70 },
   { offset = 0x136C, type = "REL32", symbol = "?SetSprite@AnmLoaded@th095@@QAE?AW4ZunResult@2@PAUAnmVm@2@H@Z", target = 0x00439E30 },
   { offset = 0x137B, type = "REL32", symbol = "?CountPhotoTargets@PhotoCameraState@th095@@QAEHPAM0@Z", target = 0x004339F0 },
-  { offset = 0x139D, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
+  { offset = 0x139D, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0x13B4, type = "DIR32", symbol = "?g_SoundPlayer@th095@@3VSoundPlayer@1@A", target = 0x004C4EE8 },
   { offset = 0x13B9, type = "REL32", symbol = "?PlaySoundByIdx@SoundPlayer@th095@@QAEXW4SoundIdx@2@H@Z", target = 0x00438F20 },
   { offset = 0x13FA, type = "REL32", symbol = "?GetVm@AnmVmId@th095@@QAEPAUAnmVm@2@XZ", target = 0x004452F0 },
@@ -21282,7 +21282,7 @@ relocations = [
   { offset = 0x1735, type = "DIR32", symbol = "?g_RuntimePlayerOwner@th095@@3PAUPhotoGameUpdateView@1@A", target = 0x004C4E70 },
   { offset = 0x173F, type = "DIR32", symbol = "?g_RuntimePlayerOwner@th095@@3PAUPhotoGameUpdateView@1@A", target = 0x004C4E70 },
   { offset = 0x1747, type = "REL32", symbol = "?InitializeVm@AnmLoaded@th095@@QAEXPAUAnmVm@2@H@Z", target = 0x00404B80 },
-  { offset = 0x175E, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
+  { offset = 0x175E, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0x1780, type = "DIR32", symbol = "?g_SoundPlayer@th095@@3VSoundPlayer@1@A", target = 0x004C4EE8 },
   { offset = 0x1785, type = "REL32", symbol = "?PlaySoundPositionedByIdx@SoundPlayer@th095@@QAEXW4SoundIdx@2@M@Z", target = 0x00439030 },
   { offset = 0x178B, type = "DIR32", symbol = "?g_RuntimePlayerOwner@th095@@3PAUPhotoGameUpdateView@1@A", target = 0x004C4E70 },
@@ -21291,7 +21291,7 @@ relocations = [
   { offset = 0x17B5, type = "REL32", symbol = "?CreateVm@PhotoAnmCreateVmEmissionAdapter@th095@@QAE?AUPhotoAnmVmId@2@HH@Z", target = 0x00444EF0 },
   { offset = 0x17BE, type = "DIR32", symbol = "?g_AnmManager@th095@@3PAUAnmManager@1@A", target = 0x004CA1B8 },
   { offset = 0x17C3, type = "REL32", symbol = "?SetPosition@PhotoAnmCreatedPositionEmissionAdapter@th095@@QAEXHPBUFloat3@2@@Z", target = 0x004451F0 },
-  { offset = 0x17CB, type = "DIR32", symbol = "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", target = 0x004BDEC8 },
+  { offset = 0x17CB, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0x17ED, type = "DIR32", symbol = "?g_SoundPlayer@th095@@3VSoundPlayer@1@A", target = 0x004C4EE8 },
   { offset = 0x17F2, type = "REL32", symbol = "?PlaySoundPositionedByIdx@SoundPlayer@th095@@QAEXW4SoundIdx@2@M@Z", target = 0x00439030 },
   { offset = 0x17F8, type = "DIR32", symbol = "?g_RuntimePlayerOwner@th095@@3PAUPhotoGameUpdateView@1@A", target = 0x004C4E70 },

@@ -939,16 +939,16 @@ i32 __fastcall PhotoEffectManager::OnUpdate(
     PhotoEffectManager *manager)
 {
     if (PhotoEffectEitherFlag(
-            g_RuntimeGlobalStateOwner->captureActive,
-            g_RuntimeGlobalStateOwner->gameplayLoadActive) != 0)
+            g_ActivePhotoGameTask->captureActive,
+            g_ActivePhotoGameTask->gameplayLoadActive) != 0)
     {
         return 1;
     }
-    if (g_RuntimeGlobalStateOwner->photoTransitionActive != 0)
+    if (g_ActivePhotoGameTask->photoTransitionActive != 0)
     {
         return 1;
     }
-    if (g_RuntimeGlobalStateOwner->capturedPhotoActive != 0)
+    if (g_ActivePhotoGameTask->capturedPhotoActive != 0)
     {
         f32 gameSpeed = g_AnmGameSpeed;
         g_AnmGameSpeed = 0.0f;
@@ -962,7 +962,7 @@ i32 __fastcall PhotoEffectManager::OnUpdate(
 i32 __fastcall PhotoEffectManager::OnDraw(
     PhotoEffectManager *manager)
 {
-    if (g_RuntimeGlobalStateOwner->gameplayLoadActive != 0)
+    if (g_ActivePhotoGameTask->gameplayLoadActive != 0)
     {
         return 1;
     }

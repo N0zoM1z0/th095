@@ -152,14 +152,14 @@ void __fastcall SetBackgroundVmsState3(
 void __fastcall SetPhotoFlag200(
     PhotoEnemyView *enemy, EclRawInstruction *instruction)
 {
-    g_RuntimeGlobalStateOwner->photoSoundSuppressed = 1;
+    g_ActivePhotoGameTask->photoSoundSuppressed = 1;
 }
 
 // ECL extended callback table entry 16 @ 0x00414260.
 void __fastcall ClearPhotoFlag200(
     PhotoEnemyView *enemy, EclRawInstruction *instruction)
 {
-    g_RuntimeGlobalStateOwner->photoSoundSuppressed = 0;
+    g_ActivePhotoGameTask->photoSoundSuppressed = 0;
 }
 
 // ECL extended callback table entry 18 @ 0x00414430.
@@ -168,7 +168,7 @@ void __fastcall EnablePhotoTransition(
 {
     AnmVm *secondVm;
     AnmVm *firstVm;
-    g_RuntimeGlobalStateOwner->photoTransitionActive = 1;
+    g_ActivePhotoGameTask->photoTransitionActive = 1;
     firstVm = TH095_ECL_ANM_GET_VM(
         g_Background->spellBackgroundVmIds[0].value);
     firstVm->pendingInterrupt = 2;
@@ -187,7 +187,7 @@ void __fastcall DisablePhotoTransition(
 {
     AnmVm *secondVm;
     AnmVm *firstVm;
-    g_RuntimeGlobalStateOwner->photoTransitionActive = 0;
+    g_ActivePhotoGameTask->photoTransitionActive = 0;
     firstVm = TH095_ECL_ANM_GET_VM(
         g_Background->spellBackgroundVmIds[0].value);
     firstVm->pendingInterrupt = 3;
@@ -336,7 +336,7 @@ void __fastcall RunPhotoTransition(
         --enemy->activeEclContext->scriptState.extraIntVariables[2];
         if (enemy->activeEclContext->scriptState.extraIntVariables[2] == 60)
         {
-            g_RuntimeGlobalStateOwner->photoTransitionActive = 0;
+            g_ActivePhotoGameTask->photoTransitionActive = 0;
             locals.firstEndVm = TH095_ECL_ANM_GET_VM(
                 g_Background->spellBackgroundVmIds[0].value);
             locals.firstEndVm->pendingInterrupt = 3;
@@ -349,13 +349,13 @@ void __fastcall RunPhotoTransition(
         }
     }
 
-    if (!g_RuntimeGlobalStateOwner->photoTransitionActive &&
+    if (!g_ActivePhotoGameTask->photoTransitionActive &&
         enemy->activeEclContext->scriptState.extraIntVariables[2] == 0 &&
         ExtendedCameraIsCharging(
             &g_RuntimePlayerOwner->camera) &&
         g_RuntimePlayerOwner->camera.CountPhotoTargets(NULL, NULL) != 0)
     {
-        g_RuntimeGlobalStateOwner->photoTransitionActive = 1;
+        g_ActivePhotoGameTask->photoTransitionActive = 1;
         locals.firstStartVm = TH095_ECL_ANM_GET_VM(
             g_Background->spellBackgroundVmIds[0].value);
         locals.firstStartVm->pendingInterrupt = 2;

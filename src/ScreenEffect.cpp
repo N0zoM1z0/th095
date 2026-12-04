@@ -186,14 +186,14 @@ int ScreenEffect::CalcShake(ScreenEffect *screenEffect)
     if (g_ScreenEffectCounter != 0)
         return 0;
 
-    if (g_RuntimeGlobalStateOwner != NULL)
+    if (g_ActivePhotoGameTask != NULL)
     {
-        if (ScreenEffectEitherFlag(g_RuntimeGlobalStateOwner->captureActive,
-                                   g_RuntimeGlobalStateOwner->gameplayLoadActive) != 0 ||
-            g_RuntimeGlobalStateOwner->capturedPhotoActive != 0 ||
-            g_RuntimeGlobalStateOwner->resultScreenActive != 0 ||
-            g_RuntimeGlobalStateOwner->playerDeathTransitionComplete != 0 ||
-            g_RuntimeGlobalStateOwner->photoLimitTransitionComplete != 0)
+        if (ScreenEffectEitherFlag(g_ActivePhotoGameTask->captureActive,
+                                   g_ActivePhotoGameTask->gameplayLoadActive) != 0 ||
+            g_ActivePhotoGameTask->capturedPhotoActive != 0 ||
+            g_ActivePhotoGameTask->resultScreenActive != 0 ||
+            g_ActivePhotoGameTask->playerDeathTransitionComplete != 0 ||
+            g_ActivePhotoGameTask->photoLimitTransitionComplete != 0)
             return 1;
     }
     else
@@ -247,14 +247,14 @@ int ScreenEffect::CalcShakeEnvelope(ScreenEffect *screenEffect)
     if (g_ScreenEffectCounter != 0)
         return 0;
 
-    if (g_RuntimeGlobalStateOwner != NULL)
+    if (g_ActivePhotoGameTask != NULL)
     {
-        if (ScreenEffectEitherFlag(g_RuntimeGlobalStateOwner->captureActive,
-                                   g_RuntimeGlobalStateOwner->gameplayLoadActive) != 0 ||
-            g_RuntimeGlobalStateOwner->capturedPhotoActive != 0 ||
-            g_RuntimeGlobalStateOwner->resultScreenActive != 0 ||
-            g_RuntimeGlobalStateOwner->playerDeathTransitionComplete != 0 ||
-            g_RuntimeGlobalStateOwner->photoLimitTransitionComplete != 0)
+        if (ScreenEffectEitherFlag(g_ActivePhotoGameTask->captureActive,
+                                   g_ActivePhotoGameTask->gameplayLoadActive) != 0 ||
+            g_ActivePhotoGameTask->capturedPhotoActive != 0 ||
+            g_ActivePhotoGameTask->resultScreenActive != 0 ||
+            g_ActivePhotoGameTask->playerDeathTransitionComplete != 0 ||
+            g_ActivePhotoGameTask->photoLimitTransitionComplete != 0)
             return 1;
     }
     else
