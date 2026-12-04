@@ -20977,3 +20977,18 @@ inputs, and the first real movement update for each orbit command. Exact and
 independent normal RunEcl comparisons preserve the full 27,747 bytes and 647
 relocation destinations; 166 compiler-private labels changed spelling.
 Evidence is in `.analysis/ecl-movement-opcodes/`.
+
+### SEM-535 — name ECL hitbox and interaction opcodes
+
+Opcodes 77 and 78 write the X/Y components of separate size records, leaving
+Z unchanged. Collision and photography consume the primary size; the second
+record's reader is not established. Opcodes 79–81 replace, apply, or clear
+the same interaction mask, including its mixed bit polarities. The unknown
+destination bits stay unnamed. Opcode 82 squares the configured distance;
+the shot dispatcher suppresses patterns strictly inside that radius.
+
+Retail and both normal links pass 16 size-write cases, 792 mask cases, and
+18 shot-distance cases, including the equality boundary. Exact and normal
+RunEcl match the full 27,747-byte extent and all 647 relocation destinations;
+166 private label spellings change. Evidence is in
+`.analysis/ecl-interaction-opcodes/`.

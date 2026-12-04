@@ -378,7 +378,7 @@ enter_subroutine:
             ECL_READ_INT(0);
         break;
 
-    case 82:
+    case ECL_OPCODE_SET_MINIMUM_SHOT_DISTANCE:
         enemy->minimumPlayerDistanceSquared =
             ECL_READ_FLOAT_BITS(0);
         enemy->minimumPlayerDistanceSquared *=

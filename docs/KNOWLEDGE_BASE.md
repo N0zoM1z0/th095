@@ -737,6 +737,13 @@ nonpositive duration, while its timed path takes the same absolute angle as
 its timer. The named motion handlers use the existing compact enemy fields;
 see [SEM-534](SEMANTIC_HISTORY.md#sem-534--name-enemy-movement-opcodes).
 
+**ECL interactions (SEM-535).** Opcodes 77/78 write X and Y, leaving each
+size record's Z alone. Opcode 79 replaces the six controlled bits; 80 and
+81 apply or clear only the selected bits, across both control words. Opcode
+82 sets the radius for the independent shot dispatcher, which still allows
+shots at equality. [SEM-535](SEMANTIC_HISTORY.md#sem-535--name-ecl-hitbox-and-interaction-opcodes)
+records the complete mask and shot-boundary fixtures.
+
 | ID | Class | Durable fact | Evidence |
 | --- | --- | --- | --- |
 | ECL-001 | exact | `EclManager::RunEcl` at `0x00408E70` reproduces its complete 0x69D3-byte authored body. The canonical comparison extends to 0x6C63 and reproduces all 647 relocation fields. | `ecl-manager-run-ecl`; pinned VC7.1 build 3077 |

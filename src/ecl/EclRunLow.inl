@@ -127,7 +127,18 @@ enum EclEnemyMovementOpcode
     ECL_OPCODE_DISABLE_MOVEMENT_BOUNDS = 76,
 };
 
-// Opcodes 79-81 use these bits in their first operand.
+enum EclEnemyInteractionOpcode
+{
+    ECL_OPCODE_SET_HITBOX_XY = 77,
+    ECL_OPCODE_SET_SECONDARY_XY_SIZE = 78,
+    ECL_OPCODE_SET_INTERACTION_FLAGS = 79,
+    ECL_OPCODE_APPLY_INTERACTION_MASK = 80,
+    ECL_OPCODE_CLEAR_INTERACTION_MASK = 81,
+    ECL_OPCODE_SET_MINIMUM_SHOT_DISTANCE = 82,
+};
+
+// Opcodes 79–81 use the same operand mask. An asserted bit can either set
+// or clear its destination field, depending on the field's polarity.
 enum EclEnemyControlOperand
 {
     ECL_ENEMY_CONTROL_BIT_0 = 1,
@@ -544,16 +555,16 @@ EclRawInstruction *__fastcall CompareOperands(
     case ECL_OPCODE_DISABLE_MOVEMENT_BOUNDS:
         enemy->control.clampToMovementBounds = 0;
         break;
-    case 77:
+    case ECL_OPCODE_SET_HITBOX_XY:
         enemy->collisionSize.x = ReadFloat(0);
         enemy->collisionSize.y = ReadFloat(1);
         break;
-    case 78:
+    case ECL_OPCODE_SET_SECONDARY_XY_SIZE:
         enemy->secondaryHitboxDimensions.x = ReadFloat(0);
         enemy->secondaryHitboxDimensions.y = ReadFloat(1);
         break;
 
-    case 79:
+    case ECL_OPCODE_SET_INTERACTION_FLAGS:
         lhsInt = ReadInt(enemy, instruction, 0);
         enemy->control.unknown006 = (lhsInt & ECL_ENEMY_CONTROL_BIT_0) == 0;
         enemy->control.collidable =
@@ -567,7 +578,7 @@ EclRawInstruction *__fastcall CompareOperands(
             (lhsInt & ECL_ENEMY_CONTROL_BIT_5) != 0;
         break;
 
-    case 80:
+    case ECL_OPCODE_APPLY_INTERACTION_MASK:
         lhsInt = ReadInt(enemy, instruction, 0);
         if (lhsInt & ECL_ENEMY_CONTROL_BIT_0)
             enemy->control.unknown006 = 0;
@@ -583,7 +594,7 @@ EclRawInstruction *__fastcall CompareOperands(
             enemy->secondaryControl.unknown003 = 1;
         break;
 
-    case 81:
+    case ECL_OPCODE_CLEAR_INTERACTION_MASK:
         lhsInt = ReadInt(enemy, instruction, 0);
         if (lhsInt & ECL_ENEMY_CONTROL_BIT_0)
             enemy->control.unknown006 = 1;
