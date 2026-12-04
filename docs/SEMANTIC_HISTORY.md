@@ -21377,3 +21377,19 @@ functions agree with retail on 32 cases covering the complete `0x4CC0`
 copy, slot selection, optional script state, life and score overrides,
 and interpreter success/failure dispatch. Evidence is in
 `.analysis/enemy-spawn-copy/`.
+
+### SEM-560 — isolate the enemy timeline constructor's emission phase
+
+`PhotoEnemyTimelineView` retains one declaration. Its normal constructor
+only constructs the timer member. The existing compiler-only storage for
+the sixteen-timeline construction loop now lives in
+`EnemyTimelineConstructorEmission.inl` under the remaining selector.
+Both constructor routes sit next to the enemy element constructor.
+
+All 22 exact units pass. The normal bodies, including the timeline
+constructor, retain their code and references. Placing the normal timeline
+constructor before the enemy element constructor changed the link layout;
+keeping their original relative order preserves executable code and
+writable data in both links. The linked constructor fixture agrees with
+retail on every byte of the `0x26AE30` allocation and the published manager
+pointer. Evidence is in `.analysis/enemy-timeline-emission/`.

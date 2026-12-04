@@ -82,15 +82,20 @@ i32 PhotoEnemyEclManagerView::InitializeContext(
     return ZUN_SUCCESS;
 }
 
-#if defined(TH095_MATCH_EXACT) || defined(DIFFBUILD)
-inline PhotoEnemyTimelineView::PhotoEnemyTimelineView()
+PhotoEnemyManagerView *g_PhotoEnemyManager; // Retail 0x004BDDC0
+extern f32 g_AnmGameSpeed;
+
+PhotoEnemyView::PhotoEnemyView()
 {
-    // VC7.1 retains one 0x28 allocation phase for the generated
-    // sixteen-timeline construction loop in PhotoEnemyManagerView.
-    // 0x24 and 0x2C controls move the same deep compiler-home family
-    // one dword shallow/deep, so keep the phase on this real constructor
-    // frontend rather than reserving storage in the manager body.
-    u8 compilerStorage[0x28];
+    // The target's VC7.1 constructor frame retains two unconsumed local slots.
+    i32 unconsumedConstructorLocals[2];
+}
+
+#if defined(TH095_MATCH_EXACT) || defined(DIFFBUILD)
+#include "EnemyTimelineConstructorEmission.inl"
+#else
+PhotoEnemyTimelineView::PhotoEnemyTimelineView()
+{
 }
 #endif
 
@@ -171,21 +176,6 @@ struct PhotoEnemyTimelineWaitArgs
 {
     i32 enemySlot;
 };
-
-PhotoEnemyManagerView *g_PhotoEnemyManager; // Retail 0x004BDDC0
-extern f32 g_AnmGameSpeed;
-
-PhotoEnemyView::PhotoEnemyView()
-{
-    // The target's VC7.1 constructor frame retains two unconsumed local slots.
-    i32 unconsumedConstructorLocals[2];
-}
-
-#if !defined(TH095_MATCH_EXACT) && !defined(DIFFBUILD)
-PhotoEnemyTimelineView::PhotoEnemyTimelineView()
-{
-}
-#endif
 
 #pragma var_order(i, enemy, this)
 PhotoEnemyManagerView::PhotoEnemyManagerView()
