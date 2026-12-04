@@ -396,17 +396,17 @@ enter_registered_subroutine:
             ECL_READ_INT(0);
         break;
 
-    case 141:
+    case ECL_OPCODE_SET_PHOTO_LIMIT:
         AssignPhotoCameraLimit(
             &g_RuntimePlayerOwner->camera,
             ECL_READ_INT(0));
         break;
 
-    case 142:
+    case ECL_OPCODE_SIGNAL_PLAYER_DEATH_TRANSITION_COMPLETE:
         g_RuntimeGlobalStateOwner->playerDeathTransitionComplete = 1;
         break;
 
-    case 143:
+    case ECL_OPCODE_SET_PHOTO_MARKER_PULSE:
     {
         enemy->secondaryControl.showPhotoMarker =
             ECL_READ_INT(0);
@@ -456,7 +456,7 @@ enter_registered_subroutine:
         break;
     }
 
-    case 144:
+    case ECL_OPCODE_SPAWN_PHOTO_PULSE:
     {
         enemy->photoPulseTimer =
             ECL_READ_INT(0);

@@ -213,7 +213,7 @@
         break;
     }
 
-    case 149:
+    case ECL_OPCODE_SET_PHOTO_SCORE_MULTIPLIER:
         g_PhotoStageState->scoreMultiplier =
             ECL_READ_FLOAT_BITS(0);
         break;

@@ -86,6 +86,15 @@ enum EclEnemyVisualOpcode
     ECL_OPCODE_SET_ENEMY_VM_ROTATION_Z = 135,
 };
 
+enum EclPhotoProgressOpcode
+{
+    ECL_OPCODE_SET_PHOTO_LIMIT = 141,
+    ECL_OPCODE_SIGNAL_PLAYER_DEATH_TRANSITION_COMPLETE = 142,
+    ECL_OPCODE_SET_PHOTO_MARKER_PULSE = 143,
+    ECL_OPCODE_SPAWN_PHOTO_PULSE = 144,
+    ECL_OPCODE_SET_PHOTO_SCORE_MULTIPLIER = 149,
+};
+
 struct SpawnAtOffsetOperands
 {
     i32 subroutineId; // Raw even when operand flag 0 is set.

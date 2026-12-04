@@ -21135,3 +21135,17 @@ Retail and both normal links agree on 188 cases: aliased and separate
 operands, thresholds on both sides of 96 and 288, RNG advancement, and
 isolated bit writes. Exact and normal RunEcl still compare all 27,747 bytes
 and 647 relocations. Evidence is in `.analysis/ecl-angle-bit-opcodes/`.
+
+### SEM-545 — name ECL photography progress commands
+
+Opcode 141 sets the camera limit; 142 signals that the player death
+transition is complete on the active task. Opcode 143 sets the enemy marker
+pulse flag and timer. Opcode 144 separately initializes the two photo-pulse
+timers and starts VM script `0x125` at the enemy's local position with its
+sound. Opcode 149 writes the PhotoInf multiplier consumed by camera scoring.
+
+Retail and both normal link orders agree on 117 cases. The marker test
+executes the real update that expires the pulse, and the score test executes
+the real camera scorer after the multiplier write. Both profiles preserve
+the complete RunEcl extent and 647 relocation destinations. Evidence is in
+`.analysis/ecl-photo-progress-opcodes/`.

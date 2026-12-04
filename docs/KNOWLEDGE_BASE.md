@@ -791,6 +791,12 @@ retain X. Opcode 137 uses local enemy X, not world X; the leftward sector
 requires X > 288 or both X > 96 and the player to the left. Only one sample
 is consumed (two RNG words). See [SEM-544](SEMANTIC_HISTORY.md#sem-544--name-ecl-angle-operations-and-opaque-bit-writes).
 
+**ECL photography progress (SEM-545).** The marker flag and expiry timer
+written by 143 are independent of 144's spawned pulse and its two timers.
+Opcode 149 changes the active PhotoInf multiplier and the camera scorer uses
+that value when rounding the total to tens. See
+[SEM-545](SEMANTIC_HISTORY.md#sem-545--name-ecl-photography-progress-commands).
+
 **ECL interactions (SEM-535).** Opcodes 77/78 write X and Y, leaving each
 size record's Z alone. Opcode 79 replaces the six controlled bits; 80 and
 81 apply or clear only the selected bits, across both control words. Opcode
