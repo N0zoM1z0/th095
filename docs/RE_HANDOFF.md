@@ -1,7 +1,7 @@
 # TH095 reconstruction handoff
 
 Continue on `semantic-readable`. The latest validated batch is
-[SEM-626](SEMANTIC_HISTORY.md#sem-626--name-the-retail-sound-indices).
+[SEM-627](SEMANTIC_HISTORY.md#sem-627--name-the-ecl-shot-operand-flags).
 The target is Japanese TH095 v1.02a at `resources/th095.exe`, pinned by
 `config/target.toml`.
 Use [Factory's runtime](SHARED_TOOLS.md) and VC7.1 build 3077. Get live totals
@@ -42,11 +42,11 @@ The remaining photo focus-effect alias supplies a caller-owned result slot at
 only in stack homes, while placement construction adds code. Keep this ABI
 boundary narrow while evaluating a modern product.
 
-Next, name the eight ECL shot operand bits in `EnemyShotDispatch.cpp`.
-The packed type and color are resolved separately; the transform flags are
-always literal. The retail and Clang baseline fixture is in
-`.analysis/ecl-shot-operand-flags/`. The larger input-name audit, including
-the aim and photo bits and their menu roles, is in `.analysis/input-action-names/`.
+Next, replace the inherited shoot and bomb input names with TH095's aim
+and photo roles. The fixed keyboard mappings and the live joystick bindings
+publish the same two bits, and the menus use them for back and confirm.
+`.analysis/input-action-names/` records the target evidence and candidate
+edits. Compile a bounded pilot before replaying the shared-header closure.
 
 The remaining ANM `AnmRawEntryView` is the serialized v4 entry, not its
 loaded runtime owner. Keep that distinction when auditing the offset tables.
@@ -60,9 +60,9 @@ Result Screen state 10 still has no established writer.
   `scripts/runtime-diff.py` are separate work. The SEM-341 stash is historical;
   do not apply it on top of this source.
 - Current normal PE/map pairs are in
-  `build/position-independence/sound-id-table/{regular,reordered}/`.
-  `.analysis/sound-id-table/check.py` layers the affected sound consumers
-  over the previous checkpoints. A bare `--link-only` on the base cache
+  `build/position-independence/ecl-shot-operand-flags/{regular,reordered}/`.
+  `.analysis/ecl-shot-operand-flags/check.py` layers the shot dispatcher over
+  the previous checkpoints. A bare `--link-only` on the base cache
   omits those updates. If caches are absent, build a fresh normal object set
   with `python3 scripts/build-whole.py` and the resource limits.
 - `build/matching/` and the normal object layers are retained, along with

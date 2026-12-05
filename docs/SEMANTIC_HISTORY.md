@@ -22558,3 +22558,17 @@ covering the photo-card start, transition and capture cues. The largest
 job under the tightened resource limits peaked at 182 MiB; no full cold
 replay or new attract-mode run was needed. Evidence:
 `.analysis/sound-id-table/`.
+
+### SEM-627 — name the ECL shot operand flags
+
+`DispatchShotInstruction` (`0x00412670`) now names each of the eight
+resolve bits. Type and color share the first dword but resolve
+independently. Counts, speeds, angle and angle step follow in wire order;
+the transform flags are always literal. The dispatcher assigns the position
+to its existing `Float3` field directly.
+
+The dispatcher matched all 756 bytes and 15 relocations without ledger
+changes. The two VC7.1 links and the Clang relink retained all mapped
+sections. Retail and all three links passed 99 operand-mask and aim-mode
+cases plus three shot-distance boundaries. Evidence:
+`.analysis/ecl-shot-operand-flags/`.
