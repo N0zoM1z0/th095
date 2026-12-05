@@ -591,10 +591,7 @@ void __fastcall Callback01(PhotoEnemy *enemy, EclRawInstruction *instruction)
             index->vm.loadedSprite->widthPx < 64.0f)
             continue;
 
-        g_PhotoEnemyManager->Spawn(
-            0,
-            reinterpret_cast<const Float3 *>(&index->position),
-            1, 0, 0, 0);
+        g_PhotoEnemyManager->Spawn(0, &index->position, 1, 0, 0, 0);
     }
 }
 

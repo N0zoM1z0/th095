@@ -360,18 +360,15 @@ u32 PhotoCameraState::TakePhoto()
     g_AnmManager->MarkVmForDeletion(PhotoAnmId(this->vmIds[6]));
 
     scoreData.nearbyTargetCount = g_PhotoBulletManager->CountNearbyTargets(
-        reinterpret_cast<PhotoBulletVector *>(
-            &g_PhotoPlayer->playerPosition),
+        &g_PhotoPlayer->playerPosition,
         22.0f);
     scoreData.nearbyTargetCount += g_PhotoEffectManager->CountNearbyTargets(
         &g_PhotoPlayer->playerPosition, 22.0f);
 
     this->CalculatePhotoScore(
         g_PhotoBulletManager->CapturePhotoTargets(
-            reinterpret_cast<PhotoBulletVector *>(
-                &this->viewfinderPosition),
-            reinterpret_cast<PhotoBulletVector *>(
-                &this->viewfinderSize)),
+            &this->viewfinderPosition,
+            &this->viewfinderSize),
         &scoreData,
         g_PhotoEnemyManager->CountPhotoTargets(
             &this->viewfinderPosition, &this->viewfinderSize),

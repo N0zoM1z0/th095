@@ -34,7 +34,7 @@ namespace th095
 // RunEcl's target handler order, shared labels, locals, and stack frame.
 
 static __forceinline void AssignEclShotPosition(
-    PhotoBulletVector &destination, const Float3 &position)
+    Float3 &destination, const Float3 &position)
 {
     memcpy(&destination, &position, sizeof(destination));
 }

@@ -547,8 +547,7 @@ i32 PhotoBulletManager::SpawnBulletPattern(
     i32 index1;
     f32 angleToPlayer;
 
-    angleToPlayer = g_PhotoPlayer->AngleFromPoint(
-        reinterpret_cast<Float3 *>(&descriptor->position));
+    angleToPlayer = g_PhotoPlayer->AngleFromPoint(&descriptor->position);
     for (index2 = 0; index2 < descriptor->count2; ++index2)
     {
         for (index1 = 0; index1 < descriptor->count1; ++index1)
@@ -593,7 +592,7 @@ void PhotoBullet::Deactivate()
 }
 
 static inline i32 PhotoBulletIsOutsidePlayfield(
-    PhotoBulletVector *position, f32 width, f32 height)
+    Float3 *position, f32 width, f32 height)
 {
     return position->x + width <= -192.0f ||
            position->x - width >= 192.0f ||
@@ -767,8 +766,7 @@ void PhotoBullet::UpdateAimedDirectionChange()
                 ~PHOTO_BULLET_TRANSFORM_CHANGE_DIRECTION_AIMED;
         }
         this->angle = AddNormalizeAngle(
-            g_PhotoPlayer->AngleFromPoint(
-                reinterpret_cast<Float3 *>(&this->position)),
+            g_PhotoPlayer->AngleFromPoint(&this->position),
             this->exStates[3].directionChangeAngle);
         memcpy(&this->speed, &this->exStates[3].directionChangeSpeed, sizeof(this->speed));
         magnitude = this->speed;
@@ -873,12 +871,12 @@ void PhotoBullet::UpdateVerticalWrap()
 #define capturePrevious restartCommandProcessingLocal05
 #define captureIndex readByteCountLocal02
 PhotoBullet *PhotoBulletManager::CapturePhotoTargets(
-    PhotoBulletVector *position, PhotoBulletVector *size)
+    Float3 *position, Float3 *size)
 {
-    PhotoBulletVector captureMinimum;
-    PhotoBulletVector captureMaximum;
-    PhotoBulletVector captureBulletMinimum;
-    PhotoBulletVector captureBulletMaximum;
+    Float3 captureMinimum;
+    Float3 captureMaximum;
+    Float3 captureBulletMinimum;
+    Float3 captureBulletMaximum;
     PhotoBullet *captureBullet = &this->bullets[0];
     PhotoBullet *captureFirst = NULL;
     PhotoBullet *capturePrevious;
@@ -953,10 +951,10 @@ i32 PhotoBulletManager::ClearCapturedBullets()
     PhotoBullet *bullet = &this->bullets[0];
     i32 index;
     AnmVm *captureVm;
-    PhotoBulletVector minimum;
-    PhotoBulletVector maximum;
-    PhotoBulletVector bulletMinimum;
-    PhotoBulletVector bulletMaximum;
+    Float3 minimum;
+    Float3 maximum;
+    Float3 bulletMinimum;
+    Float3 bulletMaximum;
 
     maximum = this->captureSize / 2.0f;
     minimum = this->capturePosition - maximum;
@@ -983,8 +981,7 @@ i32 PhotoBulletManager::ClearCapturedBullets()
 
         PhotoBulletCapturedDeactivatePhase(bullet);
         captureVm = g_AnmManager->GetVm(
-            this->bulletAnm->CreateVmAtWorld(
-                0x126, reinterpret_cast<Float3 *>(&bullet->position)));
+            this->bulletAnm->CreateVmAtWorld(0x126, &bullet->position));
         if (bullet->vm.loadedSprite != NULL)
         {
             if (bullet->vm.loadedSprite->widthPx <= 16.0f)
@@ -998,9 +995,7 @@ i32 PhotoBulletManager::ClearCapturedBullets()
                     g_PhotoBulletColors4[bullet->color];
         }
         bullet->nextCaptured = NULL;
-        g_PhotoItemManager->Spawn(
-            0, reinterpret_cast<Float3 *>(&bullet->position),
-            captureVm->color1.color);
+        g_PhotoItemManager->Spawn(0, &bullet->position, captureVm->color1.color);
     }
     return 0;
 }
@@ -1036,12 +1031,12 @@ void PhotoBulletManager::DespawnAllBullets()
 // FUNCTION: TH095 0x00408220.
 #pragma var_order(lowerInner, upperInner, maximum, minimum, index, score, bullet, this)
 i32 PhotoBulletManager::CountNearbyTargets(
-    PhotoBulletVector *position, f32 radius)
+    Float3 *position, f32 radius)
 {
-    PhotoBulletVector nearbyMinimum;
-    PhotoBulletVector nearbyMaximum;
-    PhotoBulletVector nearbyUpperInner;
-    PhotoBulletVector nearbyLowerInner;
+    Float3 nearbyMinimum;
+    Float3 nearbyMaximum;
+    Float3 nearbyUpperInner;
+    Float3 nearbyLowerInner;
     PhotoBullet *nearbyBullet = &this->bullets[0];
     i32 nearbyScore = 0;
     i32 nearbyIndex;
@@ -1119,9 +1114,7 @@ i32 PhotoBulletManager::DrawBucket(i32 bucketIndex)
     PhotoBullet *bullet = this->drawBucketHeads[bucketIndex];
     while (bullet != NULL)
     {
-        PhotoToScreen(
-            &bullet->vm.position,
-            reinterpret_cast<const Float3 *>(&bullet->position));
+        PhotoToScreen(&bullet->vm.position, &bullet->position);
         if (bullet->vm.rotateWithBulletAngle != 0)
         {
             f32 rotationZ =
@@ -1247,8 +1240,7 @@ ChainCallbackResult PhotoBulletManager::Update()
             if (bullet->collidable != 0)
             {
                 if (g_PhotoPlayer->CheckBulletCollision(
-                        reinterpret_cast<Float3 *>(&bullet->position),
-                        reinterpret_cast<Float3 *>(&bullet->collisionSize)) != 0)
+                        &bullet->position, &bullet->collisionSize) != 0)
                 {
                     bullet->state = PHOTO_BULLET_STATE_DESPAWN_TRANSITION;
                     bullet->vm.pendingInterrupt = 1;

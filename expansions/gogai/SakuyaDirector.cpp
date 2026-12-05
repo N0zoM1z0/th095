@@ -43,7 +43,7 @@ struct FrozenKnife
     PhotoBullet *bullet;
     int tag, side;
     float originalAngle, middleAngle, targetAngle, speed;
-    PhotoBulletVector position;
+    Float3 position;
 };
 FrozenKnife frozenKnives[512];
 int frozenKnifeCount = 0;
@@ -243,7 +243,7 @@ void SpawnKnives(const gogai::KnifeBatch &batch)
     {
         if (!batch.HasBlade(blade)) continue;
         gogai::Point point = batch.BladePosition(blade);
-        shot.position = PhotoBulletVector(point.x, point.y, 0.0f);
+        shot.position = Float3(point.x, point.y, 0.0f);
         shot.angle = batch.BladeAngle(blade);
         int tag = 0x53000000 | (batch.role << 20) | (serial << 8) |
             (batch.side < 0 ? 0x80 : 0) | blade;
@@ -321,7 +321,7 @@ void RewriteKnives(float progress)
         float blend=gogai::SakuyaChoreography::Ease(progress<0.48f?progress/0.48f:(progress-0.48f)/0.52f);
         float angle=from+gogai::SakuyaChoreography::Normalize(to-from)*blend;
         bullet->angle = angle;
-        bullet->velocity = PhotoBulletVector(cosf(angle)*knife.speed,sinf(angle)*knife.speed,0);
+        bullet->velocity = Float3(cosf(angle)*knife.speed,sinf(angle)*knife.speed,0);
         // Positions stay entirely under the native freeze. Only orientation
         // and its consistent velocity vector are rewritten in this phase.
     }
@@ -348,7 +348,7 @@ void ReleaseKnives(int role)
         bullet->transformFlags=WriteFlight(bullet->transforms,flight,knife.tag);
         bullet->activeTransformFlags = 0; bullet->transformIndex = 0;
         bullet->speed = flight.launchSpeed;
-        bullet->velocity = PhotoBulletVector(cosf(bullet->angle)*flight.launchSpeed,sinf(bullet->angle)*flight.launchSpeed,0);
+        bullet->velocity = Float3(cosf(bullet->angle)*flight.launchSpeed,sinf(bullet->angle)*flight.launchSpeed,0);
         bullet->AdvanceTransformProgram();
     }
     frozenKnifeCount = 0;

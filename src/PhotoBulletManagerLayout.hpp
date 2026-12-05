@@ -37,7 +37,7 @@ struct PhotoBulletExState
         f32 angleDelta;
         f32 directionChangeAngle;
     };
-    PhotoBulletVector vector;
+    Float3 vector;
     union
     {
         i32 int0;
@@ -76,14 +76,14 @@ struct PhotoBullet
         };
     };
     AnmVm vm;                          // +0x004
-    PhotoBulletVector position;        // +0x2d0
-    PhotoBulletVector velocity;        // +0x2dc
-    PhotoBulletVector acceleration;    // +0x2e8
+    Float3 position;        // +0x2d0
+    Float3 velocity;        // +0x2dc
+    Float3 acceleration;    // +0x2e8
     f32 speed;                         // +0x2f4
     u32 unknown2f8[2];
     f32 angle;                         // +0x300
     u32 unknown304[2];
-    PhotoBulletVector collisionSize;   // +0x30c
+    Float3 collisionSize;   // +0x30c
     ZunTimer stateTimer;               // +0x318
     ZunTimer activeTimer;              // +0x324
     i32 ownerTag;                      // +0x330
@@ -147,8 +147,8 @@ struct PhotoBulletManager
     PhotoBullet *bulletCursor;       // +0x000000
     PhotoBullet *drawBucketHeads[PHOTO_BULLET_DRAW_BUCKET_COUNT]; // +0x000004
     PhotoBullet *drawBucketTails[PHOTO_BULLET_DRAW_BUCKET_COUNT]; // +0x00001c
-    PhotoBulletVector capturePosition;   // +0x000034
-    PhotoBulletVector captureSize;       // +0x000040
+    Float3 capturePosition;   // +0x000034
+    Float3 captureSize;       // +0x000040
     // The final element is a constructed cursor sentinel, not a usable slot.
     PhotoBullet bullets[PHOTO_BULLET_POOL_CAPACITY + 1]; // +0x00004c
     ChainElem *calcChain;                // +0x27c5a8
@@ -170,10 +170,10 @@ struct PhotoBulletManager
                           i32 index1, i32 index2, f32 angleToPlayer);
     i32 SpawnBulletPattern(PhotoBulletSpawnDescriptor *descriptor);
     PhotoBullet *CapturePhotoTargets(
-        PhotoBulletVector *position, PhotoBulletVector *size);
+        Float3 *position, Float3 *size);
     i32 ClearCapturedBullets();
     void DespawnAllBullets();
-    i32 CountNearbyTargets(PhotoBulletVector *position, f32 radius);
+    i32 CountNearbyTargets(Float3 *position, f32 radius);
 };
 
 typedef char PhotoBulletManagerBulletsAt4C[

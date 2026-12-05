@@ -132,7 +132,7 @@ void Spawn(const ym::Batch &b)
     unsigned cohort=(++serial)&0x7ff;
     for(int i=0;i<b.count;++i)
     {
-        ym::Point p=b.Position(i);shot.position=PhotoBulletVector(p.x,p.y,0);shot.angle=b.Heading(i);
+        ym::Point p=b.Position(i);shot.position=Float3(p.x,p.y,0);shot.angle=b.Heading(i);
         shot.speed1=shot.speed2=b.Speed(i)*(b.motion==ym::DELAY?b.initial:1.0f);
         int tag=0x59000000|(choreography.mode<<20)|(cohort<<8)|((b.source<0?0:b.source+1)<<5)|i;
         shot.transformFlags=Flight(shot.transforms,b,i,tag);m->SpawnBulletPattern(&shot);

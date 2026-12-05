@@ -21839,3 +21839,23 @@ locked/equal/higher save decisions, 18 detail renders, 192 overlay cases,
 and the missing-file/task initialization and Best Shot codec fixtures.
 A native GNU C++03 UBSan probe checks the real packet layout and bit writes.
 Evidence: `.analysis/photo-score-owner/`.
+
+### SEM-584 — use Float3 for bullet vectors
+
+Bullet motion, transforms, spawn positions, collision bounds, and both
+camera queries now use `Float3`. The 0x65C bullet and 0x210 spawn
+packet keep their layouts. The camera, bullet manager and ECL no longer
+cast between duplicate vector types, and polar calls reach
+`Float3::FromAngleMagnitude @ 0x00441DA0` directly. The initial 35-unit
+compiler probe found no code change despite the different compound-operator
+return types. The expansion directors use the same vector type.
+
+All 234 affected exact units across 23 sources passed; the final cast
+cleanup replayed the 57 units in BulletManager and EclExtended again.
+Both normal links preserve executable code and writable data, with 32
+geometry and motion call destinations verified per link. Retail and both
+links agree on 108 motion/spawn cases, 51 ECL cases, and 48 capture and
+nearby-query cases. The query fixture distinguishes the capture-disable
+bit from the live-state exclusion, verifies inclusive bounds, and checks
+that the cursor sentinel and rejected links are untouched. Evidence:
+`.analysis/bullet-vector-owner/`.

@@ -186,7 +186,7 @@ void Spawn(const kg::Batch &batch)
     for(int i=0;i<batch.count;++i)
     {
         if(!batch.Has(i)) continue;
-        kg::Point point=batch.Position(i);shot.position=PhotoBulletVector(point.x,point.y,0);
+        kg::Point point=batch.Position(i);shot.position=Float3(point.x,point.y,0);
         shot.angle=batch.Heading(i);
         shot.speed1=shot.speed2=batch.Speed(i)*((batch.motion==kg::STRAIGHT || batch.motion==kg::CURL)?0.72f:1.0f);
         int tag=0x4b000000|(choreography.mode<<20)|(cohort<<8)|((batch.source<0?0:batch.source+1)<<4)|i;
