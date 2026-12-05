@@ -23195,3 +23195,23 @@ passed 108 cases each across movement dispatch, easing including 7, X
 mirror, expiry and fractional game speed. The native probe relink was
 byte-identical, so its playback evidence carries forward. Evidence:
 `.analysis/enemy-movement-control/`.
+
+### SEM-652 — Name the replay container and USER chunks
+
+The replay writer emits the little-endian `t95r` tag, format version 1,
+and a separate `0x102` game version. After the compressed input/FPS
+payload, `WriteReplay @ 0x00434A90` appends `USER` chunks of kind 0
+(summary) and 1 (comment). Each signed chunk size includes the twelve-byte
+header, text, terminating NUL and padding to a multiple of four. The
+chunk kind remains one byte. `LoadReplay @ 0x00435130` does not consume
+the trailer. `ReplayFileFormat.hpp` now owns this vocabulary and layout.
+
+All 129 affected units in 15 sources passed: 95,733 compared bytes,
+4,040 relocations and 78 destination-checked private label renames.
+Both VC7.1 link orders kept their mapped non-resource sections. Retail,
+both links and Clang produced identical header and chunk bytes for
+three focused writer cases, including the extra-level summary and
+both short and full-length names. That fixture captures writes and stubs
+compression and the CRT calls; the C++11 UBSan reader checked the actual
+retail, Clang and native tapes independently. No whole-game replay was
+needed. Evidence: `.analysis/replay-user-data/`.

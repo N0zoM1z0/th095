@@ -1,11 +1,12 @@
 # TH095 reconstruction handoff
 
 Continue on `semantic-readable`. The latest accepted source batch is
-[SEM-651](SEMANTIC_HISTORY.md#sem-651--read-movement-control-from-the-enemy-owner).
-Enemy movement uses the canonical control fields. Its full exact unit,
-both normal link orders, Clang and the four-image movement cases passed.
-[SEM-650](SEMANTIC_HISTORY.md#sem-650--name-the-capture-ticks-and-blank-image-branch)
-verified the preceding photo capture batch.
+[SEM-652](SEMANTIC_HISTORY.md#sem-652--name-the-replay-container-and-user-chunks).
+The replay file header and the two `USER` chunk kinds have shared names.
+The affected exact units, both link orders, Clang, and the focused writer
+and file-layout checks passed. The preceding batches verified
+[enemy movement control](SEMANTIC_HISTORY.md#sem-651--read-movement-control-from-the-enemy-owner)
+and [capture timing](SEMANTIC_HISTORY.md#sem-650--name-the-capture-ticks-and-blank-image-branch).
 
 Use only Japanese TH095 v1.02a at `resources/th095.exe`, pinned by
 `config/target.toml`, and [Factory's runtime](SHARED_TOOLS.md) with VC7.1
@@ -65,8 +66,8 @@ consumers. Get live coverage from
 ## Retained local inputs
 
 - Current normal PE/map pairs:
-  `build/position-independence/enemy-movement-control/{regular,reordered}/`.
-  `.analysis/enemy-movement-control/check.py` layers changed objects over
+  `build/position-independence/replay-user-data/{regular,reordered}/`.
+  `.analysis/replay-user-data/check.py` layers changed objects over
   the accepted checkpoints. A bare base `build-whole.py --link-only` does
   not apply those layers. If caches are absent, build a fresh normal object
   set under the caps. The current Clang PE/map is in `build/modern-win32/`.

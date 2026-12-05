@@ -95,9 +95,9 @@ ZunResult ReplayManager::Initialize(i32 mode, char *path)
         memset(this->ownedInputData, 0, REPLAY_RECORDING_INPUT_ALLOCATION_SIZE);
         memset(this->fpsStreamBase, 0, 0x11940);
 
-        this->ownedFileHeader->magic = 0x72353974;
-        this->ownedFileHeader->version = 1;
-        this->ownedFileHeader->gameVersion = 0x102;
+        this->ownedFileHeader->magic = REPLAY_FILE_MAGIC;
+        this->ownedFileHeader->version = REPLAY_FILE_FORMAT_VERSION;
+        this->ownedFileHeader->gameVersion = REPLAY_FILE_GAME_VERSION_102A;
 
         this->activeInputData = this->ownedInputData;
         this->inputCursor = reinterpret_cast<ReplayInputFrame *>(
@@ -261,8 +261,8 @@ ZunResult ReplayManager::WriteReplay(char *path, char *replayName)
     locals.userData = (u8 *)malloc(userDataAllocationSize);
     memset(locals.userData, 0, 0xffff);
     locals.userDataHeader = (ReplayUserDataHeader *)locals.userData;
-    locals.userDataHeader->magic = 0x52455355;
-    locals.userDataHeader->type = 0;
+    locals.userDataHeader->magic = REPLAY_USER_DATA_MAGIC;
+    locals.userDataHeader->kind = REPLAY_USER_DATA_SUMMARY;
     locals.userDataCursor = (char *)(locals.userDataHeader + 1);
     locals.userDataCursor += sprintf(
         locals.userDataCursor,
@@ -303,15 +303,15 @@ ZunResult ReplayManager::WriteReplay(char *path, char *replayName)
         locals.userDataCursor +=
             4 - (locals.userDataCursor - (char *)locals.userData) % 4;
     }
-    locals.userDataHeader->size =
+    locals.userDataHeader->chunkSize =
         locals.userDataCursor - (char *)locals.userData;
     FileSystem::WriteToOpenFile(locals.userData,
                       locals.userDataCursor - (char *)locals.userData);
 
     memset(locals.userData, 0, 0xffff);
     locals.userDataHeader = (ReplayUserDataHeader *)locals.userData;
-    locals.userDataHeader->magic = 0x52455355;
-    locals.userDataHeader->type = 1;
+    locals.userDataHeader->magic = REPLAY_USER_DATA_MAGIC;
+    locals.userDataHeader->kind = REPLAY_USER_DATA_COMMENT;
     locals.userDataCursor = (char *)(locals.userDataHeader + 1);
     locals.userDataCursor += sprintf(
         locals.userDataCursor,
@@ -323,7 +323,7 @@ ZunResult ReplayManager::WriteReplay(char *path, char *replayName)
         locals.userDataCursor +=
             4 - (locals.userDataCursor - (char *)locals.userData) % 4;
     }
-    locals.userDataHeader->size =
+    locals.userDataHeader->chunkSize =
         locals.userDataCursor - (char *)locals.userData;
     FileSystem::WriteToOpenFile(locals.userData,
                       locals.userDataCursor - (char *)locals.userData);
