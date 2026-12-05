@@ -23003,3 +23003,25 @@ mapped sections; the header passed strict C++98. Each image passed 16 state,
 active and hidden combinations, a three-slot ordering case and 33 capture
 cases including edge contact, ECL restart and repeat rejection. Evidence:
 `.analysis/enemy-lifecycle-state/`.
+
+### The live ECL 67 precision boundary
+
+Before replay index 204 the boss's ECL cursor points to subroutine 3,
+script time 72, opcode 67 (`MOVE_WITH_BOUNDARY_BIASED_ANGLE`). The
+24-byte instruction at file offset `0x2F0` has no indirect operands:
+its duration is 60, easing is quadratic out and speed is `1.7f`. After
+index 204 the cursor has advanced by exactly 24 bytes and the movement
+delta is already different. This selects the boundary-aware angle path
+through `StartTimedPolarDisplacement`, not `ConfigurePolarMotion`.
+
+The main thread's x87 control word was `0x007F` in six read-only register
+snapshots on each image, including immediately before and after publication.
+Private Clang recompiles of `EclHelpers.cpp` and `EclDependencies.cpp`
+with `-ffp-eval-method=double` widen the caller spills, but not the
+float return boundary in the linked `cosf`/`sinf` wrappers. The variant
+matches the retail literal vector at 53- and 64-bit x87 precision in the
+isolated fixture; at the live 24-bit setting it retains the original
+Clang delta. The two live traces covered all indices 0–560 and still
+first differed in camera X at 540. No production flags or source changed.
+The register/stream sampler and variant build are in
+`.analysis/clang-eval-method/`.

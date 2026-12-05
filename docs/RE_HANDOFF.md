@@ -34,11 +34,11 @@ consumers. Get live coverage from
   The result and 24 sampled fields agreed bitwise. The strict comparison
   still rejects viewfinder X/Y (at most 0.000031 world units); the stage
   clock is reported separately. The first target's movement delta already
-  differed at index 204; the camera's first X difference was at 540. The
-  two timed ECL polar helpers reproduce the movement delta with fixed
-  inputs, while fixed-angle camera tracking agrees. The clean double
-  expression changed the target extent, so the shared source is unchanged.
-  Reproducers: `.analysis/{modern-loose-replay,photo-tracking-precision}/`.
+  differed at index 204; the camera's first X difference was at 540.
+  [Live samples](SEMANTIC_HISTORY.md#the-live-ecl-67-precision-boundary)
+  identify ECL opcode 67 and x87 single precision. A scoped Clang double
+  evaluation build did not fix the live delta. The shared source is unchanged.
+  Reproducers: `.analysis/{modern-loose-replay,photo-tracking-precision,clang-eval-method}/`.
   [Fresh Clang recording](SEMANTIC_HISTORY.md#clang-win32-fresh-replay-recording-and-save)
   also works: retail and Clang loaded the saved tape, finished all 3,172
   indices and returned to the browser. The strict camera-X check still fails.
