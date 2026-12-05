@@ -23269,3 +23269,18 @@ passed 24 mission publication/failure, 108 selection, 12 worker and eight
 upload cases. The native i386 archive probe read all 89 mission rows and
 found both texture assets for every on-disk face index (0–7). Evidence:
 `.analysis/scene-face-assets/`.
+
+### SEM-655 — Preserve fade and pulse alpha packing
+
+The full, partial and arcade fades OR the computed alpha byte into the
+unmasked parameter word; the pulse discards that word's original alpha
+before inserting the computed byte. All four shifts now use unsigned
+32-bit arithmetic. Full fade alone flushes and sets the full-window
+rectangle before drawing. It preserves the viewport's MinZ and MaxZ.
+
+The 14 units in `ScreenEffect.cpp` matched 2,513 bytes and 97 relocations
+with no ledger changes. Both normal links kept their mapped non-resource
+sections. Retail, both VC7.1 links and Clang each passed 96 callback cases
+covering rectangles, color words with pre-existing alpha, and viewport
+ordering at the device and DrawSquare boundaries. Evidence:
+`.analysis/screen-effect-packed-alpha/`.

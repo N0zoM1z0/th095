@@ -5,6 +5,7 @@
 #include "Rng.hpp"
 #include "PhotoGameTask.hpp"
 #include "ScreenEffect.hpp"
+#include "ZunColor.hpp"
 #include "ZunTimer.hpp"
 
 #include <windows.h>
@@ -107,7 +108,9 @@ ChainCallbackResult __fastcall ScreenEffect::DrawFullFade(void *argument)
     g_Supervisor.viewport.Width = 640;
     g_Supervisor.viewport.Height = 480;
     g_Supervisor.d3dDevice->SetViewport(&g_Supervisor.viewport);
-    ScreenEffect::DrawSquare(&rect, (screenEffect->overlayAlpha << 24) | screenEffect->rawParameter0);
+    // Fade draws OR in the alpha; they do not clear the caller's top byte.
+    ScreenEffect::DrawSquare(
+        &rect, (static_cast<u32>(screenEffect->overlayAlpha) << 24) | screenEffect->rawParameter0);
     return CHAIN_CALLBACK_RESULT_CONTINUE;
 }
 
@@ -115,7 +118,8 @@ ChainCallbackResult __fastcall ScreenEffect::DrawFullFade(void *argument)
 ChainCallbackResult __fastcall ScreenEffect::DrawPartialFade(void *argument)
 {
     ScreenEffectRect rect = {0.0f, 0.0f, 640.0f, 480.0f};
-    ScreenEffect::DrawSquare(&rect, (screenEffect->overlayAlpha << 24) | screenEffect->rawParameter0);
+    ScreenEffect::DrawSquare(
+        &rect, (static_cast<u32>(screenEffect->overlayAlpha) << 24) | screenEffect->rawParameter0);
     return CHAIN_CALLBACK_RESULT_CONTINUE;
 }
 
@@ -123,7 +127,8 @@ ChainCallbackResult __fastcall ScreenEffect::DrawPartialFade(void *argument)
 ChainCallbackResult __fastcall ScreenEffect::DrawArcadeFade(void *argument)
 {
     ScreenEffectRect rect = {32.0f, 16.0f, 416.0f, 464.0f};
-    ScreenEffect::DrawSquare(&rect, (screenEffect->overlayAlpha << 24) | screenEffect->rawParameter0);
+    ScreenEffect::DrawSquare(
+        &rect, (static_cast<u32>(screenEffect->overlayAlpha) << 24) | screenEffect->rawParameter0);
     return CHAIN_CALLBACK_RESULT_CONTINUE;
 }
 
@@ -132,9 +137,10 @@ ChainCallbackResult __fastcall ScreenEffect::DrawArcadePulse(void *argument)
 {
     // TH095 deliberately shifts this rectangle right relative to TH08.
     ScreenEffectRect rect = {128.0f, 16.0f, 512.0f, 464.0f};
+    // Unlike the fade draws, the pulse replaces the color's stored alpha.
     ScreenEffect::DrawSquare(
-        &rect, (screenEffect->overlayAlpha << 24) |
-                   (screenEffect->arcadePulseColor & 0x00ffffff));
+        &rect, COLOR_SET_ALPHA(screenEffect->arcadePulseColor,
+                               static_cast<u32>(screenEffect->overlayAlpha)));
     return CHAIN_CALLBACK_RESULT_CONTINUE;
 }
 

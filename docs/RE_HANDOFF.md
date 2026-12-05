@@ -1,12 +1,12 @@
 # TH095 reconstruction handoff
 
 Continue on `semantic-readable`. The latest accepted source batch is
-[SEM-654](SEMANTIC_HISTORY.md#sem-654--name-the-scene-face-asset-queue).
-Scene Select now names the face index from `mission.msg` through the
-request queue and paired texture loader. Affected strict units, both
-link orders, Clang, the focused runtime cases and native archive check
-passed. The preceding batch verified the complete
-[extended ECL callback table](SEMANTIC_HISTORY.md#sem-653--name-all-extended-ecl-callback-roles).
+[SEM-655](SEMANTIC_HISTORY.md#sem-655--preserve-fade-and-pulse-alpha-packing).
+The fades and pulse pack alpha with unsigned arithmetic while keeping
+retail's OR-versus-replace distinction. Strict units, both links and the
+four-image cases passed. The preceding batches verified the
+[Scene Select face queue](SEMANTIC_HISTORY.md#sem-654--name-the-scene-face-asset-queue)
+and [extended ECL table](SEMANTIC_HISTORY.md#sem-653--name-all-extended-ecl-callback-roles).
 
 Use only Japanese TH095 v1.02a at `resources/th095.exe`, pinned by
 `config/target.toml`, and [Factory's runtime](SHARED_TOOLS.md) with VC7.1
@@ -66,8 +66,8 @@ consumers. Get live coverage from
 ## Retained local inputs
 
 - Current normal PE/map pairs:
-  `build/position-independence/scene-face-assets/{regular,reordered}/`.
-  `.analysis/scene-face-assets/check.py` layers changed objects over
+  `build/position-independence/screen-effect-packed-alpha/{regular,reordered}/`.
+  `.analysis/screen-effect-packed-alpha/check.py` layers changed objects over
   the accepted checkpoints. A bare base `build-whole.py --link-only` does
   not apply those layers. If caches are absent, build a fresh normal object
   set under the caps. The current Clang PE/map is in `build/modern-win32/`.
