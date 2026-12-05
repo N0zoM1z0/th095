@@ -23425,3 +23425,21 @@ loader, decryption and LZSS routines produced identical complete payloads
 for retail-, Clang-, and native-recorded tapes through both file-source
 lanes with fixture I/O. The writer fixture also checked both calls and
 header/trailer output. Evidence: `.analysis/replay-payload-transform/`.
+
+### SEM-661 — Separate the score container version from the writer stamp
+
+`ParseScoreFile @ 0x004356D0` creates a 24-byte `TH95` header with container
+version 2 and `0x102` at `+0x0C`, the same game revision used by replay.
+The parser checks the container version, not `writerGameVersion`.
+`WriteBestShotData @ 0x00435910` updates the lengths without replacing the
+loaded stamp. Both now name the score payload transform (`AC/35/0x10`),
+which is separate from replay and archive formats. The word at `+0x0A`
+remains unknown.
+
+All 148 affected units across 22 sources compared 114,820 bytes and 4,668
+relocations, with 78 destination-checked private label changes. Both
+normal links retained their mapped non-resource sections and Clang rebuilt
+the same 22 sources. Each image ran 12 full score/profile round trips with
+the real RNG, codec and checksum, plus rewrites of three recorded saves
+with their original and alternate writer stamps. The rewritten bytes
+agree across images. Evidence: `.analysis/score-container-stamp/`.

@@ -172,7 +172,8 @@ ZunResult ResultSaveData::WriteBestShotData()
         this->fileHeader->compressedSize + sizeof(ScoreFileHeader);
     FileSystem::Encrypt(
         locals.compressedData, this->fileHeader->compressedSize,
-        0xac, 0x35, 0x10, this->fileHeader->compressedSize);
+        SCORE_PAYLOAD_XOR_INITIAL, SCORE_PAYLOAD_XOR_STEP,
+        SCORE_PAYLOAD_CHUNK_SIZE, this->fileHeader->compressedSize);
 
     if (FileSystem::OpenWriteFile("scoreth095.dat") != ZUN_SUCCESS)
     {

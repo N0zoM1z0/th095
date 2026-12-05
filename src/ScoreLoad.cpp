@@ -36,7 +36,7 @@ initializeScoreFile:
         memset(this->fileHeader, 0, sizeof(ScoreFileHeader));
         this->fileHeader->magic = SCORE_FILE_MAGIC;
         this->fileHeader->version = SCORE_FILE_VERSION;
-        this->fileHeader->unknown00c = 0x102;
+        this->fileHeader->writerGameVersion = SCORE_FILE_GAME_VERSION_102A;
         goto finished;
     }
     else
@@ -51,7 +51,8 @@ initializeScoreFile:
         FileSystem::Decrypt(
             reinterpret_cast<u8 *>(this->fileHeader) + sizeof(ScoreFileHeader),
             this->fileHeader->compressedSize,
-            0xac, 0x35, 0x10, this->fileHeader->compressedSize);
+            SCORE_PAYLOAD_XOR_INITIAL, SCORE_PAYLOAD_XOR_STEP,
+            SCORE_PAYLOAD_CHUNK_SIZE, this->fileHeader->compressedSize);
         locals.compressedInput =
             reinterpret_cast<u8 *>(this->fileHeader) + sizeof(ScoreFileHeader);
         locals.allocationSize = this->fileHeader->uncompressedSize * 4;
