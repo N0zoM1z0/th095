@@ -1,6 +1,6 @@
 # TH095 reconstruction handoff
 
-Continue on `semantic-readable` from semantic checkpoint SEM-578. The target
+Continue on `semantic-readable` from semantic checkpoint SEM-579. The target
 is the original Japanese TH095 v1.02a at `resources/th095.exe`, pinned by
 `config/target.toml`.
 Use [Factory's runtime](SHARED_TOOLS.md), VC7.1 build 3077, and the [bounded
@@ -22,15 +22,15 @@ workflow](RE_WORKFLOW.md). Get live totals with
 
 ## Next bounded task
 
-[SEM-578](SEMANTIC_HISTORY.md#sem-578--share-the-complete-midi-declarations)
-replaces Main's duplicate MIDI declarations with the real output and
-timer types. Startup and deletion preserve the timer's allocation, vtable
-and WinMM bindings.
+[SEM-579](SEMANTIC_HISTORY.md#sem-579--remove-the-fake-anm-allocation-receivers)
+removes the ANM preload and trail allocator projections. Both paths keep
+their real CRT calls and proven argument homes.
 
-Next retire the fieldless allocation projections in `AnmPreload.cpp` and
-`AnmManagerTrail.cpp`. Preserve the actual CRT destinations and the target
-argument homes; neither path has a relocation to the pretend receiver.
-Result Screen state 10 still has no established writer.
+Next trace the 0x10-byte `AnmTextureEntryView` through preload, upload,
+capture and release. It appears to be an owned runtime entry, not a wire
+view. Verify whether the `size`/`rawDataSize` and `format`/`bytesPerPixel`
+aliases denote distinct uses before removing them. Result Screen state
+10 still has no established writer.
 
 ## Retained local inputs
 
@@ -40,8 +40,8 @@ Result Screen state 10 still has no established writer.
   `scripts/runtime-diff.py` are separate work. The SEM-341 stash is historical;
   do not apply it on top of this source.
 - Current normal PE/map pairs are in
-  `build/position-independence/midi-canonical-owner/{regular,reordered}/`.
-  `.analysis/midi-canonical-owner/build-normal.py` layers the current Main,
+  `build/position-independence/anm-allocation-owner/{regular,reordered}/`.
+  `.analysis/anm-allocation-owner/build-normal.py` layers the current Main,
   front-end, photo, ECL and input objects over the base normal cache.
   A bare `--link-only` on the base cache omits those updates. If caches are
   absent, build a fresh normal object set with `python3 scripts/build-whole.py`

@@ -21745,3 +21745,21 @@ and four cleanup paths. The timer constructor, vtable dispatch, stop and
 destructor execute against WinMM and clock stubs. The SDK compile-only
 Supervisor layout receipt also passes. Evidence
 is in `.analysis/midi-canonical-owner/`.
+
+### SEM-579 — remove the fake ANM allocation receivers
+
+The preload arrays and radial-trail storage use the CRT without a separate
+allocator object. `AnmPreload.cpp` replaces `AnmPreloadMemoryView` with
+inline functions that pass the real byte counts and buffer pointers.
+`AnmManagerTrail.cpp` removes its duplicate `ZunMemory` definition and
+uses qualified by-value parameters to preserve the size and old pointer
+stores at EBP-0x40 and EBP-0x3C. Direct CRT calls shortened the preload
+reader and both release bodies; using named locals alone in the trail
+initializer kept its size but did not reproduce the instructions.
+
+All 16 affected exact units pass without label changes. Both normal
+links preserve code and writable data. Retail and both links agree on
+12 trail initialization/replacement and update cases, four real
+texture-entry releases, 216 preload/load cases and both service paths.
+The normal synchronous failure case still drops lock 6. Evidence is in
+`.analysis/anm-allocation-owner/`.

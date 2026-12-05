@@ -15,21 +15,19 @@ struct AnmRawSpriteView
     f32 height;
 };
 
-class AnmPreloadMemoryView
+// These call sites materialize the array sizes and buffer pointers before
+// calling the CRT. The inline parameter homes reproduce that sequence on VC7.1
+// without implying an allocator object: the target references only malloc/free.
+static inline void *AllocateAnmArray(i32 bytes)
 {
-  public:
-    void *Alloc(i32 size)
-    {
-        return malloc(size);
-    }
+    return malloc(bytes);
+}
 
-    void Free(void *ptr)
-    {
-        free(ptr);
-    }
-};
+static inline void FreeAnmBuffer(void *buffer)
+{
+    free(buffer);
+}
 
-extern AnmPreloadMemoryView g_AnmPreloadMemory;
 const D3DFORMAT g_TextureFormatD3D8Mapping[6] = {
     D3DFMT_UNKNOWN, D3DFMT_A8R8G8B8, D3DFMT_A1R5G5B5,
     D3DFMT_R5G6B5, D3DFMT_R8G8B8, D3DFMT_A4R4G4B4};
@@ -226,11 +224,9 @@ AnmLoaded *AnmManager::ReadAnmEntries(
     memset(state.slot->loaded.textures, 0,
            state.totalEntries * sizeof(AnmTextureEntryView));
     state.slot->loaded.sprites = reinterpret_cast<AnmLoadedSprite *>(
-        g_AnmPreloadMemory.Alloc(
-            state.totalSprites * sizeof(AnmLoadedSprite)));
+        AllocateAnmArray(state.totalSprites * sizeof(AnmLoadedSprite)));
     state.slot->loaded.scripts = reinterpret_cast<AnmRawInstr **>(
-        g_AnmPreloadMemory.Alloc(
-            state.totalScripts * sizeof(AnmRawInstr *)));
+        AllocateAnmArray(state.totalScripts * sizeof(AnmRawInstr *)));
 
     state.currentEntry = state.entry;
     state.totalEntries = 0;
@@ -583,10 +579,10 @@ void AnmManager::ReleaseAnm(i32 anmIdx)
             this->ReleaseAnmEntry(&this->slots[anmIdx].loaded.textures[i]);
         }
 
-        g_AnmPreloadMemory.Free(this->slots[anmIdx].loaded.textures);
-        g_AnmPreloadMemory.Free(this->slots[anmIdx].loaded.sprites);
-        g_AnmPreloadMemory.Free(this->slots[anmIdx].loaded.scripts);
-        g_AnmPreloadMemory.Free(this->slots[anmIdx].loaded.rawData);
+        FreeAnmBuffer(this->slots[anmIdx].loaded.textures);
+        FreeAnmBuffer(this->slots[anmIdx].loaded.sprites);
+        FreeAnmBuffer(this->slots[anmIdx].loaded.scripts);
+        FreeAnmBuffer(this->slots[anmIdx].loaded.rawData);
         memset(&this->slots[anmIdx], 0, sizeof(AnmPreloadSlot));
     }
 }
@@ -601,7 +597,7 @@ void AnmManager::ReleaseAnmEntry(AnmTextureEntryView *entry)
     }
     if (entry->rawData != NULL)
     {
-        g_AnmPreloadMemory.Free(entry->rawData);
+        FreeAnmBuffer(entry->rawData);
     }
 }
 

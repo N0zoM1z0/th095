@@ -3,23 +3,19 @@
 namespace th095
 {
 
-class ZunMemory
+// InitializePulsingRadialTrail materializes the allocation size at EBP-0x40
+// and the old pointer at EBP-0x3C. Direct CRT calls lose those homes; plain
+// named locals preserve the size but not the instruction sequence. Qualifying
+// these by-value parameters preserves the original VC7.1 stores and reloads.
+static inline void *AllocateTrailStorage(volatile size_t bytes)
 {
-  public:
-    // Volatile parameter reads preserve the addressable inline-argument homes
-    // observed in the pinned VC7.1 target object.
-    void *Alloc(size_t size, const char *debugText = NULL)
-    {
-        return malloc(*reinterpret_cast<volatile size_t *>(&size));
-    }
+    return malloc(bytes);
+}
 
-    void Free(void *ptr)
-    {
-        free(*reinterpret_cast<void *volatile *>(&ptr));
-    }
-};
-
-extern ZunMemory g_ZunMemory;
+static inline void FreeTrailStorage(void *volatile buffer)
+{
+    free(buffer);
+}
 
 // These backing identifiers reproduce the target's VC7.1 local allocation
 // order without relying on the patched TH08 var_order frontend.
@@ -40,10 +36,10 @@ ZunResult AnmVm::InitializePulsingRadialTrail()
 
     if (this->ownedRenderData != NULL)
     {
-        g_ZunMemory.Free(this->ownedRenderData);
+        FreeTrailStorage(this->ownedRenderData);
     }
 
-    this->ownedRenderData = g_ZunMemory.Alloc(sizeof(PulsingRadialTrailData));
+    this->ownedRenderData = AllocateTrailStorage(sizeof(PulsingRadialTrailData));
     this->positionCallback = UpdatePulsingRadialTrail;
     this->drawCallback = DrawPulsingRadialTrail;
 
