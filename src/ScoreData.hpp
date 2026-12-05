@@ -47,7 +47,9 @@ enum ResultBestShotPayloadFormatValue
     RESULT_BEST_SHOT_PAYLOAD_COMMENT_AND_COMPRESSED_PIXELS = 2,
 };
 
-struct ResultBestShotRecordView
+// The file prefix ends before comment; the optional comment ends before valid.
+// The tail is runtime-only and owns the file and decoded pixel buffers.
+struct ResultBestShotRecord
 {
     u32 magic;
     ResultBestShotPayloadFormat payloadFormat;
@@ -74,8 +76,8 @@ struct ResultBestShotRecordView
 
 enum
 {
-    RESULT_BEST_SHOT_FILE_HEADER_SIZE = offsetof(ResultBestShotRecordView, comment),
-    RESULT_BEST_SHOT_FILE_HEADER_WITH_COMMENT_SIZE = offsetof(ResultBestShotRecordView, valid),
+    RESULT_BEST_SHOT_FILE_HEADER_SIZE = offsetof(ResultBestShotRecord, comment),
+    RESULT_BEST_SHOT_FILE_HEADER_WITH_COMMENT_SIZE = offsetof(ResultBestShotRecord, valid),
 };
 
 struct ResultScoreEntryFlagBits
@@ -153,22 +155,24 @@ typedef char ScoreProfileNextSceneAt1A[
     (offsetof(ScoreProfileView, nextSceneByGroup) == 0x1a &&
      offsetof(ScoreProfileView, randomFill) == 0x1a) ? 1 : -1];
 
-struct ResultSaveDataView
-{
-    ScoreFileHeader *fileHeader;
-    u8 *decompressedData;
-    ScoreProfileView profile;
-    ResultScoreEntryView scoreEntries[120];
-    ResultBestShotRecordView bestShotRecords[120];
+enum { RESULT_SAVE_SLOT_COUNT = 120 };
 
-    ResultSaveDataView();
-    ~ResultSaveDataView();
-    i32 ParseScoreFile();
-    void UpdateBestShotRecord(i32 index);
+struct ResultSaveData
+{
+    ScoreFileHeader *fileHeader; // Owns the loaded file or the default header.
+    u8 *decompressedData;     // Owns the unpacked record stream.
+    ScoreProfileView profile;
+    ResultScoreEntryView scoreEntries[RESULT_SAVE_SLOT_COUNT];
+    ResultBestShotRecord bestShotRecords[RESULT_SAVE_SLOT_COUNT];
+
+    ResultSaveData();
+    ~ResultSaveData();
+    i32 ParseScoreFile(); // A missing or rejected file gets a default header; always returns zero.
+    void ResetBestShotRecord(i32 index);
     ZunResult WriteBestShotData();
     ZunResult LoadScenePreviewTexture(
         struct AnmLoaded *anm, i32 textureIndex, i32 sceneIndex);
-    i32 LoadBestShotForScene(i32 group, i32 scene);
+    ZunResult LoadBestShotForScene(i32 group, i32 scene);
     i32 IsSceneGroupUnlocked(i32 group);
     i32 FindHighestUnlockedSceneGroup();
     i32 CountCapturedScenes();
@@ -181,11 +185,11 @@ typedef char ScoreFileHeaderSizeIs18[
 typedef char ScoreFileHeaderVersionAt08[
     (offsetof(ScoreFileHeader, version) == 0x08) ? 1 : -1];
 typedef char ResultBestShotRecordSizeIs78[
-    (sizeof(ResultBestShotRecordView) == 0x78) ? 1 : -1];
+    (sizeof(ResultBestShotRecord) == 0x78) ? 1 : -1];
 typedef char ResultBestShotPayloadFormatSizeIs1[
     (sizeof(ResultBestShotPayloadFormat) == 1) ? 1 : -1];
 typedef char ResultBestShotPayloadFormatAt04[
-    (offsetof(ResultBestShotRecordView, payloadFormat) == 0x04) ? 1 : -1];
+    (offsetof(ResultBestShotRecord, payloadFormat) == 0x04) ? 1 : -1];
 typedef char ResultScoreEntryFlagsAt50[
     (sizeof(ResultScoreEntryFlagBits) == 4 &&
      offsetof(ResultScoreEntryView, flagBits) == 0x50) ? 1 : -1];
@@ -206,24 +210,24 @@ typedef char ResultScoreEntryBestShotSlowRateAt4C[
 typedef char ResultScoreEntryUnknown038At38[
     (offsetof(ResultScoreEntryView, unknown038) == 0x38) ? 1 : -1];
 typedef char ResultSaveProfileAt08[
-    (offsetof(ResultSaveDataView, profile) == 0x08) ? 1 : -1];
+    (offsetof(ResultSaveData, profile) == 0x08) ? 1 : -1];
 typedef char ResultSaveScoreEntriesAt460[
-    (offsetof(ResultSaveDataView, scoreEntries) == 0x460) ? 1 : -1];
+    (offsetof(ResultSaveData, scoreEntries) == 0x460) ? 1 : -1];
 typedef char ResultSaveBestShotRecordsAt3160[
-    (offsetof(ResultSaveDataView, bestShotRecords) == 0x3160) ? 1 : -1];
+    (offsetof(ResultSaveData, bestShotRecords) == 0x3160) ? 1 : -1];
 typedef char ResultSaveDataSizeIs69A0[
-    (sizeof(ResultSaveDataView) == 0x69a0) ? 1 : -1];
+    (sizeof(ResultSaveData) == 0x69a0) ? 1 : -1];
 typedef char ResultBestShotRecordCommentAt18[
-    (offsetof(ResultBestShotRecordView, comment) == 0x18) ? 1 : -1];
+    (offsetof(ResultBestShotRecord, comment) == 0x18) ? 1 : -1];
 typedef char ResultBestShotRecordValidAt68[
-    (offsetof(ResultBestShotRecordView, valid) == 0x68) ? 1 : -1];
+    (offsetof(ResultBestShotRecord, valid) == 0x68) ? 1 : -1];
 typedef char ResultBestShotRecordPhotoIndexAt6C[
-    (offsetof(ResultBestShotRecordView, photoIndex) == 0x6c) ? 1 : -1];
+    (offsetof(ResultBestShotRecord, photoIndex) == 0x6c) ? 1 : -1];
 typedef char ResultBestShotRecordBuffersAt70[
-    (offsetof(ResultBestShotRecordView, rawFileData) == 0x70 &&
-     offsetof(ResultBestShotRecordView, pixelData) == 0x74) ? 1 : -1];
+    (offsetof(ResultBestShotRecord, rawFileData) == 0x70 &&
+     offsetof(ResultBestShotRecord, pixelData) == 0x74) ? 1 : -1];
 
-extern ResultSaveDataView *g_ResultSaveData;
+extern ResultSaveData *g_ResultSaveData;
 
 } // namespace th095
 

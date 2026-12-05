@@ -32,8 +32,8 @@ address,name,module,confidence,evidence
 0x00424D30,th095::Supervisor::LoadConfig,Supervisor,exact,Canonical 200-byte config load validation and fallback unit
 0x00425890,th095::Supervisor::InitializeCriticalSections,Supervisor,exact,Canonical main-initialize-critical-sections VC7.1 comparison
 0x004258D0,th095::Supervisor::DeleteCriticalSections,Supervisor,exact,Canonical main-delete-critical-sections VC7.1 comparison
-0x004354B0,th095::ResultSaveDataView::ResultSaveDataView,ScoreData,exact,Exact 69-byte save-data constructor; target-strict OpenFile producer phase plus four relocation destinations
-0x00435580,th095::ResultSaveDataView::~ResultSaveDataView,ScoreData,exact,Exact 109-byte save-data destructor; two owned-buffer snapshots and two bounded free frontend phases
+0x004354B0,th095::ResultSaveData::ResultSaveData,ScoreData,exact,Exact 69-byte save-data constructor; target-strict OpenFile producer phase plus four relocation destinations
+0x00435580,th095::ResultSaveData::~ResultSaveData,ScoreData,exact,Exact 109-byte save-data destructor; two owned-buffer snapshots and two bounded free frontend phases
 0x00437790,th095::SoundPlayer::Initialize,SoundPlayer,high,Creates TH095 sound worker thread
 0x004377F0,th095::SoundPlayer::RequestThreadStop,SoundPlayer,medium,Writes sound worker shutdown state 2
 0x00437810,th095::SoundPlayer::JoinThread,SoundPlayer,high,Waits for and closes sound worker handles
@@ -87,7 +87,7 @@ address,name,module,confidence,evidence
 0x004479E0,th095::FrontEndController::UpdateMainMenuSelection,FrontEndController,exact,Canonical eighteen-VM main-menu selection interrupt sequence
 0x00447D00,th095::FrontEndController::UpdateSceneSelect,SceneSelect,high,Shared-controller state 2 target and root of the TH095 scene-selection cluster
 0x00452630,th095::FrontEndController::Draw,FrontEndController,high,Complete scene-result and replay-browser text renderer with exact 19-call topology
-0x004362A0,th095::ResultSaveDataView::LoadScenePreviewTexture,SceneSelect,high,Target-local selected-scene thumbnail upload into an ANM texture
+0x004362A0,th095::ResultSaveData::LoadScenePreviewTexture,SceneSelect,high,Target-local selected-scene thumbnail upload into an ANM texture
 0x00442B90,th095::AnmManager::LoadTexture,AnmTexture,exact,Canonical file-or-embedded texture upload with seven relocations
 0x00442CA0,th095::AnmManager::LoadTextureRegion,AnmTexture,exact,Canonical 354-byte partial texture upload with seven relocations
 0x00442510,th095::AnmManager::ApplyTextureAlphaBleed,AnmTexture,exact,Canonical 1292-byte three-format alpha bleed with 43-byte switch-table tail and 18 relocations
@@ -106,7 +106,7 @@ address,name,module,confidence,evidence
 0x0041C600,th095::TextRenderBufferView::InvertAlpha,TextRenderer,exact,Canonical three-format text-buffer alpha inversion
 0x004453B0,th095::AnmTextureEntryView::Clear,AnmTexture,exact,Canonical relocation-free D3D texture clear comparison
 0x0044D0A0,th095::LoadSceneSelectionAssets,SceneSelect,exact,Asynchronous mission thumbnail face and preview-text producer
-0x00435E90,th095::ResultSaveDataView::LoadBestShotForScene,BestShot,high,Best-shot record reset disk decode decompression and checksum validator
+0x00435E90,th095::ResultSaveData::LoadBestShotForScene,BestShot,high,Best-shot record reset disk decode decompression and checksum validator
 0x0041BA80,th095::CalculateAlignedChecksum,Checksum,exact,Canonical relocation-free aligned additive checksum comparison
 0x00456220,th095::DecompressData,Compression,exact,"Exact MSB-first LZSS decoder with 8 KiB ring, discarded input checksum, and target trailing-bit fetch semantics"
 0x0042AD60,th095::PhotoStage::Update,PhotoStage,high,Complete TH095 capture and stage-display state machine
@@ -324,7 +324,7 @@ address,name,module,confidence,evidence
 0x00401000,th095::AsciiManager::OnUpdate,AsciiManager,exact,Exact replay/photo reset gate; source-local EitherFlag preserves target OR accumulator register
 0x0041E9C0,th095::PhotoStraightLaser::CheckCollision,PhotoEffect,exact,"Exact 12-unit straight-laser collision sampling, capture particles, gap trimming and fragment spawning"
 0x00430180,th095::PhotoPlayer::OnUpdate,PhotoGame,exact,Exact player calc-chain photo-global gate and direct capture-input path
-0x004356D0,th095::ResultSaveDataView::ParseScoreFile,ScoreData,exact,Exact TH95 score-file version/decrypt/decompress/record parser with reset fallback and dual raw/decompressed ownership
+0x004356D0,th095::ResultSaveData::ParseScoreFile,ScoreData,exact,Exact TH95 score-file version/decrypt/decompress/record parser with reset fallback and dual raw/decompressed ownership
 0x0041B580,th095::NormalizeAngle,Global,exact,Exact single-angle normalization with 32-iteration guard and shared pi/two-pi constants
 0x0041B600,th095::Rotate,Global,exact,Exact 2D vector rotation; TH095 evaluates sin/cos once each and reuses two true locals
 0x00421C00,th095::GameErrorContext::Flush,GameErrorContext,exact,Exact buffered error flush with separator logging optional message box and log.txt write

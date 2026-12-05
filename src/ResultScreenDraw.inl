@@ -1,7 +1,7 @@
 static __forceinline void DrawResultTotalScorePhase(Float3 *position)
 {
     i32 totalScore = 0;
-    for (u32 scoreIndex = 0; scoreIndex < 120; scoreIndex++)
+    for (u32 scoreIndex = 0; scoreIndex < RESULT_SAVE_SLOT_COUNT; scoreIndex++)
     {
         totalScore += g_ResultSaveData->scoreEntries[scoreIndex].score;
     }

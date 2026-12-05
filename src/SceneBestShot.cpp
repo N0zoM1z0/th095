@@ -40,7 +40,7 @@ static __forceinline u8 *SceneBestShotPixelAlloc(size_t size)
 #define recordIndex averagedPanLocal12
 #define fileSize restartCommandProcessingLocal05
 
-i32 ResultSaveDataView::LoadBestShotForScene(i32 group, i32 scene)
+ZunResult ResultSaveData::LoadBestShotForScene(i32 group, i32 scene)
 {
     SceneBestShotIoLocals io;
     i32 recordIndex;
@@ -49,10 +49,10 @@ i32 ResultSaveDataView::LoadBestShotForScene(i32 group, i32 scene)
 
     if (this->scoreEntries[recordIndex].captureTime == 0)
     {
-        return -1;
+        return ZUN_ERROR;
     }
 
-    this->UpdateBestShotRecord(recordIndex);
+    this->ResetBestShotRecord(recordIndex);
 
     if (group != 10)
     {
@@ -67,7 +67,7 @@ i32 ResultSaveDataView::LoadBestShotForScene(i32 group, i32 scene)
     {
         this->scoreEntries[recordIndex].detailScore = 0;
         this->scoreEntries[recordIndex].captureTime = 0;
-        return -1;
+        return ZUN_ERROR;
     }
 
     this->bestShotRecords[recordIndex].rawFileData =
@@ -129,12 +129,12 @@ i32 ResultSaveDataView::LoadBestShotForScene(i32 group, i32 scene)
         else
         {
             this->bestShotRecords[recordIndex].componentsLoaded = 1;
-            return 0;
+            return ZUN_SUCCESS;
         }
     }
 load_failed:
     this->bestShotRecords[recordIndex].componentsLoaded = 0;
-    return -1;
+    return ZUN_ERROR;
 }
 #undef fileSize
 #undef recordIndex

@@ -59,7 +59,7 @@ address,name,module,confidence,evidence
 0x004C4DF4,th095::g_Supervisor.photoGameTask,Supervisor,exact,Supervisor +0x784 embedded publication slot written from PhotoGameTask::Create results at 0x00446684 and 0x004467C0; distinct from 0x004BDEC8
 0x004C4E6C,th095::g_PhotoStage,PhotoStage,exact,Hash-attested constructor publication at 0x0042A921 and destructor clear at 0x0042AB5D
 0x004C4E70,th095::g_PhotoPlayer,PhotoGame,exact,Hash-attested PlayerInf construction publication at 0x0042EB9C and teardown clear at 0x0042EEFE
-0x004C4E78,th095::g_ResultSaveData,ScoreData,exact,Canonical InitializeScoreData publication and ReleaseScoreData guarded clear
+0x004C4E78,th095::g_ResultSaveData,ScoreData,exact,Published ResultSaveData allocation; owns score-file buffers and 120 score and Best Shot slots
 0x004C4890,th095::g_BackgroundWaveX,Background,high,Alias of Supervisor viewportConfigurations[0].cameraPositionOffset.x; RunStageScript camera motion modes 1/2/4 sine output
 0x004C4898,th095::g_BackgroundWaveY,Background,high,Alias of Supervisor viewportConfigurations[0].cameraPositionOffset.z; RunStageScript camera motion mode 4 cosine output; y remains a distinct component
 0x004C489C,th095::g_BackgroundFieldOfView,Background,high,Typed alias of Supervisor viewportConfigurations[0].fieldOfView at +0x48; opcode 7 transfers serialized float bits into the same target field

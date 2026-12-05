@@ -119,7 +119,7 @@ th095::AnmVmId::SetInterrupt,0x00445330,function
 th095::ResultScreen::OnDraw,0x0042A6E0,function
 th095::ResultScreen::PrepareBestShot,0x004292D0,function
 th095::UpdatePhotoResultScreen,0x004294C0,function
-th095::ResultSaveDataView::UpdateBestShotRecord,0x004299F0,function
+th095::ResultSaveData::ResetBestShotRecord,0x004299F0,function
 th095::ResultScreen::Draw,0x00429C80,function
 th095::AnmManager::GetVm,0x00445110,function
 th095::AnmManager::SetInterrupt,0x00445170,function
@@ -128,11 +128,11 @@ th095::AnmManager::SetPosition,0x004451F0,function
 th095::AnmManager::GetPosition,0x00445230,function
 th095::AnmManager::MarkVmsForDeletion,0x00445270,function
 th095::AnmVmId::SetSprite,0x00445360,function
-th095::ResultSaveDataView::IsSceneGroupUnlocked,0x004364F0,function
-th095::ResultSaveDataView::FindHighestUnlockedSceneGroup,0x004365B0,function
-th095::ResultSaveDataView::CountCapturedScenes,0x004365F0,function
-th095::ResultSaveDataView::CountCapturedScenesInGroup,0x00436680,function
-th095::ResultSaveDataView::GetSceneGroupAttemptCount,0x004366F0,function
+th095::ResultSaveData::IsSceneGroupUnlocked,0x004364F0,function
+th095::ResultSaveData::FindHighestUnlockedSceneGroup,0x004365B0,function
+th095::ResultSaveData::CountCapturedScenes,0x004365F0,function
+th095::ResultSaveData::CountCapturedScenesInGroup,0x00436680,function
+th095::ResultSaveData::GetSceneGroupAttemptCount,0x004366F0,function
 th095::AnmVmColorInterpolationView::SetColor1Interpolation,0x00452D70,function
 th095::FrontEndController::RefreshSceneSelection,0x0044BBD0,function
 th095::SceneValueQueue::Push,0x00450DD0,function
@@ -184,7 +184,7 @@ th095::FrontEndController::UpdateMainMenu,0x00446A50,function
 th095::FrontEndController::CloseMainMenu,0x00447750,function
 th095::FrontEndController::UpdateMainMenuSelection,0x004479E0,function
 th095::FrontEndController::UpdateSceneSelect,0x00447D00,function
-th095::ResultSaveDataView::LoadScenePreviewTexture,0x004362A0,function
+th095::ResultSaveData::LoadScenePreviewTexture,0x004362A0,function
 th095::AnmManager::LoadTexture,0x00442B90,function
 th095::AnmManager::LoadTextureRegion,0x00442CA0,function
 th095::AnmManager::ApplyTextureAlphaBleed,0x00442510,function
@@ -194,7 +194,7 @@ th095::AccumulateArgb4444Neighbor,0x0041C570,function
 th095::GetAnmFormat,0x00442B40,function
 th095::AnmTextureEntryView::Clear,0x004453B0,function
 th095::LoadSceneSelectionAssets,0x0044D0A0,function
-th095::ResultSaveDataView::LoadBestShotForScene,0x00435E90,function
+th095::ResultSaveData::LoadBestShotForScene,0x00435E90,function
 th095::CalculateAlignedChecksum,0x0041BA80,function
 th095::DecompressData,0x00456220,function
 th095::TextRenderBufferView::ReleaseBuffer,0x0041BE60,function
@@ -220,7 +220,7 @@ th095::Chain::Cut,0x00419160,function
 th095::Chain::CutImpl,0x004191D0,function
 th095::Chain::~Chain,0x0041BD20,function
 th095::ZunMemory::~ZunMemory,0x0041BD70,function
-th095::ResultSaveDataView::WriteBestShotData,0x00435910,function
+th095::ResultSaveData::WriteBestShotData,0x00435910,function
 th095::PhotoPlayer::Update,0x0042FF60,function
 th095::PhotoPlayer::UpdateMainState,0x0042F190,function
 th095::EclOperands::ResolveInt,0x0040FAE0,function
@@ -626,8 +626,8 @@ th095::ScreenEffect::DrawFullFade,0x00437050,function
 th095::ScreenEffect::DrawPartialFade,0x004370F0,function
 th095::ScreenEffect::DrawArcadeFade,0x00437140,function
 th095::ScreenEffect::DrawArcadePulse,0x00437280,function
-th095::ResultSaveDataView::ResultSaveDataView,0x004354B0,function
-th095::ResultSaveDataView::~ResultSaveDataView,0x00435580,function
+th095::ResultSaveData::ResultSaveData,0x004354B0,function
+th095::ResultSaveData::~ResultSaveData,0x00435580,function
 th095::ScoreProfileView::Initialize,0x00435500,function
 th095::InitializeScoreData,0x004355F0,function
 th095::ReleaseScoreData,0x00435660,function
@@ -646,7 +646,7 @@ th095::ScreenEffect::InitializeTimer,0x00437700,function
 th095::ScreenEffect::DeleteScreenEffect,0x00437740,function
 th095::ScreenEffect::DrawSquare,0x00436920,function
 th095::ScreenEffect::RegisterChain,0x00436DD0,function
-th095::ResultSaveDataView::ParseScoreFile,0x004356D0,function
+th095::ResultSaveData::ParseScoreFile,0x004356D0,function
 th095::NormalizeAngle,0x0041B580,function
 th095::Rotate,0x0041B600,function
 th095::GameErrorContext::Flush,0x00421C00,function

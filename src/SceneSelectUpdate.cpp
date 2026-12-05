@@ -212,7 +212,7 @@ static __forceinline void SceneSelectCreateVmAt(FrontEndController *view, i32 vm
 }
 
 static __forceinline ResultScoreEntryFlagBits *SceneSelectScoreFlagsAt(
-    ResultSaveDataView *saveData, i32 scoreIndex)
+    ResultSaveData *saveData, i32 scoreIndex)
 {
     return &saveData->scoreEntries[scoreIndex].flagBits;
 }

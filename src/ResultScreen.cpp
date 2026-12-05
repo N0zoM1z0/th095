@@ -25,13 +25,13 @@ extern f32 g_AnmGameSpeed;
 DIFFABLE_STATIC(ResultScreen *, g_ResultScreen);
 
 typedef char ResultBestShotRecordCommentAt18[
-    (offsetof(ResultBestShotRecordView, comment) == 0x18) ? 1 : -1];
+    (offsetof(ResultBestShotRecord, comment) == 0x18) ? 1 : -1];
 typedef char ResultBestShotRecordValidAt68[
-    (offsetof(ResultBestShotRecordView, valid) == 0x68) ? 1 : -1];
+    (offsetof(ResultBestShotRecord, valid) == 0x68) ? 1 : -1];
 typedef char ResultBestShotRecordComponentsLoadedAt69[
-    (offsetof(ResultBestShotRecordView, componentsLoaded) == 0x69) ? 1 : -1];
+    (offsetof(ResultBestShotRecord, componentsLoaded) == 0x69) ? 1 : -1];
 typedef char ResultBestShotRecordPhotoIndexAt6C[
-    (offsetof(ResultBestShotRecordView, photoIndex) == 0x6c) ? 1 : -1];
+    (offsetof(ResultBestShotRecord, photoIndex) == 0x6c) ? 1 : -1];
 
 // The original initializes all 12 entries to zero and only reads the table.
 DIFFABLE_STATIC_ARRAY(i32, 12, g_ResultGroupMap);
@@ -295,7 +295,7 @@ i32 PhotoStage::FindBestShot()
     return bestShot;
 }
 
-void ResultSaveDataView::UpdateBestShotRecord(i32 index)
+void ResultSaveData::ResetBestShotRecord(i32 index)
 {
     if (this->bestShotRecords[index].rawFileData != NULL)
     {
@@ -633,7 +633,7 @@ void __fastcall UpdatePhotoResultScreen(ResultScreen *resultScreen)
             ->scoreEntries[g_ActivePhotoGameTask->bestShotIndex]
             .scoreBreakdown =
             g_PhotoStage->slots[photoIndex].scoreBreakdown;
-        g_ResultSaveData->UpdateBestShotRecord(
+        g_ResultSaveData->ResetBestShotRecord(
             g_ActivePhotoGameTask->bestShotIndex);
 
         g_ResultSaveData

@@ -21618,3 +21618,29 @@ both links agree on all three factory modes, initializer success and all
 three early failures, Chain registration and forwarding, worker completion,
 and clearing the publication after both Chain elements have been cut.
 Evidence is in `.analysis/front-end-owner/`.
+
+### SEM-573 — separate score-save ownership from file records
+
+`ResultSaveData` is the 0x69A0 allocation published at `0x004C4E78`.
+It owns the raw score file, the decompressed stream, and two parallel arrays
+of 120 records. A `ResultBestShotRecord` serializes only its 0x18-byte header
+and, when present, its 0x50-byte comment. `ResetBestShotRecord @ 0x004299F0`
+frees both runtime buffers and clears the loaded and write-pending flags;
+it does not erase the serialized fields.
+
+The Best Shot loader returns `ZunResult`; the scene worker uses that result
+before publishing a successful preview. The score parser's return remains
+an untested zero, whether it loads records or recreates the default header.
+Its six local aliases are now ordinary member accesses. In the Best Shot
+loader, direct local names emitted 1,145 bytes instead of 1,034; another
+natural spelling emitted 1,043. The existing compiler-local aliases stay
+at that boundary. The serialized headers and profile overlay are unchanged.
+
+All 148 exact units in the 22-source include closure pass, with 78
+private-label changes verified against their previous destinations. Both
+normal links preserve executable code and writable data and resolve all
+133 save-slot references and 35 owner calls. Retail and both links agree
+on 12 score round trips, 24 header rejections, nine mixed record cases,
+240 Best Shot loads and 16 writer/loader round trips. The fixtures run the
+real checksum and codecs against synthetic save records; evidence is in
+`.analysis/result-save-owner/`.

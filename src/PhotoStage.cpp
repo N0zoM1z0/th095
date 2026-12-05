@@ -40,7 +40,7 @@ struct PhotoStageSaveLocals
 
 struct PhotoStageCaptureLocals
 {
-    ResultBestShotRecordView *record;
+    ResultBestShotRecord *record;
     i32 allocationSize;
     u8 *destination;
     u8 *source;
@@ -72,7 +72,7 @@ static inline ResultScoreEntryView *GetPhotoStageScoreEntry(i32 index)
     return &g_ResultSaveData->scoreEntries[index];
 }
 
-static inline ResultBestShotRecordView *GetPhotoStageBestShotRecord(i32 index)
+static inline ResultBestShotRecord *GetPhotoStageBestShotRecord(i32 index)
 {
     return &g_ResultSaveData->bestShotRecords[index];
 }
@@ -746,7 +746,7 @@ ChainCallbackResult PhotoStage::Update()
                                  ->scoreBreakdown,
                             &this->slots[this->capture.slot].scoreBreakdown,
                             sizeof(PhotoScoreBreakdownView));
-                        g_ResultSaveData->UpdateBestShotRecord(
+                        g_ResultSaveData->ResetBestShotRecord(
                             g_ActivePhotoGameTask->bestShotIndex);
 
                         GetPhotoStageBestShotRecord(

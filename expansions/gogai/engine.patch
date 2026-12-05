@@ -75,7 +75,7 @@
  #undef TH095_SCENE
 @@ -207,7 +207,7 @@
  
- i32 ResultSaveDataView::IsSceneGroupUnlocked(i32 group)
+ i32 ResultSaveData::IsSceneGroupUnlocked(i32 group)
  {
 -    if (group == 0)
 +    if (group == 0 || group == 11)

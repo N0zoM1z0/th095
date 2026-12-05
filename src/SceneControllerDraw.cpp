@@ -73,7 +73,7 @@ static __forceinline void FrontEndDrawSceneSummary(
     u32 i;
     i32 totalScore;
         totalScore = 0;
-        for (i = 0; i < 120; i++)
+        for (i = 0; i < RESULT_SAVE_SLOT_COUNT; i++)
         {
             totalScore += g_ResultSaveData->scoreEntries[i].score;
         }

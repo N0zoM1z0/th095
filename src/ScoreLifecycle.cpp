@@ -35,10 +35,10 @@ static __forceinline void ScoreFreeDecompressedPhase(void *data)
     free(data);
 }
 
-ResultSaveDataView *g_ResultSaveData;
+ResultSaveData *g_ResultSaveData;
 
 // FUNCTION: TH095 0x004354B0.
-ResultSaveDataView::ResultSaveDataView()
+ResultSaveData::ResultSaveData()
 {
     memset(this, 0, sizeof(*this));
     this->fileHeader = reinterpret_cast<ScoreFileHeader *>(
@@ -48,7 +48,7 @@ ResultSaveDataView::ResultSaveDataView()
 }
 
 // FUNCTION: TH095 0x00435580.
-ResultSaveDataView::~ResultSaveDataView()
+ResultSaveData::~ResultSaveData()
 {
     u32 index;
     void *rawFileData;
@@ -64,8 +64,8 @@ ResultSaveDataView::~ResultSaveDataView()
         decompressedData = this->decompressedData;
         ScoreFreeDecompressedPhase(decompressedData);
     }
-    for (index = 0; index < 120; ++index)
-        this->UpdateBestShotRecord(index);
+    for (index = 0; index < RESULT_SAVE_SLOT_COUNT; ++index)
+        this->ResetBestShotRecord(index);
 }
 
 // FUNCTION: TH095 0x00435500.
@@ -82,7 +82,7 @@ void ScoreProfileView::Initialize()
 // FUNCTION: TH095 0x004355F0.
 void InitializeScoreData()
 {
-    g_ResultSaveData = new ResultSaveDataView();
+    g_ResultSaveData = new ResultSaveData();
 }
 
 // FUNCTION: TH095 0x00435660.

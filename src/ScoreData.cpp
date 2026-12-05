@@ -40,7 +40,7 @@ typedef char ScoreWriteLocalsPathAt20[
 typedef char ScoreWriteLocalsRawBufferAt12C[
     (offsetof(ScoreWriteLocals, rawBuffer) == 0x12c) ? 1 : -1];
 
-ZunResult ResultSaveDataView::WriteBestShotData()
+ZunResult ResultSaveData::WriteBestShotData()
 {
     ScoreWriteLocals locals;
 
@@ -121,7 +121,7 @@ ZunResult ResultSaveDataView::WriteBestShotData()
             FileSystem::CloseWriteFile();
             this->bestShotRecords[locals.pendingBestShotIndex].valid = 0;
             free(locals.compressedPhotoData);
-            this->UpdateBestShotRecord(locals.pendingBestShotIndex);
+            this->ResetBestShotRecord(locals.pendingBestShotIndex);
         }
     }
 

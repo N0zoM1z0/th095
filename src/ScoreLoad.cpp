@@ -9,7 +9,7 @@
 namespace th095
 {
 
-i32 ResultSaveDataView::ParseScoreFile()
+i32 ResultSaveData::ParseScoreFile()
 {
     struct ScoreLoadState
     {
@@ -20,12 +20,6 @@ i32 ResultSaveDataView::ParseScoreFile()
         i32 remaining;
         u8 *compressedInput;
     } locals;
-#define allocationSize locals.allocationSize
-#define headerSize locals.headerSize
-#define ownedFile locals.ownedFile
-#define cursor locals.cursor
-#define remaining locals.remaining
-#define compressedInput locals.compressedInput
 
     if (this->fileHeader == NULL)
     {
@@ -33,11 +27,12 @@ initializeScoreFile:
         utils::DebugPrint("Init ScoreFile\n");
         if (this->fileHeader != NULL)
         {
-            ownedFile = this->fileHeader;
-            free(ownedFile);
+            locals.ownedFile = this->fileHeader;
+            free(locals.ownedFile);
         }
-        headerSize = sizeof(ScoreFileHeader);
-        this->fileHeader = reinterpret_cast<ScoreFileHeader *>(malloc(headerSize));
+        locals.headerSize = sizeof(ScoreFileHeader);
+        this->fileHeader =
+            reinterpret_cast<ScoreFileHeader *>(malloc(locals.headerSize));
         memset(this->fileHeader, 0, sizeof(ScoreFileHeader));
         this->fileHeader->magic = SCORE_FILE_MAGIC;
         this->fileHeader->version = SCORE_FILE_VERSION;
@@ -57,44 +52,47 @@ initializeScoreFile:
             reinterpret_cast<u8 *>(this->fileHeader) + sizeof(ScoreFileHeader),
             this->fileHeader->compressedSize,
             0xac, 0x35, 0x10, this->fileHeader->compressedSize);
-        compressedInput = reinterpret_cast<u8 *>(this->fileHeader) + sizeof(ScoreFileHeader);
-        allocationSize = this->fileHeader->uncompressedSize * 4;
-        this->decompressedData = reinterpret_cast<u8 *>(malloc(allocationSize));
-        DecompressData(compressedInput, this->fileHeader->compressedSize,
+        locals.compressedInput =
+            reinterpret_cast<u8 *>(this->fileHeader) + sizeof(ScoreFileHeader);
+        locals.allocationSize = this->fileHeader->uncompressedSize * 4;
+        this->decompressedData =
+            reinterpret_cast<u8 *>(malloc(locals.allocationSize));
+        DecompressData(locals.compressedInput, this->fileHeader->compressedSize,
                        this->decompressedData, this->fileHeader->uncompressedSize);
 
-        remaining = this->fileHeader->uncompressedSize;
-        cursor = reinterpret_cast<ScoreRecordHeaderView *>(
+        locals.remaining = this->fileHeader->uncompressedSize;
+        locals.cursor = reinterpret_cast<ScoreRecordHeaderView *>(
             this->decompressedData);
-        while (remaining > 0)
+        while (locals.remaining > 0)
         {
-            if (cursor->magic == SCENE_SCORE_RECORD_MAGIC)
+            if (locals.cursor->magic == SCENE_SCORE_RECORD_MAGIC)
             {
-                if (cursor->version == SCENE_SCORE_RECORD_VERSION)
+                if (locals.cursor->version == SCENE_SCORE_RECORD_VERSION)
                 {
                     if (CalculateAlignedChecksum(
-                            reinterpret_cast<i32 *>(cursor),
+                            reinterpret_cast<i32 *>(locals.cursor),
                             sizeof(ResultScoreEntryView)) -
-                            cursor->checksum == cursor->checksum)
+                            locals.cursor->checksum == locals.cursor->checksum)
                     {
                         this->scoreEntries[
-                            reinterpret_cast<ResultScoreEntryView *>(cursor)
-                                ->index] =
-                            *reinterpret_cast<ResultScoreEntryView *>(cursor);
+                            reinterpret_cast<ResultScoreEntryView *>(
+                                locals.cursor)->index] =
+                            *reinterpret_cast<ResultScoreEntryView *>(
+                                locals.cursor);
                     }
                 }
             }
-            else if (cursor->magic == SCORE_PROFILE_RECORD_MAGIC)
+            else if (locals.cursor->magic == SCORE_PROFILE_RECORD_MAGIC)
             {
-                if (cursor->version == SCORE_PROFILE_RECORD_VERSION)
+                if (locals.cursor->version == SCORE_PROFILE_RECORD_VERSION)
                 {
                     if (CalculateAlignedChecksum(
-                            reinterpret_cast<i32 *>(cursor),
+                            reinterpret_cast<i32 *>(locals.cursor),
                             sizeof(ScoreProfileView)) -
-                            cursor->checksum == cursor->checksum)
+                            locals.cursor->checksum == locals.cursor->checksum)
                     {
                         this->profile =
-                            *reinterpret_cast<ScoreProfileView *>(cursor);
+                            *reinterpret_cast<ScoreProfileView *>(locals.cursor);
                     }
                 }
             }
@@ -104,25 +102,19 @@ initializeScoreFile:
                 goto initializeScoreFile;
             }
 
-            remaining -= cursor->size;
-            if (remaining < 0)
+            locals.remaining -= locals.cursor->size;
+            if (locals.remaining < 0)
             {
                 utils::DebugPrint("error ScoreFile Data Error\n");
                 goto initializeScoreFile;
             }
-            cursor = reinterpret_cast<ScoreRecordHeaderView *>(
-                reinterpret_cast<u8 *>(cursor) + cursor->size);
+            locals.cursor = reinterpret_cast<ScoreRecordHeaderView *>(
+                reinterpret_cast<u8 *>(locals.cursor) + locals.cursor->size);
         }
     }
 
 finished:
     return 0;
-#undef compressedInput
-#undef remaining
-#undef cursor
-#undef ownedFile
-#undef headerSize
-#undef allocationSize
 }
 
 } // namespace th095

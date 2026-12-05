@@ -118,7 +118,7 @@ th095::AnmVmId::SetInterrupt
 th095::ResultScreen::OnDraw
 th095::ResultScreen::PrepareBestShot
 th095::UpdatePhotoResultScreen
-th095::ResultSaveDataView::UpdateBestShotRecord
+th095::ResultSaveData::ResetBestShotRecord
 th095::ResultScreen::Draw
 th095::AnmManager::GetVm
 th095::AnmManager::SetInterrupt
@@ -127,11 +127,11 @@ th095::AnmManager::SetPosition
 th095::AnmManager::GetPosition
 th095::AnmManager::MarkVmsForDeletion
 th095::AnmVmId::SetSprite
-th095::ResultSaveDataView::IsSceneGroupUnlocked
-th095::ResultSaveDataView::FindHighestUnlockedSceneGroup
-th095::ResultSaveDataView::CountCapturedScenes
-th095::ResultSaveDataView::CountCapturedScenesInGroup
-th095::ResultSaveDataView::GetSceneGroupAttemptCount
+th095::ResultSaveData::IsSceneGroupUnlocked
+th095::ResultSaveData::FindHighestUnlockedSceneGroup
+th095::ResultSaveData::CountCapturedScenes
+th095::ResultSaveData::CountCapturedScenesInGroup
+th095::ResultSaveData::GetSceneGroupAttemptCount
 th095::AnmVmColorInterpolationView::SetColor1Interpolation
 th095::FrontEndController::RefreshSceneSelection
 th095::SceneValueQueue::Push
@@ -185,7 +185,7 @@ th095::FrontEndController::UpdateMainMenuSelection
 th095::FrontEndController::UpdateSceneSelect
 th095::AnmTextureEntryView::Clear
 th095::LoadSceneSelectionAssets
-th095::ResultSaveDataView::LoadBestShotForScene
+th095::ResultSaveData::LoadBestShotForScene
 th095::CalculateAlignedChecksum
 th095::DecompressData
 th095::AnmManager::ApplyTextureAlphaBleed
@@ -218,8 +218,8 @@ th095::Chain::Cut
 th095::Chain::CutImpl
 th095::Chain::~Chain
 th095::ZunMemory::~ZunMemory
-th095::ResultSaveDataView::WriteBestShotData
-th095::ResultSaveDataView::LoadScenePreviewTexture
+th095::ResultSaveData::WriteBestShotData
+th095::ResultSaveData::LoadScenePreviewTexture
 th095::PhotoPlayer::Update
 th095::PhotoPlayer::UpdateMainState
 th095::EclOperands::ResolveInt
@@ -624,8 +624,8 @@ th095::ScreenEffect::DrawFullFade
 th095::ScreenEffect::DrawPartialFade
 th095::ScreenEffect::DrawArcadeFade
 th095::ScreenEffect::DrawArcadePulse
-th095::ResultSaveDataView::ResultSaveDataView
-th095::ResultSaveDataView::~ResultSaveDataView
+th095::ResultSaveData::ResultSaveData
+th095::ResultSaveData::~ResultSaveData
 th095::ScoreProfileView::Initialize
 th095::InitializeScoreData
 th095::ReleaseScoreData
@@ -644,7 +644,7 @@ th095::ScreenEffect::InitializeTimer
 th095::ScreenEffect::DeleteScreenEffect
 th095::ScreenEffect::DrawSquare
 th095::ScreenEffect::RegisterChain
-th095::ResultSaveDataView::ParseScoreFile
+th095::ResultSaveData::ParseScoreFile
 th095::NormalizeAngle
 th095::Rotate
 th095::GameErrorContext::Flush

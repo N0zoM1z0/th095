@@ -149,7 +149,7 @@ i32 g_SceneUnlockGroupCaptureRequirements[12] = {
     0, 3, 3, 3, 3, 3, 3, 3, 3, 3, 66, 99};
 SceneDefinitionView *g_SelectedScene;
 
-i32 ResultSaveDataView::IsSceneGroupUnlocked(i32 group)
+i32 ResultSaveData::IsSceneGroupUnlocked(i32 group)
 {
     if (group == 0)
     {
@@ -158,7 +158,7 @@ i32 ResultSaveDataView::IsSceneGroupUnlocked(i32 group)
 
     i32 totalScore;
     totalScore = 0;
-    for (u32 i = 0; i < 120; i++)
+    for (u32 i = 0; i < RESULT_SAVE_SLOT_COUNT; i++)
     {
         totalScore += this->scoreEntries[i].score;
     }
@@ -173,7 +173,7 @@ i32 ResultSaveDataView::IsSceneGroupUnlocked(i32 group)
                : 1;
 }
 
-i32 ResultSaveDataView::FindHighestUnlockedSceneGroup()
+i32 ResultSaveData::FindHighestUnlockedSceneGroup()
 {
     i32 group;
 
@@ -187,7 +187,7 @@ i32 ResultSaveDataView::FindHighestUnlockedSceneGroup()
     return group - 1;
 }
 
-i32 ResultSaveDataView::CountCapturedScenes()
+i32 ResultSaveData::CountCapturedScenes()
 {
     i32 count;
 
@@ -207,7 +207,7 @@ i32 ResultSaveDataView::CountCapturedScenes()
     return count;
 }
 
-i32 ResultSaveDataView::CountCapturedScenesInGroup(i32 group)
+i32 ResultSaveData::CountCapturedScenesInGroup(i32 group)
 {
     i32 count;
 
@@ -223,7 +223,7 @@ i32 ResultSaveDataView::CountCapturedScenesInGroup(i32 group)
     return count;
 }
 
-i32 ResultSaveDataView::GetSceneGroupAttemptCount(i32 group)
+i32 ResultSaveData::GetSceneGroupAttemptCount(i32 group)
 {
     i32 attemptCount;
 

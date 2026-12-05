@@ -27,7 +27,7 @@ struct ScenePreviewLocals
 typedef char ScenePreviewLocalsSizeIs30[
     (sizeof(ScenePreviewLocals) == 0x30) ? 1 : -1];
 
-ZunResult ResultSaveDataView::LoadScenePreviewTexture(
+ZunResult ResultSaveData::LoadScenePreviewTexture(
     AnmLoaded *anm, i32 textureIndex, i32 sceneIndex)
 {
     ScenePreviewLocals locals;

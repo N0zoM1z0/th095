@@ -208,7 +208,7 @@ void __fastcall LoadSceneSelectionAssets(void *threadParameter)
 
                 if (g_ResultSaveData->LoadBestShotForScene(
                         locals.queueValue >> 8,
-                        locals.queueValue & 0xff) == 0)
+                        locals.queueValue & 0xff) == ZUN_SUCCESS)
                 {
                     while (AssetQueueSize(&locals.view->loadedSceneQueue) != 0)
                     {
