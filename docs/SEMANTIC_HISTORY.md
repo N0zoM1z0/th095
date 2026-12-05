@@ -22766,3 +22766,21 @@ retained all mapped sections. Native Clang checked the wire layout and
 trivial copyability. Retail and the three links agreed on ten record,
 playback, load-only and failure cases. Evidence:
 `.analysis/replay-configuration-wire/`.
+
+### SEM-641 — separate ANM instruction records from runtime VMs
+
+`AnmWireFormat.hpp` now owns the signed opcode/time halfwords, unsigned
+record size and operand mask, and the argument lanes starting at +8. The
+interpreter still steps by the record's serialized size. Opcode 82 writes
+bit 27 from a literal byte; `PhotoBulletManager::DrawBucket` uses it to
+rotate with the bullet angle. Opcode 85 writes bit 28 from a literal byte;
+`UpdateVms` and `DrawLayer` use it to bypass PhotoGame suppression. Opcode 74
+still has a storage-based name because no independent reader is known.
+
+All 507 affected units passed (59 sources, 293,193 compared bytes, 9,643
+relocations, 785 destination-checked label changes). Both VC7.1 links and
+Clang retained their mapped sections. The standalone wire header passed
+native Clang C++98 and the two changed Win32 fixtures compiled with VC7.1.
+On retail and all three links, 72 literal flag/stride cases and 288 variable
+resolution cases covered the selector domain, adjacent fallbacks, operand
+masks, and separate RNG streams. Evidence: `.analysis/anm-instruction-wire/`.

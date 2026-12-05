@@ -1,4 +1,5 @@
 // Actual normal VM producers and destination-blend cache transitions.
+#include "AnmWireFormat.hpp"
 #include "AnmManager.hpp"
 #include "ViewportDeviceFixture.h"
 #include <stdio.h>

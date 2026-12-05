@@ -1,4 +1,5 @@
 #include "AnmManager.hpp"
+#include "AnmWireFormat.hpp"
 #include "diffbuild.hpp"
 
 namespace th095
@@ -622,7 +623,7 @@ AnmScriptResult __fastcall AnmManager::ExecuteScript(AnmVm *vm)
         case ANM_OP_NORMALIZE_ANGLE:
             *GET_FLOAT_VAR_PTR(0) = AddNormalizeAngle(GET_FLOAT_VAR(0), 0.0f);
             break;
-        case ANM_OP_FLAG28:
+        case ANM_OP_BYPASS_PHOTO_GAME_SUPPRESSION:
             vm->bypassPhotoGameSuppression = currentInstr->byteArgs[0];
             break;
         case ANM_OP_DRAW_LAYER:
@@ -631,7 +632,7 @@ AnmScriptResult __fastcall AnmManager::ExecuteScript(AnmVm *vm)
         case ANM_OP_USE_SECONDARY_COLOR:
             vm->useSecondaryColor = currentInstr->byteArgs[0];
             break;
-        case ANM_OP_FLAG27:
+        case ANM_OP_ROTATE_WITH_BULLET_ANGLE:
             vm->rotateWithBulletAngle = currentInstr->byteArgs[0];
             break;
         case ANM_OP_ALTERNATE_RNG:

@@ -309,7 +309,7 @@ def reject_numeric_cases(text: str, label: str) -> None:
 
 def check_anm_opcode_protocol() -> None:
     names = explicit_enum(
-        SRC / "AnmManager.hpp", "AnmOpcode", "ANM_OP_", list(range(-1, 88))
+        SRC / "AnmWireFormat.hpp", "AnmOpcode", "ANM_OP_", list(range(-1, 88))
     )
     text = (SRC / "AnmManager.cpp").read_text(encoding="utf-8")
     reject_numeric_cases(text, "ANM dispatch")
@@ -343,8 +343,10 @@ def check_anm_vm_draw_modes() -> None:
 
 def check_anm_vm_draw_layers() -> None:
     header = (SRC / "AnmManager.hpp").read_text(encoding="utf-8")
+    wire = (SRC / "AnmWireFormat.hpp").read_text(encoding="utf-8")
+    if "ANM_OP_DRAW_LAYER = 68" not in wire:
+        fail("ANM draw layer opcode must remain 68 in the wire domain")
     for fact in (
-        "ANM_OP_DRAW_LAYER = 68",
         "ANM_VM_DRAW_LAYER_COUNT = 9",
         "offsetof(AnmVm, nextInDrawLayer) == 0x4",
         "offsetof(AnmVm, drawLayer) == 0xc",
@@ -4232,8 +4234,8 @@ def check_background_anm_owner(source_text: dict[str, str] | None = None) -> Non
 
 def check_anm_alignment(source_text: dict[str, str] | None = None) -> None:
     overrides = source_text or {}
-    names = ("AnmAlignment.hpp", "AnmManager.hpp", "AnmManager.cpp",
-             "AnmDrawCore.cpp", "AsciiManager.cpp", "PhotoEffect.cpp")
+    names = ("AnmAlignment.hpp", "AnmManager.hpp", "AnmWireFormat.hpp",
+             "AnmManager.cpp", "AnmDrawCore.cpp", "AsciiManager.cpp", "PhotoEffect.cpp")
     texts = {name: source_without_comments(overrides.get(
         name, (SRC / name).read_text(encoding="utf-8"))) for name in names}
     owner = texts["AnmAlignment.hpp"]
@@ -4252,7 +4254,7 @@ def check_anm_alignment(source_text: dict[str, str] | None = None) -> None:
             fail("AnmManager.hpp: alignment must retain unsigned two-bit storage")
     if re.search(r"u32\s+scriptDisabled\s*:\s*1\s*;\s*u32\s+alignmentX\s*:\s*2\s*;\s*u32\s+alignmentY\s*:\s*2\s*;\s*u32\s+renderModeBits\s*:\s*4\s*;", texts["AnmManager.hpp"]) is None:
         fail("canonical ANM alignment must retain physical bits 18..21")
-    if re.search(r"\bANM_OP_ALIGNMENT\s*=\s*65\s*,", texts["AnmManager.hpp"]) is None:
+    if re.search(r"\bANM_OP_ALIGNMENT\s*=\s*65\s*,", texts["AnmWireFormat.hpp"]) is None:
         fail("alignment opcode must retain serialized value 65")
     if re.search(r"case\s+ANM_OP_ALIGNMENT\s*:\s*vm->alignmentX\s*=\s*currentInstr->shortArgs\[0\]\s*;\s*vm->alignmentY\s*=\s*currentInstr->shortArgs\[1\]\s*;\s*break\s*;", texts["AnmManager.cpp"]) is None:
         fail("alignment opcode must retain two literal short operands independent of varMask")

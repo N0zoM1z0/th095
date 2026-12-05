@@ -1,4 +1,5 @@
 // Actual normal VM producers, physical fields and geometry consumers.
+#include "AnmWireFormat.hpp"
 #include "AnmManager.hpp"
 #include "AsciiManager.hpp"
 #include "ViewportDeviceFixture.h"

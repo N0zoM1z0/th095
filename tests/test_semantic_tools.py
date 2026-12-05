@@ -59,7 +59,7 @@ class SemanticDebtRouterTests(unittest.TestCase):
 class SemanticProtocolGuardTests(unittest.TestCase):
     def test_signed_enum_entries_are_parsed(self) -> None:
         entries = GUARD.enum_entries(
-            ROOT / "src" / "AnmManager.hpp", "AnmOpcode", "ANM_OP_"
+            ROOT / "src" / "AnmWireFormat.hpp", "AnmOpcode", "ANM_OP_"
         )
         self.assertEqual(-1, entries[0][1])
         self.assertEqual(87, entries[-1][1])
@@ -491,7 +491,7 @@ class SemanticProtocolGuardTests(unittest.TestCase):
         mutations = [
             ("AnmAlignment.hpp", "ANM_ALIGNMENT_UNHANDLED = 3", "ANM_ALIGNMENT_UNHANDLED = 4"),
             ("AnmManager.hpp", "u32 alignmentX : 2;", "u32 alignmentX : 3;"),
-            ("AnmManager.hpp", "ANM_OP_ALIGNMENT = 65", "ANM_OP_ALIGNMENT = 64"),
+            ("AnmWireFormat.hpp", "ANM_OP_ALIGNMENT = 65", "ANM_OP_ALIGNMENT = 64"),
             ("AnmManager.cpp", "vm->alignmentX = currentInstr->shortArgs[0];", "vm->alignmentX = GET_INT_VAR(0);"),
             ("AsciiManager.cpp", "alignmentX = ANM_ALIGNMENT_START;", "alignmentX = 1;"),
             ("PhotoEffect.cpp", "alignmentY = ANM_ALIGNMENT_END;", "alignmentY = ANM_ALIGNMENT_START;"),
