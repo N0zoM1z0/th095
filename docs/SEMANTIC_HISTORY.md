@@ -22631,3 +22631,18 @@ VC7.1 links and the Clang relink retained all mapped sections. Retail and
 the three links agreed on eight sprite-cache cases, six v4 cursor cases,
 144 texture-upload cases and ten alpha/clear cases. Evidence:
 `.analysis/anm-sprite-transform-cache/`.
+
+### SEM-632 — name Background stage-object draw and update gates
+
+`LoadStageDataInner` (`0x00402C80`) enables VM updates; `UpdateStageObjectVms`
+(`0x00402E90`) clears that bit once no script cursor remains. Both walk
+all nonnegative commands, while `RenderObjects` (`0x00402F60`) draws only
+opcode 0. Drawing marks the object after culling, even if no command submits
+a VM. ANM selectors 4 and above receive stage position and size overrides;
+only direct-3D enables fog. The command and flag fields retain their wire
+widths and a negative opcode still ends the stream.
+
+All 20 Background units passed (10,485 bytes, 327 relocations, 28 private
+label changes). Both VC7.1 links and Clang retained all mapped sections.
+Retail and the three links agreed on 60 draw/update, opcode, cull and mode
+boundary cases. Evidence: `.analysis/background-object-protocol/`.

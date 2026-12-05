@@ -1,7 +1,7 @@
 # TH095 reconstruction handoff
 
 Continue on `semantic-readable`. The latest validated batch is
-[SEM-631](SEMANTIC_HISTORY.md#sem-631--separate-anm-v4-entries-from-the-texture-matrix-cache).
+[SEM-632](SEMANTIC_HISTORY.md#sem-632--name-background-stage-object-draw-and-update-gates).
 The target is Japanese TH095 v1.02a at `resources/th095.exe`, pinned by
 `config/target.toml`.
 Use [Factory's runtime](SHARED_TOOLS.md) and VC7.1 build 3077. Get live totals
@@ -42,11 +42,12 @@ The remaining photo focus-effect alias supplies a caller-owned result slot at
 only in stack homes, while placement construction adds code. Keep this ABI
 boundary narrow while evaluating a modern product.
 
-Next, name Background stage-object opcode 0 and the two observed flag
-bits. The render iterator skips unknown positive commands, but the update
-iterator runs their VMs. The 60-case baseline fixture and three target
-extents are in `.analysis/background-object-protocol/`. Result Screen
-state 10 still has no established writer.
+Next, share names for the six observed Supervisor critical-section slots.
+They cover Chain, file I/O, error logging, front-end data, frame/scene
+coordination and the primary worker. Slot 1 is initialized and deleted but
+has no established dedicated consumer. Target windows and the baseline
+fixture are in `.analysis/supervisor-lock-slots/`. Result Screen state 10
+still has no established writer.
 
 ## Retained local inputs
 
@@ -56,9 +57,9 @@ state 10 still has no established writer.
   `scripts/runtime-diff.py` are separate work. The SEM-341 stash is historical;
   do not apply it on top of this source.
 - Current normal PE/map pairs are in
-  `build/position-independence/anm-sprite-transform-cache/{regular,reordered}/`.
-  `.analysis/anm-sprite-transform-cache/check.py` layers the affected ANM
-  clients over the previous checkpoints. A bare `--link-only` on the base cache
+  `build/position-independence/background-object-protocol/{regular,reordered}/`.
+  `.analysis/background-object-protocol/check.py` layers Background over the
+  previous checkpoints. A bare `--link-only` on the base cache
   omits those updates. If caches are absent, build a fresh normal object set
   with `python3 scripts/build-whole.py` and the resource limits.
 - `build/matching/` and the normal object layers are retained, along with

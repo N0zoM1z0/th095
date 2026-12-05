@@ -65,6 +65,20 @@ struct BackgroundStageHeader
     i32 objectOffsets[1];
 };
 
+enum BackgroundStageObjectOpcode
+{
+    BACKGROUND_OBJECT_DRAW_VM = 0,
+};
+
+enum BackgroundStageObjectFlags
+{
+    BACKGROUND_OBJECT_UPDATE_VMS = 1 << 0,
+    BACKGROUND_OBJECT_PASSED_DRAW_CULL = 1 << 1, // Set even if no command draws.
+};
+
+// Include every selector at or above mode 4, even unhandled ANM modes.
+enum { BACKGROUND_STAGE_TRANSFORM_DRAW_MODE_MIN = 4 };
+
 struct BackgroundStageObjectInstruction
 {
     i16 opcode;
@@ -565,7 +579,7 @@ i32 Background::RenderObjects(i32 mode)
                 if (stageObject->IsVisible(&instancePosition, this->cullingDistanceSq) != 0)
                     goto nextInstance;
 
-                stageObject->flags |= 2;
+                stageObject->flags |= BACKGROUND_OBJECT_PASSED_DRAW_CULL;
                 BackgroundStageObjectInstruction *objectInstruction = &stageObject->firstInstruction;
                 while (objectInstruction->opcode >= 0)
                 {
@@ -574,8 +588,8 @@ i32 Background::RenderObjects(i32 mode)
                     {
                     default:
                         goto nextInstruction;
-                    case 0:
-                        if (curQuadVm->renderModeBits >= 4)
+                    case BACKGROUND_OBJECT_DRAW_VM:
+                        if (curQuadVm->renderModeBits >= BACKGROUND_STAGE_TRANSFORM_DRAW_MODE_MIN)
                         {
                             curQuadVm->positionOffset.x =
                                 objectInstruction->position.x + instance->position.x;
@@ -678,7 +692,7 @@ i32 Background::UpdateStageObjectVms()
     {
         object = this
                      ->stageObjects[objectIndex];
-        if ((object->flags & 1) != 0)
+        if ((object->flags & BACKGROUND_OBJECT_UPDATE_VMS) != 0)
         {
             activeVmCount = 0;
             instruction = &object->firstInstruction;
@@ -696,7 +710,7 @@ i32 Background::UpdateStageObjectVms()
                         instruction->size);
             }
             if (activeVmCount == 0)
-                object->flags &= ~1;
+                object->flags &= ~BACKGROUND_OBJECT_UPDATE_VMS;
         }
     }
     return 0;
@@ -827,7 +841,7 @@ i32 Background::LoadStageDataInner(const char *path)
          objectIndex < background->stageData->objectCount;
          objectIndex++)
     {
-        background->stageObjects[objectIndex]->flags = 1;
+        background->stageObjects[objectIndex]->flags = BACKGROUND_OBJECT_UPDATE_VMS;
         instruction =
             &background->stageObjects[objectIndex]->firstInstruction;
         while (instruction->opcode >= 0)
