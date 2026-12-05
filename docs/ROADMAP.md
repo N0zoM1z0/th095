@@ -73,10 +73,11 @@ exercise real shared code, including pointers above 4 GB, but do not build or
 run the whole game. The experimental [Clang Win32 build](../README.md#experimental-clang-win32-build)
 links the entire game separately from VC7.1. It passed input and factory
 fixtures and completed all three archive demos under Wine with matching
-sampled gameplay. The native
-platform interfaces and modern CI lane remain open.
+sampled gameplay. Public CI runs the native component checks with Clang 18;
+whole-game modern CI and the native platform interfaces remain open.
 
-- [ ] Add a modern CI compile lane without changing the pinned VC7.1 comparison path.
+- [x] Run the native component fixtures in a public modern compiler lane.
+- [ ] Add a whole-game modern CI build without changing the pinned VC7.1 comparison path.
 - [x] Prove a modern 32-bit Windows build before changing pointer width or platform.
 - [ ] Introduce narrow adapters for window/message-loop handling, input, clocks,
   threads and synchronization, files/directories, dynamic text, rendering, PCM

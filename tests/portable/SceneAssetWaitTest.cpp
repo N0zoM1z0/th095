@@ -130,7 +130,7 @@ int main() {
                     WaitController controller;
                     // Neighboring controller flags do not cancel the wait.
                     controller.flagBits.previewPending=1;
-                    controller.flagBits.unknownFlagBit4=1;
+                    controller.flagBits.sceneDetailsVisible=1;
                     controller.flagBits.unknownFlagBits6=0x3ffffff;
                     for (int i=0; i<count; ++i) {
                         u8 *item=buffers[i].get(); Publish(&controller.groupPreviewDataQueue, &item);
@@ -147,7 +147,7 @@ int main() {
                     }
                     if (prior<16)
                         CHECK(controller.groupPreviewDataQueue.words[prior].bits == reinterpret_cast<uintptr_t>(buffers[16].get()));
-                    CHECK(controller.flagBits.previewPending == 1 && controller.flagBits.unknownFlagBit4 == 1);
+                    CHECK(controller.flagBits.previewPending == 1 && controller.flagBits.sceneDetailsVisible == 1);
                     CHECK(controller.flagBits.unknownFlagBits6 == 0x3ffffff);
                     u32 rawFlags=0;
                     memcpy(&rawFlags, &controller.flagBits, sizeof(rawFlags));
