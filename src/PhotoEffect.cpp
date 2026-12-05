@@ -813,14 +813,12 @@ PhotoEffectManager *PhotoEffectManager::Create()
         goto failure;
     }
 
-    elem = g_Chain.CreateElem(
-        reinterpret_cast<ChainCallback>(PhotoEffectManager::OnUpdate));
+    elem = g_Chain.CreateElem(PhotoEffectManager::OnUpdate);
     elem->arg = manager;
     g_Chain.AddToCalcChain(elem, CHAIN_CALC_PHOTO_EFFECT);
     manager->calcChain = elem;
 
-    elem = g_Chain.CreateElem(
-        reinterpret_cast<ChainCallback>(PhotoEffectManager::OnDraw));
+    elem = g_Chain.CreateElem(PhotoEffectManager::OnDraw);
     elem->arg = manager;
     g_Chain.AddToDrawChain(elem, CHAIN_DRAW_PHOTO_EFFECT);
     manager->drawChain = elem;
@@ -861,8 +859,7 @@ void PhotoEffectManager::Remove(PhotoEffect *effect)
     }
 }
 
-i32 __fastcall PhotoEffectManager::Update(
-    PhotoEffectManager *manager)
+ChainCallbackResult __fastcall PhotoEffectManager::Update(PhotoEffectManager *manager)
 {
     PhotoEffect *effect = manager->listRoot.next;
     while (effect != NULL)
@@ -904,11 +901,10 @@ i32 __fastcall PhotoEffectManager::Update(
     advanceEffect:
         effect = next;
     }
-    return 1;
+    return CHAIN_CALLBACK_RESULT_CONTINUE;
 }
 
-i32 __fastcall PhotoEffectManager::Draw(
-    PhotoEffectManager *manager)
+ChainCallbackResult __fastcall PhotoEffectManager::Draw(PhotoEffectManager *manager)
 {
     PhotoEffect *effect = manager->listRoot.next;
     while (effect != NULL)
@@ -920,41 +916,39 @@ i32 __fastcall PhotoEffectManager::Draw(
         }
         effect = next;
     }
-    return 1;
+    return CHAIN_CALLBACK_RESULT_CONTINUE;
 }
 
-i32 __fastcall PhotoEffectManager::OnUpdate(
-    PhotoEffectManager *manager)
+ChainCallbackResult __fastcall PhotoEffectManager::OnUpdate(void *argument)
 {
     if (PhotoEffectEitherFlag(
             g_ActivePhotoGameTask->captureActive,
             g_ActivePhotoGameTask->gameplayLoadActive) != 0)
     {
-        return 1;
+        return CHAIN_CALLBACK_RESULT_CONTINUE;
     }
     if (g_ActivePhotoGameTask->photoTransitionActive != 0)
     {
-        return 1;
+        return CHAIN_CALLBACK_RESULT_CONTINUE;
     }
     if (g_ActivePhotoGameTask->capturedPhotoActive != 0)
     {
         f32 gameSpeed = g_AnmGameSpeed;
         g_AnmGameSpeed = 0.0f;
-        i32 result = Update(manager);
+        ChainCallbackResult result = Update(static_cast<PhotoEffectManager *>(argument));
         g_AnmGameSpeed = gameSpeed;
         return result;
     }
-    return Update(manager);
+    return Update(static_cast<PhotoEffectManager *>(argument));
 }
 
-i32 __fastcall PhotoEffectManager::OnDraw(
-    PhotoEffectManager *manager)
+ChainCallbackResult __fastcall PhotoEffectManager::OnDraw(void *argument)
 {
     if (g_ActivePhotoGameTask->gameplayLoadActive != 0)
     {
-        return 1;
+        return CHAIN_CALLBACK_RESULT_CONTINUE;
     }
-    return Draw(manager);
+    return Draw(static_cast<PhotoEffectManager *>(argument));
 }
 
 static __forceinline void PhotoEffectAppendStraightPhase(

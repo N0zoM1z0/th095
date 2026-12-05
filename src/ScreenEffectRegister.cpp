@@ -28,46 +28,46 @@ ScreenEffect *ScreenEffect::RegisterChain(
     {
     case SCREEN_EFFECT_FULL_FADE_IN:
         calcChain =
-            g_Chain.CreateElem((ChainCallback)ScreenEffect::CalcFadeIn);
+            g_Chain.CreateElem(ScreenEffect::CalcFadeIn);
         drawChain =
-            g_Chain.CreateElem((ChainCallback)ScreenEffect::DrawFullFade);
+            g_Chain.CreateElem(ScreenEffect::DrawFullFade);
         break;
     case SCREEN_EFFECT_SHAKE:
-        calcChain = g_Chain.CreateElem((ChainCallback)ScreenEffect::CalcShake);
+        calcChain = g_Chain.CreateElem(ScreenEffect::CalcShake);
         break;
     case SCREEN_EFFECT_ARCADE_FADE_OUT:
         calcChain =
-            g_Chain.CreateElem((ChainCallback)ScreenEffect::CalcFadeOut);
+            g_Chain.CreateElem(ScreenEffect::CalcFadeOut);
         drawChain =
-            g_Chain.CreateElem((ChainCallback)ScreenEffect::DrawArcadeFade);
+            g_Chain.CreateElem(ScreenEffect::DrawArcadeFade);
         break;
     case SCREEN_EFFECT_FULL_FADE_OUT:
         calcChain =
-            g_Chain.CreateElem((ChainCallback)ScreenEffect::CalcFadeOut);
+            g_Chain.CreateElem(ScreenEffect::CalcFadeOut);
         drawChain =
-            g_Chain.CreateElem((ChainCallback)ScreenEffect::DrawFullFade);
+            g_Chain.CreateElem(ScreenEffect::DrawFullFade);
         break;
     case SCREEN_EFFECT_ARCADE_PULSE:
         calcChain =
-            g_Chain.CreateElem((ChainCallback)ScreenEffect::CalcArcadePulse);
+            g_Chain.CreateElem(ScreenEffect::CalcArcadePulse);
         drawChain =
-            g_Chain.CreateElem((ChainCallback)ScreenEffect::DrawArcadePulse);
+            g_Chain.CreateElem(ScreenEffect::DrawArcadePulse);
         break;
     case SCREEN_EFFECT_FULL_FADE_HOLD:
         calcChain =
-            g_Chain.CreateElem((ChainCallback)ScreenEffect::CalcFadeHold);
+            g_Chain.CreateElem(ScreenEffect::CalcFadeHold);
         drawChain =
-            g_Chain.CreateElem((ChainCallback)ScreenEffect::DrawPartialFade);
+            g_Chain.CreateElem(ScreenEffect::DrawPartialFade);
         break;
     case SCREEN_EFFECT_ARCADE_FADE_HOLD:
         calcChain =
-            g_Chain.CreateElem((ChainCallback)ScreenEffect::CalcFadeHold);
+            g_Chain.CreateElem(ScreenEffect::CalcFadeHold);
         drawChain =
-            g_Chain.CreateElem((ChainCallback)ScreenEffect::DrawArcadeFade);
+            g_Chain.CreateElem(ScreenEffect::DrawArcadeFade);
         break;
     case SCREEN_EFFECT_SHAKE_ENVELOPE:
         calcChain =
-            g_Chain.CreateElem((ChainCallback)ScreenEffect::CalcShakeEnvelope);
+            g_Chain.CreateElem(ScreenEffect::CalcShakeEnvelope);
         break;
     }
 

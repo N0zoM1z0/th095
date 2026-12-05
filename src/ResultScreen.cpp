@@ -239,14 +239,12 @@ ResultScreen *ResultScreen::Create()
         goto failure;
     }
 
-    elem = g_Chain.CreateElem(
-        reinterpret_cast<ChainCallback>(ResultScreen::OnUpdate));
+    elem = g_Chain.CreateElem(ResultScreen::OnUpdate);
     elem->arg = resultScreen;
     g_Chain.AddToCalcChain(elem, CHAIN_CALC_RESULT_SCREEN);
     resultScreen->calcChain = elem;
 
-    elem = g_Chain.CreateElem(
-        reinterpret_cast<ChainCallback>(ResultScreen::OnDraw));
+    elem = g_Chain.CreateElem(ResultScreen::OnDraw);
     elem->arg = resultScreen;
     g_Chain.AddToDrawChain(elem, CHAIN_DRAW_RESULT_SCREEN);
     resultScreen->drawChain = elem;
@@ -272,22 +270,22 @@ void ResultScreen::Destroy()
     }
 }
 
-ChainCallbackResult __fastcall ResultScreen::OnUpdate(ResultScreen *resultScreen)
+ChainCallbackResult __fastcall ResultScreen::OnUpdate(void *argument)
 {
     if (g_ActivePhotoGameTask->gameplayLoadActive)
     {
         return CHAIN_CALLBACK_RESULT_CONTINUE;
     }
-    return resultScreen->Update();
+    return static_cast<ResultScreen *>(argument)->Update();
 }
 
-ChainCallbackResult __fastcall ResultScreen::OnDraw(ResultScreen *resultScreen)
+ChainCallbackResult __fastcall ResultScreen::OnDraw(void *argument)
 {
     if (g_ActivePhotoGameTask->gameplayLoadActive)
     {
         return CHAIN_CALLBACK_RESULT_CONTINUE;
     }
-    return resultScreen->Draw();
+    return static_cast<ResultScreen *>(argument)->Draw();
 }
 
 ZunResult ResultScreen::LoadReplays()

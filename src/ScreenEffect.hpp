@@ -1,12 +1,13 @@
 #pragma once
 
+#include "Chain.hpp"
+
 #include <stddef.h>
 #include "ZunTimer.hpp"
 
 namespace th095
 {
 
-class ChainElem;
 
 enum ScreenEffectType
 {
@@ -65,22 +66,22 @@ struct ScreenEffect
 
     static void Clear(unsigned int color);
     static void SetViewport(unsigned int clearColor);
-    static int __fastcall CalcFadeIn(ScreenEffect *screenEffect);
-    static int __fastcall CalcFadeOut(ScreenEffect *screenEffect);
-    static int __fastcall CalcFadeHold(ScreenEffect *screenEffect);
-    static int __fastcall CalcArcadePulse(ScreenEffect *screenEffect);
-    static int __fastcall CalcShake(ScreenEffect *screenEffect);
-    static int __fastcall CalcShakeEnvelope(ScreenEffect *screenEffect);
+    static ChainCallbackResult __fastcall CalcFadeIn(void *argument);
+    static ChainCallbackResult __fastcall CalcFadeOut(void *argument);
+    static ChainCallbackResult __fastcall CalcFadeHold(void *argument);
+    static ChainCallbackResult __fastcall CalcArcadePulse(void *argument);
+    static ChainCallbackResult __fastcall CalcShake(void *argument);
+    static ChainCallbackResult __fastcall CalcShakeEnvelope(void *argument);
     static int __fastcall InitializeTimer(void *argument);
     static int __fastcall DeleteScreenEffect(void *argument);
     static ScreenEffect *RegisterChain(
         ScreenEffectType effect, int durationFrames, int primaryParameter,
         int secondaryParameter, int tertiaryParameter, int drawPriority);
     static void DrawSquare(ScreenEffectRect *rect, unsigned int color);
-    static int __fastcall DrawFullFade(ScreenEffect *screenEffect);
-    static int __fastcall DrawPartialFade(ScreenEffect *screenEffect);
-    static int __fastcall DrawArcadeFade(ScreenEffect *screenEffect);
-    static int __fastcall DrawArcadePulse(ScreenEffect *screenEffect);
+    static ChainCallbackResult __fastcall DrawFullFade(void *argument);
+    static ChainCallbackResult __fastcall DrawPartialFade(void *argument);
+    static ChainCallbackResult __fastcall DrawArcadeFade(void *argument);
+    static ChainCallbackResult __fastcall DrawArcadePulse(void *argument);
 };
 
 typedef char ScreenEffectSizeIs34[(sizeof(ScreenEffect) == 0x34) ? 1 : -1];

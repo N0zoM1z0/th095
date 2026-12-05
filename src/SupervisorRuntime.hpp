@@ -1,5 +1,7 @@
 #pragma once
 
+#include "Chain.hpp"
+
 #ifndef DIRECTINPUT_VERSION
 #define DIRECTINPUT_VERSION 0x0800
 #endif
@@ -126,7 +128,7 @@ struct Supervisor
     static void __fastcall InitializeInput(void *s);
     static void StartInputWorker();
     void ReleaseGameManagers();
-    i32 UpdateSceneState();
+    ChainCallbackResult UpdateSceneState();
     void InitializeViewports();
     static i32 LoadDat();
     static i32 CheckFps();
@@ -147,12 +149,12 @@ struct Supervisor
     i32 TakeScreenshot(char *path);
     static void __fastcall ScreenshotThread(void *unused);
 
-    static i32 __fastcall OnUpdate(void *arg);
+    static ChainCallbackResult __fastcall OnUpdate(void *arg);
     static i32 __fastcall AddedCallback(void *argument);
     static i32 __fastcall DeletedCallback(void *arg);
-    static i32 __fastcall DrawFpsCounter(Supervisor *s);
-    static i32 __fastcall OnDraw2(Supervisor *s);
-    static i32 __fastcall FinalizeFrame(Supervisor *s);
+    static ChainCallbackResult __fastcall DrawFpsCounter(void *);
+    static ChainCallbackResult __fastcall OnDraw2(void *argument);
+    static ChainCallbackResult __fastcall FinalizeFrame(void *argument);
     static BOOL CALLBACK EnumGameControllersCb(
         LPCDIDEVICEINSTANCEA instance, LPVOID context);
     static BOOL CALLBACK ControllerCallback(

@@ -35,11 +35,11 @@ struct Background
     static void __fastcall Destroy(Background *background);
 
     i32 Initialize();
-    i32 Update();
+    ChainCallbackResult Update();
     i32 UpdateStageObjectVms();
     i32 RunStageScript();
-    i32 DrawHighPrio();
-    i32 DrawLowPrio();
+    ChainCallbackResult DrawHighPrio();
+    ChainCallbackResult DrawLowPrio();
     i32 RenderObjects(i32 mode);
     i32 LoadStageData(const char *path);
     i32 LoadStageDataInner(const char *path);
@@ -47,9 +47,9 @@ struct Background
     void StartSpellBackground();
     void StopSpellBackground();
 
-    static i32 __fastcall OnUpdate(Background *background);
-    static i32 __fastcall OnDrawHighPrio(Background *background);
-    static i32 __fastcall OnDrawLowPrio(Background *background);
+    static ChainCallbackResult __fastcall OnUpdate(void *argument);
+    static ChainCallbackResult __fastcall OnDrawHighPrio(void *argument);
+    static ChainCallbackResult __fastcall OnDrawLowPrio(void *argument);
     static Background *Create();
 
     BackgroundStageHeader *stageData;                   // +0x0000

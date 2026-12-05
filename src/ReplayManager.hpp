@@ -41,8 +41,8 @@ struct ReplayManager
     static void Destroy(ReplayManager *replayManager);
     ChainCallbackResult ProcessFrame();
     ChainCallbackResult DrawFps();
-    static ChainCallbackResult __fastcall OnUpdate(ReplayManager *replayManager);
-    static ChainCallbackResult __fastcall OnDraw(ReplayManager *replayManager);
+    static ChainCallbackResult __fastcall OnUpdate(void *argument);
+    static ChainCallbackResult __fastcall OnDraw(void *argument);
 };
 
 typedef char ReplayManagerCalcChainAt124[

@@ -61,8 +61,8 @@ struct ResultScreen
     ZunResult LoadReplays();
     ChainCallbackResult Update();
     ChainCallbackResult Draw();
-    static ChainCallbackResult __fastcall OnUpdate(ResultScreen *resultScreen);
-    static ChainCallbackResult __fastcall OnDraw(ResultScreen *resultScreen);
+    static ChainCallbackResult __fastcall OnUpdate(void *argument);
+    static ChainCallbackResult __fastcall OnDraw(void *argument);
 
     void SetState(i32 value)
     {

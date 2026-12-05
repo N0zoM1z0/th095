@@ -956,7 +956,7 @@ i32 Supervisor::RegisterChain()
     supervisor->requestedSceneState = -1;
     supervisor->calcCount = 0;
 
-    ChainElem *elem = g_Chain.CreateElem((ChainCallback)Supervisor::OnUpdate);
+    ChainElem *elem = g_Chain.CreateElem(Supervisor::OnUpdate);
     elem->arg = supervisor;
     elem->addedCallback = Supervisor::AddedCallback;
     elem->deletedCallback = Supervisor::DeletedCallback;
@@ -965,15 +965,15 @@ i32 Supervisor::RegisterChain()
     if (result != 0)
         return result;
 
-    elem = g_Chain.CreateElem((ChainCallback)Supervisor::OnDraw2);
+    elem = g_Chain.CreateElem(Supervisor::OnDraw2);
     elem->arg = supervisor;
     g_Chain.AddToDrawChain(elem, CHAIN_DRAW_SUPERVISOR);
 
-    elem = g_Chain.CreateElem((ChainCallback)Supervisor::DrawFpsCounter);
+    elem = g_Chain.CreateElem(Supervisor::DrawFpsCounter);
     elem->arg = supervisor;
     g_Chain.AddToDrawChain(elem, CHAIN_DRAW_FPS_COUNTER);
 
-    elem = g_Chain.CreateElem((ChainCallback)Supervisor::FinalizeFrame);
+    elem = g_Chain.CreateElem(Supervisor::FinalizeFrame);
     elem->arg = supervisor;
     g_Chain.AddToDrawChain(elem, CHAIN_DRAW_FINALIZE_FRAME);
     return 0;

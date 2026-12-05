@@ -22441,3 +22441,20 @@ five references changed symbol spelling; 23 private labels were audited.
 Both VC7.1 links kept all mapped sections unchanged. Retail, both links
 and the scoped Clang rebuild agreed on signed insertion, deletion and the
 actual Supervisor clock-failure branch. Evidence: `.analysis/chain-lifetime-abi/`.
+
+### SEM-621 — type the remaining Chain calc and draw jobs
+
+Background, PhotoEffect, ReplayManager, ResultScreen, Supervisor and
+ScreenEffect now register `ChainCallbackResult __fastcall(void *)` functions
+without function-pointer casts. The callback converts only its receiver;
+forwarding, continue, removal and Supervisor exit statuses are unchanged.
+The named result also reaches the helpers that produce it. An extra receiver
+local shifted VC7.1's stack homes in the multi-use callbacks, so those sites
+cast at access instead.
+
+All 608 strict units in the 70-source closure passed. The 29 definitions,
+34 references and 38 destination-checked private labels preserve physical
+bindings, and both VC7.1 links retain every mapped section. The linked
+ScreenEffect fixture passed its 171 cases. Retail, both VC7.1 links and the
+Clang rebuild also agreed on 54 receiver/gating cases and three exit or
+removal paths. Evidence: `.analysis/chain-scheduled-abi/`.

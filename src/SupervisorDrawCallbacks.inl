@@ -20,7 +20,7 @@ static __forceinline void GetSupervisorAnmSurface(
 }
 
 // FUNCTION: TH095 0x004235D0.
-i32 __fastcall Supervisor::OnDraw2(Supervisor *s)
+ChainCallbackResult __fastcall Supervisor::OnDraw2(void *argument)
 {
     struct OnDraw2Locals
     {
@@ -30,31 +30,31 @@ i32 __fastcall Supervisor::OnDraw2(Supervisor *s)
         Float3 position;
     } locals;
 
-    s->ConfigureBackgroundViewport(SUPERVISOR_VIEWPORT_FULL_WINDOW);
+    static_cast<Supervisor *>(argument)->ConfigureBackgroundViewport(SUPERVISOR_VIEWPORT_FULL_WINDOW);
     if (g_Supervisor.backbufferClearColor != 0)
     {
         g_Supervisor.d3dDevice->Clear(
             0, NULL, D3DCLEAR_TARGET, g_Supervisor.backbufferClearColor, 1.0f, 0);
     }
 
-    if (s->loadingScreenState >= SUPERVISOR_LOADING_SCREEN_COMPLETION_START)
+    if (static_cast<Supervisor *>(argument)->loadingScreenState >= SUPERVISOR_LOADING_SCREEN_COMPLETION_START)
     {
-        s->loadingScreenState++;
-        if (s->loadingScreenState >= SUPERVISOR_LOADING_SCREEN_PROMPT_START)
+        static_cast<Supervisor *>(argument)->loadingScreenState++;
+        if (static_cast<Supervisor *>(argument)->loadingScreenState >= SUPERVISOR_LOADING_SCREEN_PROMPT_START)
         {
             locals.position.x = 288.0f;
             locals.position.y = 454.0f;
             locals.position.z = 0.0f;
             g_AsciiManager.scaleX = 0.5f;
             g_AsciiManager.scaleY = 0.5f;
-            if (s->loadingScreenState < SUPERVISOR_LOADING_SCREEN_PROMPT_PULSE_TURN)
+            if (static_cast<Supervisor *>(argument)->loadingScreenState < SUPERVISOR_LOADING_SCREEN_PROMPT_PULSE_TURN)
             {
-                locals.color1 = 255 - (((s->loadingScreenState - SUPERVISOR_LOADING_SCREEN_PROMPT_START) << 7) / 30);
+                locals.color1 = 255 - (((static_cast<Supervisor *>(argument)->loadingScreenState - SUPERVISOR_LOADING_SCREEN_PROMPT_START) << 7) / 30);
                 g_AsciiManager.color.a = locals.color1;
             }
             else
             {
-                locals.color2 = 255 - (((SUPERVISOR_LOADING_SCREEN_PROMPT_CYCLE_END - s->loadingScreenState) << 7) / 30);
+                locals.color2 = 255 - (((SUPERVISOR_LOADING_SCREEN_PROMPT_CYCLE_END - static_cast<Supervisor *>(argument)->loadingScreenState) << 7) / 30);
                 g_AsciiManager.color.a = locals.color2;
             }
             g_AsciiManager.AddFormatText(&locals.position, "Press Shot Button");
@@ -64,14 +64,14 @@ i32 __fastcall Supervisor::OnDraw2(Supervisor *s)
             g_AsciiManager.numStrings = 0;
             g_AsciiManager.numGuiStrings = 0;
 
-            if (s->loadingScreenState >= SUPERVISOR_LOADING_SCREEN_PROMPT_CYCLE_END)
+            if (static_cast<Supervisor *>(argument)->loadingScreenState >= SUPERVISOR_LOADING_SCREEN_PROMPT_CYCLE_END)
             {
-                s->loadingScreenState = SUPERVISOR_LOADING_SCREEN_PROMPT_START;
+                static_cast<Supervisor *>(argument)->loadingScreenState = SUPERVISOR_LOADING_SCREEN_PROMPT_START;
             }
         }
     }
 
-    if (s->loadingScreenState != SUPERVISOR_LOADING_SCREEN_INACTIVE)
+    if (static_cast<Supervisor *>(argument)->loadingScreenState != SUPERVISOR_LOADING_SCREEN_INACTIVE)
     {
         g_AnmManager->CopySurfaceToBackbuffer(SUPERVISOR_STARTUP_BACKGROUND_SURFACE, 0, 0, 0, 0);
     }
@@ -83,11 +83,11 @@ i32 __fastcall Supervisor::OnDraw2(Supervisor *s)
             g_AnmManager->ReleaseSurface(SUPERVISOR_STARTUP_BACKGROUND_SURFACE);
         }
     }
-    return 1;
+    return CHAIN_CALLBACK_RESULT_CONTINUE;
 }
 
 // FUNCTION: TH095 0x00423790.
-i32 __fastcall Supervisor::DrawFpsCounter(Supervisor *s)
+ChainCallbackResult __fastcall Supervisor::DrawFpsCounter(void *)
 {
     struct DrawFpsCounterLocals
     {
@@ -114,5 +114,5 @@ i32 __fastcall Supervisor::DrawFpsCounter(Supervisor *s)
     g_AsciiManager.AddFormatText(
         &locals.position, "%2.1ffps", locals.currentFps);
     g_AsciiManager.color.color = 0xffffffff;
-    return 1;
+    return CHAIN_CALLBACK_RESULT_CONTINUE;
 }

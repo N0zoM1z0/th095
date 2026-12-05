@@ -376,12 +376,12 @@ ReplayManager *ReplayManager::Create(i32 mode, char *path)
         goto failure;
     }
 
-    elem = g_Chain.CreateElem((ChainCallback)ReplayManager::OnUpdate);
+    elem = g_Chain.CreateElem(ReplayManager::OnUpdate);
     elem->arg = replayManager;
     g_Chain.AddToCalcChain(elem, CHAIN_CALC_REPLAY);
     replayManager->calcChain = elem;
 
-    elem = g_Chain.CreateElem((ChainCallback)ReplayManager::OnDraw);
+    elem = g_Chain.CreateElem(ReplayManager::OnDraw);
     elem->arg = replayManager;
     g_Chain.AddToDrawChain(elem, CHAIN_DRAW_REPLAY);
     replayManager->drawChain = elem;
@@ -507,22 +507,22 @@ ChainCallbackResult ReplayManager::ProcessFrame()
     return CHAIN_CALLBACK_RESULT_CONTINUE;
 }
 
-ChainCallbackResult __fastcall ReplayManager::OnUpdate(ReplayManager *replayManager)
+ChainCallbackResult __fastcall ReplayManager::OnUpdate(void *argument)
 {
     if (g_ActivePhotoGameTask->gameplayLoadActive)
     {
         return CHAIN_CALLBACK_RESULT_CONTINUE;
     }
-    return replayManager->ProcessFrame();
+    return static_cast<ReplayManager *>(argument)->ProcessFrame();
 }
 
-ChainCallbackResult __fastcall ReplayManager::OnDraw(ReplayManager *replayManager)
+ChainCallbackResult __fastcall ReplayManager::OnDraw(void *argument)
 {
     if (g_ActivePhotoGameTask->gameplayLoadActive)
     {
         return CHAIN_CALLBACK_RESULT_CONTINUE;
     }
-    return replayManager->DrawFps();
+    return static_cast<ReplayManager *>(argument)->DrawFps();
 }
 
 } // namespace th095

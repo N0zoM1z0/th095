@@ -1,7 +1,7 @@
 # TH095 reconstruction handoff
 
 Continue on `semantic-readable`. The latest validated batch is
-[SEM-620](SEMANTIC_HISTORY.md#sem-620--type-the-signed-chain-lifetime-callback).
+[SEM-621](SEMANTIC_HISTORY.md#sem-621--type-the-remaining-chain-calc-and-draw-jobs).
 The target is Japanese TH095 v1.02a at `resources/th095.exe`, pinned by
 `config/target.toml`.
 Use [Factory's runtime](SHARED_TOOLS.md) and VC7.1 build 3077. Get live totals
@@ -41,10 +41,10 @@ The remaining photo focus-effect alias supplies a caller-owned result slot at
 only in stack homes, while placement construction adds code. Keep this ABI
 boundary narrow while evaluating a modern product.
 
-Chain lifetime hooks register directly and preserve the signed `-2` startup
-failure. Next, remove the remaining calc/draw registration casts while
-preserving each job's continuation or removal result. The standard receiver
-is `void *` at the dispatcher and a typed owner inside the callback.
+All Chain callbacks now register with the declared function-pointer types.
+Next, name the remaining local ECL operand banks and previous-frame position
+delta selectors. Both reads and typed lvalues establish the context fields;
+`0x2752` still reads an unresolved enemy field and should stay explicit.
 
 The remaining ANM `AnmRawEntryView` is the serialized v4 entry, not its
 loaded runtime owner. Keep that distinction when auditing the offset tables.
@@ -58,9 +58,9 @@ Result Screen state 10 still has no established writer.
   `scripts/runtime-diff.py` are separate work. The SEM-341 stash is historical;
   do not apply it on top of this source.
 - Current normal PE/map pairs are in
-  `build/position-independence/chain-lifetime-abi/{regular,reordered}/`.
-  `.analysis/chain-lifetime-abi/check.py` layers the Chain lifetime consumers
-  over the previous checkpoints. A bare `--link-only` on the base cache
+  `build/position-independence/chain-scheduled-abi/{regular,reordered}/`.
+  `.analysis/chain-scheduled-abi/check.py` layers the callback consumers over
+  the previous checkpoints. A bare `--link-only` on the base cache
   omits those updates. If caches are absent, build a fresh normal object set
   with `python3 scripts/build-whole.py` and the resource limits.
 - `build/matching/` and the normal object layers are retained, along with

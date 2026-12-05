@@ -2890,7 +2890,7 @@ def check_supervisor_fps_boundary(overrides: dict[str, str] | None = None) -> No
     for included in ("SupervisorCalculateFps.inl", "SupervisorFinalizeFrame.inl"):
         if source.count(f'#include "{included}"') != 1:
             fail(f"{name} lost one shared FPS emission route")
-    if "void Supervisor::CalculateFps()" in source or "Supervisor::FinalizeFrame(Supervisor *s)" in source:
+    if "void Supervisor::CalculateFps()" in source or "Supervisor::FinalizeFrame(" in source:
         fail(f"{name} restored a duplicate FPS body")
     main = read("Main.cpp")
     if "i32 g_FpsClockAnomalyCount;" not in main or "f64 g_LastFpsTimestamp;" not in main:
@@ -2911,10 +2911,11 @@ def check_supervisor_fps_boundary(overrides: dict[str, str] | None = None) -> No
         if fact not in sampler:
             fail(f"FPS sampler lost its target transition: {fact}")
     producer = read("SupervisorFinalizeFrame.inl")
-    for fact in ("s->EnterCriticalSectionWrapper(5);", "s->LeaveCriticalSectionWrapper(5);",
-                 "s->fpsFrameCount += g_Supervisor.config.frameskipConfig + 1;"):
-        if fact not in producer:
-            fail(f"FPS producer lost receiver/global-config ownership: {fact}")
+    receiver = "static_cast<Supervisor *>(argument)"
+    for operation in ("EnterCriticalSectionWrapper(5);", "LeaveCriticalSectionWrapper(5);",
+                      "fpsFrameCount += g_Supervisor.config.frameskipConfig + 1;"):
+        if f"{receiver}->{operation}" not in producer:
+            fail(f"FPS producer lost receiver/global-config ownership: {operation}")
     manifest = changed.get("match-units.toml")
     if manifest is None:
         manifest = (ROOT / "config/match-units.toml").read_text(encoding="utf-8")
@@ -4385,7 +4386,7 @@ def check_anm_draw_path(source_text: dict[str, str] | None = None) -> None:
     invalidate = "g_AnmManager->InvalidateDrawPath();"
     if update.count(invalidate) != 1 or not re.search(
         r"if \(g_AnmManager->ServicePreloadedAnims\(\) != ZUN_SUCCESS\)\s*"
-        r"return 4;\s*g_AnmManager->InvalidateDrawPath\(\);",
+        r"return CHAIN_CALLBACK_RESULT_EXIT_GAME_SUCCESS;\s*g_AnmManager->InvalidateDrawPath\(\);",
         update,
     ):
         fail("the frame update must invalidate the draw path after successful preload service")

@@ -262,20 +262,17 @@ Background *Background::Create()
     if (background->Initialize() != 0)
         goto failure;
 
-    chain = g_Chain.CreateElem(
-        reinterpret_cast<ChainCallback>(Background::OnUpdate));
+    chain = g_Chain.CreateElem(Background::OnUpdate);
     chain->arg = background;
     g_Chain.AddToCalcChain(chain, CHAIN_CALC_BACKGROUND);
     background->calcChain = chain;
 
-    chain = g_Chain.CreateElem(
-        reinterpret_cast<ChainCallback>(Background::OnDrawHighPrio));
+    chain = g_Chain.CreateElem(Background::OnDrawHighPrio);
     chain->arg = background;
     g_Chain.AddToDrawChain(chain, CHAIN_DRAW_BACKGROUND_HIGH);
     background->drawHighChain = chain;
 
-    chain = g_Chain.CreateElem(
-        reinterpret_cast<ChainCallback>(Background::OnDrawLowPrio));
+    chain = g_Chain.CreateElem(Background::OnDrawLowPrio);
     chain->arg = background;
     g_Chain.AddToDrawChain(chain, CHAIN_DRAW_BACKGROUND_LOW);
     background->drawLowChain = chain;
@@ -315,7 +312,7 @@ i32 Background::Initialize()
 }
 
 // FUNCTION: TH095 0x00402680.
-i32 Background::Update()
+ChainCallbackResult Background::Update()
 {
     u32 vmIndex;
     f32 savedGameSpeed;
@@ -345,11 +342,11 @@ i32 Background::Update()
     }
 
     this->photoAreaActive = 0;
-    return 1;
+    return CHAIN_CALLBACK_RESULT_CONTINUE;
 }
 
 // FUNCTION: TH095 0x00402750.
-i32 Background::DrawHighPrio()
+ChainCallbackResult Background::DrawHighPrio()
 {
     u32 vmIndex;
 
@@ -423,11 +420,11 @@ i32 Background::DrawHighPrio()
         D3DRS_ZWRITEENABLE, FALSE);
     g_Supervisor.SetRenderState(
         D3DRS_ZFUNC, D3DCMP_ALWAYS);
-    return 1;
+    return CHAIN_CALLBACK_RESULT_CONTINUE;
 }
 
 // FUNCTION: TH095 0x00402990.
-i32 Background::DrawLowPrio()
+ChainCallbackResult Background::DrawLowPrio()
 {
     // All five real draw-rectangle locals occupy one gapless 0x20 target lane.
     // Keeping them as a semantic aggregate restores the VC7.1 physical order
@@ -498,7 +495,7 @@ i32 Background::DrawLowPrio()
         D3DRS_ZWRITEENABLE, FALSE);
     g_Supervisor.SetRenderState(
         D3DRS_ZFUNC, D3DCMP_ALWAYS);
-    return 1;
+    return CHAIN_CALLBACK_RESULT_CONTINUE;
 }
 
 // FUNCTION: TH095 0x00402F60.
@@ -701,40 +698,40 @@ i32 Background::UpdateStageObjectVms()
 #undef objectIndex
 
 // FUNCTION: TH095 0x00402B80.
-i32 __fastcall Background::OnUpdate(Background *background)
+ChainCallbackResult __fastcall Background::OnUpdate(void *argument)
 {
     if (BackgroundEitherFlag(
             g_ActivePhotoGameTask->captureActive,
             g_ActivePhotoGameTask->gameplayLoadActive) != 0 ||
         g_ActivePhotoGameTask->capturedPhotoActive != 0)
     {
-        return 1;
+        return CHAIN_CALLBACK_RESULT_CONTINUE;
     }
     if (g_ActivePhotoGameTask->photoTransitionActive != 0)
     {
-        return 1;
+        return CHAIN_CALLBACK_RESULT_CONTINUE;
     }
-    return background->Update();
+    return static_cast<Background *>(argument)->Update();
 }
 
 // FUNCTION: TH095 0x00402BF0.
-i32 __fastcall Background::OnDrawHighPrio(Background *background)
+ChainCallbackResult __fastcall Background::OnDrawHighPrio(void *argument)
 {
     if (g_ActivePhotoGameTask->gameplayLoadActive != 0)
     {
-        return 1;
+        return CHAIN_CALLBACK_RESULT_CONTINUE;
     }
-    return background->DrawHighPrio();
+    return static_cast<Background *>(argument)->DrawHighPrio();
 }
 
 // FUNCTION: TH095 0x00402C20.
-i32 __fastcall Background::OnDrawLowPrio(Background *background)
+ChainCallbackResult __fastcall Background::OnDrawLowPrio(void *argument)
 {
     if (g_ActivePhotoGameTask->gameplayLoadActive != 0)
     {
-        return 1;
+        return CHAIN_CALLBACK_RESULT_CONTINUE;
     }
-    return background->DrawLowPrio();
+    return static_cast<Background *>(argument)->DrawLowPrio();
 }
 
 // FUNCTION: TH095 0x00402C50.

@@ -56,8 +56,11 @@ void ScreenEffect::SetViewport(unsigned int clearColor)
     ScreenEffect::Clear(clearColor);
 }
 
+// Cast at the callback boundary without introducing a second receiver home.
+#define screenEffect (static_cast<ScreenEffect *>(argument))
+
 // FUNCTION: TH095 0x004368A0; TH08 0x0045B160 is the source-shape oracle.
-int __fastcall ScreenEffect::CalcFadeIn(ScreenEffect *screenEffect)
+ChainCallbackResult __fastcall ScreenEffect::CalcFadeIn(void *argument)
 {
     if (screenEffect->duration != 0)
     {
@@ -68,13 +71,13 @@ int __fastcall ScreenEffect::CalcFadeIn(ScreenEffect *screenEffect)
             screenEffect->overlayAlpha = 0;
     }
     if (screenEffect->timer >= screenEffect->duration)
-        return 0;
+        return CHAIN_CALLBACK_RESULT_CONTINUE_AND_REMOVE_JOB;
     screenEffect->timer++;
-    return 1;
+    return CHAIN_CALLBACK_RESULT_CONTINUE;
 }
 
 // FUNCTION: TH095 0x00436D20; TH08 0x0045B800 is the source-shape oracle.
-int __fastcall ScreenEffect::CalcFadeHold(ScreenEffect *screenEffect)
+ChainCallbackResult __fastcall ScreenEffect::CalcFadeHold(void *argument)
 {
     if (screenEffect->fadeReleaseRequested == 0)
     {
@@ -88,14 +91,14 @@ int __fastcall ScreenEffect::CalcFadeHold(ScreenEffect *screenEffect)
             screenEffect->overlayAlpha =
                 128 - (int)(((float)screenEffect->timer * 128.0f) / 8.0f);
         else
-            return 0;
+            return CHAIN_CALLBACK_RESULT_CONTINUE_AND_REMOVE_JOB;
     }
     screenEffect->timer++;
-    return 1;
+    return CHAIN_CALLBACK_RESULT_CONTINUE;
 }
 
 // FUNCTION: TH095 0x00437050; TH08 0x0045BB50 is the source-shape oracle.
-int __fastcall ScreenEffect::DrawFullFade(ScreenEffect *screenEffect)
+ChainCallbackResult __fastcall ScreenEffect::DrawFullFade(void *argument)
 {
     ScreenEffectRect rect = {0.0f, 0.0f, 640.0f, 480.0f};
     g_AnmManager->FlushVertexBuffer();
@@ -105,43 +108,43 @@ int __fastcall ScreenEffect::DrawFullFade(ScreenEffect *screenEffect)
     g_Supervisor.viewport.Height = 480;
     g_Supervisor.d3dDevice->SetViewport(&g_Supervisor.viewport);
     ScreenEffect::DrawSquare(&rect, (screenEffect->overlayAlpha << 24) | screenEffect->rawParameter0);
-    return 1;
+    return CHAIN_CALLBACK_RESULT_CONTINUE;
 }
 
 // FUNCTION: TH095 0x004370F0; TH08 0x0045BBF0 is the source-shape oracle.
-int __fastcall ScreenEffect::DrawPartialFade(ScreenEffect *screenEffect)
+ChainCallbackResult __fastcall ScreenEffect::DrawPartialFade(void *argument)
 {
     ScreenEffectRect rect = {0.0f, 0.0f, 640.0f, 480.0f};
     ScreenEffect::DrawSquare(&rect, (screenEffect->overlayAlpha << 24) | screenEffect->rawParameter0);
-    return 1;
+    return CHAIN_CALLBACK_RESULT_CONTINUE;
 }
 
 // FUNCTION: TH095 0x00437140; TH08 0x0045BC40 is the source-shape oracle.
-int __fastcall ScreenEffect::DrawArcadeFade(ScreenEffect *screenEffect)
+ChainCallbackResult __fastcall ScreenEffect::DrawArcadeFade(void *argument)
 {
     ScreenEffectRect rect = {32.0f, 16.0f, 416.0f, 464.0f};
     ScreenEffect::DrawSquare(&rect, (screenEffect->overlayAlpha << 24) | screenEffect->rawParameter0);
-    return 1;
+    return CHAIN_CALLBACK_RESULT_CONTINUE;
 }
 
 // FUNCTION: TH095 0x00437280; TH08 0x0045BD70 is the source-shape oracle.
-int __fastcall ScreenEffect::DrawArcadePulse(ScreenEffect *screenEffect)
+ChainCallbackResult __fastcall ScreenEffect::DrawArcadePulse(void *argument)
 {
     // TH095 deliberately shifts this rectangle right relative to TH08.
     ScreenEffectRect rect = {128.0f, 16.0f, 512.0f, 464.0f};
     ScreenEffect::DrawSquare(
         &rect, (screenEffect->overlayAlpha << 24) |
                    (screenEffect->arcadePulseColor & 0x00ffffff));
-    return 1;
+    return CHAIN_CALLBACK_RESULT_CONTINUE;
 }
 
 
 // FUNCTION: TH095 0x00436CA0. TH095 removes TH08's menu/retry gate and
 // leaves timer advancement to the owner; this callback only computes alpha.
-int __fastcall ScreenEffect::CalcFadeOut(ScreenEffect *screenEffect)
+ChainCallbackResult __fastcall ScreenEffect::CalcFadeOut(void *argument)
 {
     if (g_ScreenEffectCounter != 0)
-        return 0;
+        return CHAIN_CALLBACK_RESULT_CONTINUE_AND_REMOVE_JOB;
 
     if (screenEffect->duration != 0)
     {
@@ -153,18 +156,18 @@ int __fastcall ScreenEffect::CalcFadeOut(ScreenEffect *screenEffect)
     }
 
     if (screenEffect->timer >= screenEffect->duration)
-        return 0;
-    return 1;
+        return CHAIN_CALLBACK_RESULT_CONTINUE_AND_REMOVE_JOB;
+    return CHAIN_CALLBACK_RESULT_CONTINUE;
 }
 
 // FUNCTION: TH095 0x00437190.
-int __fastcall ScreenEffect::CalcArcadePulse(ScreenEffect *screenEffect)
+ChainCallbackResult __fastcall ScreenEffect::CalcArcadePulse(void *argument)
 {
     unsigned int alpha =
         (screenEffect->arcadePulseColor >> 24) & 0xff;
 
     if (g_ScreenEffectCounter != 0)
-        return 0;
+        return CHAIN_CALLBACK_RESULT_CONTINUE_AND_REMOVE_JOB;
 
     if (screenEffect->timer < screenEffect->arcadePulseFadeFrames)
     {
@@ -179,21 +182,21 @@ int __fastcall ScreenEffect::CalcArcadePulse(ScreenEffect *screenEffect)
         screenEffect->overlayAlpha = 0;
         screenEffect->arcadePulseRepeatCount--;
         if (screenEffect->arcadePulseRepeatCount <= 0)
-            return 0;
+            return CHAIN_CALLBACK_RESULT_CONTINUE_AND_REMOVE_JOB;
         screenEffect->timer = 0;
     }
 
     screenEffect->timer++;
-    return 1;
+    return CHAIN_CALLBACK_RESULT_CONTINUE;
 }
 
 // FUNCTION: TH095 0x004372D0.
-int __fastcall ScreenEffect::CalcShake(ScreenEffect *screenEffect)
+ChainCallbackResult __fastcall ScreenEffect::CalcShake(void *argument)
 {
     float shakeAmount;
 
     if (g_ScreenEffectCounter != 0)
-        return 0;
+        return CHAIN_CALLBACK_RESULT_CONTINUE_AND_REMOVE_JOB;
 
     if (g_ActivePhotoGameTask != NULL)
     {
@@ -203,16 +206,16 @@ int __fastcall ScreenEffect::CalcShake(ScreenEffect *screenEffect)
             g_ActivePhotoGameTask->resultScreenActive != 0 ||
             g_ActivePhotoGameTask->playerDeathTransitionComplete != 0 ||
             g_ActivePhotoGameTask->photoLimitTransitionComplete != 0)
-            return 1;
+            return CHAIN_CALLBACK_RESULT_CONTINUE;
     }
     else
     {
-        return 1;
+        return CHAIN_CALLBACK_RESULT_CONTINUE;
     }
 
     screenEffect->timer++;
     if (screenEffect->timer >= screenEffect->duration)
-        return 0;
+        return CHAIN_CALLBACK_RESULT_CONTINUE_AND_REMOVE_JOB;
 
     shakeAmount =
         (float)(screenEffect->rawParameter1 - screenEffect->rawParameter0) *
@@ -245,16 +248,16 @@ int __fastcall ScreenEffect::CalcShake(ScreenEffect *screenEffect)
         g_Supervisor.viewportConfigurations[TH095_SUPERVISOR_VIEWPORT_PLAYFIELD].screenShakeOffset.y = -shakeAmount;
         break;
     }
-    return 1;
+    return CHAIN_CALLBACK_RESULT_CONTINUE;
 }
 
 // FUNCTION: TH095 0x004374B0.
-int __fastcall ScreenEffect::CalcShakeEnvelope(ScreenEffect *screenEffect)
+ChainCallbackResult __fastcall ScreenEffect::CalcShakeEnvelope(void *argument)
 {
     float shakeAmount;
 
     if (g_ScreenEffectCounter != 0)
-        return 0;
+        return CHAIN_CALLBACK_RESULT_CONTINUE_AND_REMOVE_JOB;
 
     if (g_ActivePhotoGameTask != NULL)
     {
@@ -264,11 +267,11 @@ int __fastcall ScreenEffect::CalcShakeEnvelope(ScreenEffect *screenEffect)
             g_ActivePhotoGameTask->resultScreenActive != 0 ||
             g_ActivePhotoGameTask->playerDeathTransitionComplete != 0 ||
             g_ActivePhotoGameTask->photoLimitTransitionComplete != 0)
-            return 1;
+            return CHAIN_CALLBACK_RESULT_CONTINUE;
     }
     else
     {
-        return 1;
+        return CHAIN_CALLBACK_RESULT_CONTINUE;
     }
 
     screenEffect->timer++;
@@ -297,7 +300,7 @@ int __fastcall ScreenEffect::CalcShakeEnvelope(ScreenEffect *screenEffect)
         }
         else
         {
-            return 0;
+            return CHAIN_CALLBACK_RESULT_CONTINUE_AND_REMOVE_JOB;
         }
     }
 
@@ -328,8 +331,10 @@ int __fastcall ScreenEffect::CalcShakeEnvelope(ScreenEffect *screenEffect)
         g_Supervisor.viewportConfigurations[TH095_SUPERVISOR_VIEWPORT_PLAYFIELD].screenShakeOffset.y = -shakeAmount;
         break;
     }
-    return 1;
+    return CHAIN_CALLBACK_RESULT_CONTINUE;
 }
+
+#undef screenEffect
 
 // FUNCTION: TH095 0x00437700.
 int __fastcall ScreenEffect::InitializeTimer(void *argument)

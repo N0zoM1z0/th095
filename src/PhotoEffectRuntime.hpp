@@ -1,5 +1,7 @@
 #pragma once
 
+#include "Chain.hpp"
+
 #include "ZunMath.hpp"
 #include "ZunTimer.hpp"
 #include "inttypes.hpp"
@@ -11,7 +13,6 @@ namespace th095
 {
 
 struct AnmLoaded;
-class ChainElem;
 
 enum PhotoEffectSpawnKind
 {
@@ -97,10 +98,10 @@ struct PhotoEffectManager
     i32 Initialize();
 
     void Remove(PhotoEffect *effect);
-    static i32 __fastcall Update(PhotoEffectManager *manager);
-    static i32 __fastcall Draw(PhotoEffectManager *manager);
-    static i32 __fastcall OnUpdate(PhotoEffectManager *manager);
-    static i32 __fastcall OnDraw(PhotoEffectManager *manager);
+    static ChainCallbackResult __fastcall Update(PhotoEffectManager *manager);
+    static ChainCallbackResult __fastcall Draw(PhotoEffectManager *manager);
+    static ChainCallbackResult __fastcall OnUpdate(void *argument);
+    static ChainCallbackResult __fastcall OnDraw(void *argument);
     i32 Spawn(i32 type, void *args);
     void Append(PhotoEffect *effect)
     {
