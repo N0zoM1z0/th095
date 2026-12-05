@@ -10,16 +10,6 @@
 namespace th095
 {
 
-struct MusicRoomVmIds
-{
-    AnmVmId tracks[32];
-    AnmVmId descriptions[8];
-};
-
-typedef char MusicRoomVmIdsLayout[
-    (offsetof(MusicRoomVmIds, descriptions) == 0x80 &&
-     sizeof(MusicRoomVmIds) == sizeof(((FrontEndController *)0)->musicVmStorage)) ? 1 : -1];
-
 static __forceinline i32 MusicRoomTimerAtLeast(ZunTimer *timer, i32 value)
 {
     return timer->current >= value;
@@ -99,8 +89,6 @@ char *__fastcall ReadMusicCommentLine(char *destination, char *cursor,
 
 i32 FrontEndController::UpdateMusicRoom()
 {
-// The controller allocates these handle slots without running AnmVmId constructors.
-#define musicVms (reinterpret_cast<MusicRoomVmIds *>(&this->musicVmStorage))
     switch (this->state)
     {
     case MUSIC_ROOM_STATE_INITIALIZE:
@@ -169,10 +157,10 @@ i32 FrontEndController::UpdateMusicRoom()
         }
 
         for (i32 trackVmIndex = 0; trackVmIndex < musicComment.trackCount; trackVmIndex++)
-            musicVms->tracks[trackVmIndex] =
+            this->musicVms.tracks[trackVmIndex] =
                 this->sceneAnm->CreateVm(trackVmIndex + 0x83, 7);
         for (i32 descriptionVmIndex = 0; descriptionVmIndex < 8; descriptionVmIndex++)
-            musicVms->descriptions[descriptionVmIndex] =
+            this->musicVms.descriptions[descriptionVmIndex] =
                 g_Supervisor.textAnm->CreateVm(descriptionVmIndex + 1, 7);
         this->musicTrackCount = musicComment.trackCount;
         this->groupCursor.count = musicComment.trackCount;
@@ -189,7 +177,7 @@ i32 FrontEndController::UpdateMusicRoom()
                 if (trackLine < this->musicTrackCount)
                 {
                     AnmVm *trackVm =
-                        musicVms->tracks[trackLine].GetVm();
+                        this->musicVms.tracks[trackLine].GetVm();
                     SceneWriteText(g_AnmManager, trackVm, 0x00dfdfff, 0,
                                    this->musicTrackTitles[trackLine]);
                     trackVm->pendingInterrupt =
@@ -216,7 +204,7 @@ i32 FrontEndController::UpdateMusicRoom()
                 if (descriptionLine < 8)
                 {
                     AnmVm *descriptionVm =
-                        musicVms->descriptions[descriptionLine].GetVm();
+                        this->musicVms.descriptions[descriptionLine].GetVm();
                     SceneWriteText(
                         g_AnmManager, descriptionVm, 0x00dfdfff, 0,
                         this->musicTrackDescriptions[this->groupCursor.GetCurrent()][descriptionLine]);
@@ -235,7 +223,7 @@ i32 FrontEndController::UpdateMusicRoom()
             g_SoundPlayer.PlaySoundByIdx(SOUND_MOVE_MENU, 0);
             for (i32 trackIndex = 0; trackIndex < this->musicTrackCount; trackIndex++)
             {
-                AnmVm *trackVm = musicVms->tracks[trackIndex].GetVm();
+                AnmVm *trackVm = this->musicVms.tracks[trackIndex].GetVm();
                 trackVm->pendingInterrupt =
                     (trackIndex != this->groupCursor.GetCurrent()) + 2;
             }
@@ -246,7 +234,7 @@ i32 FrontEndController::UpdateMusicRoom()
             for (i32 descriptionIndex = 0; descriptionIndex < 8; descriptionIndex++)
             {
                 AnmVm *descriptionVm =
-                    musicVms->descriptions[descriptionIndex].GetVm();
+                    this->musicVms.descriptions[descriptionIndex].GetVm();
                 descriptionVm->pendingInterrupt = 3;
             }
             FrontEndResetTimer(&this->stateTimer);
@@ -263,9 +251,9 @@ i32 FrontEndController::UpdateMusicRoom()
             this->musicCommentFile = NULL;
             this->groupCursor.Pop();
             for (i32 trackIndex = 0; trackIndex < this->musicTrackCount; trackIndex++)
-                musicVms->tracks[trackIndex].SetInterrupt(1);
+                this->musicVms.tracks[trackIndex].SetInterrupt(1);
             for (i32 descriptionIndex = 0; descriptionIndex < 8; descriptionIndex++)
-                musicVms->descriptions[descriptionIndex].SetInterrupt(1);
+                this->musicVms.descriptions[descriptionIndex].SetInterrupt(1);
             g_SoundPlayer.PlaySoundByIdx(SOUND_BACK, 0);
             this->vmIds.SetInterrupt(0x68, 1);
             this->vmIds.SetInterrupt(0x69, 1);
@@ -285,7 +273,6 @@ i32 FrontEndController::UpdateMusicRoom()
         break;
     }
     }
-#undef musicVms
     return 0;
 }
 

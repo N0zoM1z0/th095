@@ -1,6 +1,6 @@
 # TH095 reconstruction handoff
 
-Continue on `semantic-readable` from semantic checkpoint SEM-601. The target
+Continue on `semantic-readable` from semantic checkpoint SEM-602. The target
 is the original Japanese TH095 v1.02a at `resources/th095.exe`, pinned by
 `config/target.toml`.
 Use [Factory's runtime](SHARED_TOOLS.md), VC7.1 build 3077, and the [bounded
@@ -22,15 +22,14 @@ workflow](RE_WORKFLOW.md). Get live totals with
 
 ## Next bounded task
 
-[SEM-601](SEMANTIC_HISTORY.md#sem-601--give-stored-anm-handles-one-type-and-member-implementation)
-shares `AnmVmIdStorage` across the ANM allocator, photo and menu slots, and
-POD returns. The constructed ID uses the same base; member lookup still
-clears a stale slot while by-value lookup leaves it intact.
+[SEM-602](SEMANTIC_HISTORY.md#sem-602--give-music-room-its-two-stored-vm-arrays)
+gives Music Room's track and description slots to the controller directly.
+They copy the real `AnmLoaded::CreateVm` results into `AnmVmIdStorage`.
 
-Next replace the Music Room's projection of the controller's 40 handle words
-with its observed track and description arrays. Probe the allocation results
-and keep member lookup distinct from by-value lookup. Result Screen state 10
-still has no established writer.
+Next separate the ECL file layout from `PhotoEclManager`'s runtime storage.
+Keep the 32-bit offset-to-address rebase at the loader boundary and leave the
+unread timeline storage opaque. Result Screen state 10 still has no
+established writer.
 
 ## Retained local inputs
 
@@ -40,8 +39,8 @@ still has no established writer.
   `scripts/runtime-diff.py` are separate work. The SEM-341 stash is historical;
   do not apply it on top of this source.
 - Current normal PE/map pairs are in
-  `build/position-independence/anm-handle-storage/{regular,reordered}/`.
-  `.analysis/anm-handle-storage/build-normal.py` layers the current Main,
+  `build/position-independence/music-room-handles/{regular,reordered}/`.
+  `.analysis/music-room-handles/build-normal.py` layers the current Main,
   front-end, photo, ECL and input objects over the base normal cache.
   A bare `--link-only` on the base cache omits those updates. If caches are
   absent, build a fresh normal object set with `python3 scripts/build-whole.py`

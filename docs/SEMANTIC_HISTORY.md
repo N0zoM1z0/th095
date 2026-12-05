@@ -22119,3 +22119,16 @@ high-bit and wrapped allocations, member misses, best-shot selection,
 photo-stage capture and title VM publication. A native C++03 UBSan probe
 checked construction, width and high-bit copies. Evidence:
 `.analysis/anm-handle-storage/`.
+
+### SEM-602 — give Music Room its two stored VM arrays
+
+`FrontEndController` now declares the 32 track handles at `+0x6000` and the
+eight description handles at `+0x6080`. `UpdateMusicRoom @ 0x00450FC0` no
+longer overlays constructed IDs on those words. It stores track results from
+`title.anm` and description results from `Supervisor::textAnm`; both copy
+naturally from the constructed ID into its storage base.
+
+All 94 exact units in the 13-source closure passed. Both normal links
+preserved code and writable data. Fourteen Music Room cases per image
+agree with retail, including publication to each array, reveal, navigation,
+playback and cleanup. Evidence: `.analysis/music-room-handles/`.

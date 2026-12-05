@@ -52,7 +52,11 @@ struct FrontEndController
     char musicTrackTitles[32][64];
     char musicTrackPaths[32][64];
     char musicTrackDescriptions[32][8][64];
-    AnmVmIdStorage musicVmStorage[40];
+    struct MusicRoomVmIds
+    {
+        AnmVmIdStorage tracks[32];
+        AnmVmIdStorage descriptions[8];
+    } musicVms;
     u8 unknown60a0[0x60];
     AnmVmIdStorage transitionVm;
     i32 musicTrackCount;
@@ -163,7 +167,9 @@ typedef char FrontEndControllerMusicRoomLayout[
      offsetof(FrontEndController, musicTrackTitles) == 0x1000 &&
      offsetof(FrontEndController, musicTrackPaths) == 0x1800 &&
      offsetof(FrontEndController, musicTrackDescriptions) == 0x2000 &&
-     offsetof(FrontEndController, musicVmStorage) == 0x6000 &&
+     offsetof(FrontEndController, musicVms) == 0x6000 &&
+     offsetof(FrontEndController::MusicRoomVmIds, descriptions) == 0x80 &&
+     sizeof(FrontEndController::MusicRoomVmIds) == 0xa0 &&
      offsetof(FrontEndController, musicTrackCount) == 0x6104) ? 1 : -1];
 typedef char FrontEndControllerSceneQueues[
     (offsetof(FrontEndController, selectionQueue) == 0x6128 &&
