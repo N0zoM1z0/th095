@@ -1,4 +1,5 @@
 #include "SceneSelect.hpp"
+#include "FileOpenSource.hpp"
 
 #include "Checksum.hpp"
 #include "Decompress.hpp"
@@ -71,7 +72,7 @@ ZunResult ResultSaveData::LoadBestShotForScene(i32 group, i32 scene)
     }
 
     this->bestShotRecords[recordIndex].rawFileData =
-        FileSystem::OpenFile(io.path, &fileSize, TRUE);
+        FileSystem::OpenFile(io.path, &fileSize, FileSystem::FILE_OPEN_DISK_PATH);
     if (this->bestShotRecords[recordIndex].rawFileData == NULL)
         goto load_failed;
     {

@@ -1,4 +1,5 @@
 #include "Global.hpp"
+#include "FileOpenSource.hpp"
 #include "Main.hpp"
 #include "SupervisorLockSlot.hpp"
 
@@ -176,7 +177,7 @@ LPBYTE OpenFile(LPCSTR path, i32 *fileSize, BOOL loadFromDisk)
 
     EnterFileSystemCriticalSection(SUPERVISOR_LOCK_FILE_IO);
     g_Supervisor.criticalSectionLockCounts[SUPERVISOR_LOCK_FILE_IO]++;
-    if (!loadFromDisk)
+    if (loadFromDisk == FILE_OPEN_ARCHIVE_ENTRY)
     {
         locals.entryName = strrchr(path, '\\');
         if (locals.entryName == NULL)
@@ -187,6 +188,8 @@ LPBYTE OpenFile(LPCSTR path, i32 *fileSize, BOOL loadFromDisk)
         {
             locals.entryName++;
         }
+        // A forward slash in this suffix selects an archive key. If
+        // none is found, retail keeps the original path, not the suffix.
         locals.entryName = strrchr(locals.entryName, '/');
         if (locals.entryName == NULL)
         {

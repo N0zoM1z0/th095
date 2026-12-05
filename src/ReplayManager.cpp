@@ -1,4 +1,5 @@
 #include "ReplayManager.hpp"
+#include "FileOpenSource.hpp"
 #include "FrontEndLocalTime.hpp"
 #include "PhotoGameTask.hpp"
 #include "AsciiManager.hpp"
@@ -172,7 +173,7 @@ ZunResult ReplayManager::LoadReplay(char *path)
     else
     {
         this->ownedFileHeader = (ReplayFileHeader *)FileSystem::OpenFile(
-            path, &locals.fileSize, FALSE);
+            path, &locals.fileSize, FileSystem::FILE_OPEN_ARCHIVE_ENTRY);
         locals.compressedData = (u8 *)this->ownedFileHeader + sizeof(ReplayFileHeader);
     }
 

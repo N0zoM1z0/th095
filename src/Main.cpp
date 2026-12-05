@@ -1,4 +1,5 @@
 #include "Main.hpp"
+#include "FileOpenSource.hpp"
 #include "AnmResourceSlot.hpp"
 #include "Midi.hpp"
 #include "SupervisorLockSlot.hpp"
@@ -1239,7 +1240,7 @@ i32 Supervisor::LoadConfig(char *configFile)
     i32 fileSize;
 
     g_Supervisor.config.Initialize();
-    configFileBuffer = FileSystem::OpenFile(configFile, &fileSize, true);
+    configFileBuffer = FileSystem::OpenFile(configFile, &fileSize, FileSystem::FILE_OPEN_DISK_PATH);
     if (configFileBuffer == NULL)
     {
         g_GameErrorContext.Log(

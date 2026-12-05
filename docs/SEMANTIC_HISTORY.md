@@ -23392,3 +23392,19 @@ without ledger changes. Both VC7.1 links retained their mapped non-resource
 sections. Retail, both links and Clang each passed 69 texture-route,
 mixed-directory and failure cases, including nonzero array bases and
 ignored directory words. Evidence: `.analysis/anm-entry-directory/`.
+
+### SEM-659 — Name the file open source at every call
+
+All 23 authored calls to `FileSystem::OpenFile @ 0x0041A960` now name
+`FILE_OPEN_ARCHIVE_ENTRY` (0) or `FILE_OPEN_DISK_PATH` (1). The 32-bit
+`BOOL` argument still accepts any nonzero value as disk-only. The archive
+lane looks for `/` after the last `\`; if none is found it keeps the
+original path. Disk uses the original path directly. Neither lane falls
+back to the other after a miss.
+
+The 245 affected strict units across 17 sources compared 101,444 bytes and
+3,690 relocations with 160 destination-checked private label changes. Both
+VC7.1 link orders retained their mapped non-resource sections, and Clang
+rebuilt the same 17 sources. Retail, both links and Clang each passed 224
+source, separator, failure, size-output and lock cases. Evidence:
+`.analysis/file-open-sources/`.

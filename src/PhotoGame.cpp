@@ -1,4 +1,5 @@
 #include "ControllerInputSlot.hpp"
+#include "FileOpenSource.hpp"
 #include "AnmResourceSlot.hpp"
 #include "PhotoAnmScript.hpp"
 #include "PhotoGamePlayer.hpp"
@@ -240,7 +241,7 @@ ZunResult PhotoPlayer::LoadSht(char *path)
     } locals;
 
     this->shotFile = reinterpret_cast<PhotoShtFile *>(
-        FileSystem::OpenFile(path, NULL, 0));
+        FileSystem::OpenFile(path, NULL, FileSystem::FILE_OPEN_ARCHIVE_ENTRY));
     if (this->shotFile == NULL)
     {
         return ZUN_ERROR;

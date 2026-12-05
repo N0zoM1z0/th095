@@ -1,4 +1,5 @@
 #include "Global.hpp"
+#include "FileOpenSource.hpp"
 #include "FrontEndController.hpp"
 #include "Main.hpp"
 #include "ScoreData.hpp"
@@ -168,7 +169,7 @@ void __fastcall LoadSceneSelectionAssets(void *threadParameter)
                     &locals.view
                          ->pendingTextures.primarySize
                               [locals.view->pendingTextures.count],
-                    FALSE);
+                    FileSystem::FILE_OPEN_ARCHIVE_ENTRY);
             if (locals.view
                     ->pendingTextures.primaryData
                          [locals.view->pendingTextures.count] != 0)
@@ -180,7 +181,7 @@ void __fastcall LoadSceneSelectionAssets(void *threadParameter)
                         locals.facePath,
                         &locals.view->pendingTextures.secondarySize
                              [locals.view->pendingTextures.count],
-                        FALSE);
+                        FileSystem::FILE_OPEN_ARCHIVE_ENTRY);
                 g_Supervisor.EnterCriticalSectionWrapper(SUPERVISOR_LOCK_FRONT_END_DATA);
                 g_Supervisor.criticalSectionLockCounts[SUPERVISOR_LOCK_FRONT_END_DATA]++;
                 locals.view->pendingTextures.count++;
@@ -256,7 +257,7 @@ void __fastcall LoadSceneSelectionAssets(void *threadParameter)
                     sprintf(locals.missionPath, "mission%.3d.anm",
                             locals.queueValue);
                     locals.primaryData = FileSystem::OpenFile(
-                        locals.missionPath, &locals.primarySize, FALSE);
+                        locals.missionPath, &locals.primarySize, FileSystem::FILE_OPEN_ARCHIVE_ENTRY);
                     if (locals.primaryData != NULL)
                     {
                         sprintf(locals.missionPath, "mission%.3d.anm",
@@ -264,7 +265,7 @@ void __fastcall LoadSceneSelectionAssets(void *threadParameter)
                                     &locals.view->scenePreviewQueue) +
                                     100);
                         locals.secondaryData = FileSystem::OpenFile(
-                            locals.missionPath, &locals.secondarySize, FALSE);
+                            locals.missionPath, &locals.secondarySize, FileSystem::FILE_OPEN_ARCHIVE_ENTRY);
 #include "ScenePreviewDataWait.inl"
 
                         g_Supervisor.EnterCriticalSectionWrapper(SUPERVISOR_LOCK_FRONT_END_DATA);
@@ -290,7 +291,7 @@ void __fastcall LoadSceneSelectionAssets(void *threadParameter)
                     sprintf(locals.missionPath, "mission_%.2d.anm",
                             -locals.queueValue);
                     locals.primaryData = FileSystem::OpenFile(
-                        locals.missionPath, &locals.primarySize, FALSE);
+                        locals.missionPath, &locals.primarySize, FileSystem::FILE_OPEN_ARCHIVE_ENTRY);
                     if (locals.primaryData != NULL)
                     {
 #include "ScenePreviewDataWait.inl"

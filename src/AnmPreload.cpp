@@ -1,4 +1,5 @@
 #include "AnmManager.hpp"
+#include "FileOpenSource.hpp"
 #include "AnmResourceSlot.hpp"
 #include "AnmTextureFormat.hpp"
 #include "AnmWireFormat.hpp"
@@ -188,7 +189,7 @@ AnmLoaded *AnmManager::ReadAnmEntries(
     }
 
     state.entry = reinterpret_cast<AnmFileEntryV4 *>(
-        FileSystem::OpenFile(const_cast<char *>(filename), NULL, FALSE));
+        FileSystem::OpenFile(const_cast<char *>(filename), NULL, FileSystem::FILE_OPEN_ARCHIVE_ENTRY));
     state.totalEntries = 0;
     state.totalScripts = 0;
     state.totalSprites = 0;
@@ -339,7 +340,7 @@ i32 AnmManager::LoadExternalTextureData(
         if (state.path[0] != ANM_EMPTY_TEXTURE_PREFIX)
         {
             state.fileData = FileSystem::OpenFile(
-                const_cast<char *>(state.path), &state.fileSize, TRUE);
+                const_cast<char *>(state.path), &state.fileSize, FileSystem::FILE_OPEN_DISK_PATH);
             if (state.fileData == NULL)
             {
                 g_GameErrorContext.Fatal(

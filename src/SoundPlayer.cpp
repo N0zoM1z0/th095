@@ -4,6 +4,7 @@
 #include <windows.h>
 
 #include "Global.hpp"
+#include "FileOpenSource.hpp"
 #include "SoundPlayer.hpp"
 #include "SupervisorRuntime.hpp"
 #include "dxutil.hpp"
@@ -494,7 +495,7 @@ WAVEFORMATEX *SoundPlayer::GetWavFormatData(u8 *soundData, char *formatString, i
 
 SoundPlayerResult SoundPlayer::LoadSoundData(i32 idx, char *path)
 {
-    this->ownedMusicMetadata[idx] = FileSystem::OpenFile(path, NULL, FALSE);
+    this->ownedMusicMetadata[idx] = FileSystem::OpenFile(path, NULL, FileSystem::FILE_OPEN_ARCHIVE_ENTRY);
     if (this->ownedMusicMetadata[idx] == NULL)
         return ZUN_ERROR;
     return ZUN_SUCCESS;
@@ -502,7 +503,7 @@ SoundPlayerResult SoundPlayer::LoadSoundData(i32 idx, char *path)
 
 SoundPlayerResult SoundPlayer::LoadFmt(char *path)
 {
-    this->bgmFmtData = (ThBgmFormat *)FileSystem::OpenFile(path, NULL, FALSE);
+    this->bgmFmtData = (ThBgmFormat *)FileSystem::OpenFile(path, NULL, FileSystem::FILE_OPEN_ARCHIVE_ENTRY);
     return this->bgmFmtData != NULL ? ZUN_SUCCESS : ZUN_ERROR;
 }
 

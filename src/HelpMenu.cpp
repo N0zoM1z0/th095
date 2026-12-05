@@ -1,4 +1,5 @@
 #include "AnmManager.hpp"
+#include "FileOpenSource.hpp"
 #include "ControllerInputSlot.hpp"
 #include "Global.hpp"
 #include "FrontEndController.hpp"
@@ -40,7 +41,7 @@ void __fastcall LoadHelpAnm(void *unused)
     FrontEndController *helpMenu = g_ActiveMenuController;
 
     helpMenu->helpAnmData = FileSystem::OpenFile(
-        helpMenu->helpAnmPath, &helpMenu->helpAnmSize, FALSE);
+        helpMenu->helpAnmPath, &helpMenu->helpAnmSize, FileSystem::FILE_OPEN_ARCHIVE_ENTRY);
     helpMenu->state = HELP_MENU_PAGE_DATA_READY;
     WriteWorkerSignal(g_Supervisor.replayScanWorker.active, 0);
     WriteWorkerSignal(g_Supervisor.replayScanWorker.exitSignal, 1);

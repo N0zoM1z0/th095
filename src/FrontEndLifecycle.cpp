@@ -1,4 +1,5 @@
 #include "AnmManager.hpp"
+#include "FileOpenSource.hpp"
 #include "AnmResourceSlot.hpp"
 #include "FrontEndController.hpp"
 #include "Global.hpp"
@@ -72,7 +73,7 @@ ZunResult FrontEndController::Initialize()
     }
 
     this->ownedMissionMessageData =
-        FileSystem::OpenFile("sprt/mission.msg", &locals.missionSize, FALSE);
+        FileSystem::OpenFile("sprt/mission.msg", &locals.missionSize, FileSystem::FILE_OPEN_ARCHIVE_ENTRY);
     if (this->ownedMissionMessageData == NULL)
     {
         g_GameErrorContext.Log(

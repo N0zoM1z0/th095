@@ -1,4 +1,5 @@
 #include "ResultScreen.hpp"
+#include "FileOpenSource.hpp"
 #include "AnmResourceSlot.hpp"
 #include "ResultScreenState.hpp"
 #include "FrontEndLocalTime.hpp"
@@ -168,7 +169,7 @@ ZunResult ResultScreen::Initialize()
 
     this->helpTextBuffer =
         FileSystem::OpenFile(
-            "sprt/help.txt", (i32 *)&locals.fileSize, FALSE);
+            "sprt/help.txt", (i32 *)&locals.fileSize, FileSystem::FILE_OPEN_ARCHIVE_ENTRY);
     if (this->helpTextBuffer == NULL)
     {
         g_GameErrorContext.Log(

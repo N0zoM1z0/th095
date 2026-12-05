@@ -1,4 +1,5 @@
 #include "AnmManager.hpp"
+#include "FileOpenSource.hpp"
 
 #include <stdlib.h>
 
@@ -22,7 +23,7 @@ i32 AnmManager::LoadSurface(i32 surfaceIndex, const char *path)
 
     if (this->deferredSurfaceData[surfaceIndex] == NULL)
     {
-        locals.fileData = FileSystem::OpenFile(path, &locals.fileSize, 0);
+        locals.fileData = FileSystem::OpenFile(path, &locals.fileSize, FileSystem::FILE_OPEN_ARCHIVE_ENTRY);
         if (locals.fileData == NULL)
         {
             g_GameErrorContext.Fatal(

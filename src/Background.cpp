@@ -1,5 +1,6 @@
 #define TH095_DECLARE_ANM_LOADED_INITIALIZE_VM
 #include "SupervisorRuntime.hpp"
+#include "FileOpenSource.hpp"
 #include "AnmManager.hpp"
 #include "AnmResourceSlot.hpp"
 #include "AnmVmId.hpp"
@@ -786,7 +787,7 @@ i32 Background::LoadStageDataInner(const char *path)
     if (g_OwnedBackgroundStageDataCache == NULL)
     {
         g_OwnedBackgroundStageDataCache = FileSystem::OpenFile(
-            const_cast<char *>(path), &g_BackgroundStageDataCacheSize, FALSE);
+            const_cast<char *>(path), &g_BackgroundStageDataCacheSize, FileSystem::FILE_OPEN_ARCHIVE_ENTRY);
         if (g_OwnedBackgroundStageDataCache == NULL)
             return -1;
     }

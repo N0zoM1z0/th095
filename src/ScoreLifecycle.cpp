@@ -1,4 +1,5 @@
 #include "Rng.hpp"
+#include "FileOpenSource.hpp"
 #include "ScoreData.hpp"
 #include <windows.h>
 #include <stddef.h>
@@ -17,7 +18,7 @@ static __forceinline LPBYTE ScoreOpenRawFilePhase()
         u32 compilerStorage;
         i32 fileSize;
     } locals;
-    return FileSystem::OpenFile("scoreth095.dat", &locals.fileSize, TRUE);
+    return FileSystem::OpenFile("scoreth095.dat", &locals.fileSize, FileSystem::FILE_OPEN_DISK_PATH);
 }
 
 // Each owned buffer free independently contributes the target-observed

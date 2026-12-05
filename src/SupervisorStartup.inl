@@ -12,7 +12,7 @@ i32 Supervisor::LoadDat()
     {
         sprintf(versionFileName, "th095_%.4x%c.ver", 0x102, 'a');
         g_Supervisor.versionData =
-            FileSystem::OpenFile(versionFileName, &fileSize, 0);
+            FileSystem::OpenFile(versionFileName, &fileSize, FileSystem::FILE_OPEN_ARCHIVE_ENTRY);
         g_Supervisor.versionDataSize = fileSize;
         if (g_Supervisor.versionData == NULL)
         {

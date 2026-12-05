@@ -1,4 +1,5 @@
 #include "AnmManager.hpp"
+#include "FileOpenSource.hpp"
 #include "AnmResourceSlot.hpp"
 #include "GameplayGlobals.hpp"
 #include "PhotoEnemyEclManager.hpp"
@@ -29,7 +30,7 @@ ZunResult PhotoEclManager::Load(char *path)
     i32 index;
 
     this->eclFile = reinterpret_cast<PhotoEclFile *>(
-        FileSystem::OpenFile(path, NULL, FALSE));
+        FileSystem::OpenFile(path, NULL, FileSystem::FILE_OPEN_ARCHIVE_ENTRY));
     if (this->eclFile == NULL)
     {
         g_GameErrorContext.Log(

@@ -1,4 +1,5 @@
 #include "AnmManager.hpp"
+#include "FileOpenSource.hpp"
 #include "ControllerInputSlot.hpp"
 #include "Global.hpp"
 #include "FrontEndController.hpp"
@@ -121,7 +122,7 @@ i32 FrontEndController::UpdateMusicRoom()
         } musicComment;
         musicComment.trackCount = 0;
         this->musicCommentFile = (char *)FileSystem::OpenFile(
-            "sprt/musiccmt.txt", &musicComment.fileSize, FALSE);
+            "sprt/musiccmt.txt", &musicComment.fileSize, FileSystem::FILE_OPEN_ARCHIVE_ENTRY);
         if (this->musicCommentFile == NULL)
             goto exit_music_room;
 
