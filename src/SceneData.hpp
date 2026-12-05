@@ -30,7 +30,7 @@ struct SceneDefinition
     u8 unknown022[2];
     i32 scoreRequirement;
     SceneEncodedText encodedTitleText; // Borrows the controller's mission data.
-    i8 displayState;
+    i8 faceAssetIndex;
     u8 unknown02d[3];
 };
 
@@ -48,7 +48,7 @@ typedef char SceneDefinitionPreviewSelectorsAt20[
 typedef char SceneDefinitionMissionFieldsAt24[
     (offsetof(SceneDefinition, scoreRequirement) == 0x24 &&
      offsetof(SceneDefinition, encodedTitleText) == 0x28 &&
-     offsetof(SceneDefinition, displayState) == 0x2c) ? 1 : -1];
+     offsetof(SceneDefinition, faceAssetIndex) == 0x2c) ? 1 : -1];
 
 extern SceneDefinition *g_SceneGroups[SCENE_GROUP_COUNT];
 extern i32 g_SceneGroupCounts[SCENE_GROUP_COUNT];

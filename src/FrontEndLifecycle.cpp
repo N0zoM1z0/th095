@@ -98,7 +98,7 @@ ZunResult FrontEndController::Initialize()
             g_SceneGroups[locals.entry->group][locals.entry->scene]
                 .encodedTitleText = locals.entry->encodedText;
             g_SceneGroups[locals.entry->group][locals.entry->scene]
-                .displayState = locals.entry->displayState;
+                .faceAssetIndex = locals.entry->faceAssetIndex;
             g_SceneGroups[locals.entry->group][locals.entry->scene]
                 .scoreRequirement = locals.entry->scoreRequirement;
         }
@@ -106,13 +106,13 @@ ZunResult FrontEndController::Initialize()
         {
             this->specialEncodedText[locals.entry->scene] =
                 locals.entry->encodedText;
-            this->specialDisplayStates[locals.entry->scene] =
-                locals.entry->displayState;
+            this->specialFaceAssetIndices[locals.entry->scene] =
+                locals.entry->faceAssetIndex;
         }
         locals.offset++;
     }
 
-    this->currentDisplayState = -1;
+    this->lastQueuedFaceAssetIndex = SCENE_FACE_NOT_QUEUED;
     this->flagBits.sceneDetailsVisible = 1;
     if (g_SoundPlayer.initializationComplete == 0)
     {

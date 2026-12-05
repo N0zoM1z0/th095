@@ -147,7 +147,7 @@ void __fastcall LoadSceneSelectionAssets(void *threadParameter)
         g_Supervisor.criticalSectionLockCounts[SUPERVISOR_LOCK_FRONT_END_DATA]++;
         if (AssetQueueSize(&locals.view->selectionQueue) == 0 &&
             AssetQueueSize(&locals.view->groupPreviewQueue) == 0 &&
-            locals.view->stateHistory.count == 0)
+            locals.view->faceAssetQueue.count == 0)
         {
             g_Supervisor.LeaveCriticalSectionWrapper(SUPERVISOR_LOCK_FRONT_END_DATA);
             g_Supervisor.criticalSectionLockCounts[SUPERVISOR_LOCK_FRONT_END_DATA]--;
@@ -158,9 +158,9 @@ void __fastcall LoadSceneSelectionAssets(void *threadParameter)
         g_Supervisor.criticalSectionLockCounts[SUPERVISOR_LOCK_FRONT_END_DATA]--;
 
         /* Face/status pages take priority over mission thumbnails. */
-        if (locals.view->stateHistory.count > 0)
+        if (locals.view->faceAssetQueue.count > 0)
         {
-            locals.queueValue = locals.view->stateHistory.values[0];
+            locals.queueValue = locals.view->faceAssetQueue.indices[0];
             sprintf(locals.facePath, "fc%.2d.anm", locals.queueValue);
             locals.view->pendingTextures.primaryData
                 [locals.view->pendingTextures.count] = FileSystem::OpenFile(
@@ -192,11 +192,11 @@ void __fastcall LoadSceneSelectionAssets(void *threadParameter)
             g_Supervisor.criticalSectionLockCounts[SUPERVISOR_LOCK_FRONT_END_DATA]++;
             for (locals.i = 0; locals.i < 2; locals.i++)
             {
-                locals.view->stateHistory.values[locals.i] =
-                    locals.view->stateHistory.values[locals.i + 1];
+                locals.view->faceAssetQueue.indices[locals.i] =
+                    locals.view->faceAssetQueue.indices[locals.i + 1];
             }
-            locals.view->stateHistory.count--;
-            locals.view->stateHistory.values[2] = 0;
+            locals.view->faceAssetQueue.count--;
+            locals.view->faceAssetQueue.indices[2] = 0;
             g_Supervisor.LeaveCriticalSectionWrapper(SUPERVISOR_LOCK_FRONT_END_DATA);
             g_Supervisor.criticalSectionLockCounts[SUPERVISOR_LOCK_FRONT_END_DATA]--;
         }

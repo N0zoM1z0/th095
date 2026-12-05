@@ -592,8 +592,8 @@ ChainCallbackResult FrontEndController::UpdateMainMenu()
             WriteSceneQueueWord32(this->selectionQueue.words[SCENE_QUEUE_COUNT_WORD].value, 0);
             WriteSceneQueueWord32(this->loadedSceneQueue.words[SCENE_QUEUE_COUNT_WORD].value, 0);
             this->pendingTextures.count = 0;
-            this->stateHistory.count = 0;
-            this->currentDisplayState = -1;
+            this->faceAssetQueue.count = 0;
+            this->lastQueuedFaceAssetIndex = SCENE_FACE_NOT_QUEUED;
             return CHAIN_CALLBACK_RESULT_CONTINUE;
         }
         case TITLE_MENU_REPLAY:

@@ -38,8 +38,8 @@ struct FrontEndController
     SceneAnmVmIdArray vmIds;
     u8 *ownedMissionMessageData;
     SceneEncodedText specialEncodedText[10];
-    i8 specialDisplayStates[10];
-    i8 currentDisplayState;
+    i8 specialFaceAssetIndices[10];
+    i8 lastQueuedFaceAssetIndex;
     u8 unknown0e93;
     AnmVmIdStorage previewTextVmIds[3];
     i32 previewTimer;
@@ -75,7 +75,7 @@ struct FrontEndController
     SceneValueQueue groupPreviewQueue;
     SceneValueQueue scenePreviewQueue;
     SceneValueQueue loadedGroupQueue;
-    SceneStateHistory stateHistory;
+    SceneFaceAssetQueue faceAssetQueue;
     u8 unknown63c0[0x0c];
     FrontEndPendingTextureData pendingTextures;
     ChainElem *calcChain;
@@ -151,11 +151,11 @@ typedef char FrontEndLifecycleOwnedMissionDataAtE5C[
 typedef char FrontEndLifecycleSpecialEncodedTextAtE60[
     (offsetof(FrontEndController, specialEncodedText) == 0xe60) ? 1 : -1];
 typedef char FrontEndLifecycleDisplayStateAtE92[
-    (offsetof(FrontEndController, currentDisplayState) == 0xe92) ? 1
+    (offsetof(FrontEndController, lastQueuedFaceAssetIndex) == 0xe92) ? 1
                                                                    : -1];
 typedef char FrontEndControllerSceneDisplayAtE88[
     (offsetof(FrontEndController, specialEncodedText) == 0xe60 &&
-     offsetof(FrontEndController, specialDisplayStates) == 0xe88 &&
+     offsetof(FrontEndController, specialFaceAssetIndices) == 0xe88 &&
      offsetof(FrontEndController, previewTimer) == 0xea0) ? 1 : -1];
 typedef char FrontEndLifecycleReplaysAtEA8[
     (offsetof(FrontEndController, replays) == 0xea8) ? 1 : -1];
@@ -208,8 +208,8 @@ typedef char FrontEndLifecyclePendingSecondaryAt63E8[
         ? 1
         : -1];
 typedef char FrontEndControllerStateHistoryAt63B0[
-    (offsetof(FrontEndController, stateHistory) == 0x63b0 &&
-     offsetof(SceneStateHistory, count) == 0x0c) ? 1 : -1];
+    (offsetof(FrontEndController, faceAssetQueue) == 0x63b0 &&
+     offsetof(SceneFaceAssetQueue, count) == 0x0c) ? 1 : -1];
 typedef char FrontEndLifecycleChainsAt6400[
     (offsetof(FrontEndController, calcChain) == 0x6400 &&
      offsetof(FrontEndController, drawChain) == 0x6404)

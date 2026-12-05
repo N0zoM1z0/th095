@@ -44,10 +44,10 @@ static __forceinline void RefreshSelectionQueuePush(
 #include "SceneValueQueue.inl"
 #include "ScenePreviewDataQueue.inl"
 
-// Target-proven VC7.1 backing buckets keep the byte display state at EBP-1
+// Target-proven VC7.1 backing buckets keep the face index byte at EBP-1
 // and the seven dword/pointer locals at EBP-8..EBP-20. The bounded inline
 // queue helper above preserves the target's count-first evaluation order.
-#define refreshDisplayState refreshDisplayStateLocal23
+#define refreshFaceAssetIndex refreshDisplayStateLocal23
 #define refreshSelectedGroup restartCommandProcessingLocal05
 #define refreshGroupCursorIndex averagedPanLocal12
 #define refreshSelectedScene iLocal11
@@ -57,7 +57,7 @@ static __forceinline void RefreshSelectionQueuePush(
 #define refreshStateGroup preloadBufferLocal03
 void FrontEndController::RefreshSceneSelection(i32)
 {
-    i8 refreshDisplayState;
+    i8 refreshFaceAssetIndex;
     i32 refreshSelectedGroup;
     i32 refreshGroupCursorIndex;
     i32 refreshSelectedScene;
@@ -94,42 +94,43 @@ void FrontEndController::RefreshSceneSelection(i32)
         this->scenePreviewQueue.Push(0);
     }
 
-    refreshDisplayState = 0;
+    refreshFaceAssetIndex = 0;
     refreshStateGroup = this->groupCursor.current;
     if (g_ResultSaveData->IsSceneGroupUnlocked(refreshStateGroup) == 0)
     {
-        refreshDisplayState = this->specialDisplayStates[SCENE_PREVIEW_LOCKED];
+        refreshFaceAssetIndex = this->specialFaceAssetIndices[SCENE_PREVIEW_LOCKED];
     }
     else if (g_ResultSaveData->scoreEntries[g_SelectedScene->scoreEntryIndex].score == 0)
     {
         if (g_ResultSaveData->scoreEntries[g_SelectedScene->scoreEntryIndex].captureTime == 0)
         {
-            refreshDisplayState = this->specialDisplayStates[SCENE_PREVIEW_UNATTEMPTED];
+            refreshFaceAssetIndex = this->specialFaceAssetIndices[SCENE_PREVIEW_UNATTEMPTED];
         }
         else
         {
-            refreshDisplayState = this->specialDisplayStates[SCENE_PREVIEW_ATTEMPTED];
+            refreshFaceAssetIndex = this->specialFaceAssetIndices[SCENE_PREVIEW_ATTEMPTED];
         }
     }
     else if (g_ResultSaveData->scoreEntries[g_SelectedScene->scoreEntryIndex].score <
              g_SelectedScene->scoreRequirement)
     {
-        refreshDisplayState = this->specialDisplayStates[SCENE_PREVIEW_BELOW_REQUIREMENT];
+        refreshFaceAssetIndex = this->specialFaceAssetIndices[SCENE_PREVIEW_BELOW_REQUIREMENT];
     }
     else
     {
-        refreshDisplayState = g_SelectedScene->displayState;
+        refreshFaceAssetIndex = g_SelectedScene->faceAssetIndex;
     }
 
-    if (refreshDisplayState != this->currentDisplayState)
+    if (refreshFaceAssetIndex != this->lastQueuedFaceAssetIndex)
     {
-        if (this->stateHistory.count > 2)
+        // Keep the first two requests; replace the newest if all three slots are occupied.
+        if (this->faceAssetQueue.count > 2)
         {
-            this->stateHistory.count = 2;
+            this->faceAssetQueue.count = 2;
         }
-        this->stateHistory.values[this->stateHistory.count] = refreshDisplayState;
-        this->stateHistory.count++;
-        this->currentDisplayState = refreshDisplayState;
+        this->faceAssetQueue.indices[this->faceAssetQueue.count] = refreshFaceAssetIndex;
+        this->faceAssetQueue.count++;
+        this->lastQueuedFaceAssetIndex = refreshFaceAssetIndex;
         this->vmIds.SetInterrupt(0x15, 5);
         this->vmIds.SetInterrupt(0x16, 5);
     }
@@ -138,7 +139,7 @@ void FrontEndController::RefreshSceneSelection(i32)
     g_Supervisor.criticalSectionLockCounts[SUPERVISOR_LOCK_FRONT_END_DATA]--;
     this->previewTimer = 0;
 }
-#undef refreshDisplayState
+#undef refreshFaceAssetIndex
 #undef refreshSelectedGroup
 #undef refreshGroupCursorIndex
 #undef refreshSelectedScene

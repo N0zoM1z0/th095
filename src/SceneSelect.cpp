@@ -6,7 +6,7 @@ namespace th095
 
 // The target stores all 93 scene definitions contiguously at
 // 0x004A4690..0x004A57FF, followed by the twelve group pointers and counts at
-// 0x004A5800/0x004A5830.  mission.msg fills scoreRequirement, encodedTitleText, and displayState at
+// 0x004A5800/0x004A5830.  mission.msg fills scoreRequirement, encodedTitleText, and faceAssetIndex at
 // runtime; the remaining fields below are the target-observed static catalog.
 #define TH095_SCENE(scoreIndex, groupIndex, sceneIndex, stagePath, anmPath,   \
                     eclPath, bgmPath, frontScript, groupPreviewSelector,     \

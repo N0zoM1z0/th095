@@ -18,7 +18,7 @@ struct MissionMessageEntry
 {
     u16 group;
     u16 scene;
-    u8 displayState;
+    u8 faceAssetIndex;
     u8 unknown005[3];
     i32 scoreRequirement;
     u8 encodedText[1]; // Variable-length text starts here; it stays in the file buffer.

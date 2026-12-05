@@ -79,9 +79,12 @@ struct FrontEndControllerFlagBits
 typedef char FrontEndControllerFlagBitsSizeIs4[
     (sizeof(FrontEndControllerFlagBits) == 4) ? 1 : -1];
 
-struct SceneStateHistory
+enum { SCENE_FACE_NOT_QUEUED = -1 };
+
+// Signed indices for the fcNN.anm and fcNNb.anm asset pairs.
+struct SceneFaceAssetQueue
 {
-    i32 values[3];
+    i32 indices[3];
     i32 count;
 };
 

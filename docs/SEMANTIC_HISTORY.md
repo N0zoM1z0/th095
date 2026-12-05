@@ -23241,3 +23241,31 @@ resolved both RunEcl operands to their respective tables. Mapped non-resource
 sections stayed unchanged. Retail, the two rebuilt links and Clang each
 passed 94 dispatch/clear cases and eight role cases for shake, background,
 sound and laser callbacks. Evidence: `.analysis/ecl-callback-roles/`.
+
+### SEM-654 — Name the scene face asset queue
+
+Mission entry `+0x04` is a face asset index, not a general display state.
+`FrontEndController::Initialize @ 0x004456F0` copies the byte into the scene
+catalog or the fallback table. `RefreshSceneSelection @ 0x0044BBD0`
+sign-extends the selected byte into the controller's three-entry queue.
+Locked, unattempted, attempted-without-score and below-requirement cases
+select their fallback entries. A qualifying nonzero score selects the scene's
+own index. An unchanged index creates no request. A full queue retains
+its first two requests and replaces the third. Game Start resets the last
+queued index to `-1` and clears the count.
+
+`LoadSceneSelectionAssets @ 0x0044D0A0` formats `fc%.2d.anm` and
+`fc%.2db.anm` before Best Shot and thumbnail work. It pops the index even
+when the primary file is missing. A successful primary publishes both
+entries, even if the companion is missing. `UpdateSceneSelect @ 0x00447D00`
+requests both uploads to texture slots 3 and 4 when one pair remains;
+it does not test the companion pointer first. No new failure recovery or
+wire validation was added.
+
+The 22 affected translation units passed 195 strict units (136,902 bytes,
+5,289 relocations, 49 destination-checked private labels). Both normal links
+kept their mapped non-resource sections. Retail, both links and Clang each
+passed 24 mission publication/failure, 108 selection, 12 worker and eight
+upload cases. The native i386 archive probe read all 89 mission rows and
+found both texture assets for every on-disk face index (0–7). Evidence:
+`.analysis/scene-face-assets/`.

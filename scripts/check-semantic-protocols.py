@@ -2609,10 +2609,10 @@ def check_front_end_scene_queue_owner(controller_text: str | None = None) -> Non
     ]
     if actual != expected:
         fail("FrontEnd controller lost the ordered nine-queue layout")
-    for field, offset in (*queue_fields, ("stateHistory", "63b0"), ("pendingTextures", "63cc")):
+    for field, offset in (*queue_fields, ("faceAssetQueue", "63b0"), ("pendingTextures", "63cc")):
         if f"offsetof(FrontEndController, {field}) == 0x{offset}" not in owner:
             fail(f"FrontEnd controller lost the {field} offset assertion")
-    if "SceneStateHistory stateHistory;" not in owner:
+    if "SceneFaceAssetQueue faceAssetQueue;" not in owner:
         fail("FrontEnd controller lost its post-queue history")
     if "FrontEndPendingTextureData pendingTextures;" not in owner:
         fail("FrontEnd controller lost its pending texture storage")
@@ -2641,8 +2641,8 @@ def check_front_end_scene_queue_owner(controller_text: str | None = None) -> Non
         "WriteSceneQueueWord32(this->selectionQueue.words[SCENE_QUEUE_COUNT_WORD].value, 0);",
         "WriteSceneQueueWord32(this->loadedSceneQueue.words[SCENE_QUEUE_COUNT_WORD].value, 0);",
         "this->pendingTextures.count = 0;",
-        "this->stateHistory.count = 0;",
-        "this->currentDisplayState = -1;",
+        "this->faceAssetQueue.count = 0;",
+        "this->lastQueuedFaceAssetIndex = SCENE_FACE_NOT_QUEUED;",
     )
     positions = [controller.find(marker) for marker in sequence]
     if any(position < 0 for position in positions) or positions != sorted(positions):

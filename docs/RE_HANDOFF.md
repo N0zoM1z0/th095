@@ -1,11 +1,12 @@
 # TH095 reconstruction handoff
 
 Continue on `semantic-readable`. The latest accepted source batch is
-[SEM-653](SEMANTIC_HISTORY.md#sem-653--name-all-extended-ecl-callback-roles).
-All 22 extended ECL callbacks have role names. Their strict comparisons,
-both link orders, Clang and all-selector dispatch checks passed.
-[SEM-652](SEMANTIC_HISTORY.md#sem-652--name-the-replay-container-and-user-chunks)
-verified the preceding replay container batch.
+[SEM-654](SEMANTIC_HISTORY.md#sem-654--name-the-scene-face-asset-queue).
+Scene Select now names the face index from `mission.msg` through the
+request queue and paired texture loader. Affected strict units, both
+link orders, Clang, the focused runtime cases and native archive check
+passed. The preceding batch verified the complete
+[extended ECL callback table](SEMANTIC_HISTORY.md#sem-653--name-all-extended-ecl-callback-roles).
 
 Use only Japanese TH095 v1.02a at `resources/th095.exe`, pinned by
 `config/target.toml`, and [Factory's runtime](SHARED_TOOLS.md) with VC7.1
@@ -65,8 +66,8 @@ consumers. Get live coverage from
 ## Retained local inputs
 
 - Current normal PE/map pairs:
-  `build/position-independence/ecl-callback-roles/{regular,reordered}/`.
-  `.analysis/ecl-callback-roles/check.py` layers changed objects over
+  `build/position-independence/scene-face-assets/{regular,reordered}/`.
+  `.analysis/scene-face-assets/check.py` layers changed objects over
   the accepted checkpoints. A bare base `build-whole.py --link-only` does
   not apply those layers. If caches are absent, build a fresh normal object
   set under the caps. The current Clang PE/map is in `build/modern-win32/`.
