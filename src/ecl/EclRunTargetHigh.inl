@@ -244,7 +244,7 @@ enter_registered_subroutine:
         if (enemy->life > 0)
         {
             SpawnAtOffsetOperands packet;
-            PhotoEnemyView *spawned;
+            PhotoEnemy *spawned;
             {
                 Float3 position;
                 memcpy(&packet, instruction->operands, sizeof(packet));
@@ -268,7 +268,7 @@ enter_registered_subroutine:
         break;
 
     case ECL_OPCODE_RESET_NON_PHOTO_TARGETS:
-        PhotoEnemyManagerView::ResetNonPhotoTargets(g_PhotoEnemyManager);
+        PhotoEnemyManager::ResetNonPhotoTargets(g_PhotoEnemyManager);
         break;
 
     case ECL_OPCODE_QUEUE_ENEMY_VM_INTERRUPT:

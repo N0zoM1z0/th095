@@ -3225,35 +3225,35 @@ def check_photo_enemy_owner() -> None:
         fail("canonical PhotoEnemyControl.hpp must be profile-independent")
     if any(name in manager for name in PROFILE_NAMES):
         fail("canonical PhotoEnemyManager.hpp must not select a build-profile layout")
-    if len(re.findall(r"\bstruct\s+PhotoEnemyView\s*\{", element)) != 1:
+    if len(re.findall(r"\bstruct\s+PhotoEnemy\s*\{", element)) != 1:
         fail("PhotoEnemy.hpp must define exactly one canonical compact enemy owner")
-    if len(re.findall(r"\bstruct\s+PhotoEnemyManagerView\s*\{", manager)) != 1:
+    if len(re.findall(r"\bstruct\s+PhotoEnemyManager\s*\{", manager)) != 1:
         fail("PhotoEnemyManagerLayout.hpp must define exactly one canonical EnemyInf owner")
-    if "extern PhotoEnemyManagerView *g_PhotoEnemyManager;" not in manager:
+    if "extern PhotoEnemyManager *g_PhotoEnemyManager;" not in manager:
         fail("EnemyInf layout must declare the shared manager slot")
     required_element_layout = (
-        "sizeof(PhotoEnemyView) == 0x4cc0",
+        "sizeof(PhotoEnemy) == 0x4cc0",
         "PhotoEnemyPositionAt28A0",
-        "offsetof(PhotoEnemyView, position) == 0x28a0",
-        "offsetof(PhotoEnemyView, worldPosition) == 0x28f4",
+        "offsetof(PhotoEnemy, position) == 0x28a0",
+        "offsetof(PhotoEnemy, worldPosition) == 0x28f4",
         "PhotoEnemyMovementAt2900",
-        "offsetof(PhotoEnemyView, movementAngle) == 0x2900",
-        "offsetof(PhotoEnemyView, speed) == 0x2914",
-        "offsetof(PhotoEnemyView, life) == 0x2958",
-        "offsetof(PhotoEnemyView, score) == 0x2964",
-        "offsetof(PhotoEnemyView, eclTimer) == 0x296c",
+        "offsetof(PhotoEnemy, movementAngle) == 0x2900",
+        "offsetof(PhotoEnemy, speed) == 0x2914",
+        "offsetof(PhotoEnemy, life) == 0x2958",
+        "offsetof(PhotoEnemy, score) == 0x2964",
+        "offsetof(PhotoEnemy, eclTimer) == 0x296c",
         "PhotoEnemyEclTimerCurrentAt2974",
-        "offsetof(PhotoEnemyView, itemDropType) == 0x2bd8",
-        "offsetof(PhotoEnemyView, photoTargetSlot) == 0x2be5",
-        "offsetof(PhotoEnemyView, eclSchedule) == 0x2c54",
-        "offsetof(PhotoEnemyView, unknown2c50) == 0x2c50",
+        "offsetof(PhotoEnemy, itemDropType) == 0x2bd8",
+        "offsetof(PhotoEnemy, photoTargetSlot) == 0x2be5",
+        "offsetof(PhotoEnemy, eclSchedule) == 0x2c54",
+        "offsetof(PhotoEnemy, unknown2c50) == 0x2c50",
         "PhotoEnemyFlagsAt2BF4",
-        "offsetof(PhotoEnemyView, flags1) == 0x2bf4",
-        "offsetof(PhotoEnemyView, flags2) == 0x2bf8",
+        "offsetof(PhotoEnemy, flags1) == 0x2bf4",
+        "offsetof(PhotoEnemy, flags2) == 0x2bf8",
         "PhotoEnemyChildEclBlocksAt2CAC",
-        "offsetof(PhotoEnemyView, childEclBlocks) == 0x2cac",
+        "offsetof(PhotoEnemy, childEclBlocks) == 0x2cac",
         "PhotoEnemyAttachedVmAt4CBC",
-        "offsetof(PhotoEnemyView, attachedVmId) == 0x4cbc",
+        "offsetof(PhotoEnemy, attachedVmId) == 0x4cbc",
     )
     for fact in required_element_layout:
         if fact not in element:
@@ -3264,25 +3264,26 @@ def check_photo_enemy_owner() -> None:
         fail("PhotoEnemy.hpp must not import the complete BulletInf owner")
 
     required_manager_layout = (
-        "offsetof(PhotoEnemyManagerView, timelines) == 0x4cc0",
-        "offsetof(PhotoEnemyManagerView, drawGroupHeads) == 0x4dc0",
+        "offsetof(PhotoEnemyManager, timelines) == 0x4cc0",
+        "offsetof(PhotoEnemyManager, drawGroupHeads) == 0x4dc0",
         "PhotoEnemyManagerEclManagerAt4DF4",
-        "offsetof(PhotoEnemyManagerView, eclManager) == 0x4df4",
-        "offsetof(PhotoEnemyManagerView, enemyAnm) == 0x4df8",
-        "offsetof(PhotoEnemyManagerView, unknown4dfc) == 0x4dfc",
-        "offsetof(PhotoEnemyManagerView, enemyPool) == 0x4e00",
+        "offsetof(PhotoEnemyManager, eclManager) == 0x4df4",
+        "offsetof(PhotoEnemyManager, enemyAnm) == 0x4df8",
+        "offsetof(PhotoEnemyManager, unknown4dfc) == 0x4dfc",
+        "offsetof(PhotoEnemyManager, enemyPool) == 0x4e00",
         "PhotoEnemyManagerPhotoTargetsAt26AE00",
-        "offsetof(PhotoEnemyManagerView, photoTargets) == 0x26ae00",
-        "offsetof(PhotoEnemyManagerView, calcChain) == 0x26ae20",
-        "offsetof(PhotoEnemyManagerView, eclPhotoCardSession) == 0x26ae28",
-        "sizeof(PhotoEnemyManagerView) == 0x26ae30",
+        "offsetof(PhotoEnemyManager, photoTargets) == 0x26ae00",
+        "offsetof(PhotoEnemyManager, calcChain) == 0x26ae20",
+        "offsetof(PhotoEnemyManager, eclPhotoCardSession) == 0x26ae28",
+        "sizeof(PhotoEnemyManager) == 0x26ae30",
     )
     for fact in required_manager_layout:
         if fact not in manager:
             fail(f"canonical EnemyInf layout lost assertion: {fact}")
-    if "PhotoEnemyView spawnTemplate" not in manager:
+    if "PhotoEnemy spawnTemplate" not in manager:
         fail("EnemyInf must embed the canonical compact spawn template directly")
-    if "PhotoEnemyView enemyPool[128]" not in manager:
+    if ("PHOTO_ENEMY_POOL_CAPACITY = 128" not in manager or
+            "PhotoEnemy enemyPool[PHOTO_ENEMY_POOL_CAPACITY]" not in manager):
         fail("EnemyInf must embed the canonical 128-element pool directly")
     if "PhotoEnemySlotStorage" in manager or "PhotoEnemySlotStorage" in element:
         fail("retired raw PhotoEnemySlotStorage must not be restored")
@@ -3325,9 +3326,9 @@ def check_photo_enemy_owner() -> None:
         if not any(f'{name}"' in text for name in (
             "PhotoEnemy.hpp", "PhotoEnemyManager.hpp", "PhotoEnemyLayout.hpp"
         )):
-            fail(f"{path.relative_to(SRC)} must consume canonical PhotoEnemyView")
-        if re.search(r"\bstruct\s+PhotoEnemyView\s*\{", text):
-            fail(f"{path.relative_to(SRC)} must not redefine PhotoEnemyView")
+            fail(f"{path.relative_to(SRC)} must consume canonical PhotoEnemy")
+        if re.search(r"\bstruct\s+PhotoEnemy\s*\{", text):
+            fail(f"{path.relative_to(SRC)} must not redefine PhotoEnemy")
 
     camera = (SRC / "PhotoCamera.cpp").read_text(encoding="utf-8")
     runtime = (SRC / "PhotoRuntime.cpp").read_text(encoding="utf-8")
@@ -3353,7 +3354,7 @@ def check_photo_enemy_owner() -> None:
                 )
     if "g_PhotoEnemyManager->photoTargets" not in camera:
         fail("PhotoCamera must consume canonical EnemyInf photoTargets")
-    if "int PhotoEnemyManagerView::CountPhotoTargets(" not in runtime:
+    if "int PhotoEnemyManager::CountPhotoTargets(" not in runtime:
         fail("PhotoRuntime must define CountPhotoTargets on canonical EnemyInf")
     if "&this->enemyPool[0]" not in runtime:
         fail("PhotoRuntime CountPhotoTargets must scan canonical EnemyInf enemyPool")
@@ -3372,15 +3373,15 @@ def check_photo_enemy_owner() -> None:
                 f"{path.relative_to(ROOT)} restored the retired PhotoRuntimeView ABI"
             )
     for symbol in (
-        "?g_PhotoEnemyManager@th095@@3PAUPhotoEnemyManagerView@1@A",
-        "?CountPhotoTargets@PhotoEnemyManagerView@th095@@QAEHPBUFloat3@2@0@Z",
+        "?g_PhotoEnemyManager@th095@@3PAUPhotoEnemyManager@1@A",
+        "?CountPhotoTargets@PhotoEnemyManager@th095@@QAEHPBUFloat3@2@0@Z",
     ):
         if symbol not in manifest:
             fail(f"exact-unit manifest lost canonical EnemyInf ABI: {symbol}")
 
     extended = (SRC / "EclExtended.cpp").read_text(encoding="utf-8")
     callback_type = (SRC / "ecl" / "EclCallback.hpp").read_text(encoding="utf-8")
-    if "PhotoEnemyView *enemy, EclRawInstruction *instruction" not in callback_type:
+    if "PhotoEnemy *enemy, EclRawInstruction *instruction" not in callback_type:
         fail("ECL extension callbacks must receive the compact enemy")
     if "EclExtendedCallback g_EclExtendedCallbacks[22] = {" not in extended:
         fail("EclExtended.cpp must define the 22-entry callback table")
@@ -3397,10 +3398,10 @@ def check_photo_enemy_owner() -> None:
             fail(f"EclExtended lost canonical movement-control binding: {fact}")
 
     movement = (SRC / "EnemyMovement.cpp").read_text(encoding="utf-8")
-    if "void PhotoEnemyView::UpdateMovement()" not in movement:
+    if "void PhotoEnemy::UpdateMovement()" not in movement:
         fail("EnemyMovement must implement movement on the compact enemy")
     for retired in (
-        "struct Enemy : PhotoEnemyView", "u8 prefix[0x28a0]",
+        "struct Enemy : PhotoEnemy", "u8 prefix[0x28a0]",
         "MovementModeProbe", "MovementEasingProbe",
     ):
         if retired in movement:
@@ -3439,7 +3440,7 @@ def check_photo_enemy_owner() -> None:
             fail(f"{path.relative_to(SRC)} bypasses the shared runtime operand path")
 
     ecl_run = (SRC / "ecl" / "EclRun.cpp").read_text(encoding="utf-8")
-    if "PhotoEnemyEclManagerView::RunEcl(PhotoEnemyView *enemy)" not in ecl_run:
+    if "PhotoEnemyEclManagerView::RunEcl(PhotoEnemy *enemy)" not in ecl_run:
         fail("RunEcl must dispatch on the compact enemy")
     if "EclEnemyAnmRuntimeView" in ecl_run:
         fail("EclRun restored the retired normal +0x4DF8 projection")
@@ -3997,10 +3998,10 @@ def check_ecl_comparison_dispatch() -> None:
 
 def check_ecl_resolver_owner() -> None:
     for filename, signature in (
-        ("EclOperandsInt.cpp", "ResolveInt(PhotoEnemyView *enemy"),
-        ("EclOperandsIntLValue.cpp", "PhotoEnemyView *enemy, i32 *operand"),
-        ("EclOperandsFloatLValue.cpp", "PhotoEnemyView *enemy, f32 *operand"),
-        ("EclOperandsFloat.cpp", "PhotoEnemyView::ResolveFloat(f32 operand)"),
+        ("EclOperandsInt.cpp", "ResolveInt(PhotoEnemy *enemy"),
+        ("EclOperandsIntLValue.cpp", "PhotoEnemy *enemy, i32 *operand"),
+        ("EclOperandsFloatLValue.cpp", "PhotoEnemy *enemy, f32 *operand"),
+        ("EclOperandsFloat.cpp", "PhotoEnemy::ResolveFloat(f32 operand)"),
     ):
         source = (SRC / filename).read_text(encoding="utf-8")
         if signature not in source:

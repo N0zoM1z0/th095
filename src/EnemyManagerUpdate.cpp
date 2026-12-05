@@ -15,8 +15,8 @@ namespace th095
 
 Float3 *__fastcall PhotoToScreen(Float3 *output, const Float3 *position);
 
-struct PhotoEnemyView;
-struct PhotoEnemyManagerView;
+struct PhotoEnemy;
+struct PhotoEnemyManager;
 
 EnemyEclContext::EnemyEclContext()
 {
@@ -82,10 +82,10 @@ i32 PhotoEnemyEclManagerView::InitializeContext(
     return ZUN_SUCCESS;
 }
 
-PhotoEnemyManagerView *g_PhotoEnemyManager; // Retail 0x004BDDC0
+PhotoEnemyManager *g_PhotoEnemyManager; // Retail 0x004BDDC0
 extern f32 g_AnmGameSpeed;
 
-PhotoEnemyView::PhotoEnemyView()
+PhotoEnemy::PhotoEnemy()
 {
     // The target's VC7.1 constructor frame retains two unconsumed local slots.
     i32 unconsumedConstructorLocals[2];
@@ -94,7 +94,7 @@ PhotoEnemyView::PhotoEnemyView()
 #if defined(TH095_MATCH_EXACT) || defined(DIFFBUILD)
 #include "EnemyTimelineConstructorEmission.inl"
 #else
-PhotoEnemyTimelineView::PhotoEnemyTimelineView()
+PhotoEnemyTimeline::PhotoEnemyTimeline()
 {
 }
 #endif
@@ -178,10 +178,10 @@ struct PhotoEnemyTimelineWaitArgs
 };
 
 #pragma var_order(i, enemy, this)
-PhotoEnemyManagerView::PhotoEnemyManagerView()
+PhotoEnemyManager::PhotoEnemyManager()
 {
     i32 i;
-    PhotoEnemyView *enemy;
+    PhotoEnemy *enemy;
 
     utils::DebugPrint("initialize EnemyCtrlInf\n");
     memset(this, 0, sizeof(*this));
@@ -244,7 +244,7 @@ PhotoEnemyManagerView::PhotoEnemyManagerView()
     enemy->stateTimer = 0;
 }
 
-i32 PhotoEnemyManagerView::LoadResources()
+ZunResult PhotoEnemyManager::LoadResources()
 {
     this->enemyAnm =
         g_AnmManager->PreloadAnm(8, g_SelectedScene->enemyAnmPath);
@@ -275,20 +275,20 @@ i32 PhotoEnemyManagerView::LoadResources()
 }
 
 static __forceinline void FreePhotoEnemyChildEclBlock(
-    PhotoEnemyView *enemy, i32 argumentIndex)
+    PhotoEnemy *enemy, i32 argumentIndex)
 {
     void *argument = enemy->childEclBlocks[argumentIndex];
     free(argument);
 }
 
-PhotoEnemyManagerView::~PhotoEnemyManagerView()
+PhotoEnemyManager::~PhotoEnemyManager()
 {
     utils::DebugPrint("shutdown EnemyCtrlInf\n");
     g_Chain.Cut(this->calcChain);
     g_Chain.Cut(this->drawChain);
 
-    PhotoEnemyView *enemy = &this->enemyPool[0];
-    for (i32 enemyIndex = 0; enemyIndex < 128; ++enemyIndex, ++enemy)
+    PhotoEnemy *enemy = &this->enemyPool[0];
+    for (i32 enemyIndex = 0; enemyIndex < PHOTO_ENEMY_POOL_CAPACITY; ++enemyIndex, ++enemy)
     {
         for (i32 argumentIndex = 0; argumentIndex < 16; ++argumentIndex)
         {
@@ -317,9 +317,9 @@ PhotoEnemyManagerView::~PhotoEnemyManagerView()
     g_PhotoEnemyManager = NULL;
 }
 
-void PhotoEnemyManagerView::Destroy()
+void PhotoEnemyManager::Destroy()
 {
-    PhotoEnemyManagerView *enemyManager = this;
+    PhotoEnemyManager *enemyManager = this;
     if (enemyManager != NULL)
     {
         delete enemyManager;
@@ -330,7 +330,7 @@ void PhotoEnemyManagerView::Destroy()
 // FUNCTION: TH095 0x004163F0.
 // Timeline records carry opcode-specific payloads immediately after the header.
 // The extended spawn keeps its three live locals together for VC7.1.
-void PhotoEnemyTimelineView::Run()
+void PhotoEnemyTimeline::Run()
 {
     u32 mirrorMovementX = 0;
 
@@ -382,7 +382,7 @@ void PhotoEnemyTimelineView::Run()
                 struct SpecialSpawnLocals
                 {
                     Float3 position;
-                    PhotoEnemyView *enemy;
+                    PhotoEnemy *enemy;
                     const PhotoEnemyTimelineExtendedSpawnArgs *args;
                 } locals;
                 locals.args = reinterpret_cast<const PhotoEnemyTimelineExtendedSpawnArgs *>(
@@ -469,7 +469,7 @@ finish:
     this->timer.Tick();
 }
 
-PhotoEnemyView *PhotoEnemyManagerView::Spawn(
+PhotoEnemy *PhotoEnemyManager::Spawn(
     i32 subroutineId,
     const Float3 *position,
     i32 life,
@@ -478,10 +478,10 @@ PhotoEnemyView *PhotoEnemyManagerView::Spawn(
     u32 mirrorMovementX)
 {
     i32 enemyIndex;
-    PhotoEnemyView *enemy;
+    PhotoEnemy *enemy;
 
     enemy = &this->enemyPool[0];
-    for (enemyIndex = 0; enemyIndex < 128; ++enemyIndex, ++enemy)
+    for (enemyIndex = 0; enemyIndex < PHOTO_ENEMY_POOL_CAPACITY; ++enemyIndex, ++enemy)
     {
         if (enemy->control.active != 0)
         {
@@ -503,7 +503,7 @@ PhotoEnemyView *PhotoEnemyManagerView::Spawn(
             TH095_LEGACY_ZUN_ERROR)
         {
             enemy->Deactivate();
-            enemyIndex = 128;
+            enemyIndex = PHOTO_ENEMY_POOL_CAPACITY;
         }
         else
         {
@@ -521,7 +521,7 @@ PhotoEnemyView *PhotoEnemyManagerView::Spawn(
     return enemy;
 }
 
-PhotoEnemyView *PhotoEnemyManagerView::SpawnWithContext(
+PhotoEnemy *PhotoEnemyManager::SpawnWithContext(
     i32 subroutineId,
     const Float3 *position,
     i32 life,
@@ -530,10 +530,10 @@ PhotoEnemyView *PhotoEnemyManagerView::SpawnWithContext(
     const EclScriptState *scriptState)
 {
     i32 enemyIndex;
-    PhotoEnemyView *enemy;
+    PhotoEnemy *enemy;
 
     enemy = &this->enemyPool[0];
-    for (enemyIndex = 0; enemyIndex < 128; ++enemyIndex, ++enemy)
+    for (enemyIndex = 0; enemyIndex < PHOTO_ENEMY_POOL_CAPACITY; ++enemyIndex, ++enemy)
     {
         if (enemy->control.active != 0)
         {
@@ -555,7 +555,7 @@ PhotoEnemyView *PhotoEnemyManagerView::SpawnWithContext(
             TH095_LEGACY_ZUN_ERROR)
         {
             enemy->Deactivate();
-            enemyIndex = 128;
+            enemyIndex = PHOTO_ENEMY_POOL_CAPACITY;
         }
         else
         {
@@ -604,17 +604,17 @@ static __forceinline void ResetPhotoEnemyAnmVmId(AnmVmId *id)
 // be attributed more narrowly: placing the same target-attested 0x20 phase on
 // Integrate, Clamp, immediately before Clamp, or the pair is byte-identical.
 // The size is strict: 0x1C/0x24 controls miss 60 comparable bytes.
-static __forceinline void PhotoEnemyMovementPhase(PhotoEnemyView *enemy)
+static __forceinline void PhotoEnemyMovementPhase(PhotoEnemy *enemy)
 {
     u8 compilerStorage[0x20];
     enemy->IntegrateMovement();
     enemy->ClampPosition();
 }
 
-i32 __fastcall PhotoEnemyManagerView::OnUpdate(
-    PhotoEnemyManagerView *enemyManager)
+ChainCallbackResult __fastcall PhotoEnemyManager::OnUpdate(
+    PhotoEnemyManager *enemyManager)
 {
-    PhotoEnemyView *enemy = &enemyManager->enemyPool[0];
+    PhotoEnemy *enemy = &enemyManager->enemyPool[0];
 
     for (i32 timelineIndex = 0;
          timelineIndex < enemyManager->eclManager->eclFile->timelineCount;
@@ -634,14 +634,14 @@ i32 __fastcall PhotoEnemyManagerView::OnUpdate(
     enemyManager->drawGroupHeads[1] = NULL;
     enemyManager->drawGroupHeads[0] = NULL;
 
-    PhotoEnemyView *drawGroupTails[4];
+    PhotoEnemy *drawGroupTails[4];
     drawGroupTails[3] = NULL;
     drawGroupTails[2] = drawGroupTails[3];
     drawGroupTails[1] = drawGroupTails[2];
     drawGroupTails[0] = drawGroupTails[1];
 
     for (i32 enemyIndex = 0;
-         enemyIndex < 128;
+         enemyIndex < PHOTO_ENEMY_POOL_CAPACITY;
          ++enemyIndex, ++enemy)
     {
         if (enemy->control.active == 0)
@@ -819,10 +819,10 @@ i32 __fastcall PhotoEnemyManagerView::OnUpdate(
         enemy->eclTimer.Tick();
     }
 
-    return 1;
+    return CHAIN_CALLBACK_RESULT_CONTINUE;
 }
 
-void PhotoEnemyView::IntegrateMovement()
+void PhotoEnemy::IntegrateMovement()
 {
     this->positionDelta = this->position - this->previousPosition;
     this->previousPosition = this->position;
@@ -839,7 +839,7 @@ void PhotoEnemyView::IntegrateMovement()
     this->position.z += g_AnmGameSpeed * this->velocity.z;
 }
 
-void PhotoEnemyView::ClampPosition()
+void PhotoEnemy::ClampPosition()
 {
     if (this->control.clampToMovementBounds != 0)
     {
@@ -863,7 +863,7 @@ void PhotoEnemyView::ClampPosition()
     }
 }
 
-void PhotoEnemyView::UpdatePhotoMarkerPulse()
+void PhotoEnemy::UpdatePhotoMarkerPulse()
 {
     if (this->secondaryControl.showPhotoMarker != 0)
     {
@@ -875,17 +875,17 @@ void PhotoEnemyView::UpdatePhotoMarkerPulse()
     }
 }
 
-void PhotoEnemyView::RestartEcl()
+void PhotoEnemy::RestartEcl()
 {
     g_PhotoEnemyManager->eclManager->InitializeContext(
         &this->mainEclContext,
         this->eclSubroutineIds[30]);
 }
 
-void __fastcall PhotoEnemyManagerView::ResetNonPhotoTargets(
-    PhotoEnemyManagerView *enemyManager)
+void __fastcall PhotoEnemyManager::ResetNonPhotoTargets(
+    PhotoEnemyManager *enemyManager)
 {
-    for (i32 enemyIndex = 0; enemyIndex < 128; ++enemyIndex)
+    for (i32 enemyIndex = 0; enemyIndex < PHOTO_ENEMY_POOL_CAPACITY; ++enemyIndex)
     {
         if (enemyManager->enemyPool[enemyIndex].control.photoTarget == 0)
         {
@@ -894,8 +894,8 @@ void __fastcall PhotoEnemyManagerView::ResetNonPhotoTargets(
     }
 }
 
-void __fastcall PhotoEnemyManagerView::RestartPhotoTargetEcls(
-    PhotoEnemyManagerView *enemyManager)
+void __fastcall PhotoEnemyManager::RestartPhotoTargetEcls(
+    PhotoEnemyManager *enemyManager)
 {
     for (i32 targetIndex = 0; targetIndex < 8; ++targetIndex)
     {
@@ -906,10 +906,10 @@ void __fastcall PhotoEnemyManagerView::RestartPhotoTargetEcls(
     }
 }
 
-void __fastcall PhotoEnemyManagerView::ResetNonPhotoTargetsAndPhotoTargetEcls(
-    PhotoEnemyManagerView *enemyManager)
+void __fastcall PhotoEnemyManager::ResetNonPhotoTargetsAndPhotoTargetEcls(
+    PhotoEnemyManager *enemyManager)
 {
-    for (i32 enemyIndex = 0; enemyIndex < 128; ++enemyIndex)
+    for (i32 enemyIndex = 0; enemyIndex < PHOTO_ENEMY_POOL_CAPACITY; ++enemyIndex)
     {
         if (enemyManager->enemyPool[enemyIndex].control.photoTarget == 0)
         {
@@ -929,7 +929,7 @@ void __fastcall PhotoEnemyManagerView::ResetNonPhotoTargetsAndPhotoTargetEcls(
     }
 }
 
-void PhotoEnemyView::Deactivate()
+void PhotoEnemy::Deactivate()
 {
     i32 argumentIndex;
     i32 pulseVmId = this->photoPulseVmId.value;
@@ -963,7 +963,7 @@ void PhotoEnemyView::Deactivate()
 #define scheduledArgumentIndex restartCommandProcessingLocal05
 #define scheduledCurrentPhoto averagedPanLocal12
 
-i32 PhotoEnemyView::UpdateScheduledEclCalls()
+i32 PhotoEnemy::UpdateScheduledEclCalls()
 {
     i32 activeScheduleCount = 0;
     for (i32 scheduleIndex = 0; scheduleIndex < PHOTO_ENEMY_SCHEDULE_SLOT_COUNT; ++scheduleIndex)

@@ -174,7 +174,7 @@ ChainCallbackResult PhotoGameTask::Update()
 
         if (this->completion.timer <= 0)
         {
-            PhotoEnemyManagerView::RestartPhotoTargetEcls(g_PhotoEnemyManager);
+            PhotoEnemyManager::RestartPhotoTargetEcls(g_PhotoEnemyManager);
         }
     }
 
@@ -427,7 +427,7 @@ i32 PhotoGameTask::InitializeSubsystems()
     {
         return ZUN_ERROR;
     }
-    this->enemies = PhotoEnemyManagerView::Create();
+    this->enemies = PhotoEnemyManager::Create();
     if (this->enemies == NULL)
     {
         return ZUN_ERROR;

@@ -58,7 +58,7 @@ static __forceinline void FinalizeExtendedBulletAfterExecute(
 
 // ECL extended callback table entry 0 @ 0x00413380.
 void __fastcall SpawnDeathPhotoVms(
-    PhotoEnemyView *enemy, EclRawInstruction *instruction)
+    PhotoEnemy *enemy, EclRawInstruction *instruction)
 {
     g_PhotoBulletManager->bulletAnm->CreateVmAtWorld(0x123, &enemy->position);
     for (i32 i = 0; i < 32; ++i)
@@ -69,7 +69,7 @@ void __fastcall SpawnDeathPhotoVms(
 
 // ECL extended callback table entry 6 @ 0x00413AA0.
 void __fastcall UpdatePlayerProximityAndMarker(
-    PhotoEnemyView *enemy, EclRawInstruction *instruction)
+    PhotoEnemy *enemy, EclRawInstruction *instruction)
 {
     struct ProximityLocals
     {
@@ -101,7 +101,7 @@ void __fastcall UpdatePlayerProximityAndMarker(
 
 // ECL extended callback table entry 9 @ 0x00413DA0.
 void __fastcall DispatchContextValues(
-    PhotoEnemyView *enemy, EclRawInstruction *instruction)
+    PhotoEnemy *enemy, EclRawInstruction *instruction)
 {
     ScreenEffect::RegisterChain(
         SCREEN_EFFECT_SHAKE_ENVELOPE,
@@ -114,14 +114,14 @@ void __fastcall DispatchContextValues(
 
 // ECL extended callback table entry 11 @ 0x00413F90.
 void __fastcall PublishGameSpeed(
-    PhotoEnemyView *enemy, EclRawInstruction *instruction)
+    PhotoEnemy *enemy, EclRawInstruction *instruction)
 {
     g_AnmGameSpeed = enemy->activeEclContext->scriptState.floatVariables[7];
 }
 
 // ECL extended callback table entry 12 @ 0x00413FC0.
 void __fastcall SetBackgroundVmsState2(
-    PhotoEnemyView *enemy, EclRawInstruction *instruction)
+    PhotoEnemy *enemy, EclRawInstruction *instruction)
 {
     AnmVm *secondVm;
     AnmVm *firstVm;
@@ -135,7 +135,7 @@ void __fastcall SetBackgroundVmsState2(
 
 // ECL extended callback table entry 13 @ 0x00414020.
 void __fastcall SetBackgroundVmsState3(
-    PhotoEnemyView *enemy, EclRawInstruction *instruction)
+    PhotoEnemy *enemy, EclRawInstruction *instruction)
 {
     AnmVm *secondVm;
     AnmVm *firstVm;
@@ -150,21 +150,21 @@ void __fastcall SetBackgroundVmsState3(
 
 // ECL extended callback table entry 15 @ 0x00414230.
 void __fastcall SetPhotoFlag200(
-    PhotoEnemyView *enemy, EclRawInstruction *instruction)
+    PhotoEnemy *enemy, EclRawInstruction *instruction)
 {
     g_ActivePhotoGameTask->photoSoundSuppressed = 1;
 }
 
 // ECL extended callback table entry 16 @ 0x00414260.
 void __fastcall ClearPhotoFlag200(
-    PhotoEnemyView *enemy, EclRawInstruction *instruction)
+    PhotoEnemy *enemy, EclRawInstruction *instruction)
 {
     g_ActivePhotoGameTask->photoSoundSuppressed = 0;
 }
 
 // ECL extended callback table entry 18 @ 0x00414430.
 void __fastcall EnablePhotoTransition(
-    PhotoEnemyView *enemy, EclRawInstruction *instruction)
+    PhotoEnemy *enemy, EclRawInstruction *instruction)
 {
     AnmVm *secondVm;
     AnmVm *firstVm;
@@ -183,7 +183,7 @@ void __fastcall EnablePhotoTransition(
 
 // ECL extended callback table entry 19 @ 0x004144E0.
 void __fastcall DisablePhotoTransition(
-    PhotoEnemyView *enemy, EclRawInstruction *instruction)
+    PhotoEnemy *enemy, EclRawInstruction *instruction)
 {
     AnmVm *secondVm;
     AnmVm *firstVm;
@@ -201,7 +201,7 @@ void __fastcall DisablePhotoTransition(
 
 // ECL extended callback table entry 21 @ 0x00414930.
 void __fastcall ResetOwnedBulletMotion(
-    PhotoEnemyView *enemy, EclRawInstruction *instruction)
+    PhotoEnemy *enemy, EclRawInstruction *instruction)
 {
     PhotoBullet *bullet = g_PhotoBulletManager->bullets;
     for (i32 i = 0; i < PHOTO_BULLET_POOL_CAPACITY; ++i, ++bullet)
@@ -222,7 +222,7 @@ void __fastcall ResetOwnedBulletMotion(
 
 // ECL extended callback table entry 5 @ 0x00413990.
 void __fastcall FadeOwnedCapturedBullets(
-    PhotoEnemyView *enemy, EclRawInstruction *instruction)
+    PhotoEnemy *enemy, EclRawInstruction *instruction)
 {
     struct FadeLocals
     {
@@ -267,7 +267,7 @@ void __fastcall FadeOwnedCapturedBullets(
 // ECL extended callback table entry 7 @ 0x00413B90.
 // One real 12-byte vector local is reused: first as the 24px direction
 // offset, then as the projected first-marker position.
-void __fastcall UpdateEnemyMarkerVms(PhotoEnemyView *enemy, EclRawInstruction *instruction)
+void __fastcall UpdateEnemyMarkerVms(PhotoEnemy *enemy, EclRawInstruction *instruction)
 {
     Float3 position;
     AnmVm *firstVm;
@@ -292,7 +292,7 @@ void __fastcall UpdateEnemyMarkerVms(PhotoEnemyView *enemy, EclRawInstruction *i
 
 // ECL extended callback table entry 8 @ 0x00413CF0.
 void __fastcall SpawnEnemyMarkerVm(
-    PhotoEnemyView *enemy, EclRawInstruction *instruction)
+    PhotoEnemy *enemy, EclRawInstruction *instruction)
 {
     AnmVmId markerHandle = g_PhotoEnemyManager->enemyAnm->CreateVmAtWorld(
         enemy->activeEclContext->scriptState.extraIntVariables[2],
@@ -311,7 +311,7 @@ static __forceinline i32 ExtendedCameraIsCharging(
 
 // ECL extended callback table entry 20 @ 0x00414580.
 void __fastcall RunPhotoTransition(
-    PhotoEnemyView *enemy, EclRawInstruction *instruction)
+    PhotoEnemy *enemy, EclRawInstruction *instruction)
 {
     struct TransitionLocals
     {
@@ -451,7 +451,7 @@ static __forceinline void FindSpawnedExtendedEffect(ExtendedEffectCallbackLocals
 }
 
 // ECL extended callback table entry 10 @ 0x00413DF0.
-void __fastcall Callback10(PhotoEnemyView *enemy, EclRawInstruction *instruction)
+void __fastcall Callback10(PhotoEnemy *enemy, EclRawInstruction *instruction)
 {
     ExtendedEffectCallbackLocals locals;
 
@@ -483,7 +483,7 @@ void __fastcall Callback10(PhotoEnemyView *enemy, EclRawInstruction *instruction
 
 
 // ECL extended callback table entry 14 @ 0x00414090.
-void __fastcall Callback14(PhotoEnemyView *enemy, EclRawInstruction *instruction)
+void __fastcall Callback14(PhotoEnemy *enemy, EclRawInstruction *instruction)
 {
     ExtendedEffectCallbackLocals locals;
 
@@ -515,7 +515,7 @@ void __fastcall Callback14(PhotoEnemyView *enemy, EclRawInstruction *instruction
 
 
 // ECL extended callback table entry 17 @ 0x00414290.
-void __fastcall Callback17(PhotoEnemyView *enemy, EclRawInstruction *instruction)
+void __fastcall Callback17(PhotoEnemy *enemy, EclRawInstruction *instruction)
 {
     ExtendedEffectCallbackLocals locals;
 
@@ -579,7 +579,7 @@ static __forceinline void SetExtendedBackgroundVm1State3()
 }
 
 // ECL extended callback table entry 1 @ 0x00413410.
-void __fastcall Callback01(PhotoEnemyView *enemy, EclRawInstruction *instruction)
+void __fastcall Callback01(PhotoEnemy *enemy, EclRawInstruction *instruction)
 {
     PhotoBullet *index;
     i32 bullet;
@@ -599,7 +599,7 @@ void __fastcall Callback01(PhotoEnemyView *enemy, EclRawInstruction *instruction
 }
 
 // ECL extended callback table entry 2 @ 0x004134A0.
-void __fastcall Callback02(PhotoEnemyView *enemy, EclRawInstruction *instruction)
+void __fastcall Callback02(PhotoEnemy *enemy, EclRawInstruction *instruction)
 {
     u32 originalRotationBits;
     PhotoBullet *index;
@@ -630,7 +630,7 @@ void __fastcall Callback02(PhotoEnemyView *enemy, EclRawInstruction *instruction
 }
 
 // ECL extended callback table entry 3 @ 0x00413620.
-void __fastcall Callback03(PhotoEnemyView *enemy, EclRawInstruction *instruction)
+void __fastcall Callback03(PhotoEnemy *enemy, EclRawInstruction *instruction)
 {
     PhotoBullet *index;
     i32 bullet;
@@ -653,7 +653,7 @@ void __fastcall Callback03(PhotoEnemyView *enemy, EclRawInstruction *instruction
 }
 
 // ECL extended callback table entry 4 @ 0x00413750.
-void __fastcall Callback04(PhotoEnemyView *enemy, EclRawInstruction *instruction)
+void __fastcall Callback04(PhotoEnemy *enemy, EclRawInstruction *instruction)
 {
     u32 originalRotationBits;
     PhotoBullet *index;

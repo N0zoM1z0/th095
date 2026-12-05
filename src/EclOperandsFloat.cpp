@@ -10,7 +10,7 @@ namespace th095
 
 // FUNCTION: TH095 0x004105A0.  This is the float half of TH095's operand
 // resolver pair, including photography counters and the active boss slots.
-f32 PhotoEnemyView::ResolveFloat(f32 operand)
+f32 PhotoEnemy::ResolveFloat(f32 operand)
 {
     switch ((i32)operand)
     {

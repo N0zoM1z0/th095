@@ -18,7 +18,7 @@ namespace EclHelpers
          : (instruction)->operands[index].asFloat)
 
 // FUNCTION: TH095 0x00411150; TH08 0x00422020 is the source-shape oracle.
-void __fastcall ConfigurePolarMotion(PhotoEnemyView *enemy, EclRawInstruction *instruction)
+void __fastcall ConfigurePolarMotion(PhotoEnemy *enemy, EclRawInstruction *instruction)
 {
     f32 angle = AddNormalizeAngle(ReadFloat(enemy, instruction, 2), 0.0f);
     enemy->movementInterpolationDelta.x = cosf(angle) * ReadFloat(enemy, instruction, 3) * ReadInt(enemy, instruction, 0);
@@ -33,7 +33,7 @@ void __fastcall ConfigurePolarMotion(PhotoEnemyView *enemy, EclRawInstruction *i
 }
 
 // FUNCTION: TH095 0x00411390; TH08 0x00422260 is the source-shape oracle.
-void __fastcall ConfigureRelativeMotion(PhotoEnemyView *enemy, EclRawInstruction *instruction)
+void __fastcall ConfigureRelativeMotion(PhotoEnemy *enemy, EclRawInstruction *instruction)
 {
     Float3 target;
     target.x = ReadFloat(enemy, instruction, 2);

@@ -12,14 +12,14 @@
 namespace th095
 {
 
-struct PhotoEnemyView;
+struct PhotoEnemy;
 
 namespace EclHelpers
 {
 void __fastcall ConfigurePolarMotion(
-    PhotoEnemyView *enemy, EclRawInstruction *instruction);
+    PhotoEnemy *enemy, EclRawInstruction *instruction);
 void __fastcall ConfigureRelativeMotion(
-    PhotoEnemyView *enemy, EclRawInstruction *instruction);
+    PhotoEnemy *enemy, EclRawInstruction *instruction);
 }
 
 namespace EclRunLow
@@ -152,25 +152,25 @@ enum EclEnemyControlOperand
 };
 
 void __fastcall ApplyInterpolationOperation(
-    PhotoEnemyView *enemy, EclRawInstruction *instruction);
+    PhotoEnemy *enemy, EclRawInstruction *instruction);
 void __fastcall InstallInterpolationSlot(
-    PhotoEnemyView *enemy, EclRawInstruction *instruction);
-void __fastcall CallSubOnEnemy(PhotoEnemyView *enemy,
+    PhotoEnemy *enemy, EclRawInstruction *instruction);
+void __fastcall CallSubOnEnemy(PhotoEnemy *enemy,
                                EclRawInstruction *instruction, i32 rawSubId);
-i32 __fastcall PopEclContext(PhotoEnemyView *enemy,
+i32 __fastcall PopEclContext(PhotoEnemy *enemy,
                              EclRawInstruction *instruction);
 void __fastcall SetEnemyAnmScripts(
-    PhotoEnemyView *enemy, EclRawInstruction *instruction,
+    PhotoEnemy *enemy, EclRawInstruction *instruction,
     i32 idleInitial, i32 moveLeft, i32 moveRight, i32 idleFromLeft,
     i32 idleFromRight, i32 special);
 
 // The target helper at 0x00412200 receives the enemy in ECX and
 // the current instruction in EDX.
 void __fastcall BeginBoundaryAwareMove(
-    PhotoEnemyView *enemy, EclRawInstruction *instruction);
+    PhotoEnemy *enemy, EclRawInstruction *instruction);
 
 EclRawInstruction *__fastcall CompareOperands(
-    PhotoEnemyView *enemy, EclRawInstruction *instruction);
+    PhotoEnemy *enemy, EclRawInstruction *instruction);
 
 } // namespace EclRunLow
 } // namespace th095

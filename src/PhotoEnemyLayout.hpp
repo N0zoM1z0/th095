@@ -68,9 +68,9 @@ struct PhotoEnemyTrailSampleView
 // manager contains one template followed by 128 inline elements at stride
 // 0x4CC0.  Fields without independent producer/consumer evidence remain
 // explicitly unknown.
-struct PhotoEnemyView
+struct PhotoEnemy
 {
-    PhotoEnemyView *nextInDrawGroup;       // +0x0000
+    PhotoEnemy *nextInDrawGroup;       // +0x0000
     u8 unknown0004[4];
     AnmVm vm;                              // +0x0008
     PhotoEnemyAnmVmIdStorage anmHandles[2]; // +0x02d4
@@ -99,7 +99,7 @@ struct PhotoEnemyView
     f32 angularVelocity;                   // +0x2904
     f32 orbitAngle;                        // +0x2908
     f32 orbitAngularVelocity;              // +0x290c
-    PhotoEnemyView *parentEnemy;           // +0x2910
+    PhotoEnemy *parentEnemy;           // +0x2910
     f32 speed;                             // +0x2914
     f32 acceleration;                      // +0x2918
     f32 orbitRadius;                       // +0x291c
@@ -169,8 +169,8 @@ struct PhotoEnemyView
         return this->photoPulseTimer.current > 0;
     }
 
-    PhotoEnemyView();
-    ~PhotoEnemyView()
+    PhotoEnemy();
+    ~PhotoEnemy()
     {
     }
     f32 ResolveFloat(f32 operand);
@@ -189,117 +189,117 @@ typedef char PhotoEnemyTrailSampleSizeIs1C[
 typedef char PhotoEnemyScheduledCallSizeIs4[
     (sizeof(PhotoEnemyScheduledCall) == 4) ? 1 : -1];
 typedef char PhotoEnemySizeIs4CC0[
-    (sizeof(PhotoEnemyView) == 0x4cc0) ? 1 : -1];
+    (sizeof(PhotoEnemy) == 0x4cc0) ? 1 : -1];
 typedef char PhotoEnemyVmAt8[
-    (offsetof(PhotoEnemyView, vm) == 0x08) ? 1 : -1];
+    (offsetof(PhotoEnemy, vm) == 0x08) ? 1 : -1];
 typedef char PhotoEnemyVmRotationZAt28[
-    (offsetof(PhotoEnemyView, vm) + offsetof(AnmVm, rotation) +
+    (offsetof(PhotoEnemy, vm) + offsetof(AnmVm, rotation) +
          offsetof(Float3, z) == 0x28)
         ? 1 : -1];
 typedef char PhotoEnemyAnmHandlesAt2D4[
-    (offsetof(PhotoEnemyView, anmHandles) == 0x2d4) ? 1 : -1];
+    (offsetof(PhotoEnemy, anmHandles) == 0x2d4) ? 1 : -1];
 typedef char PhotoEnemyMainEclContextAt2DC[
-    (offsetof(PhotoEnemyView, mainEclContext) == 0x2dc) ? 1 : -1];
+    (offsetof(PhotoEnemy, mainEclContext) == 0x2dc) ? 1 : -1];
 typedef char PhotoEnemyMainEclScriptStateAt2F4[
-    (offsetof(PhotoEnemyView, mainEclContext) +
+    (offsetof(PhotoEnemy, mainEclContext) +
          offsetof(EnemyEclContext, scriptState) == 0x2f4) ? 1 : -1];
 typedef char PhotoEnemyActiveEclContextAt280C[
-    (offsetof(PhotoEnemyView, activeEclContext) == 0x280c) ? 1 : -1];
+    (offsetof(PhotoEnemy, activeEclContext) == 0x280c) ? 1 : -1];
 typedef char PhotoEnemyPhotoCaptureSubroutineAt285A[
-    (offsetof(PhotoEnemyView, photoCaptureEclSubroutineId) == 0x285a) ? 1 : -1];
+    (offsetof(PhotoEnemy, photoCaptureEclSubroutineId) == 0x285a) ? 1 : -1];
 typedef char PhotoEnemyPositionAt28A0[
-    (offsetof(PhotoEnemyView, position) == 0x28a0)
+    (offsetof(PhotoEnemy, position) == 0x28a0)
         ? 1 : -1];
 typedef char PhotoEnemyWorldPositionAt28F4[
-    (offsetof(PhotoEnemyView, worldPosition) == 0x28f4) ? 1 : -1];
+    (offsetof(PhotoEnemy, worldPosition) == 0x28f4) ? 1 : -1];
 typedef char PhotoEnemyMovementAt2900[
-    (offsetof(PhotoEnemyView, movementAngle) == 0x2900 &&
-     offsetof(PhotoEnemyView, angularVelocity) == 0x2904 &&
-     offsetof(PhotoEnemyView, orbitAngle) == 0x2908 &&
-     offsetof(PhotoEnemyView, orbitAngularVelocity) == 0x290c &&
-     offsetof(PhotoEnemyView, speed) == 0x2914 &&
-     offsetof(PhotoEnemyView, acceleration) == 0x2918 &&
-     offsetof(PhotoEnemyView, orbitRadius) == 0x291c) ? 1 : -1];
+    (offsetof(PhotoEnemy, movementAngle) == 0x2900 &&
+     offsetof(PhotoEnemy, angularVelocity) == 0x2904 &&
+     offsetof(PhotoEnemy, orbitAngle) == 0x2908 &&
+     offsetof(PhotoEnemy, orbitAngularVelocity) == 0x290c &&
+     offsetof(PhotoEnemy, speed) == 0x2914 &&
+     offsetof(PhotoEnemy, acceleration) == 0x2918 &&
+     offsetof(PhotoEnemy, orbitRadius) == 0x291c) ? 1 : -1];
 typedef char PhotoEnemyMovementInterpolationAt2930[
-    (offsetof(PhotoEnemyView, movementInterpolationDelta) == 0x2930 &&
-     offsetof(PhotoEnemyView, movementInterpolationOrigin) == 0x293c) ? 1 : -1];
+    (offsetof(PhotoEnemy, movementInterpolationDelta) == 0x2930 &&
+     offsetof(PhotoEnemy, movementInterpolationOrigin) == 0x293c) ? 1 : -1];
 typedef char PhotoEnemyLifeAt2958[
-    (offsetof(PhotoEnemyView, life) == 0x2958) ? 1 : -1];
+    (offsetof(PhotoEnemy, life) == 0x2958) ? 1 : -1];
 typedef char PhotoEnemyLifeSequenceAt2958[
-    (offsetof(PhotoEnemyView, maximumLife) == 0x295c &&
-     offsetof(PhotoEnemyView, phaseStartingLife) == 0x2960) ? 1 : -1];
+    (offsetof(PhotoEnemy, maximumLife) == 0x295c &&
+     offsetof(PhotoEnemy, phaseStartingLife) == 0x2960) ? 1 : -1];
 typedef char PhotoEnemyScoreAt2964[
-    (offsetof(PhotoEnemyView, score) == 0x2964) ? 1 : -1];
+    (offsetof(PhotoEnemy, score) == 0x2964) ? 1 : -1];
 typedef char PhotoEnemyEclTimerAt296C[
-    (offsetof(PhotoEnemyView, eclTimer) == 0x296c)
+    (offsetof(PhotoEnemy, eclTimer) == 0x296c)
         ? 1 : -1];
 typedef char PhotoEnemyEclTimerCurrentAt2974[
-    (offsetof(PhotoEnemyView, eclTimer) + offsetof(ZunTimer, current) == 0x2974) ? 1 : -1];
+    (offsetof(PhotoEnemy, eclTimer) + offsetof(ZunTimer, current) == 0x2974) ? 1 : -1];
 typedef char PhotoEnemyShotCadenceAt2B9C[
-    (offsetof(PhotoEnemyView, pendingShotInstruction) == 0x2b9c &&
-     offsetof(PhotoEnemyView, shootIntervalFrames) == 0x2bc8 &&
-     offsetof(PhotoEnemyView, shootIntervalTimer) == 0x2bcc) ? 1 : -1];
+    (offsetof(PhotoEnemy, pendingShotInstruction) == 0x2b9c &&
+     offsetof(PhotoEnemy, shootIntervalFrames) == 0x2bc8 &&
+     offsetof(PhotoEnemy, shootIntervalTimer) == 0x2bcc) ? 1 : -1];
 typedef char PhotoEnemyBulletDescriptorAt298C[
-    (offsetof(PhotoEnemyView, bulletSpawnDescriptor) == 0x298c &&
-     offsetof(PhotoEnemyView, bulletSpawnDescriptor) +
+    (offsetof(PhotoEnemy, bulletSpawnDescriptor) == 0x298c &&
+     offsetof(PhotoEnemy, bulletSpawnDescriptor) +
          offsetof(PhotoBulletSpawnDescriptor, transforms) == 0x29ac &&
-     offsetof(PhotoEnemyView, bulletSpawnDescriptor) +
+     offsetof(PhotoEnemy, bulletSpawnDescriptor) +
          offsetof(PhotoBulletSpawnDescriptor, transformFlags) == 0x2b88 &&
-     offsetof(PhotoEnemyView, bulletSpawnDescriptor) +
+     offsetof(PhotoEnemy, bulletSpawnDescriptor) +
          offsetof(PhotoBulletSpawnDescriptor, spawnSound) == 0x2b8c &&
-     offsetof(PhotoEnemyView, bulletSpawnDescriptor) +
+     offsetof(PhotoEnemy, bulletSpawnDescriptor) +
          offsetof(PhotoBulletSpawnDescriptor, transformSound) == 0x2b90) ? 1 : -1];
 typedef char PhotoEnemyPhotoTargetSlotAt2BE5[
-    (offsetof(PhotoEnemyView, photoTargetSlot) == 0x2be5) ? 1 : -1];
+    (offsetof(PhotoEnemy, photoTargetSlot) == 0x2be5) ? 1 : -1];
 typedef char PhotoEnemyItemDropTypeAt2BD8[
-    (offsetof(PhotoEnemyView, itemDropType) == 0x2bd8) ? 1 : -1];
+    (offsetof(PhotoEnemy, itemDropType) == 0x2bd8) ? 1 : -1];
 typedef char PhotoEnemyEclScheduleAt2C54[
-    (offsetof(PhotoEnemyView, eclSchedule) == 0x2c54 &&
+    (offsetof(PhotoEnemy, eclSchedule) == 0x2c54 &&
      offsetof(PhotoEnemyEclSchedule, calls) == 0x28 &&
      sizeof(PhotoEnemyEclSchedule) == 0x50) ? 1 : -1];
 typedef char PhotoEnemyUnknownAt2C50[
-    (offsetof(PhotoEnemyView, unknown2c50) == 0x2c50) ? 1 : -1];
+    (offsetof(PhotoEnemy, unknown2c50) == 0x2c50) ? 1 : -1];
 typedef char PhotoEnemyFlagsAt2BF4[
-    (offsetof(PhotoEnemyView, flags1) == 0x2bf4 &&
-     offsetof(PhotoEnemyView, flags2) == 0x2bf8) ? 1 : -1];
+    (offsetof(PhotoEnemy, flags1) == 0x2bf4 &&
+     offsetof(PhotoEnemy, flags2) == 0x2bf8) ? 1 : -1];
 typedef char PhotoEnemyPhotoMarkerAt2BFC[
-    (offsetof(PhotoEnemyView, photoMarkerPulseTimer) == 0x2bfc) ? 1 : -1];
+    (offsetof(PhotoEnemy, photoMarkerPulseTimer) == 0x2bfc) ? 1 : -1];
 typedef char PhotoEnemyAnmDirectionAt2C0A[
-    (offsetof(PhotoEnemyView, anmDirection) == 0x2c0a) ? 1 : -1];
+    (offsetof(PhotoEnemy, anmDirection) == 0x2c0a) ? 1 : -1];
 typedef char PhotoEnemyDrawGroupAt2C0B[
-    (offsetof(PhotoEnemyView, drawGroup) == 0x2c0b)
+    (offsetof(PhotoEnemy, drawGroup) == 0x2c0b)
         ? 1 : -1];
 typedef char PhotoEnemyAnmScriptsAt2C0E[
-    (offsetof(PhotoEnemyView, anmScripts) == 0x2c0e) ? 1 : -1];
+    (offsetof(PhotoEnemy, anmScripts) == 0x2c0e) ? 1 : -1];
 typedef char PhotoEnemyChildEclBlocksAt2CAC[
-    (offsetof(PhotoEnemyView, childEclBlocks) == 0x2cac) ? 1 : -1];
+    (offsetof(PhotoEnemy, childEclBlocks) == 0x2cac) ? 1 : -1];
 typedef char PhotoEnemyPhotoPulseAt2C1C[
-    (offsetof(PhotoEnemyView, photoPulseVmId) == 0x2c1c &&
-     offsetof(PhotoEnemyView, photoMarkerVmId) == 0x2c20 &&
-     offsetof(PhotoEnemyView, photoPulseTimer) == 0x2c24 &&
-     offsetof(PhotoEnemyView, photoPulseDurationTimer) == 0x2c30) ? 1 : -1];
+    (offsetof(PhotoEnemy, photoPulseVmId) == 0x2c1c &&
+     offsetof(PhotoEnemy, photoMarkerVmId) == 0x2c20 &&
+     offsetof(PhotoEnemy, photoPulseTimer) == 0x2c24 &&
+     offsetof(PhotoEnemy, photoPulseDurationTimer) == 0x2c30) ? 1 : -1];
 typedef char PhotoEnemyMovementBoundsAt2C3C[
-    (offsetof(PhotoEnemyView, movementBounds) == 0x2c3c &&
-     offsetof(PhotoEnemyView, minimumPlayerDistanceSquared) == 0x2c4c) ? 1 : -1];
+    (offsetof(PhotoEnemy, movementBounds) == 0x2c3c &&
+     offsetof(PhotoEnemy, minimumPlayerDistanceSquared) == 0x2c4c) ? 1 : -1];
 typedef char PhotoEnemyPendingCallbackFrameAt2CA4[
-    (offsetof(PhotoEnemyView, pendingCallbackFrame) == 0x2ca4 &&
-     offsetof(PhotoEnemyView, unknown2ca8) == 0x2ca8) ? 1 : -1];
+    (offsetof(PhotoEnemy, pendingCallbackFrame) == 0x2ca4 &&
+     offsetof(PhotoEnemy, unknown2ca8) == 0x2ca8) ? 1 : -1];
 typedef char PhotoEnemyTrailSamplesAt2CEC[
-    (offsetof(PhotoEnemyView, trailSamples) == 0x2cec) ? 1 : -1];
+    (offsetof(PhotoEnemy, trailSamples) == 0x2cec) ? 1 : -1];
 typedef char PhotoEnemyTrailVerticesAt376C[
-    (offsetof(PhotoEnemyView, trailVertices) == 0x376c) ? 1 : -1];
+    (offsetof(PhotoEnemy, trailVertices) == 0x376c) ? 1 : -1];
 typedef char PhotoEnemyTrailConfigLayout[
     (sizeof(PhotoEnemyTrailConfig) == 8 &&
      offsetof(PhotoEnemyTrailConfig, flags) == 0 &&
      offsetof(PhotoEnemyTrailConfig, length) == 2 &&
      offsetof(PhotoEnemyTrailConfig, unknown04) == 4 &&
      offsetof(PhotoEnemyTrailConfig, sampleStride) == 6 &&
-     offsetof(PhotoEnemyView, trailConfig) == 0x4ca4)
+     offsetof(PhotoEnemy, trailConfig) == 0x4ca4)
         ? 1 : -1];
 typedef char PhotoEnemyTimerAt4CAC[
-    (offsetof(PhotoEnemyView, timer4cac) == 0x4cac)
+    (offsetof(PhotoEnemy, timer4cac) == 0x4cac)
         ? 1 : -1];
 typedef char PhotoEnemyAttachedVmAt4CBC[
-    (offsetof(PhotoEnemyView, attachedVmId) == 0x4cbc) ? 1 : -1];
+    (offsetof(PhotoEnemy, attachedVmId) == 0x4cbc) ? 1 : -1];
 
 } // namespace th095

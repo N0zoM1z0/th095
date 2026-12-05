@@ -29,7 +29,7 @@ GogaiSakuyaTelemetry g_GogaiSakuyaTelemetry;
 namespace
 {
 gogai::SakuyaChoreography choreography;
-PhotoEnemyView *subject = NULL;
+PhotoEnemy *subject = NULL;
 bool ownsFreeze = false;
 float accumulatedTime = 0.0f;
 int nextGhost = 0;
@@ -88,10 +88,10 @@ void UpdateGhosts(float elapsed)
     g_GogaiSakuyaTelemetry.activeGhosts = count;
 }
 
-void LeaveAfterimage(PhotoEnemyView *actor, gogai::Point oldPosition)
+void LeaveAfterimage(PhotoEnemy *actor, gogai::Point oldPosition)
 {
-    PhotoEnemyManagerView *manager = TH095_RUNTIME_GLOBAL_PTR(
-        PhotoEnemyManagerView, g_RuntimeEnemyManagerOwner);
+    PhotoEnemyManager *manager = TH095_RUNTIME_GLOBAL_PTR(
+        PhotoEnemyManager, g_RuntimeEnemyManagerOwner);
     if (manager == NULL || manager->enemyAnm == NULL) return;
     Ghost &ghost = ghosts[nextGhost];
     ClearGhost(ghost);
@@ -128,7 +128,7 @@ void ClearChargeKnives()
     g_GogaiSakuyaTelemetry.chargeVms=0;
 }
 
-void UpdateChargeKnives(PhotoEnemyView *actor)
+void UpdateChargeKnives(PhotoEnemy *actor)
 {
     if(!g_GogaiSakuyaTelemetry.chargeActive)
     { ClearChargeKnives(); return; }
@@ -172,9 +172,9 @@ void UpdateChargeKnives(PhotoEnemyView *actor)
     g_GogaiSakuyaTelemetry.chargeVms=count;
 }
 
-void SetPose(PhotoEnemyView *actor,const gogai::Frame &frame)
+void SetPose(PhotoEnemy *actor,const gogai::Frame &frame)
 {
-    PhotoEnemyManagerView *manager=TH095_RUNTIME_GLOBAL_PTR(PhotoEnemyManagerView,g_RuntimeEnemyManagerOwner);
+    PhotoEnemyManager *manager=TH095_RUNTIME_GLOBAL_PTR(PhotoEnemyManager,g_RuntimeEnemyManagerOwner);
     if(manager==NULL || manager->enemyAnm==NULL) return;
     int pose=frame.pose, facing=frame.facing;
     bool gesture=frame.handSprite>=6;
@@ -355,7 +355,7 @@ void ReleaseKnives(int role)
     g_GogaiSakuyaTelemetry.activeRedirects = 0;
 }
 
-void ApplyFrame(Enemy *opaque, PhotoEnemyView *actor, const gogai::Frame &frame)
+void ApplyFrame(Enemy *opaque, PhotoEnemy *actor, const gogai::Frame &frame)
 {
     if (frame.freezeBegin)
     {
@@ -428,7 +428,7 @@ void __fastcall GogaiSakuyaTick(Enemy *opaque, EclRawInstruction *)
     if (g_SelectedScene == NULL || g_SelectedScene->group != 11 ||
         g_SelectedScene->scene < 0 || g_SelectedScene->scene > 7)
         return;
-    PhotoEnemyView *actor = reinterpret_cast<PhotoEnemyView *>(opaque);
+    PhotoEnemy *actor = reinterpret_cast<PhotoEnemy *>(opaque);
     PhotoPlayer *player = TH095_RUNTIME_GLOBAL_PTR(
         PhotoPlayer, g_PhotoPlayer);
     if (player == NULL || actor == NULL) return;

@@ -16,7 +16,7 @@ namespace EclOperands
 // FUNCTION: TH095 0x0040FAE0.  TH08's resolver supplies the source-shape
 // oracle, while every selector and field below is independently observed in
 // the TH095 target.  Source order follows the target's emitted case bodies.
-i32 __fastcall ResolveInt(PhotoEnemyView *enemy, i32 operand)
+i32 __fastcall ResolveInt(PhotoEnemy *enemy, i32 operand)
 {
     switch (operand)
     {

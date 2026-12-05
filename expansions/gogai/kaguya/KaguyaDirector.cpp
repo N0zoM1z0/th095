@@ -19,7 +19,7 @@ GogaiKaguyaTelemetry g_GogaiKaguyaTelemetry;
 namespace {
 namespace kg=gogai::kaguya;
 kg::Choreography choreography;
-PhotoEnemyView *subject=NULL;
+PhotoEnemy *subject=NULL;
 AnmVmId ornaments[8];
 float accumulated=0,lean=0;
 int pose=-1,facing=-1;
@@ -53,7 +53,7 @@ void RetireBeams()
     ownsBeams=false;
 }
 
-void UpdateOrnaments(PhotoEnemyView *actor)
+void UpdateOrnaments(PhotoEnemy *actor)
 {
     PhotoBulletManager *manager=TH095_RUNTIME_GLOBAL_PTR(PhotoBulletManager,g_RuntimeBulletManagerOwner);
     if(manager==NULL || manager->bulletAnm==NULL) return;
@@ -94,9 +94,9 @@ void UpdateOrnaments(PhotoEnemyView *actor)
     g_GogaiKaguyaTelemetry.chargeVms=active;
 }
 
-void SetPose(PhotoEnemyView *actor,const kg::Frame &frame,kg::Point player)
+void SetPose(PhotoEnemy *actor,const kg::Frame &frame,kg::Point player)
 {
-    PhotoEnemyManagerView *manager=TH095_RUNTIME_GLOBAL_PTR(PhotoEnemyManagerView,g_RuntimeEnemyManagerOwner);
+    PhotoEnemyManager *manager=TH095_RUNTIME_GLOBAL_PTR(PhotoEnemyManager,g_RuntimeEnemyManagerOwner);
     if(manager==NULL || manager->enemyAnm==NULL) return;
     int direction=player.x<frame.subject.x;
     if(frame.pose!=pose || direction!=facing)
@@ -203,7 +203,7 @@ void __fastcall GogaiKaguyaReset(Enemy *,EclRawInstruction *)
 void __fastcall GogaiKaguyaTick(Enemy *opaque,EclRawInstruction *)
 {
     if(g_SelectedScene==NULL || g_SelectedScene->group!=11 || g_SelectedScene->scene<0 || g_SelectedScene->scene>7) return;
-    PhotoEnemyView *actor=reinterpret_cast<PhotoEnemyView *>(opaque);
+    PhotoEnemy *actor=reinterpret_cast<PhotoEnemy *>(opaque);
     PhotoPlayer *player=TH095_RUNTIME_GLOBAL_PTR(PhotoPlayer,g_PhotoPlayer);
     if(actor==NULL || player==NULL) return;
     if(subject!=actor)

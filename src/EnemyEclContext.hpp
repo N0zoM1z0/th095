@@ -7,10 +7,10 @@
 namespace th095
 {
 
-struct PhotoEnemyView;
+struct PhotoEnemy;
 struct EnemyEclInterpolationSlot;
 typedef void (__fastcall *EnemyEclInterpolatorCallback)(
-    PhotoEnemyView *enemy, EnemyEclInterpolationSlot *slot, f32 progress);
+    PhotoEnemy *enemy, EnemyEclInterpolationSlot *slot, f32 progress);
 
 struct EnemyEclInterpolationSlot
 {

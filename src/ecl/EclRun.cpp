@@ -53,7 +53,7 @@ static __forceinline void InitializeEclTargetTimer(ZunTimer *timer)
 }
 
 // FUNCTION: TH095 0x00408E70; TH08 0x004184B0 is the adjacent source oracle.
-::ZunResult PhotoEnemyEclManagerView::RunEcl(PhotoEnemyView *enemy)
+::ZunResult PhotoEnemyEclManagerView::RunEcl(PhotoEnemy *enemy)
 {
     using namespace EclRunLow;
     using namespace EclRunHigh;

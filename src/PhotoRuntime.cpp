@@ -20,13 +20,13 @@ static __forceinline Float3 DividePhotoVector(
 }
 
 // FUNCTION: TH095 0x004168D0.
-int PhotoEnemyManagerView::CountPhotoTargets(
+int PhotoEnemyManager::CountPhotoTargets(
     const Float3 *position, const Float3 *size)
 {
     struct CountPhotoTargetLocals
     {
         i32 i;
-        PhotoEnemyView *enemy;
+        PhotoEnemy *enemy;
         Float3 captureMaximum;
         Float3 enemyMaximum;
         Float3 enemyMinimum;
@@ -42,7 +42,7 @@ int PhotoEnemyManagerView::CountPhotoTargets(
     // Do not fold this to +=: target VC7.1 keeps two Float3 return/copy objects.
     locals.captureMaximum = locals.captureMaximum + *position;
 
-    for (locals.i = 0; locals.i < 128; ++locals.i, ++locals.enemy)
+    for (locals.i = 0; locals.i < PHOTO_ENEMY_POOL_CAPACITY; ++locals.i, ++locals.enemy)
     {
         if (locals.enemy->control.active == 0)
             continue;

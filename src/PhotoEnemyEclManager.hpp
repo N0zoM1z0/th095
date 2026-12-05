@@ -11,7 +11,7 @@ namespace th095
 {
 
 struct EnemyEclContext;
-struct PhotoEnemyView;
+struct PhotoEnemy;
 struct PhotoEnemyTimelineInstruction;
 
 struct PhotoEnemyEclFileView
@@ -61,7 +61,7 @@ struct PhotoEnemyEclManagerView
     i32 Load(char *path);
     i32 InitializeContext(
         EnemyEclContext *context, i16 subroutineId);
-    ::ZunResult RunEcl(PhotoEnemyView *enemy);
+    ::ZunResult RunEcl(PhotoEnemy *enemy);
 };
 
 typedef char PhotoEnemyEclManagerSizeIs188[

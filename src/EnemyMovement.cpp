@@ -14,7 +14,7 @@ static __forceinline f32 MovementFrameRateMultiplier()
     return g_AnmGameSpeed;
 }
 
-void PhotoEnemyView::UpdateMovement()
+void PhotoEnemy::UpdateMovement()
 {
     switch ((this->flags1 >>
                 PHOTO_ENEMY_MOVEMENT_MODE_SHIFT) & 3)

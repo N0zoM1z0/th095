@@ -11,7 +11,7 @@ namespace EclRunHigh
 {
 
 void __fastcall DispatchShotInstruction(
-    PhotoEnemyView *enemy, EclShotInstruction *instruction);
+    PhotoEnemy *enemy, EclShotInstruction *instruction);
 
 enum EclEnemyPopulationOpcode
 {

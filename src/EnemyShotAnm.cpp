@@ -6,11 +6,11 @@ namespace th095
 {
 namespace EclRunHigh
 {
-void __fastcall DispatchShotInstruction(PhotoEnemyView *enemy, EclShotInstruction *instruction);
+void __fastcall DispatchShotInstruction(PhotoEnemy *enemy, EclShotInstruction *instruction);
 }
 
 // FUNCTION: TH095 0x00413030; TH08 UpdateShotAndAnm is the source-shape oracle.
-void PhotoEnemyView::UpdateShotAndAnm()
+void PhotoEnemy::UpdateShotAndAnm()
 {
     i32 direction;
     AnmLoaded *anm;

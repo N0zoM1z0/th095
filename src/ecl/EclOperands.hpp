@@ -4,7 +4,7 @@
 
 namespace th095
 {
-struct PhotoEnemyView;
+struct PhotoEnemy;
 
 namespace EclOperands
 {
@@ -90,9 +90,9 @@ enum EclPhotoTargetSelector
     ECL_FIRST_PHOTO_TARGET_WORLD_Y = 0x2763,
 };
 
-i32 __fastcall ResolveInt(PhotoEnemyView *enemy, i32 operand);
-i32 *__fastcall ResolveIntLValue(PhotoEnemyView *enemy, i32 *operand, u16 flags, i32 flagIndex);
-f32 *__fastcall ResolveFloatLValue(PhotoEnemyView *enemy, f32 *operand, u16 flags, i32 flagIndex);
+i32 __fastcall ResolveInt(PhotoEnemy *enemy, i32 operand);
+i32 *__fastcall ResolveIntLValue(PhotoEnemy *enemy, i32 *operand, u16 flags, i32 flagIndex);
+f32 *__fastcall ResolveFloatLValue(PhotoEnemy *enemy, f32 *operand, u16 flags, i32 flagIndex);
 
 } // namespace EclOperands
 } // namespace th095

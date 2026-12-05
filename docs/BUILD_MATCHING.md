@@ -248,7 +248,7 @@ recover authored C++.
 
 Additional stock-VC7.1 local-allocation oracles are now canonical:
 
-- `PhotoEnemyView::UpdateScheduledEclCalls @ 0x00416F30` proves that two
+- `PhotoEnemy::UpdateScheduledEclCalls @ 0x00416F30` proves that two
   ordinary scalar locals can be fixed solely by the established shallow
   identifier-hash buckets; do not rewrite the dispatch loop when only their
   homes are exchanged.
@@ -410,8 +410,8 @@ residual can reflect a misplaced shared semantic tail, so compare branch
   inline creators make each zero `Float3` and four-byte VM-return sret belong to
   its call site, producing two consecutive 16-byte allocation blocks. Whole-POD
   assignment then gives the target result-before-LHS evaluation order naturally.
-- `PhotoEnemyManagerView::~PhotoEnemyManagerView @ 0x004154E0` combines two
-  destructor rules. Defining the real empty `PhotoEnemyView` destructor in the
+- `PhotoEnemyManager::~PhotoEnemyManager @ 0x004154E0` combines two
+  destructor rules. Defining the real empty `PhotoEnemy` destructor in the
   class lets VC7.1 both emit its callable COMDAT for vector destruction and
   inline the direct `spawnTemplate` member cleanup. Separately, an inline ECL
   argument-free helper must take the real enemy and argument index and perform
@@ -822,7 +822,7 @@ independently target-proven live-local identifier buckets; VC7.1 then emits all
 208 target bytes and both relocations exactly. When a frame slot is disputed,
 an instruction reference outranks a sibling game's `#pragma var_order` name.
 
-`PhotoEnemyManagerView::OnUpdate @ 0x00415970` is now canonical exact for all
+`PhotoEnemyManager::OnUpdate @ 0x00415970` is now canonical exact for all
 1,853 authored bytes. Typed `AnmVmId` null/reset operations, overloaded
 `ZunTimer` comparisons, and the target-sensitive attached-VM smoothing spelling
 `(screen - attached) * 0.07f + attached` first restore every real shallow home
@@ -849,7 +849,7 @@ compiler-private timeline `$L` names whose solved destinations are unchanged.
 
 Keep the enemy's three embedded VM-id fields as four-byte POD storage. Making
 them non-trivial `AnmVmId` members adds constructor calls and expands the
-already-exact `PhotoEnemyView` constructor from 641 to 703 bytes. Likewise, do
+already-exact `PhotoEnemy` constructor from 641 to 703 bytes. Likewise, do
 not add otherwise-unused inline operations to the shared `AnmVmId.hpp`: VC7.1
 renumbers internal `$Lxxxxx` COFF symbols in unrelated translation units even
 when their machine bytes are unchanged, invalidating reproducible relocation
@@ -1730,19 +1730,19 @@ Rebuilding `Main.obj` leaves 46 pre-existing units directly exact. `main-update-
 
 ### Enemy manager constructor: timeline-owned 0x28 construction phase (2026-09-06)
 
-`PhotoEnemyManagerView::PhotoEnemyManagerView @ 0x00414B90` is now canonical
+`PhotoEnemyManager::PhotoEnemyManager @ 0x00414B90` is now canonical
 exact for all 1,196 authored bytes and all eleven relocations.  The previous
 natural source already had the exact 269-mnemonic topology and 1,119/1,152
 comparable bytes.  A source-labelled stack-home audit isolated all 32 residual
 EBP references to seven deep homes, each exactly `0x28` shallow: the generated
-sixteen-entry `PhotoEnemyTimelineView` construction-loop `(base,stride,count)`
+sixteen-entry `PhotoEnemyTimeline` construction-loop `(base,stride,count)`
 family, three later timer-assignment receiver temporaries, and outer `this`.
 All 95 shallow EBP references were already exact.
 
 The closing source puts the compiler phase on the real timeline constructor
 frontend, not in the manager body. `EnemyTimelineConstructorEmission.inl`
 contains that existing VC7.1 phase; the normal constructor has an empty
-body. `PhotoEnemyTimelineView` contains its real
+body. `PhotoEnemyTimeline` contains its real
 `ZunTimer` member, and stock VC7.1 shares one `compilerStorage[0x28]` allocation
 phase while generating the sixteen-member construction loop.  This moves only
 the seven deep homes to their target addresses and leaves the emitted operation
@@ -1755,7 +1755,7 @@ padding.
 
 A cold rebuild of `EnemyManagerUpdate.obj` replays all 22 configured units
 exactly.  Adding the inline constructor renumbers only compiler-private labels
-inside `PhotoEnemyTimelineView::Run`; its complete 882-byte body-plus-switch-
+inside `PhotoEnemyTimeline::Run`; its complete 882-byte body-plus-switch-
 table comparison remains 734/734 structurally exact and every relocation
 solves to the same target destination before the manifest-only label refresh.
 

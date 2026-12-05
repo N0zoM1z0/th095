@@ -15,7 +15,7 @@ namespace EclOperands
 // selector is writable; a disabled operand and every read-only selector keep
 // pointing at the instruction's inline value.
 i32 *__fastcall ResolveIntLValue(
-    PhotoEnemyView *enemy, i32 *operand, u16 flags, i32 flagIndex)
+    PhotoEnemy *enemy, i32 *operand, u16 flags, i32 flagIndex)
 {
     if (flagIndex >= 0 && !(flags & (1 << flagIndex)))
         return operand;

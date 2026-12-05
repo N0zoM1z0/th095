@@ -117,20 +117,20 @@ class SemanticProtocolGuardTests(unittest.TestCase):
 
     def test_photo_enemy_owner_guard_accepts_canonical_layout(self) -> None:
         GUARD.check_photo_enemy_owner()
-        header = (ROOT / "src" / "PhotoEnemyManager.hpp").read_text(
+        header = (ROOT / "src" / "PhotoEnemyManagerLayout.hpp").read_text(
             encoding="utf-8"
         )
         self.assertNotIn("TH095_MATCH_EXACT", header)
         self.assertNotIn("DIFFBUILD", header)
-        self.assertIn("sizeof(PhotoEnemyManagerView) == 0x26ae30", header)
-        self.assertIn("u8 unknown4dfc[4]", header)
+        self.assertIn("sizeof(PhotoEnemyManager) == 0x26ae30", header)
+        self.assertIn("AnmLoaded *unknown4dfc", header)
         self.assertNotIn("alternateEnemyAnm", header)
         extended = (ROOT / "src" / "EclExtended.cpp").read_text(
             encoding="utf-8"
         )
-        self.assertIn('#include "PhotoEnemyEclAccess.hpp"', extended)
+        self.assertIn('#include "PhotoEnemyManagerLayout.hpp"', extended)
         self.assertNotIn("EXT_MOVEMENT_FLAGS", extended)
-        self.assertIn("TH095_ECL_CONTROL_BITS(enemy).movementMode", extended)
+        self.assertIn("enemy->control.movementMode", extended)
         camera = (ROOT / "src" / "PhotoCamera.cpp").read_text(encoding="utf-8")
         runtime = (ROOT / "src" / "PhotoRuntime.cpp").read_text(encoding="utf-8")
         ledgers = {
@@ -149,15 +149,15 @@ class SemanticProtocolGuardTests(unittest.TestCase):
         self.assertNotIn("PhotoRuntimeView", runtime)
         for text in ledgers.values():
             self.assertNotIn("PhotoRuntimeView", text)
-        self.assertIn("extern PhotoEnemyManagerView *g_PhotoRuntime;", camera)
-        self.assertIn("g_PhotoRuntime->photoTargets", camera)
-        self.assertIn("int PhotoEnemyManagerView::CountPhotoTargets(", runtime)
+        self.assertIn("g_PhotoEnemyManager->photoTargets", camera)
+        self.assertIn("int PhotoEnemyManager::CountPhotoTargets(", runtime)
         self.assertIn("&this->enemyPool[0]", runtime)
+        self.assertIn("locals.i < PHOTO_ENEMY_POOL_CAPACITY", runtime)
         self.assertIn(
-            "?g_PhotoRuntime@th095@@3PAUPhotoEnemyManagerView@1@A", manifest
+            "?g_PhotoEnemyManager@th095@@3PAUPhotoEnemyManager@1@A", manifest
         )
         self.assertIn(
-            "?CountPhotoTargets@PhotoEnemyManagerView@th095@@QAEHPBUFloat3@2@0@Z",
+            "?CountPhotoTargets@PhotoEnemyManager@th095@@QAEHPBUFloat3@2@0@Z",
             manifest,
         )
 

@@ -11,7 +11,7 @@ namespace th095
 {
 namespace EclRunHigh
 {
-void __fastcall DispatchShotInstruction(PhotoEnemyView *enemy, EclShotInstruction *instruction)
+void __fastcall DispatchShotInstruction(PhotoEnemy *enemy, EclShotInstruction *instruction)
 {
     PhotoBulletSpawnDescriptor *descriptor;
     EclShotOperands *args;

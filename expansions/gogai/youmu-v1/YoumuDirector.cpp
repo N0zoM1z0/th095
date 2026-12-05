@@ -17,7 +17,7 @@ GogaiYoumuTelemetry g_GogaiYoumuTelemetry;
 namespace {
 namespace ym=gogai::youmu;
 ym::Choreography choreography;ym::Frame published;
-PhotoEnemyView *subject=NULL;AnmVmId soul;
+PhotoEnemy *subject=NULL;AnmVmId soul;
 float accumulated=0,lean=0;int pose=-1,facing=-1,nextGhost=0,nextFlash=0;unsigned serial=0;bool ownsBeams=false;
 struct Visual {AnmVmId id;float life;Visual():life(0){} };
 Visual ghosts[16],flashes[16];
@@ -44,9 +44,9 @@ void UpdateVisuals(float elapsed)
     }
     g_GogaiYoumuTelemetry.activeGhosts=active;
 }
-void Afterimage(PhotoEnemyView *actor,ym::Point p)
+void Afterimage(PhotoEnemy *actor,ym::Point p)
 {
-    PhotoEnemyManagerView *m=TH095_RUNTIME_GLOBAL_PTR(PhotoEnemyManagerView,g_RuntimeEnemyManagerOwner);
+    PhotoEnemyManager *m=TH095_RUNTIME_GLOBAL_PTR(PhotoEnemyManager,g_RuntimeEnemyManagerOwner);
     if(m==NULL || m->enemyAnm==NULL)return;
     Visual &v=ghosts[nextGhost];ClearVisual(v);nextGhost=(nextGhost+1)%16;
     Float3 world(p.x,p.y,0);v.id=m->enemyAnm->CreateVmAtWorld(2,&world);v.life=20;
@@ -56,9 +56,9 @@ void Afterimage(PhotoEnemyView *actor,ym::Point p)
     vm->position=actor->vm.position;vm->rotation=actor->vm.rotation;vm->scale=actor->vm.scale;
     vm->renderModeBits=ANM_VM_DRAW_MODE_2D;vm->updateRotation=vm->updateScale=1;vm->color1.color=0x7090ffe0;
 }
-void SwordFlash(PhotoEnemyView *actor,const ym::Beam &line)
+void SwordFlash(PhotoEnemy *actor,const ym::Beam &line)
 {
-    PhotoEnemyManagerView *m=TH095_RUNTIME_GLOBAL_PTR(PhotoEnemyManagerView,g_RuntimeEnemyManagerOwner);
+    PhotoEnemyManager *m=TH095_RUNTIME_GLOBAL_PTR(PhotoEnemyManager,g_RuntimeEnemyManagerOwner);
     if(m==NULL || m->enemyAnm==NULL)return;
     Visual &v=flashes[nextFlash];ClearVisual(v);nextFlash=(nextFlash+1)%16;
     Float3 center(line.origin.x+cosf(line.angle)*line.length*.5f,line.origin.y+sinf(line.angle)*line.length*.5f,0);
@@ -73,11 +73,11 @@ void SwordFlash(PhotoEnemyView *actor,const ym::Beam &line)
     ++g_GogaiYoumuTelemetry.slashFlashes;
     (void)actor;
 }
-void UpdateSoul(PhotoEnemyView *actor)
+void UpdateSoul(PhotoEnemy *actor)
 {
     if(!published.satelliteCount)
     {if(soul.value && g_AnmManager!=NULL)g_AnmManager->MarkVmForDeletion(soul);soul=0;g_GogaiYoumuTelemetry.chargeVms=0;return;}
-    PhotoEnemyManagerView *m=TH095_RUNTIME_GLOBAL_PTR(PhotoEnemyManagerView,g_RuntimeEnemyManagerOwner);
+    PhotoEnemyManager *m=TH095_RUNTIME_GLOBAL_PTR(PhotoEnemyManager,g_RuntimeEnemyManagerOwner);
     if(m==NULL || m->enemyAnm==NULL)return;
     if(!soul.value)
     {Float3 p(actor->position.x,actor->position.y,0);soul=m->enemyAnm->CreateVmAtWorld(2,&p);}
@@ -91,9 +91,9 @@ void UpdateSoul(PhotoEnemyView *actor)
     vm->color1.color=(static_cast<unsigned>(published.nodeAlpha[0]*220)<<24)|0x00c0fff0;
     g_GogaiYoumuTelemetry.chargeVms=1;
 }
-void SetPose(PhotoEnemyView *actor,const ym::Frame &f)
+void SetPose(PhotoEnemy *actor,const ym::Frame &f)
 {
-    PhotoEnemyManagerView *m=TH095_RUNTIME_GLOBAL_PTR(PhotoEnemyManagerView,g_RuntimeEnemyManagerOwner);
+    PhotoEnemyManager *m=TH095_RUNTIME_GLOBAL_PTR(PhotoEnemyManager,g_RuntimeEnemyManagerOwner);
     if(m==NULL || m->enemyAnm==NULL)return;
     if(pose!=f.pose || facing!=f.facing)
     {int script=f.handSprite>=14?8:(f.pose==ym::LEFT?3:(f.pose==ym::RIGHT?4:2));m->enemyAnm->SetAndExecuteScriptIdx(&actor->vm,script);pose=f.pose;facing=f.facing;}
@@ -165,7 +165,7 @@ void __fastcall GogaiYoumuReset(Enemy *,EclRawInstruction *)
 void __fastcall GogaiYoumuTick(Enemy *opaque,EclRawInstruction *)
 {
     if(g_SelectedScene==NULL || g_SelectedScene->group!=11 || g_SelectedScene->scene<0 || g_SelectedScene->scene>7)return;
-    PhotoEnemyView *actor=reinterpret_cast<PhotoEnemyView *>(opaque);
+    PhotoEnemy *actor=reinterpret_cast<PhotoEnemy *>(opaque);
     PhotoPlayer *player=TH095_RUNTIME_GLOBAL_PTR(PhotoPlayer,g_PhotoPlayer);if(actor==NULL || player==NULL)return;
     if(subject!=actor){GogaiYoumuReset(NULL,NULL);subject=actor;choreography.Reset(g_SelectedScene->scene,ym::Point(actor->position.x,actor->position.y));}
     ym::Input in;in.player=ym::Point(player->playerPosition.x,player->playerPosition.y);

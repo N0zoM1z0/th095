@@ -631,7 +631,7 @@ ChainCallbackResult PhotoPlayer::Update()
     case PHOTO_PLAYER_MODE_PHOTO_LIMIT_TRANSITION:
         if (this->completionTimer == 4)
         {
-            PhotoEnemyManagerView::ResetNonPhotoTargetsAndPhotoTargetEcls(
+            PhotoEnemyManager::ResetNonPhotoTargetsAndPhotoTargetEcls(
                 g_PhotoEnemyManager);
         }
         else if (this->completionTimer == 15)

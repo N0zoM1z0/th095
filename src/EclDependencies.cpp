@@ -26,7 +26,7 @@ namespace EclRunLow
 
 // FUNCTION: TH095 0x00412490; TH08 0x004222B0 is the source-shape oracle.
 void __fastcall StartTimedPolarDisplacement(
-    PhotoEnemyView *enemy, EclRawInstruction *instruction, f32 angle)
+    PhotoEnemy *enemy, EclRawInstruction *instruction, f32 angle)
 {
     enemy->movementInterpolationDelta.x =
         cosf(angle) * DEP_READ_FLOAT(enemy, instruction, 2) *
@@ -45,7 +45,7 @@ void __fastcall StartTimedPolarDisplacement(
 
 // FUNCTION: TH095 0x00412200; TH08 0x00422020 is the source-shape oracle.
 void __fastcall BeginBoundaryAwareMove(
-    PhotoEnemyView *enemy, EclRawInstruction *instruction)
+    PhotoEnemy *enemy, EclRawInstruction *instruction)
 {
     f32 angle;
 
@@ -101,7 +101,7 @@ void __fastcall BeginBoundaryAwareMove(
 }
 
 // FUNCTION: TH095 0x004115A0; TH08 0x00421120 is the source-shape oracle.
-void __fastcall InterpolateLinear(PhotoEnemyView *enemy, EnemyEclInterpolationSlot *slot, f32 t)
+void __fastcall InterpolateLinear(PhotoEnemy *enemy, EnemyEclInterpolationSlot *slot, f32 t)
 {
     f32 start;
     f32 end;
@@ -125,7 +125,7 @@ void __fastcall InterpolateLinear(PhotoEnemyView *enemy, EnemyEclInterpolationSl
 
 #pragma var_order(hermiteWeight3, hermiteParameter3, hermiteWeight1, hermiteParameter2, hermiteParameter1, hermiteWeight2, hermiteWeight0, hermiteParameter0)
 // FUNCTION: TH095 0x00411600; TH08 0x00421180 is the source-shape oracle.
-void __fastcall InterpolateHermite(PhotoEnemyView *enemy, EnemyEclInterpolationSlot *slot, f32 t)
+void __fastcall InterpolateHermite(PhotoEnemy *enemy, EnemyEclInterpolationSlot *slot, f32 t)
 {
     f32 hermiteParameter0;
     f32 hermiteParameter1;
@@ -164,7 +164,7 @@ EnemyEclInterpolatorCallback g_EclInterpolatorCallbacks[8] = {
     InterpolateLinear, InterpolateLinear, InterpolateLinear, InterpolateHermite};
 
 // FUNCTION: TH095 0x00411700; TH08 0x00421300 is the source-shape oracle.
-void __fastcall ApplyInterpolationOperation(PhotoEnemyView *enemy, EclRawInstruction *instruction)
+void __fastcall ApplyInterpolationOperation(PhotoEnemy *enemy, EclRawInstruction *instruction)
 {
     f32 delta;
     delta = DEP_READ_FLOAT(enemy, instruction, 1) - DEP_READ_FLOAT(enemy, instruction, 2);
@@ -174,7 +174,7 @@ void __fastcall ApplyInterpolationOperation(PhotoEnemyView *enemy, EclRawInstruc
 }
 
 // FUNCTION: TH095 0x004117F0; TH08 0x004213F0 is the source-shape oracle.
-void __fastcall InstallInterpolationSlot(PhotoEnemyView *enemy, EclRawInstruction *instruction)
+void __fastcall InstallInterpolationSlot(PhotoEnemy *enemy, EclRawInstruction *instruction)
 {
     EnemyEclInterpolationSlot *slot;
     i32 i;
@@ -200,7 +200,7 @@ void __fastcall InstallInterpolationSlot(PhotoEnemyView *enemy, EclRawInstructio
 
 // FUNCTION: TH095 0x00411A00; TH08 0x004215F0 is the source-shape oracle.
 EclRawInstruction *__fastcall CompareOperands(
-    PhotoEnemyView *enemy, EclRawInstruction *instruction)
+    PhotoEnemy *enemy, EclRawInstruction *instruction)
 {
     switch (instruction->opcode)
     {
@@ -226,7 +226,7 @@ compare_failure:
 }
 
 // FUNCTION: TH095 0x00411F70; TH08 0x00421BD0 is the source-shape oracle.
-void __fastcall CallSubOnEnemy(PhotoEnemyView *enemy, EclRawInstruction *instruction, i32 rawSubId)
+void __fastcall CallSubOnEnemy(PhotoEnemy *enemy, EclRawInstruction *instruction, i32 rawSubId)
 {
     enemy->activeEclContext->currentInstr =
         reinterpret_cast<EclRawInstruction *>(reinterpret_cast<u8 *>(instruction) + instruction->nextOffset);
@@ -252,7 +252,7 @@ void __fastcall CallSubOnEnemy(PhotoEnemyView *enemy, EclRawInstruction *instruc
 }
 
 // FUNCTION: TH095 0x00412060; TH08 0x00421CB0 is the source-shape oracle.
-int __fastcall PopEclContext(PhotoEnemyView *enemy, EclRawInstruction *instruction)
+int __fastcall PopEclContext(PhotoEnemy *enemy, EclRawInstruction *instruction)
 {
     i32 contextIndex;
 
@@ -282,7 +282,7 @@ int __fastcall PopEclContext(PhotoEnemyView *enemy, EclRawInstruction *instructi
 
 // FUNCTION: TH095 0x00412190; TH08 0x00421DE0 is the source-shape oracle.
 void __fastcall SetEnemyAnmScripts(
-    PhotoEnemyView *enemy, EclRawInstruction *instruction,
+    PhotoEnemy *enemy, EclRawInstruction *instruction,
     i32 idleInitial, i32 moveLeft, i32 moveRight, i32 idleFromLeft,
     i32 idleFromRight, i32 special)
 {

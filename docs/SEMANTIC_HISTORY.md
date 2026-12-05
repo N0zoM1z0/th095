@@ -21553,3 +21553,23 @@ references and the two registered callbacks resolve correctly. Retail
 and both links agree on 183 lifetime, initialization, wrap/full-pool,
 draw, and ECL cases. The expansion overlay still fails to apply with
 the same diagnostics. Evidence is in `.analysis/bullet-pool-owner/`.
+
+### SEM-570 — name the EnemyInf pool and its Chain callbacks
+
+`PhotoEnemyManager` owns its spawn template, the 128-slot `PhotoEnemy`
+pool and the sixteen `PhotoEnemyTimeline` cursors. Factory registration
+uses typed update/draw callbacks; the draw callback still traverses the
+four groups in order. Capture and simulation use the same pool bound.
+The ECL records stay separate. The publisher for manager `+0x4DFC`
+remains unknown.
+
+Both spawn routines return a one-past pointer when the pool is full,
+not null. This is left unchanged and verified against retail along with
+the full template/context copy and first-run ECL result paths. All 387
+exact units in the 32-source closure pass; the private-label refresh
+preserves every relocation destination. Both normal links preserve
+executable code and writable data. They agree with retail on all
+`0x26AE30` constructed bytes, four lifecycle cases, 34 spawn cases,
+19 callback/gate cases and 26 typed operand cases. Both links resolve
+89 manager references and both registered callbacks correctly. Evidence
+is in `.analysis/enemy-pool-owner/`.

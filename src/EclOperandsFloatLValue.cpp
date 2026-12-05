@@ -14,7 +14,7 @@ namespace EclOperands
 // FUNCTION: TH095 0x00410DB0.  This is the writable subset of the float
 // resolver.  The source order follows the target's sparse-switch handlers.
 f32 *__fastcall ResolveFloatLValue(
-    PhotoEnemyView *enemy, f32 *operand, u16 flags, i32 flagIndex)
+    PhotoEnemy *enemy, f32 *operand, u16 flags, i32 flagIndex)
 {
     if (flagIndex >= 0 && !(flags & (1 << flagIndex)))
         return operand;
