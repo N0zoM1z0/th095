@@ -3705,7 +3705,10 @@ def check_photo_camera_state_owner() -> None:
     )
     required_layout = (
         "PhotoCameraMode mode;",
-        "AnmVmIdStorage vmIds[11];",
+        "AnmVmIdStorage vmIds[PHOTO_CAMERA_VM_COUNT];",
+        "PHOTO_CAMERA_VM_COUNT = 11,",
+        "AnmVm viewfinderVms[PHOTO_CAMERA_GLYPH_COUNT];",
+        "PHOTO_CAMERA_GLYPH_COUNT = 4,",
         "u32 flags;",
         "u32 alternateCapture : 1;",
         "u32 focused : 1;",

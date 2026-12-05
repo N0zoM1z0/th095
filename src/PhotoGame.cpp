@@ -50,8 +50,8 @@ static __forceinline void PhotoCameraInitializeViewfinderPhase(AnmVm *vm)
 void PhotoCameraState::Initialize()
 {
     memset(this, 0, sizeof(*this));
-    this->vmIds[0] = g_PhotoStage->anm->CreateVm(0x16, 0);
-    this->vmIds[1] = g_PhotoStage->anm->CreateVm(0x17, 0);
+    this->vmIds[PHOTO_CAMERA_VM_TRACKING_FRAME] = g_PhotoStage->anm->CreateVm(0x16, 0);
+    this->vmIds[PHOTO_CAMERA_VM_TRACKING_COMPANION] = g_PhotoStage->anm->CreateVm(0x17, 0);
     this->viewfinderPosition = g_PhotoPlayer->playerPosition;
     this->viewfinderPosition.x = 0.0f;
     this->viewfinderPosition.y = 400.0f;
@@ -61,19 +61,19 @@ void PhotoCameraState::Initialize()
     this->captureRequested = 1;
     this->trackingRadius = 56.0f;
 
-    PhotoCameraInitializeViewfinderPhase(&this->viewfinderVms[0]);
-    PhotoCameraInitializeViewfinderPhase(&this->viewfinderVms[1]);
-    PhotoCameraInitializeViewfinderPhase(&this->viewfinderVms[2]);
-    PhotoCameraInitializeViewfinderPhase(&this->viewfinderVms[3]);
-    g_PhotoStage->anm->SetSprite(&this->viewfinderVms[0], 0x10);
-    g_PhotoStage->anm->SetSprite(&this->viewfinderVms[1], 0xf);
-    g_PhotoStage->anm->SetSprite(&this->viewfinderVms[2], 0xf);
-    g_PhotoStage->anm->SetSprite(&this->viewfinderVms[3], 0x19);
+    PhotoCameraInitializeViewfinderPhase(&this->viewfinderVms[PHOTO_CAMERA_GLYPH_HUNDREDS]);
+    PhotoCameraInitializeViewfinderPhase(&this->viewfinderVms[PHOTO_CAMERA_GLYPH_TENS]);
+    PhotoCameraInitializeViewfinderPhase(&this->viewfinderVms[PHOTO_CAMERA_GLYPH_ONES]);
+    PhotoCameraInitializeViewfinderPhase(&this->viewfinderVms[PHOTO_CAMERA_GLYPH_SUFFIX]);
+    g_PhotoStage->anm->SetSprite(&this->viewfinderVms[PHOTO_CAMERA_GLYPH_HUNDREDS], 0x10);
+    g_PhotoStage->anm->SetSprite(&this->viewfinderVms[PHOTO_CAMERA_GLYPH_TENS], 0xf);
+    g_PhotoStage->anm->SetSprite(&this->viewfinderVms[PHOTO_CAMERA_GLYPH_ONES], 0xf);
+    g_PhotoStage->anm->SetSprite(&this->viewfinderVms[PHOTO_CAMERA_GLYPH_SUFFIX], 0x19);
 
-    this->viewfinderVms[0].position = Float3(-36.0f, -12.0f, 0.0f);
-    this->viewfinderVms[1].position = Float3(-27.0f, -12.0f, 0.0f);
-    this->viewfinderVms[2].position = Float3(-18.0f, -12.0f, 0.0f);
-    this->viewfinderVms[3].position = Float3(-9.0f, -12.0f, 0.0f);
+    this->viewfinderVms[PHOTO_CAMERA_GLYPH_HUNDREDS].position = Float3(-36.0f, -12.0f, 0.0f);
+    this->viewfinderVms[PHOTO_CAMERA_GLYPH_TENS].position = Float3(-27.0f, -12.0f, 0.0f);
+    this->viewfinderVms[PHOTO_CAMERA_GLYPH_ONES].position = Float3(-18.0f, -12.0f, 0.0f);
+    this->viewfinderVms[PHOTO_CAMERA_GLYPH_SUFFIX].position = Float3(-9.0f, -12.0f, 0.0f);
     this->trackingAngle = -1.5707964f;
 }
 

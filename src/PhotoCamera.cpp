@@ -136,25 +136,25 @@ void PhotoCameraState::BeginCapture()
     this->mode = PHOTO_CAMERA_CHARGING;
     this->modeTimer = 0;
     this->flags &= ~PHOTO_FLAG_TARGET_SOUND_PLAYED;
-    this->vmIds[2] =
+    this->vmIds[PHOTO_CAMERA_VM_BOTTOM_LEFT] =
         g_PhotoStage->anm->CreateVm(0x18, 0);
-    this->vmIds[3] =
+    this->vmIds[PHOTO_CAMERA_VM_TOP_LEFT] =
         g_PhotoStage->anm->CreateVm(0x19, 0);
-    this->vmIds[4] =
+    this->vmIds[PHOTO_CAMERA_VM_TOP_RIGHT] =
         g_PhotoStage->anm->CreateVm(0x1a, 0);
-    this->vmIds[5] =
+    this->vmIds[PHOTO_CAMERA_VM_BOTTOM_RIGHT] =
         g_PhotoStage->anm->CreateVm(0x1b, 0);
-    this->vmIds[6] =
+    this->vmIds[PHOTO_CAMERA_VM_CENTER] =
         g_PhotoStage->anm->CreateVm(0x1c, 0);
-    if (ReadStoredPhotoVmId(&this->vmIds[9]) != 0)
+    if (ReadStoredPhotoVmId(&this->vmIds[PHOTO_CAMERA_VM_FULL_CHARGE]) != 0)
     {
-        g_AnmManager->MarkVmForDeletion(this->vmIds[9]);
-        this->vmIds[9].value = PreservePhotoId(0);
+        g_AnmManager->MarkVmForDeletion(this->vmIds[PHOTO_CAMERA_VM_FULL_CHARGE]);
+        this->vmIds[PHOTO_CAMERA_VM_FULL_CHARGE].value = PreservePhotoId(0);
     }
-    if (ReadStoredPhotoVmId(&this->vmIds[10]) != 0)
+    if (ReadStoredPhotoVmId(&this->vmIds[PHOTO_CAMERA_VM_BELOW_FULL_CHARGE]) != 0)
     {
-        g_AnmManager->MarkVmForDeletion(this->vmIds[10]);
-        this->vmIds[10].value = PreservePhotoId(0);
+        g_AnmManager->MarkVmForDeletion(this->vmIds[PHOTO_CAMERA_VM_BELOW_FULL_CHARGE]);
+        this->vmIds[PHOTO_CAMERA_VM_BELOW_FULL_CHARGE].value = PreservePhotoId(0);
     }
     if (g_ActivePhotoGameTask->photoSoundSuppressed == 0)
     {
@@ -277,31 +277,31 @@ void PhotoCameraState::UpdateViewfinder()
         locals.screenPosition.x - this->viewfinderSize.x / 2.0f;
     locals.cornerPosition.y =
         locals.screenPosition.y + this->viewfinderSize.y / 2.0f;
-    g_AnmManager->SetPosition(this->vmIds[2], &locals.cornerPosition);
+    g_AnmManager->SetPosition(this->vmIds[PHOTO_CAMERA_VM_BOTTOM_LEFT], &locals.cornerPosition);
     locals.cornerPosition.x =
         locals.screenPosition.x - this->viewfinderSize.x / 2.0f;
     locals.cornerPosition.y =
         locals.screenPosition.y - this->viewfinderSize.y / 2.0f;
-    g_AnmManager->SetPosition(this->vmIds[3], &locals.cornerPosition);
+    g_AnmManager->SetPosition(this->vmIds[PHOTO_CAMERA_VM_TOP_LEFT], &locals.cornerPosition);
     locals.cornerPosition.x =
         locals.screenPosition.x + this->viewfinderSize.x / 2.0f;
     locals.cornerPosition.y =
         locals.screenPosition.y - this->viewfinderSize.y / 2.0f;
-    g_AnmManager->SetPosition(this->vmIds[4], &locals.cornerPosition);
+    g_AnmManager->SetPosition(this->vmIds[PHOTO_CAMERA_VM_TOP_RIGHT], &locals.cornerPosition);
     locals.cornerPosition.x =
         locals.screenPosition.x + this->viewfinderSize.x / 2.0f;
     locals.cornerPosition.y =
         locals.screenPosition.y + this->viewfinderSize.y / 2.0f;
-    g_AnmManager->SetPosition(this->vmIds[5], &locals.cornerPosition);
+    g_AnmManager->SetPosition(this->vmIds[PHOTO_CAMERA_VM_BOTTOM_RIGHT], &locals.cornerPosition);
 
-    locals.centerVm = g_AnmManager->GetVm(this->vmIds[6]);
+    locals.centerVm = g_AnmManager->GetVm(this->vmIds[PHOTO_CAMERA_VM_CENTER]);
     if (locals.centerVm != NULL)
     {
         locals.centerVm->scale.y = this->charge * 2.0f;
         locals.centerVm->scale.x = locals.centerVm->scale.y;
     }
     g_AnmManager->SetPosition(
-        this->vmIds[6], PhotoToScreen(&locals.screenPosition, &this->viewfinderPosition));
+        this->vmIds[PHOTO_CAMERA_VM_CENTER], PhotoToScreen(&locals.screenPosition, &this->viewfinderPosition));
 }
 #undef TH_BUTTON_DOWN_RIGHT
 #undef TH_BUTTON_UP_RIGHT
@@ -316,11 +316,11 @@ u32 PhotoCameraState::TakePhoto()
 {
     PhotoScoreBreakdown scoreData;
 
-    g_AnmManager->MarkVmForDeletion(this->vmIds[2]);
-    g_AnmManager->MarkVmForDeletion(this->vmIds[3]);
-    g_AnmManager->MarkVmForDeletion(this->vmIds[4]);
-    g_AnmManager->MarkVmForDeletion(this->vmIds[5]);
-    g_AnmManager->MarkVmForDeletion(this->vmIds[6]);
+    g_AnmManager->MarkVmForDeletion(this->vmIds[PHOTO_CAMERA_VM_BOTTOM_LEFT]);
+    g_AnmManager->MarkVmForDeletion(this->vmIds[PHOTO_CAMERA_VM_TOP_LEFT]);
+    g_AnmManager->MarkVmForDeletion(this->vmIds[PHOTO_CAMERA_VM_TOP_RIGHT]);
+    g_AnmManager->MarkVmForDeletion(this->vmIds[PHOTO_CAMERA_VM_BOTTOM_RIGHT]);
+    g_AnmManager->MarkVmForDeletion(this->vmIds[PHOTO_CAMERA_VM_CENTER]);
 
     scoreData.nearbyTargetCount = g_PhotoBulletManager->CountNearbyTargets(
         &g_PhotoPlayer->playerPosition,
@@ -386,11 +386,11 @@ void PhotoCameraState::CancelCapture()
 {
     PhotoScoreBreakdown scoreData;
 
-    g_AnmManager->MarkVmForDeletion(this->vmIds[2]);
-    g_AnmManager->MarkVmForDeletion(this->vmIds[3]);
-    g_AnmManager->MarkVmForDeletion(this->vmIds[4]);
-    g_AnmManager->MarkVmForDeletion(this->vmIds[5]);
-    g_AnmManager->MarkVmForDeletion(this->vmIds[6]);
+    g_AnmManager->MarkVmForDeletion(this->vmIds[PHOTO_CAMERA_VM_BOTTOM_LEFT]);
+    g_AnmManager->MarkVmForDeletion(this->vmIds[PHOTO_CAMERA_VM_TOP_LEFT]);
+    g_AnmManager->MarkVmForDeletion(this->vmIds[PHOTO_CAMERA_VM_TOP_RIGHT]);
+    g_AnmManager->MarkVmForDeletion(this->vmIds[PHOTO_CAMERA_VM_BOTTOM_RIGHT]);
+    g_AnmManager->MarkVmForDeletion(this->vmIds[PHOTO_CAMERA_VM_CENTER]);
     memset(&scoreData, 0, sizeof(scoreData));
     g_PhotoStage->SavePhoto(
         10, &this->viewfinderPosition, 0, 0, 0, &scoreData);
@@ -820,7 +820,7 @@ normalCharge:
             PhotoSoundPlayer()->StopSoundByIdx(SOUND_FOCUS_CHARGE);
         }
         if (this->focusChargeFrames > 60 ||
-            PhotoTimerAdvancedOnEvenFrame(&this->auxiliaryTimer))
+            PhotoTimerAdvancedOnEvenFrame(&this->cameraAgeTimer))
         {
             TH095_PHOTO_BULLET_SPAWN_WORLD(
                 g_PhotoBulletManager->bulletAnm, &locals.effect, 0x124,
@@ -863,17 +863,17 @@ void PhotoCameraState::Draw()
     if (PhotoEitherFlag(g_ActivePhotoGameTask->captureActive,
                         g_ActivePhotoGameTask->gameplayLoadActive) == 0)
     {
-        this->viewfinderVms[0].Draw();
-        this->viewfinderVms[1].Draw();
-        this->viewfinderVms[2].Draw();
-        this->viewfinderVms[3].Draw();
+        this->viewfinderVms[PHOTO_CAMERA_GLYPH_HUNDREDS].Draw();
+        this->viewfinderVms[PHOTO_CAMERA_GLYPH_TENS].Draw();
+        this->viewfinderVms[PHOTO_CAMERA_GLYPH_ONES].Draw();
+        this->viewfinderVms[PHOTO_CAMERA_GLYPH_SUFFIX].Draw();
     }
 
     if (PhotoEitherFlag(g_ActivePhotoGameTask->captureActive,
                         g_ActivePhotoGameTask->gameplayLoadActive) != 0)
     {
         AnmVm *vm;
-        for (i32 index = 0; index < 9; index++)
+        for (i32 index = 0; index < PHOTO_CAMERA_VISIBILITY_VM_COUNT; index++)
         {
             vm = g_AnmManager->GetVm(this->vmIds[index]);
             if (vm != NULL)
@@ -885,7 +885,7 @@ void PhotoCameraState::Draw()
     else
     {
         AnmVm *vm;
-        for (i32 index = 0; index < 9; index++)
+        for (i32 index = 0; index < PHOTO_CAMERA_VISIBILITY_VM_COUNT; index++)
         {
             vm = g_AnmManager->GetVm(this->vmIds[index]);
             if (vm != NULL)
@@ -1091,7 +1091,7 @@ void __fastcall UpdatePhotoCamera(PhotoCameraState *camera)
 
 updateCharge:
         camera->UpdateCharge();
-        if (camera->auxiliaryTimer >= 60)
+        if (camera->cameraAgeTimer >= 60)
         {
             if (camera->charge >= 1.0f)
             {
@@ -1103,36 +1103,36 @@ updateCharge:
                         PhotoSoundPlayer()->PlaySoundByIdx(
                             SOUND_CHARGE_FULL, 0);
                     }
-                    if (ReadStoredPhotoVmId(&camera->vmIds[10]))
+                    if (ReadStoredPhotoVmId(&camera->vmIds[PHOTO_CAMERA_VM_BELOW_FULL_CHARGE]))
                     {
-                        g_AnmManager->MarkVmForDeletion(camera->vmIds[10]);
-                        PhotoCameraClearVmId(&camera->vmIds[10]);
+                        g_AnmManager->MarkVmForDeletion(camera->vmIds[PHOTO_CAMERA_VM_BELOW_FULL_CHARGE]);
+                        PhotoCameraClearVmId(&camera->vmIds[PHOTO_CAMERA_VM_BELOW_FULL_CHARGE]);
                     }
-                    if (PhotoCameraVmIdIsZero(&camera->vmIds[9]))
+                    if (PhotoCameraVmIdIsZero(&camera->vmIds[PHOTO_CAMERA_VM_FULL_CHARGE]))
                     {
-                        camera->vmIds[9] = g_PhotoStage->anm->CreateVm(0x1f, 0);
+                        camera->vmIds[PHOTO_CAMERA_VM_FULL_CHARGE] = g_PhotoStage->anm->CreateVm(0x1f, 0);
                     }
-                    camera->vmIds[0].SetInterrupt(2);
-                    camera->vmIds[1].SetInterrupt(2);
+                    camera->vmIds[PHOTO_CAMERA_VM_TRACKING_FRAME].SetInterrupt(2);
+                    camera->vmIds[PHOTO_CAMERA_VM_TRACKING_COMPANION].SetInterrupt(2);
                     camera->flags =
                         (camera->flags & ~PHOTO_FLAG_CHARGE_UI_MASK) |
                         (PHOTO_CAMERA_CHARGE_UI_FULL << 3);
-                    camera->viewfinderVms[0].pendingInterrupt = 2;
-                    camera->viewfinderVms[1].pendingInterrupt = 2;
-                    camera->viewfinderVms[2].pendingInterrupt = 2;
-                    camera->viewfinderVms[3].pendingInterrupt = 2;
+                    camera->viewfinderVms[PHOTO_CAMERA_GLYPH_HUNDREDS].pendingInterrupt = 2;
+                    camera->viewfinderVms[PHOTO_CAMERA_GLYPH_TENS].pendingInterrupt = 2;
+                    camera->viewfinderVms[PHOTO_CAMERA_GLYPH_ONES].pendingInterrupt = 2;
+                    camera->viewfinderVms[PHOTO_CAMERA_GLYPH_SUFFIX].pendingInterrupt = 2;
                 }
                 camera->viewfinderSize.x = 256.0f;
                 camera->viewfinderSize.y = 192.0f;
                 camera->viewfinderSize.z = 0.0f;
                 if (camera->CountPhotoTargets(NULL, NULL) != 0)
                 {
-                    AnmVm *frameVm = camera->vmIds[0].GetVm();
+                    AnmVm *frameVm = camera->vmIds[PHOTO_CAMERA_VM_TRACKING_FRAME].GetVm();
                     SetPhotoVmColor(frameVm, 0xff, 0x20, 0x20);
                 }
                 else
                 {
-                    AnmVm *frameVm = camera->vmIds[0].GetVm();
+                    AnmVm *frameVm = camera->vmIds[PHOTO_CAMERA_VM_TRACKING_FRAME].GetVm();
                     SetPhotoVmColor(frameVm, 0xff, 0xff, 0xff);
                 }
             }
@@ -1141,23 +1141,23 @@ updateCharge:
                 if (((camera->flags >> 3) & 3) !=
                     PHOTO_CAMERA_CHARGE_UI_BELOW_FULL)
                 {
-                    if (ReadStoredPhotoVmId(&camera->vmIds[9]))
+                    if (ReadStoredPhotoVmId(&camera->vmIds[PHOTO_CAMERA_VM_FULL_CHARGE]))
                     {
-                        g_AnmManager->MarkVmForDeletion(camera->vmIds[9]);
-                        PhotoCameraClearVmId(&camera->vmIds[9]);
+                        g_AnmManager->MarkVmForDeletion(camera->vmIds[PHOTO_CAMERA_VM_FULL_CHARGE]);
+                        PhotoCameraClearVmId(&camera->vmIds[PHOTO_CAMERA_VM_FULL_CHARGE]);
                     }
-                    if (PhotoCameraVmIdIsZero(&camera->vmIds[10]))
+                    if (PhotoCameraVmIdIsZero(&camera->vmIds[PHOTO_CAMERA_VM_BELOW_FULL_CHARGE]))
                     {
-                        camera->vmIds[10] = g_PhotoStage->anm->CreateVm(0x20, 0);
+                        camera->vmIds[PHOTO_CAMERA_VM_BELOW_FULL_CHARGE] = g_PhotoStage->anm->CreateVm(0x20, 0);
                     }
-                    g_AnmManager->SetInterrupt(camera->vmIds[0], 3);
-                    g_AnmManager->SetInterrupt(camera->vmIds[1], 3);
+                    g_AnmManager->SetInterrupt(camera->vmIds[PHOTO_CAMERA_VM_TRACKING_FRAME], 3);
+                    g_AnmManager->SetInterrupt(camera->vmIds[PHOTO_CAMERA_VM_TRACKING_COMPANION], 3);
                     camera->flags &= ~PHOTO_FLAG_CHARGE_UI_MASK;
-                    camera->viewfinderVms[0].pendingInterrupt = 3;
-                    camera->viewfinderVms[1].pendingInterrupt = 3;
-                    camera->viewfinderVms[2].pendingInterrupt = 3;
-                    camera->viewfinderVms[3].pendingInterrupt = 3;
-                    AnmVm *frameVm = camera->vmIds[0].GetVm();
+                    camera->viewfinderVms[PHOTO_CAMERA_GLYPH_HUNDREDS].pendingInterrupt = 3;
+                    camera->viewfinderVms[PHOTO_CAMERA_GLYPH_TENS].pendingInterrupt = 3;
+                    camera->viewfinderVms[PHOTO_CAMERA_GLYPH_ONES].pendingInterrupt = 3;
+                    camera->viewfinderVms[PHOTO_CAMERA_GLYPH_SUFFIX].pendingInterrupt = 3;
+                    AnmVm *frameVm = camera->vmIds[PHOTO_CAMERA_VM_TRACKING_FRAME].GetVm();
                     SetPhotoVmColor(frameVm, 0xff, 0xff, 0xff);
                 }
             }
@@ -1232,13 +1232,13 @@ cameraActive:
                 }
                 if (PHOTO_CAMERA_TARGET_FRAME_ACTIVE(camera->flags) == 0)
                 {
-                    AnmVm *frameVm = camera->vmIds[0].GetVm();
+                    AnmVm *frameVm = camera->vmIds[PHOTO_CAMERA_VM_TRACKING_FRAME].GetVm();
                     SetPhotoVmColor(frameVm, 0xff, 0x20, 0x20);
-                    g_AnmManager->SetInterrupt(camera->vmIds[2], 2);
-                    g_AnmManager->SetInterrupt(camera->vmIds[3], 2);
-                    g_AnmManager->SetInterrupt(camera->vmIds[4], 2);
-                    g_AnmManager->SetInterrupt(camera->vmIds[5], 2);
-                    g_AnmManager->SetInterrupt(camera->vmIds[6], 2);
+                    g_AnmManager->SetInterrupt(camera->vmIds[PHOTO_CAMERA_VM_BOTTOM_LEFT], 2);
+                    g_AnmManager->SetInterrupt(camera->vmIds[PHOTO_CAMERA_VM_TOP_LEFT], 2);
+                    g_AnmManager->SetInterrupt(camera->vmIds[PHOTO_CAMERA_VM_TOP_RIGHT], 2);
+                    g_AnmManager->SetInterrupt(camera->vmIds[PHOTO_CAMERA_VM_BOTTOM_RIGHT], 2);
+                    g_AnmManager->SetInterrupt(camera->vmIds[PHOTO_CAMERA_VM_CENTER], 2);
                     camera->flags |= PHOTO_FLAG_TARGET_FRAME_ACTIVE;
                 }
             }
@@ -1247,13 +1247,13 @@ cameraActive:
                 camera->flags &= ~PHOTO_FLAG_TARGET_SOUND_PLAYED;
                 if (PHOTO_CAMERA_TARGET_FRAME_ACTIVE(camera->flags) != 0)
                 {
-                    AnmVm *frameVm = camera->vmIds[0].GetVm();
+                    AnmVm *frameVm = camera->vmIds[PHOTO_CAMERA_VM_TRACKING_FRAME].GetVm();
                     SetPhotoVmColor(frameVm, 0xff, 0xff, 0xff);
-                    g_AnmManager->SetInterrupt(camera->vmIds[2], 3);
-                    g_AnmManager->SetInterrupt(camera->vmIds[3], 3);
-                    g_AnmManager->SetInterrupt(camera->vmIds[4], 3);
-                    g_AnmManager->SetInterrupt(camera->vmIds[5], 3);
-                    g_AnmManager->SetInterrupt(camera->vmIds[6], 3);
+                    g_AnmManager->SetInterrupt(camera->vmIds[PHOTO_CAMERA_VM_BOTTOM_LEFT], 3);
+                    g_AnmManager->SetInterrupt(camera->vmIds[PHOTO_CAMERA_VM_TOP_LEFT], 3);
+                    g_AnmManager->SetInterrupt(camera->vmIds[PHOTO_CAMERA_VM_TOP_RIGHT], 3);
+                    g_AnmManager->SetInterrupt(camera->vmIds[PHOTO_CAMERA_VM_BOTTOM_RIGHT], 3);
+                    g_AnmManager->SetInterrupt(camera->vmIds[PHOTO_CAMERA_VM_CENTER], 3);
                     camera->flags &= ~PHOTO_FLAG_TARGET_FRAME_ACTIVE;
                 }
             }
@@ -1342,69 +1342,69 @@ cameraActive:
 
     case PHOTO_CAMERA_DISABLED:
         camera->charge = 0.0f;
-        if (ReadStoredPhotoVmId(&camera->vmIds[0]))
+        if (ReadStoredPhotoVmId(&camera->vmIds[PHOTO_CAMERA_VM_TRACKING_FRAME]))
         {
-            g_AnmManager->SetInterrupt(camera->vmIds[0], 1);
-            g_AnmManager->SetInterrupt(camera->vmIds[1], 1);
-            camera->vmIds[0].value = PreservePhotoId(0);
-            camera->vmIds[1].value = PreservePhotoId(0);
+            g_AnmManager->SetInterrupt(camera->vmIds[PHOTO_CAMERA_VM_TRACKING_FRAME], 1);
+            g_AnmManager->SetInterrupt(camera->vmIds[PHOTO_CAMERA_VM_TRACKING_COMPANION], 1);
+            camera->vmIds[PHOTO_CAMERA_VM_TRACKING_FRAME].value = PreservePhotoId(0);
+            camera->vmIds[PHOTO_CAMERA_VM_TRACKING_COMPANION].value = PreservePhotoId(0);
         }
         break;
     }
 finish:
     Float3 screenPosition;
     g_AnmManager->SetPosition(
-        camera->vmIds[0], PhotoToScreen(&screenPosition, &camera->viewfinderPosition));
-    g_AnmManager->SetPosition(camera->vmIds[1], &screenPosition);
-    g_AnmManager->SetPosition(camera->vmIds[9], &screenPosition);
-    g_AnmManager->SetPosition(camera->vmIds[10], &screenPosition);
+        camera->vmIds[PHOTO_CAMERA_VM_TRACKING_FRAME], PhotoToScreen(&screenPosition, &camera->viewfinderPosition));
+    g_AnmManager->SetPosition(camera->vmIds[PHOTO_CAMERA_VM_TRACKING_COMPANION], &screenPosition);
+    g_AnmManager->SetPosition(camera->vmIds[PHOTO_CAMERA_VM_FULL_CHARGE], &screenPosition);
+    g_AnmManager->SetPosition(camera->vmIds[PHOTO_CAMERA_VM_BELOW_FULL_CHARGE], &screenPosition);
     if (g_PhotoStage->firstCaptureFrame != 0)
     {
-        g_AnmManager->SetInterrupt(camera->vmIds[0], 5);
-        g_AnmManager->SetInterrupt(camera->vmIds[1], 5);
-        g_AnmManager->SetInterrupt(camera->vmIds[9], 5);
-        g_AnmManager->SetInterrupt(camera->vmIds[10], 5);
+        g_AnmManager->SetInterrupt(camera->vmIds[PHOTO_CAMERA_VM_TRACKING_FRAME], 5);
+        g_AnmManager->SetInterrupt(camera->vmIds[PHOTO_CAMERA_VM_TRACKING_COMPANION], 5);
+        g_AnmManager->SetInterrupt(camera->vmIds[PHOTO_CAMERA_VM_FULL_CHARGE], 5);
+        g_AnmManager->SetInterrupt(camera->vmIds[PHOTO_CAMERA_VM_BELOW_FULL_CHARGE], 5);
     }
-    camera->viewfinderVms[0].positionOffset = screenPosition;
-    camera->viewfinderVms[1].positionOffset = screenPosition;
-    camera->viewfinderVms[2].positionOffset = screenPosition;
-    camera->viewfinderVms[3].positionOffset = screenPosition;
+    camera->viewfinderVms[PHOTO_CAMERA_GLYPH_HUNDREDS].positionOffset = screenPosition;
+    camera->viewfinderVms[PHOTO_CAMERA_GLYPH_TENS].positionOffset = screenPosition;
+    camera->viewfinderVms[PHOTO_CAMERA_GLYPH_ONES].positionOffset = screenPosition;
+    camera->viewfinderVms[PHOTO_CAMERA_GLYPH_SUFFIX].positionOffset = screenPosition;
 
     {
         i32 chargeDisplay = (i32)(camera->charge * 100.0f);
         if (chargeDisplay / 100 != 0)
         {
             g_PhotoStage->anm->SetSprite(
-                &camera->viewfinderVms[0], chargeDisplay / 100 + 0xf);
-            camera->viewfinderVms[0].drawEnabled = 1;
+                &camera->viewfinderVms[PHOTO_CAMERA_GLYPH_HUNDREDS], chargeDisplay / 100 + 0xf);
+            camera->viewfinderVms[PHOTO_CAMERA_GLYPH_HUNDREDS].drawEnabled = 1;
         }
         else
         {
-            camera->viewfinderVms[0].drawEnabled = 0;
+            camera->viewfinderVms[PHOTO_CAMERA_GLYPH_HUNDREDS].drawEnabled = 0;
         }
         if (chargeDisplay / 10 != 0)
         {
             g_PhotoStage->anm->SetSprite(
-                &camera->viewfinderVms[1], chargeDisplay / 10 % 10 + 0xf);
-            camera->viewfinderVms[1].drawEnabled = 1;
+                &camera->viewfinderVms[PHOTO_CAMERA_GLYPH_TENS], chargeDisplay / 10 % 10 + 0xf);
+            camera->viewfinderVms[PHOTO_CAMERA_GLYPH_TENS].drawEnabled = 1;
         }
         else
         {
-            camera->viewfinderVms[1].drawEnabled = 0;
+            camera->viewfinderVms[PHOTO_CAMERA_GLYPH_TENS].drawEnabled = 0;
         }
         g_PhotoStage->anm->SetSprite(
-            &camera->viewfinderVms[2], chargeDisplay % 10 + 0xf);
-        camera->viewfinderVms[2].drawEnabled = 1;
-        camera->viewfinderVms[3].drawEnabled = 1;
+            &camera->viewfinderVms[PHOTO_CAMERA_GLYPH_ONES], chargeDisplay % 10 + 0xf);
+        camera->viewfinderVms[PHOTO_CAMERA_GLYPH_ONES].drawEnabled = 1;
+        camera->viewfinderVms[PHOTO_CAMERA_GLYPH_SUFFIX].drawEnabled = 1;
 
     }
 
-    AnmManager::ExecuteScript(&camera->viewfinderVms[0]);
-    AnmManager::ExecuteScript(&camera->viewfinderVms[1]);
-    AnmManager::ExecuteScript(&camera->viewfinderVms[2]);
-    AnmManager::ExecuteScript(&camera->viewfinderVms[3]);
+    AnmManager::ExecuteScript(&camera->viewfinderVms[PHOTO_CAMERA_GLYPH_HUNDREDS]);
+    AnmManager::ExecuteScript(&camera->viewfinderVms[PHOTO_CAMERA_GLYPH_TENS]);
+    AnmManager::ExecuteScript(&camera->viewfinderVms[PHOTO_CAMERA_GLYPH_ONES]);
+    AnmManager::ExecuteScript(&camera->viewfinderVms[PHOTO_CAMERA_GLYPH_SUFFIX]);
     camera->modeTimer.Tick();
-    camera->auxiliaryTimer.Tick();
+    camera->cameraAgeTimer.Tick();
 }
 
 

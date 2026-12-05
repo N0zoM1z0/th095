@@ -22733,3 +22733,20 @@ All 63 strict units in the three-source closure passed (21,396 bytes,
 retained all mapped sections. Sixteen cases per image compared the actual
 RNG advance, all 256 samples, the neighboring fields and font publication.
 Evidence: `.analysis/text-random-storage/`.
+
+### SEM-639 — name the camera clock and viewfinder VM slots
+
+The camera's age timer at `+0xB9C` starts at initialization, advances with
+camera updates, and survives mode changes. The charge UI uses its 60-tick
+threshold; the focused effect also uses its even-tick edge. The handle
+slots now name the tracking frame, its companion, the four corners, the
+center and two charge markers. The visibility sweep still includes the two
+slots with no known publisher and excludes both charge markers. The four
+embedded charge glyphs use a separate slot domain.
+
+All 282 strict units in the 22-source closure passed (159,333 bytes, 4,715
+relocations, 528 private label changes). Both VC7.1 links and Clang retained
+all mapped sections. Retail and the three links agreed on 28 cases covering
+capture entry, corner order and scaling, the age threshold, marker swaps
+and the displayed digits. The layout guard rejects changed array counts.
+Evidence: `.analysis/photo-camera-age/`.

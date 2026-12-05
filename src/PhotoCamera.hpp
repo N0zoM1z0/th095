@@ -20,19 +20,46 @@ enum PhotoCameraChargeUiState
     PHOTO_CAMERA_CHARGE_UI_INITIAL = 2
 };
 
+enum PhotoCameraVmSlot
+{
+    PHOTO_CAMERA_VM_TRACKING_FRAME = 0,
+    PHOTO_CAMERA_VM_TRACKING_COMPANION = 1,
+    PHOTO_CAMERA_VM_BOTTOM_LEFT = 2,
+    PHOTO_CAMERA_VM_TOP_LEFT = 3,
+    PHOTO_CAMERA_VM_TOP_RIGHT = 4,
+    PHOTO_CAMERA_VM_BOTTOM_RIGHT = 5,
+    PHOTO_CAMERA_VM_CENTER = 6,
+    // Slots 7 and 8 have no established publisher.
+    PHOTO_CAMERA_VM_FULL_CHARGE = 9,
+    PHOTO_CAMERA_VM_BELOW_FULL_CHARGE = 10,
+    PHOTO_CAMERA_VM_COUNT = 11,
+};
+
+// The draw visibility sweep includes slots 7 and 8, but not either charge marker.
+enum { PHOTO_CAMERA_VISIBILITY_VM_COUNT = 9 };
+
+enum PhotoCameraChargeGlyph
+{
+    PHOTO_CAMERA_GLYPH_HUNDREDS = 0,
+    PHOTO_CAMERA_GLYPH_TENS = 1,
+    PHOTO_CAMERA_GLYPH_ONES = 2,
+    PHOTO_CAMERA_GLYPH_SUFFIX = 3,
+    PHOTO_CAMERA_GLYPH_COUNT = 4,
+};
+
 struct PhotoCameraState
 {
     PhotoCameraMode mode;             // +0x000
     Float3 cameraOffset;              // +0x004
-    AnmVmIdStorage vmIds[11];           // +0x010
-    AnmVm viewfinderVms[4];           // +0x03c
+    AnmVmIdStorage vmIds[PHOTO_CAMERA_VM_COUNT];  // +0x010
+    AnmVm viewfinderVms[PHOTO_CAMERA_GLYPH_COUNT]; // +0x03c
     f32 trackingRadius;               // +0xb6c
     f32 trackingAngle;                // +0xb70
     Float3 previousTrackingOrigin;    // +0xb74
     f32 charge;                       // +0xb80
     ZunTimer modeTimer;               // +0xb84
     ZunTimer chargeTimer;             // +0xb90
-    ZunTimer auxiliaryTimer;          // +0xb9c
+    ZunTimer cameraAgeTimer;          // +0xb9c: Game time since initialization.
     i32 photoIndex;                   // +0xba8
     i32 photosTaken;                  // +0xbac
     i32 photoLimit;                   // +0xbb0
@@ -81,6 +108,8 @@ typedef char PhotoCameraModeAt000[
     (offsetof(PhotoCameraState, mode) == 0x000) ? 1 : -1];
 typedef char PhotoCameraChargeAtB80[
     (offsetof(PhotoCameraState, charge) == 0xb80) ? 1 : -1];
+typedef char PhotoCameraAgeAtB9C[
+    (offsetof(PhotoCameraState, cameraAgeTimer) == 0xb9c) ? 1 : -1];
 typedef char PhotoCameraCounterOffsets[
     (offsetof(PhotoCameraState, photoIndex) == 0xba8 &&
      offsetof(PhotoCameraState, photosTaken) == 0xbac &&

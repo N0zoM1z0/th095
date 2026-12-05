@@ -1,7 +1,7 @@
 # TH095 reconstruction handoff
 
 Continue on `semantic-readable`. The latest validated batch is
-[SEM-638](SEMANTIC_HISTORY.md#sem-638--name-the-text-buffers-startup-rng-samples).
+[SEM-639](SEMANTIC_HISTORY.md#sem-639--name-the-camera-clock-and-viewfinder-vm-slots).
 The target is Japanese TH095 v1.02a at `resources/th095.exe`, pinned by
 `config/target.toml`.
 Use [Factory's runtime](SHARED_TOOLS.md) and VC7.1 build 3077. Get live totals
@@ -42,10 +42,13 @@ The remaining photo focus-effect alias supplies a caller-owned result slot at
 only in stack homes, while placement construction adds code. Keep this ABI
 boundary narrow while evaluating a modern product.
 
-The next camera batch can name the update clock and the viewfinder's two
-VM slot domains. `.analysis/photo-camera-age/` has the observed clock
-consumers and the slot inventory to verify. Leave the two unobserved VM
-publishers and Result Screen state 10 unnamed.
+Next, give `ReplayInputData` the same fixed-width configuration type as the
+active task, and name the stored scene group/index for their actual readers.
+`.analysis/replay-configuration-wire/` has the byte-copy evidence and
+four-image fixture. Preserve the wire offsets and the separate score-entry
+index. The Clang loose-file replay loaded the expected tape but reached
+only 1,140 of 3,179 indices under the original time limit; one longer check
+is prepared in `.analysis/modern-loose-replay/`.
 
 ## Retained local inputs
 
@@ -55,9 +58,9 @@ publishers and Result Screen state 10 unnamed.
   `scripts/runtime-diff.py` are separate work. The SEM-341 stash is historical;
   do not apply it on top of this source.
 - Current normal PE/map pairs are in
-  `build/position-independence/text-random-storage/{regular,reordered}/`.
-  `.analysis/text-random-storage/check.py` layers the affected text buffer
-  consumers over the previous checkpoints. A bare `--link-only` on the base cache
+  `build/position-independence/photo-camera-age/{regular,reordered}/`.
+  `.analysis/photo-camera-age/check.py` layers the camera consumers over
+  the previous checkpoints. A bare `--link-only` on the base cache
   omits those updates. If caches are absent, build a fresh normal object set
   with `python3 scripts/build-whole.py` and the resource limits.
 - `build/matching/` and the normal object layers are retained, along with
