@@ -1,6 +1,6 @@
 # TH095 reconstruction handoff
 
-Continue on `semantic-readable` from semantic checkpoint SEM-602. The target
+Continue on `semantic-readable` from semantic checkpoint SEM-603. The target
 is the original Japanese TH095 v1.02a at `resources/th095.exe`, pinned by
 `config/target.toml`.
 Use [Factory's runtime](SHARED_TOOLS.md), VC7.1 build 3077, and the [bounded
@@ -22,14 +22,15 @@ workflow](RE_WORKFLOW.md). Get live totals with
 
 ## Next bounded task
 
-[SEM-602](SEMANTIC_HISTORY.md#sem-602--give-music-room-its-two-stored-vm-arrays)
-gives Music Room's track and description slots to the controller directly.
-They copy the real `AnmLoaded::CreateVm` results into `AnmVmIdStorage`.
+[SEM-603](SEMANTIC_HISTORY.md#sem-603--separate-the-ecl-file-record-from-the-interpreter-owner)
+separates the fixed-width ECL file record from its interpreter owner.
+The i386 loader still rebases the used words in place, and update only
+seeds empty timeline cursors.
 
-Next separate the ECL file layout from `PhotoEclManager`'s runtime storage.
-Keep the 32-bit offset-to-address rebase at the loader boundary and leave the
-unread timeline storage opaque. Result Screen state 10 still has no
-established writer.
+Next check the 96 trail slots at `PhotoEnemy +0x2CEC`. The constructor
+walks the stride and the spawn template writes the first float; leave the
+remaining payload unknown unless a TH095 reader establishes its role.
+Result Screen state 10 still has no established writer.
 
 ## Retained local inputs
 
@@ -39,8 +40,8 @@ established writer.
   `scripts/runtime-diff.py` are separate work. The SEM-341 stash is historical;
   do not apply it on top of this source.
 - Current normal PE/map pairs are in
-  `build/position-independence/music-room-handles/{regular,reordered}/`.
-  `.analysis/music-room-handles/build-normal.py` layers the current Main,
+  `build/position-independence/ecl-wire-file/{regular,reordered}/`.
+  `.analysis/ecl-wire-file/build-normal.py` layers the current Main,
   front-end, photo, ECL and input objects over the base normal cache.
   A bare `--link-only` on the base cache omits those updates. If caches are
   absent, build a fresh normal object set with `python3 scripts/build-whole.py`

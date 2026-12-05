@@ -22132,3 +22132,19 @@ All 94 exact units in the 13-source closure passed. Both normal links
 preserved code and writable data. Fourteen Music Room cases per image
 agree with retail, including publication to each array, reveal, navigation,
 playback and cleanup. Evidence: `.analysis/music-room-handles/`.
+
+### SEM-603 — separate the ECL file record from the interpreter owner
+
+`PhotoEclFile.hpp` declares the version, signed counts and fixed-width tables
+without depending on the runtime manager or the graphics SDK. `Load @ 0x00408CE0`
+rebases the used entries in place and publishes a borrowed pointer to the
+subroutine table at file `+0x48`. The timeline updater interprets loaded words
+as addresses and uses them only to seed empty cursors. The manager still owns
+the file allocation; the purpose of its inline timeline storage is unchanged
+and remains unknown.
+
+All 38 exact units in the eight-source closure passed. Both normal links
+preserved code and writable data. Retail and both links passed 28 loader,
+interpreter and teardown cases, including a second update that retained
+already-seeded cursors. A native C++03 UBSan probe checked the file layout.
+Evidence: `.analysis/ecl-wire-file/`.

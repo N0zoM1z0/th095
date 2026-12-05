@@ -14,8 +14,6 @@
 namespace th095
 {
 
-enum { PHOTO_ECL_FILE_VERSION = 0x800 };
-
 Float3 *__fastcall PhotoToScreen(Float3 *output, const Float3 *position);
 
 struct PhotoEnemy;
@@ -29,7 +27,7 @@ ZunResult PhotoEclManager::Load(char *path)
 {
     i32 index;
 
-    this->eclFile = reinterpret_cast<PhotoEnemyEclFileView *>(
+    this->eclFile = reinterpret_cast<PhotoEclFile *>(
         FileSystem::OpenFile(path, NULL, FALSE));
     if (this->eclFile == NULL)
     {
@@ -56,11 +54,11 @@ ZunResult PhotoEclManager::Load(char *path)
 
     for (index = 0; index < this->eclFile->timelineCount; ++index)
     {
-        this->eclFile->timelineOffsets[index] +=
+        this->eclFile->timelineLocations[index] +=
             reinterpret_cast<u32>(this->eclFile);
     }
 
-    this->subroutineAddresses = this->eclFile->subroutineOffsets;
+    this->subroutineAddresses = this->eclFile->subroutineLocations;
     for (index = 0; index < this->eclFile->subroutineCount; ++index)
     {
         this->subroutineAddresses[index] +=
@@ -622,6 +620,13 @@ static __forceinline void PhotoEnemyMovementPhase(PhotoEnemy *enemy)
     enemy->ClampPosition();
 }
 
+static __forceinline const PhotoEnemyTimelineInstruction *GetLoadedTimeline(
+    const PhotoEclFile *file, i32 index)
+{
+    return reinterpret_cast<const PhotoEnemyTimelineInstruction *>(
+        file->timelineLocations[index]);
+}
+
 ChainCallbackResult __fastcall PhotoEnemyManager::OnUpdate(
     PhotoEnemyManager *enemyManager)
 {
@@ -634,7 +639,7 @@ ChainCallbackResult __fastcall PhotoEnemyManager::OnUpdate(
         if (enemyManager->timelines[timelineIndex].instruction == NULL)
         {
             enemyManager->timelines[timelineIndex].instruction =
-                enemyManager->eclManager->eclFile->GetTimeline(timelineIndex);
+                GetLoadedTimeline(enemyManager->eclManager->eclFile, timelineIndex);
         }
         enemyManager->timelines[timelineIndex].Run();
     }

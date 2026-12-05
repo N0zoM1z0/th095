@@ -1,6 +1,7 @@
 #pragma once
 
 #include "EclCallParameters.hpp"
+#include "PhotoEclFile.hpp"
 #include "ZunResult.hpp"
 
 #include <d3dx8math.h>
@@ -12,25 +13,6 @@ namespace th095
 
 struct EnemyEclContext;
 struct PhotoEnemy;
-struct PhotoEnemyTimelineInstruction;
-
-// These 32-bit table entries hold offsets on disk and addresses after Load.
-struct PhotoEnemyEclFileView
-{
-    u32 version;
-    i16 subroutineCount;
-    i16 timelineCount;
-    u32 timelineOffsets[16];
-    u32 subroutineOffsets[1];
-
-    __forceinline const PhotoEnemyTimelineInstruction *GetTimeline(i32 index)
-    {
-        return reinterpret_cast<const PhotoEnemyTimelineInstruction *>(this->timelineOffsets[index]);
-    }
-};
-
-typedef char PhotoEnemyEclFileSubroutinesAt48[
-    (offsetof(PhotoEnemyEclFileView, subroutineOffsets) == 0x48) ? 1 : -1];
 
 // Embeds the original vector storage. Its runtime use has not been established.
 struct PhotoEclTimelineStorage
@@ -41,10 +23,10 @@ struct PhotoEclTimelineStorage
 
 struct PhotoEclManager
 {
-    PhotoEnemyEclFileView *eclFile;            // +0x000, owned allocation
-    u32 *subroutineAddresses;                  // +0x004, inside eclFile
-    PhotoEclTimelineStorage timelineStorage;   // +0x008
-    EclCallParameters callParameters;          // +0x168
+    PhotoEclFile *eclFile;                   // +0x000, owned allocation
+    u32 *subroutineAddresses;               // +0x004, inside eclFile
+    PhotoEclTimelineStorage timelineStorage; // +0x008
+    EclCallParameters callParameters;       // +0x168
 
     PhotoEclManager()
     {
@@ -55,7 +37,7 @@ struct PhotoEclManager
     {
         if (this->eclFile != NULL)
         {
-            PhotoEnemyEclFileView *eclFile = this->eclFile;
+            PhotoEclFile *eclFile = this->eclFile;
             free(eclFile);
         }
     }
