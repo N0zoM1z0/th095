@@ -3440,7 +3440,7 @@ def check_photo_enemy_owner() -> None:
             fail(f"{path.relative_to(SRC)} bypasses the shared runtime operand path")
 
     ecl_run = (SRC / "ecl" / "EclRun.cpp").read_text(encoding="utf-8")
-    if "PhotoEnemyEclManagerView::RunEcl(PhotoEnemy *enemy)" not in ecl_run:
+    if "PhotoEclManager::RunEcl(PhotoEnemy *enemy)" not in ecl_run:
         fail("RunEcl must dispatch on the compact enemy")
     if "EclEnemyAnmRuntimeView" in ecl_run:
         fail("EclRun restored the retired normal +0x4DF8 projection")

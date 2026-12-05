@@ -12,8 +12,8 @@ th095::GameWindow::CheckForRunningGameInstance
 th095::GameWindow::ActivateWindow
 th095::GameWindow::ResolveShortcut
 th095::AnmVm::Initialize
-th095::PhotoEnemyEclManagerView::Load
-th095::PhotoEnemyEclManagerView::InitializeContext
+th095::PhotoEclManager::Load
+th095::PhotoEclManager::InitializeContext
 th095::AnmLoaded::SetSprite
 th095::AnmLoaded::SetAndExecuteScript
 th095::AnmVm::GetFloatVar
@@ -21,7 +21,7 @@ th095::AnmVm::GetIntVar
 th095::AnmVm::GetFloatVarPtr
 th095::AnmVm::GetIntVarPtr
 th095::AnmManager::ExecuteScript
-th095::PhotoEnemyEclManagerView::RunEcl
+th095::PhotoEclManager::RunEcl
 th095::SoundPlayer::Initialize
 th095::SoundPlayer::RequestThreadStop
 th095::SoundPlayer::JoinThread

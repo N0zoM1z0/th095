@@ -14,6 +14,7 @@ struct EnemyEclContext;
 struct PhotoEnemy;
 struct PhotoEnemyTimelineInstruction;
 
+// These 32-bit table entries hold offsets on disk and addresses after Load.
 struct PhotoEnemyEclFileView
 {
     u32 version;
@@ -31,25 +32,26 @@ struct PhotoEnemyEclFileView
 typedef char PhotoEnemyEclFileSubroutinesAt48[
     (offsetof(PhotoEnemyEclFileView, subroutineOffsets) == 0x48) ? 1 : -1];
 
-struct PhotoEnemyEclTimelineStateView
+// Embeds the original vector storage. Its runtime use has not been established.
+struct PhotoEclTimelineStorage
 {
     u8 unknown000[0x100];
     D3DXVECTOR3 vectors[8];
 };
 
-struct PhotoEnemyEclManagerView
+struct PhotoEclManager
 {
-    PhotoEnemyEclFileView *eclFile;            // +0x000
-    u32 *subroutineTable;                      // +0x004
-    PhotoEnemyEclTimelineStateView timelineState; // +0x008
+    PhotoEnemyEclFileView *eclFile;            // +0x000, owned allocation
+    u32 *subroutineAddresses;                  // +0x004, inside eclFile
+    PhotoEclTimelineStorage timelineStorage;   // +0x008
     EclCallParameters callParameters;          // +0x168
 
-    PhotoEnemyEclManagerView()
+    PhotoEclManager()
     {
         memset(this, 0, sizeof(*this));
     }
 
-    ~PhotoEnemyEclManagerView()
+    ~PhotoEclManager()
     {
         if (this->eclFile != NULL)
         {
@@ -58,15 +60,19 @@ struct PhotoEnemyEclManagerView
         }
     }
 
-    i32 Load(char *path);
-    i32 InitializeContext(
+    ZunResult Load(char *path);
+    ZunResult InitializeContext(
         EnemyEclContext *context, i16 subroutineId);
-    ::ZunResult RunEcl(PhotoEnemy *enemy);
+    ZunResult RunEcl(PhotoEnemy *enemy);
 };
 
 typedef char PhotoEnemyEclManagerSizeIs188[
-    (sizeof(PhotoEnemyEclManagerView) == 0x188) ? 1 : -1];
+    (sizeof(PhotoEclManager) == 0x188) ? 1 : -1];
+typedef char PhotoEclManagerFileStorageLayout[
+    (offsetof(PhotoEclManager, eclFile) == 0 &&
+     offsetof(PhotoEclManager, subroutineAddresses) == 4 &&
+     offsetof(PhotoEclManager, timelineStorage) == 8) ? 1 : -1];
 typedef char PhotoEnemyEclManagerParametersAt168[
-    (offsetof(PhotoEnemyEclManagerView, callParameters) == 0x168) ? 1 : -1];
+    (offsetof(PhotoEclManager, callParameters) == 0x168) ? 1 : -1];
 
 } // namespace th095

@@ -180,7 +180,7 @@ EclRawInstruction *__fastcall CompareOperands(
 #if !defined(TH095_ECL_RUN_DECLARATIONS_ONLY)
 
 #if !defined(TH095_ECL_RUN_LOW_BODY) || !defined(TH095_ECL_RUN_SHARED_SWITCH)
-#error EclRunLow.inl opcode body must be included inside PhotoEnemyEclManagerView::RunEcl
+#error EclRunLow.inl opcode body must be included inside PhotoEclManager::RunEcl
 #endif
 
 #define RawInt(insn, index) \

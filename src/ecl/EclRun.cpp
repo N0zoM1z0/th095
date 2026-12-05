@@ -27,12 +27,6 @@
 #define TH095_ECL_RESOLVE_FLOAT(enemy, operand) \
     (enemy)->ResolveFloat((operand).asFloat)
 
-// RunEcl and CallEclSub return the target's global ::ZunResult enum in both
-// production and exact builds. The numeric values match th095::ZunResult, but
-// the enum identity is part of the VC7.1 decorated symbol.
-#define ZUN_SUCCESS TH095_LEGACY_ZUN_SUCCESS
-#define ZUN_ERROR TH095_LEGACY_ZUN_ERROR
-
 namespace th095
 {
 
@@ -53,7 +47,7 @@ static __forceinline void InitializeEclTargetTimer(ZunTimer *timer)
 }
 
 // FUNCTION: TH095 0x00408E70; TH08 0x004184B0 is the adjacent source oracle.
-::ZunResult PhotoEnemyEclManagerView::RunEcl(PhotoEnemy *enemy)
+ZunResult PhotoEclManager::RunEcl(PhotoEnemy *enemy)
 {
     using namespace EclRunLow;
     using namespace EclRunHigh;

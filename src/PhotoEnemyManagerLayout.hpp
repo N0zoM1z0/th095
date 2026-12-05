@@ -11,7 +11,7 @@ namespace th095
 
 class ChainElem;
 struct PhotoCardInfo;
-struct PhotoEnemyEclManagerView;
+struct PhotoEclManager;
 struct PhotoEnemyTimelineInstruction;
 
 enum PhotoEnemyPoolDimensions
@@ -41,7 +41,7 @@ struct PhotoEnemyManager
     u8 unknown4dd0[4];
     i32 timelineEventSlots[4];                 // +0x004dd4
     PhotoEnemy *timelineEnemySlots[4];     // +0x004de4
-    PhotoEnemyEclManagerView *eclManager;      // +0x004df4
+    PhotoEclManager *eclManager;      // +0x004df4
     AnmLoaded *enemyAnm;                       // +0x004df8
     AnmLoaded *unknown4dfc;                  // +0x004dfc
     PhotoEnemy enemyPool[PHOTO_ENEMY_POOL_CAPACITY];             // +0x004e00

@@ -13,6 +13,8 @@
 namespace th095
 {
 
+enum { PHOTO_ECL_FILE_VERSION = 0x800 };
+
 Float3 *__fastcall PhotoToScreen(Float3 *output, const Float3 *position);
 
 struct PhotoEnemy;
@@ -22,7 +24,7 @@ EnemyEclContext::EnemyEclContext()
 {
 }
 
-i32 PhotoEnemyEclManagerView::Load(char *path)
+ZunResult PhotoEclManager::Load(char *path)
 {
     i32 index;
 
@@ -41,7 +43,7 @@ i32 PhotoEnemyEclManagerView::Load(char *path)
         return ZUN_ERROR;
     }
 
-    if (this->eclFile->version != 0x800)
+    if (this->eclFile->version != PHOTO_ECL_FILE_VERSION)
     {
         g_GameErrorContext.Log(
             "\x93\x47\x83\x66\x81\x5b\x83\x5e\x82\xcc"
@@ -57,16 +59,16 @@ i32 PhotoEnemyEclManagerView::Load(char *path)
             reinterpret_cast<u32>(this->eclFile);
     }
 
-    this->subroutineTable = this->eclFile->subroutineOffsets;
+    this->subroutineAddresses = this->eclFile->subroutineOffsets;
     for (index = 0; index < this->eclFile->subroutineCount; ++index)
     {
-        this->subroutineTable[index] +=
+        this->subroutineAddresses[index] +=
             reinterpret_cast<u32>(this->eclFile);
     }
     return ZUN_SUCCESS;
 }
 
-i32 PhotoEnemyEclManagerView::InitializeContext(
+ZunResult PhotoEclManager::InitializeContext(
     EnemyEclContext *context, i16 subroutineId)
 {
     if (subroutineId < 0)
@@ -75,7 +77,7 @@ i32 PhotoEnemyEclManagerView::InitializeContext(
     }
 
     context->currentInstr = reinterpret_cast<EclRawInstruction *>(
-        this->subroutineTable[subroutineId]);
+        this->subroutineAddresses[subroutineId]);
     context->time = 0;
     context->secondaryTime = 0;
     context->subId = subroutineId;
@@ -259,7 +261,7 @@ ZunResult PhotoEnemyManager::LoadResources()
         return ZUN_ERROR;
     }
 
-    this->eclManager = new PhotoEnemyEclManagerView;
+    this->eclManager = new PhotoEclManager;
     if (this->eclManager->Load(
             g_SelectedScene->enemyEclPath) != ZUN_SUCCESS)
     {
@@ -500,7 +502,7 @@ PhotoEnemy *PhotoEnemyManager::Spawn(
             &enemy->mainEclContext,
             static_cast<i16>(subroutineId));
         if (this->eclManager->RunEcl(enemy) ==
-            TH095_LEGACY_ZUN_ERROR)
+            ZUN_ERROR)
         {
             enemy->Deactivate();
             enemyIndex = PHOTO_ENEMY_POOL_CAPACITY;
@@ -552,7 +554,7 @@ PhotoEnemy *PhotoEnemyManager::SpawnWithContext(
             static_cast<i16>(subroutineId));
         enemy->mainEclContext.scriptState = *scriptState;
         if (this->eclManager->RunEcl(enemy) ==
-            TH095_LEGACY_ZUN_ERROR)
+            ZUN_ERROR)
         {
             enemy->Deactivate();
             enemyIndex = PHOTO_ENEMY_POOL_CAPACITY;
@@ -663,7 +665,7 @@ ChainCallbackResult __fastcall PhotoEnemyManager::OnUpdate(
         enemy->UpdatePhotoMarkerPulse();
         enemy->UpdateScheduledEclCalls();
         if (enemyManager->eclManager->RunEcl(enemy) ==
-            TH095_LEGACY_ZUN_ERROR)
+            ZUN_ERROR)
         {
             enemy->Deactivate();
             continue;

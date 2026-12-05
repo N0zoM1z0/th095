@@ -1,5 +1,5 @@
 // TH095 target-order high opcode body.  This file is included lexically
-// inside PhotoEnemyEclManagerView::RunEcl so VC7 owns one shared frame and jump table.
+// inside PhotoEclManager::RunEcl so VC7 owns one shared frame and jump table.
     case ECL_OPCODE_SHOOT_FAN_AIMED:
     case ECL_OPCODE_SHOOT_FAN:
     case ECL_OPCODE_SHOOT_CIRCLE_AIMED:

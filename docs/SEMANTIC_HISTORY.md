@@ -21573,3 +21573,25 @@ executable code and writable data. They agree with retail on all
 19 callback/gate cases and 26 typed operand cases. Both links resolve
 89 manager references and both registered callbacks correctly. Evidence
 is in `.analysis/enemy-pool-owner/`.
+
+### SEM-571 — separate the ECL manager from its file view
+
+`PhotoEclManager` is the 0x188-byte allocation owned by EnemyInf. It
+frees the loaded file buffer; the subroutine address table points into
+that same buffer. `PhotoEnemyEclFileView` remains a file view because its
+32-bit entries change from offsets to addresses in place after the
+version check. The contents at manager `+0x008` remain storage with no
+established runtime consumer.
+
+Load, context initialization and interpretation now use the same
+`th095::ZunResult`; the ECL-only success/error macros are gone. A typed
+subroutine getter moved the context initializer from 140 to 146 bytes
+under VC7.1, so the rebased-address conversion stays at the point of
+use. The complete 27,747-byte `RunEcl` comparison, both jump tables and
+647 relocations are unchanged in extent and destination.
+
+All 163 exact units in the 16-source closure pass. Both normal links
+preserve code and writable data and resolve all 13 typed ECL calls.
+Retail and both links agree on 28 loader/lifetime cases, including
+failure teardown, zero and populated tables, negative subroutine IDs
+and both interpreter results. Evidence is in `.analysis/ecl-script-owner/`.
