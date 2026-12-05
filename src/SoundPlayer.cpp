@@ -115,7 +115,7 @@ SoundPlayerResult SoundPlayer::InitializeDSound(HWND gameWindow)
         return ZUN_ERROR;
     }
 
-    this->dsoundHdl = this->manager->GetDirectSound();
+    this->directSound = this->manager->GetDirectSound();
     this->bgmThreadHandle = NULL;
     ZeroMemory(&bufDesc, sizeof(DSBUFFERDESC));
     bufDesc.dwSize = sizeof(DSBUFFERDESC);
@@ -130,7 +130,7 @@ SoundPlayerResult SoundPlayer::InitializeDSound(HWND gameWindow)
     wavFormat.nBlockAlign = BGM_WAV_BLOCK_ALIGN;
     wavFormat.wBitsPerSample = BGM_WAV_BITS_PER_SAMPLE;
     bufDesc.lpwfxFormat = &wavFormat;
-    if (FAILED(this->dsoundHdl->CreateSoundBuffer(&bufDesc, &this->initSoundBuffer, NULL)))
+    if (FAILED(this->directSound->CreateSoundBuffer(&bufDesc, &this->initSoundBuffer, NULL)))
     {
         return ZUN_ERROR;
     }
@@ -316,7 +316,7 @@ SoundPlayerResult SoundPlayer::LoadSound(i32 idx, char *path)
     dsBuffer.dwFlags = DSBCAPS_GLOBALFOCUS | DSBCAPS_CTRLVOLUME | DSBCAPS_CTRLPAN | DSBCAPS_LOCSOFTWARE;
     dsBuffer.dwBufferBytes = formatSize;
     dsBuffer.lpwfxFormat = &wavData;
-    if (FAILED(this->dsoundHdl->CreateSoundBuffer(&dsBuffer, &this->soundBuffers[idx], NULL)))
+    if (FAILED(this->directSound->CreateSoundBuffer(&dsBuffer, &this->soundBuffers[idx], NULL)))
     {
         g_ZunMemory.Free(soundFileData);
         return ZUN_ERROR;
@@ -525,7 +525,7 @@ SoundPlayerResult SoundPlayer::StartBGM(char *path)
     if (this->manager == NULL)
         return ZUN_ERROR;
 
-    if (this->dsoundHdl == NULL)
+    if (this->directSound == NULL)
         return ZUN_ERROR;
 
     utils::DebugPrint("Streming BGM Start\r\n");
@@ -654,7 +654,7 @@ SoundPlayerResult SoundPlayer::LoadBGM(i32 idx)
     if (g_Supervisor.config.musicMode == GAME_MUSIC_MODE_DISABLED)
         return ZUN_ERROR;
 
-    if (this->dsoundHdl == NULL)
+    if (this->directSound == NULL)
         return ZUN_ERROR;
 
     if (!g_Supervisor.config.options.preloadMusic)
@@ -741,13 +741,13 @@ SoundPlayerResult SoundPlayer::InitSoundBuffers()
     if (this->manager == NULL)
         return ZUN_ERROR;
 
-    if (this->dsoundHdl == NULL)
+    if (this->directSound == NULL)
         return ZUN_SUCCESS;
 
     for (i = 0; i < ARRAY_SIZE(g_SoundBufferIdxVol); i++)
     {
-        this->dsoundHdl->DuplicateSoundBuffer(this->soundBuffers[g_SoundBufferIdxVol[i].bufferIdx],
-                                              &this->duplicateSoundBuffers[i]);
+        this->directSound->DuplicateSoundBuffer(this->soundBuffers[g_SoundBufferIdxVol[i].bufferIdx],
+                                                &this->duplicateSoundBuffers[i]);
         this->duplicateSoundBuffers[i]->SetCurrentPosition(0);
         this->duplicateSoundBuffers[i]->SetVolume(g_SoundBufferIdxVol[i].volume);
     }
@@ -1174,7 +1174,7 @@ SoundPlayerResult SoundPlayer::Release()
     }
     KillTimer(this->gameWindow, 1);
     this->StopBGM();
-    this->dsoundHdl = NULL;
+    this->directSound = NULL;
     this->initSoundBuffer->Stop();
     if (this->initSoundBuffer != NULL)
     {

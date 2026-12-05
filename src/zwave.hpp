@@ -80,7 +80,7 @@ class CSoundManager
 
     HRESULT Initialize(HWND hWnd, DWORD dwCoopLevel, DWORD dwPrimaryChannels, DWORD dwPrimaryFreq,
                        DWORD dwPrimaryBitRate);
-    LPDIRECTSOUND GetDirectSound()
+    LPDIRECTSOUND8 GetDirectSound()
     {
         return this->m_pDS;
     }

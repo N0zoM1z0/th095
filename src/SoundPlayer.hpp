@@ -186,7 +186,7 @@ class SoundPlayer
     i32 GetFmtIndexByName(char *name);
     SoundPlayerResult LoadFmt(char *path);
 
-    LPDIRECTSOUND dsoundHdl;
+    LPDIRECTSOUND8 directSound; // Borrowed from manager; no separate COM reference.
     i32 unconsumedDword04;
     LPDIRECTSOUNDBUFFER soundBuffers[NUM_SOUND_BUFFERS];
     LPDIRECTSOUNDBUFFER duplicateSoundBuffers[NUM_SOUND_BUFFERS];

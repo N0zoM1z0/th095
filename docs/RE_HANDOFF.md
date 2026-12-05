@@ -1,8 +1,9 @@
 # TH095 reconstruction handoff
 
-Continue on `semantic-readable`. The latest validated source is SEM-605
-(`0b582e0`); the handoff cleanup changes only documentation. The target is
-Japanese TH095 v1.02a at `resources/th095.exe`, pinned by `config/target.toml`.
+Continue on `semantic-readable`. The latest validated batch is
+[SEM-606](SEMANTIC_HISTORY.md#sem-606--retain-the-directsound8-borrow).
+The target is Japanese TH095 v1.02a at `resources/th095.exe`, pinned by
+`config/target.toml`.
 Use [Factory's runtime](SHARED_TOOLS.md) and VC7.1 build 3077. Get live totals
 with `python3 scripts/report-reconstruction-status.py --summary`.
 
@@ -26,22 +27,13 @@ units and real transitive consumers.
 
 ## Next bounded task
 
-[SEM-605](SEMANTIC_HISTORY.md#sem-605--make-the-archive-read-error-path-standard-c)
-makes the PBG error path valid C++98 without changing emitted VC7.1 code.
-The MinGW i686 probe still rejects Main, ANM preload, and ECL. Reproduce with
-`.analysis/modern-windows-probe/compile-sample.sh` and pass the requested
-source paths.
-
-Start with DirectSound. `CSoundManager` owns the interface returned by
-`DirectSoundCreate8`; `SoundPlayer` borrows it without a separate reference.
-VC7.1's SDK lets an `IDirectSound8 *` convert to `IDirectSound *`; MinGW's SDK
-does not. The uncommitted two-line `.analysis/directsound8-borrow/pilot.patch`
-keeps the actual interface type in the getter and borrowed field. Three
-pinned VC7.1 structural probes matched (`InitializeDSound`, `LoadSound`,
-`InitSoundBuffers`); the full affected replay, both normal links,
-retail checks, and MinGW build are still pending for that patch. Afterward,
-check the existing portable math branch, ANM adapter casts, and Main's
-legacy SDK expressions. There is no modern whole-game build yet.
+PBG and both audio objects compile with MinGW i686. The audio probe
+uses the existing portable math branch; see
+`.analysis/directsound8-borrow/modern.sh`. Next, fix the ANM handle adapter
+casts: standard C++98 tokenizes `<:` in `reinterpret_cast<::...>` as `[`,
+which blocks ECL and other callers. This is separate from porting the existing
+MSVC linker aliases. Then check Main's legacy SDK expressions and the math
+emission boundary. There is no modern whole-game build yet.
 
 The remaining ANM `AnmRawEntryView` is the serialized v4 entry, not its
 loaded runtime owner. Keep that distinction when auditing the offset tables.
@@ -55,12 +47,11 @@ Result Screen state 10 still has no established writer.
   `scripts/runtime-diff.py` are separate work. The SEM-341 stash is historical;
   do not apply it on top of this source.
 - Current normal PE/map pairs are in
-  `build/position-independence/pbg-portable-scope/{regular,reordered}/`.
-  `.analysis/pbg-portable-scope/build-normal.py` layers the current Main,
-  front-end, photo, ECL and input objects over the base normal cache.
-  A bare `--link-only` on the base cache omits those updates. If caches are
-  absent, build a fresh normal object set with `python3 scripts/build-whole.py`
-  and the resource limits.
+  `build/position-independence/directsound8-borrow/{regular,reordered}/`.
+  `.analysis/directsound8-borrow/check.py` layers the affected normal objects
+  over the PBG checkpoint's object set. A bare `--link-only` on the base cache
+  omits those updates. If caches are absent, build a fresh normal object set
+  with `python3 scripts/build-whole.py` and the resource limits.
 - `build/matching/` and the normal object layers are retained, along with
   the current PE/map pairs, recent baselines, and runtime evidence. Older
   regenerated PE/map pairs from scoped passes and disposable probe copies

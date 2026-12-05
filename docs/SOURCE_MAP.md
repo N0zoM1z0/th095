@@ -97,7 +97,7 @@ unavoidable emission adapter should be isolated and named.
 | ANM texture formats | `AnmWireFormat.hpp` declares the tables that map six wire formats to D3D8 formats and pixel strides. | `AnmPreload.cpp` emits both read-only tables in exact and normal objects. `SceneTexture.cpp` and the preloader share the declarations. | Both links retain the table entries and resolve all 17 checked lookup operands through their symbols. |
 | ANM surfaces and capture requests | `AnmManager.hpp` owns the primary surfaces, restore copies, deferred data, image descriptors and both sets of capture parameters. `AnmSurface.cpp` implements loading, copying, per-slot release and capture. | Main's device-reset path releases primary surfaces so the next blit can recreate them from the restore copies. PhotoStage and ResultScreen publish typed requests. | Both PhotoGameTask profiles wait on the request slots. The live surface-request and deferred-data producers remain unknown. |
 | RNG | `Rng.hpp` declares the eight-byte state. `RandomMath.cpp` owns generation and `Global.cpp` publishes `g_Rng` and `g_AnmAlternateRng` in both profiles. | Both Main builds seed the streams through `SupervisorAddedCallback.inl`. ANM VM flags select which instance advances. | Neither stream depends on storage order. See [SEM-474](SEMANTIC_HISTORY.md#sem-474--share-the-anm-alternate-random-stream). |
-| SoundPlayer | `SoundPlayer.hpp` declares the 0x52D0 owner and the shared result, sound index and queue command types. `SoundPlayer.cpp` owns the singleton and implementation. | Main uses the canonical type through startup, playback, per-frame fade and shutdown. PhotoCamera, BulletManager, EclExtended and RunEcl also use it. | [SEM-467](SEMANTIC_HISTORY.md#sem-467--use-one-soundplayer-for-main-lifecycle-and-music) records the Main bindings. SoundPlayer.cpp uses the canonical Supervisor for the thread window, music mode, preload and SFX gates and emits the same sound tables in both profiles. |
+| SoundPlayer | `SoundPlayer.hpp` declares the 0x52D0 owner and the shared result, sound index and queue command types. `SoundPlayer.cpp` owns the singleton and implementation. | Main uses the canonical type through startup, playback, per-frame fade and shutdown. PhotoCamera, BulletManager, EclExtended and RunEcl also use it. | [SEM-467](SEMANTIC_HISTORY.md#sem-467--use-one-soundplayer-for-main-lifecycle-and-music) records the Main bindings. SoundPlayer.cpp uses the canonical Supervisor for the thread window, music mode, preload and SFX gates and emits the same sound tables in both profiles. `CSoundManager` in `zwave.*` owns the DirectSound8 reference; `SoundPlayer` stores a borrow with the same interface type. |
 | Streaming audio fades | `zwave.hpp` declares the five-value fade type and stores it on `CSound`. | `zwave.cpp` emits fade updates and the sound manager constructor in both profiles. | SoundPlayer publishes full fade-out through the BGM queue. The sound manager and PBG entry constructors fold to the same body. |
 | MIDI output and timers | `Midi.hpp` owns the 0x300 `MidiOutput`, the 0x10 `MidiTimer` base and the 0x14 `DummyMidiTimer`. Supervisor stores pointers. | Main imports the full MIDI header in its implementation; `Midi.cpp` emits the same device, timer and playback methods for both builds. | The dummy timer's existing inline construction phase preserves StartupThread's x86 frame. Main calls the canonical playback, completion and teardown entry points without a fieldless class. |
 | GameErrorContext | `GameErrorContext.hpp` is the single profile-independent struct declaration; `Global.cpp` owns `g_GameErrorContext @ 0x004C2420`; `GameErrorContext.cpp` owns Log/Fatal/Flush behavior | Both builds use Supervisor critical section and lock-count index 3 directly. Background calls Log for the missing ANM diagnostic and Fatal for the propagated stage-load failure | WinMain resets the buffer cursor through `GameErrorContext::ResetContext` in both builds. The cursor lives inside the context at `+0x2000`. |
@@ -151,17 +151,10 @@ For one source:
 
 ```bash
 python3 scripts/replay-exact-units.py --source src/Background.cpp
-python3 scripts/build-whole.py
 ```
 
-For a shared header, layout, compiler flag, or object-partition change:
-
-```bash
-python3 scripts/replay-exact-units.py
-python3 scripts/build-whole.py
-python3 scripts/ci.py
-git diff --check
-```
-
-Use one writable reconstruction/build session at a time, as required by
-`AGENTS.md`.
+For a shared input, repeat `--source` for the affected translation units,
+including transitive consumers. Rebuild those normal objects and reuse the
+unchanged objects for any required relink. Run a full cold replay only when
+explicitly requested or when impact cannot be narrowed. Use one writable
+session and the [host resource limits](RE_WORKFLOW.md#host-resource-limits).

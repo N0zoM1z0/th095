@@ -506,19 +506,20 @@ LPDIRECTSOUNDBUFFER CSound::GetFreeBuffer()
 
     if (m_apDSBuffer == NULL)
         return FALSE;
-    for (DWORD i = 0; i < m_dwNumBuffers; ++i)
+    DWORD bufferIndex;
+    for (bufferIndex = 0; bufferIndex < m_dwNumBuffers; ++bufferIndex)
     {
-        if (m_apDSBuffer[i] != NULL)
+        if (m_apDSBuffer[bufferIndex] != NULL)
         {
             DWORD status = 0;
-            m_apDSBuffer[i]->GetStatus(&status);
+            m_apDSBuffer[bufferIndex]->GetStatus(&status);
             if ((status & DSBSTATUS_PLAYING) == 0)
                 break;
         }
     }
 
-    if (i != m_dwNumBuffers)
-        return m_apDSBuffer[i];
+    if (bufferIndex != m_dwNumBuffers)
+        return m_apDSBuffer[bufferIndex];
     return m_apDSBuffer[rand() % m_dwNumBuffers];
 }
 

@@ -22177,3 +22177,25 @@ writable data. MinGW i686 compiled the archive owner as C++98 and emitted the
 real decrypt and decompressor references. This is a component compile;
 startup, graphics and the full modern game build remain open. Evidence:
 `.analysis/pbg-portable-scope/` and `.analysis/modern-windows-probe/`.
+
+### SEM-606 — retain the DirectSound8 borrow
+
+`CSoundManager::Initialize @ 0x00452EA0` acquires the DirectSound8 interface.
+`SoundPlayer::InitializeDSound @ 0x00437920` copies it without taking a
+reference; only the manager releases it. Both builds now keep the actual
+interface type through `GetDirectSound` and the borrowed `directSound` field.
+The pinned SDK permits the old base-interface conversion, but MinGW declares
+the interfaces separately.
+
+The DSUtil free-buffer fallback also reads its loop cursor after the loop.
+Declaring `bufferIndex` in the enclosing scope makes that use standard C++98
+and preserves the 180-byte retail body and `_rand` relocation. Moving the
+original `i` declaration without renaming it swapped two VC7.1 stack slots.
+The helper remains library-classified.
+
+All 599 strict units in the two headers' include closure passed, with no
+relocation-ledger changes. Both normal link orders preserved every mapped
+non-resource section and agreed with retail on SFX loading, buffer duplication
+and volume, and BGM mode/preload dispatch. MinGW i686 emitted both audio
+objects as C++98 using the existing portable math branch. Evidence:
+`.analysis/directsound8-borrow/`.
