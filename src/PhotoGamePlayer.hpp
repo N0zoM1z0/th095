@@ -41,18 +41,15 @@ enum PhotoPlayerCameraTrackingMode
 typedef char PhotoPlayerCameraTrackingModeSizeIs4[
     (sizeof(PhotoPlayerCameraTrackingMode) == 4) ? 1 : -1];
 
-struct PhotoPlayerFrameStateView
-{
-    ZunTimer timer;
-    u8 unknown00c[0x34 - 0x0c];
-};
-
-typedef char PhotoPlayerFrameStateSizeIs34[
-    (sizeof(PhotoPlayerFrameStateView) == 0x34) ? 1 : -1];
-
 // Allocation at the PlayerInf lifecycle boundary.
 struct PhotoPlayer
 {
+    struct TimerSlot
+    {
+        ZunTimer timer;
+        u8 unknown00c[0x28];
+    };
+
     PhotoPlayerMode mode;
     AnmLoaded *effectAnm;
     AnmVm effectVm;
@@ -73,7 +70,7 @@ struct PhotoPlayer
     PhotoShtFile *shotFile; // Owned file buffer; descriptors borrow from it.
     ZunTimer stateTimer;
     ZunTimer completionTimer;
-    PhotoPlayerFrameStateView frameStates[128];
+    TimerSlot timerSlots[128]; // Constructed before the player-wide clear.
     PhotoAnmVmId focusVm;
     Float3 playerPosition;
     PhotoCameraState camera;
@@ -126,8 +123,10 @@ typedef char PhotoPlayerShotFileAt410[
     (offsetof(PhotoPlayer, shotFile) == 0x0410) ? 1 : -1];
 typedef char PhotoGameUpdateStateTimerAt414[
     (offsetof(PhotoPlayer, stateTimer) == 0x0414) ? 1 : -1];
-typedef char PhotoGameUpdateFrameStatesAt42C[
-    (offsetof(PhotoPlayer, frameStates) == 0x042c) ? 1 : -1];
+typedef char PhotoPlayerTimerSlotsLayout[
+    (offsetof(PhotoPlayer, timerSlots) == 0x042c &&
+     offsetof(PhotoPlayer::TimerSlot, timer) == 0 &&
+     sizeof(PhotoPlayer::TimerSlot) == 0x34) ? 1 : -1];
 typedef char PhotoGameUpdateFocusVmAt1E2C[
     (offsetof(PhotoPlayer, focusVm) == 0x1e2c) ? 1 : -1];
 typedef char PhotoGameUpdatePositionAt1E30[

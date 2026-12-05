@@ -22010,3 +22010,14 @@ preserved code and writable data. Each image passed twenty SHOT loads, four
 bounds initializations, 108 movement/focus cases, and loaded/NULL teardown.
 The file layout also passed a native C++03 UBSan probe; the loader still
 rebases to i386 addresses. Evidence: `.analysis/player-sht-file/`.
+
+### SEM-595 — describe PlayerInf's constructed timer slots
+
+`PhotoPlayer::TimerSlot` now describes the actual inline storage rather than
+implying a frame-state protocol. At `0x0042EB21`, the constructor starts its
+128-slot loop at player `+0x42C` with stride `0x34`. Only the timer at offset
+zero is constructed; the other `0x28` bytes have no established consumer.
+Retail and both normal links write all 128 timers before the whole-player
+clear, preserve the payload up to that clear, then publish the cleared object.
+All 233 affected exact units and both normal links passed. Evidence:
+`.analysis/player-timer-slots/`.
