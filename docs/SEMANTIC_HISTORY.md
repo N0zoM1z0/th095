@@ -22021,3 +22021,18 @@ Retail and both normal links write all 128 timers before the whole-player
 clear, preserve the payload up to that clear, then publish the cleared object.
 All 233 affected exact units and both normal links passed. Evidence:
 `.analysis/player-timer-slots/`.
+
+### SEM-596 — use a typed replay input cursor
+
+`ReplayFileFormat.hpp` separates the serialized records from `ReplayManager`.
+The input cursor borrows six-byte `ReplayInputFrame`s immediately after the
+0xF8 decompressed header. `ProcessFrame @ 0x00434830` advances one frame,
+while the FPS cursor advances only on the 30-frame cadence. The recording
+limit still measures bytes from the allocation root; `WriteReplay` measures
+the serialized input length from the end of the header.
+
+All 129 exact units in the 15-source closure passed. Both normal links
+preserved code and writable data. Retail and both links agree on 180 input
+history cases, 43 frame cases, nine initialization/cleanup routes and
+sixteen writes with separate frame and FPS lengths. A native C++03 UBSan
+probe checked the wire layouts. Evidence: `.analysis/replay-input-frame/`.

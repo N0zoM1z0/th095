@@ -2,6 +2,7 @@
 #define TH095_REPLAY_MANAGER_HPP
 
 #include "Global.hpp"
+#include "ReplayFileFormat.hpp"
 #include "ReplayManagerMode.hpp"
 
 namespace th095
@@ -12,55 +13,13 @@ enum
     REPLAY_RECORDING_INPUT_ALLOCATION_SIZE = 0x69780,
 };
 
-// Persistent replay container header. The game writer emits the complete
-// 0x24-byte block. LoadReplay trusts the payload sizes directly and does not
-// validate the writer metadata before allocation, decryption, or decompression.
-struct ReplayFileHeader
-{
-    u32 magic;                       // +0x00, writer emits 0x72353974
-    u16 version;                     // +0x04, writer emits 1
-    u8 unknown006[0x06];             // writer leaves zero after header memset
-    u32 userDataOffset;              // +0x0c, writer emits 0x24 + compressed payload size
-    u32 gameVersion;                 // +0x10, writer emits 0x102
-    u8 unknown014[0x08];             // writer leaves zero after header memset
-    u32 compressedPayloadSize;       // +0x1c
-    u32 decompressedPayloadSize;     // +0x20
-};
-
-struct ReplayInputData
-{
-    u16 playerConfigId;              // +0x00
-    i8 level;                        // +0x02
-    i8 scene;                        // +0x03
-    u16 rngSeed;                     // +0x04
-    u8 unknown006;
-    char replayName[9];              // +0x07, eight visible bytes plus NUL
-    i32 timestamp;                   // +0x10
-    i32 score;                       // +0x14
-    u8 globalStateSnapshot[0xc8];     // +0x18
-    f32 slowRate;                    // +0xe0
-    u8 unknown0e4[0x0c];
-    u32 inputStreamSize;              // +0xf0
-    u32 fpsStreamSize;                // +0xf4
-};
-
-typedef char ReplayFileHeaderSizeIs24[
-    (sizeof(ReplayFileHeader) == 0x24) ? 1 : -1];
-typedef char ReplayInputDataReplayNameAt07[
-    (offsetof(ReplayInputData, replayName) == 0x07 &&
-     sizeof(((ReplayInputData *)0)->replayName) == 9) ? 1 : -1];
-typedef char ReplayInputDataTimestampAt10[
-    (offsetof(ReplayInputData, timestamp) == 0x10) ? 1 : -1];
-typedef char ReplayInputDataSizeIsF8[
-    (sizeof(ReplayInputData) == 0xf8) ? 1 : -1];
-
 struct ReplayManager
 {
     ReplayManagerMode mode;          // +0x000
     ReplayFileHeader *ownedFileHeader; // +0x004; owning allocation root
     ReplayInputData *ownedInputData; // +0x008; allocation root in every mode
     u8 *fpsStreamBase;               // +0x00c; record owner, playback/load interior view
-    u8 *inputCursor;                 // +0x010
+    ReplayInputFrame *inputCursor;   // +0x010; borrows from ownedInputData
     u8 *fpsCursor;                   // +0x014
     u8 replayFps;                    // +0x018
     u8 unknown019[3];

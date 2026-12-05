@@ -33,17 +33,6 @@ void *Read(u32 size);
 
 u8 *__fastcall CompressData(u8 *input, i32 inputSize, i32 *outputSize);
 
-struct ReplayUserDataHeader
-{
-    u32 magic;
-    i32 size;
-    u8 type;
-    u8 padding[3];
-};
-
-typedef char ReplayUserDataHeaderSizeIs0C[
-    (sizeof(ReplayUserDataHeader) == 0x0c) ? 1 : -1];
-
 struct ReplayInitializeScratch
 {
     u16 unused000;
@@ -111,8 +100,8 @@ ZunResult ReplayManager::Initialize(i32 mode, char *path)
         this->ownedFileHeader->gameVersion = 0x102;
 
         this->activeInputData = this->ownedInputData;
-        this->inputCursor =
-            (u8 *)this->activeInputData + sizeof(ReplayInputData);
+        this->inputCursor = reinterpret_cast<ReplayInputFrame *>(
+            this->activeInputData + 1);
         this->fpsCursor = this->fpsStreamBase;
 
         this->activeInputData->playerConfigId = static_cast<u16>(g_SelectedScene->scoreEntryIndex);
@@ -133,8 +122,8 @@ ZunResult ReplayManager::Initialize(i32 mode, char *path)
         }
 
         this->activeInputData = this->ownedInputData;
-        this->inputCursor =
-            (u8 *)this->activeInputData + sizeof(ReplayInputData);
+        this->inputCursor = reinterpret_cast<ReplayInputFrame *>(
+            this->activeInputData + 1);
         this->fpsCursor = this->fpsStreamBase;
         scratch.rngSeed = this->activeInputData->rngSeed;
         g_Rng.seed = scratch.rngSeed;
@@ -225,7 +214,8 @@ ZunResult ReplayManager::WriteReplay(char *path, char *replayName)
     }
 
     locals.inputData->inputStreamSize =
-        this->inputCursor - ((u8 *)locals.inputData + sizeof(ReplayInputData));
+        reinterpret_cast<u8 *>(this->inputCursor) -
+        reinterpret_cast<u8 *>(locals.inputData + 1);
     locals.inputData->fpsStreamSize = this->fpsCursor - this->fpsStreamBase;
     locals.inputData->slowRate =
         100.0f - (f32)(g_Supervisor.lagNumerator / g_Supervisor.lagDenominator) * 100.0f;
@@ -459,16 +449,6 @@ struct ReplayFrameScratch
     }
 };
 
-struct ReplayInputFrameView
-{
-    u16 currentInput;
-    u16 pressedInput;
-    u16 releasedInput;
-};
-
-typedef char ReplayInputFrameSizeIs6[
-    (sizeof(ReplayInputFrameView) == 6) ? 1 : -1];
-
 ChainCallbackResult ReplayManager::ProcessFrame()
 {
     ReplayFrameScratch conversionScratch;
@@ -481,18 +461,19 @@ ChainCallbackResult ReplayManager::ProcessFrame()
         g_ControllerInputSlots[0].UpdateReplayHistory();
         g_ControllerInputSlots[0].replayHistory.pressed = g_ControllerInputSlots[0].pressed;
 
-        if ((u32)(this->inputCursor - (u8 *)this->ownedInputData) >=
+        if ((u32)(reinterpret_cast<u8 *>(this->inputCursor) -
+                  reinterpret_cast<u8 *>(this->ownedInputData)) >=
             REPLAY_RECORDING_INPUT_ALLOCATION_SIZE)
         {
             utils::DebugPrint("error : replay byffer over\n");
             return CHAIN_CALLBACK_RESULT_CONTINUE;
         }
 
-        reinterpret_cast<ReplayInputFrameView *>(this->inputCursor)->currentInput =
+        this->inputCursor->currentInput =
             g_ControllerInputSlots[0].replayHistory.current;
-        reinterpret_cast<ReplayInputFrameView *>(this->inputCursor)->pressedInput =
+        this->inputCursor->pressedInput =
             g_ControllerInputSlots[0].replayHistory.pressed;
-        reinterpret_cast<ReplayInputFrameView *>(this->inputCursor)->releasedInput =
+        this->inputCursor->releasedInput =
             g_ControllerInputSlots[0].replayHistory.released;
 
         if (this->frameCounter % 30 == 0)
@@ -508,11 +489,11 @@ ChainCallbackResult ReplayManager::ProcessFrame()
         g_ControllerInputSlots[0].replayHistory.previous =
             g_ControllerInputSlots[0].replayHistory.current;
         g_ControllerInputSlots[0].replayHistory.current =
-            reinterpret_cast<ReplayInputFrameView *>(this->inputCursor)->currentInput;
+            this->inputCursor->currentInput;
         g_ControllerInputSlots[0].replayHistory.pressed =
-            reinterpret_cast<ReplayInputFrameView *>(this->inputCursor)->pressedInput;
+            this->inputCursor->pressedInput;
         g_ControllerInputSlots[0].replayHistory.released =
-            reinterpret_cast<ReplayInputFrameView *>(this->inputCursor)->releasedInput;
+            this->inputCursor->releasedInput;
 
         if (this->frameCounter % 30 == 0)
         {
@@ -521,7 +502,7 @@ ChainCallbackResult ReplayManager::ProcessFrame()
         }
     }
 
-    this->inputCursor += sizeof(ReplayInputFrameView);
+    ++this->inputCursor;
     this->frameCounter++;
     return CHAIN_CALLBACK_RESULT_CONTINUE;
 }

@@ -1,0 +1,79 @@
+#ifndef TH095_REPLAY_FILE_FORMAT_HPP
+#define TH095_REPLAY_FILE_FORMAT_HPP
+
+#include "inttypes.hpp"
+
+#include <stddef.h>
+
+namespace th095
+{
+
+// Persistent replay container header. The game writer emits the complete
+// 0x24-byte block. LoadReplay trusts the payload sizes directly and does not
+// validate the writer metadata before allocation, decryption, or decompression.
+struct ReplayFileHeader
+{
+    u32 magic;                       // +0x00, writer emits 0x72353974
+    u16 version;                     // +0x04, writer emits 1
+    u8 unknown006[0x06];             // writer leaves zero after header memset
+    u32 userDataOffset;              // +0x0c, writer emits 0x24 + compressed payload size
+    u32 gameVersion;                 // +0x10, writer emits 0x102
+    u8 unknown014[0x08];             // writer leaves zero after header memset
+    u32 compressedPayloadSize;       // +0x1c
+    u32 decompressedPayloadSize;     // +0x20
+};
+
+struct ReplayInputData
+{
+    u16 playerConfigId;              // +0x00
+    i8 level;                        // +0x02
+    i8 scene;                        // +0x03
+    u16 rngSeed;                     // +0x04
+    u8 unknown006;
+    char replayName[9];              // +0x07, eight visible bytes plus NUL
+    i32 timestamp;                   // +0x10
+    i32 score;                       // +0x14
+    u8 globalStateSnapshot[0xc8];     // +0x18
+    f32 slowRate;                    // +0xe0
+    u8 unknown0e4[0x0c];
+    u32 inputStreamSize;              // +0xf0
+    u32 fpsStreamSize;                // +0xf4
+};
+
+typedef char ReplayFileHeaderSizeIs24[
+    (sizeof(ReplayFileHeader) == 0x24) ? 1 : -1];
+typedef char ReplayInputDataReplayNameAt07[
+    (offsetof(ReplayInputData, replayName) == 0x07 &&
+     sizeof(((ReplayInputData *)0)->replayName) == 9) ? 1 : -1];
+typedef char ReplayInputDataTimestampAt10[
+    (offsetof(ReplayInputData, timestamp) == 0x10) ? 1 : -1];
+typedef char ReplayInputDataSizeIsF8[
+    (sizeof(ReplayInputData) == 0xf8) ? 1 : -1];
+
+// Input frames follow the decompressed header; FPS samples use a separate byte stream.
+struct ReplayInputFrame
+{
+    u16 currentInput;
+    u16 pressedInput;
+    u16 releasedInput;
+};
+
+typedef char ReplayInputFrameSizeIs6[
+    (sizeof(ReplayInputFrame) == 6 &&
+     offsetof(ReplayInputFrame, pressedInput) == 2 &&
+     offsetof(ReplayInputFrame, releasedInput) == 4) ? 1 : -1];
+
+struct ReplayUserDataHeader
+{
+    u32 magic;
+    i32 size;
+    u8 type;
+    u8 padding[3];
+};
+
+typedef char ReplayUserDataHeaderSizeIs0C[
+    (sizeof(ReplayUserDataHeader) == 0x0c) ? 1 : -1];
+
+} // namespace th095
+
+#endif
