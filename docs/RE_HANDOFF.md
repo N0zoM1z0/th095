@@ -1,7 +1,7 @@
 # TH095 reconstruction handoff
 
 Continue on `semantic-readable`. The latest validated batch is
-[SEM-611](SEMANTIC_HISTORY.md#sem-611--name-th095-chain-registration-priorities).
+[SEM-612](SEMANTIC_HISTORY.md#sem-612--name-the-choices-in-each-result-screen-menu).
 The target is Japanese TH095 v1.02a at `resources/th095.exe`, pinned by
 `config/target.toml`.
 Use [Factory's runtime](SHARED_TOOLS.md) and VC7.1 build 3077. Get live totals
@@ -27,12 +27,13 @@ units and real transitive consumers.
 
 ## Next bounded task
 
-Next, name the four menu-choice domains in `ResultScreen::Update`. The same
-cursor word selects different actions in pause, death, photo and non-record
-results. Match each domain to its initializer and exit branch; keep the
-replay save-slot index separate. The latest Chain registrations name the
-TH095 priorities; the dispatcher and the previously rejected callers compile
-under MinGW i686.
+The Result Screen now names the four menu-choice domains separately from
+replay-slot and Best Shot indices. Next, name the three shake offset choices
+shared by `ScreenEffect::CalcShake` and `CalcShakeEnvelope`. Preserve the two
+independent RNG draws and positive/negative zero; the existing shake client
+covers the direction pairs and both phases. Chain's priority and callback
+changes are validated, and the formerly rejected callers compile under MinGW
+i686.
 
 Several registrations still erase argument or return types.
 `Supervisor::AddedCallback`, for example, can return `-2` when the FPS check
@@ -53,9 +54,9 @@ Result Screen state 10 still has no established writer.
   `scripts/runtime-diff.py` are separate work. The SEM-341 stash is historical;
   do not apply it on top of this source.
 - Current normal PE/map pairs are in
-  `build/position-independence/chain-priorities/{regular,reordered}/`.
-  `.analysis/chain-priorities/check.py` layers the updated normal Chain
-  consumers over the previous checkpoints. A bare `--link-only` on the base cache
+  `build/position-independence/result-menu-options/{regular,reordered}/`.
+  `.analysis/result-menu-options/check.py` layers the updated ResultScreen
+  object over the previous checkpoints. A bare `--link-only` on the base cache
   omits those updates. If caches are absent, build a fresh normal object set
   with `python3 scripts/build-whole.py` and the resource limits.
 - `build/matching/` and the normal object layers are retained, along with

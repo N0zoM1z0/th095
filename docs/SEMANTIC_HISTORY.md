@@ -22286,3 +22286,21 @@ All 646 exact units in the header closure passed after verifying the
 destinations of 841 renumbered private labels. Both normal link orders
 retained code and data, and the 171-case shake client passed actual
 priority traversal. Evidence: `.analysis/chain-priorities/`.
+
+### SEM-612 — name the choices in each Result Screen menu
+
+`ResultScreen::Update @ 0x00426BF0` shares a cursor word across four menus,
+not a single action namespace. Pause row 0 resumes; the other menus use
+row 0 to restart. The death and photo results open the replay-slot list
+from rows 2 and 3 respectively. Only the photo result offers Next Scene,
+which its initializer disables on the last scene. The initializers and
+slot-list return paths use the corresponding defaults and counts. The
+cursor's replay-slot and Best Shot indices are unchanged. State 10 still
+shares the non-record exit handler without an established writer.
+
+All 23 ResultScreen units passed, including the main dispatcher and its
+owned switch tables. The 29 changed private labels kept their destinations.
+Both normal links retained code and data; retail and both links agreed on
+24 initializers, 48 non-record transitions and 13 other exit choices per
+image. MinGW i686 emitted the changed object. Evidence:
+`.analysis/result-menu-options/`.
