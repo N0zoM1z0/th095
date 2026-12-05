@@ -1017,7 +1017,6 @@ def check_rng_owner() -> None:
 
 def check_midi_output_owner() -> None:
     owner = (SRC / "Midi.hpp").read_text(encoding="utf-8")
-    api = (SRC / "MidiOutputApi.hpp").read_text(encoding="utf-8")
     main_header = (SRC / "Main.hpp").read_text(encoding="utf-8")
     supervisor_runtime = (SRC / "SupervisorRuntime.hpp").read_text(
         encoding="utf-8"
@@ -1031,39 +1030,17 @@ def check_midi_output_owner() -> None:
         fail("Midi.hpp lost the complete canonical MidiOutput owner")
     if "C_ASSERT(sizeof(MidiOutput) == 0x300);" not in owner:
         fail("Midi.hpp lost the canonical 0x300 MidiOutput layout")
-    if (SRC / "MidiRuntime.hpp").exists():
-        fail("retired MidiRuntime.hpp method projection was restored")
-
-    canonical_api = (
-        "::ZunResult ReadFileData(i32 slot, const char *path);",
-        "::ZunResult StopPlayback();",
-        "::ZunResult ParseFile(i32 index);",
-        "::ZunResult Play();",
-        "::ZunResult SetFadeOut(u32 milliseconds);",
-        "::ZunResult UnprepareHeader(LPMIDIHDR header);",
-        "~MidiOutput();",
-    )
-    for declaration in canonical_api:
-        if declaration not in api:
-            fail(f"MidiOutputApi lost canonical declaration: {declaration}")
-    for forbidden_field in ("fileData[", "tracks;", "outputDevice", "channels["):
-        if forbidden_field in api:
-            fail("MidiOutputApi acquired storage and became a second layout owner")
-
-    for path, text in (
-        ("Main.hpp", main_header),
-    ):
-        if '#include "MidiOutputApi.hpp"' not in text:
-            fail(f"{path} no longer routes through the shared MidiOutput API")
-        if re.search(r"\b(?:class|struct)\s+MidiOutput\b", text):
-            fail(f"{path} restored a private MidiOutput declaration")
-    if '#include "MidiOutputApi.hpp"' in supervisor_runtime or "class MidiOutput;" not in supervisor_runtime:
+    for retired in ("MidiRuntime.hpp", "MidiOutputApi.hpp"):
+        if (SRC / retired).exists():
+            fail(f"retired MIDI projection {retired} was restored")
+    if '#include "Midi.hpp"' not in main_body or '#include "Midi.hpp"' in main_header:
+        fail("Main must import the MIDI owner only in its implementation")
+    if "class MidiOutput;" not in supervisor_runtime:
         fail("SupervisorRuntime must use a forward declaration of MidiOutput")
-    if (
-        "struct MidiTimer" not in main_body
-        or "struct DummyMidiTimer : MidiTimer" not in main_body
-    ):
-        fail("Main lost the target-emission MIDI timer boundary")
+    for path, source in (("Main.hpp", main_header), ("Main.cpp", main_body),
+                         ("SupervisorRuntime.hpp", supervisor_runtime)):
+        if re.search(r"\b(?:class|struct)\s+(?:MidiOutput|MidiTimer|DummyMidiTimer)\s*[:{]", source):
+            fail(f"{path} restored a private MIDI type definition")
 
     retired_identities = (
         "?ReadFileData@MidiOutput@th095@@QAEHHPAD@Z",
@@ -4679,7 +4656,7 @@ def main() -> int:
     print("  GameErrorContext owner: one canonical struct declaration and global storage")
     print("  FileSystem API: one namespace declaration shared by both Main builds")
     print("  RNG owner: one canonical class declaration and two Global.cpp states")
-    print("  MidiOutput owner: one 0x300 layout plus one shared fieldless API adapter")
+    print("  MIDI: Main and Midi.cpp share the output and timer owners")
     print("  ReplayScanWorker owner: one shared layout over three distinct storages")
     print("  GameConfiguration owner: one profile-independent TH095 0xC8 layout")
     print("  Supervisor flags: one profile-independent TH095 0x7BC-owner layout")

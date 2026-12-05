@@ -46,7 +46,7 @@ values from 2 onward as a completion/prompt counter, including thresholds
 ## Actual-header layout oracle
 
 [SupervisorLayoutTest.cpp](../tests/win32/SupervisorLayoutTest.cpp) includes the
-real SDK dependencies and canonical owner. It checks 65 field offsets, eight
+real SDK dependencies and canonical owner. It checks member offsets, eight
 subobject sizes, total Win32 size, caller pack restoration and uncast SDK
 bindings. The exported supervisorLayoutAbiReceipt is read independently from
 both i386 COFF objects. Changing only expected HWND offset 0x48 to 0x4C must

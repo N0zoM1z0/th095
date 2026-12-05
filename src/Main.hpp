@@ -16,7 +16,6 @@
 #include "FileSystemApi.hpp"
 #include "GameErrorContext.hpp"
 #include "GameConfiguration.hpp"
-#include "MidiOutputApi.hpp"
 #include "ReplayScanWorker.hpp"
 #include "ScreenEffect.hpp"
 #include "ScreenshotBitmapFileHeader.hpp"

@@ -1,3 +1,6 @@
+#include "Main.hpp"
+#include "Midi.hpp"
+
 #ifdef TH095_MATCH_EXACT
 #define SUPERVISOR_AXIS_CALLBACK_BODY "SupervisorControllerCallbackEmission.inl"
 #else
@@ -51,31 +54,6 @@ char g_WindowTitle[] =
 // It shares the worker type and behavior with Supervisor's two embedded
 // instances, but remains a distinct process-lifetime storage owner.
 DIFFABLE_STATIC(ReplayScanWorker, g_SupervisorInputWorker);
-
-struct MidiTimer
-{
-    MidiTimer();
-    ~MidiTimer();
-    virtual void OnTimerElapsed();
-    void StartTimer();
-    void StopTimer();
-
-    UINT timerId;
-    TIMECAPS timeCaps;
-};
-
-struct DummyMidiTimer : MidiTimer
-{
-    __forceinline DummyMidiTimer(i32)
-    {
-        u8 compilerStorage[8];
-    }
-    virtual void OnTimerElapsed();
-    u32 unknown010;
-};
-
-typedef char MainMidiTimerSizeIs10[(sizeof(MidiTimer) == 0x10) ? 1 : -1];
-typedef char MainDummyMidiTimerSizeIs14[(sizeof(DummyMidiTimer) == 0x14) ? 1 : -1];
 
 extern PbgArchive g_PbgArchive;
 

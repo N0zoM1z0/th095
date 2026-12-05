@@ -100,7 +100,7 @@ The cross compilers are supporting oracles and are not public-CI prerequisites.
 `tests/win32/SupervisorLayoutTest.cpp` includes the actual primary owner and
 SDK types. Compile it with pinned VC7.1 normal Main flags and `/I src`; read
 the exported supervisorLayoutAbiReceipt from the resulting i386 COFF object.
-The table checks 65 field offsets, eight subobject sizes, the 0x7BC extent,
+The table checks the listed field offsets, subobject sizes, the 0x7BC extent,
 caller packing and real callback signatures. It is not a fixture parent ABI.
 
 The supplementary Clang layout probe used i686-pc-windows-msvc with VC7.1

@@ -21725,3 +21725,23 @@ links preserve executable code and writable data. A post-edit probe using
 the real headers accepts `sizeof(AsciiManager) == 0x13DAC` and rejects the
 one-byte-wrong control with VC7.1 error C2118. Evidence is in
 `.analysis/layout-assertions/`.
+
+### SEM-578 — share the complete MIDI declarations
+
+Main now imports `Midi.hpp` in its implementation. `SupervisorRuntime.hpp`
+needs only the pointers, and `MidiOutputApi.hpp` and Main's duplicate
+`MidiTimer`/`DummyMidiTimer` definitions are gone. The `MidiOutput` methods
+keep the legacy `::ZunResult` ABI. The existing eight-byte inline
+construction phase moves with the `DummyMidiTimer` constructor; no new
+storage or profile selection is involved.
+
+The header-owner pilot preserves all 48 Main comparison extents, including
+the three switch tables after `UpdateSceneState`. The final include closure
+passes all 578 exact units across 67 sources, with 823 private-label changes
+checked against their original destinations. Both normal links preserve code
+and writable data and resolve all 14 Main MIDI references. Retail and both
+links agree on ten startup outcomes, ten playback and window-message cases,
+and four cleanup paths. The timer constructor, vtable dispatch, stop and
+destructor execute against WinMM and clock stubs. The SDK compile-only
+Supervisor layout receipt also passes. Evidence
+is in `.analysis/midi-canonical-owner/`.
