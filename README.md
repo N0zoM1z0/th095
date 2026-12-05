@@ -84,7 +84,7 @@ included.
 | Whole-program build | **Verified with VC7.1** | The tagged production graph cold-built into a runnable Windows PE32 executable. Later changes use affected comparisons and link checks. |
 | Windows i386 runtime | **Playable** | A full manual endurance pass and separate normal death, retry, menu, save, and replay tests completed successfully. |
 | Windows i386 link-time position independence | **Verified** | Regular and reversed links pass the [relocation, storage and replay checks](docs/POSITION_INDEPENDENCE.md). |
-| Semantic reconstruction | **Incomplete** | Evidence-backed source work continues; the modern whole-game build and runtime oracle are not yet available. |
+| Semantic reconstruction | **Incomplete** | The experimental Clang Win32 build and Wine runtime checks are available. The [handoff](docs/RE_HANDOFF.md) tracks the remaining source and runtime validation. |
 | Windows x86-64, Linux, and Web/WASM game ports | **Planned after semantics** | Modern platform products remain separate from the exact VC7.1 build. |
 | Whole-executable byte identity | **Not claimed** | Exactness remains governed by the reproducible function/object match ledger. |
 
