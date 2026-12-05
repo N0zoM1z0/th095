@@ -915,7 +915,7 @@ PhotoBullet *PhotoBulletManager::CapturePhotoTargets(
     }
 
     if (g_ActivePhotoGameTask->photoSoundSuppressed == 0)
-        g_SoundPlayer.PlaySoundByIdx(static_cast<SoundIdx>(0x0f), 0);
+        g_SoundPlayer.PlaySoundByIdx(SOUND_PHOTO_CAPTURE_TRANSITION, 0);
     return captureFirst;
 }
 

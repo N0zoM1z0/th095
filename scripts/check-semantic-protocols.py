@@ -728,11 +728,13 @@ def check_sound_player_consumer_owners() -> None:
         "SOUND_PHOTO_PULSE",
         "SOUND_TARGET_ACQUIRED",
     )
-    for name in semantic_sound_tail:
-        if header.count(f"    {name},") != 1:
-            fail(f"SoundPlayer.hpp lost canonical SoundIdx tail entry: {name}")
-    if re.search(r"\bSOUND_2[A-E]\b", header):
-        fail("SoundPlayer.hpp restored numeric SoundIdx tail placeholders")
+    sound_ids = explicit_enum(
+        SRC / "SoundPlayer.hpp", "SoundIdx", "SOUND_", list(range(47)),
+    )
+    if not set(semantic_sound_tail).issubset(sound_ids):
+        fail("SoundPlayer.hpp lost canonical SoundIdx tail entries")
+    if re.search(r"\bSOUND_[0-9A-F]+\b", header):
+        fail("SoundPlayer.hpp restored numeric SoundIdx placeholders")
     retired_sound_tokens = tuple(f"TH095_{name}" for name in semantic_sound_tail)
     for path in sorted(SRC.rglob("*")):
         if path.suffix not in (".cpp", ".hpp", ".inl"):
@@ -759,6 +761,11 @@ def check_sound_player_consumer_owners() -> None:
             fail(f"PhotoCamera lost canonical {name} consumers")
     if ecl_target_high.count("SOUND_PHOTO_PULSE") != 1:
         fail("EclRun lost its canonical photo-pulse sound consumer")
+    if ecl_target_high.count("SOUND_PHOTO_CARD_START") != 1:
+        fail("EclRun lost the named photo-card start cue")
+    if (bullet.count("SOUND_PHOTO_CAPTURE_TRANSITION") != 1 or
+            extended.count("SOUND_PHOTO_CAPTURE_TRANSITION") != 2):
+        fail("BulletManager or EclExtended lost the shared capture transition cue")
 
     lifecycle_fields = {
         "initializationThreadHandle": ("HANDLE", "0x5218"),

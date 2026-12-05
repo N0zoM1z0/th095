@@ -195,7 +195,7 @@ void __fastcall DisablePhotoTransition(
         g_Background->spellBackgroundVmIds[1]);
     secondVm->pendingInterrupt = 3;
     AnmManager::ExecuteScript(secondVm);
-    ::th095::g_SoundPlayer.PlaySoundByIdx((SoundIdx)0x0f, 0);
+    ::th095::g_SoundPlayer.PlaySoundByIdx(SOUND_PHOTO_CAPTURE_TRANSITION, 0);
 }
 
 // ECL extended callback table entry 21 @ 0x00414930.
@@ -344,7 +344,7 @@ void __fastcall RunPhotoTransition(
                 g_Background->spellBackgroundVmIds[1]);
             locals.secondEndVm->pendingInterrupt = 3;
             AnmManager::ExecuteScript(locals.secondEndVm);
-            ::th095::g_SoundPlayer.PlaySoundByIdx((SoundIdx)0x0f, 0);
+            ::th095::g_SoundPlayer.PlaySoundByIdx(SOUND_PHOTO_CAPTURE_TRANSITION, 0);
         }
     }
 

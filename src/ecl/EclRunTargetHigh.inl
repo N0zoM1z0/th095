@@ -429,7 +429,7 @@ enter_registered_subroutine:
         if (!g_PhotoEnemyManager->eclPhotoCardSession)
             return ZUN_ERROR;
         g_Background->StartSpellBackground();
-        g_SoundPlayer.PlaySoundByIdx(static_cast<SoundIdx>(0xe), 0);
+        g_SoundPlayer.PlaySoundByIdx(SOUND_PHOTO_CARD_START, 0);
 
         enemy->attachedVmId =
             g_PhotoBulletManager->bulletAnm->CreateVmAtWorld(0xd2,

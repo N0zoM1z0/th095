@@ -22539,3 +22539,22 @@ sections. Retail and all three linked images passed 13 cases spanning
 concurrent interpolation, Hermite values, blend routing, phase wrapping and
 the fourth slot's loop behavior. Evidence:
 `.analysis/background-interpolation-channels/`.
+
+### SEM-626 — name the retail sound indices
+
+The 47 `SoundIdx` values now name the retail table rows explicitly. Each
+row selects a wave, attenuation and request metadata; different rows can
+share a wave without being interchangeable. Entries without an established
+caller use the wave and variant names rather than a guessed action. The
+photo-card start cue (`0x0E`) and the common capture/transition cue (`0x0F`)
+replace the fixed casts in ECL and BulletManager. Script-supplied IDs are
+unchanged.
+
+All 599 strict units in the 68-source include closure passed. Twenty-seven
+private labels were renumbered with every destination retained. Both VC7.1
+links and the scoped Clang rebuild retained all mapped sections. Retail and
+all three links agreed on 37 wave names, all 47 queue indices, and six cases
+covering the photo-card start, transition and capture cues. The largest
+job under the tightened resource limits peaked at 182 MiB; no full cold
+replay or new attract-mode run was needed. Evidence:
+`.analysis/sound-id-table/`.

@@ -1,16 +1,18 @@
 # TH095 reconstruction handoff
 
 Continue on `semantic-readable`. The latest validated batch is
-[SEM-625](SEMANTIC_HISTORY.md#sem-625--name-the-background-stage-timer-slots).
+[SEM-626](SEMANTIC_HISTORY.md#sem-626--name-the-retail-sound-indices).
 The target is Japanese TH095 v1.02a at `resources/th095.exe`, pinned by
 `config/target.toml`.
 Use [Factory's runtime](SHARED_TOOLS.md) and VC7.1 build 3077. Get live totals
 with `python3 scripts/report-reconstruction-status.py --summary`.
 
-Run heavy jobs serially using
-`bash .analysis/controller-get-input/bounded.sh <command>` or the equivalent
-[resource limits](RE_WORKFLOW.md#host-resource-limits). Replay only affected
-units and real transitive consumers.
+Run heavy jobs serially. This host currently uses
+`bash .analysis/controller-get-input/bounded.sh <command>` with one pinned
+logical CPU at 20% quota, `memory.high=256 MiB`, `memory.max=384 MiB`, and no
+new swap. Use these tighter settings with the [cgroup recipe](RE_WORKFLOW.md#host-resource-limits)
+if the local wrapper is absent. Replay only affected units and real
+transitive consumers.
 
 ## Accepted baseline
 
@@ -40,11 +42,11 @@ The remaining photo focus-effect alias supplies a caller-owned result slot at
 only in stack homes, while placement construction adds code. Keep this ABI
 boundary narrow while evaluating a modern product.
 
-The Background timer slots now distinguish three interpolated values from
-the camera-motion phase. Next, use the retail sound table to name the audio
-indices. `0x0E` starts the photo-card cue; `0x0F` serves both capture and
-photo-transition end. For script-selected sounds without an observed caller,
-use the wave and volume variant rather than inventing a gameplay role.
+Next, name the eight ECL shot operand bits in `EnemyShotDispatch.cpp`.
+The packed type and color are resolved separately; the transform flags are
+always literal. The retail and Clang baseline fixture is in
+`.analysis/ecl-shot-operand-flags/`. The larger input-name audit, including
+the aim and photo bits and their menu roles, is in `.analysis/input-action-names/`.
 
 The remaining ANM `AnmRawEntryView` is the serialized v4 entry, not its
 loaded runtime owner. Keep that distinction when auditing the offset tables.
@@ -58,9 +60,9 @@ Result Screen state 10 still has no established writer.
   `scripts/runtime-diff.py` are separate work. The SEM-341 stash is historical;
   do not apply it on top of this source.
 - Current normal PE/map pairs are in
-  `build/position-independence/background-interpolation-channels/{regular,reordered}/`.
-  `.analysis/background-interpolation-channels/check.py` layers the Background
-  object over the previous checkpoints. A bare `--link-only` on the base cache
+  `build/position-independence/sound-id-table/{regular,reordered}/`.
+  `.analysis/sound-id-table/check.py` layers the affected sound consumers
+  over the previous checkpoints. A bare `--link-only` on the base cache
   omits those updates. If caches are absent, build a fresh normal object set
   with `python3 scripts/build-whole.py` and the resource limits.
 - `build/matching/` and the normal object layers are retained, along with
