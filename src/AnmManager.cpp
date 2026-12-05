@@ -218,7 +218,7 @@ void AnmLoaded::SetAndExecuteScript(AnmVm *vm, AnmRawInstr *beginningOfScript)
 #undef timerScratch
 #undef anmManager
 
-i32 AnmManager::ExecuteScript(AnmVm *vm)
+AnmScriptResult __fastcall AnmManager::ExecuteScript(AnmVm *vm)
 {
     f32 interp;
     i32 interpolationIndex;
@@ -227,12 +227,12 @@ i32 AnmManager::ExecuteScript(AnmVm *vm)
 
     if (vm->currentInstruction == NULL)
     {
-        return true;
+        return ANM_SCRIPT_FINISHED;
     }
 
     if (vm->scriptDisabled)
     {
-        return false;
+        return ANM_SCRIPT_INCOMPLETE;
     }
 
     f32 savedGameSpeed = g_AnmGameSpeed;
@@ -268,7 +268,7 @@ i32 AnmManager::ExecuteScript(AnmVm *vm)
         case ANM_OP_STATIC:
             vm->currentInstruction = NULL;
             g_AnmGameSpeed = savedGameSpeed;
-            return true;
+            return ANM_SCRIPT_FINISHED;
         case ANM_OP_UNIT_SPEED:
             vm->useUnitSpeed = GET_INT_VAR(0);
             break;
@@ -887,7 +887,7 @@ stop:
 
     vm->currentTimeInScript++;
     g_AnmGameSpeed = savedGameSpeed;
-    return false;
+    return ANM_SCRIPT_INCOMPLETE;
 }
 
 void AnmManager::ClearVertexBuffer()

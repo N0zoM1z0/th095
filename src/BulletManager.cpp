@@ -1267,7 +1267,7 @@ ChainCallbackResult PhotoBulletManager::Update()
             }
         }
 
-        if (AnmManager::ExecuteScript(&bullet->vm) != 0)
+        if (AnmManager::ExecuteScript(&bullet->vm) != ANM_SCRIPT_INCOMPLETE)
         {
             PhotoBulletUpdateDeactivatePhase(bullet);
             continue;

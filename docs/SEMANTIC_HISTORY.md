@@ -22410,3 +22410,19 @@ taken count and limit agree with retail at every index. The stage timers
 match or lead by one tick. Both games finish with 52,930 points and six
 photos. Build and fixture logs are in `.analysis/modern-msvc-abi/`; the
 process trace is `build/probes/modern-msvc-abi/demo0/trace.json`.
+
+### SEM-619 — name the ANM interpreter's completion result
+
+`AnmManager::ExecuteScript` names its two results and declares the retail
+fastcall convention. A null cursor is finished even if the disabled bit is
+set. A disabled script with a live cursor remains incomplete. END and
+DELETE clear visibility before finishing; STATIC finishes without clearing
+it. The VM and bullet owners use the result to release their own entries.
+
+All 507 strict units in the 59-source closure passed. The interpreter
+symbol and 44 call references changed spelling; 785 private labels were
+audited. Both VC7.1 links preserved every mapped section. After a scoped
+Clang relink, retail and all three builds agreed on nine script result and
+VM state vectors. The Clang and regular VC7.1 links also passed 384 photo
+charge and 20 draw/lookup cases against retail, including the focus alias's
+caller-supplied result slot. Evidence: `.analysis/anm-script-result/`.

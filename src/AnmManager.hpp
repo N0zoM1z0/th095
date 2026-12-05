@@ -497,6 +497,12 @@ typedef char AnmPreloadSlotFields[
      offsetof(AnmPreloadSlot, releasePending) == 0x1c &&
      offsetof(AnmPreloadSlot, path) == 0x20) ? 1 : -1];
 
+enum AnmScriptResult
+{
+    ANM_SCRIPT_INCOMPLETE = 0, // Includes scripts paused by scriptDisabled.
+    ANM_SCRIPT_FINISHED = 1,
+};
+
 struct AnmManager
 {
     union
@@ -621,7 +627,7 @@ struct AnmManager
     void SetPosition(AnmVmIdStorage id, const Float3 *position);
     Float3 *GetPosition(AnmVmIdStorage id);
     void MarkVmsForDeletion(AnmLoaded *anmFile);
-    static i32 ExecuteScript(AnmVm *vm);
+    static AnmScriptResult __fastcall ExecuteScript(AnmVm *vm);
     ZunResult Draw(AnmVm *vm);
     ZunResult DrawNoRotation(AnmVm *vm);
     ZunResult DrawNoRotationNoRound(AnmVm *vm);

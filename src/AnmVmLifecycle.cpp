@@ -113,7 +113,7 @@ i32 AnmManager::UpdateVms()
                 this->RemoveVm(vm);
                 goto vmDone;
             }
-            if (AnmManager::ExecuteScript(vm))
+            if (AnmManager::ExecuteScript(vm) != ANM_SCRIPT_INCOMPLETE)
             {
                 this->RemoveVm(vm);
                 goto vmDone;
