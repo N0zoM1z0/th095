@@ -21706,3 +21706,22 @@ executable code and writable data. Retail and both links agree on 70
 whole-VM setter cases and 44 Scene Select branch cases, including both
 locked colors and all four actual call destinations. Evidence is in
 `.analysis/anm-vm-color-owner/`.
+
+### SEM-577 — restore live layout assertions
+
+`Global.hpp` no longer replaces the SDK's `C_ASSERT` with a no-op. The
+suppression was introduced for inherited TH08 layouts but depended on
+include order and hid checks on real TH095 owners. The unreferenced
+`ZunGlobals` declaration and `Player.hpp` are gone; gameplay still uses
+`PhotoPlayer` and `PhotoGameTask`. No active layout changed.
+
+A pinned compiler probe accepted the audio, ASCII and laser assertions
+before the edit once the SDK macro was restored locally. The full MIDI
+layout and Main's fieldless MIDI declaration require separate probes;
+including both diagnoses the existing duplicate declaration. All 314
+exact units in the 37-source `Global.hpp` closure pass, with 329 compiler
+labels refreshed after checking their original destinations. Both normal
+links preserve executable code and writable data. A post-edit probe using
+the real headers accepts `sizeof(AsciiManager) == 0x13DAC` and rejects the
+one-byte-wrong control with VC7.1 error C2118. Evidence is in
+`.analysis/layout-assertions/`.

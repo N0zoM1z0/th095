@@ -14,11 +14,6 @@
 #include <stddef.h>
 #include <windows.h>
 
-// Private TH095 layout probe: dependent TH08 assertions are intentionally
-// disabled while individual target offsets are migrated.
-#undef C_ASSERT
-#define C_ASSERT(expression)
-
 namespace th095
 {
 
@@ -136,76 +131,6 @@ class ZunMemory
     RegistryInfo *registry[0x1000];
     BOOL bRegistryInUse;
 };
-
-struct ZunGlobals
-{
-    u32 displayScore;
-    i32 grazeInStage;
-    u32 score;
-    i32 graze;
-    i32 scoreDisplayStep;
-    u32 displayedHighScore;
-    u8 continuesUsedInHighScore;
-    /* 3 bytes pad */
-    i32 spellcardsCaptured;
-    i16 youkaiGaugeCopy;
-    i16 youkaiGauge;
-    i32 pointItemValue;
-    i8 clockTime;
-    u8 numRetries;
-    /* 2 bytes pad */
-    i32 pointItemsCollectedInStage;
-    i32 pointItemsCollected;
-    u32 pointItemExtendsSoFar;
-    i32 nextPointItemExtendThreshold;
-    i32 currentTimeOrbs;
-    i32 lastSpellTimeOrbThreshold;
-    i32 totalTimeOrbs;
-    i32 rng1[7];
-    f32 deaths;
-    f32 deathInStage;
-    f32 rng2[2];
-    f32 livesRemaining;
-    f32 rng3[2];
-    f32 bombsRemaining;
-    f32 bombsUsed;
-    f32 bombsUsedInStage;
-    f32 rng4[3];
-    f32 playerPower;
-    f32 rng5[2];
-    i32 rng6;
-    i32 rng7[8];
-    u32 antiTamperValue;
-    i32 antiTamperChecksum;
-    i32 rng8[5];
-};
-
-C_ASSERT(sizeof(ZunGlobals) == 0xe4);
-C_ASSERT(offsetof(ZunGlobals, displayScore) == 0x0);
-C_ASSERT(offsetof(ZunGlobals, grazeInStage) == 0x4);
-C_ASSERT(offsetof(ZunGlobals, score) == 0x8);
-C_ASSERT(offsetof(ZunGlobals, graze) == 0xC);
-C_ASSERT(offsetof(ZunGlobals, scoreDisplayStep) == 0x10);
-C_ASSERT(offsetof(ZunGlobals, displayedHighScore) == 0x14);
-C_ASSERT(offsetof(ZunGlobals, spellcardsCaptured) == 0x1C);
-C_ASSERT(offsetof(ZunGlobals, youkaiGaugeCopy) == 0x20);
-C_ASSERT(offsetof(ZunGlobals, youkaiGauge) == 0x22);
-C_ASSERT(offsetof(ZunGlobals, pointItemValue) == 0x24);
-C_ASSERT(offsetof(ZunGlobals, clockTime) == 0x28);
-C_ASSERT(offsetof(ZunGlobals, numRetries) == 0x29);
-C_ASSERT(offsetof(ZunGlobals, pointItemsCollectedInStage) == 0x2C);
-C_ASSERT(offsetof(ZunGlobals, pointItemsCollected) == 0x30);
-C_ASSERT(offsetof(ZunGlobals, pointItemExtendsSoFar) == 0x34);
-C_ASSERT(offsetof(ZunGlobals, currentTimeOrbs) == 0x3C);
-C_ASSERT(offsetof(ZunGlobals, lastSpellTimeOrbThreshold) == 0x40);
-C_ASSERT(offsetof(ZunGlobals, totalTimeOrbs) == 0x44);
-C_ASSERT(offsetof(ZunGlobals, deaths) == 0x64);
-C_ASSERT(offsetof(ZunGlobals, deathInStage) == 0x68);
-C_ASSERT(offsetof(ZunGlobals, livesRemaining) == 0x74);
-C_ASSERT(offsetof(ZunGlobals, bombsRemaining) == 0x80);
-C_ASSERT(offsetof(ZunGlobals, bombsUsed) == 0x84);
-C_ASSERT(offsetof(ZunGlobals, bombsUsedInStage) == 0x88);
-C_ASSERT(offsetof(ZunGlobals, playerPower) == 0x98);
 
 DIFFABLE_EXTERN(PbgArchive, g_PbgArchive);
 DIFFABLE_EXTERN(ZunMemory, g_ZunMemory);

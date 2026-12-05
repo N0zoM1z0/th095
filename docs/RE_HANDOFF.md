@@ -1,6 +1,6 @@
 # TH095 reconstruction handoff
 
-Continue on `semantic-readable` from semantic checkpoint SEM-576. The target
+Continue on `semantic-readable` from semantic checkpoint SEM-577. The target
 is the original Japanese TH095 v1.02a at `resources/th095.exe`, pinned by
 `config/target.toml`.
 Use [Factory's runtime](SHARED_TOOLS.md), VC7.1 build 3077, and the [bounded
@@ -22,16 +22,16 @@ workflow](RE_WORKFLOW.md). Get live totals with
 
 ## Next bounded task
 
-[SEM-576](SEMANTIC_HISTORY.md#sem-576--put-scene-select-color-interpolation-on-anmvm)
-moves the RGB interpolation onto the canonical VM. The four Scene Select
-calls preserve the alpha bytes and both timer resets.
+[SEM-577](SEMANTIC_HISTORY.md#sem-577--restore-live-layout-assertions)
+restores the SDK's layout checks and removes the unused inherited player
+and score layouts. Pinned VC7.1 rejects the negative layout control.
 
-Next audit the `C_ASSERT` override in `Global.hpp`. It suppresses live SDK
-layout checks as well as the inherited checks for the unused `ZunGlobals`
-and `Player.hpp` layouts. Prove the surviving assertions with pinned
-VC7.1 before removing the override. The ANM allocation projections in
-`AnmPreload.cpp` and `AnmManagerTrail.cpp` are a separate follow-up.
-Result Screen state 10 still has no established writer.
+Next probe whether Main can use the full `Midi.hpp` owner after moving
+its existing dummy-timer construction phase to that declaration. The
+layout probe confirmed why importing both current MIDI declarations fails.
+Preserve startup, deletion and the real MIDI message/playback call targets.
+The ANM allocation projections are a separate follow-up. Result Screen
+state 10 still has no established writer.
 
 ## Retained local inputs
 
@@ -41,8 +41,8 @@ Result Screen state 10 still has no established writer.
   `scripts/runtime-diff.py` are separate work. The SEM-341 stash is historical;
   do not apply it on top of this source.
 - Current normal PE/map pairs are in
-  `build/position-independence/anm-vm-color-owner/{regular,reordered}/`.
-  `.analysis/anm-vm-color-owner/build-normal.py` layers the current Main,
+  `build/position-independence/layout-assertions/{regular,reordered}/`.
+  `.analysis/layout-assertions/build-normal.py` layers the current Main,
   front-end, photo, ECL and input objects over the base normal cache.
   A bare `--link-only` on the base cache omits those updates. If caches are
   absent, build a fresh normal object set with `python3 scripts/build-whole.py`
