@@ -19,8 +19,8 @@ consumers. Get live coverage from
 
 ## What remains
 
-- Authored exact comparisons and the authored COFF calling-convention audit
-  are complete, but [semantic acceptance](SEMANTIC_RECONSTRUCTION.md) is not.
+- Authored exact comparisons and the COFF signature audit are complete,
+  but [semantic acceptance](SEMANTIC_RECONSTRUCTION.md) is not.
   Use TH08's `semantic/readability-protocols` closeout (`0ae248c1`,
   `14ac8e72`) as the audit method, not as evidence for TH095 names or layout.
   Review secondary protocols, real ownership gaps and the remaining

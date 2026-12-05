@@ -22820,3 +22820,18 @@ all mapped sections. Retail and all three builds passed 41 writer/consumer
 cases, including resolved and literal ECL inputs, a pair at the end of the
 program, and independent eligibility, activity and parent-despawn gates.
 Evidence: `.analysis/bullet-child-pattern/`.
+
+### Authored signature audit
+
+Joined all authored rows in `config/functions.csv` to their canonical unit
+symbols by name and target address. `llvm-undname-18` checked qualified
+names, calling conventions, parameter and return types after normalizing
+source/SDK aliases, and trailing method qualifiers. `WinMain` was checked
+against its source declaration and `_WinMain@16` in the current VC7.1 link.
+Every authored binding was present in that link's map.
+
+Sixteen rows needed signature-only corrections: eight missing parameter
+separators, seven stale integral/enum return spellings (including
+`ResolveShortcut`), and two fictitious constructor/destructor return types.
+The rescan found no normalized differences. No executable input, symbol,
+extent or coverage changed. Evidence: `.analysis/th08-readability-audit/`.

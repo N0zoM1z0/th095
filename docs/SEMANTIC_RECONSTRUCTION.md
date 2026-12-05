@@ -289,8 +289,10 @@ TH08's [authored audit](https://github.com/N0zoM1z0/th08/commit/0ae248c10e02415d
 and [protocol closeout](https://github.com/N0zoM1z0/th08/commit/14ac8e72c9e2d8adb3ac94433bf2ba8def40fe36)
 provide the reference: check authored signatures and receivers against COFF,
 then review entire opcode, operand, flag and resource domains, including
-secondary streams and invalid/default paths. TH095's authored ABI ledger
-now agrees with its canonical COFF definitions. The remaining profile
+secondary streams and invalid/default paths. TH095's authored names,
+calling conventions and normalized C++ signatures agree with their canonical
+COFF symbols. `WinMain` uses its C-linkage declaration and `_WinMain@16`
+stack-byte decoration instead. The remaining profile
 splits, unresolved protocol work, and 32-bit file-table rebases are distinct
 from that result. TH08 also linked a native i386 game and checked its layout;
 TH095's Clang game still uses the Win32 i386 ABI.
