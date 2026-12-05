@@ -23330,3 +23330,26 @@ or extended precision. This reproduces the observed direction without an
 ELF-specific formula. It does not identify the live native control word
 or establish a whole-game FPU setting. Evidence:
 `.analysis/native-demo-rotation/charge.log`.
+
+### Scratch native i386 attract-mode rotation
+
+The scratch ELF32 link at `a631a20` ran the game's idle-triggered replay
+cycle without input injection. It played `demo0`, `demo1`, and `demo2` in
+order, returned to title after each and wrapped the next-demo index to
+zero. The relink rebuilt 25 affected objects over the previous native
+layers, retaining the two private ABI overlays. This run used windowed,
+no-vsync rendering with audio disabled.
+
+| Demo | Input indices | Terminal score | Photos | Stage clock starts (retail/native) | Max aligned tick difference |
+| --- | ---: | ---: | ---: | --- | ---: |
+| 0 | 2,712 | 52,930 | 6 | 29 / 30 | 1 |
+| 1 | 2,331 | 46,530 | 5 | 32 / 37 | 4 |
+| 2 | 3,084 | 282,950 | 8 | 33 / 34 | 1 |
+
+All indices were sampled. Archive metadata, terminal results and nine of
+ten sampled gameplay fields matched retail. Charge first differs at index
+119 in all three; its maximum absolute difference is `8.95e-7`. The
+strict comparison reports these differences rather than relaxing them.
+The container peaked at 128,409,600 bytes with one logical CPU at 20%.
+Evidence: `.analysis/native-demo-rotation/{run,compare}.log` and
+`build/probes/native-i386-compat/rotation/`.

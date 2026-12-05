@@ -53,10 +53,11 @@ consumers. Get live coverage from
   `.analysis/native-i386-compat/NOTES.md` for the adapters and remaining APIs.
   Repeated [Win32 screenshots](SEMANTIC_HISTORY.md#win32-screenshot-worker-under-the-clang-crt)
   work under Clang/Wine; the screenshot CRT callback still needs a typed
-  native adapter. The [scratch native i386 link](SEMANTIC_HISTORY.md#scratch-native-i386-title-and-archive-demo)
-  bridges the six missing symbols, reaches the title and completes archive
-  demo 0 with the retail score/photo count. It uses private source overlays
-  for the ANM return convention and screenshot launch. A [native-recorded tape](SEMANTIC_HISTORY.md#scratch-native-i386-recording-and-retail-playback)
+  native adapter. The [scratch native i386 link](SEMANTIC_HISTORY.md#scratch-native-i386-attract-mode-rotation)
+  completed all three idle-triggered archive demos with the retail results.
+  The strict comparison still finds sub-micro-unit charge differences.
+  Private overlays supply the ANM return and screenshot launch conventions.
+  A [native-recorded tape](SEMANTIC_HISTORY.md#scratch-native-i386-recording-and-retail-playback)
   also played through results on native and retail; strict camera X/Y
   parity remains open. Retain the separate Win32 products; the private
   native probe is not a production backend.
