@@ -23065,3 +23065,17 @@ retained all 180 bytes and the `_rand` destination in both profiles. Both
 normal link orders and Clang retained their mapped sections. Logs:
 `.analysis/native-i386-compat/whole-syntax.log` and
 `.analysis/native-compiler-dependencies/`.
+
+A follow-up built all 88 TH095 objects as ELF32 with probe-only API
+headers and the existing MASM operand-width option. The native headers
+must retain `__fastcall`: the borrowed TH08 macro erases it, which makes
+the Supervisor callback no longer match `WorkerCallback` on i386. With
+the restored convention, the actual worker compiles without a cast.
+
+Linking the objects against the borrowed Linux backend leaves six unresolved
+symbols: `D3DXLoadSurfaceFromMemory`, `D3DXVec4Transform`, `c_dfDIJoystick2`,
+`_beginthread`, `_beginthreadex`, and the `CreateVmAtWorldInto` MSVC alias.
+The probe supplied declarations, not dummy implementations. No native
+executable ran. The follow-up and linker log are in
+`.analysis/native-i386-compat/whole-link.log` and
+`build/probes/native-i386-compat/whole-link/link.log`.

@@ -54,9 +54,10 @@ consumers. Get live coverage from
   Repeated [Win32 screenshots](SEMANTIC_HISTORY.md#win32-screenshot-worker-under-the-clang-crt)
   work under Clang/Wine; the screenshot CRT callback still needs a typed
   native adapter. The [native syntax census](SEMANTIC_HISTORY.md#native-i386-translation-unit-census)
-  exposed the remaining graphics, GDI bitmap, CRT, input and assembler
-  boundaries. Two direct source dependencies were fixed without changing
-  the Win32 mappings.
+  and link probe built all 88 ELF32 objects with probe-only headers, but
+  the link still needs the D3DX upload/vector, joystick format, CRT worker
+  starts and photo VM adapter. Use the actual linker diagnostics to scope
+  the next native batch; no native executable was produced.
 
 ## Retained local inputs
 
