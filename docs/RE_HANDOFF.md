@@ -39,7 +39,9 @@ consumers. Get live coverage from
   inputs, while fixed-angle camera tracking agrees. The clean double
   expression changed the target extent, so the shared source is unchanged.
   Reproducers: `.analysis/{modern-loose-replay,photo-tracking-precision}/`.
-  Modern recording and saving have not been checked.
+  [Fresh Clang recording](SEMANTIC_HISTORY.md#clang-win32-fresh-replay-recording-and-save)
+  also works: retail and Clang loaded the saved tape, finished all 3,172
+  indices and returned to the browser. The strict camera-X check still fails.
 - Public CI covers native components. The Clang whole-game link targets
   Win32 i386, not native Linux; whole-game modern CI and platform adapters
   remain [open](ROADMAP.md#phase-2-portable-build-boundary). The cached i386

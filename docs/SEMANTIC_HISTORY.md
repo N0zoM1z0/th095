@@ -22950,3 +22950,21 @@ All 39 affected units in PhotoCamera, PhotoGame and PhotoStage matched
 Both VC7.1 links and Clang retained their mapped sections. The standalone
 header passed C++98; each of the four images passed 41 camera cases and
 125 score-display cases. Evidence: `.analysis/photo-anm-scripts/`.
+
+### Clang Win32 fresh replay recording and save
+
+Under Wine/Xvfb, the Clang game recorded scene 0-0 with seed 47205,
+finished with one photo and zero points, and saved a new numbered replay
+through the result menu. Retail and Clang each loaded the same 2,801-byte
+tape through Replay Browser, played all 3,172 input indices, and returned
+to the browser. The saved result and both playback results agreed.
+
+The cross-image trace matched 25 of 26 sampled fields bitwise. Camera X
+first differed at index 1696, differed at 67 indices, and drifted by up to
+`5.7220459e-6` world units; the strict comparator still rejects the trace.
+The stage clock started at indices 33 and 34 and differed by at most one
+tick after aligning its start. The first retail sampler missed index 637;
+the complete resample and Clang playback both exited successfully. The
+record/play scripts and logs are in `.analysis/modern-fresh-replay/`, and
+the tape and traces are in `build/probes/modern-fresh-replay/`. Jobs ran
+serially under the 20% CPU cap; peak memory rounded to 257 MiB.
