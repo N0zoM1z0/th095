@@ -195,9 +195,9 @@ PhotoEnemyManager::PhotoEnemyManager()
 
     enemy = &this->spawnTemplate;
     memset(enemy, 0, sizeof(*enemy));
-    for (i = 0; i < 96; ++i)
+    for (i = 0; i < PhotoEnemy::TRAIL_SAMPLE_COUNT; ++i)
     {
-        enemy->trailSamples[i].position.x = -999.0f;
+        enemy->trailSamples[i].x = -999.0f;
     }
 
     enemy->control.active = 1;

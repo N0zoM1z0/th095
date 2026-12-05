@@ -53,23 +53,26 @@ struct PhotoEnemyTrailConfig
     i16 sampleStride;
 };
 
-struct PhotoEnemyTrailSampleView
-{
-    Float3 position;
-    Float3 velocity;
-    f32 angle;
-
-    PhotoEnemyTrailSampleView()
-    {
-    }
-};
-
 // Canonical normal-source owner of the compact TH095 enemy element.  The
 // manager contains one template followed by 128 inline elements at stride
 // 0x4CC0.  Fields without independent producer/consumer evidence remain
 // explicitly unknown.
 struct PhotoEnemy
 {
+    enum { TRAIL_SAMPLE_COUNT = 96 };
+
+    struct TrailSample
+    {
+        f32 x;
+        u8 unknown004[0x18];
+
+        // The target constructor walks this array without writing its elements.
+        // A trivial sample removes that loop under VC7.1.
+        TrailSample()
+        {
+        }
+    };
+
     PhotoEnemy *nextInDrawGroup;       // +0x0000
     u8 unknown0004[4];
     AnmVm vm;                              // +0x0008
@@ -157,7 +160,7 @@ struct PhotoEnemy
     i32 pendingCallbackFrame;              // +0x2ca4
     i32 unknown2ca8;                       // +0x2ca8
     EnemyChildEclBlock *childEclBlocks[16]; // +0x2cac
-    PhotoEnemyTrailSampleView trailSamples[96]; // +0x2cec
+    TrailSample trailSamples[TRAIL_SAMPLE_COUNT]; // +0x2cec
     AnmVertex trailVertices[194]; // +0x376c
     PhotoEnemyTrailConfig trailConfig;     // +0x4ca4
     ZunTimer timer4cac;                     // +0x4cac
@@ -184,8 +187,9 @@ struct PhotoEnemy
     void Deactivate();
 };
 
-typedef char PhotoEnemyTrailSampleSizeIs1C[
-    (sizeof(PhotoEnemyTrailSampleView) == 0x1c) ? 1 : -1];
+typedef char PhotoEnemyTrailSampleLayout[
+    (sizeof(PhotoEnemy::TrailSample) == 0x1c &&
+     offsetof(PhotoEnemy::TrailSample, x) == 0) ? 1 : -1];
 typedef char PhotoEnemyScheduledCallSizeIs4[
     (sizeof(PhotoEnemyScheduledCall) == 4) ? 1 : -1];
 typedef char PhotoEnemySizeIs4CC0[

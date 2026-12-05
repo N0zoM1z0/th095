@@ -22148,3 +22148,19 @@ preserved code and writable data. Retail and both links passed 28 loader,
 interpreter and teardown cases, including a second update that retained
 already-seeded cursors. A native C++03 UBSan probe checked the file layout.
 Evidence: `.analysis/ecl-wire-file/`.
+
+### SEM-604 — keep only the established enemy trail sample field
+
+`PhotoEnemy` owns 96 samples at `+0x2CEC` with stride `0x1C`. The constructor
+walks the array without writing it (`0x0041521F`); the manager's template
+initialization writes `-999.0f` to the first float (`0x00414CB0`). The scoped
+reference scan found no reader of the other words. TH08's position, velocity,
+and angle declaration is corroboration for the record shape, not for those
+fields in TH095. The remaining `0x18` bytes are opaque. Making the sample
+trivial removes the constructor loop (593 instead of 641 bytes).
+
+167 exact units across 19 sources passed, including 516 checked private labels.
+Both normal links preserved code and writable data. The retail comparison
+checked all constructed manager bytes, the untouched sample array before the
+manager clear, and 32 complete spawn copies per image. Evidence:
+`.analysis/enemy-trail-slots/`.
