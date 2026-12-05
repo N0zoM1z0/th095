@@ -34,7 +34,7 @@ ChainCallbackResult Supervisor::UpdateSceneState()
 
         switch (this->activeSceneState)
         {
-        case 0:
+        case SUPERVISOR_SCENE_BOOTSTRAP:
             this->requestedSceneState = SUPERVISOR_STATE_FRONT_END;
             this->frontEndController =
                 FrontEndController::Create(FRONT_END_ENTRY_MAIN_MENU);

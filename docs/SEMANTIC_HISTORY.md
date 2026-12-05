@@ -22662,3 +22662,18 @@ all mapped sections. Retail and the three links agreed on the six lock
 selections, worker counter updates, all seven init/teardown calls and four
 scene startup branches. The FPS guard rejects a changed slot value or
 consumer. Evidence: `.analysis/supervisor-lock-slots/`.
+
+### SEM-634 — name the Supervisor scene bootstrap
+
+`RegisterChain` publishes active scene 0 and request −1 to force the first
+scene update. `UpdateSceneState` (`0x00425EF0`) creates the title controller
+before committing the front-end state. Creation failure exits without
+committing. The two bootstrap values are private to Main, not public scene
+destinations. Main now defines the same Shift-JIS window title without the
+unused `DIFFBUILD` guard; both `CreateGameWindow` call paths retain it.
+
+All 48 Main units passed (17,081 bytes, 1,189 relocations, 25 private label
+changes). Both VC7.1 links and Clang retained all mapped sections and the
+retail title bytes. Retail and the three links agreed on six startup
+cases, including the actual −1 request on success and failure. Evidence:
+`.analysis/supervisor-scene-bootstrap/`.

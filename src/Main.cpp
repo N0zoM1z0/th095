@@ -41,13 +41,11 @@ DIFFABLE_STATIC(HANDLE, g_ExclusiveMutex);
 i32 g_FpsClockAnomalyCount;
 f64 g_LastFpsTimestamp;
 
-#ifndef DIFFBUILD
 // Target .rdata 0x00495A10.  Keep the Shift-JIS title bytes explicit so the
 // source is independent of the host compiler's execution character set.
 char g_WindowTitle[] =
     "\x93\x8c\x95\xfb\x95\xb6\x89\xd4\x92\x9f\x81\x40\x81\x60 "
     "Shoot the Bullet. ver 1.02a";
-#endif
 
 // Target 0x004C4658 is a standalone 0x18-byte ReplayScanWorker. Its static
 // initializer at 0x00494060 uses the ICF-folded four-dword constructor at
@@ -945,6 +943,14 @@ void AnmManager::ReleaseSurfaces()
     }
 }
 
+// These values are private to RegisterChain and the first scene update.
+// The sentinel request forces the first update without publishing a live state.
+enum SupervisorSceneBootstrap
+{
+    SUPERVISOR_SCENE_BOOTSTRAP = 0,
+    SUPERVISOR_SCENE_BOOTSTRAP_REQUEST = -1,
+};
+
 #define elem restartCommandProcessingLocal05
 #define result averagedPanLocal12
 #define supervisor iLocal11
@@ -953,8 +959,8 @@ i32 Supervisor::RegisterChain()
 {
     Supervisor *supervisor = &g_Supervisor;
 
-    supervisor->activeSceneState = 0;
-    supervisor->requestedSceneState = -1;
+    supervisor->activeSceneState = SUPERVISOR_SCENE_BOOTSTRAP;
+    supervisor->requestedSceneState = SUPERVISOR_SCENE_BOOTSTRAP_REQUEST;
     supervisor->calcCount = 0;
 
     ChainElem *elem = g_Chain.CreateElem(Supervisor::OnUpdate);
