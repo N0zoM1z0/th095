@@ -137,9 +137,10 @@ the listed source.
 | Behavior, lifetime, persistence, callback, or rendering interpretation | Compare every touched target function. | Smallest relevant runtime/state-transition check when available. |
 | Compiler-shape exception | Minimal pinned-VC7.1 oracle and exact comparison. | Keep the semantic body readable and independently compiled. |
 
-The whole-game normal oracle is still weaker than TH08's modern portable
-build: TH095 has pinned-VC7.1 normal compile/link closure but no maintained
-modern game product yet. SEM-327..339 add bounded native x86-64 cursor,
+In addition to the pinned VC7.1 build, the experimental Clang Win32 product
+runs the shared game under Wine. It has passed scoped runtime fixtures and
+[all three archive demos](SEMANTIC_HISTORY.md#clang-win32-full-attract-mode-rotation).
+It still uses the Win32 i386 ABI. SEM-327..339 add bounded native x86-64 cursor,
 pending-texture-data, raw queue, preview-address, and worker-lifecycle oracles
 (`scripts/check-portable-front-end.py`) that compile and execute the actual
 shared declarations and behavior with UBSan. Pending-data tests use real

@@ -252,6 +252,27 @@ hub at `0x0042F190`; the separate 405-byte outer photo-game coordinator is
 also exact. The larger photography-camera state bodies, including the complete
 7,271-byte `UpdatePhotoCamera`, are canonical exact as well.
 
+## File offsets and runtime pointers
+
+The VC7.1 and Clang Win32 products both use 32-bit runtime pointers. Three
+loaders turn file-relative table entries into addresses in place:
+
+- `PhotoEclManager::Load` overwrites the active timeline and subroutine
+  locations in its `PhotoEclFile` buffer. `InitializeContext` consumes the
+  resulting 32-bit addresses; it does not add the file base again.
+- `PhotoPlayer::LoadSht` overwrites each `descriptorLocation` in its owned
+  `PhotoShtFile` before walking the descriptor list.
+- `Background::LoadStageDataInner` reuses the copied stage's `objectOffsets`
+  table as `BackgroundStageObject **`. Widening the base arithmetic alone
+  would still change the array stride and overwrite the wire table.
+
+These address tables need separate runtime storage or offset-based lookup
+before widening the process. Keep the wire fields fixed-width. The mission
+message loader already uses the other pattern: it leaves the signed offsets
+in the file and resolves each entry against the buffer base. ANM also keeps
+the raw entry offsets distinct from its allocated runtime script and sprite
+arrays.
+
 ## Reference repositories
 
 `N0zoM1z0/th105` supplies the in-progress control-plane shape. `N0zoM1z0/th08`
