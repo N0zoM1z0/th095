@@ -23,9 +23,9 @@ for its separate development progress.
 </p>
 
 > [!IMPORTANT]
-> 📸 All confirmed authored functions have reconstructed source, and the
-> reconstructed **Windows i386 build is playable.** Playability and byte-exact
-> reconstruction remain separate statuses.
+> Every confirmed authored function has a strict match. The reconstructed
+> **Windows i386 build is playable.** Neither fact implies whole-executable
+> byte identity or completion of the modern port.
 
 <p align="center">
   <a href="https://youtu.be/zKpdbvu3EXE">
@@ -81,10 +81,10 @@ included.
 | Authored source | **Complete** | Every confirmed authored function has maintained source. |
 | Origin and boundary review | **Complete** | No candidate remains pending review. |
 | Strict authored comparison | **Complete** | Every confirmed authored function passes its canonical relocation-aware comparison. The final match was [`Controller::GetInput`](docs/BUILD_MATCHING.md#getinput-canonical-exact-closure). |
-| Whole-program build | **Complete** | The production graph cold-compiles and links with pinned VC7.1 into a runnable PE32 i386 Windows GUI executable. |
+| Whole-program build | **Verified with VC7.1** | The tagged production graph cold-built into a runnable Windows PE32 executable. Later changes use affected comparisons and link checks. |
 | Windows i386 runtime | **Playable** | A full manual endurance pass and separate normal death, retry, menu, save, and replay tests completed successfully. |
 | Windows i386 link-time position independence | **Verified** | Regular and reversed links pass the [relocation, storage and replay checks](docs/POSITION_INDEPENDENCE.md). |
-| Semantic reconstruction | **Active** | Recover evidence-backed types, names, protocols, and canonical owners from the current target-layout-shaped source. |
+| Semantic reconstruction | **Incomplete** | Evidence-backed source work continues; the modern whole-game build and runtime oracle are not yet available. |
 | Windows x86-64, Linux, and Web/WASM game ports | **Planned after semantics** | Modern platform products remain separate from the exact VC7.1 build. |
 | Whole-executable byte identity | **Not claimed** | Exactness remains governed by the reproducible function/object match ledger. |
 

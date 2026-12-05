@@ -1,11 +1,15 @@
 # TH095 reconstruction handoff
 
-Continue on `semantic-readable` from semantic checkpoint SEM-605. The target
-is the original Japanese TH095 v1.02a at `resources/th095.exe`, pinned by
-`config/target.toml`.
-Use [Factory's runtime](SHARED_TOOLS.md), VC7.1 build 3077, and the [bounded
-workflow](RE_WORKFLOW.md). Get live totals with
-`python3 scripts/report-reconstruction-status.py --summary`.
+Continue on `semantic-readable`. The latest validated source is SEM-605
+(`0b582e0`); the handoff cleanup changes only documentation. The target is
+Japanese TH095 v1.02a at `resources/th095.exe`, pinned by `config/target.toml`.
+Use [Factory's runtime](SHARED_TOOLS.md) and VC7.1 build 3077. Get live totals
+with `python3 scripts/report-reconstruction-status.py --summary`.
+
+Run heavy jobs serially using
+`bash .analysis/controller-get-input/bounded.sh <command>` or the equivalent
+[resource limits](RE_WORKFLOW.md#host-resource-limits). Replay only affected
+units and real transitive consumers.
 
 ## Accepted baseline
 
@@ -24,12 +28,20 @@ workflow](RE_WORKFLOW.md). Get live totals with
 
 [SEM-605](SEMANTIC_HISTORY.md#sem-605--make-the-archive-read-error-path-standard-c)
 makes the PBG error path valid C++98 without changing emitted VC7.1 code.
-The MinGW i686 probe still rejects Main, ANM preload, and ECL. Start with
-DirectSound: the pinned SDK makes `IDirectSound8` inherit `IDirectSound`,
-whereas MinGW declares both from `IUnknown`. Carry the actual DirectSound 8
-interface through its borrowed member if the target virtual calls match.
-Then check the existing portable math branch, ANM adapter casts, and Main's
-legacy SDK expressions. The full modern build remains open.
+The MinGW i686 probe still rejects Main, ANM preload, and ECL. Reproduce with
+`.analysis/modern-windows-probe/compile-sample.sh` and pass the requested
+source paths.
+
+Start with DirectSound. `CSoundManager` owns the interface returned by
+`DirectSoundCreate8`; `SoundPlayer` borrows it without a separate reference.
+VC7.1's SDK lets an `IDirectSound8 *` convert to `IDirectSound *`; MinGW's SDK
+does not. The uncommitted two-line `.analysis/directsound8-borrow/pilot.patch`
+keeps the actual interface type in the getter and borrowed field. Three
+pinned VC7.1 structural probes matched (`InitializeDSound`, `LoadSound`,
+`InitSoundBuffers`); the full affected replay, both normal links,
+retail checks, and MinGW build are still pending for that patch. Afterward,
+check the existing portable math branch, ANM adapter casts, and Main's
+legacy SDK expressions. There is no modern whole-game build yet.
 
 The remaining ANM `AnmRawEntryView` is the serialized v4 entry, not its
 loaded runtime owner. Keep that distinction when auditing the offset tables.
@@ -49,8 +61,8 @@ Result Screen state 10 still has no established writer.
   A bare `--link-only` on the base cache omits those updates. If caches are
   absent, build a fresh normal object set with `python3 scripts/build-whole.py`
   and the resource limits.
-- Canonical objects live in `build/matching/`. The Controller evidence is
-  under `.analysis/controller-get-input/`; PI recipes, traces, and private
-  replay inputs are retained. Old probe intermediates and redundant historic
-  `*-before` executables were pruned; do not use those paths as the current
-  baseline.
+- `build/matching/` and the normal object layers are retained, along with
+  the current PE/map pairs, recent baselines, and runtime evidence. Older
+  regenerated PE/map pairs from scoped passes and disposable probe copies
+  were pruned. Use the current pair above for new comparisons; rebuild an
+  older checkpoint only if you need its specific linked image.

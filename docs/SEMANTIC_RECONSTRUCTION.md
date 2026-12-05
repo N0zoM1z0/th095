@@ -231,15 +231,13 @@ synchronization or executes real window/COM enumeration. See
 
 ## Completion and batch records
 
-The primary Supervisor declaration is shared by both Main headers, runtime
-clients and lifecycle through SupervisorRuntime.hpp. Its actual-header Win32 layout oracle
-uses pinned VC7.1 and a bounded Clang type-only path; the existing math branch
-selected for Clang accepts no helper behavior or portable product. Lifecycle's
-partial parent and viewport adapter are retired; the shared fieldless configuration
-construction policy is still required. The actual Win32/Wine lifetime checker
-executes both real embedded workers independently of the native component fixtures.
-Bounded emission projections and native layout work remain open. See
-[the declaration and oracle boundary](SUPERVISOR_DECLARATION.md).
+The shared `Main.hpp`, runtime clients and lifecycle use the one Win32
+`SupervisorRuntime.hpp` declaration. The fieldless configuration construction
+adapter preserves the target's initialization phase. Pinned VC7.1 and a
+Clang type-only probe verify the layout; a Win32/Wine lifetime checker runs
+both real embedded workers. The Clang layout pass and native component
+fixtures do not establish a native Supervisor or a modern whole-game build.
+See [the declaration and oracle boundary](SUPERVISOR_DECLARATION.md).
 
 The gameplay viewport initializer, selector and Apply now share the canonical
 parent/elements and typed scalar shake publication. Its old normal aggregate
