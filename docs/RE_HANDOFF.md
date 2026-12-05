@@ -1,10 +1,10 @@
 # TH095 reconstruction handoff
 
 Continue on `semantic-readable`. The latest accepted source batch is
-[SEM-641](SEMANTIC_HISTORY.md#sem-641--separate-anm-instruction-records-from-runtime-vms)
-(`5d4c642`). It separates the serialized ANM instruction and selector domains
-from runtime VMs and names opcodes 82 and 85. The affected exact units, both
-normal link orders, the Clang build and focused four-image cases passed.
+[SEM-642](SEMANTIC_HISTORY.md#sem-642--document-the-two-record-child-bullet-transform-in-code).
+It names the packed child-pattern fields and records the two-record dispatch.
+The affected exact units, both normal link orders, the Clang build and
+focused four-image cases passed.
 There is no unfinished tracked source patch or active build.
 
 Use only Japanese TH095 v1.02a at `resources/th095.exe`, pinned by
@@ -45,8 +45,8 @@ consumers. Get live coverage from
 ## Retained local inputs
 
 - Current normal PE/map pairs:
-  `build/position-independence/anm-instruction-wire/{regular,reordered}/`.
-  `.analysis/anm-instruction-wire/check.py` layers the changed objects over
+  `build/position-independence/bullet-child-pattern/{regular,reordered}/`.
+  `.analysis/bullet-child-pattern/check.py` layers the changed object over
   the accepted checkpoints. A bare base `build-whole.py --link-only` does
   not apply those layers. If caches are absent, build a fresh normal object
   set under the caps. The current Clang PE/map is in `build/modern-win32/`.

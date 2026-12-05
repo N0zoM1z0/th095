@@ -22800,3 +22800,23 @@ viewfinder X/Y coordinates differed first at indices 540/550 and by at most
 most two ticks. The strict comparator therefore still rejects bitwise camera
 parity. The run does not test creating or saving a tape in Clang. Evidence:
 `.analysis/modern-loose-replay/long.log` and `long-compare.log`.
+
+### SEM-642 — document the two-record child bullet transform in code
+
+ECL opcode 101 writes ordinary 24-byte transform slots. The child-spawn
+handler at `0x004062B0` reads one such record's packed word as an 8-bit
+start index, color and type, a 7-bit aim mode, and a parent-despawn flag.
+The next record supplies the remaining arguments without checking its kind.
+The handler copies the full transform program and spawns the child pattern
+before testing the despawn flag. The flag takes the common index advance
+without interpreting the third record in that call. The aim-mode field can
+carry more values than the nine named aim behaviors.
+
+The named masks and shifts preserve all 35 BulletManager units (14,824 bytes,
+268 relocations, eight destination-checked label changes). Renaming the
+`fadeParent` local moved its VC7.1 stack home and grew the extent by six
+bytes; the original spelling remains. Both normal links and Clang retained
+all mapped sections. Retail and all three builds passed 41 writer/consumer
+cases, including resolved and literal ECL inputs, a pair at the end of the
+program, and independent eligibility, activity and parent-despawn gates.
+Evidence: `.analysis/bullet-child-pattern/`.

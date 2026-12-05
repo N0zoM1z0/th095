@@ -359,6 +359,21 @@ static __forceinline void PhotoBulletAdvanceTransformPhase(PhotoBullet *bullet)
     ++bullet->transformIndex;
 }
 
+// Child-pattern record +8 packs three byte lanes, a seven-bit aim mode,
+// and a separate flag for despawning the parent after the child spawn.
+static const u32 CHILD_PATTERN_START_INDEX_MASK = 0x000000ff;
+static const u32 CHILD_PATTERN_COLOR_MASK = 0x0000ff00;
+static const u32 CHILD_PATTERN_TYPE_MASK = 0x00ff0000;
+static const u32 CHILD_PATTERN_AIM_MODE_MASK = 0x7f000000;
+static const u32 CHILD_PATTERN_DESPAWN_PARENT = 0x80000000;
+
+enum
+{
+    CHILD_PATTERN_COLOR_SHIFT = 8,
+    CHILD_PATTERN_TYPE_SHIFT = 16,
+    CHILD_PATTERN_AIM_MODE_SHIFT = 24,
+};
+
 void PhotoBullet::AdvanceTransformProgram()
 {
     PhotoBulletTransformRecord *record;
@@ -488,22 +503,23 @@ nextRecord:
             i32 fadeParent;
 
             pattern.position = this->position;
-            fadeParent = record->payload.packedChildPattern & 0x80000000;
+            fadeParent = record->payload.packedChildPattern & CHILD_PATTERN_DESPAWN_PARENT;
             pattern.aimMode =
                 (static_cast<u32>(record->payload.packedChildPattern) &
-                 0x7f000000) >> 24;
+                 CHILD_PATTERN_AIM_MODE_MASK) >> CHILD_PATTERN_AIM_MODE_SHIFT;
             pattern.bulletType =
                 (static_cast<u32>(record->payload.packedChildPattern) &
-                 0x00ff0000) >> 16;
+                 CHILD_PATTERN_TYPE_MASK) >> CHILD_PATTERN_TYPE_SHIFT;
             pattern.color =
                 (static_cast<u32>(record->payload.packedChildPattern) &
-                 0x0000ff00) >> 8;
+                 CHILD_PATTERN_COLOR_MASK) >> CHILD_PATTERN_COLOR_SHIFT;
             pattern.transformStartIndex =
-                record->payload.packedChildPattern & 0xff;
+                record->payload.packedChildPattern & CHILD_PATTERN_START_INDEX_MASK;
             pattern.count1 = static_cast<i16>(record->payload.childCount1);
             pattern.speed1 = record->payload.childSpeed1;
             pattern.speed2 = record->payload.childSpeed2;
 
+            // The next record supplies arguments without a kind or activity check.
             ++record;
             ++this->transformIndex;
             pattern.count2 = static_cast<i16>(record->payload.childCount2);
@@ -517,7 +533,7 @@ nextRecord:
             if (fadeParent != 0)
             {
                 this->BeginDespawn();
-                break;
+                break; // Take the common advance instead of interpreting another record.
             }
             goto nextRecord;
         }

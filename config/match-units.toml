@@ -20278,7 +20278,7 @@ target_address = 0x00405A30
 size = 0x855
 compare_size = 0x879
 relocations = [
-  { offset = 0x10E, type = "DIR32", symbol = "$L73368", target = 0x00406285 },
+  { offset = 0x10E, type = "DIR32", symbol = "$L73377", target = 0x00406285 },
   { offset = 0x168, type = "DIR32", symbol = "__real@3f000000", target = 0x00495420 },
   { offset = 0x18D, type = "DIR32", symbol = "__real@bf800000", target = 0x0049541C },
   { offset = 0x1CA, type = "DIR32", symbol = "__real@40c90fdb", target = 0x00495418 },
@@ -20331,8 +20331,8 @@ target_address = 0x004062B0
 size = 0x9AF
 compare_size = 0xA03
 relocations = [
-  { offset = 0x110, type = "DIR32", symbol = "$L73464", target = 0x00406C73 },
-  { offset = 0x117, type = "DIR32", symbol = "$L73471", target = 0x00406C5F },
+  { offset = 0x110, type = "DIR32", symbol = "$L73473", target = 0x00406C73 },
+  { offset = 0x117, type = "DIR32", symbol = "$L73480", target = 0x00406C5F },
   { offset = 0x2B4, type = "DIR32", symbol = "__real@c4778000", target = 0x00495428 },
   { offset = 0x362, type = "REL32", symbol = "?FromAngleMagnitude@Float3@th095@@QAEXMM@Z", target = 0x00441DA0 },
   { offset = 0x394, type = "DIR32", symbol = "?g_SoundPlayer@th095@@3VSoundPlayer@1@A", target = 0x004C4EE8 },
@@ -20349,11 +20349,11 @@ relocations = [
   { offset = 0x909, type = "DIR32", symbol = "?g_PhotoBulletManager@th095@@3PAUPhotoBulletManager@1@A", target = 0x004BDD98 },
   { offset = 0x90E, type = "REL32", symbol = "?SpawnBulletPattern@PhotoBulletManager@th095@@QAEHPAUPhotoBulletSpawnDescriptor@2@@Z", target = 0x00406CC0 },
   { offset = 0x93A, type = "REL32", symbol = "?BeginDespawn@PhotoBullet@th095@@QAEHXZ", target = 0x004077A0 },
-  { offset = 0x9AF, type = "DIR32", symbol = "$L72447", target = 0x004064C8 },
-  { offset = 0x9B3, type = "DIR32", symbol = "$L72448", target = 0x00406530 },
-  { offset = 0x9B7, type = "DIR32", symbol = "$L72451", target = 0x00406652 },
-  { offset = 0x9BB, type = "DIR32", symbol = "$L72454", target = 0x00406716 },
-  { offset = 0x9BF, type = "DIR32", symbol = "$L72444", target = 0x00406C3E },
+  { offset = 0x9AF, type = "DIR32", symbol = "$L72456", target = 0x004064C8 },
+  { offset = 0x9B3, type = "DIR32", symbol = "$L72457", target = 0x00406530 },
+  { offset = 0x9B7, type = "DIR32", symbol = "$L72460", target = 0x00406652 },
+  { offset = 0x9BB, type = "DIR32", symbol = "$L72463", target = 0x00406716 },
+  { offset = 0x9BF, type = "DIR32", symbol = "$L72453", target = 0x00406C3E },
 ]
 
 [units.photo-bullet-clear-captured]
