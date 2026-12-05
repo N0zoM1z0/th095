@@ -2,6 +2,7 @@
 #include "FrontEndController.hpp"
 #include "Global.hpp"
 #include "Main.hpp"
+#include "MissionMessage.hpp"
 #include "ResultScreen.hpp"
 #include "ScoreData.hpp"
 #include "SoundPlayer.hpp"
@@ -27,25 +28,12 @@ i32 LoadPhotoPlayerAnm();
 // Target 0x004CA2F8 is the zero-initialized completion flag written by this
 // resource-loader lifecycle.
 DIFFABLE_STATIC(i32, g_FrontEndLoadActive);
-struct FrontEndMissionEntryView
-{
-    u16 group;
-    u16 scene;
-    u8 displayState;
-    u8 unknown005[3];
-    i32 scoreRequirement;
-    u8 encodedText[1];
-};
-
-typedef char FrontEndMissionEntryFields[
-    (offsetof(FrontEndMissionEntryView, scoreRequirement) == 0x08 &&
-     offsetof(FrontEndMissionEntryView, encodedText) == 0x0c) ? 1 : -1];
 
 struct FrontEndInitializeLocals
 {
     i32 i;
-    FrontEndMissionEntryView *entry;
-    i32 *offset;
+    MissionMessageEntry *entry;
+    const i32 *offset;
     i32 count;
     i32 missionSize;
 };
@@ -99,13 +87,15 @@ ZunResult FrontEndController::Initialize()
         return ZUN_ERROR;
     }
 
-    locals.count = *reinterpret_cast<i32 *>(this->ownedMissionMessageData);
-    locals.offset = reinterpret_cast<i32 *>(this->ownedMissionMessageData) + 1;
+    locals.count = reinterpret_cast<const MissionMessageHeader *>(
+        this->ownedMissionMessageData)->entryCount;
+    locals.offset = reinterpret_cast<const MissionMessageHeader *>(
+        this->ownedMissionMessageData)->entryOffsets;
     for (locals.i = 0; locals.i < locals.count; locals.i++)
     {
         // Keep offset-first addition for VC7.1's register order. The file
         // stores a relative offset and the base retains the full pointer width.
-        locals.entry = reinterpret_cast<FrontEndMissionEntryView *>(
+        locals.entry = reinterpret_cast<MissionMessageEntry *>(
             *locals.offset +
             reinterpret_cast<uintptr_t>(this->ownedMissionMessageData));
         if (locals.entry->group < SCENE_GROUP_COUNT)

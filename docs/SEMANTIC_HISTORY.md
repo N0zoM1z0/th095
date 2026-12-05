@@ -22080,3 +22080,19 @@ preserved code and writable data, and all nine changed operands resolved to
 canonical ANM methods. Retail and both links agree on 180 stage updates and
 64 frame-one captures, including result-slot location and replacement of
 an existing photo VM. Evidence: `.analysis/stage-handle-values/`.
+
+### SEM-600 — name the mission message file records
+
+`MissionMessage.hpp` declares the signed count and relative-offset table in
+`sprt/mission.msg` and the entry prefix read by
+`FrontEndController::Initialize @ 0x004456F0`. The controller owns the file buffer.
+Catalog entries borrow
+text at record `+0x0C` and receive the display state and score requirement.
+Group tags outside the twelve catalog groups use the controller's fallback
+text and display tables instead.
+
+All eight `FrontEndLifecycle.cpp` exact units passed with no relocation
+updates. The normal links preserved code and writable data. Five mission
+publication cases and all 93 catalog records agreed with retail; a native
+C++03 UBSan probe checked the file-record layout and signed score field.
+Evidence: `.analysis/mission-message/`.
