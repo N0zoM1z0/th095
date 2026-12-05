@@ -153,10 +153,10 @@ AnmLoaded *AnmManager::ReadAnmEntries(
     struct ReadAnmState
     {
         i32 stopRequested;
-        AnmRawEntryView *currentEntry;
+        AnmFileEntryV4 *currentEntry;
         i32 totalScripts;
         i32 result;
-        AnmRawEntryView *entry;
+        AnmFileEntryV4 *entry;
         AnmPreloadSlot *slot;
         i32 totalEntries;
         i32 totalSprites;
@@ -185,7 +185,7 @@ AnmLoaded *AnmManager::ReadAnmEntries(
         }
     }
 
-    state.entry = reinterpret_cast<AnmRawEntryView *>(
+    state.entry = reinterpret_cast<AnmFileEntryV4 *>(
         FileSystem::OpenFile(const_cast<char *>(filename), NULL, FALSE));
     state.totalEntries = 0;
     state.totalScripts = 0;
@@ -206,7 +206,7 @@ AnmLoaded *AnmManager::ReadAnmEntries(
         state.totalSprites += state.currentEntry->numSprites;
         if (state.currentEntry->nextOffset == 0)
             break;
-        state.currentEntry = reinterpret_cast<AnmRawEntryView *>(
+        state.currentEntry = reinterpret_cast<AnmFileEntryV4 *>(
             reinterpret_cast<u8 *>(state.currentEntry) +
             state.currentEntry->nextOffset);
     }
@@ -236,7 +236,7 @@ AnmLoaded *AnmManager::ReadAnmEntries(
         state.currentEntryNumber++;
         if (state.currentEntry->nextOffset == 0)
             break;
-        state.currentEntry = reinterpret_cast<AnmRawEntryView *>(
+        state.currentEntry = reinterpret_cast<AnmFileEntryV4 *>(
             reinterpret_cast<u8 *>(state.currentEntry) +
             state.currentEntry->nextOffset);
     }
@@ -279,14 +279,14 @@ AnmLoaded *AnmManager::PreloadAnm(
 // FUNCTION: TH095 0x004433A0.
 i32 AnmManager::LoadExternalTextureData(
     AnmLoaded *anm, i32 entryNumber, i32 *, i32 *,
-    AnmRawEntryView *rawEntry)
+    AnmFileEntryV4 *rawEntry)
 {
     struct ExternalTextureState
     {
         u8 *fileData;
         i32 fileSize;
         const char *path;
-        AnmRawEntryView *startOfEntry;
+        AnmFileEntryV4 *startOfEntry;
         i32 result;
     } state;
 
@@ -346,7 +346,7 @@ i32 AnmManager::LoadExternalTextureData(
 // FUNCTION: TH095 0x004435A0.
 i32 AnmManager::LoadTextureData(
     AnmLoaded *anm, i32 entryNumber, i32 currentSpriteNumber,
-    i32 currentScriptNumber, AnmRawEntryView *rawEntry)
+    i32 currentScriptNumber, AnmFileEntryV4 *rawEntry)
 {
     struct LoadTextureState
     {
@@ -357,7 +357,7 @@ i32 AnmManager::LoadTextureData(
         AnmRawSprite *rawSprite;
         const char *path;
         D3DSURFACE_DESC surfaceDesc;
-        AnmRawEntryView *startOfEntry;
+        AnmFileEntryV4 *startOfEntry;
         i32 result;
     } state;
 
@@ -433,7 +433,7 @@ i32 AnmManager::LoadTextureData(
         0, &state.surfaceDesc);
 
     state.currentOffset = reinterpret_cast<u32 *>(
-        reinterpret_cast<u8 *>(state.startOfEntry) + sizeof(AnmRawEntryView));
+        reinterpret_cast<u8 *>(state.startOfEntry) + sizeof(AnmFileEntryV4));
     for (state.i = 0; state.i < state.startOfEntry->numSprites;
          state.i++, state.currentOffset++)
     {
@@ -480,10 +480,10 @@ AnmLoaded *AnmManager::PostloadAnmEntry(AnmLoaded *anm)
 {
     struct PostloadState
     {
-        AnmRawEntryView *rawEntry;
+        AnmFileEntryV4 *rawEntry;
         i32 currentNumScripts;
         i32 result;
-        AnmRawEntryView *rawData;
+        AnmFileEntryV4 *rawData;
         i32 entryLoadNumber;
         i32 currentNumSprites;
         i32 currentEntryNumber;
@@ -492,7 +492,7 @@ AnmLoaded *AnmManager::PostloadAnmEntry(AnmLoaded *anm)
     utils::DebugPrint("::postloadAnim : %d, %d\n", anm->anmIdx,
                       anm->postloadEntryNumber);
 
-    state.rawData = reinterpret_cast<AnmRawEntryView *>(anm->rawData);
+    state.rawData = reinterpret_cast<AnmFileEntryV4 *>(anm->rawData);
     state.entryLoadNumber = 0;
     state.currentNumScripts = 0;
     state.currentNumSprites = 0;
@@ -517,7 +517,7 @@ AnmLoaded *AnmManager::PostloadAnmEntry(AnmLoaded *anm)
         if (state.rawEntry->nextOffset == 0)
             break;
 
-        state.rawEntry = reinterpret_cast<AnmRawEntryView *>(
+        state.rawEntry = reinterpret_cast<AnmFileEntryV4 *>(
             reinterpret_cast<u8 *>(state.rawEntry) + state.rawEntry->nextOffset);
         state.entryLoadNumber++;
         if (state.entryLoadNumber == anm->postloadEntryNumber)

@@ -8,7 +8,7 @@ namespace th095
 {
 
 // ANM version 4 entry. Offsets are measured from the beginning of this record.
-struct AnmRawEntryView
+struct AnmFileEntryV4
 {
     i32 numSprites;
     i32 numScripts;
@@ -52,10 +52,10 @@ struct AnmTextureHeader
     u16 serializedReserved00e;
 };
 
-typedef char AnmRawEntryViewTextureAt30[
-    (offsetof(AnmRawEntryView, textureOffset) == 0x30) ? 1 : -1];
-typedef char AnmRawEntryViewNextAt38[(offsetof(AnmRawEntryView, nextOffset) == 0x38) ? 1 : -1];
-typedef char AnmRawEntryViewSizeIs40[(sizeof(AnmRawEntryView) == 0x40) ? 1 : -1];
+typedef char AnmFileEntryV4TextureAt30[
+    (offsetof(AnmFileEntryV4, textureOffset) == 0x30) ? 1 : -1];
+typedef char AnmFileEntryV4NextAt38[(offsetof(AnmFileEntryV4, nextOffset) == 0x38) ? 1 : -1];
+typedef char AnmFileEntryV4SizeIs40[(sizeof(AnmFileEntryV4) == 0x40) ? 1 : -1];
 typedef char AnmRawSpriteLayout[
     (sizeof(AnmRawSprite) == 0x14 &&
      offsetof(AnmRawSprite, x) == 0x04 &&

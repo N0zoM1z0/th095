@@ -119,7 +119,7 @@ static void SeedManager(AnmManager *manager, AnmLoadedSprite &sprite)
 {
     manager->ClearVertexBuffer(); manager->cachedDrawPath = ANM_DRAW_PATH_BUFFERED_QUADS;
     manager->cachedBlendMode = ANM_BLEND_ALPHA; manager->currentTexture = sprite.texture;
-    manager->currentTextureFactor = 0xffffffff; manager->currentSprite = &sprite;
+    manager->currentTextureFactor = 0xffffffff; manager->cachedTextureMatrixSprite = &sprite;
     manager->useMixColor = 0;
     manager->screenShakeOffset.x = 0.375f; manager->screenShakeOffset.y = 0.125f;
     for (unsigned int vertex = 0; vertex < 4; ++vertex)

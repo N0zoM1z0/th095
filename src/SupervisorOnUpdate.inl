@@ -26,7 +26,7 @@ ChainCallbackResult __fastcall Supervisor::OnUpdate(void *arg)
     g_SoundPlayer.UpdateFades();
     Controller::GetInput(0);
 
-    g_AnmManager->ClearSprite();
+    g_AnmManager->InvalidateSpriteTextureTransform();
     g_AnmManager->ClearTexture();
     g_AnmManager->ClearColorOp();
     g_AnmManager->InvalidateBlendMode();

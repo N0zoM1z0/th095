@@ -128,7 +128,7 @@ static unsigned int CheckDirectDraw(AnmManager *manager)
         manager->cachedBlendMode = vm.blendMode;
         manager->currentTextureFactor = vm.color1.color;
         manager->currentTexture = sprite.texture;
-        manager->currentSprite = &sprite;
+        manager->cachedTextureMatrixSprite = &sprite;
         manager->cachedDrawPath = incoming[state];
         bool hit = incoming[state] == 2;
         manager->spritesToDraw = 0;
@@ -191,7 +191,7 @@ static unsigned int CheckPhotoBlend(AnmManager *manager)
         manager->cachedBlendMode = vm.blendMode;
         manager->currentColorOp = 0;
         manager->currentTexture = sprite.texture;
-        manager->currentSprite = &sprite;
+        manager->cachedTextureMatrixSprite = &sprite;
         manager->cachedDrawPath = ANM_DRAW_PATH_BUFFERED_QUADS;
         manager->spritesToDraw = 0;
         manager->vertexBufferStartPtr = manager->vertexBuffer;

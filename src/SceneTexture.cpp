@@ -10,7 +10,7 @@ namespace th095
 
 struct SceneTextureLoadLocals
 {
-    AnmRawEntryView *rawEntry;
+    AnmFileEntryV4 *rawEntry;
     AnmTextureHeader *header;
     RECT sourceRect;
     IDirect3DSurface8 *surface;
@@ -321,7 +321,7 @@ i32 AnmManager::LoadTexture(AnmTextureEntry *entry, u8 *data,
     }
     else
     {
-        locals.rawEntry = reinterpret_cast<AnmRawEntryView *>(data);
+        locals.rawEntry = reinterpret_cast<AnmFileEntryV4 *>(data);
         locals.header = reinterpret_cast<AnmTextureHeader *>(
             reinterpret_cast<u8 *>(locals.rawEntry) +
             locals.rawEntry->textureOffset);
@@ -364,7 +364,7 @@ i32 AnmManager::LoadTextureRegion(AnmTextureEntry *entry,
     RECT regionSourceRect;
     RECT regionDataDestinationRect;
     AnmTextureHeader *regionHeader;
-    AnmRawEntryView *regionRawEntry;
+    AnmFileEntryV4 *regionRawEntry;
 
     format = GetAnmFormat(format);
     entry->sourceByteCount = size;
@@ -384,7 +384,7 @@ i32 AnmManager::LoadTextureRegion(AnmTextureEntry *entry,
     }
     else
     {
-        regionRawEntry = reinterpret_cast<AnmRawEntryView *>(data);
+        regionRawEntry = reinterpret_cast<AnmFileEntryV4 *>(data);
         regionHeader = reinterpret_cast<AnmTextureHeader *>(
             reinterpret_cast<u8 *>(regionRawEntry) +
             regionRawEntry->textureOffset);

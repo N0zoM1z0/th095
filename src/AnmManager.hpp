@@ -461,7 +461,7 @@ struct VertexTex1Xyzrhw
     f32 v;
 };
 
-struct AnmRawEntryView;
+struct AnmFileEntryV4;
 
 struct AnmTextureEntry
 {
@@ -539,7 +539,7 @@ struct AnmManager
     u8 disableZWrite;                        // +0x001767
     u8 cameraMode;                           // +0x001768: legacy name; no consumer established.
     u8 unknown1769[3];
-    void *currentSprite;                     // +0x00176c
+    const AnmLoadedSprite *cachedTextureMatrixSprite; // +0x00176c: Draw3D texture-matrix key.
     IDirect3DVertexBuffer8 *quadVertexBuffer;// +0x001770
     AnmQuadVertex quadVertices[4];// +0x001774
     i32 spritesToDraw;                       // +0x0017c4
@@ -576,9 +576,9 @@ struct AnmManager
     AnmLoaded *PostloadAnmEntry(AnmLoaded *anm);
     i32 LoadExternalTextureData(AnmLoaded *anm, i32 entryNumber,
                                 i32 *sprites, i32 *scripts,
-                                AnmRawEntryView *rawEntry);
+                                AnmFileEntryV4 *rawEntry);
     i32 LoadTextureData(AnmLoaded *anm, i32 entryNumber, i32 spriteCount,
-                        i32 scriptCount, AnmRawEntryView *rawEntry);
+                        i32 scriptCount, AnmFileEntryV4 *rawEntry);
     i32 CreateTextureFromFile(AnmTextureEntry *entry, i32 format,
                               i32 colorKey);
     i32 CreateTextureFromAnm(AnmTextureEntry *entry,
@@ -674,7 +674,7 @@ struct AnmManager
     void ClearColorOp() { this->currentColorOp = 0xff; }
     void InvalidateDrawPath() { this->cachedDrawPath = ANM_DRAW_PATH_INVALIDATED; }
     void ClearTexture() { this->currentTexture = NULL; }
-    void ClearSprite() { this->currentSprite = NULL; }
+    void InvalidateSpriteTextureTransform() { this->cachedTextureMatrixSprite = NULL; }
     void ClearZWrite() { this->disableZWrite = 0xff; }
     void ClearCameraSettings() { this->cameraMode = 0xff; }
 };
@@ -693,6 +693,8 @@ typedef char AnmManagerLegacyByteAt1768[
 typedef char AnmManagerDrawPathAt1766[
     (offsetof(AnmManager, cachedDrawPath) == 0x1766 &&
      sizeof(((AnmManager *)0)->cachedDrawPath) == 1) ? 1 : -1];
+typedef char AnmManagerTextureMatrixSpriteAt176C[
+    (offsetof(AnmManager, cachedTextureMatrixSprite) == 0x176c) ? 1 : -1];
 typedef char AnmManagerVerticesAt1774[(offsetof(AnmManager, quadVertices) == 0x1774) ? 1 : -1];
 typedef char AnmManagerShakeAt20[
     (offsetof(AnmManager, screenShakeOffset) == 0x20 && sizeof(Float2) == 8) ? 1 : -1];

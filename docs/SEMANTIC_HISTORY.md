@@ -22614,3 +22614,20 @@ compiler-local label changed spelling, not destination. Both VC7.1 links
 and the Clang relink retained their mapped sections. Retail and all three
 links agreed on six event, message and exit cases. Evidence:
 `.analysis/bgm-notification-waits/`.
+
+### SEM-631 — separate ANM v4 entries from the texture-matrix cache
+
+`AnmFileEntryV4` is the 64-byte file record shared by the preloader and
+scene texture upload, not a runtime texture entry. The offsets remain
+entry-relative; postload steps one entry at a time using cumulative script
+and sprite bases. `Draw3D` (`0x00440C10`) caches a `const AnmLoadedSprite *`
+at `+0x176C` independently of the bound D3D texture. The original double
+X-scroll test is unchanged: Y alone does not invalidate the matrix.
+
+All 507 units in the 59-source closure passed (293,193 bytes and 9,643
+relocations). The two loader symbol names and their two caller labels
+changed, as did 785 private labels; all destinations stayed fixed. Both
+VC7.1 links and the Clang relink retained all mapped sections. Retail and
+the three links agreed on eight sprite-cache cases, six v4 cursor cases,
+144 texture-upload cases and ten alpha/clear cases. Evidence:
+`.analysis/anm-sprite-transform-cache/`.

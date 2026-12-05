@@ -25,14 +25,14 @@ struct Observation
 static bool SameFloat(float a, float b) { return memcmp(&a, &b, sizeof(a)) == 0; }
 static void CheckInvalidated(AnmManager *manager)
 {
-    CHECK(manager->cachedDrawPath == ANM_DRAW_PATH_INVALIDATED && manager->currentSprite == NULL);
+    CHECK(manager->cachedDrawPath == ANM_DRAW_PATH_INVALIDATED && manager->cachedTextureMatrixSprite == NULL);
     CHECK(manager->currentTexture == NULL && manager->currentColorOp == 0xff);
     CHECK(manager->cachedBlendMode == ANM_BLEND_CACHE_INVALIDATED && manager->disableZWrite == 0xff);
     CHECK(manager->currentTextureFactor == 0x11223344u);
 }
 static void CheckInitialCache(const Observation &o)
 {
-    CHECK(o.manager->cachedDrawPath == ANM_DRAW_PATH_BUFFERED_QUADS && o.manager->currentSprite == o.sprite);
+    CHECK(o.manager->cachedDrawPath == ANM_DRAW_PATH_BUFFERED_QUADS && o.manager->cachedTextureMatrixSprite == o.sprite);
     CHECK(o.manager->currentTexture == o.texture && o.manager->currentColorOp == 1);
     CHECK(o.manager->cachedBlendMode == ANM_BLEND_ADDITIVE && o.manager->disableZWrite == 0);
     CHECK(o.manager->currentTextureFactor == 0x11223344u);
@@ -123,7 +123,7 @@ int __cdecl main()
     {
         ScreenEffectRect rect = rectangles[r];
         const ScreenEffectRect before = rect;
-        manager->currentSprite = &sprite;
+        manager->cachedTextureMatrixSprite = &sprite;
         manager->currentTexture = sprite.texture;
         manager->cachedBlendMode = ANM_BLEND_ADDITIVE;
         manager->currentColorOp = 1;

@@ -37,9 +37,10 @@ FlushVertexBuffer callee @ `0x0043F2F0`. The retained order is:
 3. Set ALPHAOP/COLOROP to SELECTARG1 and ALPHAARG1/COLORARG1 to DIFFUSE. Set
    destination blending to INVSRCALPHA and shader to XYZRHW | DIFFUSE. Submit
    two TRIANGLESTRIP primitives with the four vertices and stride 20.
-4. Invalidate currentVertexShader (+0x1766 = 0xFF), currentSprite (+0x176C =
-   null), currentTexture (+0x1760 = null), currentColorOp (+0x1765 = 0xFF),
-   currentBlendMode (+0x1764 = 3), then disableZWrite (+0x1767 = 0xFF).
+4. Invalidate `cachedDrawPath` (+0x1766 = 0xFF), `cachedTextureMatrixSprite`
+   (+0x176C = null), `currentTexture` (+0x1760 = null), `currentColorOp`
+   (+0x1765 = 0xFF), `cachedBlendMode` (+0x1764 = 3), then `disableZWrite`
+   (+0x1767 = 0xFF).
    Texture factor and unrelated manager state are retained.
 5. Restore ALPHAOP/COLOROP to MODULATE and ALPHAARG1/COLORARG1 to TEXTURE.
    This is a fixed restore sequence, not restoration of arbitrary prior state.

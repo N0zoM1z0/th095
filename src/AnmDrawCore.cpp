@@ -1114,10 +1114,12 @@ ZunResult AnmManager::Draw3D(AnmVm *vm)
     worldTransformMatrix._43 = vm->position.z + vm->positionOffset.z;
     g_Supervisor.d3dDevice->SetTransform(D3DTS_WORLD, &worldTransformMatrix);
 
-    if (this->currentSprite != vm->loadedSprite ||
+    // Retail tests the X scroll component twice. Y alone does not refresh
+    // the texture matrix if the sprite has not changed.
+    if (this->cachedTextureMatrixSprite != vm->loadedSprite ||
         vm->uvScrollPos.x != 0.0f || vm->uvScrollPos.x != 0.0f)
     {
-        this->currentSprite = vm->loadedSprite;
+        this->cachedTextureMatrixSprite = vm->loadedSprite;
         textureMatrix = vm->matrix3;
         textureMatrix._31 = vm->loadedSprite->uvStart.x + vm->uvScrollPos.x;
         textureMatrix._32 = vm->loadedSprite->uvStart.y + vm->uvScrollPos.y;
