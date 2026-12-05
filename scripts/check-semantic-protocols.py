@@ -3730,7 +3730,7 @@ def check_photo_camera_state_owner() -> None:
         "AnmVm viewfinderVms[PHOTO_CAMERA_GLYPH_COUNT];",
         "PHOTO_CAMERA_GLYPH_COUNT = 4,",
         "u32 flags;",
-        "u32 alternateCapture : 1;",
+        "u32 scoringTargetPhotographed : 1;",
         "u32 focused : 1;",
         "u32 targetFrameActive : 1;",
         "u32 chargeUiState : 2;",

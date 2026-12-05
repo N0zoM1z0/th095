@@ -509,7 +509,7 @@ ChainCallbackResult PhotoStage::Update()
     i32 j;
     i32 i;
 
-    for (i = 0; i < 11; i++)
+    for (i = 0; i < PHOTO_STAGE_CAPTURE_SLOT_COUNT; i++)
     {
         for (j = 0; j < 6; j++)
         {
@@ -786,7 +786,7 @@ ChainCallbackResult PhotoStage::Update()
                                 0, 0x50);
                         }
 
-                        if (this->capture.slot != 10)
+                        if (this->capture.slot != PHOTO_STAGE_UNNUMBERED_CAPTURE_SLOT)
                         {
                             GetPhotoStageBestShotRecord(
                                 g_ActivePhotoGameTask->bestShotIndex)
@@ -810,7 +810,7 @@ ChainCallbackResult PhotoStage::Update()
         else if (this->captureFrame == 10)
         {
             if (this->waitingForTexture == 0 &&
-                this->capture.slot != 10)
+                this->capture.slot != PHOTO_STAGE_UNNUMBERED_CAPTURE_SLOT)
             {
                 PhotoStageInterruptCurrentEntryPhase(
                     this, resultDrawFrameIndex000);
@@ -819,7 +819,7 @@ ChainCallbackResult PhotoStage::Update()
         else if (this->captureFrame == 35)
         {
             if (this->waitingForTexture == 0 &&
-                this->capture.slot != 10)
+                this->capture.slot != PHOTO_STAGE_UNNUMBERED_CAPTURE_SLOT)
             {
                 entryIndex = g_PhotoPlayer->camera.GetPhotoIndex() - 1;
                 g_AnmManager->SetInterrupt(
@@ -980,7 +980,7 @@ i32 PhotoStage::SavePhoto(
 
     this->slots[slotIndex].Build(
         score, &locals.photoPosition,
-        slotIndex == 10 ? NULL : &locals.entryPosition,
+        slotIndex == PHOTO_STAGE_UNNUMBERED_CAPTURE_SLOT ? NULL : &locals.entryPosition,
         scoreData);
     return 0;
 }

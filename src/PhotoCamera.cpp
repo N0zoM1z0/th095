@@ -28,7 +28,7 @@ f32 NormalizeAngle(f32 angle);
 
 enum PhotoCameraFlags
 {
-    PHOTO_FLAG_ALTERNATE_CAPTURE = 1 << 0,
+    PHOTO_FLAG_SCORING_TARGET_PHOTOGRAPHED = 1 << 0,
     PHOTO_FLAG_FOCUSED = 1 << 1,
     PHOTO_FLAG_TARGET_FRAME_ACTIVE = 1 << 2,
     PHOTO_FLAG_CHARGE_UI_MASK = 3 << 3,
@@ -339,7 +339,7 @@ u32 PhotoCameraState::TakePhoto()
         g_PhotoEffectManager->CountPhotoTargets(
             &this->viewfinderPosition, &this->viewfinderSize));
 
-    if ((this->flags & PHOTO_FLAG_ALTERNATE_CAPTURE) != 0)
+    if ((this->flags & PHOTO_FLAG_SCORING_TARGET_PHOTOGRAPHED) != 0)
     {
         g_PhotoStage->SavePhoto(
             this->photoIndex, &this->viewfinderPosition,
@@ -350,7 +350,7 @@ u32 PhotoCameraState::TakePhoto()
     else
     {
         g_PhotoStage->SavePhoto(
-            10, &this->viewfinderPosition,
+            PHOTO_STAGE_UNNUMBERED_CAPTURE_SLOT, &this->viewfinderPosition,
             (i32)this->viewfinderSize.x, (i32)this->viewfinderSize.y,
             scoreData.finalScore, &scoreData);
     }
@@ -380,7 +380,7 @@ u32 PhotoCameraState::TakePhoto()
     {
         PhotoSoundPlayer()->PlaySoundByIdx(SOUND_TAKE_PHOTO, 0);
     }
-    return this->flags & PHOTO_FLAG_ALTERNATE_CAPTURE;
+    return this->flags & PHOTO_FLAG_SCORING_TARGET_PHOTOGRAPHED;
 }
 
 void PhotoCameraState::CancelCapture()
@@ -394,11 +394,11 @@ void PhotoCameraState::CancelCapture()
     g_AnmManager->MarkVmForDeletion(this->vmIds[PHOTO_CAMERA_VM_CENTER]);
     memset(&scoreData, 0, sizeof(scoreData));
     g_PhotoStage->SavePhoto(
-        10, &this->viewfinderPosition, 0, 0, 0, &scoreData);
+        PHOTO_STAGE_UNNUMBERED_CAPTURE_SLOT, &this->viewfinderPosition, 0, 0, 0, &scoreData);
     this->charge = 0.5f;
     g_AnmGameSpeed = 1.0f;
     this->modeTimer = 0;
-    this->flags &= ~PHOTO_FLAG_ALTERNATE_CAPTURE;
+    this->flags &= ~PHOTO_FLAG_SCORING_TARGET_PHOTOGRAPHED;
     this->mode = PHOTO_CAMERA_CAPTURED;
     g_AnmGameSpeed = 1.0f;
     this->modeTimer = 0;
@@ -471,9 +471,9 @@ i32 PhotoCameraState::CalculatePhotoScore(
     locals.totalScore += stageTargets * 10;
     scoreData->baseScore = locals.totalScore;
 
-    this->alternateCapture =
+    this->scoringTargetPhotographed =
         this->CountPhotoTargets(&locals.closestDistance, &locals.bossRate) != 0;
-    scoreData->enemyPhotographed = this->alternateCapture;
+    scoreData->enemyPhotographed = this->scoringTargetPhotographed;
 
     scoreData->enemyDistanceMultiplier =
         locals.closestDistance >= 96.0f
@@ -1297,7 +1297,7 @@ cameraActive:
                     &g_PhotoPlayer->effectVm,
                     0);
             }
-            if ((camera->flags & PHOTO_FLAG_ALTERNATE_CAPTURE) != 0)
+            if ((camera->flags & PHOTO_FLAG_SCORING_TARGET_PHOTOGRAPHED) != 0)
             {
                 if (g_ActivePhotoGameTask->photoSoundSuppressed == 0)
                 {

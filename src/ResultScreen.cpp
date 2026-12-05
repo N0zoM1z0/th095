@@ -316,7 +316,7 @@ i32 PhotoStage::FindBestShot()
         i32 bestScore;
         bestScore = -1;
 
-        for (i32 i = 0; i < 11; i++)
+        for (i32 i = 0; i < PHOTO_STAGE_CAPTURE_SLOT_COUNT; i++)
         {
             if (this->slots[i].score > bestScore)
             {

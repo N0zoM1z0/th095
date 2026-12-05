@@ -1,10 +1,10 @@
 # TH095 reconstruction handoff
 
 Continue on `semantic-readable`. The latest accepted source batch is
-[SEM-648](SEMANTIC_HISTORY.md#sem-648--name-the-shared-enemy-photo-target-filter-bit).
-Both photo target scans use the same named exclusion bit, separate from
-hide and marker flags. Affected exact units, both normal link orders,
-Clang and focused four-image cases passed.
+[SEM-649](SEMANTIC_HISTORY.md#sem-649--distinguish-numbered-and-unnumbered-captures).
+The scoring-target bit and the unnumbered capture slot now have shared
+names. Affected exact units, both normal link orders, Clang and focused
+four-image cases passed.
 
 Use only Japanese TH095 v1.02a at `resources/th095.exe`, pinned by
 `config/target.toml`, and [Factory's runtime](SHARED_TOOLS.md) with VC7.1
@@ -62,8 +62,8 @@ consumers. Get live coverage from
 ## Retained local inputs
 
 - Current normal PE/map pairs:
-  `build/position-independence/native-compiler-dependencies/{regular,reordered}/`.
-  `.analysis/native-compiler-dependencies/check.py` layers changed objects over
+  `build/position-independence/photo-capture-slots/{regular,reordered}/`.
+  `.analysis/photo-capture-slots/check.py` layers changed objects over
   the accepted checkpoints. A bare base `build-whole.py --link-only` does
   not apply those layers. If caches are absent, build a fresh normal object
   set under the caps. The current Clang PE/map is in `build/modern-win32/`.

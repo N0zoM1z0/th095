@@ -68,7 +68,7 @@ struct PhotoCameraState
         u32 flags;                    // +0xbb4
         struct
         {
-            u32 alternateCapture : 1;
+            u32 scoringTargetPhotographed : 1;
             u32 focused : 1;
             u32 targetFrameActive : 1;
             u32 chargeUiState : 2;

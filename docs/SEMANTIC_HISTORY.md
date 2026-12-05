@@ -23111,3 +23111,26 @@ clock started at index 29 on both and stayed within one tick. Both ended at
 This preview has not been tested for recording, audio, or the other demos.
 Reproducers: `.analysis/native-i386-compat/`; images and traces:
 `build/probes/native-i386-compat/{upload,whole-link}/`.
+
+### SEM-649 — distinguish numbered and unnumbered captures
+
+`CalculatePhotoScore @ 0x00433140` sets camera `+0xBB4` bit 0 when the
+camera's scoring-target scan finds a target. This is narrower than
+capturing ordinary enemies, bullets, or lasers. `TakePhoto @ 0x00432D10`
+uses it to select and advance the numbered slot; the result cue and
+item charge also read it. `CancelCapture @ 0x00433000` uses the unnumbered
+slot and clears the bit without advancing the index.
+
+`PhotoStageLayout.hpp` names slot 10 and the eleven-slot allocation.
+`SavePhoto @ 0x0042C450` passes no entry position for slot 10; the update
+omits its numbered-entry interrupts and stores its pixels immediately when
+promoting it to a best-shot record. The draw and best-shot scans still
+include it. This does not change the record's independent `-1` photo index.
+
+All 282 affected units in 22 sources passed (159,333 compared bytes,
+4,715 relocations and 261 destination-checked private labels). Both
+VC7.1 links and Clang kept their mapped sections. The four images passed
+55 save, shutter, cancellation and best-shot cases each. The existing
+camera guard checks the new field name. Rebuilding the same native
+consumer set produced a byte-identical scratch ELF32 image, so the
+archive demo was not repeated. Evidence: `.analysis/photo-capture-slots/`.

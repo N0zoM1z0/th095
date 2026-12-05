@@ -77,7 +77,7 @@ ChainCallbackResult PhotoStage::Draw()
 
     locals.bestSlot = 0;
     locals.bestScore = 0;
-    for (locals.scoreScanIndex = 0; locals.scoreScanIndex < 11;
+    for (locals.scoreScanIndex = 0; locals.scoreScanIndex < PHOTO_STAGE_CAPTURE_SLOT_COUNT;
          ++locals.scoreScanIndex)
     {
         if (locals.bestScore <
@@ -93,7 +93,7 @@ ChainCallbackResult PhotoStage::Draw()
          ++locals.displayVmIndex)
         this->displayVms[locals.displayVmIndex].Draw();
 
-    for (locals.slotIndex = 0; locals.slotIndex < 11; ++locals.slotIndex)
+    for (locals.slotIndex = 0; locals.slotIndex < PHOTO_STAGE_CAPTURE_SLOT_COUNT; ++locals.slotIndex)
     {
         for (locals.vmIndex = 0; locals.vmIndex < 6; ++locals.vmIndex)
         {

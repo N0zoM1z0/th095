@@ -178,7 +178,7 @@ ChainCallbackResult PhotoItemManager::Update()
               g_PhotoPlayer->photoTargetBoundsMax.y < locals.boundsMin.y))
         {
             locals.item->active = 0;
-            if (g_PhotoPlayer->camera.alternateCapture != 0)
+            if (g_PhotoPlayer->camera.scoringTargetPhotographed != 0)
             {
                 AddIndexedItemCameraCharge(
                     g_PhotoPlayer, g_PhotoPlayer->camera.photoIndex);
