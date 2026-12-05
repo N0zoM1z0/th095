@@ -1,5 +1,6 @@
 #include "ControllerInputSlot.hpp"
 #include "AnmResourceSlot.hpp"
+#include "PhotoAnmScript.hpp"
 #include "PhotoGamePlayer.hpp"
 #include "PhotoAnmComparisonEmission.hpp"
 #include "Global.hpp"
@@ -45,14 +46,16 @@ static __forceinline void PhotoCameraInitializeViewfinderPhase(AnmVm *vm)
     // 0x2C VC7.1 allocation phase.  A single live VM pointer is essential:
     // extra explicit parameters add a non-target dword to each inline phase.
     u8 compilerStorage[0x2c];
-    g_PhotoStage->anm->InitializeVm(vm, 0x24);
+    g_PhotoStage->anm->InitializeVm(vm, PHOTO_ANM_SCRIPT_CHARGE_GLYPH);
 }
 
 void PhotoCameraState::Initialize()
 {
     memset(this, 0, sizeof(*this));
-    this->vmIds[PHOTO_CAMERA_VM_TRACKING_FRAME] = g_PhotoStage->anm->CreateVm(0x16, 0);
-    this->vmIds[PHOTO_CAMERA_VM_TRACKING_COMPANION] = g_PhotoStage->anm->CreateVm(0x17, 0);
+    this->vmIds[PHOTO_CAMERA_VM_TRACKING_FRAME] =
+        g_PhotoStage->anm->CreateVm(PHOTO_ANM_SCRIPT_TRACKING_FRAME, 0);
+    this->vmIds[PHOTO_CAMERA_VM_TRACKING_COMPANION] =
+        g_PhotoStage->anm->CreateVm(PHOTO_ANM_SCRIPT_TRACKING_COMPANION, 0);
     this->viewfinderPosition = g_PhotoPlayer->playerPosition;
     this->viewfinderPosition.x = 0.0f;
     this->viewfinderPosition.y = 400.0f;
@@ -66,10 +69,10 @@ void PhotoCameraState::Initialize()
     PhotoCameraInitializeViewfinderPhase(&this->viewfinderVms[PHOTO_CAMERA_GLYPH_TENS]);
     PhotoCameraInitializeViewfinderPhase(&this->viewfinderVms[PHOTO_CAMERA_GLYPH_ONES]);
     PhotoCameraInitializeViewfinderPhase(&this->viewfinderVms[PHOTO_CAMERA_GLYPH_SUFFIX]);
-    g_PhotoStage->anm->SetSprite(&this->viewfinderVms[PHOTO_CAMERA_GLYPH_HUNDREDS], 0x10);
-    g_PhotoStage->anm->SetSprite(&this->viewfinderVms[PHOTO_CAMERA_GLYPH_TENS], 0xf);
-    g_PhotoStage->anm->SetSprite(&this->viewfinderVms[PHOTO_CAMERA_GLYPH_ONES], 0xf);
-    g_PhotoStage->anm->SetSprite(&this->viewfinderVms[PHOTO_CAMERA_GLYPH_SUFFIX], 0x19);
+    g_PhotoStage->anm->SetSprite(&this->viewfinderVms[PHOTO_CAMERA_GLYPH_HUNDREDS], PHOTO_ANM_SPRITE_DIGIT_ZERO + 1);
+    g_PhotoStage->anm->SetSprite(&this->viewfinderVms[PHOTO_CAMERA_GLYPH_TENS], PHOTO_ANM_SPRITE_DIGIT_ZERO);
+    g_PhotoStage->anm->SetSprite(&this->viewfinderVms[PHOTO_CAMERA_GLYPH_ONES], PHOTO_ANM_SPRITE_DIGIT_ZERO);
+    g_PhotoStage->anm->SetSprite(&this->viewfinderVms[PHOTO_CAMERA_GLYPH_SUFFIX], PHOTO_ANM_SPRITE_CHARGE_SUFFIX);
 
     this->viewfinderVms[PHOTO_CAMERA_GLYPH_HUNDREDS].position = Float3(-36.0f, -12.0f, 0.0f);
     this->viewfinderVms[PHOTO_CAMERA_GLYPH_TENS].position = Float3(-27.0f, -12.0f, 0.0f);

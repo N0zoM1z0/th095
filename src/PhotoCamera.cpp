@@ -1,5 +1,6 @@
 #include "Background.hpp"
 #include "PhotoGamePlayer.hpp"
+#include "PhotoAnmScript.hpp"
 #include "PhotoAnmComparisonEmission.hpp"
 #include "PhotoCameraBulletEmission.inl"
 #include "PhotoBulletManager.hpp"
@@ -137,15 +138,15 @@ void PhotoCameraState::BeginCapture()
     this->modeTimer = 0;
     this->flags &= ~PHOTO_FLAG_TARGET_SOUND_PLAYED;
     this->vmIds[PHOTO_CAMERA_VM_BOTTOM_LEFT] =
-        g_PhotoStage->anm->CreateVm(0x18, 0);
+        g_PhotoStage->anm->CreateVm(PHOTO_ANM_SCRIPT_BOTTOM_LEFT_CORNER, 0);
     this->vmIds[PHOTO_CAMERA_VM_TOP_LEFT] =
-        g_PhotoStage->anm->CreateVm(0x19, 0);
+        g_PhotoStage->anm->CreateVm(PHOTO_ANM_SCRIPT_TOP_LEFT_CORNER, 0);
     this->vmIds[PHOTO_CAMERA_VM_TOP_RIGHT] =
-        g_PhotoStage->anm->CreateVm(0x1a, 0);
+        g_PhotoStage->anm->CreateVm(PHOTO_ANM_SCRIPT_TOP_RIGHT_CORNER, 0);
     this->vmIds[PHOTO_CAMERA_VM_BOTTOM_RIGHT] =
-        g_PhotoStage->anm->CreateVm(0x1b, 0);
+        g_PhotoStage->anm->CreateVm(PHOTO_ANM_SCRIPT_BOTTOM_RIGHT_CORNER, 0);
     this->vmIds[PHOTO_CAMERA_VM_CENTER] =
-        g_PhotoStage->anm->CreateVm(0x1c, 0);
+        g_PhotoStage->anm->CreateVm(PHOTO_ANM_SCRIPT_VIEWFINDER_CENTER, 0);
     if (ReadStoredPhotoVmId(&this->vmIds[PHOTO_CAMERA_VM_FULL_CHARGE]) != 0)
     {
         g_AnmManager->MarkVmForDeletion(this->vmIds[PHOTO_CAMERA_VM_FULL_CHARGE]);
@@ -1110,7 +1111,8 @@ updateCharge:
                     }
                     if (PhotoCameraVmIdIsZero(&camera->vmIds[PHOTO_CAMERA_VM_FULL_CHARGE]))
                     {
-                        camera->vmIds[PHOTO_CAMERA_VM_FULL_CHARGE] = g_PhotoStage->anm->CreateVm(0x1f, 0);
+                        camera->vmIds[PHOTO_CAMERA_VM_FULL_CHARGE] =
+                            g_PhotoStage->anm->CreateVm(PHOTO_ANM_SCRIPT_FULL_CHARGE, 0);
                     }
                     camera->vmIds[PHOTO_CAMERA_VM_TRACKING_FRAME].SetInterrupt(2);
                     camera->vmIds[PHOTO_CAMERA_VM_TRACKING_COMPANION].SetInterrupt(2);
@@ -1148,7 +1150,8 @@ updateCharge:
                     }
                     if (PhotoCameraVmIdIsZero(&camera->vmIds[PHOTO_CAMERA_VM_BELOW_FULL_CHARGE]))
                     {
-                        camera->vmIds[PHOTO_CAMERA_VM_BELOW_FULL_CHARGE] = g_PhotoStage->anm->CreateVm(0x20, 0);
+                        camera->vmIds[PHOTO_CAMERA_VM_BELOW_FULL_CHARGE] =
+                            g_PhotoStage->anm->CreateVm(PHOTO_ANM_SCRIPT_BELOW_FULL_CHARGE, 0);
                     }
                     g_AnmManager->SetInterrupt(camera->vmIds[PHOTO_CAMERA_VM_TRACKING_FRAME], 3);
                     g_AnmManager->SetInterrupt(camera->vmIds[PHOTO_CAMERA_VM_TRACKING_COMPANION], 3);
@@ -1304,7 +1307,7 @@ cameraActive:
                 }
                 Float3 effectPosition;
                 g_AnmManager->SetPosition(
-                    g_PhotoStage->anm->CreateVm(0x21, 0),
+                    g_PhotoStage->anm->CreateVm(PHOTO_ANM_SCRIPT_PHOTO_ACCEPTED, 0),
                     PhotoToScreen(
                         &effectPosition,
                         &g_PhotoPlayer->playerPosition));
@@ -1319,7 +1322,7 @@ cameraActive:
                 }
                 Float3 effectPosition;
                 g_AnmManager->SetPosition(
-                    g_PhotoStage->anm->CreateVm(0x22, 0),
+                    g_PhotoStage->anm->CreateVm(PHOTO_ANM_SCRIPT_PHOTO_REJECTED, 0),
                     PhotoToScreen(
                         &effectPosition,
                         &g_PhotoPlayer->playerPosition));
@@ -1375,7 +1378,8 @@ finish:
         if (chargeDisplay / 100 != 0)
         {
             g_PhotoStage->anm->SetSprite(
-                &camera->viewfinderVms[PHOTO_CAMERA_GLYPH_HUNDREDS], chargeDisplay / 100 + 0xf);
+                &camera->viewfinderVms[PHOTO_CAMERA_GLYPH_HUNDREDS],
+                chargeDisplay / 100 + PHOTO_ANM_SPRITE_DIGIT_ZERO);
             camera->viewfinderVms[PHOTO_CAMERA_GLYPH_HUNDREDS].drawEnabled = 1;
         }
         else
@@ -1385,7 +1389,8 @@ finish:
         if (chargeDisplay / 10 != 0)
         {
             g_PhotoStage->anm->SetSprite(
-                &camera->viewfinderVms[PHOTO_CAMERA_GLYPH_TENS], chargeDisplay / 10 % 10 + 0xf);
+                &camera->viewfinderVms[PHOTO_CAMERA_GLYPH_TENS],
+                chargeDisplay / 10 % 10 + PHOTO_ANM_SPRITE_DIGIT_ZERO);
             camera->viewfinderVms[PHOTO_CAMERA_GLYPH_TENS].drawEnabled = 1;
         }
         else
@@ -1393,7 +1398,8 @@ finish:
             camera->viewfinderVms[PHOTO_CAMERA_GLYPH_TENS].drawEnabled = 0;
         }
         g_PhotoStage->anm->SetSprite(
-            &camera->viewfinderVms[PHOTO_CAMERA_GLYPH_ONES], chargeDisplay % 10 + 0xf);
+            &camera->viewfinderVms[PHOTO_CAMERA_GLYPH_ONES],
+            chargeDisplay % 10 + PHOTO_ANM_SPRITE_DIGIT_ZERO);
         camera->viewfinderVms[PHOTO_CAMERA_GLYPH_ONES].drawEnabled = 1;
         camera->viewfinderVms[PHOTO_CAMERA_GLYPH_SUFFIX].drawEnabled = 1;
 

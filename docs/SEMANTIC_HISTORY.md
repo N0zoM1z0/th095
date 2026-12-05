@@ -22930,3 +22930,23 @@ stdcall entry types. The real worker passed start and argument transport,
 finite timeout, exit, join, repeated Stop and null-start cases. The bridge
 is not an implementation of the rest of the Win32 handle or screenshot
 thread APIs. `.analysis/native-i386-compat/` retains the probe and logs.
+
+### SEM-646 — distinguish photo ANM scripts from sprite indices
+
+`PhotoAnmScript.hpp` names the `photo.anm` indices used by the camera
+and score display. `PhotoCameraState::Initialize` (`0x004307D0`) creates
+tracking scripts `0x16/0x17` and initializes four charge glyphs with
+script `0x24`, then explicitly selects the sprites for `100` and its
+suffix. `BeginCapture` creates `0x18`–`0x1C` in corner/center order.
+Camera update chooses the full/below-full markers `0x1F/0x20` and the
+accepted/rejected cues `0x21/0x22`. `PhotoStageSlot::Build` and its display
+helper use `0x1E` for capture-score digits and `0x23` for the breakdown;
+they select the decimal digits and point separately. `PhotoStage::Update`
+selects the captured image script at twice the capture slot. These names
+do not describe the neighboring effect ANM or the whole sprite bank.
+
+All 39 affected units in PhotoCamera, PhotoGame and PhotoStage matched
+(37,337 bytes, 1,172 relocations, 38 destination-checked private labels).
+Both VC7.1 links and Clang retained their mapped sections. The standalone
+header passed C++98; each of the four images passed 41 camera cases and
+125 score-display cases. Evidence: `.analysis/photo-anm-scripts/`.

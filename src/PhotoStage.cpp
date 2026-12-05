@@ -1,5 +1,6 @@
 #include "PhotoStage.hpp"
 #include "AnmResourceSlot.hpp"
+#include "PhotoAnmScript.hpp"
 #include "PhotoAnmComparisonEmission.hpp"
 #include "PhotoCardInfo.hpp"
 #include "PhotoFront.hpp"
@@ -92,7 +93,7 @@ void __fastcall InitializePhotoStageDisplayVm(
 {
     u8 unknownStack[0x2c];
 
-    g_PhotoStage->anm->InitializeVm(vm, 0x23);
+    g_PhotoStage->anm->InitializeVm(vm, PHOTO_ANM_SCRIPT_SCORE_BREAKDOWN);
     g_PhotoStage->anm->SetSprite(vm, spriteIndex);
     vm->positionOffset = *position;
     vm->intVar0 = renderMode;
@@ -116,20 +117,20 @@ static inline u32 GetPhotoStagePixelCount(u32 width, u32 height)
     displayPosition.x += 90.0f;                                              \
     if ((value) >= 1000)                                                     \
     {                                                                        \
-        ADD_PHOTO_STAGE_DISPLAY_VM(((value) / 1000) % 10 + 15);              \
+        ADD_PHOTO_STAGE_DISPLAY_VM(((value) / 1000) % 10 + PHOTO_ANM_SPRITE_DIGIT_ZERO); \
     }                                                                        \
     displayPosition.x += 9.0f;                                               \
     if ((value) >= 100)                                                      \
     {                                                                        \
-        ADD_PHOTO_STAGE_DISPLAY_VM(((value) / 100) % 10 + 15);               \
+        ADD_PHOTO_STAGE_DISPLAY_VM(((value) / 100) % 10 + PHOTO_ANM_SPRITE_DIGIT_ZERO); \
     }                                                                        \
     displayPosition.x += 9.0f;                                               \
     if ((value) >= 10)                                                       \
     {                                                                        \
-        ADD_PHOTO_STAGE_DISPLAY_VM(((value) / 10) % 10 + 15);                \
+        ADD_PHOTO_STAGE_DISPLAY_VM(((value) / 10) % 10 + PHOTO_ANM_SPRITE_DIGIT_ZERO); \
     }                                                                        \
     displayPosition.x += 9.0f;                                               \
-    ADD_PHOTO_STAGE_DISPLAY_VM((value) % 10 + 15);                           \
+    ADD_PHOTO_STAGE_DISPLAY_VM((value) % 10 + PHOTO_ANM_SPRITE_DIGIT_ZERO);   \
     displayPosition.x = photoPositionCopy.x;                               \
     renderMode += 4;                                                         \
     displayPosition.y += 12.0f
@@ -163,9 +164,9 @@ void PhotoStageSlot::Build(
         leadingDigitVisible = 0;
         if (digit != 0)
         {
-            g_PhotoStage->anm->InitializeVm(&this->overlayVms[0], 0x1e);
+            g_PhotoStage->anm->InitializeVm(&this->overlayVms[0], PHOTO_ANM_SCRIPT_CAPTURE_SCORE_DIGIT);
             g_PhotoStage->anm->SetSprite(
-                &this->overlayVms[0], digit + 15);
+                &this->overlayVms[0], digit + PHOTO_ANM_SPRITE_DIGIT_ZERO);
             leadingDigitVisible = 1;
         }
         this->overlayVms[0].positionOffset = digitPosition;
@@ -174,9 +175,9 @@ void PhotoStageSlot::Build(
         digit = (score / 10000) % 10;
         if (digit != 0 || leadingDigitVisible != 0)
         {
-            g_PhotoStage->anm->InitializeVm(&this->overlayVms[1], 0x1e);
+            g_PhotoStage->anm->InitializeVm(&this->overlayVms[1], PHOTO_ANM_SCRIPT_CAPTURE_SCORE_DIGIT);
             g_PhotoStage->anm->SetSprite(
-                &this->overlayVms[1], digit + 15);
+                &this->overlayVms[1], digit + PHOTO_ANM_SPRITE_DIGIT_ZERO);
             leadingDigitVisible = 1;
         }
         this->overlayVms[1].positionOffset = digitPosition;
@@ -185,9 +186,9 @@ void PhotoStageSlot::Build(
         digit = (score / 1000) % 10;
         if (digit != 0 || leadingDigitVisible != 0)
         {
-            g_PhotoStage->anm->InitializeVm(&this->overlayVms[2], 0x1e);
+            g_PhotoStage->anm->InitializeVm(&this->overlayVms[2], PHOTO_ANM_SCRIPT_CAPTURE_SCORE_DIGIT);
             g_PhotoStage->anm->SetSprite(
-                &this->overlayVms[2], digit + 15);
+                &this->overlayVms[2], digit + PHOTO_ANM_SPRITE_DIGIT_ZERO);
             leadingDigitVisible = 1;
         }
         this->overlayVms[2].positionOffset = digitPosition;
@@ -196,25 +197,25 @@ void PhotoStageSlot::Build(
         digit = (score / 100) % 10;
         if (digit != 0 || leadingDigitVisible != 0)
         {
-            g_PhotoStage->anm->InitializeVm(&this->overlayVms[3], 0x1e);
+            g_PhotoStage->anm->InitializeVm(&this->overlayVms[3], PHOTO_ANM_SCRIPT_CAPTURE_SCORE_DIGIT);
             g_PhotoStage->anm->SetSprite(
-                &this->overlayVms[3], digit + 15);
+                &this->overlayVms[3], digit + PHOTO_ANM_SPRITE_DIGIT_ZERO);
             leadingDigitVisible = 1;
         }
         this->overlayVms[3].positionOffset = digitPosition;
         digitPosition.x += 9.0f;
 
         digit = (score / 10) % 10;
-        g_PhotoStage->anm->InitializeVm(&this->overlayVms[4], 0x1e);
+        g_PhotoStage->anm->InitializeVm(&this->overlayVms[4], PHOTO_ANM_SCRIPT_CAPTURE_SCORE_DIGIT);
         g_PhotoStage->anm->SetSprite(
-            &this->overlayVms[4], digit + 15);
+            &this->overlayVms[4], digit + PHOTO_ANM_SPRITE_DIGIT_ZERO);
         this->overlayVms[4].positionOffset = digitPosition;
         digitPosition.x += 9.0f;
 
         digit = score % 10;
-        g_PhotoStage->anm->InitializeVm(&this->overlayVms[5], 0x1e);
+        g_PhotoStage->anm->InitializeVm(&this->overlayVms[5], PHOTO_ANM_SCRIPT_CAPTURE_SCORE_DIGIT);
         g_PhotoStage->anm->SetSprite(
-            &this->overlayVms[5], digit + 15);
+            &this->overlayVms[5], digit + PHOTO_ANM_SPRITE_DIGIT_ZERO);
         this->overlayVms[5].positionOffset = digitPosition;
     }
 
@@ -310,13 +311,13 @@ void PhotoStageSlot::Build(
         displayPosition.x += 99.0f;
         ADD_PHOTO_STAGE_DISPLAY_VM(
             (i32)(scoreData->enemyDistanceMultiplier * 10.0f) /
-                10 + 15);
+                10 + PHOTO_ANM_SPRITE_DIGIT_ZERO);
         displayPosition.x += 9.0f;
-        ADD_PHOTO_STAGE_DISPLAY_VM(0x1a);
+        ADD_PHOTO_STAGE_DISPLAY_VM(PHOTO_ANM_SPRITE_DECIMAL_POINT);
         displayPosition.x += 9.0f;
         ADD_PHOTO_STAGE_DISPLAY_VM(
             (i32)(scoreData->enemyDistanceMultiplier * 10.0f) %
-                10 + 15);
+                10 + PHOTO_ANM_SPRITE_DIGIT_ZERO);
         renderMode += 4;
         displayPosition.x = photoPositionCopy.x;
         displayPosition.y += 12.0f;
@@ -325,11 +326,11 @@ void PhotoStageSlot::Build(
     {
         ADD_PHOTO_STAGE_DISPLAY_VM(0x20);
         displayPosition.x += 99.0f;
-        ADD_PHOTO_STAGE_DISPLAY_VM(0x10);
+        ADD_PHOTO_STAGE_DISPLAY_VM(PHOTO_ANM_SPRITE_DIGIT_ZERO + 1);
         displayPosition.x += 9.0f;
-        ADD_PHOTO_STAGE_DISPLAY_VM(0x1a);
+        ADD_PHOTO_STAGE_DISPLAY_VM(PHOTO_ANM_SPRITE_DECIMAL_POINT);
         displayPosition.x += 9.0f;
-        ADD_PHOTO_STAGE_DISPLAY_VM(0x11);
+        ADD_PHOTO_STAGE_DISPLAY_VM(PHOTO_ANM_SPRITE_DIGIT_ZERO + 2);
         renderMode += 4;
         displayPosition.x = photoPositionCopy.x;
         displayPosition.y += 12.0f;
@@ -338,11 +339,11 @@ void PhotoStageSlot::Build(
     {
         ADD_PHOTO_STAGE_DISPLAY_VM(0x21);
         displayPosition.x += 99.0f;
-        ADD_PHOTO_STAGE_DISPLAY_VM(0x10);
+        ADD_PHOTO_STAGE_DISPLAY_VM(PHOTO_ANM_SPRITE_DIGIT_ZERO + 1);
         displayPosition.x += 9.0f;
-        ADD_PHOTO_STAGE_DISPLAY_VM(0x1a);
+        ADD_PHOTO_STAGE_DISPLAY_VM(PHOTO_ANM_SPRITE_DECIMAL_POINT);
         displayPosition.x += 9.0f;
-        ADD_PHOTO_STAGE_DISPLAY_VM(0x14);
+        ADD_PHOTO_STAGE_DISPLAY_VM(PHOTO_ANM_SPRITE_DIGIT_ZERO + 5);
         renderMode += 4;
         displayPosition.x = photoPositionCopy.x;
         displayPosition.y += 12.0f;
@@ -353,16 +354,16 @@ void PhotoStageSlot::Build(
         displayPosition.x += 99.0f;
         ADD_PHOTO_STAGE_DISPLAY_VM(
             (i32)(scoreData->bossRateMultiplier * 10.0f) /
-                10 + 15);
+                10 + PHOTO_ANM_SPRITE_DIGIT_ZERO);
         displayPosition.x += 9.0f;
-        ADD_PHOTO_STAGE_DISPLAY_VM(0x1a);
+        ADD_PHOTO_STAGE_DISPLAY_VM(PHOTO_ANM_SPRITE_DECIMAL_POINT);
         displayPosition.x += 9.0f;
         InitializePhotoStageDisplayVm(
             &g_PhotoStage->displayVms[displayVmCount++],
             &displayPosition,
             (i32)(scoreData->bossRateMultiplier * 10.0f) %
                     10 +
-                15,
+                PHOTO_ANM_SPRITE_DIGIT_ZERO,
             renderMode);
         renderMode += 4;
         displayPosition.x = photoPositionCopy.x;
@@ -654,7 +655,7 @@ ChainCallbackResult PhotoStage::Update()
                     this->capturedPhotoVms[this->capture.slot]);
             }
             this->capturedPhotoVms[this->capture.slot] =
-                this->anm->CreateVm(this->capture.slot * 2, 0);
+                this->anm->CreateVm(this->capture.slot * PHOTO_ANM_CAPTURE_DISPLAY_SCRIPT_STRIDE, 0);
 
             captureVm = g_AnmManager->GetVm(
                 this->capturedPhotoVms[this->capture.slot]);

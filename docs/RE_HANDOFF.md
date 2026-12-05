@@ -1,9 +1,9 @@
 # TH095 reconstruction handoff
 
 Continue on `semantic-readable`. The latest accepted source batch is
-[SEM-645](SEMANTIC_HISTORY.md#sem-645--name-all-thirteen-anm-resource-slots).
-All thirteen ANM preload slots have shared names across acquisition, release
-and capture. The affected exact units, both normal link orders, the Clang
+[SEM-646](SEMANTIC_HISTORY.md#sem-646--distinguish-photo-anm-scripts-from-sprite-indices).
+Camera and score display now name their `photo.anm` scripts separately from
+sprite indices. The affected exact units, both normal link orders, the Clang
 build and focused four-image cases passed.
 
 Use only Japanese TH095 v1.02a at `resources/th095.exe`, pinned by
@@ -53,8 +53,8 @@ consumers. Get live coverage from
 ## Retained local inputs
 
 - Current normal PE/map pairs:
-  `build/position-independence/anm-resource-slots/{regular,reordered}/`.
-  `.analysis/anm-resource-slots/check.py` layers changed objects over
+  `build/position-independence/photo-anm-scripts/{regular,reordered}/`.
+  `.analysis/photo-anm-scripts/check.py` layers changed objects over
   the accepted checkpoints. A bare base `build-whole.py --link-only` does
   not apply those layers. If caches are absent, build a fresh normal object
   set under the caps. The current Clang PE/map is in `build/modern-win32/`.
