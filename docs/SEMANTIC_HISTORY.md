@@ -21666,3 +21666,25 @@ and writable data and resolve twelve buffer references and fourteen renderer
 calls. Retail and both links agree on six DIB formats, six failure/fallback
 routes, font selection and cleanup, and 168 text placement and visibility
 cases. Evidence is in `.analysis/text-render-owner/`.
+
+### SEM-575 — type the ASCII Chain boundary
+
+The ASCII calc/draw callbacks now return `ChainCallbackResult`; their
+lifetime callbacks return `ZunResult`. All five accept the Chain's
+`void *` directly. The three job priorities and the text/capture ANM
+slots are named. OnUpdate preserves the string queues only during
+capture when gameplay isn't loading. Only the high-priority draw observes
+the PhotoStage first-capture-frame gate.
+
+Reset initializes the small and large glyph VMs on the canonical
+`AnmLoaded` receiver, setting sprites 0 and 32. The inherited
+`AsciiAnmLoadedView` and both casts are gone. The existing per-call
+compiler phase still keeps the complete 394-byte body exact. Hoisting a
+typed callback receiver into a local grew both OnUpdate and AddedCallback
+by eight bytes, so those callbacks cast the argument at use.
+
+All 123 exact units in the seven-source closure pass without label refresh.
+Both normal links preserve code and writable data. Retail and both links
+agree on two registration results and all five function operands, 48
+update/draw gates, three preload outcomes, both sprite bindings, and the
+release and cut ordering. Evidence is in `.analysis/ascii-callbacks/`.
