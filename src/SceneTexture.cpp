@@ -1,4 +1,5 @@
 #include "AnmManager.hpp"
+#include "AnmTextureFormat.hpp"
 #include "AnmWireFormat.hpp"
 #include "PixelFormats.hpp"
 
@@ -10,7 +11,7 @@ namespace th095
 struct SceneTextureLoadLocals
 {
     AnmRawEntryView *rawEntry;
-    AnmTextureHeaderView *header;
+    AnmTextureHeader *header;
     RECT sourceRect;
     IDirect3DSurface8 *surface;
 };
@@ -321,7 +322,7 @@ i32 AnmManager::LoadTexture(AnmTextureEntry *entry, u8 *data,
     else
     {
         locals.rawEntry = reinterpret_cast<AnmRawEntryView *>(data);
-        locals.header = reinterpret_cast<AnmTextureHeaderView *>(
+        locals.header = reinterpret_cast<AnmTextureHeader *>(
             reinterpret_cast<u8 *>(locals.rawEntry) +
             locals.rawEntry->textureOffset);
         locals.sourceRect.left = 0;
@@ -331,7 +332,7 @@ i32 AnmManager::LoadTexture(AnmTextureEntry *entry, u8 *data,
         D3DXLoadSurfaceFromMemory(
             locals.surface, NULL, NULL,
             reinterpret_cast<u8 *>(locals.rawEntry) +
-                locals.rawEntry->textureOffset + sizeof(AnmTextureHeaderView),
+                locals.rawEntry->textureOffset + sizeof(AnmTextureHeader),
             g_TextureFormatD3D8Mapping[locals.header->format],
             g_TextureFormatBytesPerPixel[locals.header->format] *
                 locals.header->width,
@@ -362,7 +363,7 @@ i32 AnmManager::LoadTextureRegion(AnmTextureEntry *entry,
     D3DSURFACE_DESC regionDescription;
     RECT regionSourceRect;
     RECT regionDataDestinationRect;
-    AnmTextureHeaderView *regionHeader;
+    AnmTextureHeader *regionHeader;
     AnmRawEntryView *regionRawEntry;
 
     format = GetAnmFormat(format);
@@ -384,7 +385,7 @@ i32 AnmManager::LoadTextureRegion(AnmTextureEntry *entry,
     else
     {
         regionRawEntry = reinterpret_cast<AnmRawEntryView *>(data);
-        regionHeader = reinterpret_cast<AnmTextureHeaderView *>(
+        regionHeader = reinterpret_cast<AnmTextureHeader *>(
             reinterpret_cast<u8 *>(regionRawEntry) +
             regionRawEntry->textureOffset);
         regionSourceRect.left = 0;
@@ -398,7 +399,7 @@ i32 AnmManager::LoadTextureRegion(AnmTextureEntry *entry,
         D3DXLoadSurfaceFromMemory(
             regionSurface, NULL, &regionDataDestinationRect,
             reinterpret_cast<u8 *>(regionRawEntry) +
-                regionRawEntry->textureOffset + sizeof(AnmTextureHeaderView),
+                regionRawEntry->textureOffset + sizeof(AnmTextureHeader),
             g_TextureFormatD3D8Mapping[regionHeader->format],
             g_TextureFormatBytesPerPixel[regionHeader->format] *
                 regionHeader->width,

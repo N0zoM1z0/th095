@@ -1,19 +1,11 @@
 #include "AnmManager.hpp"
+#include "AnmTextureFormat.hpp"
 #include "AnmWireFormat.hpp"
 
 #include <stdlib.h>
 
 namespace th095
 {
-
-struct AnmRawSpriteView
-{
-    u32 id;
-    f32 x;
-    f32 y;
-    f32 width;
-    f32 height;
-};
 
 // These call sites materialize the array sizes and buffer pointers before
 // calling the CRT. The inline parameter homes reproduce that sequence on VC7.1
@@ -81,11 +73,11 @@ i32 AnmManager::CreateTextureFromAnm(
 {
     IDirect3DSurface8 *textureSurfaceLevel;
     RECT sourceRect;
-    AnmTextureHeaderView *header;
+    AnmTextureHeader *header;
 
     textureSurfaceLevel = NULL;
     format = GetAnmFormat(format);
-    header = reinterpret_cast<AnmTextureHeaderView *>(textureData);
+    header = reinterpret_cast<AnmTextureHeader *>(textureData);
     sourceRect.left = 0;
     sourceRect.top = 0;
     sourceRect.right = header->width;
@@ -102,7 +94,7 @@ i32 AnmManager::CreateTextureFromAnm(
     entry->texture->GetSurfaceLevel(0, &textureSurfaceLevel);
     D3DXLoadSurfaceFromMemory(
         textureSurfaceLevel, NULL, NULL,
-        reinterpret_cast<u8 *>(textureData) + sizeof(AnmTextureHeaderView),
+        reinterpret_cast<u8 *>(textureData) + sizeof(AnmTextureHeader),
         g_TextureFormatD3D8Mapping[header->format],
         g_TextureFormatBytesPerPixel[header->format] * header->width, NULL,
         &sourceRect, D3DX_FILTER_NONE, 0);
@@ -362,7 +354,7 @@ i32 AnmManager::LoadTextureData(
         u32 loadedSpriteAlignment;
         u32 *currentOffset;
         i32 i;
-        AnmRawSpriteView *rawSprite;
+        AnmRawSprite *rawSprite;
         const char *path;
         D3DSURFACE_DESC surfaceDesc;
         AnmRawEntryView *startOfEntry;
@@ -445,7 +437,7 @@ i32 AnmManager::LoadTextureData(
     for (state.i = 0; state.i < state.startOfEntry->numSprites;
          state.i++, state.currentOffset++)
     {
-        state.rawSprite = reinterpret_cast<AnmRawSpriteView *>(
+        state.rawSprite = reinterpret_cast<AnmRawSprite *>(
             reinterpret_cast<u8 *>(state.startOfEntry) + *state.currentOffset);
 
         state.loadedSprite.anmIdx = anm->anmIdx;

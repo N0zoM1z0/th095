@@ -22036,3 +22036,19 @@ preserved code and writable data. Retail and both links agree on 180 input
 history cases, 43 frame cases, nine initialization/cleanup routes and
 sixteen writes with separate frame and FPS lengths. A native C++03 UBSan
 probe checked the wire layouts. Evidence: `.analysis/replay-input-frame/`.
+
+### SEM-597 — separate ANM file records from the D3D8 mapping
+
+`AnmWireFormat.hpp` can now be included without a graphics SDK. It holds
+ANM v4 entry and sprite records and the THTX header. At
+`LoadTextureData @ 0x004435A0`, the sprite offset table starts at entry
+`+0x40`; each offset selects a 0x14-byte record. The loader takes rectangles
+from `+0x04..+0x10` and publishes sprites in table order, not by the recorded
+ID. `AnmTextureFormat.hpp` is the separate D3D8 mapping boundary shared by
+preload and scene upload.
+
+All 54 exact units in the 12-source closure passed. Both normal links
+preserved code and writable data. Retail and both builds agree on 16 entry
+loads with reordered sprite offsets, 144 uploads, and the alpha and clear
+cases. A native C++03 UBSan probe exercised the three wire records without
+Win32 headers. Evidence: `.analysis/anm-wire-backend/`.

@@ -1,6 +1,6 @@
 # TH095 reconstruction handoff
 
-Continue on `semantic-readable` from semantic checkpoint SEM-596. The target
+Continue on `semantic-readable` from semantic checkpoint SEM-597. The target
 is the original Japanese TH095 v1.02a at `resources/th095.exe`, pinned by
 `config/target.toml`.
 Use [Factory's runtime](SHARED_TOOLS.md), VC7.1 build 3077, and the [bounded
@@ -22,15 +22,14 @@ workflow](RE_WORKFLOW.md). Get live totals with
 
 ## Next bounded task
 
-[SEM-596](SEMANTIC_HISTORY.md#sem-596--use-a-typed-replay-input-cursor)
-separates the replay file records from the manager. The cursor advances by a
-six-byte frame; the recording budget and serialized length retain their
-separate byte origins.
+[SEM-597](SEMANTIC_HISTORY.md#sem-597--separate-anm-file-records-from-the-d3d8-mapping)
+separates the ANM entry, sprite and THTX records from the D3D8 format mapping.
+The preloader takes sprite order from the entry's offset table.
 
-Next separate ANM file records from the D3D8 texture format mapping in
-`AnmWireFormat.hpp`. Check the preload sprite record's offsets before moving
-it to the wire header. Continue auditing the return and member-call shapes in
-`PhotoAnmVmId` afterward. Result Screen state 10 still has no established writer.
+Next probe PlayerInf's focus-VM interrupt, position and creation calls using
+stored words, then check the remaining camera and stage handle boundaries.
+A member lookup can clear a missing handle; the manager's by-value lookup
+cannot. Result Screen state 10 still has no established writer.
 
 ## Retained local inputs
 
@@ -40,8 +39,8 @@ it to the wire header. Continue auditing the return and member-call shapes in
   `scripts/runtime-diff.py` are separate work. The SEM-341 stash is historical;
   do not apply it on top of this source.
 - Current normal PE/map pairs are in
-  `build/position-independence/replay-input-frame/{regular,reordered}/`.
-  `.analysis/replay-input-frame/build-normal.py` layers the current Main,
+  `build/position-independence/anm-wire-backend/{regular,reordered}/`.
+  `.analysis/anm-wire-backend/build-normal.py` layers the current Main,
   front-end, photo, ECL and input objects over the base normal cache.
   A bare `--link-only` on the base cache omits those updates. If caches are
   absent, build a fresh normal object set with `python3 scripts/build-whole.py`

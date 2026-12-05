@@ -18,8 +18,6 @@
 namespace th095
 {
 
-i32 __fastcall GetAnmFormat(i32 format);
-
 inline void SceneAnmVmIdArray::SetInterrupt(i32 index, i32 interrupt)
 {
     FRONT_END_ANM_MANAGER->SetInterrupt(this->values[index], interrupt);

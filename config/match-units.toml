@@ -9088,7 +9088,7 @@ target_address = 0x00445E80
 size = 0xB99
 compare_size = 0xBC1
 relocations = [
-  { offset = 0x37, type = "DIR32", symbol = "$L74185", target = 0x00446A19 },
+  { offset = 0x37, type = "DIR32", symbol = "$L74183", target = 0x00446A19 },
   { offset = 0x4F, type = "DIR32", symbol = "?g_Supervisor@th095@@3USupervisor@1@A", target = 0x004C4670 },
   { offset = 0x54, type = "REL32", symbol = "?StopReplayScan@Supervisor@th095@@QAEXXZ", target = 0x00425640 },
   { offset = 0x5A, type = "DIR32", symbol = "?g_Supervisor@th095@@3USupervisor@1@A", target = 0x004C4670, addend = 0x40C },
@@ -9179,16 +9179,16 @@ relocations = [
   { offset = 0xB70, type = "REL32", symbol = "?CreateVm@AnmLoaded@th095@@QAE?AUAnmVmId@2@HH@Z", target = 0x00444EF0 },
   { offset = 0xB7E, type = "REL32", symbol = "?Tick@ZunTimer@th095@@QAEHXZ", target = 0x0041B8A0 },
   { offset = 0xB8C, type = "REL32", symbol = "?Tick@ZunTimer@th095@@QAEHXZ", target = 0x0041B8A0 },
-  { offset = 0xB99, type = "DIR32", symbol = "$L73620", target = 0x00445EBB },
-  { offset = 0xB9D, type = "DIR32", symbol = "$L73656", target = 0x004465C3 },
-  { offset = 0xBA1, type = "DIR32", symbol = "$L73657", target = 0x004465D3 },
-  { offset = 0xBA5, type = "DIR32", symbol = "$L73658", target = 0x004465E3 },
-  { offset = 0xBA9, type = "DIR32", symbol = "$L73688", target = 0x00446898 },
-  { offset = 0xBAD, type = "DIR32", symbol = "$L73663", target = 0x00446632 },
-  { offset = 0xBB1, type = "DIR32", symbol = "$L73675", target = 0x00446762 },
-  { offset = 0xBB5, type = "DIR32", symbol = "$L73659", target = 0x004465F3 },
-  { offset = 0xBB9, type = "DIR32", symbol = "$L73661", target = 0x00446612 },
-  { offset = 0xBBD, type = "DIR32", symbol = "$L73662", target = 0x00446622 },
+  { offset = 0xB99, type = "DIR32", symbol = "$L73618", target = 0x00445EBB },
+  { offset = 0xB9D, type = "DIR32", symbol = "$L73654", target = 0x004465C3 },
+  { offset = 0xBA1, type = "DIR32", symbol = "$L73655", target = 0x004465D3 },
+  { offset = 0xBA5, type = "DIR32", symbol = "$L73656", target = 0x004465E3 },
+  { offset = 0xBA9, type = "DIR32", symbol = "$L73686", target = 0x00446898 },
+  { offset = 0xBAD, type = "DIR32", symbol = "$L73661", target = 0x00446632 },
+  { offset = 0xBB1, type = "DIR32", symbol = "$L73673", target = 0x00446762 },
+  { offset = 0xBB5, type = "DIR32", symbol = "$L73657", target = 0x004465F3 },
+  { offset = 0xBB9, type = "DIR32", symbol = "$L73659", target = 0x00446612 },
+  { offset = 0xBBD, type = "DIR32", symbol = "$L73660", target = 0x00446622 },
 ]
 
 [units.front-end-main-menu-close]
@@ -14906,8 +14906,8 @@ target_address = 0x00442510
 size = 0x50C
 compare_size = 0x537
 relocations = [
-  { offset = 0x6F, type = "DIR32", symbol = "$L71902", target = 0x00442A2C },
-  { offset = 0x76, type = "DIR32", symbol = "$L71903", target = 0x00442A1C },
+  { offset = 0x6F, type = "DIR32", symbol = "$L71921", target = 0x00442A2C },
+  { offset = 0x76, type = "DIR32", symbol = "$L71922", target = 0x00442A1C },
   { offset = 0x100, type = "REL32", symbol = "?AccumulateArgb8888Neighbor@th095@@YIXPAIPAE0@Z", target = 0x00442A50 },
   { offset = 0x11D, type = "REL32", symbol = "?AccumulateArgb8888Neighbor@th095@@YIXPAIPAE0@Z", target = 0x00442A50 },
   { offset = 0x143, type = "REL32", symbol = "?AccumulateArgb8888Neighbor@th095@@YIXPAIPAE0@Z", target = 0x00442A50 },
@@ -14920,10 +14920,10 @@ relocations = [
   { offset = 0x40B, type = "REL32", symbol = "?AccumulateArgb4444Neighbor@th095@@YIXPAIPAUPixelArgb4444@1@0@Z", target = 0x0041C570 },
   { offset = 0x42D, type = "REL32", symbol = "?AccumulateArgb4444Neighbor@th095@@YIXPAIPAUPixelArgb4444@1@0@Z", target = 0x0041C570 },
   { offset = 0x452, type = "REL32", symbol = "?AccumulateArgb4444Neighbor@th095@@YIXPAIPAUPixelArgb4444@1@0@Z", target = 0x0041C570 },
-  { offset = 0x50C, type = "DIR32", symbol = "$L71637", target = 0x0044258A },
-  { offset = 0x510, type = "DIR32", symbol = "$L71663", target = 0x004426D9 },
-  { offset = 0x514, type = "DIR32", symbol = "$L71681", target = 0x0044286E },
-  { offset = 0x518, type = "DIR32", symbol = "$L71634", target = 0x004429FE },
+  { offset = 0x50C, type = "DIR32", symbol = "$L71656", target = 0x0044258A },
+  { offset = 0x510, type = "DIR32", symbol = "$L71682", target = 0x004426D9 },
+  { offset = 0x514, type = "DIR32", symbol = "$L71700", target = 0x0044286E },
+  { offset = 0x518, type = "DIR32", symbol = "$L71653", target = 0x004429FE },
 ]
 
 [units.anm-texture-load-region]
@@ -15650,7 +15650,7 @@ target_address = 0x00451C80
 size = 0x936
 compare_size = 0x94A
 relocations = [
-  { offset = 0x28, type = "DIR32", symbol = "$L73891", target = 0x004525B6 },
+  { offset = 0x28, type = "DIR32", symbol = "$L73889", target = 0x004525B6 },
   { offset = 0x33, type = "REL32", symbol = "?Push@ResultScreenReplayCursor@th095@@QAEXXZ", target = 0x0041B660 },
   { offset = 0x4E, type = "DIR32", symbol = "?g_AnmManager@th095@@3PAUAnmManager@1@A", target = 0x004CA1B8 },
   { offset = 0x53, type = "REL32", symbol = "?SetInterrupt@FrontEndAnmManagerEmission@th095@@QAEXUSceneAnmVmId@2@H@Z", target = 0x00445170 },
@@ -15742,11 +15742,11 @@ relocations = [
   { offset = 0x90A, type = "REL32", symbol = "?SetInterrupt@FrontEndAnmManagerEmission@th095@@QAEXUSceneAnmVmId@2@H@Z", target = 0x00445170 },
   { offset = 0x922, type = "DIR32", symbol = "?g_AnmManager@th095@@3PAUAnmManager@1@A", target = 0x004CA1B8 },
   { offset = 0x927, type = "REL32", symbol = "?SetInterrupt@FrontEndAnmManagerEmission@th095@@QAEXUSceneAnmVmId@2@H@Z", target = 0x00445170 },
-  { offset = 0x936, type = "DIR32", symbol = "$L73439", target = 0x00451CAC },
-  { offset = 0x93A, type = "DIR32", symbol = "$L73714", target = 0x00451F0F },
-  { offset = 0x93E, type = "DIR32", symbol = "$L73436", target = 0x004525B0 },
-  { offset = 0x942, type = "DIR32", symbol = "$L73470", target = 0x004522FE },
-  { offset = 0x946, type = "DIR32", symbol = "$L73836", target = 0x004523AF },
+  { offset = 0x936, type = "DIR32", symbol = "$L73437", target = 0x00451CAC },
+  { offset = 0x93A, type = "DIR32", symbol = "$L73712", target = 0x00451F0F },
+  { offset = 0x93E, type = "DIR32", symbol = "$L73434", target = 0x004525B0 },
+  { offset = 0x942, type = "DIR32", symbol = "$L73468", target = 0x004522FE },
+  { offset = 0x946, type = "DIR32", symbol = "$L73834", target = 0x004523AF },
 ]
 
 [units.music-room-update]
@@ -19634,7 +19634,7 @@ relocations = [
   { offset = 0x818, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A", target = 0x004BE218, addend = 0x6 },
   { offset = 0x82E, type = "DIR32", symbol = "?g_SoundPlayer@th095@@3VSoundPlayer@1@A", target = 0x004C4EE8 },
   { offset = 0x833, type = "REL32", symbol = "?PlaySoundByIdx@SoundPlayer@th095@@QAEXW4SoundIdx@2@H@Z", target = 0x00438F20 },
-  { offset = 0x868, type = "DIR32", symbol = "$L74605", target = 0x00447733 },
+  { offset = 0x868, type = "DIR32", symbol = "$L74603", target = 0x00447733 },
   { offset = 0x873, type = "REL32", symbol = "?CloseMainMenu@FrontEndController@th095@@QAEXXZ", target = 0x00447750 },
   { offset = 0x8CD, type = "DIR32", symbol = "?g_Supervisor@th095@@3USupervisor@1@A", target = 0x004C4670 },
   { offset = 0x8E4, type = "DIR32", symbol = "__imp__Sleep@4", target = 0x00495058 },
@@ -19650,12 +19650,12 @@ relocations = [
   { offset = 0xC3C, type = "DIR32", symbol = "?g_SoundPlayer@th095@@3VSoundPlayer@1@A", target = 0x004C4EE8 },
   { offset = 0xC41, type = "REL32", symbol = "?PlaySoundByIdx@SoundPlayer@th095@@QAEXW4SoundIdx@2@H@Z", target = 0x00438F20 },
   { offset = 0xCD6, type = "REL32", symbol = "?UpdateMainMenuSelection@FrontEndController@th095@@QAEXXZ", target = 0x004479E0 },
-  { offset = 0xCE3, type = "DIR32", symbol = "$L73780", target = 0x004472BC },
-  { offset = 0xCE7, type = "DIR32", symbol = "$L73797", target = 0x00447467 },
-  { offset = 0xCEB, type = "DIR32", symbol = "$L73799", target = 0x0044753B },
-  { offset = 0xCEF, type = "DIR32", symbol = "$L73798", target = 0x004474D1 },
-  { offset = 0xCF3, type = "DIR32", symbol = "$L73800", target = 0x004475A5 },
-  { offset = 0xCF7, type = "DIR32", symbol = "$exitMainMenu$73802", target = 0x0044760F },
+  { offset = 0xCE3, type = "DIR32", symbol = "$L73778", target = 0x004472BC },
+  { offset = 0xCE7, type = "DIR32", symbol = "$L73795", target = 0x00447467 },
+  { offset = 0xCEB, type = "DIR32", symbol = "$L73797", target = 0x0044753B },
+  { offset = 0xCEF, type = "DIR32", symbol = "$L73796", target = 0x004474D1 },
+  { offset = 0xCF3, type = "DIR32", symbol = "$L73798", target = 0x004475A5 },
+  { offset = 0xCF7, type = "DIR32", symbol = "$exitMainMenu$73800", target = 0x0044760F },
 ]
 
 [units.result-screen-initialize-game]
