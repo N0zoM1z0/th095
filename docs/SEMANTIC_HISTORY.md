@@ -21979,3 +21979,17 @@ the canonical world-spawn and deletion methods. Sixteen spell-background
 cases exercise both hidden result slots and real deletion lookup with
 zero, stale, live and high-bit IDs; the enemy and ECL cases also pass.
 Evidence: `.analysis/background-spell-handles/`.
+
+### SEM-593 — use stored ANM handle values in CardInf
+
+CardInf's background and text slots now use `AnmVmIdStorage` and take
+whole world-spawn results. `Initialize` and `Update` look up handles by
+value; a miss does not clear either slot. `BeginFinishing` passes both
+values to interrupt 1, and destruction still cuts both Chain jobs before
+queuing deletion. No call treats those slots as constructed `AnmVmId`s.
+
+All 91 exact units in the seven-source closure passed. Regular and reordered
+normal links preserved code and writable data and bound all nineteen changed
+operands to the four canonical ANM methods. Retail and both links agree on
+the lifecycle, the two spawn result slots, 192 update cases with independent
+VM presence, and seven callback gates. Evidence: `.analysis/card-anm-handles/`.

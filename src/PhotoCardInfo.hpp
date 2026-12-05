@@ -2,7 +2,7 @@
 #define TH095_PHOTO_CARD_INFO_HPP
 
 #include "Chain.hpp"
-#include "PhotoAnmVmId.hpp"
+#include "AnmVmId.hpp"
 #include "ZunTimer.hpp"
 #include "diffbuild.hpp"
 
@@ -23,8 +23,8 @@ enum PhotoCardInfoState
 struct PhotoCardInfo
 {
     i32 unknown000;                 // +0x00
-    PhotoAnmVmId backgroundVmId;         // +0x04
-    PhotoAnmVmId textVmId;               // +0x08
+    AnmVmIdStorage backgroundVmId;   // +0x04
+    AnmVmIdStorage textVmId;         // +0x08
     PhotoCardInfoState state;       // +0x0c
     ZunTimer timer;                 // +0x10
     u32 savedScreenFadeColor;       // +0x1c

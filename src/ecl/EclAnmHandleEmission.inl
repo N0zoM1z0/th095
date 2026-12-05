@@ -17,6 +17,7 @@ struct EclAnmHandleEmission
 {
     AnmVm *GetVm(i32 handle);
     void MarkVmForDeletion(i32 handle);
+    void SetInterrupt(i32 handle, i32 interrupt);
     Float3 *GetPosition(i32 handle);
     void SetPosition(i32 handle, Float3 *position);
 };
@@ -28,6 +29,7 @@ struct EclAnmHandleEmission
 
 #pragma comment(linker, "/alternatename:?GetPosition@EclAnmHandleEmission@th095@@QAEPAUFloat3@2@H@Z=?GetPosition@AnmManager@th095@@QAEPAUFloat3@2@UAnmVmId@2@@Z")
 #pragma comment(linker, "/alternatename:?SetPosition@EclAnmHandleEmission@th095@@QAEXHPAUFloat3@2@@Z=?SetPosition@AnmManager@th095@@QAEXUAnmVmId@2@PAUFloat3@2@@Z")
+#pragma comment(linker, "/alternatename:?SetInterrupt@EclAnmHandleEmission@th095@@QAEXHH@Z=?SetInterrupt@AnmManager@th095@@QAEXUAnmVmId@2@H@Z")
 
 #define TH095_ECL_ANM_MANAGER \
     reinterpret_cast<::th095::EclAnmHandleEmission *>(::th095::g_AnmManager)
