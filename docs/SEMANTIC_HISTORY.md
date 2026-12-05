@@ -23023,8 +23023,13 @@ matches the retail literal vector at 53- and 64-bit x87 precision in the
 isolated fixture; at the live 24-bit setting it retains the original
 Clang delta. The two live traces covered all indices 0–560 and still
 first differed in camera X at 540. No production flags or source changed.
-The register/stream sampler and variant build are in
-`.analysis/clang-eval-method/`.
+Hardware execution breakpoints at the return from each cosine call then
+confirmed the same angle (`0x3EB56AAA`) and operand record at index 204.
+Retail ST0 still held significand `0xF018DCC3E096B000`, while Clang held
+`0xF018DD0000000000` at the same exponent, already rounded to binary32.
+Rounding each subsequent multiply at x87 precision 24 recovers the
+respective live X deltas exactly. The breakpoint sample does not supply a
+full replay trace. Scripts and captures are in `.analysis/clang-eval-method/`.
 
 ### SEM-648 — name the shared enemy photo target filter bit
 
