@@ -11,7 +11,6 @@
 #include "PhotoEffectRuntime.hpp"
 #include "PhotoEnemyManager.hpp"
 #include "SoundPlayer.hpp"
-#include "ecl/EclAnmHandleEmission.inl"
 
 namespace th095
 {
@@ -278,12 +277,14 @@ void PhotoPlayer::Die()
     this->mode = PHOTO_PLAYER_MODE_DEATH_TRANSITION;
     PhotoToScreen(&screenPosition, &this->playerPosition);
     g_AnmManager->SetPosition(
-        g_PhotoBulletManager->bulletAnm->CreateVm(0x121, 0),
+        static_cast<const AnmVmIdStorage &>(
+            g_PhotoBulletManager->bulletAnm->CreateVm(0x121, 0)),
         &screenPosition);
     for (i32 i = 0; i < 32; ++i)
     {
         g_AnmManager->SetPosition(
-            g_PhotoBulletManager->bulletAnm->CreateVm(0x122, 0),
+            static_cast<const AnmVmIdStorage &>(
+                g_PhotoBulletManager->bulletAnm->CreateVm(0x122, 0)),
             &screenPosition);
     }
     this->completionTimer = 0;
@@ -473,7 +474,7 @@ i32 PhotoPlayer::UpdateMainState()
     {
         if (ReadStoredPhotoVmId(&this->focusVm) != 0)
         {
-            TH095_ECL_ANM_MANAGER->SetInterrupt(this->focusVm.value, 1);
+            g_AnmManager->SetInterrupt(this->focusVm, 1);
             PhotoGameClearFocusVm(&this->focusVm);
         }
 
@@ -562,7 +563,7 @@ i32 PhotoPlayer::UpdateMainState()
     if (ReadStoredPhotoVmId(&this->focusVm) != 0)
     {
         PhotoToScreen(&screenPosition, &this->playerPosition);
-        TH095_ECL_ANM_MANAGER->SetPosition(this->focusVm.value, &screenPosition);
+        g_AnmManager->SetPosition(this->focusVm, &screenPosition);
     }
 
     if (verticalSpeed != 0.0f || horizontalSpeed != 0.0f)

@@ -7,9 +7,9 @@ void Supervisor::SetupLoadingVms(Float3 *position)
         g_SupervisorLoadingVms[1] = this->loadingAnm->CreateVm(1, 7);
         g_SupervisorLoadingVms[2] = this->loadingAnm->CreateVm(2, 7);
         this->loadingScreenState = SUPERVISOR_LOADING_SCREEN_VMS_ACTIVE;
-        g_AnmManager->SetPosition(g_SupervisorLoadingVms[0], position);
-        g_AnmManager->SetPosition(g_SupervisorLoadingVms[1], position);
-        g_AnmManager->SetPosition(g_SupervisorLoadingVms[2], position);
+        g_AnmManager->SetPosition(static_cast<const AnmVmIdStorage &>(g_SupervisorLoadingVms[0]), position);
+        g_AnmManager->SetPosition(static_cast<const AnmVmIdStorage &>(g_SupervisorLoadingVms[1]), position);
+        g_AnmManager->SetPosition(static_cast<const AnmVmIdStorage &>(g_SupervisorLoadingVms[2]), position);
     }
 }
 
@@ -18,9 +18,9 @@ void Supervisor::HideLoadingVms()
 {
     if (this->loadingScreenState == SUPERVISOR_LOADING_SCREEN_VMS_ACTIVE)
     {
-        g_AnmManager->SetInterrupt(g_SupervisorLoadingVms[0], 1);
-        g_AnmManager->SetInterrupt(g_SupervisorLoadingVms[1], 1);
-        g_AnmManager->SetInterrupt(g_SupervisorLoadingVms[2], 1);
+        g_AnmManager->SetInterrupt(static_cast<const AnmVmIdStorage &>(g_SupervisorLoadingVms[0]), 1);
+        g_AnmManager->SetInterrupt(static_cast<const AnmVmIdStorage &>(g_SupervisorLoadingVms[1]), 1);
+        g_AnmManager->SetInterrupt(static_cast<const AnmVmIdStorage &>(g_SupervisorLoadingVms[2]), 1);
         g_SupervisorLoadingVms[0] = AnmVmId();
         g_SupervisorLoadingVms[1] = AnmVmId();
         g_SupervisorLoadingVms[2] = AnmVmId();
@@ -37,9 +37,9 @@ void Supervisor::BeginLoadingCompletion()
 {
     if (this->loadingScreenState == SUPERVISOR_LOADING_SCREEN_VMS_ACTIVE)
     {
-        g_AnmManager->SetInterrupt(g_SupervisorLoadingVms[0], 2);
-        g_AnmManager->SetInterrupt(g_SupervisorLoadingVms[1], 2);
-        g_AnmManager->SetInterrupt(g_SupervisorLoadingVms[2], 2);
+        g_AnmManager->SetInterrupt(static_cast<const AnmVmIdStorage &>(g_SupervisorLoadingVms[0]), 2);
+        g_AnmManager->SetInterrupt(static_cast<const AnmVmIdStorage &>(g_SupervisorLoadingVms[1]), 2);
+        g_AnmManager->SetInterrupt(static_cast<const AnmVmIdStorage &>(g_SupervisorLoadingVms[2]), 2);
         g_SupervisorLoadingVms[0] = AnmVmId();
         g_SupervisorLoadingVms[1] = AnmVmId();
         g_SupervisorLoadingVms[2] = AnmVmId();

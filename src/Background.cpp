@@ -10,7 +10,6 @@
 #include "RuntimeAbi.hpp"
 #include "SceneData.hpp"
 #include "SupervisorViewportConfiguration.hpp"
-#include "ecl/EclAnmHandleEmission.inl"
 #include "AnmVmCreateEmission.hpp"
 
 namespace th095
@@ -1344,8 +1343,8 @@ void Background::StartSpellBackground()
 void Background::StopSpellBackground()
 {
     this->spellBackgroundFrameCounter = 0;
-    TH095_ECL_ANM_MARK_DELETE(this->spellBackgroundVmIds[0].value);
-    TH095_ECL_ANM_MARK_DELETE(this->spellBackgroundVmIds[1].value);
+    g_AnmManager->MarkVmForDeletion(this->spellBackgroundVmIds[0]);
+    g_AnmManager->MarkVmForDeletion(this->spellBackgroundVmIds[1]);
 }
 
 } // namespace th095

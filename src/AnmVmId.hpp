@@ -9,17 +9,16 @@ namespace th095
 
 struct AnmVm;
 
-struct AnmVmId;
-
 // Stored handles have no constructor. The member lookup may clear the slot;
 // AnmManager::GetVm takes its argument by value and cannot clear it.
 struct AnmVmIdStorage
 {
     u32 value;
 
-    i32 operator==(AnmVmId other) const;
+    i32 operator==(AnmVmIdStorage other) const;
     AnmVm *GetVm();
     void SetInterrupt(i32 interrupt);
+    void SetSprite(i32 spriteIndex);
 
     u32 operator++(int)
     {
@@ -58,11 +57,9 @@ struct AnmVmId : AnmVmIdStorage
         this->value = static_cast<u32>(value);
         return *this;
     }
-
-    void SetSprite(i32 spriteIndex);
 };
 
-inline i32 AnmVmIdStorage::operator==(AnmVmId other) const
+inline i32 AnmVmIdStorage::operator==(AnmVmIdStorage other) const
 {
     return this->value == other.value;
 }

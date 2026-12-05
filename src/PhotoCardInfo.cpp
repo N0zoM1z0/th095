@@ -5,7 +5,6 @@
 #include "PhotoGamePlayer.hpp"
 #include "GameplayGlobals.hpp"
 #include "PhotoGameTask.hpp"
-#include "ecl/EclAnmHandleEmission.inl"
 #include "AnmVmCreateEmission.hpp"
 #include "utils.hpp"
 
@@ -56,7 +55,7 @@ i32 PhotoCardInfo::Initialize(char *encodedText)
     CreatePhotoCardTextVm(this);
 
     g_AnmManager->DrawTextRight(
-        TH095_ECL_ANM_GET_VM(this->textVmId.value),
+        g_AnmManager->GetVm(this->textVmId),
         0xffffff, 0, this->text);
     this->savedScreenFadeColor = g_Supervisor.backbufferClearColor;
     return 0;
@@ -68,16 +67,16 @@ PhotoCardInfo::~PhotoCardInfo()
     utils::DebugPrint("shutdown CardInf\n");
     g_Chain.Cut(this->calcChain);
     g_Chain.Cut(this->drawChain);
-    TH095_ECL_ANM_MARK_DELETE(this->backgroundVmId.value);
-    TH095_ECL_ANM_MARK_DELETE(this->textVmId.value);
+    g_AnmManager->MarkVmForDeletion(this->backgroundVmId);
+    g_AnmManager->MarkVmForDeletion(this->textVmId);
     g_PhotoCardInfo = NULL;
 }
 
 // FUNCTION: TH095 0x004087D0.
 i32 PhotoCardInfo::BeginFinishing()
 {
-    TH095_ECL_ANM_MANAGER->SetInterrupt(this->backgroundVmId.value, 1);
-    TH095_ECL_ANM_MANAGER->SetInterrupt(this->textVmId.value, 1);
+    g_AnmManager->SetInterrupt(this->backgroundVmId, 1);
+    g_AnmManager->SetInterrupt(this->textVmId, 1);
     this->state = PHOTO_CARD_INFO_STATE_FINISHING;
     this->timer = 0;
     g_Supervisor.backbufferClearColor = this->savedScreenFadeColor;
@@ -152,27 +151,27 @@ ChainCallbackResult PhotoCardInfo::Update()
     i32 alpha = 0xff;
     if (g_PhotoStage->firstCaptureFrame != 0)
     {
-        if (TH095_ECL_ANM_GET_VM(this->backgroundVmId.value) != NULL)
+        if (g_AnmManager->GetVm(this->backgroundVmId) != NULL)
         {
-            TH095_ECL_ANM_GET_VM(this->backgroundVmId.value)
+            g_AnmManager->GetVm(this->backgroundVmId)
                 ->drawEnabled = 0;
         }
-        if (TH095_ECL_ANM_GET_VM(this->textVmId.value) != NULL)
+        if (g_AnmManager->GetVm(this->textVmId) != NULL)
         {
-            TH095_ECL_ANM_GET_VM(this->textVmId.value)
+            g_AnmManager->GetVm(this->textVmId)
                 ->drawEnabled = 0;
         }
     }
     else
     {
-        if (TH095_ECL_ANM_GET_VM(this->backgroundVmId.value) != NULL)
+        if (g_AnmManager->GetVm(this->backgroundVmId) != NULL)
         {
-            TH095_ECL_ANM_GET_VM(this->backgroundVmId.value)
+            g_AnmManager->GetVm(this->backgroundVmId)
                 ->drawEnabled = 1;
         }
-        if (TH095_ECL_ANM_GET_VM(this->textVmId.value) != NULL)
+        if (g_AnmManager->GetVm(this->textVmId) != NULL)
         {
-            TH095_ECL_ANM_GET_VM(this->textVmId.value)
+            g_AnmManager->GetVm(this->textVmId)
                 ->drawEnabled = 1;
         }
 
@@ -188,14 +187,14 @@ ChainCallbackResult PhotoCardInfo::Update()
         }
     }
 
-    if (TH095_ECL_ANM_GET_VM(this->backgroundVmId.value) != NULL)
+    if (g_AnmManager->GetVm(this->backgroundVmId) != NULL)
     {
-        TH095_ECL_ANM_GET_VM(this->backgroundVmId.value)
+        g_AnmManager->GetVm(this->backgroundVmId)
             ->color1.a = alpha;
     }
-    if (TH095_ECL_ANM_GET_VM(this->textVmId.value) != NULL)
+    if (g_AnmManager->GetVm(this->textVmId) != NULL)
     {
-        TH095_ECL_ANM_GET_VM(this->textVmId.value)
+        g_AnmManager->GetVm(this->textVmId)
             ->color1.a = alpha;
     }
     this->timer.Tick();

@@ -14,26 +14,9 @@
 #include "SoundPlayer.hpp"
 #include "PhotoStage.hpp"
 #include "PhotoScoreFlags.hpp"
-#include "ecl/EclAnmHandleEmission.inl"
 
 namespace th095
 {
-
-// These two calls consume a AnmVmCreateEmission return directly.
-// With canonical AnmVmId-by-value input, VC7 materializes that return before
-// PhotoToScreen and changes the target caller by 25 bytes.  This fieldless
-// adapter retains only the target's scalar input spelling; its link owner is
-// canonical AnmManager::SetPosition at 0x004451F0.
-struct PhotoAnmCreatedPositionEmissionAdapter
-{
-    void SetPosition(i32 id, const Float3 *position);
-};
-
-#pragma comment(linker, "/alternatename:?SetPosition@PhotoAnmCreatedPositionEmissionAdapter@th095@@QAEXHPBUFloat3@2@@Z=?SetPosition@AnmManager@th095@@QAEXUAnmVmId@2@PAUFloat3@2@@Z")
-
-#define TH095_PHOTO_ANM_SET_CREATED_POSITION(id, position) \
-    reinterpret_cast<PhotoAnmCreatedPositionEmissionAdapter *>( \
-        g_AnmManager)->SetPosition((id), (position))
 
 static inline SoundPlayer *PhotoSoundPlayer()
 {
@@ -166,12 +149,12 @@ void PhotoCameraState::BeginCapture()
         TH095_ANM_CREATE_VM(g_PhotoStage->anm, 0x1c, 0);
     if (ReadStoredPhotoVmId(&this->vmIds[9]) != 0)
     {
-        TH095_ECL_ANM_MARK_DELETE(this->vmIds[9].value);
+        g_AnmManager->MarkVmForDeletion(this->vmIds[9]);
         this->vmIds[9].value = PreservePhotoId(0);
     }
     if (ReadStoredPhotoVmId(&this->vmIds[10]) != 0)
     {
-        TH095_ECL_ANM_MARK_DELETE(this->vmIds[10].value);
+        g_AnmManager->MarkVmForDeletion(this->vmIds[10]);
         this->vmIds[10].value = PreservePhotoId(0);
     }
     if (g_ActivePhotoGameTask->photoSoundSuppressed == 0)
@@ -295,31 +278,31 @@ void PhotoCameraState::UpdateViewfinder()
         locals.screenPosition.x - this->viewfinderSize.x / 2.0f;
     locals.cornerPosition.y =
         locals.screenPosition.y + this->viewfinderSize.y / 2.0f;
-    TH095_ECL_ANM_MANAGER->SetPosition(this->vmIds[2].value, &locals.cornerPosition);
+    g_AnmManager->SetPosition(this->vmIds[2], &locals.cornerPosition);
     locals.cornerPosition.x =
         locals.screenPosition.x - this->viewfinderSize.x / 2.0f;
     locals.cornerPosition.y =
         locals.screenPosition.y - this->viewfinderSize.y / 2.0f;
-    TH095_ECL_ANM_MANAGER->SetPosition(this->vmIds[3].value, &locals.cornerPosition);
+    g_AnmManager->SetPosition(this->vmIds[3], &locals.cornerPosition);
     locals.cornerPosition.x =
         locals.screenPosition.x + this->viewfinderSize.x / 2.0f;
     locals.cornerPosition.y =
         locals.screenPosition.y - this->viewfinderSize.y / 2.0f;
-    TH095_ECL_ANM_MANAGER->SetPosition(this->vmIds[4].value, &locals.cornerPosition);
+    g_AnmManager->SetPosition(this->vmIds[4], &locals.cornerPosition);
     locals.cornerPosition.x =
         locals.screenPosition.x + this->viewfinderSize.x / 2.0f;
     locals.cornerPosition.y =
         locals.screenPosition.y + this->viewfinderSize.y / 2.0f;
-    TH095_ECL_ANM_MANAGER->SetPosition(this->vmIds[5].value, &locals.cornerPosition);
+    g_AnmManager->SetPosition(this->vmIds[5], &locals.cornerPosition);
 
-    locals.centerVm = TH095_ECL_ANM_GET_VM(this->vmIds[6].value);
+    locals.centerVm = g_AnmManager->GetVm(this->vmIds[6]);
     if (locals.centerVm != NULL)
     {
         locals.centerVm->scale.y = this->charge * 2.0f;
         locals.centerVm->scale.x = locals.centerVm->scale.y;
     }
-    TH095_ECL_ANM_MANAGER->SetPosition(
-        this->vmIds[6].value, PhotoToScreen(&locals.screenPosition, &this->viewfinderPosition));
+    g_AnmManager->SetPosition(
+        this->vmIds[6], PhotoToScreen(&locals.screenPosition, &this->viewfinderPosition));
 }
 #undef TH_BUTTON_DOWN_RIGHT
 #undef TH_BUTTON_UP_RIGHT
@@ -334,11 +317,11 @@ u32 PhotoCameraState::TakePhoto()
 {
     PhotoScoreBreakdown scoreData;
 
-    TH095_ECL_ANM_MARK_DELETE(this->vmIds[2].value);
-    TH095_ECL_ANM_MARK_DELETE(this->vmIds[3].value);
-    TH095_ECL_ANM_MARK_DELETE(this->vmIds[4].value);
-    TH095_ECL_ANM_MARK_DELETE(this->vmIds[5].value);
-    TH095_ECL_ANM_MARK_DELETE(this->vmIds[6].value);
+    g_AnmManager->MarkVmForDeletion(this->vmIds[2]);
+    g_AnmManager->MarkVmForDeletion(this->vmIds[3]);
+    g_AnmManager->MarkVmForDeletion(this->vmIds[4]);
+    g_AnmManager->MarkVmForDeletion(this->vmIds[5]);
+    g_AnmManager->MarkVmForDeletion(this->vmIds[6]);
 
     scoreData.nearbyTargetCount = g_PhotoBulletManager->CountNearbyTargets(
         &g_PhotoPlayer->playerPosition,
@@ -404,11 +387,11 @@ void PhotoCameraState::CancelCapture()
 {
     PhotoScoreBreakdown scoreData;
 
-    TH095_ECL_ANM_MARK_DELETE(this->vmIds[2].value);
-    TH095_ECL_ANM_MARK_DELETE(this->vmIds[3].value);
-    TH095_ECL_ANM_MARK_DELETE(this->vmIds[4].value);
-    TH095_ECL_ANM_MARK_DELETE(this->vmIds[5].value);
-    TH095_ECL_ANM_MARK_DELETE(this->vmIds[6].value);
+    g_AnmManager->MarkVmForDeletion(this->vmIds[2]);
+    g_AnmManager->MarkVmForDeletion(this->vmIds[3]);
+    g_AnmManager->MarkVmForDeletion(this->vmIds[4]);
+    g_AnmManager->MarkVmForDeletion(this->vmIds[5]);
+    g_AnmManager->MarkVmForDeletion(this->vmIds[6]);
     memset(&scoreData, 0, sizeof(scoreData));
     g_PhotoStage->SavePhoto(
         10, &this->viewfinderPosition, 0, 0, 0, &scoreData);
@@ -893,7 +876,7 @@ void PhotoCameraState::Draw()
         AnmVm *vm;
         for (i32 index = 0; index < 9; index++)
         {
-            vm = TH095_ECL_ANM_GET_VM(this->vmIds[index].value);
+            vm = g_AnmManager->GetVm(this->vmIds[index]);
             if (vm != NULL)
             {
                 vm->drawEnabled = 0;
@@ -905,7 +888,7 @@ void PhotoCameraState::Draw()
         AnmVm *vm;
         for (i32 index = 0; index < 9; index++)
         {
-            vm = TH095_ECL_ANM_GET_VM(this->vmIds[index].value);
+            vm = g_AnmManager->GetVm(this->vmIds[index]);
             if (vm != NULL)
             {
                 vm->drawEnabled = 1;
@@ -1123,7 +1106,7 @@ updateCharge:
                     }
                     if (ReadStoredPhotoVmId(&camera->vmIds[10]))
                     {
-                        TH095_ECL_ANM_MARK_DELETE(camera->vmIds[10].value);
+                        g_AnmManager->MarkVmForDeletion(camera->vmIds[10]);
                         PhotoCameraClearVmId(&camera->vmIds[10]);
                     }
                     if (PhotoCameraVmIdIsZero(&camera->vmIds[9]))
@@ -1162,7 +1145,7 @@ updateCharge:
                 {
                     if (ReadStoredPhotoVmId(&camera->vmIds[9]))
                     {
-                        TH095_ECL_ANM_MARK_DELETE(camera->vmIds[9].value);
+                        g_AnmManager->MarkVmForDeletion(camera->vmIds[9]);
                         PhotoCameraClearVmId(&camera->vmIds[9]);
                     }
                     if (PhotoCameraVmIdIsZero(&camera->vmIds[10]))
@@ -1170,8 +1153,8 @@ updateCharge:
                         camera->vmIds[10] = TH095_ANM_CREATE_VM(
                             g_PhotoStage->anm, 0x20, 0);
                     }
-                    TH095_ECL_ANM_MANAGER->SetInterrupt(camera->vmIds[0].value, 3);
-                    TH095_ECL_ANM_MANAGER->SetInterrupt(camera->vmIds[1].value, 3);
+                    g_AnmManager->SetInterrupt(camera->vmIds[0], 3);
+                    g_AnmManager->SetInterrupt(camera->vmIds[1], 3);
                     camera->flags &= ~PHOTO_FLAG_CHARGE_UI_MASK;
                     camera->viewfinderVms[0].pendingInterrupt = 3;
                     camera->viewfinderVms[1].pendingInterrupt = 3;
@@ -1254,11 +1237,11 @@ cameraActive:
                 {
                     AnmVm *frameVm = camera->vmIds[0].GetVm();
                     SetPhotoVmColor(frameVm, 0xff, 0x20, 0x20);
-                    TH095_ECL_ANM_MANAGER->SetInterrupt(camera->vmIds[2].value, 2);
-                    TH095_ECL_ANM_MANAGER->SetInterrupt(camera->vmIds[3].value, 2);
-                    TH095_ECL_ANM_MANAGER->SetInterrupt(camera->vmIds[4].value, 2);
-                    TH095_ECL_ANM_MANAGER->SetInterrupt(camera->vmIds[5].value, 2);
-                    TH095_ECL_ANM_MANAGER->SetInterrupt(camera->vmIds[6].value, 2);
+                    g_AnmManager->SetInterrupt(camera->vmIds[2], 2);
+                    g_AnmManager->SetInterrupt(camera->vmIds[3], 2);
+                    g_AnmManager->SetInterrupt(camera->vmIds[4], 2);
+                    g_AnmManager->SetInterrupt(camera->vmIds[5], 2);
+                    g_AnmManager->SetInterrupt(camera->vmIds[6], 2);
                     camera->flags |= PHOTO_FLAG_TARGET_FRAME_ACTIVE;
                 }
             }
@@ -1269,11 +1252,11 @@ cameraActive:
                 {
                     AnmVm *frameVm = camera->vmIds[0].GetVm();
                     SetPhotoVmColor(frameVm, 0xff, 0xff, 0xff);
-                    TH095_ECL_ANM_MANAGER->SetInterrupt(camera->vmIds[2].value, 3);
-                    TH095_ECL_ANM_MANAGER->SetInterrupt(camera->vmIds[3].value, 3);
-                    TH095_ECL_ANM_MANAGER->SetInterrupt(camera->vmIds[4].value, 3);
-                    TH095_ECL_ANM_MANAGER->SetInterrupt(camera->vmIds[5].value, 3);
-                    TH095_ECL_ANM_MANAGER->SetInterrupt(camera->vmIds[6].value, 3);
+                    g_AnmManager->SetInterrupt(camera->vmIds[2], 3);
+                    g_AnmManager->SetInterrupt(camera->vmIds[3], 3);
+                    g_AnmManager->SetInterrupt(camera->vmIds[4], 3);
+                    g_AnmManager->SetInterrupt(camera->vmIds[5], 3);
+                    g_AnmManager->SetInterrupt(camera->vmIds[6], 3);
                     camera->flags &= ~PHOTO_FLAG_TARGET_FRAME_ACTIVE;
                 }
             }
@@ -1323,9 +1306,9 @@ cameraActive:
                         camera->viewfinderPosition.x);
                 }
                 Float3 effectPosition;
-                TH095_PHOTO_ANM_SET_CREATED_POSITION(
+                g_AnmManager->SetPosition(
                     TH095_ANM_CREATE_VM(
-                        g_PhotoStage->anm, 0x21, 0).value,
+                        g_PhotoStage->anm, 0x21, 0),
                     PhotoToScreen(
                         &effectPosition,
                         &g_PhotoPlayer->playerPosition));
@@ -1339,9 +1322,9 @@ cameraActive:
                         camera->viewfinderPosition.x);
                 }
                 Float3 effectPosition;
-                TH095_PHOTO_ANM_SET_CREATED_POSITION(
+                g_AnmManager->SetPosition(
                     TH095_ANM_CREATE_VM(
-                        g_PhotoStage->anm, 0x22, 0).value,
+                        g_PhotoStage->anm, 0x22, 0),
                     PhotoToScreen(
                         &effectPosition,
                         &g_PhotoPlayer->playerPosition));
@@ -1366,8 +1349,8 @@ cameraActive:
         camera->charge = 0.0f;
         if (ReadStoredPhotoVmId(&camera->vmIds[0]))
         {
-            TH095_ECL_ANM_MANAGER->SetInterrupt(camera->vmIds[0].value, 1);
-            TH095_ECL_ANM_MANAGER->SetInterrupt(camera->vmIds[1].value, 1);
+            g_AnmManager->SetInterrupt(camera->vmIds[0], 1);
+            g_AnmManager->SetInterrupt(camera->vmIds[1], 1);
             camera->vmIds[0].value = PreservePhotoId(0);
             camera->vmIds[1].value = PreservePhotoId(0);
         }
@@ -1375,17 +1358,17 @@ cameraActive:
     }
 finish:
     Float3 screenPosition;
-    TH095_ECL_ANM_MANAGER->SetPosition(
-        camera->vmIds[0].value, PhotoToScreen(&screenPosition, &camera->viewfinderPosition));
-    TH095_ECL_ANM_MANAGER->SetPosition(camera->vmIds[1].value, &screenPosition);
-    TH095_ECL_ANM_MANAGER->SetPosition(camera->vmIds[9].value, &screenPosition);
-    TH095_ECL_ANM_MANAGER->SetPosition(camera->vmIds[10].value, &screenPosition);
+    g_AnmManager->SetPosition(
+        camera->vmIds[0], PhotoToScreen(&screenPosition, &camera->viewfinderPosition));
+    g_AnmManager->SetPosition(camera->vmIds[1], &screenPosition);
+    g_AnmManager->SetPosition(camera->vmIds[9], &screenPosition);
+    g_AnmManager->SetPosition(camera->vmIds[10], &screenPosition);
     if (g_PhotoStage->firstCaptureFrame != 0)
     {
-        TH095_ECL_ANM_MANAGER->SetInterrupt(camera->vmIds[0].value, 5);
-        TH095_ECL_ANM_MANAGER->SetInterrupt(camera->vmIds[1].value, 5);
-        TH095_ECL_ANM_MANAGER->SetInterrupt(camera->vmIds[9].value, 5);
-        TH095_ECL_ANM_MANAGER->SetInterrupt(camera->vmIds[10].value, 5);
+        g_AnmManager->SetInterrupt(camera->vmIds[0], 5);
+        g_AnmManager->SetInterrupt(camera->vmIds[1], 5);
+        g_AnmManager->SetInterrupt(camera->vmIds[9], 5);
+        g_AnmManager->SetInterrupt(camera->vmIds[10], 5);
     }
     camera->viewfinderVms[0].positionOffset = screenPosition;
     camera->viewfinderVms[1].positionOffset = screenPosition;

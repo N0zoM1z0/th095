@@ -615,11 +615,11 @@ struct AnmManager
                           i32 srcH, i32 dstX, i32 dstY, i32 dstW, i32 dstH);
     AnmVmId AddVm(AnmVm *vm);
     i32 RemoveVm(AnmVm *vm);
-    AnmVm *GetVm(AnmVmId id);
-    void SetInterrupt(AnmVmId id, i32 interrupt);
-    void MarkVmForDeletion(AnmVmId id);
-    void SetPosition(AnmVmId id, Float3 *position);
-    Float3 *GetPosition(AnmVmId id);
+    AnmVm *GetVm(AnmVmIdStorage id);
+    void SetInterrupt(AnmVmIdStorage id, i32 interrupt);
+    void MarkVmForDeletion(AnmVmIdStorage id);
+    void SetPosition(AnmVmIdStorage id, const Float3 *position);
+    Float3 *GetPosition(AnmVmIdStorage id);
     void MarkVmsForDeletion(AnmLoaded *anmFile);
     static i32 ExecuteScript(AnmVm *vm);
     ZunResult Draw(AnmVm *vm);

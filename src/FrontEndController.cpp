@@ -296,7 +296,7 @@ ChainCallbackResult FrontEndController::Update()
                  locals.gameInterruptIndex < SceneAnmVmIdArray::COUNT;
                  locals.gameInterruptIndex++)
             {
-                FRONT_END_ANM_MANAGER->SetInterrupt(
+                g_AnmManager->SetInterrupt(
                     this->vmIds[locals.gameInterruptIndex], 1);
             }
             this->transitionVm.SetInterrupt(1);
@@ -343,7 +343,7 @@ ChainCallbackResult FrontEndController::Update()
                  locals.replayInterruptIndex < SceneAnmVmIdArray::COUNT;
                  locals.replayInterruptIndex++)
             {
-                FRONT_END_ANM_MANAGER->SetInterrupt(
+                g_AnmManager->SetInterrupt(
                     this->vmIds[locals.replayInterruptIndex], 1);
             }
             this->transitionVm.SetInterrupt(1);
@@ -425,24 +425,24 @@ void FrontEndController::CloseMainMenu()
 
 void FrontEndController::UpdateMainMenuSelection()
 {
-    FRONT_END_ANM_MANAGER->SetInterrupt(this->vmIds.values[0], (this->GetSelectedGroup() != 0) + 2);
-    FRONT_END_ANM_MANAGER->SetInterrupt(this->vmIds.values[6], (this->GetSelectedGroup() != 0) + 2);
-    FRONT_END_ANM_MANAGER->SetInterrupt(this->vmIds.values[1], (this->GetSelectedGroup() != 1) + 2);
-    FRONT_END_ANM_MANAGER->SetInterrupt(this->vmIds.values[7], (this->GetSelectedGroup() != 1) + 2);
-    FRONT_END_ANM_MANAGER->SetInterrupt(this->vmIds.values[2], (this->GetSelectedGroup() != 2) + 2);
-    FRONT_END_ANM_MANAGER->SetInterrupt(this->vmIds.values[8], (this->GetSelectedGroup() != 2) + 2);
-    FRONT_END_ANM_MANAGER->SetInterrupt(this->vmIds.values[3], (this->GetSelectedGroup() != 3) + 2);
-    FRONT_END_ANM_MANAGER->SetInterrupt(this->vmIds.values[9], (this->GetSelectedGroup() != 3) + 2);
-    FRONT_END_ANM_MANAGER->SetInterrupt(this->vmIds.values[4], (this->GetSelectedGroup() != 4) + 2);
-    FRONT_END_ANM_MANAGER->SetInterrupt(this->vmIds.values[10], (this->GetSelectedGroup() != 4) + 2);
-    FRONT_END_ANM_MANAGER->SetInterrupt(this->vmIds.values[5], (this->GetSelectedGroup() != 5) + 2);
-    FRONT_END_ANM_MANAGER->SetInterrupt(this->vmIds.values[11], (this->GetSelectedGroup() != 5) + 2);
-    FRONT_END_ANM_MANAGER->SetInterrupt(this->vmIds.values[12], (this->GetSelectedGroup() != 0) + 2);
-    FRONT_END_ANM_MANAGER->SetInterrupt(this->vmIds.values[13], (this->GetSelectedGroup() != 1) + 2);
-    FRONT_END_ANM_MANAGER->SetInterrupt(this->vmIds.values[14], (this->GetSelectedGroup() != 2) + 2);
-    FRONT_END_ANM_MANAGER->SetInterrupt(this->vmIds.values[15], (this->GetSelectedGroup() != 3) + 2);
-    FRONT_END_ANM_MANAGER->SetInterrupt(this->vmIds.values[16], (this->GetSelectedGroup() != 4) + 2);
-    FRONT_END_ANM_MANAGER->SetInterrupt(this->vmIds.values[17], (this->GetSelectedGroup() != 5) + 2);
+    g_AnmManager->SetInterrupt(this->vmIds.values[0], (this->GetSelectedGroup() != 0) + 2);
+    g_AnmManager->SetInterrupt(this->vmIds.values[6], (this->GetSelectedGroup() != 0) + 2);
+    g_AnmManager->SetInterrupt(this->vmIds.values[1], (this->GetSelectedGroup() != 1) + 2);
+    g_AnmManager->SetInterrupt(this->vmIds.values[7], (this->GetSelectedGroup() != 1) + 2);
+    g_AnmManager->SetInterrupt(this->vmIds.values[2], (this->GetSelectedGroup() != 2) + 2);
+    g_AnmManager->SetInterrupt(this->vmIds.values[8], (this->GetSelectedGroup() != 2) + 2);
+    g_AnmManager->SetInterrupt(this->vmIds.values[3], (this->GetSelectedGroup() != 3) + 2);
+    g_AnmManager->SetInterrupt(this->vmIds.values[9], (this->GetSelectedGroup() != 3) + 2);
+    g_AnmManager->SetInterrupt(this->vmIds.values[4], (this->GetSelectedGroup() != 4) + 2);
+    g_AnmManager->SetInterrupt(this->vmIds.values[10], (this->GetSelectedGroup() != 4) + 2);
+    g_AnmManager->SetInterrupt(this->vmIds.values[5], (this->GetSelectedGroup() != 5) + 2);
+    g_AnmManager->SetInterrupt(this->vmIds.values[11], (this->GetSelectedGroup() != 5) + 2);
+    g_AnmManager->SetInterrupt(this->vmIds.values[12], (this->GetSelectedGroup() != 0) + 2);
+    g_AnmManager->SetInterrupt(this->vmIds.values[13], (this->GetSelectedGroup() != 1) + 2);
+    g_AnmManager->SetInterrupt(this->vmIds.values[14], (this->GetSelectedGroup() != 2) + 2);
+    g_AnmManager->SetInterrupt(this->vmIds.values[15], (this->GetSelectedGroup() != 3) + 2);
+    g_AnmManager->SetInterrupt(this->vmIds.values[16], (this->GetSelectedGroup() != 4) + 2);
+    g_AnmManager->SetInterrupt(this->vmIds.values[17], (this->GetSelectedGroup() != 5) + 2);
 }
 
 ChainCallbackResult FrontEndController::UpdateMainMenu()

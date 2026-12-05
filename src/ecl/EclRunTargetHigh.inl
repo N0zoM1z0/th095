@@ -435,8 +435,8 @@ enter_registered_subroutine:
             TH095_ANM_CREATE_WORLD_VM(
                 g_PhotoBulletManager->bulletAnm, 0xd2,
                 &enemy->position);
-        TH095_ECL_ANM_GET_VM(
-            enemy->attachedVmId.value)
+        g_AnmManager->GetVm(
+            enemy->attachedVmId)
             ->counterVar0 = Th095PreserveI32(g_ActivePhotoGameTask->completion.timer.current);
         break;
     }
@@ -448,8 +448,8 @@ enter_registered_subroutine:
             g_PhotoEnemyManager->eclPhotoCardSession->BeginFinishing();
             g_PhotoEnemyManager->eclPhotoCardSession = 0;
             g_Background->StopSpellBackground();
-            TH095_ECL_ANM_MARK_DELETE(
-                enemy->attachedVmId.value);
+            g_AnmManager->MarkVmForDeletion(
+                enemy->attachedVmId);
             enemy->attachedVmId.value =
                 Th095PreserveI32(0);
         }

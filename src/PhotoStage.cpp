@@ -1,7 +1,6 @@
 #include "PhotoStage.hpp"
 #include "PhotoAnmComparisonEmission.hpp"
 #include "AnmVmCreateEmission.hpp"
-#include "ecl/EclAnmHandleEmission.inl"
 #include "PhotoCardInfo.hpp"
 #include "PhotoFront.hpp"
 #include "PhotoEffectRuntime.hpp"
@@ -56,8 +55,8 @@ static __forceinline void PhotoStageInterruptCurrentEntryPhase(
 {
     u8 compilerStorage[8];
     entryIndex = g_PhotoPlayer->camera.GetPhotoIndex() - 1;
-    TH095_ECL_ANM_MANAGER->SetInterrupt(
-        state->capture.entryVms[entryIndex].value, 1);
+    g_AnmManager->SetInterrupt(
+        state->capture.entryVms[entryIndex], 1);
 }
 
 static inline SceneScoreRecord *GetPhotoStageScoreEntry(i32 index)
@@ -652,22 +651,22 @@ ChainCallbackResult PhotoStage::Update()
 
             if (ReadStoredPhotoVmId(&this->capturedPhotoVms[this->capture.slot]) != 0)
             {
-                TH095_ECL_ANM_MARK_DELETE(
-                    this->capturedPhotoVms[this->capture.slot].value);
+                g_AnmManager->MarkVmForDeletion(
+                    this->capturedPhotoVms[this->capture.slot]);
             }
             this->capturedPhotoVms[this->capture.slot] =
                 TH095_ANM_CREATE_VM(this->anm, this->capture.slot * 2, 0);
 
-            captureVm = TH095_ECL_ANM_GET_VM(
-                this->capturedPhotoVms[this->capture.slot].value);
+            captureVm = g_AnmManager->GetVm(
+                this->capturedPhotoVms[this->capture.slot]);
             captureVm->loadedSprite->uvEnd.x =
                 (f32)this->capture.width / 256.0f;
             captureVm->loadedSprite->uvEnd.y =
                 (f32)this->capture.height / 256.0f;
             captureVm->spriteSize.x = (f32)this->capture.width;
             captureVm->spriteSize.y = (f32)this->capture.height;
-            TH095_ECL_ANM_MANAGER->SetPosition(
-                this->capturedPhotoVms[this->capture.slot].value, &resultDrawBacking012);
+            g_AnmManager->SetPosition(
+                this->capturedPhotoVms[this->capture.slot], &resultDrawBacking012);
 
             ClearPhotoStageGlobalCaptureActive(g_ActivePhotoGameTask);
             SetPhotoStageGlobalCapturedPhotoActive(
@@ -823,11 +822,11 @@ ChainCallbackResult PhotoStage::Update()
                 this->capture.slot != 10)
             {
                 entryIndex = g_PhotoPlayer->camera.GetPhotoIndex() - 1;
-                TH095_ECL_ANM_MANAGER->SetInterrupt(
-                    this->capture.entryVms[entryIndex].value, 1);
+                g_AnmManager->SetInterrupt(
+                    this->capture.entryVms[entryIndex], 1);
 
-                frame35Vm = TH095_ECL_ANM_GET_VM(
-                    this->capturedPhotoVms[this->capture.slot].value);
+                frame35Vm = g_AnmManager->GetVm(
+                    this->capturedPhotoVms[this->capture.slot]);
                 PhotoStageInitFrame35Position(
                     &frame35Position,
                     (-frame35Vm->spriteSize.y * 0.4f) / 2.0f);

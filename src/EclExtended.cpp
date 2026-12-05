@@ -12,7 +12,6 @@
 #include "ScreenEffect.hpp"
 #include "Rng.hpp"
 #include "SoundPlayer.hpp"
-#include "ecl/EclAnmHandleEmission.inl"
 #include <string.h>
 
 namespace th095
@@ -93,8 +92,8 @@ void __fastcall UpdatePlayerProximityAndMarker(
         g_PhotoPlayer->movementScale =
             (locals.distanceSquared - 1024.0f) / 3072.0f * 0.75f + 0.25f;
 
-    locals.vm = TH095_ECL_ANM_GET_VM(
-        enemy->anmHandles[0].value);
+    locals.vm = g_AnmManager->GetVm(
+        enemy->anmHandles[0]);
     if (locals.vm != NULL)
         ::th095::PhotoToScreen(&locals.vm->positionOffset, &enemy->position);
 }
@@ -125,11 +124,11 @@ void __fastcall SetBackgroundVmsState2(
 {
     AnmVm *secondVm;
     AnmVm *firstVm;
-    firstVm = TH095_ECL_ANM_GET_VM(
-        g_Background->spellBackgroundVmIds[0].value);
+    firstVm = g_AnmManager->GetVm(
+        g_Background->spellBackgroundVmIds[0]);
     firstVm->pendingInterrupt = 2;
-    secondVm = TH095_ECL_ANM_GET_VM(
-        g_Background->spellBackgroundVmIds[1].value);
+    secondVm = g_AnmManager->GetVm(
+        g_Background->spellBackgroundVmIds[1]);
     secondVm->pendingInterrupt = 2;
 }
 
@@ -139,11 +138,11 @@ void __fastcall SetBackgroundVmsState3(
 {
     AnmVm *secondVm;
     AnmVm *firstVm;
-    firstVm = TH095_ECL_ANM_GET_VM(
-        g_Background->spellBackgroundVmIds[0].value);
+    firstVm = g_AnmManager->GetVm(
+        g_Background->spellBackgroundVmIds[0]);
     firstVm->pendingInterrupt = 3;
-    secondVm = TH095_ECL_ANM_GET_VM(
-        g_Background->spellBackgroundVmIds[1].value);
+    secondVm = g_AnmManager->GetVm(
+        g_Background->spellBackgroundVmIds[1]);
     secondVm->pendingInterrupt = 3;
     g_AnmGameSpeed = 1.0f;
 }
@@ -169,12 +168,12 @@ void __fastcall EnablePhotoTransition(
     AnmVm *secondVm;
     AnmVm *firstVm;
     g_ActivePhotoGameTask->photoTransitionActive = 1;
-    firstVm = TH095_ECL_ANM_GET_VM(
-        g_Background->spellBackgroundVmIds[0].value);
+    firstVm = g_AnmManager->GetVm(
+        g_Background->spellBackgroundVmIds[0]);
     firstVm->pendingInterrupt = 2;
     AnmManager::ExecuteScript(firstVm);
-    secondVm = TH095_ECL_ANM_GET_VM(
-        g_Background->spellBackgroundVmIds[1].value);
+    secondVm = g_AnmManager->GetVm(
+        g_Background->spellBackgroundVmIds[1]);
     secondVm->pendingInterrupt = 2;
     AnmManager::ExecuteScript(secondVm);
     ::th095::g_SoundPlayer.PlaySoundByIdx(SOUND_PHOTO_TRANSITION_START, 0);
@@ -188,12 +187,12 @@ void __fastcall DisablePhotoTransition(
     AnmVm *secondVm;
     AnmVm *firstVm;
     g_ActivePhotoGameTask->photoTransitionActive = 0;
-    firstVm = TH095_ECL_ANM_GET_VM(
-        g_Background->spellBackgroundVmIds[0].value);
+    firstVm = g_AnmManager->GetVm(
+        g_Background->spellBackgroundVmIds[0]);
     firstVm->pendingInterrupt = 3;
     AnmManager::ExecuteScript(firstVm);
-    secondVm = TH095_ECL_ANM_GET_VM(
-        g_Background->spellBackgroundVmIds[1].value);
+    secondVm = g_AnmManager->GetVm(
+        g_Background->spellBackgroundVmIds[1]);
     secondVm->pendingInterrupt = 3;
     AnmManager::ExecuteScript(secondVm);
     ::th095::g_SoundPlayer.PlaySoundByIdx((SoundIdx)0x0f, 0);
@@ -271,8 +270,8 @@ void __fastcall UpdateEnemyMarkerVms(PhotoEnemy *enemy, EclRawInstruction *instr
 {
     Float3 position;
     AnmVm *firstVm;
-    firstVm = TH095_ECL_ANM_GET_VM(
-        enemy->anmHandles[0].value);
+    firstVm = g_AnmManager->GetVm(
+        enemy->anmHandles[0]);
     if (firstVm != NULL)
     {
         position.FromAngleMagnitude(enemy->movementAngle, 24.0f);
@@ -283,8 +282,8 @@ void __fastcall UpdateEnemyMarkerVms(PhotoEnemy *enemy, EclRawInstruction *instr
         firstVm->positionOffset.y -= 16.0f;
         firstVm->rotation.z = enemy->movementAngle;
         position = firstVm->positionOffset;
-        firstVm = TH095_ECL_ANM_GET_VM(
-            enemy->anmHandles[1].value);
+        firstVm = g_AnmManager->GetVm(
+            enemy->anmHandles[1]);
         firstVm->positionOffset = position;
         firstVm->rotation.z = enemy->movementAngle;
     }
@@ -337,12 +336,12 @@ void __fastcall RunPhotoTransition(
         if (enemy->activeEclContext->scriptState.extraIntVariables[2] == 60)
         {
             g_ActivePhotoGameTask->photoTransitionActive = 0;
-            locals.firstEndVm = TH095_ECL_ANM_GET_VM(
-                g_Background->spellBackgroundVmIds[0].value);
+            locals.firstEndVm = g_AnmManager->GetVm(
+                g_Background->spellBackgroundVmIds[0]);
             locals.firstEndVm->pendingInterrupt = 3;
             AnmManager::ExecuteScript(locals.firstEndVm);
-            locals.secondEndVm = TH095_ECL_ANM_GET_VM(
-                g_Background->spellBackgroundVmIds[1].value);
+            locals.secondEndVm = g_AnmManager->GetVm(
+                g_Background->spellBackgroundVmIds[1]);
             locals.secondEndVm->pendingInterrupt = 3;
             AnmManager::ExecuteScript(locals.secondEndVm);
             ::th095::g_SoundPlayer.PlaySoundByIdx((SoundIdx)0x0f, 0);
@@ -356,12 +355,12 @@ void __fastcall RunPhotoTransition(
         g_PhotoPlayer->camera.CountPhotoTargets(NULL, NULL) != 0)
     {
         g_ActivePhotoGameTask->photoTransitionActive = 1;
-        locals.firstStartVm = TH095_ECL_ANM_GET_VM(
-            g_Background->spellBackgroundVmIds[0].value);
+        locals.firstStartVm = g_AnmManager->GetVm(
+            g_Background->spellBackgroundVmIds[0]);
         locals.firstStartVm->pendingInterrupt = 2;
         AnmManager::ExecuteScript(locals.firstStartVm);
-        locals.secondStartVm = TH095_ECL_ANM_GET_VM(
-            g_Background->spellBackgroundVmIds[1].value);
+        locals.secondStartVm = g_AnmManager->GetVm(
+            g_Background->spellBackgroundVmIds[1]);
         locals.secondStartVm->pendingInterrupt = 2;
         AnmManager::ExecuteScript(locals.secondStartVm);
         ::th095::g_SoundPlayer.PlaySoundByIdx(SOUND_PHOTO_TRANSITION_START, 0);
@@ -549,32 +548,32 @@ void __fastcall Callback17(PhotoEnemy *enemy, EclRawInstruction *instruction)
 static __forceinline void SetExtendedBackgroundVm0State2()
 {
     AnmVm *vm;
-    vm = TH095_ECL_ANM_GET_VM(
-        g_Background->spellBackgroundVmIds[0].value);
+    vm = g_AnmManager->GetVm(
+        g_Background->spellBackgroundVmIds[0]);
     vm->pendingInterrupt = 2;
 }
 
 static __forceinline void SetExtendedBackgroundVm1State2()
 {
     AnmVm *vm;
-    vm = TH095_ECL_ANM_GET_VM(
-        g_Background->spellBackgroundVmIds[1].value);
+    vm = g_AnmManager->GetVm(
+        g_Background->spellBackgroundVmIds[1]);
     vm->pendingInterrupt = 2;
 }
 
 static __forceinline void SetExtendedBackgroundVm0State3()
 {
     AnmVm *vm;
-    vm = TH095_ECL_ANM_GET_VM(
-        g_Background->spellBackgroundVmIds[0].value);
+    vm = g_AnmManager->GetVm(
+        g_Background->spellBackgroundVmIds[0]);
     vm->pendingInterrupt = 3;
 }
 
 static __forceinline void SetExtendedBackgroundVm1State3()
 {
     AnmVm *vm;
-    vm = TH095_ECL_ANM_GET_VM(
-        g_Background->spellBackgroundVmIds[1].value);
+    vm = g_AnmManager->GetVm(
+        g_Background->spellBackgroundVmIds[1]);
     vm->pendingInterrupt = 3;
 }
 

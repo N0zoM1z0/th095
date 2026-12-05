@@ -423,7 +423,7 @@ def check_background_owner() -> None:
     if any(name in extended for name in ("ExtendedBackgroundView", "EclExactBackgroundHandleEmission")):
         fail("EclExtended restored a retired Background projection")
     for index in (0, 1):
-        if f"g_Background->spellBackgroundVmIds[{index}].value" not in extended:
+        if f"g_Background->spellBackgroundVmIds[{index}]" not in extended:
             fail(f"EclExtended must read spell VM handle {index} from canonical Background")
 
     ecl_run = (SRC / "ecl" / "EclRun.cpp").read_text(encoding="utf-8")
@@ -490,19 +490,9 @@ def check_ecl_extended_type_boundaries() -> None:
         if token in extended:
             fail(f"EclExtended restored retired normal type debt: {token}")
 
-    emission_requirements = {
-        "EclAnmHandleEmission.inl": ("struct EclAnmHandleEmission",),
-    }
-    for name, required_tokens in emission_requirements.items():
-        text = (SRC / "ecl" / name).read_text(encoding="utf-8")
-        if "TH095_MATCH_EXACT" in text or "DIFFBUILD" in text:
-            fail(f"{name} must not contain a second build-profile split")
-        for token in required_tokens:
-            if token not in text:
-                fail(f"{name} lost required exact-emission token: {token}")
-
-    if (SRC / "ecl" / "EclExtendedPlayerEmission.inl").exists():
-        fail("retired EclExtendedPlayerEmission.inl must not be restored")
+    for name in ("EclAnmHandleEmission.inl", "EclExtendedPlayerEmission.inl"):
+        if (SRC / "ecl" / name).exists():
+            fail(f"retired {name} must not be restored")
 
     camera_mode = (SRC / "PhotoCameraMode.hpp").read_text(encoding="utf-8")
     if "TH095_MATCH_EXACT" in camera_mode or "DIFFBUILD" in camera_mode:
@@ -3768,18 +3758,11 @@ def check_photo_camera_state_owner() -> None:
         "->SetVmInterrupt(",
         "->RemoveVm(",
         "->SetVmPosition(",
+        "PhotoAnmCreatedPositionEmissionAdapter",
+        "TH095_PHOTO_ANM_SET_CREATED_POSITION",
     ):
         if retired in source:
             fail(f"PhotoCamera restored a retired ANM handle adapter: {retired}")
-    for fact in (
-        "struct PhotoAnmCreatedPositionEmissionAdapter",
-        "?SetPosition@PhotoAnmCreatedPositionEmissionAdapter@th095@@",
-        "=?SetPosition@AnmManager@th095@@",
-    ):
-        if fact not in source:
-            fail(f"PhotoCamera lost canonical/narrow ANM manager route: {fact}")
-    if source.count("TH095_PHOTO_ANM_SET_CREATED_POSITION(") != 3:
-        fail("PhotoCamera widened the two-call created-position emission boundary")
 
     for retired in (
         "struct PhotoSoundPlayerView",
@@ -3849,10 +3832,10 @@ def check_photo_camera_state_owner() -> None:
         "?g_PhotoEffectManager@th095@@3PAUPhotoEffectManager@1@A",
         "?CountNearbyTargets@PhotoEffectManager@th095@@QAEHPAUFloat3@2@M@Z",
         "?CountPhotoTargets@PhotoEffectManager@th095@@QAEHPAUFloat3@2@0@Z",
-        "?GetVm@AnmManager@th095@@QAEPAUAnmVm@2@UAnmVmId@2@@Z",
-        "?SetInterrupt@AnmManager@th095@@QAEXUAnmVmId@2@H@Z",
-        "?MarkVmForDeletion@AnmManager@th095@@QAEXUAnmVmId@2@@Z",
-        "?SetPosition@AnmManager@th095@@QAEXUAnmVmId@2@PAUFloat3@2@@Z",
+        "?GetVm@AnmManager@th095@@QAEPAUAnmVm@2@UAnmVmIdStorage@2@@Z",
+        "?SetInterrupt@AnmManager@th095@@QAEXUAnmVmIdStorage@2@H@Z",
+        "?MarkVmForDeletion@AnmManager@th095@@QAEXUAnmVmIdStorage@2@@Z",
+        "?SetPosition@AnmManager@th095@@QAEXUAnmVmIdStorage@2@PBUFloat3@2@@Z",
         "?PlaySoundByIdx@SoundPlayer@th095@@QAEXW4SoundIdx@2@H@Z",
         "?PlaySoundPositionedByIdx@SoundPlayer@th095@@QAEXW4SoundIdx@2@M@Z",
         "?StopSoundByIdx@SoundPlayer@th095@@QAEXW4SoundIdx@2@@Z",
@@ -3860,12 +3843,10 @@ def check_photo_camera_state_owner() -> None:
     for symbol in required_manifest:
         if symbol not in manifest:
             fail(f"PhotoCamera manifest lost canonical/emission ABI: {symbol}")
-    created_position_symbol = (
-        "?SetPosition@PhotoAnmCreatedPositionEmissionAdapter@th095@@"
-        "QAEXHPBUFloat3@2@@Z"
-    )
-    if manifest.count(created_position_symbol) != 2:
-        fail("PhotoCamera created-position adapter escaped its two-call boundary")
+    for retired in ("@EclAnmHandleEmission@", "@FrontEndAnmManagerEmission@",
+                    "@PhotoAnmCreatedPositionEmissionAdapter@"):
+        if retired in manifest:
+            fail(f"ANM handle manifest restored a retired adapter: {retired}")
 
     game = (SRC / "PhotoGame.cpp").read_text(encoding="utf-8")
     if "this->chargeUiState = PHOTO_CAMERA_CHARGE_UI_INITIAL;" not in game:

@@ -236,8 +236,8 @@
 
     case ECL_OPCODE_INTERRUPT_STORED_ENEMY_VM:
     {
-        AnmVm *vm = TH095_ECL_ANM_GET_VM(
-            enemy->anmHandles[ECL_READ_INT(0)].value);
+        AnmVm *vm = g_AnmManager->GetVm(
+            enemy->anmHandles[ECL_READ_INT(0)]);
         if (vm)
             SetVmInterrupt(vm, static_cast<i16>(ECL_READ_INT(1)));
         break;

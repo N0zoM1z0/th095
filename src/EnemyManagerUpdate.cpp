@@ -6,7 +6,6 @@
 #include "PhotoEnemyManager.hpp"
 #include "PhotoBulletManager.hpp"
 #include "SceneData.hpp"
-#include "ecl/EclAnmHandleEmission.inl"
 #include "AnmVmCreateEmission.hpp"
 #include <stdlib.h>
 #include <string.h>
@@ -696,13 +695,13 @@ ChainCallbackResult __fastcall PhotoEnemyManager::OnUpdate(
                 Float3 screen;
             } positions;
             positions.attached =
-                *TH095_ECL_ANM_MANAGER->GetPosition(enemy->attachedVmId.value);
+                *g_AnmManager->GetPosition(enemy->attachedVmId);
             PhotoToScreen(&positions.screen, &enemy->position);
             positions.attached =
                 (positions.screen - positions.attached) * 0.07f +
                 positions.attached;
-            TH095_ECL_ANM_MANAGER->SetPosition(
-                enemy->attachedVmId.value, &positions.attached);
+            g_AnmManager->SetPosition(
+                enemy->attachedVmId, &positions.attached);
         }
 
         if (enemy->photoPulseTimer > 0)
@@ -712,7 +711,7 @@ ChainCallbackResult __fastcall PhotoEnemyManager::OnUpdate(
 
         if (GetPhotoEnemyAnmVmIdValue(&enemy->photoPulseVmId) != 0)
         {
-            AnmVm *photoPulseVm = TH095_ECL_ANM_GET_VM(enemy->photoPulseVmId.value);
+            AnmVm *photoPulseVm = g_AnmManager->GetVm(enemy->photoPulseVmId);
             if (enemy->photoPulseTimer > 0)
             {
                 PhotoToScreen(&photoPulseVm->positionOffset, &enemy->position);
@@ -723,7 +722,7 @@ ChainCallbackResult __fastcall PhotoEnemyManager::OnUpdate(
             }
             else
             {
-                TH095_ECL_ANM_MARK_DELETE(enemy->photoPulseVmId.value);
+                g_AnmManager->MarkVmForDeletion(enemy->photoPulseVmId);
                 ResetPhotoEnemyAnmVmId(&enemy->photoPulseVmId);
             }
         }
@@ -737,13 +736,13 @@ ChainCallbackResult __fastcall PhotoEnemyManager::OnUpdate(
             }
             else
             {
-                AnmVm *photoMarkerVm = TH095_ECL_ANM_GET_VM(enemy->photoMarkerVmId.value);
+                AnmVm *photoMarkerVm = g_AnmManager->GetVm(enemy->photoMarkerVmId);
                 PhotoToScreen(&photoMarkerVm->positionOffset, &enemy->position);
             }
         }
         else
         {
-            TH095_ECL_ANM_MARK_DELETE(enemy->photoMarkerVmId.value);
+            g_AnmManager->MarkVmForDeletion(enemy->photoMarkerVmId);
             ResetPhotoEnemyAnmVmId(&enemy->photoMarkerVmId);
         }
 
@@ -921,13 +920,13 @@ void PhotoEnemy::Deactivate()
     i32 pulseVmId = this->photoPulseVmId.value;
     if (pulseVmId != 0)
     {
-        TH095_ECL_ANM_MARK_DELETE(this->photoPulseVmId.value);
+        g_AnmManager->MarkVmForDeletion(this->photoPulseVmId);
     }
 
     i32 attachedVmId = this->attachedVmId.value;
     if (attachedVmId != 0)
     {
-        TH095_ECL_ANM_MARK_DELETE(this->attachedVmId.value);
+        g_AnmManager->MarkVmForDeletion(this->attachedVmId);
     }
 
     for (argumentIndex = 0; argumentIndex < 16; ++argumentIndex)

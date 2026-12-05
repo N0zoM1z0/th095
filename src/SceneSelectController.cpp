@@ -153,12 +153,12 @@ void FrontEndController::RefreshSceneSelection(i32)
 #define BUILD_SCENE_PREVIEW_LINE(vmSlot, scriptIndex, columnIndex)                      \
     PREVIEW_TEXT_VM(vmSlot) =                                                           \
         FRONT_END_ANM_LOADED(g_Supervisor.textAnm)->CreateVm(scriptIndex, 7);           \
-    FRONT_END_ANM_MANAGER->GetVm(PREVIEW_TEXT_VM(vmSlot))->glyphHeight = 0x13;          \
-    FRONT_END_ANM_MANAGER->GetVm(PREVIEW_TEXT_VM(vmSlot))->glyphWidth = 0x13;           \
+    g_AnmManager->GetVm(PREVIEW_TEXT_VM(vmSlot))->glyphHeight = 0x13;          \
+    g_AnmManager->GetVm(PREVIEW_TEXT_VM(vmSlot))->glyphWidth = 0x13;           \
     if (g_ResultSaveData->IsSceneGroupUnlocked(this->GetSelectedGroup()) == 0)          \
     {                                                                                   \
         DRAW_SCENE_PREVIEW_TEXT(                                                        \
-            FRONT_END_ANM_MANAGER->GetVm(PREVIEW_TEXT_VM(vmSlot)), 0x00df8f8f,          \
+            g_AnmManager->GetVm(PREVIEW_TEXT_VM(vmSlot)), 0x00df8f8f,          \
             this->ResolveSceneText(                                                     \
                 this->specialEncodedText[SCENE_PREVIEW_LOCKED],                         \
                 columnIndex, 0x62, SCENE_PREVIEW_LOCKED));                              \
@@ -170,7 +170,7 @@ void FrontEndController::RefreshSceneSelection(i32)
                 .captureTime == 0)                                                      \
         {                                                                               \
             DRAW_SCENE_PREVIEW_TEXT(                                                    \
-                FRONT_END_ANM_MANAGER->GetVm(PREVIEW_TEXT_VM(vmSlot)), 0x00df8f8f,      \
+                g_AnmManager->GetVm(PREVIEW_TEXT_VM(vmSlot)), 0x00df8f8f,      \
                 this->ResolveSceneText(                                                 \
                     this->specialEncodedText[SCENE_PREVIEW_UNATTEMPTED],                \
                     columnIndex, 0x62, SCENE_PREVIEW_UNATTEMPTED));                     \
@@ -178,7 +178,7 @@ void FrontEndController::RefreshSceneSelection(i32)
         else                                                                            \
         {                                                                               \
             DRAW_SCENE_PREVIEW_TEXT(                                                    \
-                FRONT_END_ANM_MANAGER->GetVm(PREVIEW_TEXT_VM(vmSlot)), 0x00df8f8f,      \
+                g_AnmManager->GetVm(PREVIEW_TEXT_VM(vmSlot)), 0x00df8f8f,      \
                 this->ResolveSceneText(                                                 \
                     this->specialEncodedText[SCENE_PREVIEW_ATTEMPTED],                  \
                     columnIndex, 0x62, SCENE_PREVIEW_ATTEMPTED));                       \
@@ -188,7 +188,7 @@ void FrontEndController::RefreshSceneSelection(i32)
                  .score < g_SelectedScene->scoreRequirement)                            \
     {                                                                                   \
         DRAW_SCENE_PREVIEW_TEXT(                                                        \
-            FRONT_END_ANM_MANAGER->GetVm(PREVIEW_TEXT_VM(vmSlot)), 0x00df8f8f,          \
+            g_AnmManager->GetVm(PREVIEW_TEXT_VM(vmSlot)), 0x00df8f8f,          \
             this->ResolveSceneText(                                                     \
                 this->specialEncodedText[SCENE_PREVIEW_BELOW_REQUIREMENT],              \
                 columnIndex, 0x62, SCENE_PREVIEW_BELOW_REQUIREMENT));                   \
@@ -196,7 +196,7 @@ void FrontEndController::RefreshSceneSelection(i32)
     else                                                                                \
     {                                                                                   \
         DRAW_SCENE_PREVIEW_TEXT(                                                        \
-            FRONT_END_ANM_MANAGER->GetVm(PREVIEW_TEXT_VM(vmSlot)), 0x00cfcfff,          \
+            g_AnmManager->GetVm(PREVIEW_TEXT_VM(vmSlot)), 0x00cfcfff,          \
             g_SelectedScene->encodedTitleText != 0                                      \
                 ? this->ResolveSceneText(                                               \
                       g_SelectedScene->encodedTitleText, columnIndex,                   \
@@ -208,9 +208,9 @@ void FrontEndController::BuildScenePreviewText()
 {
     if (this->previewTimer == 0)
     {
-        FRONT_END_ANM_MANAGER->SetInterrupt(PREVIEW_TEXT_VM(0), 1);
-        FRONT_END_ANM_MANAGER->SetInterrupt(PREVIEW_TEXT_VM(1), 1);
-        FRONT_END_ANM_MANAGER->SetInterrupt(PREVIEW_TEXT_VM(2), 1);
+        g_AnmManager->SetInterrupt(PREVIEW_TEXT_VM(0), 1);
+        g_AnmManager->SetInterrupt(PREVIEW_TEXT_VM(1), 1);
+        g_AnmManager->SetInterrupt(PREVIEW_TEXT_VM(2), 1);
     }
     else if (this->previewTimer == 8)
     {

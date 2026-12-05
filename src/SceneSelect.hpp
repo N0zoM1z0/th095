@@ -5,6 +5,7 @@
 #include "FrontEndPendingTextureData.hpp"
 #include "SceneValueQueue.hpp"
 #include "ScenePreviewDataQueue.hpp"
+#include "AnmManager.hpp"
 #include "FrontEndAnmEmission.hpp"
 #include "PixelFormats.hpp"
 #include "ReplayScanWorker.hpp"
@@ -20,7 +21,7 @@ namespace th095
 
 inline void SceneAnmVmIdArray::SetInterrupt(i32 index, i32 interrupt)
 {
-    FRONT_END_ANM_MANAGER->SetInterrupt(this->values[index], interrupt);
+    g_AnmManager->SetInterrupt(this->values[index], interrupt);
 }
 
 extern u8 g_SceneTextBuffer[0x40];

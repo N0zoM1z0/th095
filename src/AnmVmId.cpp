@@ -1,13 +1,13 @@
 #include "AnmManager.hpp"
 #include "AnmVmId.hpp"
-#include "ecl/EclAnmHandleEmission.inl"
 
 namespace th095
 {
 
-AnmVm *AnmManager::GetVm(AnmVmId id)
+AnmVm *AnmManager::GetVm(AnmVmIdStorage id)
 {
-    AnmVmId nullId;
+    // Comparing stored IDs keeps the common equality path for zero and live IDs.
+    const AnmVmIdStorage nullId = {0};
 
     if (id == nullId)
     {
@@ -27,7 +27,7 @@ AnmVm *AnmManager::GetVm(AnmVmId id)
     return NULL;
 }
 
-void AnmManager::SetInterrupt(AnmVmId id, i32 interrupt)
+void AnmManager::SetInterrupt(AnmVmIdStorage id, i32 interrupt)
 {
     AnmVm *vm = this->GetVm(id);
     if (vm != NULL)
@@ -36,7 +36,7 @@ void AnmManager::SetInterrupt(AnmVmId id, i32 interrupt)
     }
 }
 
-void AnmManager::MarkVmForDeletion(AnmVmId id)
+void AnmManager::MarkVmForDeletion(AnmVmIdStorage id)
 {
     AnmVm *vm = this->GetVm(id);
     if (vm != NULL)
@@ -45,7 +45,7 @@ void AnmManager::MarkVmForDeletion(AnmVmId id)
     }
 }
 
-void AnmManager::SetPosition(AnmVmId id, Float3 *position)
+void AnmManager::SetPosition(AnmVmIdStorage id, const Float3 *position)
 {
     AnmVm *vm = this->GetVm(id);
     if (vm != NULL)
@@ -54,7 +54,7 @@ void AnmManager::SetPosition(AnmVmId id, Float3 *position)
     }
 }
 
-Float3 *AnmManager::GetPosition(AnmVmId id)
+Float3 *AnmManager::GetPosition(AnmVmIdStorage id)
 {
     AnmVm *vm = this->GetVm(id);
     return vm != NULL ? &vm->positionOffset : NULL;
@@ -79,7 +79,7 @@ void AnmManager::MarkVmsForDeletion(AnmLoaded *anmFile)
 
 AnmVm *AnmVmIdStorage::GetVm()
 {
-    AnmVm *vm = TH095_ECL_ANM_GET_VM(this->value);
+    AnmVm *vm = g_AnmManager->GetVm(*this);
     if (vm == NULL)
     {
         this->value = 0;
@@ -89,10 +89,10 @@ AnmVm *AnmVmIdStorage::GetVm()
 
 void AnmVmIdStorage::SetInterrupt(i32 interrupt)
 {
-    TH095_ECL_ANM_MANAGER->SetInterrupt(this->value, interrupt);
+    g_AnmManager->SetInterrupt(*this, interrupt);
 }
 
-void AnmVmId::SetSprite(i32 spriteIndex)
+void AnmVmIdStorage::SetSprite(i32 spriteIndex)
 {
     AnmVm *vm = g_AnmManager->GetVm(*this);
     if (vm != NULL)

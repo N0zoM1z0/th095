@@ -8,7 +8,7 @@ namespace th095
 
 static __forceinline AnmVm *FindDetailVm(FrontEndController *menu, i32 index)
 {
-    return FRONT_END_ANM_MANAGER->GetVm(menu->vmIds.values[index]);
+    return g_AnmManager->GetVm(menu->vmIds.values[index]);
 }
 
 inline void FrontEndController::SetDetailDigitSpriteInline(

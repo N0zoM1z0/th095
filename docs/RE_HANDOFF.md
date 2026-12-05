@@ -1,7 +1,7 @@
 # TH095 reconstruction handoff
 
 Continue on `semantic-readable`. The latest validated batch is
-[SEM-613](SEMANTIC_HISTORY.md#sem-613--name-the-screeneffect-shake-choices).
+[SEM-614](SEMANTIC_HISTORY.md#sem-614--use-stored-anm-handles-for-manager-operations).
 The target is Japanese TH095 v1.02a at `resources/th095.exe`, pinned by
 `config/target.toml`.
 Use [Factory's runtime](SHARED_TOOLS.md) and VC7.1 build 3077. Get live totals
@@ -35,10 +35,12 @@ unqualified `fstp` operand. Do not widen the x87 exception. The scan and
 Controller controls are under `.analysis/modern-windows-current/` and
 `.analysis/controller-portable-merge/`.
 
-Next, probe the ANM manager's by-value lookup boundary. Try passing the real
-constructor-free `AnmVmIdStorage` to `GetVm` from stored slots, keeping its
-non-clearing behavior distinct from `AnmVmIdStorage::GetVm`. This is the first
-step toward retiring the MSVC linker aliases, not a modern linked build.
+Next, move the ANM factory results onto the same constructor-free handle as
+their manager calls. `.analysis/anm-factory-value/` strictly compares isolated
+`AddVm` and all three `CreateVm` producers with `AnmVmIdStorage` returns, also
+with const position inputs. The real callers still need validation. In
+particular, the photo-bullet caller passes its stored destination directly as
+the result slot; do not assume ordinary assignment preserves that emission.
 
 Chain still has some erased argument and return types. In particular,
 `Supervisor::AddedCallback` can return `-2` on FPS-check failure; preserve it
@@ -56,9 +58,9 @@ Result Screen state 10 still has no established writer.
   `scripts/runtime-diff.py` are separate work. The SEM-341 stash is historical;
   do not apply it on top of this source.
 - Current normal PE/map pairs are in
-  `build/position-independence/screen-shake-choices/{regular,reordered}/`.
-  `.analysis/screen-shake-choices/check.py` layers the updated ScreenEffect
-  object over the previous checkpoints. A bare `--link-only` on the base cache
+  `build/position-independence/anm-direct-get-vm/{regular,reordered}/`.
+  `.analysis/anm-direct-get-vm/check.py` layers the updated ANM handle
+  consumers over the previous checkpoints. A bare `--link-only` on the base cache
   omits those updates. If caches are absent, build a fresh normal object set
   with `python3 scripts/build-whole.py` and the resource limits.
 - `build/matching/` and the normal object layers are retained, along with

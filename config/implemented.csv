@@ -126,7 +126,7 @@ th095::AnmManager::MarkVmForDeletion
 th095::AnmManager::SetPosition
 th095::AnmManager::GetPosition
 th095::AnmManager::MarkVmsForDeletion
-th095::AnmVmId::SetSprite
+th095::AnmVmIdStorage::SetSprite
 th095::ResultSaveData::IsSceneGroupUnlocked
 th095::ResultSaveData::FindHighestUnlockedSceneGroup
 th095::ResultSaveData::CountCapturedScenes

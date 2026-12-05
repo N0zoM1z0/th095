@@ -22316,3 +22316,23 @@ All 14 ScreenEffect units passed with no relocation-ledger changes. Both
 normal link orders retained every mapped section, and the 171-case Win32
 shake client passed. The existing domain guard rejects a changed choice
 value. Evidence: `.analysis/screen-shake-choices/`.
+
+### SEM-614 — use stored ANM handles for manager operations
+
+Lookup, interrupt, deletion and position calls take `AnmVmIdStorage` by value
+on the real manager. The ECL, front-end and freshly created photo position
+aliases are gone. The position setter copies from a const vector, and sprite
+selection belongs to the stored handle with the other slot methods. Slot
+lookup can still clear a miss; manager lookup and the other operations do not.
+
+A stored zero sentinel preserves the manager comparison; a direct word test
+shrinks it from 90 to 71 bytes. VC7.1 adds copies for implicit derived-to-base
+argument conversion, so calls with constructed IDs explicitly bind the base.
+This also preserves AddVm's wrap check. No factory return ABI changed.
+
+All 508 strict units in the 60-source closure passed. Six definitions and 549
+references changed symbol spelling without changing their destinations; 284
+private labels were audited. Both normal links preserved every mapped
+section and matched retail on eight handle/operation vectors and an empty
+list. MinGW i686 compiled the selected callers and binds all five operations
+to the real owner. Evidence: `.analysis/anm-direct-get-vm/`.

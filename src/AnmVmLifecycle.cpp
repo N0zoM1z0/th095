@@ -173,7 +173,7 @@ AnmVmId AnmManager::AddVm(AnmVm *vm)
 
     AnmVmIdStorage *incrementReceiver = &this->nextVmId;
     (*incrementReceiver)++;
-    if (this->nextVmId == AnmVmId())
+    if (this->nextVmId == static_cast<const AnmVmIdStorage &>(AnmVmId()))
     {
         this->nextVmId++;
     }

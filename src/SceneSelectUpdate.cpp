@@ -58,7 +58,7 @@ struct SceneSelectShallowLocals
 // Keep the lookup expression at each call site: wrapping it in an inline
 // function changes VC7.1 temporary allocation. The POD call returns the
 // canonical VM, so the rest of this update uses AnmVm directly.
-#define SCENE_MENU_VM(handle) (FRONT_END_ANM_MANAGER->GetVm(handle))
+#define SCENE_MENU_VM(handle) (g_AnmManager->GetVm(handle))
 
 static __forceinline void FreeSceneOwned(void *Block)
 {
@@ -837,9 +837,9 @@ ChainCallbackResult FrontEndController::UpdateSceneSelect()
     if (this->groupCursor.HasChanged())
     {
         g_SoundPlayer.PlaySoundByIdx(SOUND_MOVE_MENU, 0);
-        FRONT_END_ANM_MANAGER->MarkVmForDeletion(this->vmIds[0x20]);
-        FRONT_END_ANM_MANAGER->MarkVmForDeletion(this->vmIds[0x21]);
-        FRONT_END_ANM_MANAGER->MarkVmForDeletion(this->vmIds[0x22]);
+        g_AnmManager->MarkVmForDeletion(this->vmIds[0x20]);
+        g_AnmManager->MarkVmForDeletion(this->vmIds[0x21]);
+        g_AnmManager->MarkVmForDeletion(this->vmIds[0x22]);
         SceneSelectCreateVmAt(this, 0x22);
         if (this->groupCursor.GetCurrent() <= 10)
         {
@@ -1011,11 +1011,11 @@ ChainCallbackResult FrontEndController::UpdateSceneSelect()
                 FrontEndResetTimer(&this->stateTimer);
                 this->flagBits.assetLoadStopRequested = 1;
                 g_Supervisor.replayScanWorker.RequestExit();
-                FRONT_END_ANM_MANAGER->MarkVmForDeletion(
+                g_AnmManager->MarkVmForDeletion(
                     this->previewTextVmIds[0]);
-                FRONT_END_ANM_MANAGER->MarkVmForDeletion(
+                g_AnmManager->MarkVmForDeletion(
                     this->previewTextVmIds[1]);
-                FRONT_END_ANM_MANAGER->MarkVmForDeletion(
+                g_AnmManager->MarkVmForDeletion(
                     this->previewTextVmIds[2]);
                 selected = activeSceneCursor.GetCurrent();
                 this->vmIds.SetInterrupt(selected * 3 + 0x25, 6);
@@ -1114,9 +1114,9 @@ ChainCallbackResult FrontEndController::UpdateSceneSelect()
             this->vmIds.SetInterrupt(0x62, 1);
             this->vmIds.SetInterrupt(0x63, 1);
             this->vmIds.SetInterrupt(0x48, 1);
-            FRONT_END_ANM_MANAGER->SetInterrupt(this->previewTextVmIds[0], 1);
-            FRONT_END_ANM_MANAGER->SetInterrupt(this->previewTextVmIds[1], 1);
-            FRONT_END_ANM_MANAGER->SetInterrupt(this->previewTextVmIds[2], 1);
+            g_AnmManager->SetInterrupt(this->previewTextVmIds[0], 1);
+            g_AnmManager->SetInterrupt(this->previewTextVmIds[1], 1);
+            g_AnmManager->SetInterrupt(this->previewTextVmIds[2], 1);
             this->vmIds.SetInterrupt(0x82, 1);
             SceneSelectClearPreviewVmPhase(this);
             return CHAIN_CALLBACK_RESULT_CONTINUE;
@@ -1161,7 +1161,7 @@ update_preview_text:
             {
                 previewVm->drawEnabled = 0;
             }
-            FRONT_END_ANM_MANAGER->SetInterrupt(this->vmIds.values[0x12], 2);
+            g_AnmManager->SetInterrupt(this->vmIds.values[0x12], 2);
             this->flagBits.previewPending = 0;
         }
     }
