@@ -22052,3 +22052,17 @@ preserved code and writable data. Retail and both builds agree on 16 entry
 loads with reordered sprite offsets, 144 uploads, and the alpha and clear
 cases. A native C++03 UBSan probe exercised the three wire records without
 Win32 headers. Evidence: `.analysis/anm-wire-backend/`.
+
+### SEM-598 — pass camera and player VM handles by value
+
+Camera lookup, position, interrupt and deletion and PlayerInf's focus
+position and interrupt now pass handle words to the shared ANM call
+boundary. They no longer reinterpret the stored word as an `AnmVmId`.
+The camera's separate member lookup still clears a missed handle; its
+manager lookup never does. Creation and returned-handle storage are unchanged.
+
+All 33 exact units in the two affected sources passed. Both normal links
+preserved code and writable data, and all 46 changed operands resolved to the
+four canonical ANM methods. Retail and both links passed four focus cases
+and nineteen camera cases with the actual lookup and mutation methods.
+Evidence: `.analysis/photo-handle-values/`.

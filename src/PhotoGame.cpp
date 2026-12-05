@@ -11,6 +11,7 @@
 #include "PhotoEffectRuntime.hpp"
 #include "PhotoEnemyManager.hpp"
 #include "SoundPlayer.hpp"
+#include "ecl/EclAnmHandleEmission.inl"
 
 namespace th095
 {
@@ -473,8 +474,7 @@ i32 PhotoPlayer::UpdateMainState()
     {
         if (this->focusVm != 0)
         {
-            g_AnmManager->SetInterrupt(
-                *reinterpret_cast<AnmVmId *>(&this->focusVm), 1);
+            TH095_ECL_ANM_MANAGER->SetInterrupt(this->focusVm.value, 1);
             PhotoGameClearFocusVm(&this->focusVm);
         }
 
@@ -563,8 +563,7 @@ i32 PhotoPlayer::UpdateMainState()
     if (this->focusVm != 0)
     {
         PhotoToScreen(&screenPosition, &this->playerPosition);
-        g_AnmManager->SetPosition(
-            *reinterpret_cast<AnmVmId *>(&this->focusVm), &screenPosition);
+        TH095_ECL_ANM_MANAGER->SetPosition(this->focusVm.value, &screenPosition);
     }
 
     if (verticalSpeed != 0.0f || horizontalSpeed != 0.0f)

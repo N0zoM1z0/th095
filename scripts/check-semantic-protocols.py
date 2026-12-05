@@ -3781,19 +3781,15 @@ def check_photo_camera_state_owner() -> None:
     for retired in (
         "struct PhotoAnmManagerView",
         "PhotoAnmManager()",
+        "PhotoAnmId(",
         "->FindVm(",
         "->SetVmInterrupt(",
         "->RemoveVm(",
         "->SetVmPosition(",
     ):
         if retired in source:
-            fail(f"PhotoCamera restored duplicate ANM manager ABI: {retired}")
+            fail(f"PhotoCamera restored a retired ANM handle adapter: {retired}")
     for fact in (
-        "static __forceinline const AnmVmId &PhotoAnmId(const PhotoAnmVmId &id)",
-        "g_AnmManager->GetVm(PhotoAnmId(",
-        "g_AnmManager->SetInterrupt(",
-        "g_AnmManager->MarkVmForDeletion(",
-        "g_AnmManager->SetPosition(",
         "struct PhotoAnmCreatedPositionEmissionAdapter",
         "?SetPosition@PhotoAnmCreatedPositionEmissionAdapter@th095@@",
         "=?SetPosition@AnmManager@th095@@",
