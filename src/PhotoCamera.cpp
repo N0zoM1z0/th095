@@ -1,5 +1,6 @@
 #include "Background.hpp"
 #include "PhotoGamePlayer.hpp"
+#include "PhotoAnmComparisonEmission.hpp"
 #include "PhotoAnmCreateVmEmission.hpp"
 #include "PhotoCameraBulletEmission.inl"
 #include "PhotoBulletManager.hpp"
@@ -16,16 +17,6 @@
 
 namespace th095
 {
-
-struct PhotoAnmVmIdValue
-{
-    i32 value;
-
-    PhotoAnmVmIdValue(i32 value)
-    {
-        this->value = value;
-    }
-};
 
 // Manager calls take a value and must not clear stored handles on a lookup miss.
 static __forceinline const AnmVmId &PhotoAnmId(const PhotoAnmVmId &id)

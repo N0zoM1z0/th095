@@ -1,5 +1,6 @@
 #include "ControllerInputSlot.hpp"
 #include "PhotoGamePlayer.hpp"
+#include "PhotoAnmComparisonEmission.hpp"
 #include "PhotoAnmCreateVmEmission.hpp"
 #include "Global.hpp"
 #include "PhotoStage.hpp"
@@ -15,16 +16,6 @@ namespace th095
 {
 
 PhotoPlayer *g_PhotoPlayer; // Retail 0x004C4E70
-
-struct PhotoAnmVmIdValue
-{
-    i32 value;
-
-    PhotoAnmVmIdValue(i32 value)
-    {
-        this->value = value;
-    }
-};
 
 static __forceinline i32 PhotoGameFocusVmIsZero(const PhotoAnmVmId *vm)
 {

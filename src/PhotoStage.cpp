@@ -1,4 +1,5 @@
 #include "PhotoStage.hpp"
+#include "PhotoAnmComparisonEmission.hpp"
 #include "PhotoCardInfo.hpp"
 #include "PhotoFront.hpp"
 #include "PhotoEffectRuntime.hpp"
@@ -18,16 +19,6 @@
 
 namespace th095
 {
-
-struct PhotoAnmVmIdValue
-{
-    i32 value;
-
-    PhotoAnmVmIdValue(i32 value)
-    {
-        this->value = value;
-    }
-};
 
 struct PhotoStageSaveLocals
 {

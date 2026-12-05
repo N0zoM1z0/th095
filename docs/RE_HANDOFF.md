@@ -1,6 +1,6 @@
 # TH095 reconstruction handoff
 
-Continue on `semantic-readable` from semantic checkpoint SEM-590. The target
+Continue on `semantic-readable` from semantic checkpoint SEM-591. The target
 is the original Japanese TH095 v1.02a at `resources/th095.exe`, pinned by
 `config/target.toml`.
 Use [Factory's runtime](SHARED_TOOLS.md), VC7.1 build 3077, and the [bounded
@@ -22,14 +22,15 @@ workflow](RE_WORKFLOW.md). Get live totals with
 
 ## Next bounded task
 
-[SEM-590](SEMANTIC_HISTORY.md#sem-590--pass-enemy-handle-values-to-anm-without-casting-their-storage)
-removes the EnemyInf handle casts at ANM call sites. Position, lookup,
-deletion and marker creation still bind to the original ANM methods.
+[SEM-591](SEMANTIC_HISTORY.md#sem-591--share-the-photo-vm-comparison-temporary)
+shares the compiler's photo VM comparison temporary without changing
+the runtime handle or either result-slot convention.
 
-Next consolidate the three identical `PhotoAnmVmIdValue` comparison
-temporaries in the camera, player, and stage sources. Keep the proven
-VC7.1 comparison shape out of the runtime handle declaration. Result
-Screen state 10 still has no established writer.
+Next probe spell-background VM creation and deletion in `Background.cpp`.
+The two slots store words, not constructed `AnmVmId` objects. Check whether
+the canonical return's `value` can be assigned directly and whether the
+existing by-value deletion boundary preserves both calls. Result Screen
+state 10 still has no established writer.
 
 ## Retained local inputs
 
@@ -39,8 +40,8 @@ Screen state 10 still has no established writer.
   `scripts/runtime-diff.py` are separate work. The SEM-341 stash is historical;
   do not apply it on top of this source.
 - Current normal PE/map pairs are in
-  `build/position-independence/enemy-handle-calls/{regular,reordered}/`.
-  `.analysis/enemy-handle-calls/build-normal.py` layers the current Main,
+  `build/position-independence/photo-null-temporary/{regular,reordered}/`.
+  `.analysis/photo-null-temporary/build-normal.py` layers the current Main,
   front-end, photo, ECL and input objects over the base normal cache.
   A bare `--link-only` on the base cache omits those updates. If caches are
   absent, build a fresh normal object set with `python3 scripts/build-whole.py`

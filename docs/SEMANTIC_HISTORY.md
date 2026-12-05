@@ -21949,3 +21949,16 @@ normal links preserve code and writable data and resolve the nine updated
 operands to canonical ANM methods. Retail and both links agree on 36
 enemy handle transitions, twelve teardowns and ten ECL world-VM cases.
 Evidence: `.analysis/enemy-handle-calls/`.
+
+### SEM-591 — share the photo VM comparison temporary
+
+Camera, player and PhotoStage now take the four-byte comparison temporary
+from `PhotoAnmComparisonEmission.hpp` instead of defining it three times.
+The runtime handle still has no constructor. Each comparison retains its
+own pointer or reference frontend so VC7.1 puts the zero operand in the
+same stack home before a conditional VM creation.
+
+All 39 affected exact units passed. Both normal links preserve executable
+code and writable data; twelve focus/charge and fifteen stage-entry cases
+per image agree on when to create a VM and on the result-slot, script and
+position arguments. Evidence: `.analysis/photo-null-temporary/`.
