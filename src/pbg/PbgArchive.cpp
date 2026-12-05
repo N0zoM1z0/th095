@@ -152,9 +152,12 @@ LPBYTE PbgArchive::ReadDecompressEntry(LPCSTR filename, LPBYTE outBuffer)
     if (pbgReadEntry == NULL)
         goto entry_read_error;
 
-    i32 pbgReadCompressedSize =
+    // The shared error path may be entered before these scalars are assigned.
+    i32 pbgReadCompressedSize;
+    u32 pbgReadDecompressedSize;
+    pbgReadCompressedSize =
         pbgReadEntry[1].dataOffset - pbgReadEntry->dataOffset;
-    u32 pbgReadDecompressedSize = pbgReadEntry->decompressedSize;
+    pbgReadDecompressedSize = pbgReadEntry->decompressedSize;
 
     if (pbgReadCompressedSize != (i32)pbgReadDecompressedSize ||
         outBuffer == NULL)
@@ -175,7 +178,8 @@ LPBYTE PbgArchive::ReadDecompressEntry(LPCSTR filename, LPBYTE outBuffer)
                                 pbgReadCompressedSize) == 0)
         goto entry_read_error;
 
-    u8 pbgReadProfileIndex =
+    u8 pbgReadProfileIndex;
+    pbgReadProfileIndex =
         CalculateByteChecksum((u8 *)pbgReadEntry->filename,
                               (i32)strlen(pbgReadEntry->filename)) % 8;
     FileSystem::Decrypt(

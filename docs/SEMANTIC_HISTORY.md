@@ -22164,3 +22164,16 @@ Both normal links preserved code and writable data. The retail comparison
 checked all constructed manager bytes, the untouched sample array before the
 manager clear, and 32 complete spawn copies per image. Evidence:
 `.analysis/enemy-trail-slots/`.
+
+### SEM-605 — make the archive read error path standard C++
+
+`PbgArchive::ReadDecompressEntry @ 0x004550F0` now assigns three scalar
+locals at their original points without jumping over initializers. A separate
+scope and direct local names both kept the 464-byte extent but moved VC7.1
+stack homes; the shared source retains the existing aliases.
+
+The 12 archive units passed, and both normal link orders preserved code and
+writable data. MinGW i686 compiled the archive owner as C++98 and emitted the
+real decrypt and decompressor references. This is a component compile;
+startup, graphics and the full modern game build remain open. Evidence:
+`.analysis/pbg-portable-scope/` and `.analysis/modern-windows-probe/`.
