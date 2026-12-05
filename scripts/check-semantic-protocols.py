@@ -480,7 +480,7 @@ def check_ecl_extended_type_boundaries() -> None:
     for access in (
         '#include "PhotoEffectRuntime.hpp"',
         "g_PhotoEffectManager->listRoot.next",
-        "g_PhotoEffectManager->nextId",
+        "g_PhotoEffectManager->lastIssuedId",
         "g_PhotoEffectManager->Spawn(",
     ):
         if access not in extended:

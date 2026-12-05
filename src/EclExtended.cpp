@@ -419,7 +419,7 @@ struct ExtendedEffectCallbackLocals
 {
     PhotoRotatingLaserSpawnArgs args;
     PhotoRotatingLaser *effect;
-    i32 spawnId;
+    PhotoEffectId spawnResult;
     __forceinline void DisableTailDraw()
     {
         // Entries 10/14/17 independently repeat this target tail class.
@@ -433,13 +433,13 @@ typedef char ExtendedEffectCallbackLocalsSize50[(sizeof(ExtendedEffectCallbackLo
 
 static __forceinline void FindSpawnedExtendedEffect(ExtendedEffectCallbackLocals *locals)
 {
-    // The original callbacks search the current manager ID even at capacity,
-    // where Spawn returns zero and leaves that ID unchanged.
+    // The callbacks search the last issued ID, not the return value. At
+    // capacity, Spawn returns zero without advancing that ID.
     PhotoEffect *cursor;
     cursor = g_PhotoEffectManager->listRoot.next;
     while (cursor != NULL)
     {
-        if (cursor->id == g_PhotoEffectManager->nextId)
+        if (cursor->id == g_PhotoEffectManager->lastIssuedId)
         {
             locals->effect = static_cast<PhotoRotatingLaser *>(cursor);
             return;
@@ -470,7 +470,7 @@ void __fastcall SpawnEnemyScriptLaserSustain40(PhotoEnemy *enemy, EclRawInstruct
     locals.args.angularVelocity = 0.0f;
     locals.args.followPhotoTarget = 0;
 
-    locals.spawnId = g_PhotoEffectManager->Spawn(
+    locals.spawnResult = g_PhotoEffectManager->Spawn(
         PHOTO_EFFECT_SPAWN_ROTATING_LASER, &locals.args);
     FindSpawnedExtendedEffect(&locals);
 
@@ -502,7 +502,7 @@ void __fastcall SpawnEnemyScriptLaserSustain300(PhotoEnemy *enemy, EclRawInstruc
     locals.args.angularVelocity = 0.0f;
     locals.args.followPhotoTarget = 0;
 
-    locals.spawnId = g_PhotoEffectManager->Spawn(
+    locals.spawnResult = g_PhotoEffectManager->Spawn(
         PHOTO_EFFECT_SPAWN_ROTATING_LASER, &locals.args);
     FindSpawnedExtendedEffect(&locals);
 
@@ -534,7 +534,7 @@ void __fastcall SpawnEnemyScriptLaserSustain120(PhotoEnemy *enemy, EclRawInstruc
     locals.args.angularVelocity = 0.0f;
     locals.args.followPhotoTarget = 0;
 
-    locals.spawnId = g_PhotoEffectManager->Spawn(
+    locals.spawnResult = g_PhotoEffectManager->Spawn(
         PHOTO_EFFECT_SPAWN_ROTATING_LASER, &locals.args);
     FindSpawnedExtendedEffect(&locals);
 

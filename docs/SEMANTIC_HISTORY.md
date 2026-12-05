@@ -23353,3 +23353,23 @@ strict comparison reports these differences rather than relaxing them.
 The container peaked at 128,409,600 bytes with one logical CPU at 20%.
 Evidence: `.analysis/native-demo-rotation/{run,compare}.log` and
 `build/probes/native-i386-compat/rotation/`.
+
+### SEM-657 — Model the photo-effect issued ID
+
+`PhotoEffectManager::Spawn @ 0x0041DBD0` reserves zero and advances an
+unsigned 32-bit ID. At capacity (256) it returns zero without advancing.
+Below capacity, even an unhandled kind advances and returns the ID without
+appending an effect. A supported kind installs the ID, links the effect
+and increments the count before calling its initializer. The ECL laser
+callbacks search `lastIssuedId`, not the result of `Spawn`: on a full
+manager they can still address the last effect. The integer kind remains
+wide enough for the target's default branch.
+
+Seven affected TUs passed 106 strict units (85,140 compared bytes, 2,399
+relocations). The return-type decoration changed on the function and
+its verified references; 209 compiler-private labels changed spelling
+only. Both VC7.1 link orders retained the same mapped non-resource sections.
+Retail, both links and Clang passed 100 factory boundary cases each and
+retained the ECL capacity fallback. The scratch native relink was
+byte-identical to the rotation image, so no demo replay was repeated.
+Evidence: `.analysis/photo-effect-issued-id/`.

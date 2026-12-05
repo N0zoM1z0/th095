@@ -34,6 +34,9 @@ enum PhotoEffectState
 typedef char PhotoEffectStateSizeIs4[
     (sizeof(PhotoEffectState) == sizeof(i32)) ? 1 : -1];
 
+// A process-local identifier, not a signed count. Zero means no issued ID.
+typedef u32 PhotoEffectId;
+
 struct PhotoEffect
 {
     PhotoEffect()
@@ -65,7 +68,7 @@ struct PhotoEffect
     f32 tailOffset;                         // +0x44
     u8 deletionCounter;                    // +0x48
     u8 unknown49[3];                        // +0x49
-    i32 id;                                 // +0x4c
+    PhotoEffectId id;                       // +0x4c
 };
 
 typedef char PhotoEffectSizeIs50[
@@ -83,7 +86,7 @@ struct PhotoEffectManager
     PhotoEffect listRoot;           // +0x00
     PhotoEffect *last;              // +0x50
     i32 effectCount;                        // +0x54
-    i32 nextId;                             // +0x58
+    PhotoEffectId lastIssuedId;             // +0x58
     Float3 collisionPosition;               // +0x5c
     Float3 collisionSize;                   // +0x68
     AnmLoaded *anm;                         // +0x74
@@ -102,7 +105,7 @@ struct PhotoEffectManager
     static ChainCallbackResult __fastcall Draw(PhotoEffectManager *manager);
     static ChainCallbackResult __fastcall OnUpdate(void *argument);
     static ChainCallbackResult __fastcall OnDraw(void *argument);
-    i32 Spawn(i32 type, void *args);
+    PhotoEffectId Spawn(i32 kind, void *args);
     void Append(PhotoEffect *effect)
     {
         PhotoEffect *previous = this->last;
@@ -121,8 +124,8 @@ typedef char PhotoEffectManagerSizeIs80[
     (sizeof(PhotoEffectManager) == 0x80) ? 1 : -1];
 typedef char PhotoEffectManagerLastAt50[
     (offsetof(PhotoEffectManager, last) == 0x50) ? 1 : -1];
-typedef char PhotoEffectManagerNextIdAt58[
-    (offsetof(PhotoEffectManager, nextId) == 0x58) ? 1 : -1];
+typedef char PhotoEffectManagerLastIssuedIdAt58[
+    (offsetof(PhotoEffectManager, lastIssuedId) == 0x58) ? 1 : -1];
 typedef char PhotoEffectManagerBoundsAt5C[
     (offsetof(PhotoEffectManager, collisionPosition) == 0x5c &&
      offsetof(PhotoEffectManager, collisionSize) == 0x68) ? 1 : -1];

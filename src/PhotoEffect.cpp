@@ -966,25 +966,28 @@ static __forceinline void PhotoEffectAppendRotatingPhase(
     manager->Append(effect);
 }
 
-i32 PhotoEffectManager::Spawn(i32 type, void *args)
+enum { PHOTO_EFFECT_CAPACITY = 256 };
+
+PhotoEffectId PhotoEffectManager::Spawn(i32 kind, void *args)
 {
-    if (this->effectCount >= 0x100)
+    if (this->effectCount >= PHOTO_EFFECT_CAPACITY)
     {
         return 0;
     }
 
-    this->nextId++;
-    if (this->nextId == 0)
+    // Advance even for an unhandled kind, but never issue zero.
+    this->lastIssuedId++;
+    if (this->lastIssuedId == 0)
     {
-        this->nextId++;
+        this->lastIssuedId++;
     }
 
-    switch (type)
+    switch (kind)
     {
     case PHOTO_EFFECT_SPAWN_STRAIGHT_LASER:
     {
         PhotoStraightLaser *effect = new PhotoStraightLaser;
-        effect->id = this->nextId;
+        effect->id = this->lastIssuedId;
         PhotoEffectAppendStraightPhase(this, effect);
         this->effectCount++;
         effect->Initialize(args);
@@ -993,14 +996,14 @@ i32 PhotoEffectManager::Spawn(i32 type, void *args)
     case PHOTO_EFFECT_SPAWN_ROTATING_LASER:
     {
         PhotoRotatingLaser *effect = new PhotoRotatingLaser;
-        effect->id = this->nextId;
+        effect->id = this->lastIssuedId;
         PhotoEffectAppendRotatingPhase(this, effect);
         this->effectCount++;
         effect->Initialize(args);
         break;
     }
     }
-    return this->nextId;
+    return this->lastIssuedId;
 }
 
 i32 PhotoEffectManager::CountPhotoTargets(
