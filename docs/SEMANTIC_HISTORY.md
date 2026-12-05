@@ -23373,3 +23373,22 @@ Retail, both links and Clang passed 100 factory boundary cases each and
 retained the ECL capacity fallback. The scratch native relink was
 byte-identical to the rotation image, so no demo replay was repeated.
 Evidence: `.analysis/photo-effect-issued-id/`.
+
+### SEM-658 — Expose the ANM v4 script directory
+
+`LoadTextureData @ 0x004435A0` walks one four-byte offset per sprite
+and then one eight-byte row per script. The second word of each script
+row is the instruction stream's byte offset from the current entry.
+The loader publishes pointers in table order and never reads the first
+word. An i386 probe checked the layout in five ANM assets from the retail
+archive, including files where the first words differ from row order.
+`AnmPreload.cpp` now types the script row at its sole consumer. Both
+load phases name version 4 and the `@` empty-texture prefix. An embedded
+payload wins over the prefix; otherwise `@` skips the external read and
+requests an empty texture on upload.
+
+The 13 affected units passed 3,582 compared bytes and 82 relocations,
+without ledger changes. Both VC7.1 links retained their mapped non-resource
+sections. Retail, both links and Clang each passed 69 texture-route,
+mixed-directory and failure cases, including nonzero array bases and
+ignored directory words. Evidence: `.analysis/anm-entry-directory/`.

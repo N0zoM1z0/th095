@@ -278,6 +278,23 @@ AnmLoaded *AnmManager::PreloadAnm(
     return state.finalStopRequested ? NULL : state.anm;
 }
 
+enum
+{
+    ANM_ENTRY_VERSION = 4,
+    ANM_EMPTY_TEXTURE_PREFIX = '@'
+};
+
+// The script directory follows the single-word sprite offsets. Each
+// instruction stream is addressed relative to this entry's header.
+struct AnmV4ScriptDirectoryEntry
+{
+    u32 unconsumedWord;
+    u32 instructionOffset;
+};
+typedef char AnmV4ScriptDirectoryEntryLayout[
+    (sizeof(AnmV4ScriptDirectoryEntry) == 8 &&
+     offsetof(AnmV4ScriptDirectoryEntry, instructionOffset) == 4) ? 1 : -1];
+
 // FUNCTION: TH095 0x004433A0.
 i32 AnmManager::LoadExternalTextureData(
     AnmLoaded *anm, i32 entryNumber, i32 *, i32 *,
@@ -305,7 +322,7 @@ i32 AnmManager::LoadExternalTextureData(
     }
 
     state.startOfEntry = rawEntry;
-    if (state.startOfEntry->version != 4)
+    if (state.startOfEntry->version != ANM_ENTRY_VERSION)
     {
         g_GameErrorContext.Fatal(
             "\x83\x41\x83\x6a\x83\x81\x82\xcc\x83\x6f\x81\x5b\x83\x57"
@@ -319,7 +336,7 @@ i32 AnmManager::LoadExternalTextureData(
         state.path = reinterpret_cast<const char *>(
             reinterpret_cast<u8 *>(state.startOfEntry) +
             state.startOfEntry->nameOffset);
-        if (state.path[0] != '@')
+        if (state.path[0] != ANM_EMPTY_TEXTURE_PREFIX)
         {
             state.fileData = FileSystem::OpenFile(
                 const_cast<char *>(state.path), &state.fileSize, TRUE);
@@ -354,9 +371,9 @@ i32 AnmManager::LoadTextureData(
     {
         AnmLoadedSprite loadedSprite;
         u32 loadedSpriteAlignment;
-        u32 *currentOffset;
+        const u8 *directoryCursor;
         i32 i;
-        AnmRawSprite *rawSprite;
+        const AnmRawSprite *rawSprite;
         const char *path;
         D3DSURFACE_DESC surfaceDesc;
         AnmFileEntryV4 *startOfEntry;
@@ -377,7 +394,7 @@ i32 AnmManager::LoadTextureData(
     }
 
     state.startOfEntry = rawEntry;
-    if (state.startOfEntry->version != 4)
+    if (state.startOfEntry->version != ANM_ENTRY_VERSION)
     {
         g_GameErrorContext.Fatal(
             "\x83\x41\x83\x6a\x83\x81\x82\xcc\x83\x6f\x81\x5b\x83\x57"
@@ -391,7 +408,7 @@ i32 AnmManager::LoadTextureData(
         state.path = reinterpret_cast<const char *>(
             reinterpret_cast<u8 *>(state.startOfEntry) + state.startOfEntry->nameOffset);
 
-        if (state.path[0] == '@')
+        if (state.path[0] == ANM_EMPTY_TEXTURE_PREFIX)
         {
             this->CreateEmptyTexture(
                 &anm->textures[entryNumber],
@@ -434,13 +451,13 @@ i32 AnmManager::LoadTextureData(
     anm->textures[entryNumber].texture->GetLevelDesc(
         0, &state.surfaceDesc);
 
-    state.currentOffset = reinterpret_cast<u32 *>(
-        reinterpret_cast<u8 *>(state.startOfEntry) + sizeof(AnmFileEntryV4));
+    state.directoryCursor = reinterpret_cast<const u8 *>(state.startOfEntry) + sizeof(AnmFileEntryV4);
     for (state.i = 0; state.i < state.startOfEntry->numSprites;
-         state.i++, state.currentOffset++)
+         state.i++, state.directoryCursor += sizeof(u32))
     {
-        state.rawSprite = reinterpret_cast<AnmRawSprite *>(
-            reinterpret_cast<u8 *>(state.startOfEntry) + *state.currentOffset);
+        state.rawSprite = reinterpret_cast<const AnmRawSprite *>(
+            reinterpret_cast<const u8 *>(state.startOfEntry) +
+            *reinterpret_cast<const u32 *>(state.directoryCursor));
 
         state.loadedSprite.anmIdx = anm->anmIdx;
         state.loadedSprite.texture =
@@ -467,10 +484,11 @@ i32 AnmManager::LoadTextureData(
     }
 
     for (state.i = 0; state.i < state.startOfEntry->numScripts;
-         state.i++, state.currentOffset += 2)
+         state.i++, state.directoryCursor += sizeof(AnmV4ScriptDirectoryEntry))
     {
         anm->scripts[currentScriptNumber] = reinterpret_cast<AnmRawInstr *>(
-            reinterpret_cast<u8 *>(state.startOfEntry) + state.currentOffset[1]);
+            reinterpret_cast<u8 *>(state.startOfEntry) +
+            reinterpret_cast<const AnmV4ScriptDirectoryEntry *>(state.directoryCursor)->instructionOffset);
         currentScriptNumber++;
     }
 

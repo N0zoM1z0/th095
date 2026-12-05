@@ -1,11 +1,10 @@
 # TH095 reconstruction handoff
 
 Continue on `semantic-readable`. The latest accepted source batch is
-[SEM-657](SEMANTIC_HISTORY.md#sem-657--model-the-photo-effect-issued-id).
-Laser effect IDs now wrap as unsigned words without issuing zero. Exact,
-linked and focused runtime checks passed; the native rotation image was
-unchanged. [SEM-656](SEMANTIC_HISTORY.md#sem-656--name-the-tha1-archive-wire-constants)
-verified the preceding THA1 wire batch.
+[SEM-658](SEMANTIC_HISTORY.md#sem-658--expose-the-anm-v4-script-directory).
+The ANM loader now types its v4 script directory and names the empty-texture
+prefix. Affected exact units, both links, four-image cases, and the native
+archive inspection passed.
 
 Use only Japanese TH095 v1.02a at `resources/th095.exe`, pinned by
 `config/target.toml`, and [Factory's runtime](SHARED_TOOLS.md) with VC7.1
@@ -66,8 +65,8 @@ consumers. Get live coverage from
 ## Retained local inputs
 
 - Current normal PE/map pairs:
-  `build/position-independence/photo-effect-issued-id/{regular,reordered}/`.
-  `.analysis/photo-effect-issued-id/check.py` layers changed objects over
+  `build/position-independence/anm-entry-directory/{regular,reordered}/`.
+  `.analysis/anm-entry-directory/check.py` layers changed objects over
   the accepted checkpoints. A bare base `build-whole.py --link-only` does
   not apply those layers. If caches are absent, build a fresh normal object
   set under the caps. The current Clang PE/map is in `build/modern-win32/`.
