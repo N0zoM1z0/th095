@@ -23079,3 +23079,35 @@ The probe supplied declarations, not dummy implementations. No native
 executable ran. The follow-up and linker log are in
 `.analysis/native-i386-compat/whole-link.log` and
 `build/probes/native-i386-compat/whole-link/link.log`.
+
+### Scratch native i386 title and archive demo
+
+A private ELF32 link now fills those dependencies and runs the game under
+Xvfb. It uses the borrowed TH08 Linux backend, a CRT thread bridge, the
+backend's joystick-format token and the archive path translation. Two
+scratch TUs replace the MSVC result-slot alias with the regular ANM
+factory assignment and route the screenshot through a typed CRT entry.
+Neither adaptation changes the production sources.
+
+For the D3DX additions, the pinned Win32 SDK and the native fixture agree
+on all 36 upload cases and two in-place Vec4 transforms. `NONE` copies
+without scaling and clears the uncovered destination footprint; `POINT`
+selects by the integer source-to-destination ratio. The triangle taps
+integrate over the destination footprint and wrap at source-rectangle
+edges. The native probe uses integer tap areas to preserve half-way
+rounding. Tests cover padded pitches, offset rectangles, alpha and
+packed formats; the sampled `W=0` and `W=1` cases keep DrawMode7's fourth
+input distinct from a synthesized homogeneous coordinate.
+
+The first startup timed out in the stock 600-frame refresh check while
+the borrowed backend was copying the GL backbuffer. The game's windowed
+no-vsync setting bypassed that benchmark without a code change. With music
+and effects disabled, the title entered archive `demo0.rpy` on its own,
+played all 2,712 input indices and returned to the title. Against the
+retail trace, nine of ten sampled gameplay fields matched bitwise; charge
+first differed at index 119 and differed by at most `8.65e-7`. The stage
+clock started at index 29 on both and stayed within one tick. Both ended at
+52,930 points and six photos. The replay container peaked at about 100 MiB.
+This preview has not been tested for recording, audio, or the other demos.
+Reproducers: `.analysis/native-i386-compat/`; images and traces:
+`build/probes/native-i386-compat/{upload,whole-link}/`.

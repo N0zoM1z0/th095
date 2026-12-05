@@ -53,11 +53,11 @@ consumers. Get live coverage from
   `.analysis/native-i386-compat/NOTES.md` for the adapters and remaining APIs.
   Repeated [Win32 screenshots](SEMANTIC_HISTORY.md#win32-screenshot-worker-under-the-clang-crt)
   work under Clang/Wine; the screenshot CRT callback still needs a typed
-  native adapter. The [native syntax census](SEMANTIC_HISTORY.md#native-i386-translation-unit-census)
-  and link probe built all 88 ELF32 objects with probe-only headers, but
-  the link still needs the D3DX upload/vector, joystick format, CRT worker
-  starts and photo VM adapter. Use the actual linker diagnostics to scope
-  the next native batch; no native executable was produced.
+  native adapter. The [scratch native i386 link](SEMANTIC_HISTORY.md#scratch-native-i386-title-and-archive-demo)
+  bridges the six missing symbols, reaches the title and completes archive
+  demo 0 with the retail score/photo count. It uses private source overlays
+  for the ANM return convention and screenshot launch. Retain the separate
+  Win32 products; the private native probe is not a production backend.
 
 ## Retained local inputs
 
