@@ -22915,3 +22915,18 @@ cached acquisitions, three invalid releases and four service cases covering
 release priority, postload failure and normal-only locking. The slot guard
 rejects unnamed fixed selections and a changed domain. Evidence:
 `.analysis/anm-resource-slots/`.
+
+### Native i386 input and worker probes
+
+Clang 18 in the cached i386 tool environment compiles the unchanged
+Controller, replay input, Supervisor lifecycle and normal worker bodies.
+The native ELF32 test drives the real `GetInput` with Win32 and DirectInput
+snapshots, tests both controller indices, and verifies repeats, releases
+and replay history. The fixtures supply keyboard/device state; they do not
+claim SDL event parity.
+
+A scoped pthread CRT bridge preserves the typed i386 fastcall worker and
+stdcall entry types. The real worker passed start and argument transport,
+finite timeout, exit, join, repeated Stop and null-start cases. The bridge
+is not an implementation of the rest of the Win32 handle or screenshot
+thread APIs. `.analysis/native-i386-compat/` retains the probe and logs.
