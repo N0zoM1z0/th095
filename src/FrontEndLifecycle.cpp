@@ -1,4 +1,5 @@
 #include "AnmManager.hpp"
+#include "AnmResourceSlot.hpp"
 #include "FrontEndController.hpp"
 #include "Global.hpp"
 #include "Main.hpp"
@@ -11,12 +12,6 @@
 
 namespace th095
 {
-
-enum TitleAnmSlot
-{
-    TITLE_ANM_SLOT = 11,
-    TITLE_TRANSITION_ANM_SLOT = 12,
-};
 
 DIFFABLE_STATIC(FrontEndController *, g_ActiveMenuController);
 
@@ -53,7 +48,7 @@ ZunResult FrontEndController::Initialize()
     FrontEndInitializeLocals locals;
 
     this->sceneAnm =
-        g_AnmManager->PreloadAnm(TITLE_ANM_SLOT, "title.anm");
+        g_AnmManager->PreloadAnm(ANM_RESOURCE_SLOT_TITLE, "title.anm");
     if (this->sceneAnm == NULL)
     {
         g_GameErrorContext.Log(
@@ -65,7 +60,7 @@ ZunResult FrontEndController::Initialize()
     }
 
     this->transitionAnm =
-        g_AnmManager->PreloadAnm(TITLE_TRANSITION_ANM_SLOT, "title_v.anm");
+        g_AnmManager->PreloadAnm(ANM_RESOURCE_SLOT_TITLE_TRANSITION, "title_v.anm");
     if (this->transitionAnm == NULL)
     {
         g_GameErrorContext.Log(
@@ -162,8 +157,8 @@ loadDone:
 // FUNCTION: TH095 0x00445CA0.
 void __fastcall ReleaseFrontEndAnms()
 {
-    g_AnmManager->ReleaseAnm(TITLE_ANM_SLOT);
-    g_AnmManager->ReleaseAnm(TITLE_TRANSITION_ANM_SLOT);
+    g_AnmManager->ReleaseAnm(ANM_RESOURCE_SLOT_TITLE);
+    g_AnmManager->ReleaseAnm(ANM_RESOURCE_SLOT_TITLE_TRANSITION);
 }
 
 // FUNCTION: TH095 0x00445980.

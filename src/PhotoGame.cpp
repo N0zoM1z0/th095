@@ -1,4 +1,5 @@
 #include "ControllerInputSlot.hpp"
+#include "AnmResourceSlot.hpp"
 #include "PhotoGamePlayer.hpp"
 #include "PhotoAnmComparisonEmission.hpp"
 #include "Global.hpp"
@@ -114,7 +115,7 @@ static __forceinline void PhotoGameSetStateTimerPhase(ZunTimer *timer)
 
 ZunResult PhotoPlayer::Initialize()
 {
-    this->effectAnm = g_AnmManager->PreloadAnm(7, "player.anm");
+    this->effectAnm = g_AnmManager->PreloadAnm(ANM_RESOURCE_SLOT_PLAYER, "player.anm");
     if (this->effectAnm == NULL)
     {
         g_GameErrorContext.Log(
@@ -157,7 +158,7 @@ ZunResult PhotoPlayer::Initialize()
 
 i32 LoadPhotoPlayerAnm()
 {
-    if (g_AnmManager->PreloadAnm(7, "player.anm") == NULL)
+    if (g_AnmManager->PreloadAnm(ANM_RESOURCE_SLOT_PLAYER, "player.anm") == NULL)
     {
         g_GameErrorContext.Log(
             "\x8e\xa9\x8b\x40\x83\x66\x81\x5b\x83\x5e\x82\xaa"
@@ -172,7 +173,7 @@ i32 LoadPhotoPlayerAnm()
 
 i32 ReleasePhotoPlayerAnm()
 {
-    g_AnmManager->ReleaseAnm(7);
+    g_AnmManager->ReleaseAnm(ANM_RESOURCE_SLOT_PLAYER);
     return ZUN_SUCCESS;
 }
 

@@ -22898,3 +22898,20 @@ the same lengths and hashes as the existing colon-path control. The replay
 headers and output-buffer boundaries also agreed. No game source changed.
 The binding and 256 MiB-capped reproducer are in
 `.analysis/native-i386-compat/`.
+
+### SEM-645 — name all thirteen ANM resource slots
+
+`AnmResourceSlot.hpp` names the complete process-wide preload namespace.
+The retail acquire calls use 0–12. Slot 2 uses synchronous `LoadAnm`; the
+stage and enemy slots use scene-supplied paths. The bullet and photo-effect
+owners share slot 6. The photo and result capture publishers select slots 9
+and 10 separately from the texture entry inside each resource. Acquisition,
+release and capture use the same slot names without changing the integer ABI.
+
+All 273 affected units passed (14 sources, 116,785 compared bytes, 4,012
+relocations, 144 destination-checked private labels). Both VC7.1 links and
+Clang retained mapped sections. Each of the four images passed thirteen
+cached acquisitions, three invalid releases and four service cases covering
+release priority, postload failure and normal-only locking. The slot guard
+rejects unnamed fixed selections and a changed domain. Evidence:
+`.analysis/anm-resource-slots/`.

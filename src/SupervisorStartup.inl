@@ -148,7 +148,7 @@ void __fastcall Supervisor::StartupThread(void *s)
     g_AnmGameSpeed = 1.0f;
     g_Supervisor.suppressFpsDisplay = 0;
     g_Supervisor.screenTransitionCountdown = 0;
-    g_Supervisor.textAnm = g_AnmManager->PreloadAnm(0, "text.anm");
+    g_Supervisor.textAnm = g_AnmManager->PreloadAnm(ANM_RESOURCE_SLOT_TEXT, "text.anm");
     if (g_Supervisor.textAnm == NULL)
     {
         goto error;

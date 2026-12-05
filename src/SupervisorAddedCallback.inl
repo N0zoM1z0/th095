@@ -25,7 +25,7 @@ i32 __fastcall Supervisor::AddedCallback(void *argument)
 
     StartSoundLoadThread();
     Supervisor::StartInputWorker();
-    static_cast<Supervisor *>(argument)->loadingAnm = g_AnmManager->LoadAnm(2, "nowloading.anm");
+    static_cast<Supervisor *>(argument)->loadingAnm = g_AnmManager->LoadAnm(ANM_RESOURCE_SLOT_LOADING, "nowloading.anm");
     if (static_cast<Supervisor *>(argument)->loadingAnm == NULL)
     {
         g_AnmManager->ReleaseSurface(0);

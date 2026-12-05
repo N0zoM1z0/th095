@@ -1,4 +1,5 @@
 #include "AsciiManager.hpp"
+#include "AnmResourceSlot.hpp"
 #include "GameplayGlobals.hpp"
 #include "PhotoGameTask.hpp"
 #include "PhotoStage.hpp"
@@ -9,12 +10,6 @@
 
 namespace th095
 {
-
-enum
-{
-    ASCII_TEXT_ANM_SLOT = 1,
-    ASCII_CAPTURE_ANM_SLOT = 3,
-};
 
 DIFFABLE_STATIC(AsciiManager, g_AsciiManager);
 DIFFABLE_STATIC(ChainElem, g_AsciiManagerCalcChain);
@@ -147,14 +142,14 @@ i32 __fastcall AsciiManager::AddedCallback(void *argument)
 {
     memset(argument, 0, sizeof(AsciiManager));
     static_cast<AsciiManager *>(argument)->asciiAnm =
-        g_AnmManager->PreloadAnm(ASCII_TEXT_ANM_SLOT, "ascii.anm");
+        g_AnmManager->PreloadAnm(ANM_RESOURCE_SLOT_ASCII, "ascii.anm");
     if (static_cast<AsciiManager *>(argument)->asciiAnm == NULL)
     {
         return ZUN_ERROR;
     }
 
     static_cast<AsciiManager *>(argument)->captureAnm =
-        g_AnmManager->PreloadAnm(ASCII_CAPTURE_ANM_SLOT, "capture.anm");
+        g_AnmManager->PreloadAnm(ANM_RESOURCE_SLOT_ASCII_CAPTURE, "capture.anm");
     if (static_cast<AsciiManager *>(argument)->captureAnm == NULL)
     {
         return ZUN_ERROR;
@@ -168,8 +163,8 @@ i32 __fastcall AsciiManager::AddedCallback(void *argument)
 // FUNCTION: TH095 0x004013F0.
 i32 __fastcall AsciiManager::DeletedCallback(void *)
 {
-    g_AnmManager->ReleaseAnm(ASCII_TEXT_ANM_SLOT);
-    g_AnmManager->ReleaseAnm(ASCII_CAPTURE_ANM_SLOT);
+    g_AnmManager->ReleaseAnm(ANM_RESOURCE_SLOT_ASCII);
+    g_AnmManager->ReleaseAnm(ANM_RESOURCE_SLOT_ASCII_CAPTURE);
     return ZUN_SUCCESS;
 }
 

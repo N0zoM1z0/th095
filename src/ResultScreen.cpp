@@ -1,4 +1,5 @@
 #include "ResultScreen.hpp"
+#include "AnmResourceSlot.hpp"
 #include "ResultScreenState.hpp"
 #include "FrontEndLocalTime.hpp"
 #include "ControllerInputSlot.hpp"
@@ -151,7 +152,7 @@ ZunResult ResultScreen::Initialize()
     u8 *cursor;
     ResultScreenInitializeLocals locals;
 
-    this->anm = g_AnmManager->PreloadAnm(10, "pause.anm");
+    this->anm = g_AnmManager->PreloadAnm(ANM_RESOURCE_SLOT_PAUSE_AND_RESULTS, "pause.anm");
     if (this->anm == NULL)
     {
         g_GameErrorContext.Log(

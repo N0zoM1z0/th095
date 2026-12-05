@@ -1,4 +1,5 @@
 #include "PhotoStage.hpp"
+#include "AnmResourceSlot.hpp"
 #include "PhotoAnmComparisonEmission.hpp"
 #include "PhotoCardInfo.hpp"
 #include "PhotoFront.hpp"

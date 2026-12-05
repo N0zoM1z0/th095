@@ -1,4 +1,5 @@
 #include "Main.hpp"
+#include "AnmResourceSlot.hpp"
 #include "Midi.hpp"
 #include "SupervisorLockSlot.hpp"
 

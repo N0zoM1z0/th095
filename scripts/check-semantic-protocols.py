@@ -319,6 +319,24 @@ def check_anm_opcode_protocol() -> None:
         fail(f"ANM dispatch references unknown opcodes: {', '.join(unknown)}")
 
 
+def check_anm_resource_slots() -> None:
+    names = set(explicit_enum(
+        SRC / "AnmResourceSlot.hpp", "AnmResourceSlot", "ANM_RESOURCE_SLOT_", list(range(13))
+    ))
+    acquired = set()
+    for path in SRC.rglob("*"):
+        if path.suffix not in (".cpp", ".inl"):
+            continue
+        source = source_without_comments(path.read_text(encoding="utf-8"))
+        acquired.update(re.findall(r"\b(?:LoadAnm|PreloadAnm)\(\s*(ANM_RESOURCE_SLOT_\w+)", source))
+        if re.search(rf"\b(?:LoadAnm|PreloadAnm|ReleaseAnm)\(\s*{INTEGER_LITERAL}\s*[,)]", source):
+            fail(f"{path.relative_to(SRC)} must use the named ANM resource slots")
+        if re.search(r"\bcaptureAnmIdx\s*=\s*[0-9]", source):
+            fail(f"{path.relative_to(SRC)} must name the capture resource slot, not the texture entry")
+    if acquired != names:
+        fail("ANM resource acquisition must cover all thirteen named slots")
+
+
 def check_anm_vm_draw_modes() -> None:
     header = SRC / "AnmManager.hpp"
     explicit_enum(header, "AnmVmDrawMode", "ANM_VM_DRAW_MODE_", list(range(11)))
@@ -4576,6 +4594,7 @@ def main() -> int:
         print("closed profile selector/declaration debt OK")
         return 0
     check_anm_opcode_protocol()
+    check_anm_resource_slots()
     check_anm_vm_draw_modes()
     check_anm_vm_draw_layers()
     check_background_protocol()

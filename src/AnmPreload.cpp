@@ -1,4 +1,5 @@
 #include "AnmManager.hpp"
+#include "AnmResourceSlot.hpp"
 #include "AnmTextureFormat.hpp"
 #include "AnmWireFormat.hpp"
 #include "SupervisorLockSlot.hpp"
@@ -532,13 +533,16 @@ AnmLoaded *AnmManager::PostloadAnmEntry(AnmLoaded *anm)
     return anm;
 }
 
+typedef char AnmResourceSlotCountMatchesStorage[
+    (sizeof(((AnmManager *)0)->slots) / sizeof(AnmPreloadSlot) == ANM_RESOURCE_SLOT_COUNT) ? 1 : -1];
+
 // FUNCTION: TH095 0x004438E0.
 ZunResult AnmManager::ServicePreloadedAnims()
 {
     u32 i;
 
     EnterAnmPostloadCriticalSection();
-    for (i = 0; i < 13; i++)
+    for (i = 0; i < ANM_RESOURCE_SLOT_COUNT; i++)
     {
         if (this->slots[i].releasePending != 0)
         {

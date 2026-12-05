@@ -1,4 +1,5 @@
 #include "AnmManager.hpp"
+#include "AnmResourceSlot.hpp"
 #include "ReplayPlayback.hpp"
 #include "SupervisorRuntime.hpp"
 #include "SceneData.hpp"
@@ -31,7 +32,7 @@ PhotoFrontManager *g_PhotoFrontManager; // Retail 0x004BDDC4
 
 i32 LoadPhotoFrontAnm()
 {
-    if (g_AnmManager->PreloadAnm(5, "front.anm") == NULL)
+    if (g_AnmManager->PreloadAnm(ANM_RESOURCE_SLOT_PHOTO_FRONT, "front.anm") == NULL)
     {
         g_GameErrorContext.Log(
             "\x89\xe6\x96\xca\x8d\x5c\x90\xac"
@@ -48,7 +49,7 @@ i32 LoadPhotoFrontAnm()
 
 i32 ReleasePhotoFrontAnm()
 {
-    g_AnmManager->ReleaseAnm(5);
+    g_AnmManager->ReleaseAnm(ANM_RESOURCE_SLOT_PHOTO_FRONT);
     return ZUN_SUCCESS;
 }
 
@@ -78,7 +79,7 @@ i32 PhotoFrontManager::Initialize()
 {
     AnmVmIdStorage vmIds[4];
 
-    this->frontAnm = g_AnmManager->PreloadAnm(5, "front.anm");
+    this->frontAnm = g_AnmManager->PreloadAnm(ANM_RESOURCE_SLOT_PHOTO_FRONT, "front.anm");
     if (this->frontAnm == NULL)
     {
         g_GameErrorContext.Log(

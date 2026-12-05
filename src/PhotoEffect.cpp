@@ -1,4 +1,5 @@
 #include "AnmManager.hpp"
+#include "AnmResourceSlot.hpp"
 #include "AnmVmId.hpp"
 #include "PhotoGamePlayer.hpp"
 #include "GameplayGlobals.hpp"
@@ -779,7 +780,7 @@ PhotoEffectManager::~PhotoEffectManager()
 
 i32 PhotoEffectManager::Initialize()
 {
-    this->anm = g_AnmManager->PreloadAnm(6, "bullet.anm");
+    this->anm = g_AnmManager->PreloadAnm(ANM_RESOURCE_SLOT_BULLETS_AND_EFFECTS, "bullet.anm");
     if (this->anm == NULL)
     {
         g_GameErrorContext.Log(

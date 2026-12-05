@@ -1,11 +1,10 @@
 # TH095 reconstruction handoff
 
 Continue on `semantic-readable`. The latest accepted source batch is
-[SEM-644](SEMANTIC_HISTORY.md#sem-644--expose-the-enemy-timeline-wire-records).
-It separates the enemy timeline's serialized records from its runtime cursor.
-The affected exact units, both normal link orders, the Clang build and
-focused four-image cases passed.
-There is no unfinished tracked source patch or active build.
+[SEM-645](SEMANTIC_HISTORY.md#sem-645--name-all-thirteen-anm-resource-slots).
+All thirteen ANM preload slots have shared names across acquisition, release
+and capture. The affected exact units, both normal link orders, the Clang
+build and focused four-image cases passed.
 
 Use only Japanese TH095 v1.02a at `resources/th095.exe`, pinned by
 `config/target.toml`, and [Factory's runtime](SHARED_TOOLS.md) with VC7.1
@@ -53,8 +52,8 @@ consumers. Get live coverage from
 ## Retained local inputs
 
 - Current normal PE/map pairs:
-  `build/position-independence/enemy-timeline-wire/{regular,reordered}/`.
-  `.analysis/enemy-timeline-wire/check.py` layers the changed object over
+  `build/position-independence/anm-resource-slots/{regular,reordered}/`.
+  `.analysis/anm-resource-slots/check.py` layers changed objects over
   the accepted checkpoints. A bare base `build-whole.py --link-only` does
   not apply those layers. If caches are absent, build a fresh normal object
   set under the caps. The current Clang PE/map is in `build/modern-win32/`.

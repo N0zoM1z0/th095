@@ -1,6 +1,7 @@
 #define TH095_DECLARE_ANM_LOADED_INITIALIZE_VM
 #include "SupervisorRuntime.hpp"
 #include "AnmManager.hpp"
+#include "AnmResourceSlot.hpp"
 #include "AnmVmId.hpp"
 #include "Background.hpp"
 #include "GameplayGlobals.hpp"
@@ -798,7 +799,7 @@ i32 Background::LoadStageDataInner(const char *path)
         g_OwnedBackgroundStageDataCache,
         g_BackgroundStageDataCacheSize);
 
-    background->anm = g_AnmManager->PreloadAnm(4, background->stageData->anmPath);
+    background->anm = g_AnmManager->PreloadAnm(ANM_RESOURCE_SLOT_STAGE_BACKGROUND, background->stageData->anmPath);
     if (background->anm == NULL)
     {
         g_GameErrorContext.Log(

@@ -1,4 +1,5 @@
 #include "AnmManager.hpp"
+#include "AnmResourceSlot.hpp"
 #include "AnmVmId.hpp"
 #include "PhotoBulletManager.hpp"
 #include "PhotoItemManager.hpp"
@@ -75,7 +76,7 @@ PhotoBulletManager::PhotoBulletManager()
 // FUNCTION: TH095 0x00404E00.
 ZunResult PhotoBulletManager::Initialize()
 {
-    this->bulletAnm = g_AnmManager->PreloadAnm(6, "bullet.anm");
+    this->bulletAnm = g_AnmManager->PreloadAnm(ANM_RESOURCE_SLOT_BULLETS_AND_EFFECTS, "bullet.anm");
     if (this->bulletAnm == NULL)
     {
         g_GameErrorContext.Log(
@@ -96,7 +97,7 @@ ZunResult PhotoBulletManager::Initialize()
 // FUNCTION: TH095 0x00404E70.
 i32 LoadPhotoBulletAnm()
 {
-    if (g_AnmManager->PreloadAnm(6, "bullet.anm") == NULL)
+    if (g_AnmManager->PreloadAnm(ANM_RESOURCE_SLOT_BULLETS_AND_EFFECTS, "bullet.anm") == NULL)
     {
         g_GameErrorContext.Log(
             "\x93\x47\x92\x65\x83\x66\x81\x5b"
@@ -114,7 +115,7 @@ i32 LoadPhotoBulletAnm()
 // FUNCTION: TH095 0x00404EB0.
 i32 ReleasePhotoBulletAnm()
 {
-    g_AnmManager->ReleaseAnm(6);
+    g_AnmManager->ReleaseAnm(ANM_RESOURCE_SLOT_BULLETS_AND_EFFECTS);
     return ZUN_SUCCESS;
 }
 

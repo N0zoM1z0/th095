@@ -1,4 +1,5 @@
 #include "Chain.hpp"
+#include "AnmResourceSlot.hpp"
 #include "GameErrorContext.hpp"
 #include "GameplayGlobals.hpp"
 #include "PhotoGameTask.hpp"
@@ -51,7 +52,7 @@ PhotoStage::~PhotoStage()
 // FUNCTION: TH095 0x0042AA30.
 ZunResult PhotoStage::Initialize()
 {
-    this->anm = g_AnmManager->PreloadAnm(9, "photo.anm");
+    this->anm = g_AnmManager->PreloadAnm(ANM_RESOURCE_SLOT_PHOTO_OVERLAY, "photo.anm");
     if (this->anm == NULL)
     {
         g_GameErrorContext.Log("\x8e\xca\x90\x5e\x83\x66\x81\x5b\x83\x5e\x82\xaa\x8c\xa9\x82\xc2\x82\xa9\x82\xe8\x82\xdc\x82\xb9\x82\xf1\x81\x42" "\x83\x66\x81\x5b\x83\x5e\x82\xaa\x89\xf3\x82\xea\x82\xc4\x82\xa2\x82\xdc\x82\xb7\r\n");
@@ -180,7 +181,7 @@ void PhotoStage::Destroy()
 // FUNCTION: TH095 0x0042AA90.
 i32 LoadPhotoAnm()
 {
-    if (g_AnmManager->PreloadAnm(9, "photo.anm") == NULL)
+    if (g_AnmManager->PreloadAnm(ANM_RESOURCE_SLOT_PHOTO_OVERLAY, "photo.anm") == NULL)
     {
         g_GameErrorContext.Log("\x8e\xca\x90\x5e\x83\x66\x81\x5b\x83\x5e\x82\xaa\x8c\xa9\x82\xc2\x82\xa9\x82\xe8\x82\xdc\x82\xb9\x82\xf1\x81\x42" "\x83\x66\x81\x5b\x83\x5e\x82\xaa\x89\xf3\x82\xea\x82\xc4\x82\xa2\x82\xdc\x82\xb7\r\n");
         return -1;
@@ -191,7 +192,7 @@ i32 LoadPhotoAnm()
 // FUNCTION: TH095 0x0042AAD0.
 i32 ReleasePhotoAnm()
 {
-    g_AnmManager->ReleaseAnm(9);
+    g_AnmManager->ReleaseAnm(ANM_RESOURCE_SLOT_PHOTO_OVERLAY);
     return 0;
 }
 

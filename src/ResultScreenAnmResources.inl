@@ -1,9 +1,7 @@
-enum { PAUSE_ANM_SLOT = 10 };
-
 // FUNCTION: TH095 0x00426820.
 ZunResult ResultScreen::LoadAnm()
 {
-    if (g_AnmManager->PreloadAnm(PAUSE_ANM_SLOT, "pause.anm") == NULL)
+    if (g_AnmManager->PreloadAnm(ANM_RESOURCE_SLOT_PAUSE_AND_RESULTS, "pause.anm") == NULL)
     {
         g_GameErrorContext.Log(
             "\x89\xe6\x96\xca\x8d\x5c\x90\xac"
@@ -21,6 +19,6 @@ ZunResult ResultScreen::LoadAnm()
 // FUNCTION: TH095 0x00426860.
 ZunResult ResultScreen::ReleaseAnm()
 {
-    g_AnmManager->ReleaseAnm(PAUSE_ANM_SLOT);
+    g_AnmManager->ReleaseAnm(ANM_RESOURCE_SLOT_PAUSE_AND_RESULTS);
     return ZUN_SUCCESS;
 }

@@ -1,4 +1,5 @@
 #include "AnmManager.hpp"
+#include "AnmResourceSlot.hpp"
 #include "GameplayGlobals.hpp"
 #include "PhotoEnemyEclManager.hpp"
 #include "PhotoGamePlayer.hpp"
@@ -169,7 +170,7 @@ PhotoEnemyManager::PhotoEnemyManager()
 ZunResult PhotoEnemyManager::LoadResources()
 {
     this->enemyAnm =
-        g_AnmManager->PreloadAnm(8, g_SelectedScene->enemyAnmPath);
+        g_AnmManager->PreloadAnm(ANM_RESOURCE_SLOT_ENEMY, g_SelectedScene->enemyAnmPath);
     if (this->enemyAnm == NULL)
     {
         g_GameErrorContext.Log(
@@ -233,7 +234,7 @@ PhotoEnemyManager::~PhotoEnemyManager()
     }
     else
     {
-        g_AnmManager->ReleaseAnm(8);
+        g_AnmManager->ReleaseAnm(ANM_RESOURCE_SLOT_ENEMY);
     }
 
     g_PhotoEnemyManager = NULL;
