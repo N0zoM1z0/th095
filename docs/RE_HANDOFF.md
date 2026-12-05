@@ -27,14 +27,18 @@ units and real transitive consumers.
 
 ## Next bounded task
 
-A serial MinGW i686 syntax pass across production source, with the existing
-portable math define, found two rejected translation units. Next, probe
-`Controller.cpp`'s `__if_exists` and `__assume` before changing GetInput:
-[its exact closure](BUILD_MATCHING.md#getinput-canonical-exact-closure) depends
-on when VC7.1 prunes the bound-button arm. `AnmManager.cpp` still has the
-legacy x87 polar body; Clang rejects its unqualified `fstp` operand. Do not
-widen the x87 exception. The scan is in `.analysis/modern-windows-current/`;
-syntax acceptance does not resolve the ANM linker aliases.
+A serial MinGW i686 syntax pass rejects only `Controller.cpp` and
+`AnmManager.cpp`. Clang 18 emits the Controller object with `-fms-extensions`;
+[standard-template controls](BUILD_MATCHING.md#getinput-canonical-exact-closure)
+changed VC7.1 emission. Clang still rejects the existing x87 polar body's
+unqualified `fstp` operand. Do not widen the x87 exception. The scan and
+Controller controls are under `.analysis/modern-windows-current/` and
+`.analysis/controller-portable-merge/`.
+
+Next, probe the ANM manager's by-value lookup boundary. Try passing the real
+constructor-free `AnmVmIdStorage` to `GetVm` from stored slots, keeping its
+non-clearing behavior distinct from `AnmVmIdStorage::GetVm`. This is the first
+step toward retiring the MSVC linker aliases, not a modern linked build.
 
 Chain still has some erased argument and return types. In particular,
 `Supervisor::AddedCallback` can return `-2` on FPS-check failure; preserve it

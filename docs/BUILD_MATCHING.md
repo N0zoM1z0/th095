@@ -2825,6 +2825,14 @@ Local evidence is under `.analysis/controller-get-input/`: `production-codegen.l
 `controller-layout-canonical-get-input.json`, `production-artifact-audit.log`, and
 `controller-layout-production-normal.log`.
 
+Clang 18 targeting Windows i686 GNU emits the maintained Controller object
+with `-fms-extensions`; MinGW GCC rejects `__if_exists` and `__assume`.
+Two standard-template controls kept the original assumptions but replaced the
+layout test: an explicit specialization kept the 2,662-byte extent and all
+22 relocations but shrank the frame to `0x11C`, while an inlined `TryMerge`
+result grew the body to 2,812 bytes. Neither is an exact replacement. See
+`.analysis/controller-portable-merge/` for the compiler outputs.
+
 ### ANM x87 frontend exhaustion and exact closure (2026-09-08)
 
 The three former ANM residuals are independently target-attested and now
