@@ -22884,3 +22884,17 @@ C++98. Both VC7.1 links and Clang retained mapped sections. Retail and all
 three builds passed 23 cases covering opcodes 0–15 and outside values,
 serialized stride, spawn arguments, RNG advance, time and wait branches.
 Evidence: `.analysis/enemy-timeline-wire/`.
+
+### Native i386 archive path probe
+
+The cached i386 container linked the unchanged TH095 PBG loader, file
+reader, checksum, decrypt and decompression code as ELF32 against TH08's
+Linux file APIs. A module-relative name initially crashed in
+`CPbgFile::GetFullFilePath`: the borrowed compatibility binding returned a
+POSIX executable path where the Win32 consumer expects backslashes.
+A probe-only module-path/CreateFile binding now makes both module-relative
+and drive-style paths load `player.sht` and `demo0.rpy`–`demo2.rpy`, with
+the same lengths and hashes as the existing colon-path control. The replay
+headers and output-buffer boundaries also agreed. No game source changed.
+The binding and 256 MiB-capped reproducer are in
+`.analysis/native-i386-compat/`.

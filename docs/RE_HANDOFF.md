@@ -43,9 +43,12 @@ consumers. Get live coverage from
   Modern recording and saving have not been checked.
 - Public CI covers native components. The Clang whole-game link targets
   Win32 i386, not native Linux; whole-game modern CI and platform adapters
-  remain [open](ROADMAP.md#phase-2-portable-build-boundary). A cached i386
-  build container is available for native probes; see
-  `.analysis/native-i386-compat/NOTES.md` before fetching tools.
+  remain [open](ROADMAP.md#phase-2-portable-build-boundary). The cached i386
+  container now runs an ELF32 archive/decompression probe. The
+  [native path probe](SEMANTIC_HISTORY.md#native-i386-archive-path-probe)
+  exposes a concrete `CPbgFile` compatibility issue and verifies two
+  path forms without changing the exact game source. See
+  `.analysis/native-i386-compat/NOTES.md` for the bridge and remaining APIs.
 
 ## Retained local inputs
 
