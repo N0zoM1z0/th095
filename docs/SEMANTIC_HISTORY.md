@@ -22474,3 +22474,20 @@ sections. Retail, both links and the scoped Clang build agreed on 29
 selectors across both readers and both lvalue resolvers. The guard rejects
 changed bank values and restored numeric cases. Evidence:
 `.analysis/ecl-local-selectors/`.
+
+### SEM-623 — name the enemy animation direction cache
+
+Installing the six-script table sets the byte at enemy `+0x2C0A` to unset.
+`UpdateShotAndAnm` (`0x00413030`) derives the selected direction from
+horizontal velocity and the mirror flag. A change to idle picks the initial
+script if unset, the left-return script if previously left, and the
+right-return script otherwise. The last case also covers other byte values.
+The cache stays a byte; the enum names the values without conflating them
+with velocity or changing the `+0x4DFC` pointer's unresolved ownership.
+
+All 167 strict units in the 19-source closure passed, with 516
+destination-checked label renumberings and no other ledger changes. Both
+VC7.1 links retained all mapped sections. Retail, both links and Clang all
+passed 28 ECL script-install/bank cases and 106 direction cases, including
+both dead-zone boundaries, mirroring, and an unrecognized prior byte.
+Evidence: `.analysis/enemy-anm-direction/`.

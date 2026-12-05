@@ -292,7 +292,7 @@ void __fastcall SetEnemyAnmScripts(
     enemy->anmScripts.idleFromLeft = static_cast<i16>(idleFromLeft);
     enemy->anmScripts.idleFromRight = static_cast<i16>(idleFromRight);
     enemy->anmScripts.special = static_cast<i16>(special);
-    enemy->anmDirection = 0xff;
+    enemy->anmDirection = ENEMY_ANM_DIRECTION_UNSET;
 }
 
 #undef DEP_READ_FLOAT

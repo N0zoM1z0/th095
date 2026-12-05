@@ -1,7 +1,7 @@
 # TH095 reconstruction handoff
 
 Continue on `semantic-readable`. The latest validated batch is
-[SEM-622](SEMANTIC_HISTORY.md#sem-622--name-the-ecl-locals-and-position-delta-selectors).
+[SEM-623](SEMANTIC_HISTORY.md#sem-623--name-the-enemy-animation-direction-cache).
 The target is Japanese TH095 v1.02a at `resources/th095.exe`, pinned by
 `config/target.toml`.
 Use [Factory's runtime](SHARED_TOOLS.md) and VC7.1 build 3077. Get live totals
@@ -41,11 +41,12 @@ The remaining photo focus-effect alias supplies a caller-owned result slot at
 only in stack homes, while placement construction adds code. Keep this ABI
 boundary narrow while evaluating a modern product.
 
-All Chain callbacks register with the declared function-pointer types. The
-ECL local banks and position-delta selectors are named; `0x2752` is still an
-unresolved read-only word. Next, make the enemy animation bank and cached
-direction protocol readable without attributing a publisher or ownership to
-the bank at `+0x4DFC`.
+The enemy ANM direction cache now names the mirrored direction and unset
+state; the alternate bank's non-null publisher is still unknown. Next, name
+the title menu's six choices, especially Cancel's select-or-activate behavior
+on Exit. Keep title choices separate from mission groups that reuse its cursor.
+The expanded Wine/Xvfb attract-mode check is under
+`.analysis/modern-demo-rotation/`.
 
 The remaining ANM `AnmRawEntryView` is the serialized v4 entry, not its
 loaded runtime owner. Keep that distinction when auditing the offset tables.
@@ -59,8 +60,8 @@ Result Screen state 10 still has no established writer.
   `scripts/runtime-diff.py` are separate work. The SEM-341 stash is historical;
   do not apply it on top of this source.
 - Current normal PE/map pairs are in
-  `build/position-independence/ecl-local-selectors/{regular,reordered}/`.
-  `.analysis/ecl-local-selectors/check.py` layers the operand consumers over
+  `build/position-independence/enemy-anm-direction/{regular,reordered}/`.
+  `.analysis/enemy-anm-direction/check.py` layers the enemy ANM consumers over
   the previous checkpoints. A bare `--link-only` on the base cache
   omits those updates. If caches are absent, build a fresh normal object set
   with `python3 scripts/build-whole.py` and the resource limits.
