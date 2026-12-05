@@ -432,7 +432,7 @@ enter_registered_subroutine:
         g_SoundPlayer.PlaySoundByIdx(static_cast<SoundIdx>(0xe), 0);
 
         enemy->attachedVmId =
-            TH095_ECL_ANM_SPAWN_WORLD(
+            TH095_ANM_CREATE_WORLD_VM(
                 g_PhotoBulletManager->bulletAnm, 0xd2,
                 &enemy->position);
         TH095_ECL_ANM_GET_VM(
@@ -463,7 +463,7 @@ enter_registered_subroutine:
         enemy->photoPulseDurationTimer =
             ECL_READ_INT(0);
         enemy->photoPulseVmId =
-            TH095_ECL_ANM_SPAWN_WORLD(
+            TH095_ANM_CREATE_WORLD_VM(
                 g_PhotoBulletManager->bulletAnm, 0x125,
                 &enemy->position);
         g_SoundPlayer.PlaySoundByIdx(SOUND_PHOTO_PULSE, 0);

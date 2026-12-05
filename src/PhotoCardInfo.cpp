@@ -6,7 +6,7 @@
 #include "GameplayGlobals.hpp"
 #include "PhotoGameTask.hpp"
 #include "ecl/EclAnmHandleEmission.inl"
-#include "ecl/EclWorldVmSpawnEmission.inl"
+#include "AnmVmCreateEmission.hpp"
 #include "utils.hpp"
 
 #include <string.h>
@@ -23,7 +23,7 @@ static __forceinline void CreatePhotoCardBackgroundVm(
     position.x = 0.0f;
     position.y = 0.0f;
     position.z = 0.0f;
-    cardInfo->backgroundVmId = TH095_ECL_ANM_SPAWN_WORLD(g_AsciiManager.asciiAnm, 1, &position);
+    cardInfo->backgroundVmId = TH095_ANM_CREATE_WORLD_VM(g_AsciiManager.asciiAnm, 1, &position);
 }
 
 static __forceinline void CreatePhotoCardTextVm(
@@ -33,7 +33,7 @@ static __forceinline void CreatePhotoCardTextVm(
     position.x = 0.0f;
     position.y = 0.0f;
     position.z = 0.0f;
-    cardInfo->textVmId = TH095_ECL_ANM_SPAWN_WORLD(g_Supervisor.textAnm, 0x1e, &position);
+    cardInfo->textVmId = TH095_ANM_CREATE_WORLD_VM(g_Supervisor.textAnm, 0x1e, &position);
 }
 
 // FUNCTION: TH095 0x00408610.

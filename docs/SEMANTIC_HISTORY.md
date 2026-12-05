@@ -22096,3 +22096,26 @@ updates. The normal links preserved code and writable data. Five mission
 publication cases and all 93 catalog records agreed with retail; a native
 C++03 UBSan probe checked the file-record layout and signed score field.
 Evidence: `.analysis/mission-message/`.
+
+### SEM-601 — give stored ANM handles one type and member implementation
+
+Camera, player, stage, FrontInf and front-end menu slots now use the same
+constructor-free `AnmVmIdStorage` as ANM's list entries and allocation cursor.
+Its `GetVm @ 0x004452F0` clears stale storage; `SetInterrupt @ 0x00445330`
+and manager calls by value leave the slot intact. Result Screen and the photo
+task call the actual slot members. The constructed `AnmVmId` uses the stored
+word as its base, so `AddVm @ 0x00444D10` returns it with a typed constructor
+instead of casting the cursor. Allocation still skips zero on wrap.
+
+`AnmVmCreateEmission.hpp` replaces the three separate POD result declarations.
+A pinned probe with direct field tests shortened four camera, player and stage
+bodies; the typed inline read preserves the receiver homes without rebuilding
+an alternate handle type.
+
+All 508 exact units in the 60-source header closure passed. Both normal links
+preserved code and writable data, and each resolved all 612 changed call
+operands to the eight canonical methods. Retail and both links agree on
+high-bit and wrapped allocations, member misses, best-shot selection,
+photo-stage capture and title VM publication. A native C++03 UBSan probe
+checked construction, width and high-bit copies. Evidence:
+`.analysis/anm-handle-storage/`.

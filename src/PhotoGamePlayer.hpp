@@ -71,7 +71,7 @@ struct PhotoPlayer
     ZunTimer stateTimer;
     ZunTimer completionTimer;
     TimerSlot timerSlots[128]; // Constructed before the player-wide clear.
-    PhotoAnmVmId focusVm;
+    AnmVmIdStorage focusVm;
     Float3 playerPosition;
     PhotoCameraState camera;
     f32 movementScale;

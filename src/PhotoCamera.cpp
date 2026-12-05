@@ -1,7 +1,7 @@
 #include "Background.hpp"
 #include "PhotoGamePlayer.hpp"
 #include "PhotoAnmComparisonEmission.hpp"
-#include "PhotoAnmCreateVmEmission.hpp"
+#include "AnmVmCreateEmission.hpp"
 #include "PhotoCameraBulletEmission.inl"
 #include "PhotoBulletManager.hpp"
 #include "PhotoEnemy.hpp"
@@ -19,7 +19,7 @@
 namespace th095
 {
 
-// These two calls consume a PhotoAnmCreateVmEmissionAdapter return directly.
+// These two calls consume a AnmVmCreateEmission return directly.
 // With canonical AnmVmId-by-value input, VC7 materializes that return before
 // PhotoToScreen and changes the target caller by 25 bytes.  This fieldless
 // adapter retains only the target's scalar input spelling; its link owner is
@@ -155,21 +155,21 @@ void PhotoCameraState::BeginCapture()
     this->modeTimer = 0;
     this->flags &= ~PHOTO_FLAG_TARGET_SOUND_PLAYED;
     this->vmIds[2] =
-        TH095_PHOTO_ANM_CREATE_VM(g_PhotoStage->anm, 0x18, 0);
+        TH095_ANM_CREATE_VM(g_PhotoStage->anm, 0x18, 0);
     this->vmIds[3] =
-        TH095_PHOTO_ANM_CREATE_VM(g_PhotoStage->anm, 0x19, 0);
+        TH095_ANM_CREATE_VM(g_PhotoStage->anm, 0x19, 0);
     this->vmIds[4] =
-        TH095_PHOTO_ANM_CREATE_VM(g_PhotoStage->anm, 0x1a, 0);
+        TH095_ANM_CREATE_VM(g_PhotoStage->anm, 0x1a, 0);
     this->vmIds[5] =
-        TH095_PHOTO_ANM_CREATE_VM(g_PhotoStage->anm, 0x1b, 0);
+        TH095_ANM_CREATE_VM(g_PhotoStage->anm, 0x1b, 0);
     this->vmIds[6] =
-        TH095_PHOTO_ANM_CREATE_VM(g_PhotoStage->anm, 0x1c, 0);
-    if (this->vmIds[9] != 0)
+        TH095_ANM_CREATE_VM(g_PhotoStage->anm, 0x1c, 0);
+    if (ReadStoredPhotoVmId(&this->vmIds[9]) != 0)
     {
         TH095_ECL_ANM_MARK_DELETE(this->vmIds[9].value);
         this->vmIds[9].value = PreservePhotoId(0);
     }
-    if (this->vmIds[10] != 0)
+    if (ReadStoredPhotoVmId(&this->vmIds[10]) != 0)
     {
         TH095_ECL_ANM_MARK_DELETE(this->vmIds[10].value);
         this->vmIds[10].value = PreservePhotoId(0);
@@ -773,7 +773,7 @@ void PhotoCameraState::UpdateCharge()
         f32 timerValue;
         f32 timerComparison;
         ZunTimer *timer;
-        PhotoAnmVmId effect;
+        AnmVmIdStorage effect;
     } locals;
 
     if (PHOTO_CAMERA_FOCUSED(this->flags) == 0)
@@ -956,15 +956,14 @@ static __forceinline void PhotoCameraModeTimerResetPhase(ZunTimer *timer)
     timer->previous = -999999;
 }
 
-static __forceinline i32 PhotoCameraVmIdIsZero(const PhotoAnmVmId *vm)
+static __forceinline i32 PhotoCameraVmIdIsZero(const AnmVmIdStorage *vm)
 {
     return vm->value == PhotoAnmVmIdValue(0).value;
 }
 
-static __forceinline void PhotoCameraClearVmId(PhotoAnmVmId *vm)
+static __forceinline void PhotoCameraClearVmId(AnmVmIdStorage *vm)
 {
-    PhotoAnmVmId clearedVm;
-    clearedVm = 0;
+    AnmVmIdStorage clearedVm = { 0 };
     *vm = clearedVm;
 }
 
@@ -1122,14 +1121,14 @@ updateCharge:
                         PhotoSoundPlayer()->PlaySoundByIdx(
                             SOUND_CHARGE_FULL, 0);
                     }
-                    if (camera->vmIds[10])
+                    if (ReadStoredPhotoVmId(&camera->vmIds[10]))
                     {
                         TH095_ECL_ANM_MARK_DELETE(camera->vmIds[10].value);
                         PhotoCameraClearVmId(&camera->vmIds[10]);
                     }
                     if (PhotoCameraVmIdIsZero(&camera->vmIds[9]))
                     {
-                        camera->vmIds[9] = TH095_PHOTO_ANM_CREATE_VM(
+                        camera->vmIds[9] = TH095_ANM_CREATE_VM(
                             g_PhotoStage->anm, 0x1f, 0);
                     }
                     camera->vmIds[0].SetInterrupt(2);
@@ -1161,14 +1160,14 @@ updateCharge:
                 if (((camera->flags >> 3) & 3) !=
                     PHOTO_CAMERA_CHARGE_UI_BELOW_FULL)
                 {
-                    if (camera->vmIds[9])
+                    if (ReadStoredPhotoVmId(&camera->vmIds[9]))
                     {
                         TH095_ECL_ANM_MARK_DELETE(camera->vmIds[9].value);
                         PhotoCameraClearVmId(&camera->vmIds[9]);
                     }
                     if (PhotoCameraVmIdIsZero(&camera->vmIds[10]))
                     {
-                        camera->vmIds[10] = TH095_PHOTO_ANM_CREATE_VM(
+                        camera->vmIds[10] = TH095_ANM_CREATE_VM(
                             g_PhotoStage->anm, 0x20, 0);
                     }
                     TH095_ECL_ANM_MANAGER->SetInterrupt(camera->vmIds[0].value, 3);
@@ -1325,7 +1324,7 @@ cameraActive:
                 }
                 Float3 effectPosition;
                 TH095_PHOTO_ANM_SET_CREATED_POSITION(
-                    TH095_PHOTO_ANM_CREATE_VM(
+                    TH095_ANM_CREATE_VM(
                         g_PhotoStage->anm, 0x21, 0).value,
                     PhotoToScreen(
                         &effectPosition,
@@ -1341,7 +1340,7 @@ cameraActive:
                 }
                 Float3 effectPosition;
                 TH095_PHOTO_ANM_SET_CREATED_POSITION(
-                    TH095_PHOTO_ANM_CREATE_VM(
+                    TH095_ANM_CREATE_VM(
                         g_PhotoStage->anm, 0x22, 0).value,
                     PhotoToScreen(
                         &effectPosition,
@@ -1365,7 +1364,7 @@ cameraActive:
 
     case PHOTO_CAMERA_DISABLED:
         camera->charge = 0.0f;
-        if (camera->vmIds[0])
+        if (ReadStoredPhotoVmId(&camera->vmIds[0]))
         {
             TH095_ECL_ANM_MANAGER->SetInterrupt(camera->vmIds[0].value, 1);
             TH095_ECL_ANM_MANAGER->SetInterrupt(camera->vmIds[1].value, 1);

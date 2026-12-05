@@ -3,7 +3,7 @@
 #include "SupervisorRuntime.hpp"
 #include "SceneData.hpp"
 #include "PhotoFront.hpp"
-#include "PhotoAnmCreateVmEmission.hpp"
+#include "AnmVmCreateEmission.hpp"
 #include "PhotoStage.hpp"
 #include "PhotoGamePlayer.hpp"
 #include "GameplayGlobals.hpp"
@@ -77,7 +77,7 @@ static __forceinline void PhotoFrontInitializeFirstVmPhase(PhotoFrontManager *fr
 
 i32 PhotoFrontManager::Initialize()
 {
-    PhotoAnmVmId vmIds[4];
+    AnmVmIdStorage vmIds[4];
 
     this->frontAnm = g_AnmManager->PreloadAnm(5, "front.anm");
     if (this->frontAnm == NULL)
@@ -93,10 +93,10 @@ i32 PhotoFrontManager::Initialize()
         return ZUN_ERROR;
     }
 
-    vmIds[0] = TH095_PHOTO_ANM_CREATE_VM(this->frontAnm, 0, 7);
-    vmIds[1] = TH095_PHOTO_ANM_CREATE_VM(this->frontAnm, 1, 7);
-    vmIds[2] = TH095_PHOTO_ANM_CREATE_VM(this->frontAnm, 2, 7);
-    vmIds[3] = TH095_PHOTO_ANM_CREATE_VM(this->frontAnm, 3, 7);
+    vmIds[0] = TH095_ANM_CREATE_VM(this->frontAnm, 0, 7);
+    vmIds[1] = TH095_ANM_CREATE_VM(this->frontAnm, 1, 7);
+    vmIds[2] = TH095_ANM_CREATE_VM(this->frontAnm, 2, 7);
+    vmIds[3] = TH095_ANM_CREATE_VM(this->frontAnm, 3, 7);
 
     if (g_Supervisor.flags.resultRestartActive != 0)
     {

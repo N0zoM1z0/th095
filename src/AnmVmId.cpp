@@ -1,5 +1,6 @@
 #include "AnmManager.hpp"
 #include "AnmVmId.hpp"
+#include "ecl/EclAnmHandleEmission.inl"
 
 namespace th095
 {
@@ -76,9 +77,9 @@ void AnmManager::MarkVmsForDeletion(AnmLoaded *anmFile)
     }
 }
 
-AnmVm *AnmVmId::GetVm()
+AnmVm *AnmVmIdStorage::GetVm()
 {
-    AnmVm *vm = g_AnmManager->GetVm(*this);
+    AnmVm *vm = TH095_ECL_ANM_GET_VM(this->value);
     if (vm == NULL)
     {
         this->value = 0;
@@ -86,9 +87,9 @@ AnmVm *AnmVmId::GetVm()
     return vm;
 }
 
-void AnmVmId::SetInterrupt(i32 interrupt)
+void AnmVmIdStorage::SetInterrupt(i32 interrupt)
 {
-    g_AnmManager->SetInterrupt(*this, interrupt);
+    TH095_ECL_ANM_MANAGER->SetInterrupt(this->value, interrupt);
 }
 
 void AnmVmId::SetSprite(i32 spriteIndex)

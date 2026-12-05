@@ -11,7 +11,7 @@
 #include "SceneData.hpp"
 #include "SupervisorViewportConfiguration.hpp"
 #include "ecl/EclAnmHandleEmission.inl"
-#include "ecl/EclWorldVmSpawnEmission.inl"
+#include "AnmVmCreateEmission.hpp"
 
 namespace th095
 {
@@ -1338,11 +1338,11 @@ void Background::StartSpellBackground()
 {
     this->spellBackgroundFrameCounter = 1;
     this->spellBackgroundVmIds[0] =
-        TH095_ECL_ANM_SPAWN_WORLD(
+        TH095_ANM_CREATE_WORLD_VM(
             g_PhotoEnemyManager->enemyAnm, 0, &Float3(0.0f, 0.0f, 0.0f));
 
     this->spellBackgroundVmIds[1] =
-        TH095_ECL_ANM_SPAWN_WORLD(
+        TH095_ANM_CREATE_WORLD_VM(
             g_PhotoEnemyManager->enemyAnm, 1, &Float3(0.0f, 0.0f, 0.0f));
 }
 

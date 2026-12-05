@@ -41,7 +41,7 @@ struct FrontEndController
     i8 specialDisplayStates[10];
     i8 currentDisplayState;
     u8 unknown0e93;
-    SceneAnmVmId previewTextVmIds[3];
+    AnmVmIdStorage previewTextVmIds[3];
     i32 previewTimer;
     u8 optionsSavedWindowed;
     u8 unknown0ea5[3];
@@ -54,7 +54,7 @@ struct FrontEndController
     char musicTrackDescriptions[32][8][64];
     AnmVmIdStorage musicVmStorage[40];
     u8 unknown60a0[0x60];
-    SceneAnmVmId transitionVm;
+    AnmVmIdStorage transitionVm;
     i32 musicTrackCount;
     i32 transitionReady;
     i32 state;

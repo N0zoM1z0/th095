@@ -113,8 +113,8 @@ th095::InitializeReplayResultScreen
 th095::InitializePhotoResultScreen
 th095::ResultScreen::OnUpdate
 th095::PhotoStage::FindBestShot
-th095::AnmVmId::GetVm
-th095::AnmVmId::SetInterrupt
+th095::AnmVmIdStorage::GetVm
+th095::AnmVmIdStorage::SetInterrupt
 th095::ResultScreen::OnDraw
 th095::ResultScreen::PrepareBestShot
 th095::UpdatePhotoResultScreen

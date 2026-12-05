@@ -22,7 +22,7 @@
 #include "../PhotoStageLayout.hpp"
 #include "../PhotoGamePlayer.hpp"
 #include "EclAnmHandleEmission.inl"
-#include "EclWorldVmSpawnEmission.inl"
+#include "../AnmVmCreateEmission.hpp"
 
 #define TH095_ECL_RESOLVE_FLOAT(enemy, operand) \
     (enemy)->ResolveFloat((operand).asFloat)

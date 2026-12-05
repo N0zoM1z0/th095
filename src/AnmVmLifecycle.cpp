@@ -178,9 +178,7 @@ AnmVmId AnmManager::AddVm(AnmVm *vm)
         this->nextVmId++;
     }
     vm->id = this->nextVmId;
-    // Copy the stored four-byte handle directly into the ABI return slot.
-    // A value-taking constructor introduces a second copy on VC7.1.
-    return *reinterpret_cast<const AnmVmId *>(&this->nextVmId);
+    return AnmVmId(this->nextVmId);
 }
 
 // FUNCTION: TH095 0x00444E00.

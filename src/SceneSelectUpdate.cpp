@@ -135,7 +135,7 @@ static __forceinline i32 SceneSelectPostTransitionGroupPhase(
 
 static __forceinline void SceneSelectClearPreviewVmPhase(FrontEndController *view)
 {
-    SceneAnmVmId clearedVmId = {0};
+    AnmVmIdStorage clearedVmId = {0};
     view->vmIds.values[0x82] = clearedVmId;
 }
 

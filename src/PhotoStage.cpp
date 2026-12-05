@@ -1,6 +1,6 @@
 #include "PhotoStage.hpp"
 #include "PhotoAnmComparisonEmission.hpp"
-#include "PhotoAnmCreateVmEmission.hpp"
+#include "AnmVmCreateEmission.hpp"
 #include "ecl/EclAnmHandleEmission.inl"
 #include "PhotoCardInfo.hpp"
 #include "PhotoFront.hpp"
@@ -449,7 +449,7 @@ static __forceinline f32 PhotoStageEntryXValue(i32 index)
     return value;
 }
 
-static __forceinline i32 PhotoStageEntryVmIsZero(const PhotoAnmVmId &id)
+static __forceinline i32 PhotoStageEntryVmIsZero(const AnmVmIdStorage &id)
 {
     return id.value == PhotoAnmVmIdValue(0).value;
 }
@@ -527,7 +527,7 @@ ChainCallbackResult PhotoStage::Update()
             entryPosition.y = 400.0f - (f32)(k % 5) * 80.0f;
             entryPosition.z = 0.0f;
             this->capture.entryVms[k] =
-                TH095_PHOTO_ANM_CREATE_SCREEN_VM(
+                TH095_ANM_CREATE_SCREEN_VM(
                     g_PhotoFrontManager->frontAnm, 12, &entryPosition);
         }
     }
@@ -650,13 +650,13 @@ ChainCallbackResult PhotoStage::Update()
             resultDrawBacking063.surface->UnlockRect();
             resultDrawBacking063.surface->Release();
 
-            if (this->capturedPhotoVms[this->capture.slot] != 0)
+            if (ReadStoredPhotoVmId(&this->capturedPhotoVms[this->capture.slot]) != 0)
             {
                 TH095_ECL_ANM_MARK_DELETE(
                     this->capturedPhotoVms[this->capture.slot].value);
             }
             this->capturedPhotoVms[this->capture.slot] =
-                TH095_PHOTO_ANM_CREATE_VM(this->anm, this->capture.slot * 2, 0);
+                TH095_ANM_CREATE_VM(this->anm, this->capture.slot * 2, 0);
 
             captureVm = TH095_ECL_ANM_GET_VM(
                 this->capturedPhotoVms[this->capture.slot].value);
@@ -834,7 +834,7 @@ ChainCallbackResult PhotoStage::Update()
                 Rotate(&frame35Position, &frame35Position, frame35Vm->rotation.z);
                 frame35Position += frame35Vm->position;
                 this->capture.entryVms[entryIndex] =
-                    TH095_PHOTO_ANM_CREATE_SCREEN_VM(
+                    TH095_ANM_CREATE_SCREEN_VM(
                     g_PhotoFrontManager->frontAnm, 10, &frame35Position);
                 frame35Position.y -= 6.0f;
                 g_PhotoFrontManager->frontAnm->CreateVmAtScreen(11, &frame35Position);

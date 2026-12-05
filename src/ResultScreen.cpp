@@ -546,10 +546,7 @@ void ResultScreen::PrepareBestShot()
         vm->spriteSize.x = vm->loadedSprite->uvEndX * 256.0f;
         vm->spriteSize.y = vm->loadedSprite->uvEndY * 256.0f;
 
-        // Pass the same trivial handle storage to the AnmVmId ABI directly.
-        // VC7.1 adds receiver temporaries through the PhotoAnmVmId methods.
-        reinterpret_cast<AnmVmId *>(
-            &g_PhotoStage->capturedPhotoVms[bestShot])->SetInterrupt(2);
+        g_PhotoStage->capturedPhotoVms[bestShot].SetInterrupt(2);
         PrepareBestShotCursorSetPhase(&this->photoCursor, bestShot);
 
         if (bestShot < ReadResultPhotoLimit(&g_PhotoPlayer->camera))
@@ -561,8 +558,7 @@ void ResultScreen::PrepareBestShot()
                  i < ReadResultPhotoLimit(&g_PhotoPlayer->camera);
                  i++)
             {
-                reinterpret_cast<AnmVmId *>(&g_PhotoStage->capturedPhotoVms[i])
-                    ->GetVm()->flagsWord |=
+                g_PhotoStage->capturedPhotoVms[i].GetVm()->flagsWord |=
                     ANM_VM_BYPASS_PHOTO_GAME_SUPPRESSION;
             }
         }
@@ -573,16 +569,13 @@ static __forceinline void ResultPhotoInterruptPreviousPhase(
     ResultScreen *resultScreen)
 {
     u8 compilerStorage[0x24];
-    reinterpret_cast<AnmVmId *>(
-        &g_PhotoStage->capturedPhotoVms[resultScreen->photoCursor.GetPrevious()])
-        ->SetInterrupt(3);
+    g_PhotoStage->capturedPhotoVms[resultScreen->photoCursor.GetPrevious()].SetInterrupt(3);
 }
 
 static __forceinline void ResultPhotoInterruptCurrentPhase(i32 photoIndex)
 {
     u8 compilerStorage[8];
-    reinterpret_cast<AnmVmId *>(
-        &g_PhotoStage->capturedPhotoVms[photoIndex])->SetInterrupt(2);
+    g_PhotoStage->capturedPhotoVms[photoIndex].SetInterrupt(2);
 }
 
 void __fastcall UpdatePhotoResultScreen(ResultScreen *resultScreen)

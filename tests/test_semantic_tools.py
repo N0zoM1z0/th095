@@ -818,7 +818,7 @@ class SemanticProtocolGuardTests(unittest.TestCase):
         owner = (ROOT / "src" / "FrontEndController.hpp").read_text(encoding="utf-8")
         with self.assertRaises(SystemExit):
             GUARD.check_front_end_transition_vm_owner(
-                owner.replace("SceneAnmVmId transitionVm;", "u8 unknown6100[4];", 1)
+                owner.replace("AnmVmIdStorage transitionVm;", "u8 unknown6100[4];", 1)
             )
 
     def test_scene_best_shot_guard_rejects_raw_access(self) -> None:

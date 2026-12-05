@@ -1,7 +1,7 @@
 #include "ControllerInputSlot.hpp"
 #include "PhotoGamePlayer.hpp"
 #include "PhotoAnmComparisonEmission.hpp"
-#include "PhotoAnmCreateVmEmission.hpp"
+#include "AnmVmCreateEmission.hpp"
 #include "Global.hpp"
 #include "PhotoStage.hpp"
 #include "PhotoBulletManager.hpp"
@@ -18,15 +18,14 @@ namespace th095
 
 PhotoPlayer *g_PhotoPlayer; // Retail 0x004C4E70
 
-static __forceinline i32 PhotoGameFocusVmIsZero(const PhotoAnmVmId *vm)
+static __forceinline i32 PhotoGameFocusVmIsZero(const AnmVmIdStorage *vm)
 {
     return vm->value == PhotoAnmVmIdValue(0).value;
 }
 
-static __forceinline void PhotoGameClearFocusVm(PhotoAnmVmId *vm)
+static __forceinline void PhotoGameClearFocusVm(AnmVmIdStorage *vm)
 {
-    PhotoAnmVmId clearedVm;
-    clearedVm = 0;
+    AnmVmIdStorage clearedVm = { 0 };
     *vm = clearedVm;
 }
 
@@ -53,9 +52,9 @@ static __forceinline void PhotoCameraInitializeViewfinderPhase(AnmVm *vm)
 void PhotoCameraState::Initialize()
 {
     memset(this, 0, sizeof(*this));
-    this->vmIds[0] = TH095_PHOTO_ANM_CREATE_VM(
+    this->vmIds[0] = TH095_ANM_CREATE_VM(
         g_PhotoStage->anm, 0x16, 0);
-    this->vmIds[1] = TH095_PHOTO_ANM_CREATE_VM(
+    this->vmIds[1] = TH095_ANM_CREATE_VM(
         g_PhotoStage->anm, 0x17, 0);
     this->viewfinderPosition = g_PhotoPlayer->playerPosition;
     this->viewfinderPosition.x = 0.0f;
@@ -424,7 +423,7 @@ i32 PhotoPlayer::UpdateMainState()
     {
         if (PhotoGameFocusVmIsZero(&this->focusVm))
         {
-            this->focusVm = TH095_PHOTO_ANM_CREATE_VM(
+            this->focusVm = TH095_ANM_CREATE_VM(
                 g_PhotoBulletManager->bulletAnm,
                 0x11f, 6);
         }
@@ -472,7 +471,7 @@ i32 PhotoPlayer::UpdateMainState()
     }
     else
     {
-        if (this->focusVm != 0)
+        if (ReadStoredPhotoVmId(&this->focusVm) != 0)
         {
             TH095_ECL_ANM_MANAGER->SetInterrupt(this->focusVm.value, 1);
             PhotoGameClearFocusVm(&this->focusVm);
@@ -560,7 +559,7 @@ i32 PhotoPlayer::UpdateMainState()
     this->photoTargetBoundsMax =
         this->playerPosition + this->photoTargetHalfSize;
 
-    if (this->focusVm != 0)
+    if (ReadStoredPhotoVmId(&this->focusVm) != 0)
     {
         PhotoToScreen(&screenPosition, &this->playerPosition);
         TH095_ECL_ANM_MANAGER->SetPosition(this->focusVm.value, &screenPosition);

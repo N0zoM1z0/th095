@@ -2,7 +2,7 @@
 
 #include "AnmManager.hpp"
 #include "Chain.hpp"
-#include "PhotoAnmVmId.hpp"
+#include "AnmVmId.hpp"
 #include "PhotoScoreBreakdown.hpp"
 
 #include <stddef.h>
@@ -12,7 +12,7 @@ namespace th095
 
 struct PhotoStageCapture
 {
-    PhotoAnmVmId entryVms[11];
+    AnmVmIdStorage entryVms[11];
     Float3 position;
     i32 width;
     i32 height;
@@ -76,7 +76,7 @@ struct PhotoStage
 {
     PhotoStageCapture capture;
     PhotoStageSlot slots[11];
-    PhotoAnmVmId capturedPhotoVms[11];
+    AnmVmIdStorage capturedPhotoVms[11];
     AnmVm displayVms[80];
     Float3 displayBoundary;
     f32 scoreMultiplier;

@@ -127,8 +127,7 @@ ChainCallbackResult PhotoGameTask::Update()
                  locals.i++)
             {
                 AnmManager::ExecuteScript(
-                    reinterpret_cast<AnmVmId *>(
-                        &g_PhotoStage->capturedPhotoVms[locals.i])->GetVm());
+                    g_PhotoStage->capturedPhotoVms[locals.i].GetVm());
             }
         }
         return CHAIN_CALLBACK_RESULT_BREAK;
@@ -148,8 +147,7 @@ ChainCallbackResult PhotoGameTask::Update()
              locals.j++)
         {
             AnmManager::ExecuteScript(
-                reinterpret_cast<AnmVmId *>(
-                    &g_PhotoStage->capturedPhotoVms[locals.j])->GetVm());
+                g_PhotoStage->capturedPhotoVms[locals.j].GetVm());
         }
         return CHAIN_CALLBACK_RESULT_BREAK;
     }

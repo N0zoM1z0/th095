@@ -602,7 +602,7 @@ def check_photo_bullet_owner() -> None:
     adapter_body = braced_body_after(
         camera_emission, adapter_start, "PhotoWorldVmEmissionAdapter"
     )
-    if "void CreateVmAtWorldInto(PhotoAnmVmId *output, i32 script, Float3 *position);" not in adapter_body:
+    if "void CreateVmAtWorldInto(AnmVmIdStorage *output, i32 script, Float3 *position);" not in adapter_body:
         fail("PhotoCamera bullet emission adapter lost its compiler-proved call ABI")
     for owner_token in (
         "unknown0000",
@@ -622,7 +622,7 @@ def check_photo_bullet_owner() -> None:
     required_camera_alias = (
         "/alternatename:"
         "?CreateVmAtWorldInto@PhotoWorldVmEmissionAdapter@th095@@"
-        "QAEXPAUPhotoAnmVmId@2@HPAUFloat3@2@@Z="
+        "QAEXPAUAnmVmIdStorage@2@HPAUFloat3@2@@Z="
         "?CreateVmAtWorld@AnmLoaded@th095@@"
         "QAE?AUAnmVmId@2@HPAUFloat3@2@@Z"
     )
@@ -689,7 +689,7 @@ def check_photo_bullet_owner() -> None:
         "?SetPhotoArea@Background@th095@@QAEXPBUFloat3@2@0@Z",
         "?CountNearbyTargets@PhotoBulletManager@th095@@QAEHPAUFloat3@2@M@Z",
         "?CapturePhotoTargets@PhotoBulletManager@th095@@QAEPAUPhotoBullet@2@PAUFloat3@2@0@Z",
-        "?CreateVmAtWorldInto@PhotoWorldVmEmissionAdapter@th095@@QAEXPAUPhotoAnmVmId@2@HPAUFloat3@2@@Z",
+        "?CreateVmAtWorldInto@PhotoWorldVmEmissionAdapter@th095@@QAEXPAUAnmVmIdStorage@2@HPAUFloat3@2@@Z",
         "?CalculatePhotoScore@PhotoCameraState@th095@@QAEHPAUPhotoBullet@2@PAUPhotoScoreBreakdown@2@HH@Z",
     )
     for symbol in required_manifest:
@@ -2354,15 +2354,15 @@ def check_front_end_transition_vm_owner(owner_text: str | None = None) -> None:
     )
     table = source_without_comments((SRC / "SceneMenuVmIds.hpp").read_text(encoding="utf-8"))
     for marker in (
-        "SceneAnmVmIdArray vmIds;", "SceneAnmVmId previewTextVmIds[3];",
-        "SceneAnmVmId transitionVm;", "offsetof(FrontEndController, vmIds) == 0xbf4",
+        "SceneAnmVmIdArray vmIds;", "AnmVmIdStorage previewTextVmIds[3];",
+        "AnmVmIdStorage transitionVm;", "offsetof(FrontEndController, vmIds) == 0xbf4",
         "offsetof(FrontEndController, ownedMissionMessageData)",
         "offsetof(FrontEndController, previewTextVmIds) == 0xe94",
         "offsetof(FrontEndController, transitionVm) == 0x6100",
     ):
         if marker not in header:
             fail(f"FrontEnd controller lost menu VM storage: {marker}")
-    if "COUNT = 0x9a" not in table or "SceneAnmVmId values[COUNT];" not in table:
+    if "COUNT = 0x9a" not in table or "AnmVmIdStorage values[COUNT];" not in table:
         fail("the menu VM table no longer ends before the mission data pointer")
     if any(token in table for token in PROFILE_NAMES):
         fail("the menu VM table became profile-selected")
@@ -3656,48 +3656,32 @@ def check_photo_card_info_owner() -> None:
 def check_photo_camera_state_owner() -> None:
     header_path = SRC / "PhotoCamera.hpp"
     header = header_path.read_text(encoding="utf-8")
-    handle = (SRC / "PhotoAnmVmId.hpp").read_text(encoding="utf-8")
-    if '#include "PhotoAnmVmId.hpp"' not in header:
-        fail("PhotoCamera lost the shared Photo ANM handle")
-    handle_start = handle.index("struct PhotoAnmVmId\n")
-    handle_body = braced_body_after(handle, handle_start, "PhotoAnmVmId")
-    if "TH095_MATCH_EXACT" in handle_body or "DIFFBUILD" in handle_body:
-        fail("PhotoAnmVmId storage must be profile-independent")
-    required_handle = (
-        "i32 value;",
-        "operator AnmVmId() const",
-        "PhotoAnmVmId &operator=(AnmVmId id)",
-        'reinterpret_cast<AnmVmId *>(this)->GetVm()',
-        'reinterpret_cast<AnmVmId *>(this)->SetInterrupt(interrupt)',
-        "sizeof(PhotoAnmVmId) == 4",
-        "offsetof(PhotoAnmVmId, value) == 0x0",
-    )
-    for fact in required_handle:
-        if fact not in handle:
-            fail(f"shared Photo ANM handle lost fact: {fact}")
-    if re.search(r"\bPhotoAnmVmId\s*\(\s*\)", handle_body):
-        fail("PhotoAnmVmId must remain trivial default-construction storage")
-    if "typedef AnmVmId PhotoAnmVmId;" in handle:
-        fail("PhotoCamera restored constructor-bearing AnmVmId storage")
+    handle = (SRC / "AnmVmId.hpp").read_text(encoding="utf-8")
+    handle_start = handle.index("struct AnmVmIdStorage")
+    handle_body = braced_body_after(handle, handle_start, "AnmVmIdStorage")
+    if re.search(r"\bAnmVmIdStorage\s*\(", handle_body):
+        fail("AnmVmIdStorage must remain constructor-free")
+    if "sizeof(AnmVmIdStorage) == 4" not in handle:
+        fail("Stored ANM handles must have a four-byte layout")
 
     player = (SRC / "PhotoGamePlayer.hpp").read_text(encoding="utf-8")
     if "AnmLoaded *effectAnm;" not in player:
         fail("PlayerInf must store the canonical loaded ANM pointer")
     for owner in (header, player):
-        if "PhotoAnmLoadedView" in owner or '#include "PhotoAnmCreateVmEmission.hpp"' in owner:
+        if "PhotoAnmLoadedView" in owner or '#include "AnmVmCreateEmission.hpp"' in owner:
             fail("Photo owner headers must not expose ANM proxies or emission declarations")
-    for filename in ("PhotoCamera.cpp", "PhotoGame.cpp", "PhotoFront.cpp"):
+    for filename in ("PhotoCamera.cpp", "PhotoGame.cpp", "PhotoFront.cpp", "PhotoStage.cpp"):
         caller = (SRC / filename).read_text(encoding="utf-8")
-        if '#include "PhotoAnmCreateVmEmission.hpp"' not in caller:
+        if '#include "AnmVmCreateEmission.hpp"' not in caller:
             fail(f"{filename} lost its direct CreateVm emission include")
-    emission = (SRC / "PhotoAnmCreateVmEmission.hpp").read_text(encoding="utf-8")
-    adapter_start = emission.index("struct PhotoAnmCreateVmEmissionAdapter")
+    emission = (SRC / "AnmVmCreateEmission.hpp").read_text(encoding="utf-8")
+    adapter_start = emission.index("struct AnmVmCreateEmission")
     adapter_body = braced_body_after(
-        emission, adapter_start, "PhotoAnmCreateVmEmissionAdapter"
+        emission, adapter_start, "AnmVmCreateEmission"
     )
     if "TH095_MATCH_EXACT" in emission or "DIFFBUILD" in emission:
         fail("Photo CreateVm emission adapter must be profile-independent")
-    if "PhotoAnmVmId CreateVm(i32 scriptIndex, i32 renderMode);" not in adapter_body:
+    if "AnmVmIdStorage CreateVm(i32 scriptIndex, i32 renderMode);" not in adapter_body:
         fail("Photo CreateVm emission adapter lost its compiler-proved return ABI")
     for field in (
         "anmIdx;",
@@ -3710,12 +3694,12 @@ def check_photo_camera_state_owner() -> None:
     ):
         if field in adapter_body:
             fail(f"Photo CreateVm emission adapter gained owner storage: {field}")
-    if "#define TH095_PHOTO_ANM_CREATE_VM" not in emission:
+    if "#define TH095_ANM_CREATE_VM" not in emission:
         fail("Photo CreateVm calls lost the named emission boundary")
     required_alias = (
         "/alternatename:"
-        "?CreateVm@PhotoAnmCreateVmEmissionAdapter@th095@@"
-        "QAE?AUPhotoAnmVmId@2@HH@Z="
+        "?CreateVm@AnmVmCreateEmission@th095@@"
+        "QAE?AUAnmVmIdStorage@2@HH@Z="
         "?CreateVm@AnmLoaded@th095@@QAE?AUAnmVmId@2@HH@Z"
     )
     if required_alias not in emission:
@@ -3734,7 +3718,7 @@ def check_photo_camera_state_owner() -> None:
     )
     required_layout = (
         "PhotoCameraMode mode;",
-        "PhotoAnmVmId vmIds[11];",
+        "AnmVmIdStorage vmIds[11];",
         "u32 flags;",
         "u32 alternateCapture : 1;",
         "u32 focused : 1;",
@@ -3773,7 +3757,7 @@ def check_photo_camera_state_owner() -> None:
     for fact in required_source:
         if fact not in source:
             fail(f"PhotoCamera shared state protocol lost fact: {fact}")
-    if source.count("TH095_PHOTO_ANM_CREATE_VM(") != 9:
+    if source.count("TH095_ANM_CREATE_VM(") != 9:
         fail("PhotoCamera CreateVm calls escaped the narrow emission boundary")
 
     for retired in (
@@ -3858,7 +3842,7 @@ def check_photo_camera_state_owner() -> None:
         if retired in manifest:
             fail(f"PhotoCamera manifest restored proxy ABI: {retired}")
     required_manifest = (
-        "?CreateVm@PhotoAnmCreateVmEmissionAdapter@th095@@",
+        "?CreateVm@AnmVmCreateEmission@th095@@",
         "?SetSprite@AnmLoaded@th095@@",
         "?SetAndExecuteScript@AnmLoaded@th095@@",
         "?InitializeVm@AnmLoaded@th095@@",
@@ -3886,7 +3870,7 @@ def check_photo_camera_state_owner() -> None:
     game = (SRC / "PhotoGame.cpp").read_text(encoding="utf-8")
     if "this->chargeUiState = PHOTO_CAMERA_CHARGE_UI_INITIAL;" not in game:
         fail("PhotoCamera initialization lost the named charge UI initial state")
-    if game.count("TH095_PHOTO_ANM_CREATE_VM(") != 3:
+    if game.count("TH095_ANM_CREATE_VM(") != 3:
         fail("PhotoGame CreateVm calls escaped the emission boundary")
 
 

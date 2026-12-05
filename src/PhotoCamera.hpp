@@ -2,7 +2,7 @@
 #define TH095_PHOTO_CAMERA_HPP
 
 #include "AnmManager.hpp"
-#include "PhotoAnmVmId.hpp"
+#include "AnmVmId.hpp"
 #include "PhotoCameraMode.hpp"
 #include "PhotoScoreBreakdown.hpp"
 
@@ -24,7 +24,7 @@ struct PhotoCameraState
 {
     PhotoCameraMode mode;             // +0x000
     Float3 cameraOffset;              // +0x004
-    PhotoAnmVmId vmIds[11];           // +0x010
+    AnmVmIdStorage vmIds[11];           // +0x010
     AnmVm viewfinderVms[4];           // +0x03c
     f32 trackingRadius;               // +0xb6c
     f32 trackingAngle;                // +0xb70
