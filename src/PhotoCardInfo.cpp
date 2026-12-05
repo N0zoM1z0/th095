@@ -98,12 +98,12 @@ PhotoCardInfo *__fastcall PhotoCardInfo::Create(char *encodedText)
 
     elem = g_Chain.CreateElem(PhotoCardInfo::OnUpdate);
     elem->arg = cardInfo;
-    g_Chain.AddToCalcChain(elem, 0x10);
+    g_Chain.AddToCalcChain(elem, CHAIN_CALC_PHOTO_CARD);
     cardInfo->calcChain = elem;
 
     elem = g_Chain.CreateElem(PhotoCardInfo::OnDraw);
     elem->arg = cardInfo;
-    g_Chain.AddToDrawChain(elem, 0x13);
+    g_Chain.AddToDrawChain(elem, CHAIN_DRAW_PHOTO_CARD);
     cardInfo->drawChain = elem;
     return cardInfo;
 

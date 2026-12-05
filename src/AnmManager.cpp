@@ -952,43 +952,43 @@ AnmManager::AnmManager()
 
     elem = g_Chain.CreateElem(AnmManager::OnUpdate);
     elem->arg = this;
-    g_Chain.AddToCalcChain(elem, 9);
+    g_Chain.AddToCalcChain(elem, CHAIN_CALC_ANM);
 
     elem = g_Chain.CreateElem(AnmManager::DrawLayer0);
     elem->arg = this;
-    g_Chain.AddToDrawChain(elem, 5);
+    g_Chain.AddToDrawChain(elem, CHAIN_DRAW_ANM_LAYER_0);
 
     elem = g_Chain.CreateElem(AnmManager::DrawLayer1);
     elem->arg = this;
-    g_Chain.AddToDrawChain(elem, 7);
+    g_Chain.AddToDrawChain(elem, CHAIN_DRAW_ANM_LAYER_1);
 
     elem = g_Chain.CreateElem(AnmManager::DrawLayer2);
     elem->arg = this;
-    g_Chain.AddToDrawChain(elem, 8);
+    g_Chain.AddToDrawChain(elem, CHAIN_DRAW_ANM_LAYER_2);
 
     elem = g_Chain.CreateElem(AnmManager::DrawLayer3);
     elem->arg = this;
-    g_Chain.AddToDrawChain(elem, 9);
+    g_Chain.AddToDrawChain(elem, CHAIN_DRAW_ANM_LAYER_3);
 
     elem = g_Chain.CreateElem(AnmManager::DrawLayer4);
     elem->arg = this;
-    g_Chain.AddToDrawChain(elem, 0xc);
+    g_Chain.AddToDrawChain(elem, CHAIN_DRAW_ANM_LAYER_4);
 
     elem = g_Chain.CreateElem(AnmManager::DrawLayer5);
     elem->arg = this;
-    g_Chain.AddToDrawChain(elem, 0xf);
+    g_Chain.AddToDrawChain(elem, CHAIN_DRAW_ANM_LAYER_5);
 
     elem = g_Chain.CreateElem(AnmManager::DrawLayer6);
     elem->arg = this;
-    g_Chain.AddToDrawChain(elem, 0x11);
+    g_Chain.AddToDrawChain(elem, CHAIN_DRAW_ANM_LAYER_6);
 
     elem = g_Chain.CreateElem(AnmManager::DrawLayer7);
     elem->arg = this;
-    g_Chain.AddToDrawChain(elem, 0x18);
+    g_Chain.AddToDrawChain(elem, CHAIN_DRAW_ANM_LAYER_7);
 
     elem = g_Chain.CreateElem(AnmManager::DrawLayer8);
     elem->arg = this;
-    g_Chain.AddToDrawChain(elem, 0x19);
+    g_Chain.AddToDrawChain(elem, CHAIN_DRAW_ANM_LAYER_8);
 }
 
 AnmManager::~AnmManager()

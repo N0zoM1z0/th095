@@ -378,12 +378,12 @@ ReplayManager *ReplayManager::Create(i32 mode, char *path)
 
     elem = g_Chain.CreateElem((ChainCallback)ReplayManager::OnUpdate);
     elem->arg = replayManager;
-    g_Chain.AddToCalcChain(elem, 7);
+    g_Chain.AddToCalcChain(elem, CHAIN_CALC_REPLAY);
     replayManager->calcChain = elem;
 
     elem = g_Chain.CreateElem((ChainCallback)ReplayManager::OnDraw);
     elem->arg = replayManager;
-    g_Chain.AddToDrawChain(elem, 3);
+    g_Chain.AddToDrawChain(elem, CHAIN_DRAW_REPLAY);
     replayManager->drawChain = elem;
     return replayManager;
 

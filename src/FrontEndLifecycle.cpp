@@ -210,12 +210,12 @@ FrontEndController *__fastcall FrontEndController::Create(FrontEndEntryMode mode
 
     elem = g_Chain.CreateElem(FrontEndController::OnUpdate);
     elem->arg = controller;
-    g_Chain.AddToCalcChain(elem, 4);
+    g_Chain.AddToCalcChain(elem, CHAIN_CALC_FRONT_END);
     controller->calcChain = elem;
 
     elem = g_Chain.CreateElem(FrontEndController::OnDraw);
     elem->arg = controller;
-    g_Chain.AddToDrawChain(elem, 1);
+    g_Chain.AddToDrawChain(elem, CHAIN_DRAW_FRONT_END);
     controller->drawChain = elem;
 
     g_Supervisor.StartReplayScan(

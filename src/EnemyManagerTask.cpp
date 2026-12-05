@@ -27,12 +27,12 @@ PhotoEnemyManager *PhotoEnemyManager::Create()
 
     locals.elem = g_Chain.CreateElem(PhotoEnemyManager::OnTaskUpdate);
     locals.elem->arg = locals.manager;
-    g_Chain.AddToCalcChain(locals.elem, 0x0c);
+    g_Chain.AddToCalcChain(locals.elem, CHAIN_CALC_ENEMY);
     locals.manager->calcChain = locals.elem;
 
     locals.elem = g_Chain.CreateElem(PhotoEnemyManager::OnTaskDraw);
     locals.elem->arg = locals.manager;
-    g_Chain.AddToDrawChain(locals.elem, 0x0a);
+    g_Chain.AddToDrawChain(locals.elem, CHAIN_DRAW_ENEMY);
     locals.manager->drawChain = locals.elem;
     return locals.manager;
 

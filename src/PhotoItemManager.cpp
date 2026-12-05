@@ -67,12 +67,12 @@ PhotoItemManager *PhotoItemManager::Create()
 
     locals.elem = g_Chain.CreateElem(PhotoItemManager::OnUpdate);
     locals.elem->arg = locals.manager;
-    g_Chain.AddToCalcChain(locals.elem, 0xf);
+    g_Chain.AddToCalcChain(locals.elem, CHAIN_CALC_ITEM);
     locals.manager->calcChain = locals.elem;
 
     locals.elem = g_Chain.CreateElem(PhotoItemManager::OnDraw);
     locals.elem->arg = locals.manager;
-    g_Chain.AddToDrawChain(locals.elem, 0x10);
+    g_Chain.AddToDrawChain(locals.elem, CHAIN_DRAW_ITEM);
     locals.manager->drawChain = locals.elem;
     return locals.manager;
 

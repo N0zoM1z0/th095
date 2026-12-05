@@ -148,12 +148,12 @@ PhotoStage *PhotoStage::Create()
 
     locals.chain = g_Chain.CreateElem(PhotoStage::OnUpdate);
     locals.chain->arg = locals.manager;
-    g_Chain.AddToCalcChain(locals.chain, 8);
+    g_Chain.AddToCalcChain(locals.chain, CHAIN_CALC_PHOTO_STAGE);
     locals.manager->calcChain = locals.chain;
 
     locals.chain = g_Chain.CreateElem(PhotoStage::OnDraw);
     locals.chain->arg = locals.manager;
-    g_Chain.AddToDrawChain(locals.chain, 0x1a);
+    g_Chain.AddToDrawChain(locals.chain, CHAIN_DRAW_PHOTO_STAGE);
     locals.manager->drawChain = locals.chain;
     return locals.manager;
 

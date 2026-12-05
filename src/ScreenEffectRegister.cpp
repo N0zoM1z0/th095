@@ -83,7 +83,7 @@ ScreenEffect *ScreenEffect::RegisterChain(
     screenEffect->rawParameter1 = secondaryParameter;
     screenEffect->rawParameter2 = tertiaryParameter;
 
-    if (g_Chain.AddToCalcChain(calcChain, 2) != 0)
+    if (g_Chain.AddToCalcChain(calcChain, CHAIN_CALC_SCREEN_EFFECT) != 0)
         return NULL;
 
     if (drawChain != NULL)

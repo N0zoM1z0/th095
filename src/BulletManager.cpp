@@ -145,12 +145,12 @@ PhotoBulletManager *__fastcall PhotoBulletManager::Create()
 
     locals.elem = g_Chain.CreateElem(PhotoBulletManager::OnUpdate);
     locals.elem->arg = locals.manager;
-    g_Chain.AddToCalcChain(locals.elem, 0x0e);
+    g_Chain.AddToCalcChain(locals.elem, CHAIN_CALC_BULLET);
     locals.manager->calcChain = locals.elem;
 
     locals.elem = g_Chain.CreateElem(PhotoBulletManager::OnDraw);
     locals.elem->arg = locals.manager;
-    g_Chain.AddToDrawChain(locals.elem, 0x0e);
+    g_Chain.AddToDrawChain(locals.elem, CHAIN_DRAW_BULLET);
     locals.manager->drawChain = locals.elem;
     return locals.manager;
 

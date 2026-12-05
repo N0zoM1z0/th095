@@ -820,13 +820,13 @@ PhotoEffectManager *PhotoEffectManager::Create()
     elem = g_Chain.CreateElem(
         reinterpret_cast<ChainCallback>(PhotoEffectManager::OnUpdate));
     elem->arg = manager;
-    g_Chain.AddToCalcChain(elem, 0xd);
+    g_Chain.AddToCalcChain(elem, CHAIN_CALC_PHOTO_EFFECT);
     manager->calcChain = elem;
 
     elem = g_Chain.CreateElem(
         reinterpret_cast<ChainCallback>(PhotoEffectManager::OnDraw));
     elem->arg = manager;
-    g_Chain.AddToDrawChain(elem, 0xd);
+    g_Chain.AddToDrawChain(elem, CHAIN_DRAW_PHOTO_EFFECT);
     manager->drawChain = elem;
     return manager;
 

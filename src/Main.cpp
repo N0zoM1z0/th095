@@ -961,21 +961,21 @@ i32 Supervisor::RegisterChain()
     elem->addedCallback = (ChainLifetimeCallback)Supervisor::AddedCallback;
     elem->deletedCallback = (ChainLifetimeCallback)Supervisor::DeletedCallback;
 
-    i32 result = g_Chain.AddToCalcChain(elem, 0);
+    i32 result = g_Chain.AddToCalcChain(elem, CHAIN_CALC_SUPERVISOR);
     if (result != 0)
         return result;
 
     elem = g_Chain.CreateElem((ChainCallback)Supervisor::OnDraw2);
     elem->arg = supervisor;
-    g_Chain.AddToDrawChain(elem, 0);
+    g_Chain.AddToDrawChain(elem, CHAIN_DRAW_SUPERVISOR);
 
     elem = g_Chain.CreateElem((ChainCallback)Supervisor::DrawFpsCounter);
     elem->arg = supervisor;
-    g_Chain.AddToDrawChain(elem, 0x17);
+    g_Chain.AddToDrawChain(elem, CHAIN_DRAW_FPS_COUNTER);
 
     elem = g_Chain.CreateElem((ChainCallback)Supervisor::FinalizeFrame);
     elem->arg = supervisor;
-    g_Chain.AddToDrawChain(elem, 0x1e);
+    g_Chain.AddToDrawChain(elem, CHAIN_DRAW_FINALIZE_FRAME);
     return 0;
 }
 #undef elem

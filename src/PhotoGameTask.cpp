@@ -276,12 +276,12 @@ PhotoGameTask *PhotoGameTask::Create(ReplayManagerMode replayMode)
 
     locals.elem = g_Chain.CreateElem(PhotoGameTask::OnUpdate);
     locals.elem->arg = locals.task;
-    g_Chain.AddToCalcChain(locals.elem, 6);
+    g_Chain.AddToCalcChain(locals.elem, CHAIN_CALC_PHOTO_GAME_TASK);
     locals.task->calcChain = locals.elem;
 
     locals.elem = g_Chain.CreateElem(PhotoGameTask::OnDraw);
     locals.elem->arg = locals.task;
-    g_Chain.AddToDrawChain(locals.elem, 2);
+    g_Chain.AddToDrawChain(locals.elem, CHAIN_DRAW_PHOTO_GAME_TASK);
     locals.task->drawChain = locals.elem;
 
     g_Supervisor.StartReplayScan(PhotoGameTask::Load, NULL);

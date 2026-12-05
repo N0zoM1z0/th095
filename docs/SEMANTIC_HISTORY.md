@@ -22270,3 +22270,19 @@ every mapped section and all ten callback addresses. The 171-case Win32 shake
 client passed actual Chain dispatch and the layer-six result check. MinGW i686
 compiled the dispatcher and the previously rejected callers and emits the ECX
 argument/EAX result exchange. Evidence: `.analysis/chain-anm-result/`.
+
+### SEM-611 — name TH095 Chain registration priorities
+
+The 46 fixed insertions into the retail calc and draw lists now use TH095
+priority names. The remaining insertion, for ScreenEffect draw jobs,
+forwards its parameter. Both callers pass 29; only the PhotoStage arcade
+pulse creates a draw job. The ECL shake envelope creates a calc job at 2.
+The old unused TH08 priorities have been removed. Calc and draw remain
+separate domains, and the insertion methods still accept integers.
+
+The target `.text` call scan and the 47 relocation-backed registrations
+agree. The scoped domain guard rejects changed or missing named values.
+All 646 exact units in the header closure passed after verifying the
+destinations of 841 renumbered private labels. Both normal link orders
+retained code and data, and the 171-case shake client passed actual
+priority traversal. Evidence: `.analysis/chain-priorities/`.

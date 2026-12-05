@@ -267,19 +267,19 @@ Background *Background::Create()
     chain = g_Chain.CreateElem(
         reinterpret_cast<ChainCallback>(Background::OnUpdate));
     chain->arg = background;
-    g_Chain.AddToCalcChain(chain, 10);
+    g_Chain.AddToCalcChain(chain, CHAIN_CALC_BACKGROUND);
     background->calcChain = chain;
 
     chain = g_Chain.CreateElem(
         reinterpret_cast<ChainCallback>(Background::OnDrawHighPrio));
     chain->arg = background;
-    g_Chain.AddToDrawChain(chain, 4);
+    g_Chain.AddToDrawChain(chain, CHAIN_DRAW_BACKGROUND_HIGH);
     background->drawHighChain = chain;
 
     chain = g_Chain.CreateElem(
         reinterpret_cast<ChainCallback>(Background::OnDrawLowPrio));
     chain->arg = background;
-    g_Chain.AddToDrawChain(chain, 6);
+    g_Chain.AddToDrawChain(chain, CHAIN_DRAW_BACKGROUND_LOW);
     background->drawLowChain = chain;
     return background;
 

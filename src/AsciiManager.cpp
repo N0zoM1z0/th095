@@ -14,9 +14,6 @@ enum
 {
     ASCII_TEXT_ANM_SLOT = 1,
     ASCII_CAPTURE_ANM_SLOT = 3,
-    ASCII_CALC_PRIORITY = 1,
-    ASCII_DRAW_HIGH_PRIORITY = 0x15,
-    ASCII_DRAW_LOW_PRIORITY = 0x1c,
 };
 
 DIFFABLE_STATIC(AsciiManager, g_AsciiManager);
@@ -126,7 +123,7 @@ ZunResult AsciiManager::RegisterChain()
     g_AsciiManagerCalcChain.addedCallback = AsciiManager::AddedCallback;
     g_AsciiManagerCalcChain.deletedCallback = AsciiManager::DeletedCallback;
     g_AsciiManagerCalcChain.arg = ascii;
-    if (g_Chain.AddToCalcChain(&g_AsciiManagerCalcChain, ASCII_CALC_PRIORITY) != ZUN_SUCCESS)
+    if (g_Chain.AddToCalcChain(&g_AsciiManagerCalcChain, CHAIN_CALC_ASCII) != ZUN_SUCCESS)
     {
         return ZUN_ERROR;
     }
@@ -135,13 +132,13 @@ ZunResult AsciiManager::RegisterChain()
     g_AsciiManagerDrawChainLowPrio.addedCallback = NULL;
     g_AsciiManagerDrawChainLowPrio.deletedCallback = NULL;
     g_AsciiManagerDrawChainLowPrio.arg = ascii;
-    g_Chain.AddToDrawChain(&g_AsciiManagerDrawChainLowPrio, ASCII_DRAW_LOW_PRIORITY);
+    g_Chain.AddToDrawChain(&g_AsciiManagerDrawChainLowPrio, CHAIN_DRAW_ASCII_LOW);
 
     g_AsciiManagerDrawChainHighPrio.callback = AsciiManager::OnDrawHighPrio;
     g_AsciiManagerDrawChainHighPrio.addedCallback = NULL;
     g_AsciiManagerDrawChainHighPrio.deletedCallback = NULL;
     g_AsciiManagerDrawChainHighPrio.arg = ascii;
-    g_Chain.AddToDrawChain(&g_AsciiManagerDrawChainHighPrio, ASCII_DRAW_HIGH_PRIORITY);
+    g_Chain.AddToDrawChain(&g_AsciiManagerDrawChainHighPrio, CHAIN_DRAW_ASCII_HIGH);
     return ZUN_SUCCESS;
 }
 

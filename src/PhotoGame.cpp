@@ -196,17 +196,17 @@ PhotoPlayer *PhotoPlayer::Create()
 
     locals.elem = g_Chain.CreateElem(PhotoPlayer::OnUpdate);
     locals.elem->arg = locals.player;
-    g_Chain.AddToCalcChain(locals.elem, 0xb);
+    g_Chain.AddToCalcChain(locals.elem, CHAIN_CALC_PLAYER);
     locals.player->calcChain = locals.elem;
 
     locals.elem = g_Chain.CreateElem(PhotoPlayer::OnDrawPlayer);
     locals.elem->arg = locals.player;
-    g_Chain.AddToDrawChain(locals.elem, 0xb);
+    g_Chain.AddToDrawChain(locals.elem, CHAIN_DRAW_PLAYER);
     locals.player->drawPlayerChain = locals.elem;
 
     locals.elem = g_Chain.CreateElem(PhotoPlayer::OnDrawCamera);
     locals.elem->arg = locals.player;
-    g_Chain.AddToDrawChain(locals.elem, 0x12);
+    g_Chain.AddToDrawChain(locals.elem, CHAIN_DRAW_CAMERA);
     locals.player->drawCameraChain = locals.elem;
     return locals.player;
 

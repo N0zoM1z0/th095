@@ -141,12 +141,12 @@ PhotoFrontManager *PhotoFrontManager::Create()
 
     locals.elem = g_Chain.CreateElem(PhotoFrontManager::OnUpdate);
     locals.elem->arg = locals.front;
-    g_Chain.AddToCalcChain(locals.elem, 0x11);
+    g_Chain.AddToCalcChain(locals.elem, CHAIN_CALC_PHOTO_FRONT);
     locals.front->calcChain = locals.elem;
 
     locals.elem = g_Chain.CreateElem(PhotoFrontManager::OnDraw);
     locals.elem->arg = locals.front;
-    g_Chain.AddToDrawChain(locals.elem, 0x14);
+    g_Chain.AddToDrawChain(locals.elem, CHAIN_DRAW_PHOTO_FRONT);
     locals.front->drawChain = locals.elem;
     return locals.front;
 

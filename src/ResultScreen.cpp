@@ -208,13 +208,13 @@ ResultScreen *ResultScreen::Create()
     elem = g_Chain.CreateElem(
         reinterpret_cast<ChainCallback>(ResultScreen::OnUpdate));
     elem->arg = resultScreen;
-    g_Chain.AddToCalcChain(elem, 5);
+    g_Chain.AddToCalcChain(elem, CHAIN_CALC_RESULT_SCREEN);
     resultScreen->calcChain = elem;
 
     elem = g_Chain.CreateElem(
         reinterpret_cast<ChainCallback>(ResultScreen::OnDraw));
     elem->arg = resultScreen;
-    g_Chain.AddToDrawChain(elem, 0x1b);
+    g_Chain.AddToDrawChain(elem, CHAIN_DRAW_RESULT_SCREEN);
     resultScreen->drawChain = elem;
     return resultScreen;
 

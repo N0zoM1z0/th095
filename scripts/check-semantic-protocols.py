@@ -4172,6 +4172,18 @@ def check_photo_rotating_laser_packet() -> None:
 
 def check_small_closed_domains() -> None:
     explicit_enum(
+        SRC / "Chain.hpp",
+        "ChainCalcPriority",
+        "CHAIN_CALC_",
+        [priority for priority in range(18) if priority != 3],
+    )
+    explicit_enum(
+        SRC / "Chain.hpp",
+        "ChainDrawPriority",
+        "CHAIN_DRAW_",
+        [priority for priority in range(31) if priority != 22],
+    )
+    explicit_enum(
         SRC / "PhotoCardInfo.hpp",
         "PhotoCardInfoState",
         "PHOTO_CARD_INFO_STATE_",
@@ -4667,7 +4679,7 @@ def main() -> int:
     print("  ECL resolvers: four compact-enemy entry points in both profiles")
     print("  straight photo effect: one profile-independent 0x28-byte packet owner")
     print("  rotating photo effect: one profile-independent 0x48-byte packet owner")
-    print("  Replay manager, color mode, and viewport domains: explicit")
+    print("  Chain priorities, replay manager, color mode, and viewport domains: explicit")
     return 0
 
 

@@ -109,7 +109,7 @@ void __fastcall DispatchContextValues(
         enemy->activeEclContext->scriptState.intVariables[1],
         enemy->activeEclContext->scriptState.intVariables[2],
         enemy->activeEclContext->scriptState.intVariables[3],
-        29);
+        CHAIN_DRAW_SCREEN_EFFECT);
 }
 
 // ECL extended callback table entry 11 @ 0x00413F90.
