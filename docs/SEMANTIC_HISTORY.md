@@ -22229,3 +22229,21 @@ change. Both normal link orders retained every mapped section. The Win32
 viewport client passed 96 owner/SDK cases, five stage-camera handoffs and 64
 projection/boundary cases. Both modified objects compile under MinGW i686.
 Evidence: `.analysis/d3d-look-at-cxx98/`.
+
+### SEM-609 — scope the stage draw and spell VM inputs
+
+`Background::RenderObjects @ 0x00402F60` now leaves the draw scope before
+advancing to the next instance, so neither skip jumps across an initializer.
+`stageObject` and `objectInstruction` name the two traversal cursors without
+moving their VC7.1 stack homes. The `instruction` spelling changed 20
+compared bytes. The existing opcode emission workspace is unchanged.
+
+`StartSpellBackground @ 0x00404A30` passes two zero-valued temporary origins
+through standard reference binding. The legacy mutable parameter is only read
+via `PhotoToScreen`; neither temporary escapes its call. Named locals, even in
+separate scopes, moved the input and return slots.
+
+All 20 Background exact units passed with three destination-checked private
+label updates. Both normal links retained code and data, the 52-case Background
+ANM client passed, and MinGW i686 emitted `Background.obj`. Evidence:
+`.analysis/background-cxx98/`.

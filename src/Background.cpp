@@ -544,78 +544,67 @@ i32 Background::RenderObjects(i32 mode)
 {
     // TH08 RenderObjects keeps the current VM at function scope.
     AnmVm *curQuadVm;
-    BackgroundStageObjectInstance *instance =
-        this->stageObjectInstances;
+    BackgroundStageObjectInstance *instance = this->stageObjectInstances;
     g_Supervisor.ConfigureBackgroundViewport(TH095_SUPERVISOR_VIEWPORT_PLAYFIELD);
-    BackgroundSetCameraModePhase(
-        g_AnmManager, 1);
+    BackgroundSetCameraModePhase(g_AnmManager, 1);
     {
         Float3 ancestralProjectSrc;
         while (instance->objectId >= 0)
         {
-        BackgroundStageObject *resultDrawBacking096 =
-            this
-                ->stageObjects[instance->objectId];
-        if (resultDrawBacking096->mode != mode)
-            goto nextInstance;
-
-        Float3 instancePosition(
-            instance->position.x, instance->position.y,
-            instance->position.z);
-        if (resultDrawBacking096->IsVisible(
-                &instancePosition,
-                this
-                    ->cullingDistanceSq) != 0)
-            goto nextInstance;
-
-        resultDrawBacking096->flags |= 2;
-        BackgroundStageObjectInstruction *resultDrawBacking157 =
-            &resultDrawBacking096->firstInstruction;
-        while (resultDrawBacking157->opcode >= 0)
-        {
-            curQuadVm =
-                &this
-                     ->stageObjectVms[resultDrawBacking157->vmIndex];
-            switch (BackgroundAncestralOpcodePhase(resultDrawBacking157))
             {
-            default:
-                goto nextInstruction;
-            case 0:
-                if (curQuadVm->renderModeBits >= 4)
+                BackgroundStageObject *stageObject = this->stageObjects[instance->objectId];
+                if (stageObject->mode != mode)
+                    goto nextInstance;
+
+                Float3 instancePosition(instance->position.x, instance->position.y, instance->position.z);
+                if (stageObject->IsVisible(&instancePosition, this->cullingDistanceSq) != 0)
+                    goto nextInstance;
+
+                stageObject->flags |= 2;
+                BackgroundStageObjectInstruction *objectInstruction = &stageObject->firstInstruction;
+                while (objectInstruction->opcode >= 0)
                 {
-                    curQuadVm->positionOffset.x =
-                        resultDrawBacking157->position.x + instance->position.x;
-                    curQuadVm->positionOffset.y =
-                        resultDrawBacking157->position.y + instance->position.y;
-                    curQuadVm->positionOffset.z =
-                        resultDrawBacking157->position.z + instance->position.z;
-                    if (resultDrawBacking157->sizeOverride.x != 0.0f)
+                    curQuadVm = &this->stageObjectVms[objectInstruction->vmIndex];
+                    switch (BackgroundAncestralOpcodePhase(objectInstruction))
                     {
-                        curQuadVm->scale.x = resultDrawBacking157->sizeOverride.x /
-                                      curQuadVm->loadedSprite->widthPx;
+                    default:
+                        goto nextInstruction;
+                    case 0:
+                        if (curQuadVm->renderModeBits >= 4)
+                        {
+                            curQuadVm->positionOffset.x =
+                                objectInstruction->position.x + instance->position.x;
+                            curQuadVm->positionOffset.y =
+                                objectInstruction->position.y + instance->position.y;
+                            curQuadVm->positionOffset.z =
+                                objectInstruction->position.z + instance->position.z;
+                            if (objectInstruction->sizeOverride.x != 0.0f)
+                            {
+                                curQuadVm->scale.x = objectInstruction->sizeOverride.x /
+                                                     curQuadVm->loadedSprite->widthPx;
+                            }
+                            if (objectInstruction->sizeOverride.y != 0.0f)
+                            {
+                                curQuadVm->scale.y = objectInstruction->sizeOverride.y /
+                                                     curQuadVm->loadedSprite->heightPx;
+                            }
+                        }
+
+                        if (curQuadVm->renderModeBits == ANM_VM_DRAW_MODE_DIRECT_3D)
+                            g_Supervisor.EnableFog();
+                        else
+                            g_Supervisor.DisableFog();
+                        g_AnmManager->Draw(curQuadVm);
                     }
-                    if (resultDrawBacking157->sizeOverride.y != 0.0f)
-                    {
-                        curQuadVm->scale.y = resultDrawBacking157->sizeOverride.y /
-                                      curQuadVm->loadedSprite->heightPx;
-                    }
+
+                nextInstruction:
+                    objectInstruction = reinterpret_cast<BackgroundStageObjectInstruction *>(
+                        reinterpret_cast<u8 *>(objectInstruction) + objectInstruction->size);
                 }
-
-                if (curQuadVm->renderModeBits == ANM_VM_DRAW_MODE_DIRECT_3D)
-                    g_Supervisor.EnableFog();
-                else
-                    g_Supervisor.DisableFog();
-                g_AnmManager->Draw(curQuadVm);
-
             }
-
-        nextInstruction:
-            resultDrawBacking157 = reinterpret_cast<BackgroundStageObjectInstruction *>(
-                reinterpret_cast<u8 *>(resultDrawBacking157) + resultDrawBacking157->size);
+        nextInstance:
+            instance++;
         }
-    nextInstance:
-        instance++;
-    }
     }
     return 0;
 }
@@ -1337,13 +1326,18 @@ void Background::SetPhotoArea(const Float3 *position, const Float3 *size)
 void Background::StartSpellBackground()
 {
     this->spellBackgroundFrameCounter = 1;
+
+    // The factory only reads the origin through PhotoToScreen. Its legacy
+    // signature takes Float3 *, so pass each non-const temporary for one call.
     this->spellBackgroundVmIds[0] =
         TH095_ANM_CREATE_WORLD_VM(
-            g_PhotoEnemyManager->enemyAnm, 0, &Float3(0.0f, 0.0f, 0.0f));
+            g_PhotoEnemyManager->enemyAnm, 0,
+            const_cast<Float3 *>(&static_cast<const Float3 &>(Float3(0.0f, 0.0f, 0.0f))));
 
     this->spellBackgroundVmIds[1] =
         TH095_ANM_CREATE_WORLD_VM(
-            g_PhotoEnemyManager->enemyAnm, 1, &Float3(0.0f, 0.0f, 0.0f));
+            g_PhotoEnemyManager->enemyAnm, 1,
+            const_cast<Float3 *>(&static_cast<const Float3 &>(Float3(0.0f, 0.0f, 0.0f))));
 }
 
 // FUNCTION: TH095 0x00404AC0.
