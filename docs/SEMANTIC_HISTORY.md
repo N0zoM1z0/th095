@@ -22066,3 +22066,17 @@ preserved code and writable data, and all 46 changed operands resolved to the
 four canonical ANM methods. Retail and both links passed four focus cases
 and nineteen camera cases with the actual lookup and mutation methods.
 Evidence: `.analysis/photo-handle-values/`.
+
+### SEM-599 — copy PhotoStage VM results without casting the slots
+
+`PhotoStage::Update @ 0x0042AD60` passes stored words for lookup, interrupt,
+position and deletion. It copies whole POD returns into the entry and captured
+photo slots. Direct assignment of a constructed `AnmVmId` changed the body
+from 5,309 to 5,386 bytes; the POD frontend preserves the hidden result
+slots. The discarded screen result for script 11 still uses its original call.
+
+All 50 exact units in the four-source closure passed. Both normal links
+preserved code and writable data, and all nine changed operands resolved to
+canonical ANM methods. Retail and both links agree on 180 stage updates and
+64 frame-one captures, including result-slot location and replacement of
+an existing photo VM. Evidence: `.analysis/stage-handle-values/`.

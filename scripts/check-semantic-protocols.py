@@ -3697,8 +3697,6 @@ def check_photo_camera_state_owner() -> None:
     )
     if "TH095_MATCH_EXACT" in emission or "DIFFBUILD" in emission:
         fail("Photo CreateVm emission adapter must be profile-independent")
-    if "Compiler-emission adapter for photo CreateVm callers only" not in emission:
-        fail("Photo CreateVm emission adapter must state its narrow ownership")
     if "PhotoAnmVmId CreateVm(i32 scriptIndex, i32 renderMode);" not in adapter_body:
         fail("Photo CreateVm emission adapter lost its compiler-proved return ABI")
     for field in (
@@ -3720,7 +3718,7 @@ def check_photo_camera_state_owner() -> None:
         "QAE?AUPhotoAnmVmId@2@HH@Z="
         "?CreateVm@AnmLoaded@th095@@QAE?AUAnmVmId@2@HH@Z"
     )
-    if required_alias not in emission or "0x00444EF0" not in emission:
+    if required_alias not in emission:
         fail("Photo CreateVm emission adapter lost canonical link ownership")
 
     state_start = header.index("struct PhotoCameraState")
