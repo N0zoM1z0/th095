@@ -53,13 +53,16 @@ consumers. Get live coverage from
   `.analysis/native-i386-compat/NOTES.md` for the adapters and remaining APIs.
   Repeated [Win32 screenshots](SEMANTIC_HISTORY.md#win32-screenshot-worker-under-the-clang-crt)
   work under Clang/Wine; the screenshot CRT callback still needs a typed
-  native adapter.
+  native adapter. The [native syntax census](SEMANTIC_HISTORY.md#native-i386-translation-unit-census)
+  exposed the remaining graphics, GDI bitmap, CRT, input and assembler
+  boundaries. Two direct source dependencies were fixed without changing
+  the Win32 mappings.
 
 ## Retained local inputs
 
 - Current normal PE/map pairs:
-  `build/position-independence/photo-target-filter/{regular,reordered}/`.
-  `.analysis/photo-target-filter/check.py` layers changed objects over
+  `build/position-independence/native-compiler-dependencies/{regular,reordered}/`.
+  `.analysis/native-compiler-dependencies/check.py` layers changed objects over
   the accepted checkpoints. A bare base `build-whole.py --link-only` does
   not apply those layers. If caches are absent, build a fresh normal object
   set under the caps. The current Clang PE/map is in `build/modern-win32/`.

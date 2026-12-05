@@ -23041,3 +23041,22 @@ All 167 affected units in 19 sources passed (104,943 compared bytes,
 retained their mapped sections. The four images passed 140 camera cases
 and the manager's 33 publisher/exclusion cases, including isolated bit
 5, neighboring bits, and marker gating. Evidence: `.analysis/photo-target-filter/`.
+
+### Native i386 translation-unit census
+
+Clang 18 with the cached i386 sysroot and read-only TH08 compatibility
+headers accepted 76 of the 88 production translation units in a syntax
+pass. The failures clustered at the D3DX surface/vector APIs and constants,
+Win32 CRT startup and input declarations, the explicit MASM operand width,
+and the GDI V4 bitmap header. The scan also caught a missing direct C
+library include in `zwave.cpp`. It did not attempt whole-product linkage.
+
+`zwave.cpp` now includes the `rand` declaration from `<stdlib.h>`;
+`SupervisorViewport.cpp` uses `ZUN_PI` instead of an SDK macro for its
+π/6 initialization and fixed π/10 projection. Both TUs now pass the same
+native syntax check. VC7.1 matched all 25 affected authored units (6,995
+bytes and 149 relocations). The uncredited DSUtil `CSound::GetFreeBuffer`
+retained all 180 bytes and the `_rand` destination in both profiles. Both
+normal link orders and Clang retained their mapped sections. Logs:
+`.analysis/native-i386-compat/whole-syntax.log` and
+`.analysis/native-compiler-dependencies/`.
