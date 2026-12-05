@@ -32,6 +32,6 @@ struct EclAnmHandleEmission
 #pragma comment(linker, "/alternatename:?SetInterrupt@EclAnmHandleEmission@th095@@QAEXHH@Z=?SetInterrupt@AnmManager@th095@@QAEXUAnmVmId@2@H@Z")
 
 #define TH095_ECL_ANM_MANAGER \
-    reinterpret_cast<::th095::EclAnmHandleEmission *>(::th095::g_AnmManager)
+    reinterpret_cast< ::th095::EclAnmHandleEmission *>(::th095::g_AnmManager)
 #define TH095_ECL_ANM_GET_VM(handle) TH095_ECL_ANM_MANAGER->GetVm((handle))
 #define TH095_ECL_ANM_MARK_DELETE(handle) TH095_ECL_ANM_MANAGER->MarkVmForDeletion((handle))

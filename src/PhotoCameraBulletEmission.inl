@@ -15,5 +15,5 @@ struct PhotoWorldVmEmissionAdapter
 #pragma comment(linker, "/alternatename:?CreateVmAtWorldInto@PhotoWorldVmEmissionAdapter@th095@@QAEXPAUAnmVmIdStorage@2@HPAUFloat3@2@@Z=?CreateVmAtWorld@AnmLoaded@th095@@QAE?AUAnmVmId@2@HPAUFloat3@2@@Z")
 
 #define TH095_PHOTO_BULLET_SPAWN_WORLD(anm, output, script, position) \
-    reinterpret_cast<::th095::PhotoWorldVmEmissionAdapter *>(anm)->CreateVmAtWorldInto( \
+    reinterpret_cast< ::th095::PhotoWorldVmEmissionAdapter *>(anm)->CreateVmAtWorldInto( \
         output, script, position)

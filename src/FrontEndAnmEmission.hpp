@@ -26,6 +26,6 @@ struct FrontEndAnmManagerEmission
 #pragma comment(linker, "/alternatename:?MarkVmForDeletion@FrontEndAnmManagerEmission@th095@@QAEXUAnmVmIdStorage@2@@Z=?MarkVmForDeletion@AnmManager@th095@@QAEXUAnmVmId@2@@Z")
 
 #define FRONT_END_ANM_LOADED(anm) \
-    (reinterpret_cast<::th095::AnmVmCreateEmission *>(anm))
+    (reinterpret_cast< ::th095::AnmVmCreateEmission *>(anm))
 #define FRONT_END_ANM_MANAGER \
-    (reinterpret_cast<::th095::FrontEndAnmManagerEmission *>(::th095::g_AnmManager))
+    (reinterpret_cast< ::th095::FrontEndAnmManagerEmission *>(::th095::g_AnmManager))

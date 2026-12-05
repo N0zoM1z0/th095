@@ -22199,3 +22199,16 @@ non-resource section and agreed with retail on SFX loading, buffer duplication
 and volume, and BGM mode/preload dispatch. MinGW i686 emitted both audio
 objects as C++98 using the existing portable math branch. Evidence:
 `.analysis/directsound8-borrow/`.
+
+### SEM-607 — separate cast delimiters from global qualifiers
+
+The shared ANM handle and factory adapters now separate `<` from `::`.
+Without that space C++98 tokenizes `<:` as `[`, and MinGW rejects the
+expanded casts in ECL, front-end and photo code. The casts still name the
+same types and use the same VC7.1 linker aliases.
+
+All 167 affected strict units passed; both normal link orders retained all
+mapped sections. MinGW i686 emitted 15 of the 20 consumer objects, including
+RunEcl, PhotoCamera and FrontEndController. The other five now fail on
+Background's local lifetimes or Chain callback types, not the cast tokens.
+Evidence: `.analysis/anm-cast-cxx98/`.

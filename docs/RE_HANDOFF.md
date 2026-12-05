@@ -1,7 +1,7 @@
 # TH095 reconstruction handoff
 
 Continue on `semantic-readable`. The latest validated batch is
-[SEM-606](SEMANTIC_HISTORY.md#sem-606--retain-the-directsound8-borrow).
+[SEM-607](SEMANTIC_HISTORY.md#sem-607--separate-cast-delimiters-from-global-qualifiers).
 The target is Japanese TH095 v1.02a at `resources/th095.exe`, pinned by
 `config/target.toml`.
 Use [Factory's runtime](SHARED_TOOLS.md) and VC7.1 build 3077. Get live totals
@@ -27,13 +27,14 @@ units and real transitive consumers.
 
 ## Next bounded task
 
-PBG and both audio objects compile with MinGW i686. The audio probe
-uses the existing portable math branch; see
-`.analysis/directsound8-borrow/modern.sh`. Next, fix the ANM handle adapter
-casts: standard C++98 tokenizes `<:` in `reinterpret_cast<::...>` as `[`,
-which blocks ECL and other callers. This is separate from porting the existing
-MSVC linker aliases. Then check Main's legacy SDK expressions and the math
-emission boundary. There is no modern whole-game build yet.
+MinGW i686 compiles PBG, both audio objects, RunEcl and the other accepted
+ANM adapter clients using the existing portable math branch. Next, check the
+D3DX look-at inputs in `Main.cpp` and `SupervisorViewport.cpp`: both take the
+address of a temporary. Main also uses a refresh-rate token absent from the
+MinGW D3D8 header. The ANM probe logs under `.analysis/anm-cast-cxx98/` also
+identify separate Background lifetime and Chain callback issues. The MSVC
+linker aliases and math emission boundary still matter for a modern whole-game
+build.
 
 The remaining ANM `AnmRawEntryView` is the serialized v4 entry, not its
 loaded runtime owner. Keep that distinction when auditing the offset tables.
@@ -47,9 +48,9 @@ Result Screen state 10 still has no established writer.
   `scripts/runtime-diff.py` are separate work. The SEM-341 stash is historical;
   do not apply it on top of this source.
 - Current normal PE/map pairs are in
-  `build/position-independence/directsound8-borrow/{regular,reordered}/`.
-  `.analysis/directsound8-borrow/check.py` layers the affected normal objects
-  over the PBG checkpoint's object set. A bare `--link-only` on the base cache
+  `build/position-independence/anm-cast-cxx98/{regular,reordered}/`.
+  `.analysis/anm-cast-cxx98/check.py` layers the affected normal objects over
+  the DirectSound and PBG checkpoints. A bare `--link-only` on the base cache
   omits those updates. If caches are absent, build a fresh normal object set
   with `python3 scripts/build-whole.py` and the resource limits.
 - `build/matching/` and the normal object layers are retained, along with
