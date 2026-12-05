@@ -1,5 +1,5 @@
 // FUNCTION: TH095 0x00423E70.
-i32 __fastcall Supervisor::AddedCallback(Supervisor *s)
+i32 __fastcall Supervisor::AddedCallback(void *argument)
 {
     g_AnmGameSpeed = 1.0f;
     g_Supervisor.InitializeViewports();
@@ -25,8 +25,8 @@ i32 __fastcall Supervisor::AddedCallback(Supervisor *s)
 
     StartSoundLoadThread();
     Supervisor::StartInputWorker();
-    s->loadingAnm = g_AnmManager->LoadAnm(2, "nowloading.anm");
-    if (s->loadingAnm == NULL)
+    static_cast<Supervisor *>(argument)->loadingAnm = g_AnmManager->LoadAnm(2, "nowloading.anm");
+    if (static_cast<Supervisor *>(argument)->loadingAnm == NULL)
     {
         g_AnmManager->ReleaseSurface(0);
         return -1;
@@ -39,6 +39,6 @@ i32 __fastcall Supervisor::AddedCallback(Supervisor *s)
     g_Supervisor.SetupLoadingVms(&position);
     g_Supervisor.startupThreadState = SUPERVISOR_STARTUP_PHASE_RUNNING;
     g_Supervisor.StartReplayScan(
-        Supervisor::StartupThread, s);
+        Supervisor::StartupThread, argument);
     return 0;
 }

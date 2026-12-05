@@ -71,8 +71,8 @@ struct ScreenEffect
     static int __fastcall CalcArcadePulse(ScreenEffect *screenEffect);
     static int __fastcall CalcShake(ScreenEffect *screenEffect);
     static int __fastcall CalcShakeEnvelope(ScreenEffect *screenEffect);
-    static int __fastcall InitializeTimer(ScreenEffect *screenEffect);
-    static int __fastcall DeleteScreenEffect(ScreenEffect *screenEffect);
+    static int __fastcall InitializeTimer(void *argument);
+    static int __fastcall DeleteScreenEffect(void *argument);
     static ScreenEffect *RegisterChain(
         ScreenEffectType effect, int durationFrames, int primaryParameter,
         int secondaryParameter, int tertiaryParameter, int drawPriority);

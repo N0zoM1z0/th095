@@ -22426,3 +22426,18 @@ Clang relink, retail and all three builds agreed on nine script result and
 VM state vectors. The Clang and regular VC7.1 links also passed 384 photo
 charge and 20 draw/lookup cases against retail, including the focus alias's
 caller-supplied result slot. Evidence: `.analysis/anm-script-result/`.
+
+### SEM-620 — type the signed Chain lifetime callback
+
+The addition and deletion hooks share the real `int __fastcall(void *)`
+signature. Calc and draw insertion return the added hook's signed status
+without rolling back the insertion; unlink discards the deleted hook's
+return. Supervisor, AsciiManager and ScreenEffect register their lifetime
+hooks directly. Supervisor's FPS failure still releases surface zero and
+returns `-2` through insertion.
+
+The 77-source closure passed 648 strict comparisons. Five definitions and
+five references changed symbol spelling; 23 private labels were audited.
+Both VC7.1 links kept all mapped sections unchanged. Retail, both links
+and the scoped Clang rebuild agreed on signed insertion, deletion and the
+actual Supervisor clock-failure branch. Evidence: `.analysis/chain-lifetime-abi/`.

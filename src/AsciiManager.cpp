@@ -143,7 +143,7 @@ ZunResult AsciiManager::RegisterChain()
 }
 
 // FUNCTION: TH095 0x00401360.
-ZunResult __fastcall AsciiManager::AddedCallback(void *argument)
+i32 __fastcall AsciiManager::AddedCallback(void *argument)
 {
     memset(argument, 0, sizeof(AsciiManager));
     static_cast<AsciiManager *>(argument)->asciiAnm =
@@ -166,7 +166,7 @@ ZunResult __fastcall AsciiManager::AddedCallback(void *argument)
 }
 
 // FUNCTION: TH095 0x004013F0.
-ZunResult __fastcall AsciiManager::DeletedCallback(void *)
+i32 __fastcall AsciiManager::DeletedCallback(void *)
 {
     g_AnmManager->ReleaseAnm(ASCII_TEXT_ANM_SLOT);
     g_AnmManager->ReleaseAnm(ASCII_CAPTURE_ANM_SLOT);

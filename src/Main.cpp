@@ -958,8 +958,8 @@ i32 Supervisor::RegisterChain()
 
     ChainElem *elem = g_Chain.CreateElem((ChainCallback)Supervisor::OnUpdate);
     elem->arg = supervisor;
-    elem->addedCallback = (ChainLifetimeCallback)Supervisor::AddedCallback;
-    elem->deletedCallback = (ChainLifetimeCallback)Supervisor::DeletedCallback;
+    elem->addedCallback = Supervisor::AddedCallback;
+    elem->deletedCallback = Supervisor::DeletedCallback;
 
     i32 result = g_Chain.AddToCalcChain(elem, CHAIN_CALC_SUPERVISOR);
     if (result != 0)

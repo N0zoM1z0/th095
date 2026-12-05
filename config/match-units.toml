@@ -6097,7 +6097,7 @@ relocations = [
   { offset = 0x35, type = "DIR32", symbol = "?OnUpdate@Supervisor@th095@@SIHPAX@Z", target = 0x00423440 },
   { offset = 0x3A, type = "DIR32", symbol = "?g_Chain@th095@@3VChain@1@A", target = 0x004BE3C8 },
   { offset = 0x3F, type = "REL32", symbol = "?CreateElem@Chain@th095@@QAEPAVChainElem@2@P6I?AW4ChainCallbackResult@2@PAX@Z@Z", target = 0x004190B0 },
-  { offset = 0x55, type = "DIR32", symbol = "?AddedCallback@Supervisor@th095@@SIHPAU12@@Z", target = 0x00423E70 },
+  { offset = 0x55, type = "DIR32", symbol = "?AddedCallback@Supervisor@th095@@SIHPAX@Z", target = 0x00423E70 },
   { offset = 0x5F, type = "DIR32", symbol = "?DeletedCallback@Supervisor@th095@@SIHPAX@Z", target = 0x004244D0 },
   { offset = 0x6A, type = "DIR32", symbol = "?g_Chain@th095@@3VChain@1@A", target = 0x004BE3C8 },
   { offset = 0x6F, type = "REL32", symbol = "?AddToCalcChain@Chain@th095@@QAEHPAVChainElem@2@H@Z", target = 0x00418A20 },
@@ -6419,35 +6419,35 @@ relocations = [
   { offset = 0x328, type = "REL32", symbol = "?ReleaseGameManagers@Supervisor@th095@@QAEXXZ", target = 0x00423D00 },
   { offset = 0x341, type = "DIR32", symbol = "__imp__LeaveCriticalSection@4", target = 0x0049505C },
   { offset = 0x388, type = "DIR32", symbol = "__imp__LeaveCriticalSection@4", target = 0x0049505C },
-  { offset = 0x3AA, type = "DIR32", symbol = "$L89516", target = 0x00425F9F },
-  { offset = 0x3AE, type = "DIR32", symbol = "$L89513", target = 0x00426251 },
-  { offset = 0x3B2, type = "DIR32", symbol = "$L89520", target = 0x00425FD2 },
-  { offset = 0x3B6, type = "DIR32", symbol = "$L89530", target = 0x0042609D },
-  { offset = 0x3BA, type = "DIR32", symbol = "$L89513", target = 0x00426251 },
-  { offset = 0x3BE, type = "DIR32", symbol = "$L89513", target = 0x00426251 },
-  { offset = 0x3C2, type = "DIR32", symbol = "$failure$89518", target = 0x00426214 },
-  { offset = 0x3C6, type = "DIR32", symbol = "$L89527", target = 0x00426000 },
-  { offset = 0x3CA, type = "DIR32", symbol = "$L89522", target = 0x00426098 },
-  { offset = 0x3CE, type = "DIR32", symbol = "$L89528", target = 0x00426053 },
-  { offset = 0x3D2, type = "DIR32", symbol = "$L89522", target = 0x00426098 },
-  { offset = 0x3D6, type = "DIR32", symbol = "$L89522", target = 0x00426098 },
-  { offset = 0x3DA, type = "DIR32", symbol = "$L89525", target = 0x00425FFB },
-  { offset = 0x3DE, type = "DIR32", symbol = "$L89529", target = 0x00426070 },
-  { offset = 0x3E2, type = "DIR32", symbol = "$L89535", target = 0x004260C6 },
-  { offset = 0x3E6, type = "DIR32", symbol = "$L89536", target = 0x004260EB },
-  { offset = 0x3EA, type = "DIR32", symbol = "$L89532", target = 0x00426212 },
-  { offset = 0x3EE, type = "DIR32", symbol = "$L89544", target = 0x004261AA },
-  { offset = 0x3F2, type = "DIR32", symbol = "$L89532", target = 0x00426212 },
-  { offset = 0x3F6, type = "DIR32", symbol = "$L89539", target = 0x00426146 },
-  { offset = 0x3FA, type = "DIR32", symbol = "$L89532", target = 0x00426212 },
-  { offset = 0x3FE, type = "DIR32", symbol = "$L89541", target = 0x0042614B },
+  { offset = 0x3AA, type = "DIR32", symbol = "$L89514", target = 0x00425F9F },
+  { offset = 0x3AE, type = "DIR32", symbol = "$L89511", target = 0x00426251 },
+  { offset = 0x3B2, type = "DIR32", symbol = "$L89518", target = 0x00425FD2 },
+  { offset = 0x3B6, type = "DIR32", symbol = "$L89528", target = 0x0042609D },
+  { offset = 0x3BA, type = "DIR32", symbol = "$L89511", target = 0x00426251 },
+  { offset = 0x3BE, type = "DIR32", symbol = "$L89511", target = 0x00426251 },
+  { offset = 0x3C2, type = "DIR32", symbol = "$failure$89516", target = 0x00426214 },
+  { offset = 0x3C6, type = "DIR32", symbol = "$L89525", target = 0x00426000 },
+  { offset = 0x3CA, type = "DIR32", symbol = "$L89520", target = 0x00426098 },
+  { offset = 0x3CE, type = "DIR32", symbol = "$L89526", target = 0x00426053 },
+  { offset = 0x3D2, type = "DIR32", symbol = "$L89520", target = 0x00426098 },
+  { offset = 0x3D6, type = "DIR32", symbol = "$L89520", target = 0x00426098 },
+  { offset = 0x3DA, type = "DIR32", symbol = "$L89523", target = 0x00425FFB },
+  { offset = 0x3DE, type = "DIR32", symbol = "$L89527", target = 0x00426070 },
+  { offset = 0x3E2, type = "DIR32", symbol = "$L89533", target = 0x004260C6 },
+  { offset = 0x3E6, type = "DIR32", symbol = "$L89534", target = 0x004260EB },
+  { offset = 0x3EA, type = "DIR32", symbol = "$L89530", target = 0x00426212 },
+  { offset = 0x3EE, type = "DIR32", symbol = "$L89542", target = 0x004261AA },
+  { offset = 0x3F2, type = "DIR32", symbol = "$L89530", target = 0x00426212 },
+  { offset = 0x3F6, type = "DIR32", symbol = "$L89537", target = 0x00426146 },
+  { offset = 0x3FA, type = "DIR32", symbol = "$L89530", target = 0x00426212 },
+  { offset = 0x3FE, type = "DIR32", symbol = "$L89539", target = 0x0042614B },
 ]
 [units.main-added-callback]
 source = "src/Main.cpp"
 object = "build/matching/Main.obj"
 profile = ["/MT", "/EHsc", "/Gs", "/DNDEBUG", "/Zi", "/Gy", "/GF", "/Oi", "/Gr", "/Od", "/Ob1", "/I", "src"]
 functions = ["th095::Supervisor::AddedCallback"]
-symbol = "?AddedCallback@Supervisor@th095@@SIHPAU12@@Z"
+symbol = "?AddedCallback@Supervisor@th095@@SIHPAX@Z"
 target_address = 0x00423E70
 size = 0x140
 relocations = [
@@ -13517,9 +13517,9 @@ relocations = [
   { offset = 0x17, type = "DIR32", symbol = "?g_AsciiManagerCalcChain@th095@@3VChainElem@1@A", addend = 0x8, target = 0x004BDD2C },
   { offset = 0x21, type = "DIR32", symbol = "?g_AsciiManagerCalcChain@th095@@3VChainElem@1@A", addend = 0xC, target = 0x004BDD2C },
   { offset = 0x2B, type = "DIR32", symbol = "?g_AsciiManagerCalcChain@th095@@3VChainElem@1@A", addend = 0x8, target = 0x004BDD2C },
-  { offset = 0x2F, type = "DIR32", symbol = "?AddedCallback@AsciiManager@th095@@SI?AW4ZunResult@2@PAX@Z", target = 0x00401360 },
+  { offset = 0x2F, type = "DIR32", symbol = "?AddedCallback@AsciiManager@th095@@SIHPAX@Z", target = 0x00401360 },
   { offset = 0x35, type = "DIR32", symbol = "?g_AsciiManagerCalcChain@th095@@3VChainElem@1@A", addend = 0xC, target = 0x004BDD2C },
-  { offset = 0x39, type = "DIR32", symbol = "?DeletedCallback@AsciiManager@th095@@SI?AW4ZunResult@2@PAX@Z", target = 0x004013F0 },
+  { offset = 0x39, type = "DIR32", symbol = "?DeletedCallback@AsciiManager@th095@@SIHPAX@Z", target = 0x004013F0 },
   { offset = 0x41, type = "DIR32", symbol = "?g_AsciiManagerCalcChain@th095@@3VChainElem@1@A", addend = 0x1C, target = 0x004BDD2C },
   { offset = 0x48, type = "DIR32", symbol = "?g_AsciiManagerCalcChain@th095@@3VChainElem@1@A", target = 0x004BDD2C },
   { offset = 0x4D, type = "DIR32", symbol = "?g_Chain@th095@@3VChain@1@A", target = 0x004BE3C8 },
@@ -13547,7 +13547,7 @@ source = "src/AsciiManager.cpp"
 object = "build/matching/AsciiManager.obj"
 profile = ["/MT", "/EHsc", "/Gs", "/DNDEBUG", "/Zi", "/Gy", "/GF", "/Oi", "/Gr", "/Od", "/Ob1", "/I", "src"]
 functions = ["th095::AsciiManager::AddedCallback"]
-symbol = "?AddedCallback@AsciiManager@th095@@SI?AW4ZunResult@2@PAX@Z"
+symbol = "?AddedCallback@AsciiManager@th095@@SIHPAX@Z"
 target_address = 0x00401360
 size = 0x83
 relocations = [
@@ -13566,7 +13566,7 @@ source = "src/AsciiManager.cpp"
 object = "build/matching/AsciiManager.obj"
 profile = ["/MT", "/EHsc", "/Gs", "/DNDEBUG", "/Zi", "/Gy", "/GF", "/Oi", "/Gr", "/Od", "/Ob1", "/I", "src"]
 functions = ["th095::AsciiManager::DeletedCallback"]
-symbol = "?DeletedCallback@AsciiManager@th095@@SI?AW4ZunResult@2@PAX@Z"
+symbol = "?DeletedCallback@AsciiManager@th095@@SIHPAX@Z"
 target_address = 0x004013F0
 size = 0x27
 relocations = [
@@ -18016,7 +18016,7 @@ source = "src/ScreenEffect.cpp"
 object = "build/matching/ScreenEffect.obj"
 profile = ["/MT", "/EHsc", "/Gs", "/DNDEBUG", "/Zi", "/Gy", "/GF", "/Oi", "/Gr", "/Od", "/Ob1", "/I", "src"]
 functions = ["th095::ScreenEffect::InitializeTimer"]
-symbol = "?InitializeTimer@ScreenEffect@th095@@SIHPAU12@@Z"
+symbol = "?InitializeTimer@ScreenEffect@th095@@SIHPAX@Z"
 target_address = 0x00437700
 size = 0x35
 relocations = []
@@ -18026,7 +18026,7 @@ source = "src/ScreenEffect.cpp"
 object = "build/matching/ScreenEffect.obj"
 profile = ["/MT", "/EHsc", "/Gs", "/DNDEBUG", "/Zi", "/Gy", "/GF", "/Oi", "/Gr", "/Od", "/Ob1", "/I", "src"]
 functions = ["th095::ScreenEffect::DeleteScreenEffect"]
-symbol = "?DeleteScreenEffect@ScreenEffect@th095@@SIHPAU12@@Z"
+symbol = "?DeleteScreenEffect@ScreenEffect@th095@@SIHPAX@Z"
 target_address = 0x00437740
 size = 0x50
 relocations = [
@@ -18087,7 +18087,7 @@ size = 0x256
 compare_size = 0x276
 relocations = [
   { offset = 0x1E, type = "REL32", symbol = "??2@YAPAXI@Z", target = 0x00485654 },
-  { offset = 0x9E, type = "DIR32", symbol = "$L1012", target = 0x00437026 },
+  { offset = 0x9E, type = "DIR32", symbol = "$L1010", target = 0x00437026 },
   { offset = 0xA3, type = "DIR32", symbol = "?CalcFadeIn@ScreenEffect@th095@@SIHPAU12@@Z", target = 0x004368A0 },
   { offset = 0xA8, type = "DIR32", symbol = "?g_Chain@th095@@3VChain@1@A", target = 0x004BE3C8 },
   { offset = 0xAD, type = "REL32", symbol = "?CreateElem@Chain@th095@@QAEPAVChainElem@2@P6I?AW4ChainCallbackResult@2@PAX@Z@Z", target = 0x004190B0 },
@@ -18130,8 +18130,8 @@ relocations = [
   { offset = 0x1A7, type = "DIR32", symbol = "?CalcShakeEnvelope@ScreenEffect@th095@@SIHPAU12@@Z", target = 0x004374B0 },
   { offset = 0x1AC, type = "DIR32", symbol = "?g_Chain@th095@@3VChain@1@A", target = 0x004BE3C8 },
   { offset = 0x1B1, type = "REL32", symbol = "?CreateElem@Chain@th095@@QAEPAVChainElem@2@P6I?AW4ChainCallbackResult@2@PAX@Z@Z", target = 0x004190B0 },
-  { offset = 0x1BE, type = "DIR32", symbol = "?InitializeTimer@ScreenEffect@th095@@SIHPAU12@@Z", target = 0x00437700 },
-  { offset = 0x1C8, type = "DIR32", symbol = "?DeleteScreenEffect@ScreenEffect@th095@@SIHPAU12@@Z", target = 0x00437740 },
+  { offset = 0x1BE, type = "DIR32", symbol = "?InitializeTimer@ScreenEffect@th095@@SIHPAX@Z", target = 0x00437700 },
+  { offset = 0x1C8, type = "DIR32", symbol = "?DeleteScreenEffect@ScreenEffect@th095@@SIHPAX@Z", target = 0x00437740 },
   { offset = 0x208, type = "DIR32", symbol = "?g_Chain@th095@@3VChain@1@A", target = 0x004BE3C8 },
   { offset = 0x20D, type = "REL32", symbol = "?AddToCalcChain@Chain@th095@@QAEHPAVChainElem@2@H@Z", target = 0x00418A20 },
   { offset = 0x231, type = "DIR32", symbol = "?g_Chain@th095@@3VChain@1@A", target = 0x004BE3C8 },

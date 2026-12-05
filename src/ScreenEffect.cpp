@@ -332,9 +332,9 @@ int __fastcall ScreenEffect::CalcShakeEnvelope(ScreenEffect *screenEffect)
 }
 
 // FUNCTION: TH095 0x00437700.
-int __fastcall ScreenEffect::InitializeTimer(ScreenEffect *screenEffect)
+int __fastcall ScreenEffect::InitializeTimer(void *argument)
 {
-    ZunTimer *timer = &screenEffect->timer;
+    ZunTimer *timer = &static_cast<ScreenEffect *>(argument)->timer;
     timer->current = 0;
     timer->subFrame = 0.0f;
     timer->previous = -999999;
@@ -342,13 +342,13 @@ int __fastcall ScreenEffect::InitializeTimer(ScreenEffect *screenEffect)
 }
 
 // FUNCTION: TH095 0x00437740.
-int __fastcall ScreenEffect::DeleteScreenEffect(ScreenEffect *screenEffect)
+int __fastcall ScreenEffect::DeleteScreenEffect(void *argument)
 {
-    screenEffect->calcChainElement->deletedCallback = NULL;
-    g_Chain.Cut(screenEffect->drawChainElement);
-    screenEffect->drawChainElement = NULL;
-    delete screenEffect;
-    screenEffect = NULL;
+    static_cast<ScreenEffect *>(argument)->calcChainElement->deletedCallback = NULL;
+    g_Chain.Cut(static_cast<ScreenEffect *>(argument)->drawChainElement);
+    static_cast<ScreenEffect *>(argument)->drawChainElement = NULL;
+    delete static_cast<ScreenEffect *>(argument);
+    argument = NULL;
     return 0;
 }
 

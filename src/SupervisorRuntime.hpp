@@ -148,7 +148,7 @@ struct Supervisor
     static void __fastcall ScreenshotThread(void *unused);
 
     static i32 __fastcall OnUpdate(void *arg);
-    static i32 __fastcall AddedCallback(Supervisor *s);
+    static i32 __fastcall AddedCallback(void *argument);
     static i32 __fastcall DeletedCallback(void *arg);
     static i32 __fastcall DrawFpsCounter(Supervisor *s);
     static i32 __fastcall OnDraw2(Supervisor *s);

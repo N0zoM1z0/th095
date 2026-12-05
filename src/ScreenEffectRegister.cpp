@@ -72,9 +72,9 @@ ScreenEffect *ScreenEffect::RegisterChain(
     }
 
     calcChain->addedCallback =
-        (ChainLifetimeCallback)ScreenEffect::InitializeTimer;
+        ScreenEffect::InitializeTimer;
     calcChain->deletedCallback =
-        (ChainLifetimeCallback)ScreenEffect::DeleteScreenEffect;
+        ScreenEffect::DeleteScreenEffect;
     calcChain->arg = screenEffect;
 
     screenEffect->type = effect;

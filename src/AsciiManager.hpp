@@ -55,8 +55,8 @@ struct AsciiManager
     static ChainCallbackResult __fastcall OnDrawLowPrio(void *argument);
     static ChainCallbackResult __fastcall OnDrawHighPrio(void *argument);
     static ZunResult RegisterChain();
-    static ZunResult __fastcall AddedCallback(void *argument);
-    static ZunResult __fastcall DeletedCallback(void *argument);
+    static i32 __fastcall AddedCallback(void *argument);
+    static i32 __fastcall DeletedCallback(void *argument);
     static void CutChain();
     void AddString(Float3 *position, const char *string);
     void AddGuiString(Float3 *position, const char *string);

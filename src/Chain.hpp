@@ -22,7 +22,8 @@ enum ChainCallbackResult
 // The Win32 x86 dispatcher passes the node's argument in ECX. Keep that
 // convention explicit rather than depending on the original /Gr option.
 typedef ChainCallbackResult (__fastcall *ChainCallback)(void *);
-typedef ZunResult (__fastcall *ChainLifetimeCallback)(void *);
+// Addition forwards a signed status (including Supervisor's -2); deletion discards it.
+typedef int (__fastcall *ChainLifetimeCallback)(void *);
 
 // TH095 registration priorities. Calc and draw are separate ordered lists;
 // an unlisted value is not a sentinel and the insertion API accepts integers.
