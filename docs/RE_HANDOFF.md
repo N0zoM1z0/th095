@@ -1,6 +1,6 @@
 # TH095 reconstruction handoff
 
-Continue on `semantic-readable` from semantic checkpoint SEM-584. The target
+Continue on `semantic-readable` from semantic checkpoint SEM-585. The target
 is the original Japanese TH095 v1.02a at `resources/th095.exe`, pinned by
 `config/target.toml`.
 Use [Factory's runtime](SHARED_TOOLS.md), VC7.1 build 3077, and the [bounded
@@ -22,14 +22,15 @@ workflow](RE_WORKFLOW.md). Get live totals with
 
 ## Next bounded task
 
-[SEM-584](SEMANTIC_HISTORY.md#sem-584--use-float3-for-bullet-vectors)
-uses `Float3` for bullet motion, spawn and capture queries. The polar
-receiver and vector casts no longer require a duplicate bullet type.
+[SEM-585](SEMANTIC_HISTORY.md#sem-585--use-float3-for-photo-tally-digit-placement)
+uses `Float3` for photo tally digit positions. The local-name aliases stay
+because the clean-name probe moved VC7.1's stack homes.
 
-Next probe the local display-position projection in `PhotoStageSlot::Build`.
-Replacing it with `Float3` may move the compiler's dword homes; compare
-all eight score-display paths, not just packet publication. Result Screen
-state 10 still has no established writer.
+Next audit the SC and ST records in `ScoreData.hpp`. They are stored in
+`ResultSaveData` and serialized by the score codec. Name the record owners
+without changing the 0x60/0x458 widths or treating the ST scene selectors
+and random-word fill as separate storage. Result Screen state 10 still has
+no established writer.
 
 ## Retained local inputs
 
@@ -39,8 +40,8 @@ state 10 still has no established writer.
   `scripts/runtime-diff.py` are separate work. The SEM-341 stash is historical;
   do not apply it on top of this source.
 - Current normal PE/map pairs are in
-  `build/position-independence/bullet-vector-owner/{regular,reordered}/`.
-  `.analysis/bullet-vector-owner/build-normal.py` layers the current Main,
+  `build/position-independence/photo-stage-digit-position/{regular,reordered}/`.
+  `.analysis/photo-stage-digit-position/build-normal.py` layers the current Main,
   front-end, photo, ECL and input objects over the base normal cache.
   A bare `--link-only` on the base cache omits those updates. If caches are
   absent, build a fresh normal object set with `python3 scripts/build-whole.py`

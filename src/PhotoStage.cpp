@@ -154,12 +154,7 @@ void PhotoStageSlot::Build(
     const PhotoScoreBreakdown *scoreData)
 {
     Float3 displayPosition = *photoPosition;
-    struct PhotoStageDigitPosition
-    {
-        f32 x;
-        f32 y;
-        f32 z;
-    } digitPosition;
+    Float3 digitPosition;
     Float3 photoPositionCopy = displayPosition;
     this->score = score;
     if (scoreData != NULL)
@@ -169,8 +164,7 @@ void PhotoStageSlot::Build(
 
     if (entryPosition != NULL)
     {
-        digitPosition =
-            *reinterpret_cast<const PhotoStageDigitPosition *>(entryPosition);
+        digitPosition = *entryPosition;
         i32 digit = score / 100000;
         i32 leadingDigitVisible;
 
@@ -182,8 +176,7 @@ void PhotoStageSlot::Build(
                 &this->overlayVms[0], digit + 15);
             leadingDigitVisible = 1;
         }
-        this->overlayVms[0].positionOffset =
-            *reinterpret_cast<const Float3 *>(&digitPosition);
+        this->overlayVms[0].positionOffset = digitPosition;
         digitPosition.x += 9.0f;
 
         digit = (score / 10000) % 10;
@@ -194,8 +187,7 @@ void PhotoStageSlot::Build(
                 &this->overlayVms[1], digit + 15);
             leadingDigitVisible = 1;
         }
-        this->overlayVms[1].positionOffset =
-            *reinterpret_cast<const Float3 *>(&digitPosition);
+        this->overlayVms[1].positionOffset = digitPosition;
         digitPosition.x += 9.0f;
 
         digit = (score / 1000) % 10;
@@ -206,8 +198,7 @@ void PhotoStageSlot::Build(
                 &this->overlayVms[2], digit + 15);
             leadingDigitVisible = 1;
         }
-        this->overlayVms[2].positionOffset =
-            *reinterpret_cast<const Float3 *>(&digitPosition);
+        this->overlayVms[2].positionOffset = digitPosition;
         digitPosition.x += 9.0f;
 
         digit = (score / 100) % 10;
@@ -218,24 +209,21 @@ void PhotoStageSlot::Build(
                 &this->overlayVms[3], digit + 15);
             leadingDigitVisible = 1;
         }
-        this->overlayVms[3].positionOffset =
-            *reinterpret_cast<const Float3 *>(&digitPosition);
+        this->overlayVms[3].positionOffset = digitPosition;
         digitPosition.x += 9.0f;
 
         digit = (score / 10) % 10;
         g_PhotoStage->anm->InitializeVm(&this->overlayVms[4], 0x1e);
         g_PhotoStage->anm->SetSprite(
             &this->overlayVms[4], digit + 15);
-        this->overlayVms[4].positionOffset =
-            *reinterpret_cast<const Float3 *>(&digitPosition);
+        this->overlayVms[4].positionOffset = digitPosition;
         digitPosition.x += 9.0f;
 
         digit = score % 10;
         g_PhotoStage->anm->InitializeVm(&this->overlayVms[5], 0x1e);
         g_PhotoStage->anm->SetSprite(
             &this->overlayVms[5], digit + 15);
-        this->overlayVms[5].positionOffset =
-            *reinterpret_cast<const Float3 *>(&digitPosition);
+        this->overlayVms[5].positionOffset = digitPosition;
     }
 
     i32 renderMode = 4;

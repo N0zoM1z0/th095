@@ -21859,3 +21859,16 @@ nearby-query cases. The query fixture distinguishes the capture-disable
 bit from the live-state exclusion, verifies inclusive bounds, and checks
 that the cursor sentinel and rejected links are untouched. Evidence:
 `.analysis/bullet-vector-owner/`.
+
+### SEM-585 — use Float3 for photo tally digit placement
+
+`PhotoStageSlot::Build @ 0x0042C5C0` now copies the entry position into a
+`Float3` and assigns it directly to each of the six overlay VMs. The nine-unit
+x advance and leading-zero rules are unchanged. The pinned VC7.1 probe that
+also removed the two existing local-name aliases retained the 8,560-byte
+extent but moved stack homes beginning at `+0x18`, so the aliases stay.
+
+All six PhotoStage exact units passed. Both normal links preserve code and
+writable data. Retail and both links agree on 124 display-builder cases,
+covering all twenty score flag bits individually, both entry modes, and
+all six digit positions. Evidence: `.analysis/photo-stage-digit-position/`.
