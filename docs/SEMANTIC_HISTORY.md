@@ -22572,3 +22572,20 @@ changes. The two VC7.1 links and the Clang relink retained all mapped
 sections. Retail and all three links passed 99 operand-mask and aim-mode
 cases plus three shot-distance boundaries. Evidence:
 `.analysis/ecl-shot-operand-flags/`.
+
+### SEM-628 — name the aim, photo and menu input actions
+
+Bit 0 aims and slows the player; bit 1 requests a photo. The live keyboard
+pollers use X and Z respectively, and Shift adds the modifier bit to aim.
+The joystick reads the aim and photo bindings at offsets 0 and 2. Stored
+keyboard defaults retain their original values and are not used for polling.
+Menus share Enter/Photo to confirm and Menu/Aim to go back; the result
+screen's Menu-only branches remain distinct. The camera counts updates
+with aim released, not updates with focus held.
+
+All 648 strict comparisons in the 77-source closure passed without ledger
+changes. Both VC7.1 links and Clang retained all mapped sections. Retail and
+the three links agreed on 1,312 input vectors, both joystick indices, 384
+charge and 20 draw/lookup cases, 67 title cases, the binding defaults, 36
+Options remaps and four commit buttons. The largest job peaked at 183 MiB
+under the 20% one-core quota. Evidence: `.analysis/input-action-names/`.

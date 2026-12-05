@@ -620,12 +620,12 @@ void __fastcall UpdatePhotoResultScreen(ResultScreen *resultScreen)
         ReadResultPhotoLimit(&g_PhotoPlayer->camera))
     {
         resultScreen->photoCursor.SaveCurrent();
-        if (IsResultMenuInputPressed(0x40))
+        if (IsResultMenuInputPressed(TH_BUTTON_LEFT))
         {
             resultScreen->photoCursor.Move(-1);
             direction = -1;
         }
-        if (IsResultMenuInputPressed(0x80))
+        if (IsResultMenuInputPressed(TH_BUTTON_RIGHT))
         {
             resultScreen->photoCursor.Move(1);
             direction = 1;
@@ -650,7 +650,7 @@ void __fastcall UpdatePhotoResultScreen(ResultScreen *resultScreen)
         }
     }
 
-    if (GetPressedButtons(0x400) != 0)
+    if (GetPressedButtons(TH_BUTTON_S) != 0)
     {
         i32 photoIndex = resultScreen->photoCursor.GetCurrent();
 
@@ -732,11 +732,11 @@ i32 ResultScreen::UpdateCursor(i32 firstVm)
     }
 
     this->replayCursor.SaveCurrent();
-    if (IsResultMenuInputPressed(0x10))
+    if (IsResultMenuInputPressed(TH_BUTTON_UP))
     {
         this->replayCursor.Move(-1);
     }
-    if (IsResultMenuInputPressed(0x20))
+    if (IsResultMenuInputPressed(TH_BUTTON_DOWN))
     {
         this->replayCursor.Move(1);
     }
@@ -783,7 +783,7 @@ ChainCallbackResult ResultScreen::Update()
     switch (this->state)
     {
     case RESULT_SCREEN_INACTIVE:
-        if (GetPressedButtons(8) != 0)
+        if (GetPressedButtons(TH_BUTTON_MENU) != 0)
         {
             InitializeGameResultScreen(this);
             break;
@@ -805,7 +805,7 @@ ChainCallbackResult ResultScreen::Update()
         {
             break;
         }
-        if (GetPressedButtons(8) != 0)
+        if (GetPressedButtons(TH_BUTTON_MENU) != 0)
         {
             g_SoundPlayer.PlaySoundByIdx(SOUND_BACK, 0);
             this->state = RESULT_SCREEN_GAME_RESULT_EXIT;
@@ -815,7 +815,7 @@ ChainCallbackResult ResultScreen::Update()
             this->photoVm.SetInterrupt(1);
             break;
         }
-        else if (GetPressedButtons(0x1002) != 0)
+        else if (GetPressedButtons(TH_BUTTON_MENU_CONFIRM) != 0)
         {
             this->SetState(RESULT_SCREEN_GAME_RESULT_EXIT);
             switch (this->replayCursor.GetCurrent())
@@ -864,7 +864,7 @@ ChainCallbackResult ResultScreen::Update()
         {
             break;
         }
-        if (GetPressedButtons(8) != 0)
+        if (GetPressedButtons(TH_BUTTON_MENU) != 0)
         {
             g_SoundPlayer.PlaySoundByIdx(SOUND_BACK, 0);
             this->state = RESULT_SCREEN_GAME_RESULT_NON_RECORD_EXIT;
@@ -874,7 +874,7 @@ ChainCallbackResult ResultScreen::Update()
             this->photoVm.SetInterrupt(1);
             break;
         }
-        else if (GetPressedButtons(0x1002) != 0)
+        else if (GetPressedButtons(TH_BUTTON_MENU_CONFIRM) != 0)
         {
             this->SetState(RESULT_SCREEN_GAME_RESULT_NON_RECORD_EXIT);
             switch (this->replayCursor.GetCurrent())
@@ -922,7 +922,7 @@ ChainCallbackResult ResultScreen::Update()
         {
             break;
         }
-        if (GetPressedButtons(0x1002) != 0)
+        if (GetPressedButtons(TH_BUTTON_MENU_CONFIRM) != 0)
         {
             this->SetState(RESULT_SCREEN_REPLAY_RESULT_EXIT);
             for (i32 i = 3; i < 21; i++)
@@ -978,7 +978,7 @@ ChainCallbackResult ResultScreen::Update()
         else
         {
             UpdatePhotoResultScreen(this);
-            if (GetPressedButtons(0x1002) != 0)
+            if (GetPressedButtons(TH_BUTTON_MENU_CONFIRM) != 0)
             {
                 this->SetState(RESULT_SCREEN_PHOTO_RESULT_EXIT);
                 for (i32 i = 3; i < 21; i++)
@@ -1035,7 +1035,7 @@ ChainCallbackResult ResultScreen::Update()
         {
             break;
         }
-        if (GetPressedButtons(0x1002) != 0)
+        if (GetPressedButtons(TH_BUTTON_MENU_CONFIRM) != 0)
         {
             this->SetState(RESULT_SCREEN_NON_RECORD_EXIT);
             switch (this->replayCursor.GetCurrent())
@@ -1071,11 +1071,11 @@ ChainCallbackResult ResultScreen::Update()
 
     case RESULT_SCREEN_REPLAY_SLOT_SELECT:
         this->replayCursor.SaveCurrent();
-        if (IsResultMenuInputPressed(0x10))
+        if (IsResultMenuInputPressed(TH_BUTTON_UP))
         {
             this->replayCursor.Move(-1);
         }
-        if (IsResultMenuInputPressed(0x20))
+        if (IsResultMenuInputPressed(TH_BUTTON_DOWN))
         {
             this->replayCursor.Move(1);
         }
@@ -1084,7 +1084,7 @@ ChainCallbackResult ResultScreen::Update()
             g_SoundPlayer.PlaySoundByIdx(SOUND_MOVE_MENU, 0);
         }
 
-        if (GetPressedButtons(0x1002) != 0)
+        if (GetPressedButtons(TH_BUTTON_MENU_CONFIRM) != 0)
         {
             g_SoundPlayer.PlaySoundByIdx(SOUND_SELECT, 0);
             this->SetState(RESULT_SCREEN_REPLAY_NAME_ENTRY);
@@ -1096,7 +1096,7 @@ ChainCallbackResult ResultScreen::Update()
             this->replayCursor.Push();
             goto updateResultVms;
         }
-        else if (GetPressedButtons(9) != 0)
+        else if (GetPressedButtons(TH_BUTTON_MENU_CANCEL) != 0)
         {
             g_SoundPlayer.PlaySoundByIdx(SOUND_BACK, 0);
             if (g_ActivePhotoGameTask->playerDeathTransitionComplete != 0)
@@ -1138,7 +1138,7 @@ ChainCallbackResult ResultScreen::Update()
         break;
 
     case RESULT_SCREEN_REPLAY_NAME_ENTRY:
-        if (IsResultMenuInputPressed(0x10))
+        if (IsResultMenuInputPressed(TH_BUTTON_UP))
         {
             this->keyboardSelection -= 16;
             if (this->keyboardSelection < 0)
@@ -1146,7 +1146,7 @@ ChainCallbackResult ResultScreen::Update()
                 this->keyboardSelection += 96;
             }
         }
-        if (IsResultMenuInputPressed(0x20))
+        if (IsResultMenuInputPressed(TH_BUTTON_DOWN))
         {
             this->keyboardSelection += 16;
             if (this->keyboardSelection >= 96)
@@ -1154,7 +1154,7 @@ ChainCallbackResult ResultScreen::Update()
                 this->keyboardSelection -= 96;
             }
         }
-        if (IsResultMenuInputPressed(0x40))
+        if (IsResultMenuInputPressed(TH_BUTTON_LEFT))
         {
             if (this->keyboardSelection % 16 == 0)
             {
@@ -1165,7 +1165,7 @@ ChainCallbackResult ResultScreen::Update()
                 this->keyboardSelection--;
             }
         }
-        if (IsResultMenuInputPressed(0x80))
+        if (IsResultMenuInputPressed(TH_BUTTON_RIGHT))
         {
             this->keyboardSelection++;
             if (this->keyboardSelection % 16 == 0)
@@ -1174,7 +1174,7 @@ ChainCallbackResult ResultScreen::Update()
             }
         }
 
-        if (GetPressedButtons(0x1002) != 0)
+        if (GetPressedButtons(TH_BUTTON_MENU_CONFIRM) != 0)
         {
             if (this->keyboardSelection == 95)
             {
@@ -1212,7 +1212,7 @@ ChainCallbackResult ResultScreen::Update()
             }
         }
 
-        if (GetPressedButtons(9) != 0)
+        if (GetPressedButtons(TH_BUTTON_MENU_CANCEL) != 0)
         {
             g_SoundPlayer.PlaySoundByIdx(SOUND_BACK, 0);
             if (this->replayNameCursor > 0)

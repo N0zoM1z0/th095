@@ -762,8 +762,8 @@ void PhotoCameraState::UpdateCharge()
     {
         if (this->charge < 1.0f)
         {
-            if (PhotoInputMask(g_ControllerInputSlots[0].replayHistory.current, TH_BUTTON_BOMB) != 0 &&
-                PhotoInputMask(g_ControllerInputSlots[0].replayHistory.current, TH_BUTTON_SHOOT) != 0)
+            if (PhotoInputMask(g_ControllerInputSlots[0].replayHistory.current, TH_BUTTON_PHOTO) != 0 &&
+                PhotoInputMask(g_ControllerInputSlots[0].replayHistory.current, TH_BUTTON_AIM) != 0)
             {
                 this->focusChargeFrames++;
                 if (this->focusChargeFrames >= 5)
@@ -787,14 +787,14 @@ void PhotoCameraState::UpdateCharge()
             }
         }
 
-        if (PhotoInputMask(g_ControllerInputSlots[0].replayHistory.current, TH_BUTTON_SHOOT) == 0)
+        if (PhotoInputMask(g_ControllerInputSlots[0].replayHistory.current, TH_BUTTON_AIM) == 0)
         {
-            this->focusHeldFrames++;
+            this->aimReleasedFrames++;
             this->flags &= ~PHOTO_FLAG_CHARGE_EFFECT_ACTIVE;
         }
         else
         {
-            this->focusHeldFrames = 0;
+            this->aimReleasedFrames = 0;
         }
 
 normalCharge:
@@ -828,9 +828,9 @@ normalCharge:
         }
         this->focusChargeFrames++;
         this->flags |= PHOTO_FLAG_CHARGE_EFFECT_ACTIVE;
-        this->focusHeldFrames = 0;
-        if (PhotoInputMask(g_ControllerInputSlots[0].replayHistory.current, TH_BUTTON_BOMB) == 0 ||
-            PhotoInputMask(g_ControllerInputSlots[0].replayHistory.current, TH_BUTTON_SHOOT) == 0)
+        this->aimReleasedFrames = 0;
+        if (PhotoInputMask(g_ControllerInputSlots[0].replayHistory.current, TH_BUTTON_PHOTO) == 0 ||
+            PhotoInputMask(g_ControllerInputSlots[0].replayHistory.current, TH_BUTTON_AIM) == 0)
         {
             this->flags &= ~PHOTO_FLAG_FOCUSED;
             this->focusChargeFrames = 0;
@@ -1163,21 +1163,21 @@ updateCharge:
             }
         }
 
-        if (PhotoInputMask(g_ControllerInputSlots[0].replayHistory.pressed, TH_BUTTON_BOMB) != 0)
+        if (PhotoInputMask(g_ControllerInputSlots[0].replayHistory.pressed, TH_BUTTON_PHOTO) != 0)
             camera->captureRequested = 1;
-        else if (PhotoInputMask(g_ControllerInputSlots[0].replayHistory.current, TH_BUTTON_BOMB) == 0)
+        else if (PhotoInputMask(g_ControllerInputSlots[0].replayHistory.current, TH_BUTTON_PHOTO) == 0)
             camera->captureRequested = 0;
-        else if (PhotoInputMask(g_ControllerInputSlots[0].replayHistory.current, TH_BUTTON_SHOOT) != 0 &&
-                 PhotoInputMask(g_ControllerInputSlots[0].replayHistory.current, TH_BUTTON_BOMB) != 0)
+        else if (PhotoInputMask(g_ControllerInputSlots[0].replayHistory.current, TH_BUTTON_AIM) != 0 &&
+                 PhotoInputMask(g_ControllerInputSlots[0].replayHistory.current, TH_BUTTON_PHOTO) != 0)
             camera->captureRequested = 1;
 
         if (PHOTO_CAMERA_FOCUSED(camera->flags) == 0 &&
             camera->charge >= 1.0f &&
-            PhotoInputMask(g_ControllerInputSlots[0].replayHistory.current, TH_BUTTON_BOMB) != 0 &&
-            PhotoInputMask(g_ControllerInputSlots[0].replayHistory.current, TH_BUTTON_SHOOT) == 0 &&
+            PhotoInputMask(g_ControllerInputSlots[0].replayHistory.current, TH_BUTTON_PHOTO) != 0 &&
+            PhotoInputMask(g_ControllerInputSlots[0].replayHistory.current, TH_BUTTON_AIM) == 0 &&
             camera->captureRequested != 0 &&
-            (camera->focusHeldFrames > 4 ||
-             PhotoInputMask(g_ControllerInputSlots[0].replayHistory.pressed, TH_BUTTON_BOMB) != 0))
+            (camera->aimReleasedFrames > 4 ||
+             PhotoInputMask(g_ControllerInputSlots[0].replayHistory.pressed, TH_BUTTON_PHOTO) != 0))
         {
             camera->BeginCapture();
             camera->flags |= PHOTO_FLAG_TARGET_FRAME_ACTIVE;
@@ -1187,7 +1187,7 @@ updateCharge:
 
     case PHOTO_CAMERA_CHARGING:
         camera->UpdateViewfinder();
-        if (PhotoInputMask(g_ControllerInputSlots[0].replayHistory.current, TH_BUTTON_BOMB) == 0)
+        if (PhotoInputMask(g_ControllerInputSlots[0].replayHistory.current, TH_BUTTON_PHOTO) == 0)
         {
             camera->TakePhoto();
             break;

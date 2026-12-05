@@ -112,7 +112,7 @@ i32 FrontEndController::UpdateHelpMenu()
             }
         }
 
-        if (GetHelpPressedButtons(TH_BUTTON_ENTER | TH_BUTTON_BOMB) != 0)
+        if (GetHelpPressedButtons(TH_BUTTON_MENU_CONFIRM) != 0)
         {
         load_page:
             g_SoundPlayer.PlaySoundByIdx(SOUND_SELECT, 0);
@@ -128,7 +128,7 @@ i32 FrontEndController::UpdateHelpMenu()
             break;
         }
 
-        if (GetHelpPressedButtons(TH_BUTTON_MENU | TH_BUTTON_SHOOT) != 0)
+        if (GetHelpPressedButtons(TH_BUTTON_MENU_CANCEL) != 0)
         {
             this->groupCursor.Pop();
             g_SoundPlayer.PlaySoundByIdx(SOUND_BACK, 0);
@@ -189,8 +189,8 @@ i32 FrontEndController::UpdateHelpMenu()
             goto load_page;
         }
 
-        if (GetHelpPressedButtons(TH_BUTTON_ENTER | TH_BUTTON_BOMB) != 0 ||
-            GetHelpPressedButtons(TH_BUTTON_MENU | TH_BUTTON_SHOOT) != 0)
+        if (GetHelpPressedButtons(TH_BUTTON_MENU_CONFIRM) != 0 ||
+            GetHelpPressedButtons(TH_BUTTON_MENU_CANCEL) != 0)
         {
             g_SoundPlayer.PlaySoundByIdx(SOUND_BACK, 0);
             this->state = HELP_MENU_PAGE_SELECT;

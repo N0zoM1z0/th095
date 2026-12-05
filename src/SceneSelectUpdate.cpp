@@ -1000,7 +1000,7 @@ ChainCallbackResult FrontEndController::UpdateSceneSelect()
                 goto update_preview_text;
             }
 
-            if (SceneInputAnd(g_ControllerInputSlots[0].pressed, (u16)0x1002) != 0)
+            if (SceneInputAnd(g_ControllerInputSlots[0].pressed, (u16)TH_BUTTON_MENU_CONFIRM) != 0)
             {
                 g_SoundPlayer.PlaySoundByIdx(SOUND_SELECT, 0);
                 g_SelectedScene =
@@ -1057,7 +1057,7 @@ ChainCallbackResult FrontEndController::UpdateSceneSelect()
             }
         }
 
-        if (SceneInputAnd(g_ControllerInputSlots[0].pressed, 9) != 0)
+        if (SceneInputAnd(g_ControllerInputSlots[0].pressed, TH_BUTTON_MENU_CANCEL) != 0)
         {
             this->flagBits.assetLoadStopRequested = 1;
             g_SelectedScene =

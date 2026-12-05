@@ -8,9 +8,9 @@ namespace th095
 // A nine-button mapping stored in input slots and the packed configuration.
 struct ControllerButtonMapping
 {
-    i16 shotButton;
-    i16 bombButton;
-    i16 focusButton;
+    i16 aimButton;
+    i16 photoButton;
+    i16 focusButton; // Preserved configuration slot; polling does not read it.
     i16 menuButton;
     i16 upButton;
     i16 downButton;

@@ -16,8 +16,8 @@ DIFFABLE_STATIC_ARRAY(ControllerInputSlot, 3, g_ControllerInputSlots);
 
 ControllerInputSlot::ControllerInputSlot()
 {
-    this->joystickMapping.shotButton = 1;
-    this->joystickMapping.bombButton = 0;
+    this->joystickMapping.aimButton = 1;
+    this->joystickMapping.photoButton = 0;
     this->joystickMapping.focusButton = 9;
     this->joystickMapping.menuButton = 2;
     this->joystickMapping.upButton = -1;
@@ -26,8 +26,8 @@ ControllerInputSlot::ControllerInputSlot()
     this->joystickMapping.rightButton = -1;
     this->joystickMapping.skipButton = 1;
 
-    this->virtualKeyMapping.shotButton = 'Z';
-    this->virtualKeyMapping.bombButton = 'X';
+    this->virtualKeyMapping.aimButton = 'Z';
+    this->virtualKeyMapping.photoButton = 'X';
     this->virtualKeyMapping.focusButton = VK_SHIFT;
     this->virtualKeyMapping.menuButton = VK_ESCAPE;
     this->virtualKeyMapping.upButton = VK_UP;
@@ -36,8 +36,8 @@ ControllerInputSlot::ControllerInputSlot()
     this->virtualKeyMapping.rightButton = VK_RIGHT;
     this->virtualKeyMapping.skipButton = VK_CONTROL;
 
-    this->directInputScanCodeMapping.shotButton = DIK_Z;
-    this->directInputScanCodeMapping.bombButton = DIK_X;
+    this->directInputScanCodeMapping.aimButton = DIK_Z;
+    this->directInputScanCodeMapping.photoButton = DIK_X;
     this->directInputScanCodeMapping.focusButton = DIK_LSHIFT;
     this->directInputScanCodeMapping.menuButton = DIK_ESCAPE;
     this->directInputScanCodeMapping.upButton = DIK_UP;
@@ -77,8 +77,8 @@ struct ControllerInputLocals
 };
 
 typedef char ControllerInputJoystickButtonOffsets[
-    (offsetof(ControllerButtonMapping, shotButton) == 0x0 &&
-     offsetof(ControllerButtonMapping, bombButton) == 0x2 &&
+    (offsetof(ControllerButtonMapping, aimButton) == 0x0 &&
+     offsetof(ControllerButtonMapping, photoButton) == 0x2 &&
      offsetof(ControllerButtonMapping, menuButton) == 0x6) ? 1 : -1];
 typedef char ControllerInputLocalsSizeIs158[
     (sizeof(ControllerInputLocals) == 0x158) ? 1 : -1];
@@ -132,9 +132,9 @@ struct Win32KeyboardLayout
         *out |= KEYBOARD_KEY_PRESSED(TH_BUTTON_DOWN, VK_DOWN);
         *out |= KEYBOARD_KEY_PRESSED(TH_BUTTON_LEFT, VK_LEFT);
         *out |= KEYBOARD_KEY_PRESSED(TH_BUTTON_RIGHT, VK_RIGHT);
-        *out |= KEYBOARD_KEY_PRESSED(TH_BUTTON_BOMB, 'Z');
-        *out |= KEYBOARD_KEY_PRESSED(TH_BUTTON_SHOOT, 'X');
-        *out |= KEYBOARD_KEY_PRESSED(TH_BUTTON_SHOOT | TH_BUTTON_FOCUS, VK_SHIFT);
+        *out |= KEYBOARD_KEY_PRESSED(TH_BUTTON_PHOTO, 'Z');
+        *out |= KEYBOARD_KEY_PRESSED(TH_BUTTON_AIM, 'X');
+        *out |= KEYBOARD_KEY_PRESSED(TH_BUTTON_AIM | TH_BUTTON_SHIFT_MODIFIER, VK_SHIFT);
         *out |= KEYBOARD_KEY_PRESSED(TH_BUTTON_UP, VK_NUMPAD8);
         *out |= KEYBOARD_KEY_PRESSED(TH_BUTTON_DOWN, VK_NUMPAD2);
         *out |= KEYBOARD_KEY_PRESSED(TH_BUTTON_LEFT, VK_NUMPAD4);
@@ -164,9 +164,9 @@ struct DirectInputKeyboardLayout
         *out |= KEYBOARD_KEY_PRESSED(TH_BUTTON_DOWN, DIK_DOWN);
         *out |= KEYBOARD_KEY_PRESSED(TH_BUTTON_LEFT, DIK_LEFT);
         *out |= KEYBOARD_KEY_PRESSED(TH_BUTTON_RIGHT, DIK_RIGHT);
-        *out |= KEYBOARD_KEY_PRESSED(TH_BUTTON_BOMB, DIK_Z);
-        *out |= KEYBOARD_KEY_PRESSED(TH_BUTTON_SHOOT, DIK_X);
-        *out |= KEYBOARD_KEY_PRESSED(TH_BUTTON_SHOOT | TH_BUTTON_FOCUS, DIK_LSHIFT);
+        *out |= KEYBOARD_KEY_PRESSED(TH_BUTTON_PHOTO, DIK_Z);
+        *out |= KEYBOARD_KEY_PRESSED(TH_BUTTON_AIM, DIK_X);
+        *out |= KEYBOARD_KEY_PRESSED(TH_BUTTON_AIM | TH_BUTTON_SHIFT_MODIFIER, DIK_LSHIFT);
         *out |= KEYBOARD_KEY_PRESSED(TH_BUTTON_UP, DIK_NUMPAD8);
         *out |= KEYBOARD_KEY_PRESSED(TH_BUTTON_DOWN, DIK_NUMPAD2);
         *out |= KEYBOARD_KEY_PRESSED(TH_BUTTON_LEFT, DIK_NUMPAD4);
@@ -178,7 +178,7 @@ struct DirectInputKeyboardLayout
 
         // GetInput starts the keyboard mask at zero. The first group only
         // adds movement and attack bits; command bits begin at Left Control.
-        enum { GameplayButtons = TH_BUTTON_DIRECTION | TH_BUTTON_SHOOT | TH_BUTTON_BOMB | TH_BUTTON_FOCUS };
+        enum { GameplayButtons = TH_BUTTON_DIRECTION | TH_BUTTON_AIM | TH_BUTTON_PHOTO | TH_BUTTON_SHIFT_MODIFIER };
         if ((*out & GameplayButtons) != *out)
         {
             assert(false && "DirectInput commands must follow gameplay keys");
@@ -274,11 +274,11 @@ u16 __fastcall GetControllerInput(i32 controllerIndex, i32 joystickIndex, u16 bu
         }
 
         SetButtonFromControllerInputs(
-            &buttons, locals.inputSlot->joystickMapping.shotButton,
-            TH_BUTTON_SHOOT, locals.joystickInfo.dwButtons);
+            &buttons, locals.inputSlot->joystickMapping.aimButton,
+            TH_BUTTON_AIM, locals.joystickInfo.dwButtons);
         SetButtonFromControllerInputs(
-            &buttons, locals.inputSlot->joystickMapping.bombButton,
-            TH_BUTTON_BOMB, locals.joystickInfo.dwButtons);
+            &buttons, locals.inputSlot->joystickMapping.photoButton,
+            TH_BUTTON_PHOTO, locals.joystickInfo.dwButtons);
         SetButtonFromControllerInputs(
             &buttons, locals.inputSlot->joystickMapping.menuButton,
             TH_BUTTON_MENU, locals.joystickInfo.dwButtons);
@@ -352,11 +352,11 @@ u16 __fastcall GetControllerInput(i32 controllerIndex, i32 joystickIndex, u16 bu
     }
 
     locals.directInputShootPressed = SetButtonFromDirectInputJoystate(
-        &buttons, locals.inputSlot->joystickMapping.shotButton,
-        TH_BUTTON_SHOOT, locals.joystickState.rgbButtons);
+        &buttons, locals.inputSlot->joystickMapping.aimButton,
+        TH_BUTTON_AIM, locals.joystickState.rgbButtons);
     SetButtonFromDirectInputJoystate(
-        &buttons, locals.inputSlot->joystickMapping.bombButton,
-        TH_BUTTON_BOMB, locals.joystickState.rgbButtons);
+        &buttons, locals.inputSlot->joystickMapping.photoButton,
+        TH_BUTTON_PHOTO, locals.joystickState.rgbButtons);
     SetButtonFromDirectInputJoystate(
         &buttons, locals.inputSlot->joystickMapping.menuButton,
         TH_BUTTON_MENU, locals.joystickState.rgbButtons);

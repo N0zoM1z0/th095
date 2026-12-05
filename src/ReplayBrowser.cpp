@@ -134,7 +134,7 @@ ChainCallbackResult FrontEndController::UpdateReplayBrowser()
             g_SoundPlayer.PlaySoundByIdx(SOUND_MOVE_MENU, 0);
         }
 
-        if (GetReplayBrowserPressedButtons(TH_BUTTON_ENTER | TH_BUTTON_BOMB) != 0)
+        if (GetReplayBrowserPressedButtons(TH_BUTTON_MENU_CONFIRM) != 0)
         {
             replayIndex = this->groupCursor.GetCurrent() * 20 +
                           this->secondaryCursor.GetCurrent();
@@ -156,7 +156,7 @@ ChainCallbackResult FrontEndController::UpdateReplayBrowser()
             }
         }
 
-        if (GetReplayBrowserPressedButtons(TH_BUTTON_MENU | TH_BUTTON_SHOOT) != 0)
+        if (GetReplayBrowserPressedButtons(TH_BUTTON_MENU_CANCEL) != 0)
         {
             g_SoundPlayer.PlaySoundByIdx(SOUND_BACK, 0);
             this->requestedState = FRONT_END_REQUESTED_STATE_MAIN_MENU;

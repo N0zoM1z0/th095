@@ -229,7 +229,7 @@ i32 FrontEndController::UpdateMusicRoom()
             }
         }
 
-        if (GetMusicRoomPressedButtons(TH_BUTTON_ENTER | TH_BUTTON_BOMB) != 0)
+        if (GetMusicRoomPressedButtons(TH_BUTTON_MENU_CONFIRM) != 0)
         {
             for (i32 descriptionIndex = 0; descriptionIndex < 8; descriptionIndex++)
             {
@@ -243,7 +243,7 @@ i32 FrontEndController::UpdateMusicRoom()
             break;
         }
 
-        if (GetMusicRoomPressedButtons(TH_BUTTON_MENU | TH_BUTTON_SHOOT) != 0)
+        if (GetMusicRoomPressedButtons(TH_BUTTON_MENU_CANCEL) != 0)
         {
         exit_music_room:
             if (this->musicCommentFile != NULL)

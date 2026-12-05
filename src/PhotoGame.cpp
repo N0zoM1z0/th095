@@ -324,7 +324,7 @@ ChainCallbackResult __fastcall PhotoPlayer::OnUpdate(void *argument)
 
     if (g_ActivePhotoGameTask->photoTransitionActive != 0)
     {
-        if (PhotoGameInputMask(g_ControllerInputSlots[0].replayHistory.pressed, TH_BUTTON_BOMB) != 0)
+        if (PhotoGameInputMask(g_ControllerInputSlots[0].replayHistory.pressed, TH_BUTTON_PHOTO) != 0)
         {
             static_cast<PhotoPlayer *>(argument)->camera.captureRequested = 1;
         }
@@ -413,7 +413,7 @@ i32 PhotoPlayer::UpdateMainState()
     }
 
     this->cameraTrackingMode = static_cast<PhotoPlayerCameraTrackingMode>(
-        PhotoGameInputMask(g_ControllerInputSlots[0].replayHistory.current, TH_BUTTON_SHOOT) != 0);
+        PhotoGameInputMask(g_ControllerInputSlots[0].replayHistory.current, TH_BUTTON_AIM) != 0);
 
     if (this->cameraTrackingMode != PHOTO_PLAYER_CAMERA_TRACKING_FREE)
     {
@@ -456,7 +456,7 @@ i32 PhotoPlayer::UpdateMainState()
             break;
         }
 
-        if (PhotoGameInputMask(g_ControllerInputSlots[0].replayHistory.current, TH_BUTTON_BOMB) != 0)
+        if (PhotoGameInputMask(g_ControllerInputSlots[0].replayHistory.current, TH_BUTTON_PHOTO) != 0)
         {
             verticalSpeed *= 0.22f;
             horizontalSpeed *= 0.22f;

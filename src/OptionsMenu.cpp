@@ -50,33 +50,33 @@ __forceinline void FrontEndController::SetOptionDigitSprite(i32 vmIndex, i32 dig
     this->sceneAnm->SetSprite(FindOptionsVm(this, vmIndex), digit + 0x66);
 }
 
-__forceinline void FrontEndController::UpdateButton00Sprites()
+__forceinline void FrontEndController::UpdateAimButtonSprites()
 {
     struct ButtonDigitLocals
     {
         i32 onesSprite;
         i32 tensSprite;
     } digits;
-    digits.tensSprite = this->optionsButtonMapping.shotButton / 10 + 0x66;
+    digits.tensSprite = this->optionsButtonMapping.aimButton / 10 + 0x66;
     this->sceneAnm->SetSprite(FindOptionsVm(this, 0x74), digits.tensSprite);
-    digits.onesSprite = this->optionsButtonMapping.shotButton % 10 + 0x66;
+    digits.onesSprite = this->optionsButtonMapping.aimButton % 10 + 0x66;
     this->sceneAnm->SetSprite(FindOptionsVm(this, 0x75), digits.onesSprite);
 }
 
-__forceinline void FrontEndController::UpdateButton02Sprites()
+__forceinline void FrontEndController::UpdatePhotoButtonSprites()
 {
     struct ButtonDigitLocals
     {
         i32 onesSprite;
         i32 tensSprite;
     } digits;
-    digits.tensSprite = this->optionsButtonMapping.bombButton / 10 + 0x66;
+    digits.tensSprite = this->optionsButtonMapping.photoButton / 10 + 0x66;
     this->sceneAnm->SetSprite(FindOptionsVm(this, 0x72), digits.tensSprite);
-    digits.onesSprite = this->optionsButtonMapping.bombButton % 10 + 0x66;
+    digits.onesSprite = this->optionsButtonMapping.photoButton % 10 + 0x66;
     this->sceneAnm->SetSprite(FindOptionsVm(this, 0x73), digits.onesSprite);
 }
 
-__forceinline void FrontEndController::UpdateButton06Sprites()
+__forceinline void FrontEndController::UpdateMenuButtonSprites()
 {
     struct ButtonDigitLocals
     {
@@ -220,9 +220,9 @@ ChainCallbackResult FrontEndController::UpdateOptionsMenu()
         this->optionsSavedWindowed = g_Supervisor.config.windowed;
         this->UpdateWindowModeSprites();
         this->optionsButtonMapping = g_Supervisor.config.controllerMapping.bindings[0];
-        this->UpdateButton00Sprites();
-        this->UpdateButton02Sprites();
-        this->UpdateButton06Sprites();
+        this->UpdateAimButtonSprites();
+        this->UpdatePhotoButtonSprites();
+        this->UpdateMenuButtonSprites();
         shallow.initialBgmVolume = g_Supervisor.config.musicVolume;
         this->UpdateBgmVolumeSprites(shallow.initialBgmVolume);
         shallow.initialSfxVolume = g_Supervisor.config.sfxVolume;
@@ -359,14 +359,14 @@ ChainCallbackResult FrontEndController::UpdateOptionsMenu()
                 if (this->optionsButtonMapping.menuButton == shallow.joystickButton)
                 {
                     this->optionsButtonMapping.menuButton =
-                        this->optionsButtonMapping.bombButton;
+                        this->optionsButtonMapping.photoButton;
                 }
-                if (this->optionsButtonMapping.shotButton == shallow.joystickButton)
+                if (this->optionsButtonMapping.aimButton == shallow.joystickButton)
                 {
-                    this->optionsButtonMapping.shotButton =
-                        this->optionsButtonMapping.bombButton;
+                    this->optionsButtonMapping.aimButton =
+                        this->optionsButtonMapping.photoButton;
                 }
-                this->optionsButtonMapping.bombButton = shallow.joystickButton;
+                this->optionsButtonMapping.photoButton = shallow.joystickButton;
                 break;
 
             case OPTIONS_MENU_ITEM_BUTTON00_BINDING:
@@ -374,38 +374,38 @@ ChainCallbackResult FrontEndController::UpdateOptionsMenu()
                 if (this->optionsButtonMapping.menuButton == shallow.joystickButton)
                 {
                     this->optionsButtonMapping.menuButton =
-                        this->optionsButtonMapping.shotButton;
+                        this->optionsButtonMapping.aimButton;
                 }
-                if (this->optionsButtonMapping.bombButton == shallow.joystickButton)
+                if (this->optionsButtonMapping.photoButton == shallow.joystickButton)
                 {
-                    this->optionsButtonMapping.bombButton =
-                        this->optionsButtonMapping.shotButton;
+                    this->optionsButtonMapping.photoButton =
+                        this->optionsButtonMapping.aimButton;
                 }
-                this->optionsButtonMapping.shotButton = shallow.joystickButton;
+                this->optionsButtonMapping.aimButton = shallow.joystickButton;
                 break;
 
             case OPTIONS_MENU_ITEM_BUTTON06_BINDING:
                 g_SoundPlayer.PlaySoundByIdx(SOUND_SELECT, 0);
-                if (this->optionsButtonMapping.shotButton == shallow.joystickButton)
+                if (this->optionsButtonMapping.aimButton == shallow.joystickButton)
                 {
-                    this->optionsButtonMapping.shotButton =
+                    this->optionsButtonMapping.aimButton =
                         this->optionsButtonMapping.menuButton;
                 }
-                if (this->optionsButtonMapping.bombButton == shallow.joystickButton)
+                if (this->optionsButtonMapping.photoButton == shallow.joystickButton)
                 {
-                    this->optionsButtonMapping.bombButton =
+                    this->optionsButtonMapping.photoButton =
                         this->optionsButtonMapping.menuButton;
                 }
                 this->optionsButtonMapping.menuButton = shallow.joystickButton;
                 break;
             }
-            this->UpdateButton00Sprites();
-            this->UpdateButton02Sprites();
-            this->UpdateButton06Sprites();
+            this->UpdateAimButtonSprites();
+            this->UpdatePhotoButtonSprites();
+            this->UpdateMenuButtonSprites();
         }
         g_OptionsLastJoystickButton = shallow.joystickButton;
 
-        if (GetOptionsPressedButtons(TH_BUTTON_ENTER | TH_BUTTON_BOMB) != 0)
+        if (GetOptionsPressedButtons(TH_BUTTON_MENU_CONFIRM) != 0)
         {
             if (this->groupCursor.GetCurrent() == OPTIONS_MENU_ITEM_EXIT)
             {
@@ -445,7 +445,7 @@ options_finish:
         }
         else
         {
-            if (GetOptionsPressedButtons(TH_BUTTON_MENU | TH_BUTTON_SHOOT) != 0)
+            if (GetOptionsPressedButtons(TH_BUTTON_MENU_CANCEL) != 0)
             {
                 g_SoundPlayer.PlaySoundByIdx(SOUND_BACK, 0);
                 if (this->groupCursor.GetCurrent() == OPTIONS_MENU_ITEM_EXIT)

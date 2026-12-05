@@ -561,7 +561,7 @@ ChainCallbackResult FrontEndController::UpdateMainMenu()
         }
     }
 
-    if (FrontEndInputAnd(g_ControllerInputSlots[0].pressed, TH_BUTTON_ENTER | TH_BUTTON_BOMB) != 0)
+    if (FrontEndInputAnd(g_ControllerInputSlots[0].pressed, TH_BUTTON_MENU_CONFIRM) != 0)
     {
         g_SoundPlayer.PlaySoundByIdx(SOUND_SELECT, 0);
         switch (this->groupCursor.GetCurrent())
@@ -636,7 +636,7 @@ ChainCallbackResult FrontEndController::UpdateMainMenu()
         }
     }
 
-    if (FrontEndInputAnd(g_ControllerInputSlots[0].pressed, TH_BUTTON_MENU | TH_BUTTON_SHOOT) != 0)
+    if (FrontEndInputAnd(g_ControllerInputSlots[0].pressed, TH_BUTTON_MENU_CANCEL) != 0)
     {
         g_SoundPlayer.PlaySoundByIdx(SOUND_BACK, 0);
         if (this->groupCursor.GetCurrent() == TITLE_MENU_EXIT)

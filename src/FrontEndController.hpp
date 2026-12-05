@@ -121,9 +121,9 @@ private:
     inline void ShowDetailDigitInline(i32 vmIndex);
     inline void HideDetailDigitInline(i32 vmIndex);
     __forceinline void SetOptionDigitSprite(i32 vmIndex, i32 digit);
-    __forceinline void UpdateButton00Sprites();
-    __forceinline void UpdateButton02Sprites();
-    __forceinline void UpdateButton06Sprites();
+    __forceinline void UpdateAimButtonSprites();
+    __forceinline void UpdatePhotoButtonSprites();
+    __forceinline void UpdateMenuButtonSprites();
     __forceinline void UpdateBgmVolumeSprites(i32 value);
     __forceinline void UpdateSfxVolumeSprites(i32 value);
     __forceinline void UpdateWindowModeSprites();

@@ -51,7 +51,7 @@ struct PhotoCameraState
         };
     };
     i32 focusChargeFrames;            // +0xbb8
-    i32 focusHeldFrames;              // +0xbbc
+    i32 aimReleasedFrames;              // +0xbbc
     i32 captureRequested;             // +0xbc0
     Float3 viewfinderPosition;        // +0xbc4
     Float3 viewfinderSize;            // +0xbd0
