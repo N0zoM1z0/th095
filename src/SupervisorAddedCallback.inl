@@ -33,7 +33,7 @@ i32 __fastcall Supervisor::AddedCallback(Supervisor *s)
     }
 
     g_AnmManager->SetupVertexBuffer();
-    TextHelperView::CreateTextBuffer();
+    TextRenderer::CreateTextBuffer();
 
     Float3 position(500.0f, 440.0f, 0.0f);
     g_Supervisor.SetupLoadingVms(&position);

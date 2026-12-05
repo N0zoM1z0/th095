@@ -21644,3 +21644,25 @@ on 12 score round trips, 24 header rejections, nine mixed record cases,
 240 Best Shot loads and 16 writer/loader round trips. The fixtures run the
 real checksum and codecs against synthetic save records; evidence is in
 `.analysis/result-save-owner/`.
+
+### SEM-574 — name the static GDI text owner
+
+`g_TextRenderBuffer @ 0x004C44B8` is a static 0x124-byte object, not a
+layout view. Its `HBITMAP` owns the DIB; the pixel address and previously
+selected bitmap are borrowed. Release restores the original selection,
+deletes the memory DC, then deletes the DIB. The separate four font handles
+are created and released by the `TextRenderer` namespace API. ANM and
+Supervisor call these same fastcall functions; there is no helper instance.
+
+The DIB setup uses ordinary aggregate members instead of six local macros.
+One alias for the DC local remains because the compiler puts it and the
+other objects in different homes with the plain name. The all-live
+single-aggregate experiment also shrank the target 490-byte body to 466
+bytes. The first 0x100 buffer bytes still have no established reader.
+
+All 63 exact units in the three affected sources pass, with 25 private
+labels checked against their original destinations. Both links preserve code
+and writable data and resolve twelve buffer references and fourteen renderer
+calls. Retail and both links agree on six DIB formats, six failure/fallback
+routes, font selection and cleanup, and 168 text placement and visibility
+cases. Evidence is in `.analysis/text-render-owner/`.

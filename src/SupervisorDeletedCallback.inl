@@ -51,7 +51,7 @@ i32 __fastcall Supervisor::DeletedCallback(void *arg)
     g_AnmManager->ReleaseSurface(SUPERVISOR_STARTUP_BACKGROUND_SURFACE);
     AsciiManager::CutChain();
     g_SoundPlayer.QueueCommand(SOUNDPLAYER_COMMAND_RELEASE_BGM, 0, "dummy");
-    TextHelperView::ReleaseTextBuffer();
+    TextRenderer::ReleaseTextBuffer();
 
     if (((Supervisor *)arg)->keyboard != NULL)
     {

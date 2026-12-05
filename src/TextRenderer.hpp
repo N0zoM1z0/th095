@@ -21,10 +21,10 @@ struct TextRenderFormatInfo
     u32 blueMask;
 };
 
-struct TextRenderBufferView
+struct TextRenderBuffer
 {
-    TextRenderBufferView();
-    ~TextRenderBufferView();
+    TextRenderBuffer();
+    ~TextRenderBuffer();
 
     u8 unknown000[0x100];
     D3DFORMAT format;
@@ -33,9 +33,9 @@ struct TextRenderBufferView
     u32 imageSizeInBytes;
     i32 imageWidthInBytes;
     HDC hdc;
-    HGDIOBJ previousSelectedBitmap;
-    HGDIOBJ ownedBitmap;
-    u8 *bitmapBits;
+    HGDIOBJ previousSelectedBitmap; // Borrowed; restore before deleting the DC.
+    HBITMAP ownedBitmap;
+    u8 *bitmapBits; // Borrowed from ownedBitmap.
 
     bool ReleaseBuffer();
     bool AllocateBufferWithFallback(i32 width, i32 height,
@@ -46,26 +46,28 @@ struct TextRenderBufferView
     bool ApplyAlphaBleed(i32 rowCount);
 };
 
-struct TextHelperView
+namespace TextRenderer
 {
-    static void CreateTextBuffer();
-    static void ReleaseTextBuffer();
-    static void RenderTextToTextureBold(
-        i32 x, i32 y, i32 width, i32 height, i32 glyphWidth,
-        i32 glyphHeight, COLORREF textColor, COLORREF shadowColor,
-        const char *text, IDirect3DTexture8 *texture);
-};
+void __fastcall CreateTextBuffer();
+void __fastcall ReleaseTextBuffer();
+void __fastcall RenderTextToTextureBold(
+    i32 x, i32 y, i32 width, i32 height, i32 glyphWidth,
+    i32 glyphHeight, COLORREF textColor, COLORREF shadowColor,
+    const char *text, IDirect3DTexture8 *texture);
+}
 
+typedef char TextRenderBufferSizeIs124[
+    (sizeof(TextRenderBuffer) == 0x124) ? 1 : -1];
 typedef char TextRenderBufferFormatAt100[
-    (offsetof(TextRenderBufferView, format) == 0x100) ? 1 : -1];
+    (offsetof(TextRenderBuffer, format) == 0x100) ? 1 : -1];
 typedef char TextRenderBufferImageSizeAt10C[
-    (offsetof(TextRenderBufferView, imageSizeInBytes) == 0x10c) ? 1 : -1];
+    (offsetof(TextRenderBuffer, imageSizeInBytes) == 0x10c) ? 1 : -1];
 typedef char TextRenderBufferHdcAt114[
-    (offsetof(TextRenderBufferView, hdc) == 0x114) ? 1 : -1];
+    (offsetof(TextRenderBuffer, hdc) == 0x114) ? 1 : -1];
 typedef char TextRenderBufferPreviousBitmapAt118[
-    (offsetof(TextRenderBufferView, previousSelectedBitmap) == 0x118) ? 1 : -1];
+    (offsetof(TextRenderBuffer, previousSelectedBitmap) == 0x118) ? 1 : -1];
 typedef char TextRenderBufferDataAt120[
-    (offsetof(TextRenderBufferView, bitmapBits) == 0x120) ? 1 : -1];
+    (offsetof(TextRenderBuffer, bitmapBits) == 0x120) ? 1 : -1];
 typedef char TextRenderFormatInfoSizeIs18[
     (sizeof(TextRenderFormatInfo) == 0x18) ? 1 : -1];
 

@@ -6177,7 +6177,7 @@ relocations = [
   { offset = 0xE0, type = "DIR32", symbol = "??_C@_05JLNEMJLN@dummy?$AA@", target = 0x004960B8 },
   { offset = 0xE9, type = "DIR32", symbol = "?g_SoundPlayer@th095@@3VSoundPlayer@1@A", target = 0x004C4EE8 },
   { offset = 0xEE, type = "REL32", symbol = "?QueueCommand@SoundPlayer@th095@@QAEXHHPAD@Z", target = 0x00439CF0 },
-  { offset = 0xF3, type = "REL32", symbol = "?ReleaseTextBuffer@TextHelperView@th095@@SIXXZ", target = 0x0041C8A0 },
+  { offset = 0xF3, type = "REL32", symbol = "?ReleaseTextBuffer@TextRenderer@th095@@YIXXZ", target = 0x0041C8A0 },
   { offset = 0x101, type = "DIR32", symbol = "??_C@_0BF@OOOHECFA@DirectInput?5Release?6?$AA@", target = 0x004960A0 },
   { offset = 0x106, type = "REL32", symbol = "?DebugPrint@utils@th095@@YAXPADZZ", target = 0x00412180 },
   { offset = 0x14E, type = "DIR32", symbol = "??_C@_0BK@GMNIHFNG@DirectInput?$CIPad?$CJ?5Release?6?$AA@", target = 0x00496084 },
@@ -6398,14 +6398,14 @@ relocations = [
   { offset = 0x36, type = "DIR32", symbol = "__imp__EnterCriticalSection@4", target = 0x00495060 },
   { offset = 0x76, type = "DIR32", symbol = "??_C@_0BB@FDECCDMP@scene?5?$CFd?5?9?$DO?5?$CFd?$AN?6?$AA@", target = 0x00496380 },
   { offset = 0x7B, type = "REL32", symbol = "?DebugPrint@utils@th095@@YAXPADZZ", target = 0x00412180 },
-  { offset = 0xAB, type = "DIR32", symbol = "$L90275", target = 0x0042629A },
+  { offset = 0xAB, type = "DIR32", symbol = "$L90270", target = 0x0042629A },
   { offset = 0xBF, type = "REL32", symbol = "?Create@FrontEndController@th095@@SIPAU12@W4FrontEndEntryMode@2@@Z", target = 0x00445CC0 },
-  { offset = 0x107, type = "DIR32", symbol = "$L90276", target = 0x004262B6 },
+  { offset = 0x107, type = "DIR32", symbol = "$L90271", target = 0x004262B6 },
   { offset = 0x11A, type = "REL32", symbol = "?Destroy@FrontEndController@th095@@QAEXXZ", target = 0x00445DE0 },
   { offset = 0x140, type = "DIR32", symbol = "__imp__LeaveCriticalSection@4", target = 0x0049505C },
   { offset = 0x16D, type = "REL32", symbol = "?Destroy@FrontEndController@th095@@QAEXXZ", target = 0x00445DE0 },
   { offset = 0x197, type = "REL32", symbol = "?Destroy@FrontEndController@th095@@QAEXXZ", target = 0x00445DE0 },
-  { offset = 0x1D2, type = "DIR32", symbol = "$L90277", target = 0x004262D2 },
+  { offset = 0x1D2, type = "DIR32", symbol = "$L90272", target = 0x004262D2 },
   { offset = 0x1E0, type = "REL32", symbol = "?Destroy@PhotoGameTask@th095@@QAEXXZ", target = 0x004180A0 },
   { offset = 0x217, type = "REL32", symbol = "?Destroy@PhotoGameTask@th095@@QAEXXZ", target = 0x004180A0 },
   { offset = 0x233, type = "REL32", symbol = "?Create@FrontEndController@th095@@SIPAU12@W4FrontEndEntryMode@2@@Z", target = 0x00445CC0 },
@@ -6419,28 +6419,28 @@ relocations = [
   { offset = 0x328, type = "REL32", symbol = "?ReleaseGameManagers@Supervisor@th095@@QAEXXZ", target = 0x00423D00 },
   { offset = 0x341, type = "DIR32", symbol = "__imp__LeaveCriticalSection@4", target = 0x0049505C },
   { offset = 0x388, type = "DIR32", symbol = "__imp__LeaveCriticalSection@4", target = 0x0049505C },
-  { offset = 0x3AA, type = "DIR32", symbol = "$L89340", target = 0x00425F9F },
-  { offset = 0x3AE, type = "DIR32", symbol = "$L89337", target = 0x00426251 },
-  { offset = 0x3B2, type = "DIR32", symbol = "$L89344", target = 0x00425FD2 },
-  { offset = 0x3B6, type = "DIR32", symbol = "$L89354", target = 0x0042609D },
-  { offset = 0x3BA, type = "DIR32", symbol = "$L89337", target = 0x00426251 },
-  { offset = 0x3BE, type = "DIR32", symbol = "$L89337", target = 0x00426251 },
-  { offset = 0x3C2, type = "DIR32", symbol = "$failure$89342", target = 0x00426214 },
-  { offset = 0x3C6, type = "DIR32", symbol = "$L89351", target = 0x00426000 },
-  { offset = 0x3CA, type = "DIR32", symbol = "$L89346", target = 0x00426098 },
-  { offset = 0x3CE, type = "DIR32", symbol = "$L89352", target = 0x00426053 },
-  { offset = 0x3D2, type = "DIR32", symbol = "$L89346", target = 0x00426098 },
-  { offset = 0x3D6, type = "DIR32", symbol = "$L89346", target = 0x00426098 },
-  { offset = 0x3DA, type = "DIR32", symbol = "$L89349", target = 0x00425FFB },
-  { offset = 0x3DE, type = "DIR32", symbol = "$L89353", target = 0x00426070 },
-  { offset = 0x3E2, type = "DIR32", symbol = "$L89359", target = 0x004260C6 },
-  { offset = 0x3E6, type = "DIR32", symbol = "$L89360", target = 0x004260EB },
-  { offset = 0x3EA, type = "DIR32", symbol = "$L89356", target = 0x00426212 },
-  { offset = 0x3EE, type = "DIR32", symbol = "$L89368", target = 0x004261AA },
-  { offset = 0x3F2, type = "DIR32", symbol = "$L89356", target = 0x00426212 },
-  { offset = 0x3F6, type = "DIR32", symbol = "$L89363", target = 0x00426146 },
-  { offset = 0x3FA, type = "DIR32", symbol = "$L89356", target = 0x00426212 },
-  { offset = 0x3FE, type = "DIR32", symbol = "$L89365", target = 0x0042614B },
+  { offset = 0x3AA, type = "DIR32", symbol = "$L89335", target = 0x00425F9F },
+  { offset = 0x3AE, type = "DIR32", symbol = "$L89332", target = 0x00426251 },
+  { offset = 0x3B2, type = "DIR32", symbol = "$L89339", target = 0x00425FD2 },
+  { offset = 0x3B6, type = "DIR32", symbol = "$L89349", target = 0x0042609D },
+  { offset = 0x3BA, type = "DIR32", symbol = "$L89332", target = 0x00426251 },
+  { offset = 0x3BE, type = "DIR32", symbol = "$L89332", target = 0x00426251 },
+  { offset = 0x3C2, type = "DIR32", symbol = "$failure$89337", target = 0x00426214 },
+  { offset = 0x3C6, type = "DIR32", symbol = "$L89346", target = 0x00426000 },
+  { offset = 0x3CA, type = "DIR32", symbol = "$L89341", target = 0x00426098 },
+  { offset = 0x3CE, type = "DIR32", symbol = "$L89347", target = 0x00426053 },
+  { offset = 0x3D2, type = "DIR32", symbol = "$L89341", target = 0x00426098 },
+  { offset = 0x3D6, type = "DIR32", symbol = "$L89341", target = 0x00426098 },
+  { offset = 0x3DA, type = "DIR32", symbol = "$L89344", target = 0x00425FFB },
+  { offset = 0x3DE, type = "DIR32", symbol = "$L89348", target = 0x00426070 },
+  { offset = 0x3E2, type = "DIR32", symbol = "$L89354", target = 0x004260C6 },
+  { offset = 0x3E6, type = "DIR32", symbol = "$L89355", target = 0x004260EB },
+  { offset = 0x3EA, type = "DIR32", symbol = "$L89351", target = 0x00426212 },
+  { offset = 0x3EE, type = "DIR32", symbol = "$L89363", target = 0x004261AA },
+  { offset = 0x3F2, type = "DIR32", symbol = "$L89351", target = 0x00426212 },
+  { offset = 0x3F6, type = "DIR32", symbol = "$L89358", target = 0x00426146 },
+  { offset = 0x3FA, type = "DIR32", symbol = "$L89351", target = 0x00426212 },
+  { offset = 0x3FE, type = "DIR32", symbol = "$L89360", target = 0x0042614B },
 ]
 [units.main-added-callback]
 source = "src/Main.cpp"
@@ -6480,7 +6480,7 @@ relocations = [
   { offset = 0xE1, type = "REL32", symbol = "?ReleaseSurface@AnmManager@th095@@QAEXH@Z", target = 0x00444390 },
   { offset = 0xEC, type = "DIR32", symbol = "?g_AnmManager@th095@@3PAUAnmManager@1@A", target = 0x004CA1B8 },
   { offset = 0xF1, type = "REL32", symbol = "?SetupVertexBuffer@AnmManager@th095@@QAEXXZ", target = 0x00442260 },
-  { offset = 0xF6, type = "REL32", symbol = "?CreateTextBuffer@TextHelperView@th095@@SIXXZ", target = 0x0041C780 },
+  { offset = 0xF6, type = "REL32", symbol = "?CreateTextBuffer@TextRenderer@th095@@YIXXZ", target = 0x0041C780 },
   { offset = 0x114, type = "DIR32", symbol = "?g_Supervisor@th095@@3USupervisor@1@A", target = 0x004C4670 },
   { offset = 0x119, type = "REL32", symbol = "?SetupLoadingVms@Supervisor@th095@@QAEXPAUFloat3@2@@Z", target = 0x00425660 },
   { offset = 0x11F, type = "DIR32", symbol = "?g_Supervisor@th095@@3USupervisor@1@A", target = 0x004C4670, addend = 0x660 },
@@ -9383,15 +9383,15 @@ size = 0x68
 relocations = [
   { offset = 0x3E, type = "REL32", symbol = "__ftol2", target = 0x00485664 },
   { offset = 0x4A, type = "REL32", symbol = "__ftol2", target = 0x00485664 },
-  { offset = 0x5E, type = "REL32", symbol = "?RenderTextToTextureBold@TextHelperView@th095@@SIXHHHHHHKKPBDPAUIDirect3DTexture8@@@Z", target = 0x0041C8F0 },
+  { offset = 0x5E, type = "REL32", symbol = "?RenderTextToTextureBold@TextRenderer@th095@@YIXHHHHHHKKPBDPAUIDirect3DTexture8@@@Z", target = 0x0041C8F0 },
 ]
 
 [units.text-render-buffer-invert-alpha]
 source = "src/TextRenderer.cpp"
 object = "build/matching/TextRenderer.obj"
 profile = ["/MT", "/EHsc", "/Gs", "/DNDEBUG", "/Zi", "/Gy", "/GF", "/Oi", "/Gr", "/Od", "/Ob1", "/I", "src"]
-functions = ["th095::TextRenderBufferView::InvertAlpha"]
-symbol = "?InvertAlpha@TextRenderBufferView@th095@@QAE_NHH@Z"
+functions = ["th095::TextRenderBuffer::InvertAlpha"]
+symbol = "?InvertAlpha@TextRenderBuffer@th095@@QAE_NHH@Z"
 target_address = 0x0041C600
 size = 0x175
 relocations = []
@@ -9400,8 +9400,8 @@ relocations = []
 source = "src/TextRenderer.cpp"
 object = "build/matching/TextRenderer.obj"
 profile = ["/MT", "/EHsc", "/Gs", "/DNDEBUG", "/Zi", "/Gy", "/GF", "/Oi", "/Gr", "/Od", "/Ob1", "/I", "src"]
-functions = ["th095::TextRenderBufferView::ReleaseBuffer"]
-symbol = "?ReleaseBuffer@TextRenderBufferView@th095@@QAE_NXZ"
+functions = ["th095::TextRenderBuffer::ReleaseBuffer"]
+symbol = "?ReleaseBuffer@TextRenderBuffer@th095@@QAE_NXZ"
 target_address = 0x0041BE60
 size = 0xB6
 relocations = [
@@ -9414,27 +9414,27 @@ relocations = [
 source = "src/TextRenderer.cpp"
 object = "build/matching/TextRenderer.obj"
 profile = ["/MT", "/EHsc", "/Gs", "/DNDEBUG", "/Zi", "/Gy", "/GF", "/Oi", "/Gr", "/Od", "/Ob1", "/I", "src"]
-functions = ["th095::TextRenderBufferView::AllocateBufferWithFallback"]
-symbol = "?AllocateBufferWithFallback@TextRenderBufferView@th095@@QAE_NHHW4_D3DFORMAT@@@Z"
+functions = ["th095::TextRenderBuffer::AllocateBufferWithFallback"]
+symbol = "?AllocateBufferWithFallback@TextRenderBuffer@th095@@QAE_NHHW4_D3DFORMAT@@@Z"
 target_address = 0x0041BF20
 size = 0x68
 relocations = [
-  { offset = 0x17, type = "REL32", symbol = "?TryAllocateBuffer@TextRenderBufferView@th095@@QAE_NHHW4_D3DFORMAT@@@Z", target = 0x0041BF90 },
-  { offset = 0x40, type = "REL32", symbol = "?TryAllocateBuffer@TextRenderBufferView@th095@@QAE_NHHW4_D3DFORMAT@@@Z", target = 0x0041BF90 },
-  { offset = 0x5A, type = "REL32", symbol = "?TryAllocateBuffer@TextRenderBufferView@th095@@QAE_NHHW4_D3DFORMAT@@@Z", target = 0x0041BF90 },
+  { offset = 0x17, type = "REL32", symbol = "?TryAllocateBuffer@TextRenderBuffer@th095@@QAE_NHHW4_D3DFORMAT@@@Z", target = 0x0041BF90 },
+  { offset = 0x40, type = "REL32", symbol = "?TryAllocateBuffer@TextRenderBuffer@th095@@QAE_NHHW4_D3DFORMAT@@@Z", target = 0x0041BF90 },
+  { offset = 0x5A, type = "REL32", symbol = "?TryAllocateBuffer@TextRenderBuffer@th095@@QAE_NHHW4_D3DFORMAT@@@Z", target = 0x0041BF90 },
 ]
 
 [units.text-render-buffer-try-allocate]
 source = "src/TextRenderer.cpp"
 object = "build/matching/TextRenderer.obj"
 profile = ["/MT", "/EHsc", "/Gs", "/DNDEBUG", "/Zi", "/Gy", "/GF", "/Oi", "/Gr", "/Od", "/Ob1", "/I", "src"]
-functions = ["th095::TextRenderBufferView::TryAllocateBuffer"]
-symbol = "?TryAllocateBuffer@TextRenderBufferView@th095@@QAE_NHHW4_D3DFORMAT@@@Z"
+functions = ["th095::TextRenderBuffer::TryAllocateBuffer"]
+symbol = "?TryAllocateBuffer@TextRenderBuffer@th095@@QAE_NHHW4_D3DFORMAT@@@Z"
 target_address = 0x0041BF90
 size = 0x1EA
 relocations = [
-  { offset = 0x17, type = "REL32", symbol = "?ReleaseBuffer@TextRenderBufferView@th095@@QAE_NXZ", target = 0x0041BE60 },
-  { offset = 0x32, type = "REL32", symbol = "?GetFormatInfo@TextRenderBufferView@th095@@QAEPAUTextRenderFormatInfo@2@W4_D3DFORMAT@@@Z", target = 0x0041C180 },
+  { offset = 0x17, type = "REL32", symbol = "?ReleaseBuffer@TextRenderBuffer@th095@@QAE_NXZ", target = 0x0041BE60 },
+  { offset = 0x32, type = "REL32", symbol = "?GetFormatInfo@TextRenderBuffer@th095@@QAEPAUTextRenderFormatInfo@2@W4_D3DFORMAT@@@Z", target = 0x0041C180 },
   { offset = 0x102, type = "DIR32", symbol = "__imp__CreateDIBSection@24", target = 0x0049502C },
   { offset = 0x139, type = "DIR32", symbol = "__imp__CreateCompatibleDC@4", target = 0x00495030 },
   { offset = 0x14D, type = "DIR32", symbol = "__imp__SelectObject@8", target = 0x00495034 },
@@ -9444,8 +9444,8 @@ relocations = [
 source = "src/TextRenderer.cpp"
 object = "build/matching/TextRenderer.obj"
 profile = ["/MT", "/EHsc", "/Gs", "/DNDEBUG", "/Zi", "/Gy", "/GF", "/Oi", "/Gr", "/Od", "/Ob1", "/I", "src"]
-functions = ["th095::TextRenderBufferView::GetFormatInfo"]
-symbol = "?GetFormatInfo@TextRenderBufferView@th095@@QAEPAUTextRenderFormatInfo@2@W4_D3DFORMAT@@@Z"
+functions = ["th095::TextRenderBuffer::GetFormatInfo"]
+symbol = "?GetFormatInfo@TextRenderBuffer@th095@@QAEPAUTextRenderFormatInfo@2@W4_D3DFORMAT@@@Z"
 target_address = 0x0041C180
 size = 0x58
 relocations = [
@@ -9458,16 +9458,16 @@ relocations = [
 source = "src/TextRenderer.cpp"
 object = "build/matching/TextRenderer.obj"
 profile = ["/MT", "/EHsc", "/Gs", "/DNDEBUG", "/Zi", "/Gy", "/GF", "/Oi", "/Gr", "/Od", "/Ob1", "/I", "src"]
-functions = ["th095::TextHelperView::CreateTextBuffer"]
-symbol = "?CreateTextBuffer@TextHelperView@th095@@SIXXZ"
+functions = ["th095::TextRenderer::CreateTextBuffer"]
+symbol = "?CreateTextBuffer@TextRenderer@th095@@YIXXZ"
 target_address = 0x0041C780
 size = 0x116
 relocations = [
-  { offset = 0xE, type = "DIR32", symbol = "?g_TextRenderBuffer@th095@@3UTextRenderBufferView@1@A", target = 0x004C44B8 },
-  { offset = 0x13, type = "REL32", symbol = "?AllocateBufferWithFallback@TextRenderBufferView@th095@@QAE_NHHW4_D3DFORMAT@@@Z", target = 0x0041BF20 },
+  { offset = 0xE, type = "DIR32", symbol = "?g_TextRenderBuffer@th095@@3UTextRenderBuffer@1@A", target = 0x004C44B8 },
+  { offset = 0x13, type = "REL32", symbol = "?AllocateBufferWithFallback@TextRenderBuffer@th095@@QAE_NHHW4_D3DFORMAT@@@Z", target = 0x0041BF20 },
   { offset = 0x33, type = "DIR32", symbol = "?g_Rng@th095@@3VRng@1@A", target = 0x004BE208 },
   { offset = 0x38, type = "REL32", symbol = "?GetRandomU16@Rng@th095@@QAEGXZ", target = 0x0041B410 },
-  { offset = 0x4C, type = "DIR32", symbol = "?g_TextRenderBuffer@th095@@3UTextRenderBufferView@1@A", target = 0x004C44B8 },
+  { offset = 0x4C, type = "DIR32", symbol = "?g_TextRenderBuffer@th095@@3UTextRenderBuffer@1@A", target = 0x004C44B8 },
   { offset = 0x53, type = "DIR32", symbol = "??_C@_0O@LAEHDGPN@?$ICl?$ICr?5?$IDS?$IDV?$IDb?$IDN?$AA@", target = 0x00495850 },
   { offset = 0x79, type = "DIR32", symbol = "__imp__CreateFontA@56", target = 0x00495040 },
   { offset = 0x7E, type = "DIR32", symbol = "?g_TextFontWidth17OrLess@th095@@3PAUHFONT__@@A", target = 0x004C44B0 },
@@ -9486,13 +9486,13 @@ relocations = [
 source = "src/TextRenderer.cpp"
 object = "build/matching/TextRenderer.obj"
 profile = ["/MT", "/EHsc", "/Gs", "/DNDEBUG", "/Zi", "/Gy", "/GF", "/Oi", "/Gr", "/Od", "/Ob1", "/I", "src"]
-functions = ["th095::TextHelperView::ReleaseTextBuffer"]
-symbol = "?ReleaseTextBuffer@TextHelperView@th095@@SIXXZ"
+functions = ["th095::TextRenderer::ReleaseTextBuffer"]
+symbol = "?ReleaseTextBuffer@TextRenderer@th095@@YIXXZ"
 target_address = 0x0041C8A0
 size = 0x41
 relocations = [
-  { offset = 0x4, type = "DIR32", symbol = "?g_TextRenderBuffer@th095@@3UTextRenderBufferView@1@A", target = 0x004C44B8 },
-  { offset = 0x9, type = "REL32", symbol = "?ReleaseBuffer@TextRenderBufferView@th095@@QAE_NXZ", target = 0x0041BE60 },
+  { offset = 0x4, type = "DIR32", symbol = "?g_TextRenderBuffer@th095@@3UTextRenderBuffer@1@A", target = 0x004C44B8 },
+  { offset = 0x9, type = "REL32", symbol = "?ReleaseBuffer@TextRenderBuffer@th095@@QAE_NXZ", target = 0x0041BE60 },
   { offset = 0xE, type = "DIR32", symbol = "?g_TextFontWidth17OrLess@th095@@3PAUHFONT__@@A", target = 0x004C44B0 },
   { offset = 0x15, type = "DIR32", symbol = "__imp__DeleteObject@4", target = 0x0049503C },
   { offset = 0x1B, type = "DIR32", symbol = "?g_TextFontWidth18@th095@@3PAUHFONT__@@A", target = 0x004C44B4 },
@@ -9517,8 +9517,8 @@ relocations = []
 source = "src/TextRenderer.cpp"
 object = "build/matching/TextRenderer.obj"
 profile = ["/MT", "/EHsc", "/Gs", "/DNDEBUG", "/Zi", "/Gy", "/GF", "/Oi", "/Gr", "/Od", "/Ob1", "/I", "src"]
-functions = ["th095::TextRenderBufferView::TextRenderBufferView"]
-symbol = "??0TextRenderBufferView@th095@@QAE@XZ"
+functions = ["th095::TextRenderBuffer::TextRenderBuffer"]
+symbol = "??0TextRenderBuffer@th095@@QAE@XZ"
 target_address = 0x0041BDD0
 size = 0x69
 relocations = []
@@ -9527,12 +9527,12 @@ relocations = []
 source = "src/TextRenderer.cpp"
 object = "build/matching/TextRenderer.obj"
 profile = ["/MT", "/EHsc", "/Gs", "/DNDEBUG", "/Zi", "/Gy", "/GF", "/Oi", "/Gr", "/Od", "/Ob1", "/I", "src"]
-functions = ["th095::TextRenderBufferView::~TextRenderBufferView"]
-symbol = "??1TextRenderBufferView@th095@@QAE@XZ"
+functions = ["th095::TextRenderBuffer::~TextRenderBuffer"]
+symbol = "??1TextRenderBuffer@th095@@QAE@XZ"
 target_address = 0x0041BE40
 size = 0x13
 relocations = [
-  { offset = 0xB, type = "REL32", symbol = "?ReleaseBuffer@TextRenderBufferView@th095@@QAE_NXZ", target = 0x0041BE60 },
+  { offset = 0xB, type = "REL32", symbol = "?ReleaseBuffer@TextRenderBuffer@th095@@QAE_NXZ", target = 0x0041BE60 },
 ]
 
 [units.score-data-write-best-shot]
@@ -15016,8 +15016,8 @@ relocations = [
 source = "src/TextRenderer.cpp"
 object = "build/matching/TextRenderer.obj"
 profile = ["/MT", "/EHsc", "/Gs", "/DNDEBUG", "/Zi", "/Gy", "/GF", "/Oi", "/Gr", "/Od", "/Ob1", "/I", "src"]
-functions = ["th095::TextRenderBufferView::ApplyAlphaBleed"]
-symbol = "?ApplyAlphaBleed@TextRenderBufferView@th095@@QAE_NH@Z"
+functions = ["th095::TextRenderBuffer::ApplyAlphaBleed"]
+symbol = "?ApplyAlphaBleed@TextRenderBuffer@th095@@QAE_NH@Z"
 target_address = 0x0041C1E0
 size = 0x38F
 relocations = [
@@ -15035,8 +15035,8 @@ relocations = [
 source = "src/TextRenderer.cpp"
 object = "build/matching/TextRenderer.obj"
 profile = ["/MT", "/EHsc", "/Gs", "/DNDEBUG", "/Zi", "/Gy", "/GF", "/Oi", "/Gr", "/Od", "/Ob1", "/I", "src"]
-functions = ["th095::TextHelperView::RenderTextToTextureBold"]
-symbol = "?RenderTextToTextureBold@TextHelperView@th095@@SIXHHHHHHKKPBDPAUIDirect3DTexture8@@@Z"
+functions = ["th095::TextRenderer::RenderTextToTextureBold"]
+symbol = "?RenderTextToTextureBold@TextRenderer@th095@@YIXHHHHHHKKPBDPAUIDirect3DTexture8@@@Z"
 target_address = 0x0041C8F0
 size = 0x230
 relocations = [
@@ -15044,26 +15044,26 @@ relocations = [
   { offset = 0x25, type = "DIR32", symbol = "?g_TextFontWidth18@th095@@3PAUHFONT__@@A", target = 0x004C44B4 },
   { offset = 0x36, type = "DIR32", symbol = "?g_TextFontWidth19@th095@@3PAUHFONT__@@A", target = 0x004C44A8 },
   { offset = 0x40, type = "DIR32", symbol = "?g_TextFontWidth20OrMore@th095@@3PAUHFONT__@@A", target = 0x004C44AC },
-  { offset = 0x5B, type = "DIR32", symbol = "?g_TextRenderBuffer@th095@@3UTextRenderBufferView@1@A", addend = 0x10C, target = 0x004C44B8 },
-  { offset = 0x63, type = "DIR32", symbol = "?g_TextRenderBuffer@th095@@3UTextRenderBufferView@1@A", addend = 0x120, target = 0x004C44B8 },
-  { offset = 0x76, type = "DIR32", symbol = "?g_TextRenderBuffer@th095@@3UTextRenderBufferView@1@A", addend = 0x114, target = 0x004C44B8 },
+  { offset = 0x5B, type = "DIR32", symbol = "?g_TextRenderBuffer@th095@@3UTextRenderBuffer@1@A", addend = 0x10C, target = 0x004C44B8 },
+  { offset = 0x63, type = "DIR32", symbol = "?g_TextRenderBuffer@th095@@3UTextRenderBuffer@1@A", addend = 0x120, target = 0x004C44B8 },
+  { offset = 0x76, type = "DIR32", symbol = "?g_TextRenderBuffer@th095@@3UTextRenderBuffer@1@A", addend = 0x114, target = 0x004C44B8 },
   { offset = 0x87, type = "DIR32", symbol = "__imp__SelectObject@8", target = 0x00495034 },
-  { offset = 0x99, type = "DIR32", symbol = "?g_TextRenderBuffer@th095@@3UTextRenderBufferView@1@A", target = 0x004C44B8 },
-  { offset = 0x9E, type = "REL32", symbol = "?InvertAlpha@TextRenderBufferView@th095@@QAE_NHH@Z", target = 0x0041C600 },
+  { offset = 0x99, type = "DIR32", symbol = "?g_TextRenderBuffer@th095@@3UTextRenderBuffer@1@A", target = 0x004C44B8 },
+  { offset = 0x9E, type = "REL32", symbol = "?InvertAlpha@TextRenderBuffer@th095@@QAE_NHH@Z", target = 0x0041C600 },
   { offset = 0xAA, type = "DIR32", symbol = "__imp__SetBkMode@8", target = 0x00495024 },
   { offset = 0xE3, type = "DIR32", symbol = "__imp__SetTextColor@8", target = 0x00495028 },
   { offset = 0xFF, type = "DIR32", symbol = "__imp__TextOutA@20", target = 0x00495020 },
   { offset = 0x10D, type = "DIR32", symbol = "__imp__SetTextColor@8", target = 0x00495028 },
   { offset = 0x127, type = "DIR32", symbol = "__imp__TextOutA@20", target = 0x00495020 },
   { offset = 0x135, type = "DIR32", symbol = "__imp__SelectObject@8", target = 0x00495034 },
-  { offset = 0x14C, type = "DIR32", symbol = "?g_TextRenderBuffer@th095@@3UTextRenderBufferView@1@A", target = 0x004C44B8 },
-  { offset = 0x151, type = "REL32", symbol = "?InvertAlpha@TextRenderBufferView@th095@@QAE_NHH@Z", target = 0x0041C600 },
-  { offset = 0x15E, type = "DIR32", symbol = "?g_TextRenderBuffer@th095@@3UTextRenderBufferView@1@A", target = 0x004C44B8 },
-  { offset = 0x163, type = "REL32", symbol = "?ApplyAlphaBleed@TextRenderBufferView@th095@@QAE_NH@Z", target = 0x0041C1E0 },
+  { offset = 0x14C, type = "DIR32", symbol = "?g_TextRenderBuffer@th095@@3UTextRenderBuffer@1@A", target = 0x004C44B8 },
+  { offset = 0x151, type = "REL32", symbol = "?InvertAlpha@TextRenderBuffer@th095@@QAE_NHH@Z", target = 0x0041C600 },
+  { offset = 0x15E, type = "DIR32", symbol = "?g_TextRenderBuffer@th095@@3UTextRenderBuffer@1@A", target = 0x004C44B8 },
+  { offset = 0x163, type = "REL32", symbol = "?ApplyAlphaBleed@TextRenderBuffer@th095@@QAE_NH@Z", target = 0x0041C1E0 },
   { offset = 0x171, type = "DIR32", symbol = "__imp__SelectObject@8", target = 0x00495034 },
-  { offset = 0x1D2, type = "DIR32", symbol = "?g_TextRenderBuffer@th095@@3UTextRenderBufferView@1@A", addend = 0x110, target = 0x004C44B8 },
-  { offset = 0x1DB, type = "DIR32", symbol = "?g_TextRenderBuffer@th095@@3UTextRenderBufferView@1@A", addend = 0x100, target = 0x004C44B8 },
-  { offset = 0x1E4, type = "DIR32", symbol = "?g_TextRenderBuffer@th095@@3UTextRenderBufferView@1@A", addend = 0x120, target = 0x004C44B8 },
+  { offset = 0x1D2, type = "DIR32", symbol = "?g_TextRenderBuffer@th095@@3UTextRenderBuffer@1@A", addend = 0x110, target = 0x004C44B8 },
+  { offset = 0x1DB, type = "DIR32", symbol = "?g_TextRenderBuffer@th095@@3UTextRenderBuffer@1@A", addend = 0x100, target = 0x004C44B8 },
+  { offset = 0x1E4, type = "DIR32", symbol = "?g_TextRenderBuffer@th095@@3UTextRenderBuffer@1@A", addend = 0x120, target = 0x004C44B8 },
   { offset = 0x20C, type = "REL32", symbol = "_D3DXLoadSurfaceFromMemory@40", target = 0x0045BCBF },
 ]
 
