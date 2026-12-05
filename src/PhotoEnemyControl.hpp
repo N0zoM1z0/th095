@@ -63,7 +63,7 @@ struct PhotoEnemyControlBits
     u32 collidable : 1;
     u32 unknown003 : 1;
     u32 hiddenFromDrawGroups : 1;
-    u32 unknown005 : 1;
+    u32 excludedFromPhotoTargetChecks : 1; // Both target scans reject this bit; its setter is unknown.
     u32 unknown006 : 1;
     u32 unknown007 : 1;
     u32 lifecycleState : 2;

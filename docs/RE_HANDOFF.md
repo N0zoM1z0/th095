@@ -1,10 +1,10 @@
 # TH095 reconstruction handoff
 
 Continue on `semantic-readable`. The latest accepted source batch is
-[SEM-647](SEMANTIC_HISTORY.md#sem-647--name-the-captured-enemy-update-phases).
-The capture scan and enemy update now share phase names for the final
-queue/timer tick and teardown. The affected exact units, both normal
-link orders, the Clang build and focused four-image cases passed.
+[SEM-648](SEMANTIC_HISTORY.md#sem-648--name-the-shared-enemy-photo-target-filter-bit).
+Both photo target scans use the same named exclusion bit, separate from
+hide and marker flags. Affected exact units, both normal link orders,
+Clang and focused four-image cases passed.
 
 Use only Japanese TH095 v1.02a at `resources/th095.exe`, pinned by
 `config/target.toml`, and [Factory's runtime](SHARED_TOOLS.md) with VC7.1
@@ -58,8 +58,8 @@ consumers. Get live coverage from
 ## Retained local inputs
 
 - Current normal PE/map pairs:
-  `build/position-independence/enemy-capture-removal/{regular,reordered}/`.
-  `.analysis/enemy-lifecycle-state/check.py` layers changed objects over
+  `build/position-independence/photo-target-filter/{regular,reordered}/`.
+  `.analysis/photo-target-filter/check.py` layers changed objects over
   the accepted checkpoints. A bare base `build-whole.py --link-only` does
   not apply those layers. If caches are absent, build a fresh normal object
   set under the caps. The current Clang PE/map is in `build/modern-win32/`.

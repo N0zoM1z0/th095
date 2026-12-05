@@ -52,7 +52,7 @@ int PhotoEnemyManager::CountPhotoTargets(
         if (locals.enemy->control.lifecycleState != PHOTO_ENEMY_UPDATE_RUN_LOGIC)
             continue;
         if (locals.enemy->control.hiddenFromDrawGroups != 0 ||
-            ((locals.enemy->flags1 >> 5) & 1U) != 0 ||
+            locals.enemy->control.excludedFromPhotoTargetChecks != 0 ||
             locals.enemy->secondaryControl.showPhotoMarker != 0)
             continue;
 

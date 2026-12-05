@@ -699,8 +699,8 @@ i32 PhotoCameraState::CountPhotoTargets(f32 *closestDistance, f32 *bossRate)
         }
         if (g_PhotoEnemyManager->photoTargets[locals.enemyIndex]
                     ->control.hiddenFromDrawGroups != 0 ||
-            ((g_PhotoEnemyManager->photoTargets[locals.enemyIndex]
-                    ->flags1 >> 5) & 1) != 0 ||
+            g_PhotoEnemyManager->photoTargets[locals.enemyIndex]
+                    ->control.excludedFromPhotoTargetChecks != 0 ||
             g_PhotoEnemyManager->photoTargets[locals.enemyIndex]
                     ->secondaryControl.showPhotoMarker != 0)
         {

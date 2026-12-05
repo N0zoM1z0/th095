@@ -23025,3 +23025,19 @@ Clang delta. The two live traces covered all indices 0–560 and still
 first differed in camera X at 540. No production flags or source changed.
 The register/stream sampler and variant build are in
 `.analysis/clang-eval-method/`.
+
+### SEM-648 — name the shared enemy photo target filter bit
+
+The manager's capture scan and the camera's scoring scan both reject
+Enemy `+0x2BF4` bit 5 independently of bit 4 (`hiddenFromDrawGroups`) and
+`showPhotoMarker` in the next word. They now read the same unsigned
+one-bit field, `excludedFromPhotoTargetChecks`, from the compact enemy.
+This names the observed consumers, not an unobserved setter or draw role.
+The manager still checks overlap against the active pool; the camera
+requires full containment and scans its separate eight target pointers.
+
+All 167 affected units in 19 sources passed (104,943 compared bytes,
+2,994 relocations, no ledger change). Both VC7.1 link orders and Clang
+retained their mapped sections. The four images passed 140 camera cases
+and the manager's 33 publisher/exclusion cases, including isolated bit
+5, neighboring bits, and marker gating. Evidence: `.analysis/photo-target-filter/`.
