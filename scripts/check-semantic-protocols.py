@@ -3906,6 +3906,10 @@ def check_ecl_comparison_dispatch() -> None:
 
 
 def check_ecl_resolver_owner() -> None:
+    explicit_enum(
+        SRC / "ecl" / "EclOperands.hpp", "EclLocalOperandSelector", "ECL_LOCAL_",
+        [*range(0x2710, 0x2720), *range(0x2724, 0x2728), *range(0x275d, 0x2761)],
+    )
     for filename, signature in (
         ("EclOperandsInt.cpp", "ResolveInt(PhotoEnemy *enemy"),
         ("EclOperandsIntLValue.cpp", "PhotoEnemy *enemy, i32 *operand"),
@@ -3915,6 +3919,10 @@ def check_ecl_resolver_owner() -> None:
         source = (SRC / filename).read_text(encoding="utf-8")
         if signature not in source:
             fail(f"{filename} must resolve operands on the compact enemy")
+        # The readable word at +0x2C50 still lacks a semantic role.
+        numeric = re.findall(rf"\bcase\s+({INTEGER_LITERAL})\s*:", source)
+        if any(value != "0x2752" for value in numeric):
+            fail(f"{filename} must use the named ECL selectors")
     for filename in ("EclRun.cpp", "EclRunHigh.inl"):
         source = (SRC / "ecl" / filename).read_text(encoding="utf-8")
         if "EnemyFloatOperandView" in source or "EnemyFloatOperandEclEmission" in source:

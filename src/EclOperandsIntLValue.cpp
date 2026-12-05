@@ -22,23 +22,23 @@ i32 *__fastcall ResolveIntLValue(
 
     switch (*operand)
     {
-    case 0x2710: return &enemy->activeEclContext->scriptState.intVariables[0];
-    case 0x2711: return &enemy->activeEclContext->scriptState.intVariables[1];
-    case 0x2712: return &enemy->activeEclContext->scriptState.intVariables[2];
-    case 0x2713: return &enemy->activeEclContext->scriptState.intVariables[3];
-    case 0x2714: return &enemy->activeEclContext->scriptState.intVariables[4];
-    case 0x2715: return &enemy->activeEclContext->scriptState.intVariables[5];
-    case 0x2716: return &enemy->activeEclContext->scriptState.intVariables[6];
-    case 0x2717: return &enemy->activeEclContext->scriptState.intVariables[7];
+    case ECL_LOCAL_INT0: return &enemy->activeEclContext->scriptState.intVariables[0];
+    case ECL_LOCAL_INT1: return &enemy->activeEclContext->scriptState.intVariables[1];
+    case ECL_LOCAL_INT2: return &enemy->activeEclContext->scriptState.intVariables[2];
+    case ECL_LOCAL_INT3: return &enemy->activeEclContext->scriptState.intVariables[3];
+    case ECL_LOCAL_INT4: return &enemy->activeEclContext->scriptState.intVariables[4];
+    case ECL_LOCAL_INT5: return &enemy->activeEclContext->scriptState.intVariables[5];
+    case ECL_LOCAL_INT6: return &enemy->activeEclContext->scriptState.intVariables[6];
+    case ECL_LOCAL_INT7: return &enemy->activeEclContext->scriptState.intVariables[7];
 
     case ECL_CALL_PARAMETER_INT0: return &enemy->activeEclContext->scriptState.callParameters.ints[0];
     case ECL_CALL_PARAMETER_INT1: return &enemy->activeEclContext->scriptState.callParameters.ints[1];
     case ECL_CALL_PARAMETER_INT2: return &enemy->activeEclContext->scriptState.callParameters.ints[2];
     case ECL_CALL_PARAMETER_INT3: return &enemy->activeEclContext->scriptState.callParameters.ints[3];
-    case 0x2724: return &enemy->activeEclContext->scriptState.extraIntVariables[0];
-    case 0x2725: return &enemy->activeEclContext->scriptState.extraIntVariables[1];
-    case 0x2726: return &enemy->activeEclContext->scriptState.extraIntVariables[2];
-    case 0x2727: return &enemy->activeEclContext->scriptState.extraIntVariables[3];
+    case ECL_LOCAL_EXTRA_INT0: return &enemy->activeEclContext->scriptState.extraIntVariables[0];
+    case ECL_LOCAL_EXTRA_INT1: return &enemy->activeEclContext->scriptState.extraIntVariables[1];
+    case ECL_LOCAL_EXTRA_INT2: return &enemy->activeEclContext->scriptState.extraIntVariables[2];
+    case ECL_LOCAL_EXTRA_INT3: return &enemy->activeEclContext->scriptState.extraIntVariables[3];
 
     case ECL_ENEMY_TIMER: return &enemy->eclTimer.current;
     case ECL_ENEMY_LIFE: return &enemy->life;

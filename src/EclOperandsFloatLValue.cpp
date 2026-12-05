@@ -21,14 +21,14 @@ f32 *__fastcall ResolveFloatLValue(
 
     switch ((i32)*operand)
     {
-    case 0x2718: return &enemy->activeEclContext->scriptState.floatVariables[0];
-    case 0x2719: return &enemy->activeEclContext->scriptState.floatVariables[1];
-    case 0x271a: return &enemy->activeEclContext->scriptState.floatVariables[2];
-    case 0x271b: return &enemy->activeEclContext->scriptState.floatVariables[3];
-    case 0x271c: return &enemy->activeEclContext->scriptState.floatVariables[4];
-    case 0x271d: return &enemy->activeEclContext->scriptState.floatVariables[5];
-    case 0x271e: return &enemy->activeEclContext->scriptState.floatVariables[6];
-    case 0x271f: return &enemy->activeEclContext->scriptState.floatVariables[7];
+    case ECL_LOCAL_FLOAT0: return &enemy->activeEclContext->scriptState.floatVariables[0];
+    case ECL_LOCAL_FLOAT1: return &enemy->activeEclContext->scriptState.floatVariables[1];
+    case ECL_LOCAL_FLOAT2: return &enemy->activeEclContext->scriptState.floatVariables[2];
+    case ECL_LOCAL_FLOAT3: return &enemy->activeEclContext->scriptState.floatVariables[3];
+    case ECL_LOCAL_FLOAT4: return &enemy->activeEclContext->scriptState.floatVariables[4];
+    case ECL_LOCAL_FLOAT5: return &enemy->activeEclContext->scriptState.floatVariables[5];
+    case ECL_LOCAL_FLOAT6: return &enemy->activeEclContext->scriptState.floatVariables[6];
+    case ECL_LOCAL_FLOAT7: return &enemy->activeEclContext->scriptState.floatVariables[7];
 
     case ECL_CALL_PARAMETER_FLOAT0: return &enemy->activeEclContext->scriptState.callParameters.floats[0];
     case ECL_CALL_PARAMETER_FLOAT1: return &enemy->activeEclContext->scriptState.callParameters.floats[1];
@@ -42,10 +42,10 @@ f32 *__fastcall ResolveFloatLValue(
     case ECL_PLAYER_POSITION_Y: return &g_PhotoPlayer->playerPosition.y;
     case ECL_PLAYER_POSITION_Z: return &g_PhotoPlayer->playerPosition.z;
 
-    case 0x275d: return &enemy->activeEclContext->scriptState.extraFloatVariables[0];
-    case 0x275e: return &enemy->activeEclContext->scriptState.extraFloatVariables[1];
-    case 0x275f: return &enemy->activeEclContext->scriptState.extraFloatVariables[2];
-    case 0x2760: return &enemy->activeEclContext->scriptState.extraFloatVariables[3];
+    case ECL_LOCAL_EXTRA_FLOAT0: return &enemy->activeEclContext->scriptState.extraFloatVariables[0];
+    case ECL_LOCAL_EXTRA_FLOAT1: return &enemy->activeEclContext->scriptState.extraFloatVariables[1];
+    case ECL_LOCAL_EXTRA_FLOAT2: return &enemy->activeEclContext->scriptState.extraFloatVariables[2];
+    case ECL_LOCAL_EXTRA_FLOAT3: return &enemy->activeEclContext->scriptState.extraFloatVariables[3];
 
     case ECL_MANAGER_PARAMETER_FLOAT0: return &g_PhotoEnemyManager->eclManager->callParameters.floats[0];
     case ECL_MANAGER_PARAMETER_FLOAT1: return &g_PhotoEnemyManager->eclManager->callParameters.floats[1];

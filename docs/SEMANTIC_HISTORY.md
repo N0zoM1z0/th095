@@ -22458,3 +22458,19 @@ bindings, and both VC7.1 links retain every mapped section. The linked
 ScreenEffect fixture passed its 171 cases. Retail, both VC7.1 links and the
 Clang rebuild also agreed on 54 receiver/gating cases and three exit or
 removal paths. Evidence: `.analysis/chain-scheduled-abi/`.
+
+### SEM-622 — name the ECL locals and position-delta selectors
+
+The four operand resolvers now name the active context's eight integer and
+eight float locals and its four extra locals of each type. Both value readers
+can read both kinds; only the corresponding lvalue resolver can write them
+when the instruction mask permits it. The three read-only position-delta
+selectors read the displacement published by enemy update, not interpolation
+delta. `0x2752` stays numeric because the role of its stored word is unresolved.
+
+All 18 strict comparisons in the eight-source closure passed; only 421
+private label spellings changed. Both VC7.1 links retained all mapped
+sections. Retail, both links and the scoped Clang build agreed on 29
+selectors across both readers and both lvalue resolvers. The guard rejects
+changed bank values and restored numeric cases. Evidence:
+`.analysis/ecl-local-selectors/`.

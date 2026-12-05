@@ -1,7 +1,7 @@
 # TH095 reconstruction handoff
 
 Continue on `semantic-readable`. The latest validated batch is
-[SEM-621](SEMANTIC_HISTORY.md#sem-621--type-the-remaining-chain-calc-and-draw-jobs).
+[SEM-622](SEMANTIC_HISTORY.md#sem-622--name-the-ecl-locals-and-position-delta-selectors).
 The target is Japanese TH095 v1.02a at `resources/th095.exe`, pinned by
 `config/target.toml`.
 Use [Factory's runtime](SHARED_TOOLS.md) and VC7.1 build 3077. Get live totals
@@ -41,10 +41,11 @@ The remaining photo focus-effect alias supplies a caller-owned result slot at
 only in stack homes, while placement construction adds code. Keep this ABI
 boundary narrow while evaluating a modern product.
 
-All Chain callbacks now register with the declared function-pointer types.
-Next, name the remaining local ECL operand banks and previous-frame position
-delta selectors. Both reads and typed lvalues establish the context fields;
-`0x2752` still reads an unresolved enemy field and should stay explicit.
+All Chain callbacks register with the declared function-pointer types. The
+ECL local banks and position-delta selectors are named; `0x2752` is still an
+unresolved read-only word. Next, make the enemy animation bank and cached
+direction protocol readable without attributing a publisher or ownership to
+the bank at `+0x4DFC`.
 
 The remaining ANM `AnmRawEntryView` is the serialized v4 entry, not its
 loaded runtime owner. Keep that distinction when auditing the offset tables.
@@ -58,8 +59,8 @@ Result Screen state 10 still has no established writer.
   `scripts/runtime-diff.py` are separate work. The SEM-341 stash is historical;
   do not apply it on top of this source.
 - Current normal PE/map pairs are in
-  `build/position-independence/chain-scheduled-abi/{regular,reordered}/`.
-  `.analysis/chain-scheduled-abi/check.py` layers the callback consumers over
+  `build/position-independence/ecl-local-selectors/{regular,reordered}/`.
+  `.analysis/ecl-local-selectors/check.py` layers the operand consumers over
   the previous checkpoints. A bare `--link-only` on the base cache
   omits those updates. If caches are absent, build a fresh normal object set
   with `python3 scripts/build-whole.py` and the resource limits.
