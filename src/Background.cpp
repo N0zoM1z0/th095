@@ -103,6 +103,16 @@ enum BackgroundCameraMotionModeValue
     BACKGROUND_CAMERA_MOTION_POSITION_XZ_WITH_UP_X = 4,
 };
 
+// Slots 0–2 publish interpolated values. Slot 3's current timer drives the
+// periodic camera motion, but the interpolation loop still visits all four.
+enum BackgroundStageTimerSlot
+{
+    BACKGROUND_TIMER_CAMERA_POSITION = 0,
+    BACKGROUND_TIMER_LOOK_AT = 1,
+    BACKGROUND_TIMER_PHOTO_BLEND = 2,
+    BACKGROUND_TIMER_CAMERA_MOTION = 3,
+};
+
 enum BackgroundInterpolationModeValue
 {
     BACKGROUND_INTERPOLATION_CURVE_MASK = 0x00ff,
@@ -895,9 +905,9 @@ read_instruction:
             break;
 
         case BACKGROUND_STAGE_OPCODE_INTERPOLATE_CAMERA_POSITION:
-            BackgroundInitializeStageTimer(&background->interpolationCurrentTimers[0]);
-            background->interpolationEndTimers[0] = instruction->args[0].asInt;
-            background->interpolationModes[0] = instruction->args[1].asInt;
+            BackgroundInitializeStageTimer(&background->interpolationCurrentTimers[BACKGROUND_TIMER_CAMERA_POSITION]);
+            background->interpolationEndTimers[BACKGROUND_TIMER_CAMERA_POSITION] = instruction->args[0].asInt;
+            background->interpolationModes[BACKGROUND_TIMER_CAMERA_POSITION] = instruction->args[1].asInt;
             background->cameraPositionInitial = g_BackgroundCameraPosition;
             background->cameraPositionFinal.x = instruction->args[2].asFloat;
             background->cameraPositionFinal.y = instruction->args[3].asFloat;
@@ -911,9 +921,9 @@ read_instruction:
             break;
 
         case BACKGROUND_STAGE_OPCODE_INTERPOLATE_CAMERA_LOOK_AT:
-            BackgroundInitializeStageTimer(&background->interpolationCurrentTimers[1]);
-            background->interpolationEndTimers[1] = instruction->args[0].asInt;
-            background->interpolationModes[1] = instruction->args[1].asInt;
+            BackgroundInitializeStageTimer(&background->interpolationCurrentTimers[BACKGROUND_TIMER_LOOK_AT]);
+            background->interpolationEndTimers[BACKGROUND_TIMER_LOOK_AT] = instruction->args[0].asInt;
+            background->interpolationModes[BACKGROUND_TIMER_LOOK_AT] = instruction->args[1].asInt;
             background->cameraLookAtInitial = g_BackgroundCameraLookAt;
             background->cameraLookAtFinal.x = instruction->args[2].asFloat;
             background->cameraLookAtFinal.y = instruction->args[3].asFloat;
@@ -944,9 +954,9 @@ read_instruction:
             break;
 
         case BACKGROUND_STAGE_OPCODE_INTERPOLATE_PHOTO_BLEND:
-            BackgroundInitializeStageTimer(&background->interpolationCurrentTimers[2]);
-            background->interpolationEndTimers[2] = instruction->args[0].asInt;
-            background->interpolationModes[2] = instruction->args[1].asInt;
+            BackgroundInitializeStageTimer(&background->interpolationCurrentTimers[BACKGROUND_TIMER_PHOTO_BLEND]);
+            background->interpolationEndTimers[BACKGROUND_TIMER_PHOTO_BLEND] = instruction->args[0].asInt;
+            background->interpolationModes[BACKGROUND_TIMER_PHOTO_BLEND] = instruction->args[1].asInt;
             background->photoBlendInitial = background->photoBlendCurrent;
             background->photoBlendFinal.color.color = instruction->args[2].asInt;
             background->photoBlendFinal.nearDistance =
@@ -956,9 +966,9 @@ read_instruction:
             break;
 
         case BACKGROUND_STAGE_OPCODE_INTERPOLATE_CAMERA_POSITION_HERMITE:
-            BackgroundInitializeStageTimer(&background->interpolationCurrentTimers[0]);
-            background->interpolationEndTimers[0] = instruction->args[0].asInt;
-            background->interpolationModes[0] =
+            BackgroundInitializeStageTimer(&background->interpolationCurrentTimers[BACKGROUND_TIMER_CAMERA_POSITION]);
+            background->interpolationEndTimers[BACKGROUND_TIMER_CAMERA_POSITION] = instruction->args[0].asInt;
+            background->interpolationModes[BACKGROUND_TIMER_CAMERA_POSITION] =
                 instruction->args[1].asInt | BACKGROUND_INTERPOLATION_CUBIC_HERMITE_PATH;
             background->cameraPositionInitial = g_BackgroundCameraPosition;
             background->cameraPositionTangentInitial.x =
@@ -982,9 +992,9 @@ read_instruction:
             break;
 
         case BACKGROUND_STAGE_OPCODE_INTERPOLATE_CAMERA_LOOK_AT_HERMITE:
-            BackgroundInitializeStageTimer(&background->interpolationCurrentTimers[1]);
-            background->interpolationEndTimers[1] = instruction->args[0].asInt;
-            background->interpolationModes[1] =
+            BackgroundInitializeStageTimer(&background->interpolationCurrentTimers[BACKGROUND_TIMER_LOOK_AT]);
+            background->interpolationEndTimers[BACKGROUND_TIMER_LOOK_AT] = instruction->args[0].asInt;
+            background->interpolationModes[BACKGROUND_TIMER_LOOK_AT] =
                 instruction->args[1].asInt | BACKGROUND_INTERPOLATION_CUBIC_HERMITE_PATH;
             background->cameraLookAtInitial = g_BackgroundCameraLookAt;
             background->cameraLookAtTangentInitial.x =
@@ -1095,21 +1105,21 @@ interpolate:
             {
                 switch (interpolationSlotIndex)
                 {
-                case 0:
+                case BACKGROUND_TIMER_CAMERA_POSITION:
                     g_BackgroundCameraPosition =
                         (background->cameraPositionFinal -
                          background->cameraPositionInitial) *
                             interpolationTime +
                         background->cameraPositionInitial;
                     break;
-                case 1:
+                case BACKGROUND_TIMER_LOOK_AT:
                     g_BackgroundCameraLookAt =
                         (background->cameraLookAtFinal -
                          background->cameraLookAtInitial) *
                             interpolationTime +
                         background->cameraLookAtInitial;
                     break;
-                case 2:
+                case BACKGROUND_TIMER_PHOTO_BLEND:
                     for (colorChannelIndex = 0; colorChannelIndex < 4; colorChannelIndex++)
                     {
                         reinterpret_cast<u8 *>(
@@ -1144,7 +1154,7 @@ interpolate:
             {
                 switch (interpolationSlotIndex)
                 {
-                case 0:
+                case BACKGROUND_TIMER_CAMERA_POSITION:
                 {
                     Float3 *out = &g_BackgroundCameraPosition;
                     out->x = CubicHermiteInterpolate(
@@ -1167,7 +1177,7 @@ interpolate:
                     interpolationTime);
                     break;
                 }
-                case 1:
+                case BACKGROUND_TIMER_LOOK_AT:
                 {
                     Float3 *out = &g_BackgroundCameraLookAt;
                     out->x = CubicHermiteInterpolate(
@@ -1201,50 +1211,50 @@ interpolate:
         {
         case BACKGROUND_CAMERA_MOTION_POSITION_X:
         {
-            f32 angle = (f32)background->interpolationCurrentTimers[3] *
+            f32 angle = (f32)background->interpolationCurrentTimers[BACKGROUND_TIMER_CAMERA_MOTION] *
                             3.1415927f * 2.0f / 480.0f -
                         3.1415927f;
             g_BackgroundWaveX = sinf(angle) * 40.0f;
-            background->interpolationCurrentTimers[3].Tick();
-            if (background->interpolationCurrentTimers[3] >= 480)
-                BackgroundInitializeStageTimer(&background->interpolationCurrentTimers[3]);
+            background->interpolationCurrentTimers[BACKGROUND_TIMER_CAMERA_MOTION].Tick();
+            if (background->interpolationCurrentTimers[BACKGROUND_TIMER_CAMERA_MOTION] >= 480)
+                BackgroundInitializeStageTimer(&background->interpolationCurrentTimers[BACKGROUND_TIMER_CAMERA_MOTION]);
             break;
         }
         case BACKGROUND_CAMERA_MOTION_POSITION_X_WITH_UP_X:
         {
-            f32 angle = (f32)background->interpolationCurrentTimers[3] *
+            f32 angle = (f32)background->interpolationCurrentTimers[BACKGROUND_TIMER_CAMERA_MOTION] *
                             3.1415927f * 2.0f / 480.0f -
                         3.1415927f;
             g_BackgroundWaveX = sinf(angle) * 70.0f;
             g_BackgroundCameraValue0 = -sinf(angle) * 0.1f;
-            background->interpolationCurrentTimers[3].Tick();
-            if (background->interpolationCurrentTimers[3] >= 480)
-                BackgroundInitializeStageTimer(&background->interpolationCurrentTimers[3]);
+            background->interpolationCurrentTimers[BACKGROUND_TIMER_CAMERA_MOTION].Tick();
+            if (background->interpolationCurrentTimers[BACKGROUND_TIMER_CAMERA_MOTION] >= 480)
+                BackgroundInitializeStageTimer(&background->interpolationCurrentTimers[BACKGROUND_TIMER_CAMERA_MOTION]);
             break;
         }
         case BACKGROUND_CAMERA_MOTION_POSITION_XZ_WITH_UP_X:
         {
-            f32 angle = (f32)background->interpolationCurrentTimers[3] *
+            f32 angle = (f32)background->interpolationCurrentTimers[BACKGROUND_TIMER_CAMERA_MOTION] *
                             3.1415927f * 2.0f / 2048.0f -
                         3.1415927f;
             g_BackgroundWaveX = sinf(angle) * 30.0f;
             g_BackgroundWaveY = cosf(angle) * 30.0f;
             g_BackgroundCameraValue0 = -sinf(angle) * 0.1f;
-            background->interpolationCurrentTimers[3].Tick();
-            if (background->interpolationCurrentTimers[3] >= 2048)
-                BackgroundInitializeStageTimer(&background->interpolationCurrentTimers[3]);
+            background->interpolationCurrentTimers[BACKGROUND_TIMER_CAMERA_MOTION].Tick();
+            if (background->interpolationCurrentTimers[BACKGROUND_TIMER_CAMERA_MOTION] >= 2048)
+                BackgroundInitializeStageTimer(&background->interpolationCurrentTimers[BACKGROUND_TIMER_CAMERA_MOTION]);
             break;
         }
         case BACKGROUND_CAMERA_MOTION_UP_XZ:
         {
-            f32 angle = (f32)background->interpolationCurrentTimers[3] *
+            f32 angle = (f32)background->interpolationCurrentTimers[BACKGROUND_TIMER_CAMERA_MOTION] *
                             3.1415927f * 2.0f / 4800.0f -
                         3.1415927f;
             g_BackgroundCameraValue0 = sinf(angle) * 1.0f;
             g_BackgroundCameraValue2 = cosf(angle) * 1.0f;
-            background->interpolationCurrentTimers[3].Tick();
-            if (background->interpolationCurrentTimers[3] >= 4800)
-                BackgroundInitializeStageTimer(&background->interpolationCurrentTimers[3]);
+            background->interpolationCurrentTimers[BACKGROUND_TIMER_CAMERA_MOTION].Tick();
+            if (background->interpolationCurrentTimers[BACKGROUND_TIMER_CAMERA_MOTION] >= 4800)
+                BackgroundInitializeStageTimer(&background->interpolationCurrentTimers[BACKGROUND_TIMER_CAMERA_MOTION]);
             break;
         }
         }

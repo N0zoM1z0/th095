@@ -1,7 +1,7 @@
 # TH095 reconstruction handoff
 
 Continue on `semantic-readable`. The latest validated batch is
-[SEM-624](SEMANTIC_HISTORY.md#sem-624--name-the-title-menu-choices).
+[SEM-625](SEMANTIC_HISTORY.md#sem-625--name-the-background-stage-timer-slots).
 The target is Japanese TH095 v1.02a at `resources/th095.exe`, pinned by
 `config/target.toml`.
 Use [Factory's runtime](SHARED_TOOLS.md) and VC7.1 build 3077. Get live totals
@@ -40,11 +40,11 @@ The remaining photo focus-effect alias supplies a caller-owned result slot at
 only in stack homes, while placement construction adds code. Keep this ABI
 boundary narrow while evaluating a modern product.
 
-The title choices now distinguish the six menu rows from the mission groups
-that reuse the cursor. Next, name the Background interpolation timer slots.
-Slot 3 advances the periodic camera motion; the interpolation loop still
-visits all four slots. The prior enemy ANM bank's non-null publisher remains
-unknown.
+The Background timer slots now distinguish three interpolated values from
+the camera-motion phase. Next, use the retail sound table to name the audio
+indices. `0x0E` starts the photo-card cue; `0x0F` serves both capture and
+photo-transition end. For script-selected sounds without an observed caller,
+use the wave and volume variant rather than inventing a gameplay role.
 
 The remaining ANM `AnmRawEntryView` is the serialized v4 entry, not its
 loaded runtime owner. Keep that distinction when auditing the offset tables.
@@ -58,9 +58,9 @@ Result Screen state 10 still has no established writer.
   `scripts/runtime-diff.py` are separate work. The SEM-341 stash is historical;
   do not apply it on top of this source.
 - Current normal PE/map pairs are in
-  `build/position-independence/title-menu-choices/{regular,reordered}/`.
-  `.analysis/title-menu-choices/check.py` layers the title object over
-  the previous checkpoints. A bare `--link-only` on the base cache
+  `build/position-independence/background-interpolation-channels/{regular,reordered}/`.
+  `.analysis/background-interpolation-channels/check.py` layers the Background
+  object over the previous checkpoints. A bare `--link-only` on the base cache
   omits those updates. If caches are absent, build a fresh normal object set
   with `python3 scripts/build-whole.py` and the resource limits.
 - `build/matching/` and the normal object layers are retained, along with

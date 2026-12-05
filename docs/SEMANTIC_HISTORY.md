@@ -22523,3 +22523,19 @@ while the front-end controller is still published and stage time does not.
 That fixture does not identify the exact release frame in the live traces.
 Evidence: `.analysis/modern-demo-rotation/` and
 `build/probes/modern-demo-rotation/{retail,modern}/trace.json`.
+
+### SEM-625 — name the Background stage timer slots
+
+Position, look-at and photo blend share the stage script's timer arrays.
+Slot 3's current timer supplies the periodic camera-motion phase, but the
+interpolation loop still visits all four entries. Photo blend publishes
+color and distances on the linear path; a nonzero path byte advances and
+expires its timer without updating those values.
+
+All 20 strict units in `Background.cpp` passed, including 5,229 bytes of
+interpreter code and tables. Only 28 destination-checked private labels
+changed. Both normal link orders and the Clang relink retained their mapped
+sections. Retail and all three linked images passed 13 cases spanning
+concurrent interpolation, Hermite values, blend routing, phase wrapping and
+the fourth slot's loop behavior. Evidence:
+`.analysis/background-interpolation-channels/`.

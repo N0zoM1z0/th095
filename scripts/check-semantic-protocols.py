@@ -381,7 +381,10 @@ def check_background_protocol() -> None:
     )
     if len(dispatched) != 15 or set(dispatched) != set(names):
         fail("Background stage dispatch must reference every named opcode exactly once")
-    reject_numeric_cases(dispatch_body, "Background stage dispatch")
+    explicit_enum(
+        SRC / "Background.cpp", "BackgroundStageTimerSlot", "BACKGROUND_TIMER_", list(range(4)),
+    )
+    reject_numeric_cases(body, "Background stage interpreter")
 
 
 def check_background_owner() -> None:
