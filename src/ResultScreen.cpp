@@ -333,14 +333,14 @@ void ResultSaveData::ResetBestShotRecord(i32 index)
 {
     if (this->bestShotRecords[index].rawFileData != NULL)
     {
-        g_ZunMemory.Free(
+        ZunMemory::Free(
             this->bestShotRecords[index].rawFileData);
     }
     this->bestShotRecords[index].rawFileData = NULL;
 
     if (this->bestShotRecords[index].pixelData != NULL)
     {
-        g_ZunMemory.Free(
+        ZunMemory::Free(
             this->bestShotRecords[index].pixelData);
     }
     this->bestShotRecords[index].pixelData = NULL;

@@ -209,7 +209,7 @@ LPBYTE OpenFile(LPCSTR path, i32 *fileSize, BOOL loadFromDisk)
         if (locals.size != 0)
         {
             utils::DebugPrint("%s Decode ... \r\n", locals.entryName);
-            locals.data = (LPBYTE)g_ZunMemory.Alloc(locals.size, path);
+            locals.data = (LPBYTE)ZunMemory::Alloc(locals.size);
             if (locals.data == NULL)
             {
                 goto error;
@@ -232,7 +232,7 @@ LPBYTE OpenFile(LPCSTR path, i32 *fileSize, BOOL loadFromDisk)
     }
 
     locals.size = GetFileSize(locals.handle, NULL);
-    locals.data = (LPBYTE)g_ZunMemory.Alloc(locals.size, path);
+    locals.data = (LPBYTE)ZunMemory::Alloc(locals.size);
     if (locals.data == NULL)
     {
         utils::DebugPrint("error : %s allocation error.\r\n", path);

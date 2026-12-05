@@ -22366,3 +22366,16 @@ strict units passed, and both normal links preserved every mapped section.
 Clang's i686 MSVC frontend compiled the real translation unit with the same
 instruction sequence. Evidence: `.analysis/anm-draw-masm-operands/` and
 `.analysis/modern-msvc-abi/`.
+
+### SEM-617 — separate release allocation from the debug registry
+
+`ZunMemory::Alloc` and `Free` are static CRT wrappers. File reads, MIDI,
+sound, Best Shot and ECL release paths no longer name an unused registry
+receiver or pass an invented debug tag. Direct `malloc`/`free` at those call
+sites removed live parameter homes under VC7.1; the static wrappers retain
+them without touching registry state. The registry destructor is unchanged.
+
+All 314 strict comparisons in the 37-source closure passed; only 329 audited
+private label spellings moved. Both normal links preserved all mapped
+sections. MIDI free-and-clear cases and the SFX/BGM traces agree with retail
+in both link orders. Evidence: `.analysis/direct-crt-allocation/`.

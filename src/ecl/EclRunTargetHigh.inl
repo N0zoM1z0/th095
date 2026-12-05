@@ -177,7 +177,7 @@ enter_registered_subroutine:
     {
         lhsInt = ECL_READ_INT(0);
         if (enemy->childEclBlocks[lhsInt])
-            g_ZunMemory.Free(
+            ZunMemory::Free(
                 enemy->childEclBlocks[lhsInt]);
         enemy->childEclBlocks[lhsInt] = 0;
         if (ECL_READ_INT(1) >= 0)

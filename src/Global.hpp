@@ -71,13 +71,13 @@ class ZunMemory
     ZunMemory();
     ~ZunMemory();
 
-    // NOTE: the default parameter for debugText is probably just __FILE__
-    void *Alloc(size_t size, const char *debugText = "d:\\cygwin\\home\\zun\\prog\\th08\\global.h")
+    // The release CRT path does not touch the debug registry.
+    static void *Alloc(size_t size)
     {
         return malloc(size);
     }
 
-    void Free(void *ptr)
+    static void Free(void *ptr)
     {
         free(ptr);
     }

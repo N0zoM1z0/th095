@@ -282,7 +282,7 @@ SoundPlayerResult SoundPlayer::LoadSound(i32 idx, char *path)
     if (strncmp((char *)sFDCursor, "RIFF", 4))
     {
         g_GameErrorContext.Log(TH_ERR_NOT_A_WAV_FILE2, path);
-        g_ZunMemory.Free(soundFileData);
+        ZunMemory::Free(soundFileData);
         return ZUN_ERROR;
     }
     sFDCursor += 4;
@@ -291,7 +291,7 @@ SoundPlayerResult SoundPlayer::LoadSound(i32 idx, char *path)
     if (strncmp((char *)sFDCursor, "WAVE", 4))
     {
         g_GameErrorContext.Log(TH_ERR_NOT_A_WAV_FILE, path);
-        g_ZunMemory.Free(soundFileData);
+        ZunMemory::Free(soundFileData);
         return ZUN_ERROR;
     }
     sFDCursor += 4;
@@ -299,7 +299,7 @@ SoundPlayerResult SoundPlayer::LoadSound(i32 idx, char *path)
     if (wavDataPtr == NULL)
     {
         g_GameErrorContext.Log(TH_ERR_NOT_A_WAV_FILE, path);
-        g_ZunMemory.Free(soundFileData);
+        ZunMemory::Free(soundFileData);
         return ZUN_ERROR;
     }
     wavData = *wavDataPtr;
@@ -308,7 +308,7 @@ SoundPlayerResult SoundPlayer::LoadSound(i32 idx, char *path)
     if (wavDataPtr == NULL)
     {
         g_GameErrorContext.Log(TH_ERR_NOT_A_WAV_FILE, path);
-        g_ZunMemory.Free(soundFileData);
+        ZunMemory::Free(soundFileData);
         return ZUN_ERROR;
     }
     ZeroMemory(&dsBuffer, sizeof(dsBuffer));
@@ -318,13 +318,13 @@ SoundPlayerResult SoundPlayer::LoadSound(i32 idx, char *path)
     dsBuffer.lpwfxFormat = &wavData;
     if (FAILED(this->directSound->CreateSoundBuffer(&dsBuffer, &this->soundBuffers[idx], NULL)))
     {
-        g_ZunMemory.Free(soundFileData);
+        ZunMemory::Free(soundFileData);
         return ZUN_ERROR;
     }
     if (FAILED(soundBuffers[idx]->Lock(0, formatSize, (LPVOID *)&audioPtr1, (LPDWORD)&audioSize1, (LPVOID *)&audioPtr2,
                                        (LPDWORD)&audioSize2, NULL)))
     {
-        g_ZunMemory.Free(soundFileData);
+        ZunMemory::Free(soundFileData);
         return ZUN_ERROR;
     }
     CopyMemory(audioPtr1, wavDataPtr, audioSize1);
@@ -333,7 +333,7 @@ SoundPlayerResult SoundPlayer::LoadSound(i32 idx, char *path)
         CopyMemory(audioPtr2, (i8 *)wavDataPtr + audioSize1, audioSize2);
     }
     soundBuffers[idx]->Unlock((LPVOID *)audioPtr1, audioSize1, (LPVOID *)audioPtr2, audioSize2);
-    g_ZunMemory.Free(soundFileData);
+    ZunMemory::Free(soundFileData);
     utils::DebugPrint("Create Sound Buffer %s\n", path);
     return ZUN_SUCCESS;
 }
@@ -598,7 +598,7 @@ SoundPlayerResult SoundPlayer::PreloadBGM(i32 idx, char *path)
 
     if (this->bgmPreloadAllocations[idx] != NULL)
     {
-        g_ZunMemory.Free(this->bgmPreloadAllocations[idx]);
+        ZunMemory::Free(this->bgmPreloadAllocations[idx]);
         this->bgmPreloadAllocations[idx] = NULL;
     }
     utils::DebugPrint("Streming BGM PreLoad %d\r\n", idx);
@@ -614,7 +614,7 @@ SoundPlayerResult SoundPlayer::PreloadBGM(i32 idx, char *path)
     fmtIdx = this->GetFmtIndexByName(path);
     SetFilePointer(handle, this->bgmFmtData[fmtIdx].startOffset, 0, FILE_BEGIN);
 
-    bufferPtr = (u8 *)g_ZunMemory.Alloc(this->bgmFmtData[fmtIdx].preloadAllocSize);
+    bufferPtr = (u8 *)ZunMemory::Alloc(this->bgmFmtData[fmtIdx].preloadAllocSize);
     if (bufferPtr == NULL)
     {
         CloseHandle(handle);
@@ -1145,7 +1145,7 @@ SoundPlayerResult SoundPlayer::Release()
 
     if (this->bgmFmtData != NULL)
     {
-        g_ZunMemory.Free(this->bgmFmtData);
+        ZunMemory::Free(this->bgmFmtData);
     }
     for (i = 0; i < NUM_SOUND_BUFFERS; i++)
     {
@@ -1164,7 +1164,7 @@ SoundPlayerResult SoundPlayer::Release()
     {
         if (this->ownedMusicMetadata[i] != NULL)
         {
-            g_ZunMemory.Free(this->ownedMusicMetadata[i]);
+            ZunMemory::Free(this->ownedMusicMetadata[i]);
             this->ownedMusicMetadata[i] = NULL;
         }
     }
@@ -1195,7 +1195,7 @@ SoundPlayerResult SoundPlayer::Release()
     {
         if (this->bgmPreloadAllocations[i] != NULL)
         {
-            g_ZunMemory.Free(this->bgmPreloadAllocations[i]);
+            ZunMemory::Free(this->bgmPreloadAllocations[i]);
             this->bgmPreloadAllocations[i] = NULL;
         }
     }

@@ -1,7 +1,7 @@
 # TH095 reconstruction handoff
 
 Continue on `semantic-readable`. The latest validated batch is
-[SEM-616](SEMANTIC_HISTORY.md#sem-616--derive-the-drawinner-x87-operands-from-the-vertex-layout).
+[SEM-617](SEMANTIC_HISTORY.md#sem-617--separate-release-allocation-from-the-debug-registry).
 The target is Japanese TH095 v1.02a at `resources/th095.exe`, pinned by
 `config/target.toml`.
 Use [Factory's runtime](SHARED_TOOLS.md) and VC7.1 build 3077. Get live totals
@@ -30,12 +30,12 @@ units and real transitive consumers.
 Clang 18 i686 MSVC-ABI probes now emit every production TU. The scratch
 build in `.analysis/modern-msvc-abi/` uses case-resolved pinned SDK headers
 and supplies the existing polar store width as a TU-local compiler option;
-`DrawInner` itself now compiles without a source overlay. With the VC7.1 GUI
-startup object selected explicitly, LLD's remaining unresolved symbols are
-`__CxxFrameHandler3` and `g_ZunMemory`. Investigate the phantom release
-allocation receiver and choose a CRT that supports Clang's real EH ABI.
-Do not bind a modern exception frame to the legacy handler. The
-[Controller template controls](BUILD_MATCHING.md#getinput-canonical-exact-closure)
+`DrawInner` itself now compiles without a source overlay. The VC7.1 CRT
+cannot supply Clang's `__CxxFrameHandler3`; release code no longer needs
+`g_ZunMemory`. A small GUI executable linked against MSVCR120 through the
+existing MinGW startup and passed constructor and unwind checks under Wine.
+Next, link the full Clang game against that CRT and compare representative
+runtime paths. The [Controller template controls](BUILD_MATCHING.md#getinput-canonical-exact-closure)
 still change VC7.1 emission.
 
 Both builds now use the shared constructor-free handle for ANM factory results.
@@ -60,9 +60,9 @@ Result Screen state 10 still has no established writer.
   `scripts/runtime-diff.py` are separate work. The SEM-341 stash is historical;
   do not apply it on top of this source.
 - Current normal PE/map pairs are in
-  `build/position-independence/anm-draw-masm-operands/{regular,reordered}/`.
-  `.analysis/anm-draw-masm-operands/check.py` layers the updated ANM draw
-  object over the previous checkpoints. A bare `--link-only` on the base cache
+  `build/position-independence/direct-crt-allocation/{regular,reordered}/`.
+  `.analysis/direct-crt-allocation/check.py` layers the updated release
+  allocation consumers over the previous checkpoints. A bare `--link-only` on the base cache
   omits those updates. If caches are absent, build a fresh normal object set
   with `python3 scripts/build-whole.py` and the resource limits.
 - `build/matching/` and the normal object layers are retained, along with

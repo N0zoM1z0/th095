@@ -243,7 +243,7 @@ MidiResult MidiOutput::ReadFileData(int idx, LPCSTR path)
 // FUNCTION: TH095 0x00422230; TH08 Midi.cpp is the source-shape oracle.
 void MidiOutput::ReleaseFileData(int idx)
 {
-    g_ZunMemory.Free(this->fileData[idx]);
+    ZunMemory::Free(this->fileData[idx]);
     this->fileData[idx] = NULL;
 }
 
@@ -252,10 +252,10 @@ void MidiOutput::ClearTracks()
 {
     for (i32 trackIndex = 0; trackIndex < this->numTracks; trackIndex++)
     {
-        g_ZunMemory.Free(this->tracks[trackIndex].data);
+        ZunMemory::Free(this->tracks[trackIndex].data);
     }
 
-    g_ZunMemory.Free(this->tracks);
+    ZunMemory::Free(this->tracks);
     this->tracks = NULL;
     this->numTracks = 0;
 }
@@ -313,8 +313,8 @@ MidiResult MidiOutput::ParseFile(int fileIdx)
     this->numTracks =
         MidiOutput::Ntohs(*(u16 *)(endOfHeaderPointer + 2));
 
-    this->tracks = (MidiTrack *)g_ZunMemory.Alloc(
-        sizeof(MidiTrack) * this->numTracks, "midi");
+    this->tracks = (MidiTrack *)ZunMemory::Alloc(
+        sizeof(MidiTrack) * this->numTracks);
     memset(this->tracks, 0, sizeof(MidiTrack) * this->numTracks);
     for (trackIdx = 0; trackIdx < this->numTracks; trackIdx += 1)
     {
@@ -324,7 +324,7 @@ MidiResult MidiOutput::ParseFile(int fileIdx)
         trackLength = ParseMidiNtohl(*(u32 *)&currentCursorTrack[4]);
         this->tracks[trackIdx].dataSize = trackLength;
         this->tracks[trackIdx].data =
-            (LPBYTE)g_ZunMemory.Alloc(trackLength, "midi");
+            (LPBYTE)ZunMemory::Alloc(trackLength);
         this->tracks[trackIdx].trackPlaying = TRUE;
         memcpy(this->tracks[trackIdx].data, currentCursor, trackLength);
         currentCursor += trackLength;
@@ -433,8 +433,8 @@ success:
         utils::DebugPrint("error :\r\n");
     }
 
-    g_ZunMemory.Free(pmh->lpData);
-    g_ZunMemory.Free(pmh);
+    ZunMemory::Free(pmh->lpData);
+    ZunMemory::Free(pmh);
     return ZUN_SUCCESS;
 }
 
