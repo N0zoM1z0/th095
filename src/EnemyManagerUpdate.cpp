@@ -584,20 +584,28 @@ static __forceinline i32 IsPhotoEnemyOutsidePlayfield(
         position->y - spriteHeight >= 448.0f;
 }
 
-static __forceinline i32 GetPhotoEnemyAnmVmIdValue(AnmVmId *id)
+// VC7.1 retains argument homes for these reads and the by-value comparison.
+// Direct nonzero tests shorten OnUpdate; use the actual trivial handle storage.
+static __forceinline i32 GetPhotoEnemyAnmVmIdValue(const PhotoEnemyAnmVmIdStorage *id)
 {
     return id->value;
 }
 
-static __forceinline i32 IsPhotoEnemyAnmVmIdNull(AnmVmId *id)
+static __forceinline i32 PhotoEnemyAnmVmIdsEqual(
+    const PhotoEnemyAnmVmIdStorage *left, PhotoEnemyAnmVmIdStorage right)
 {
-    AnmVmId nullId;
-    return *id == nullId;
+    return left->value == right.value;
 }
 
-static __forceinline void ResetPhotoEnemyAnmVmId(AnmVmId *id)
+static __forceinline i32 IsPhotoEnemyAnmVmIdNull(const PhotoEnemyAnmVmIdStorage *id)
 {
-    AnmVmId nullId;
+    PhotoEnemyAnmVmIdStorage nullId = { 0 };
+    return PhotoEnemyAnmVmIdsEqual(id, nullId);
+}
+
+static __forceinline void ResetPhotoEnemyAnmVmId(PhotoEnemyAnmVmIdStorage *id)
+{
+    PhotoEnemyAnmVmIdStorage nullId = { 0 };
     *id = nullId;
 }
 
@@ -673,8 +681,7 @@ ChainCallbackResult __fastcall PhotoEnemyManager::OnUpdate(
 
         PhotoEnemyMovementPhase(enemy);
 
-        if (GetPhotoEnemyAnmVmIdValue(
-                reinterpret_cast<AnmVmId *>(&enemy->attachedVmId)) != 0 &&
+        if (GetPhotoEnemyAnmVmIdValue(&enemy->attachedVmId) != 0 &&
             enemy->secondaryControl.freezeAttachedVm == 0)
         {
             struct AttachedPositions
@@ -700,8 +707,7 @@ ChainCallbackResult __fastcall PhotoEnemyManager::OnUpdate(
             enemy->photoPulseTimer.Decrement(1);
         }
 
-        if (GetPhotoEnemyAnmVmIdValue(
-                reinterpret_cast<AnmVmId *>(&enemy->photoPulseVmId)) != 0)
+        if (GetPhotoEnemyAnmVmIdValue(&enemy->photoPulseVmId) != 0)
         {
             AnmVm *photoPulseVm =
                 g_AnmManager->GetVm(
@@ -720,17 +726,13 @@ ChainCallbackResult __fastcall PhotoEnemyManager::OnUpdate(
                 g_AnmManager->MarkVmForDeletion(
                     *reinterpret_cast<AnmVmId *>(
                         &enemy->photoPulseVmId));
-                ResetPhotoEnemyAnmVmId(
-                    reinterpret_cast<AnmVmId *>(
-                        &enemy->photoPulseVmId));
+                ResetPhotoEnemyAnmVmId(&enemy->photoPulseVmId);
             }
         }
 
         if (enemy->secondaryControl.showPhotoMarker != 0 && enemy->control.photoTarget != 0)
         {
-            if (IsPhotoEnemyAnmVmIdNull(
-                    reinterpret_cast<AnmVmId *>(
-                        &enemy->photoMarkerVmId)))
+            if (IsPhotoEnemyAnmVmIdNull(&enemy->photoMarkerVmId))
             {
                 *reinterpret_cast<AnmVmId *>(
                     &enemy->photoMarkerVmId) =
@@ -751,9 +753,7 @@ ChainCallbackResult __fastcall PhotoEnemyManager::OnUpdate(
             g_AnmManager->MarkVmForDeletion(
                 *reinterpret_cast<AnmVmId *>(
                     &enemy->photoMarkerVmId));
-            ResetPhotoEnemyAnmVmId(
-                reinterpret_cast<AnmVmId *>(
-                    &enemy->photoMarkerVmId));
+            ResetPhotoEnemyAnmVmId(&enemy->photoMarkerVmId);
         }
 
         if (enemy->control.skipOffscreenCheck == 0)

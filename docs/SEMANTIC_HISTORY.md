@@ -21918,3 +21918,17 @@ and writable data. Sixteen enemy cases and 36 laser draws per image exercise
 the real coordinate conversion and check argument addresses, visibility
 gates, tail draws and collision forwarding. Evidence:
 `.analysis/world-position-casts/`.
+
+### SEM-589 — read and reset the enemy's stored VM handles directly
+
+Enemy update's nonzero tests, marker null comparison, and pulse/marker
+resets now operate on `PhotoEnemyAnmVmIdStorage`, not on constructed
+`AnmVmId` objects cast onto the stored words. The pinned compiler shortened
+`OnUpdate @ 0x00415970` from 1,853 to 1,829 bytes with direct member tests.
+The typed reader and by-value null comparison keep the target argument
+homes. The calls into ANM still use their existing ABI forms.
+
+All 22 exact units in `EnemyManagerUpdate.cpp` passed. Both normal links
+preserve code and writable data. Thirty-six cases per image cover attached
+follow/freeze, pulse expiry, and marker spawn, movement and disposal.
+Evidence: `.analysis/enemy-handle-storage/`.

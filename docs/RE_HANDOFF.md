@@ -1,6 +1,6 @@
 # TH095 reconstruction handoff
 
-Continue on `semantic-readable` from semantic checkpoint SEM-588. The target
+Continue on `semantic-readable` from semantic checkpoint SEM-589. The target
 is the original Japanese TH095 v1.02a at `resources/th095.exe`, pinned by
 `config/target.toml`.
 Use [Factory's runtime](SHARED_TOOLS.md), VC7.1 build 3077, and the [bounded
@@ -22,15 +22,15 @@ workflow](RE_WORKFLOW.md). Get live totals with
 
 ## Next bounded task
 
-[SEM-588](SEMANTIC_HISTORY.md#sem-588--pass-enemy-and-laser-positions-directly)
-passes the canonical EnemyInf and PhotoEffect positions directly. The
-normal and exact builds preserve the projection and collision calls.
+[SEM-589](SEMANTIC_HISTORY.md#sem-589--read-and-reset-the-enemys-stored-vm-handles-directly)
+uses the actual EnemyInf handle storage for reads, null comparison and
+reset. The typed inline forms preserve VC7.1's argument homes.
 
-Next probe the EnemyInf VM-handle consumers in `EnemyManagerUpdate.cpp`.
-The embedded handle is a trivial word, but the null check, reset and
-by-value ANM calls have different VC7.1 allocation phases. Start with
-read-only handle access, then test the other forms independently. Result
-Screen state 10 still has no established writer.
+Next probe the remaining EnemyInf calls into ANM: by-value lookup,
+position and deletion, and the marker's returned-handle assignment.
+Keep member lookup that clears a missed handle separate from a manager
+lookup that takes its value. Result Screen state 10 still has no established
+writer.
 
 ## Retained local inputs
 
@@ -40,8 +40,8 @@ Screen state 10 still has no established writer.
   `scripts/runtime-diff.py` are separate work. The SEM-341 stash is historical;
   do not apply it on top of this source.
 - Current normal PE/map pairs are in
-  `build/position-independence/world-position-casts/{regular,reordered}/`.
-  `.analysis/world-position-casts/build-normal.py` layers the current Main,
+  `build/position-independence/enemy-handle-storage/{regular,reordered}/`.
+  `.analysis/enemy-handle-storage/build-normal.py` layers the current Main,
   front-end, photo, ECL and input objects over the base normal cache.
   A bare `--link-only` on the base cache omits those updates. If caches are
   absent, build a fresh normal object set with `python3 scripts/build-whole.py`
