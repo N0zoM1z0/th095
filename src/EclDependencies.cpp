@@ -2,6 +2,7 @@
 #include "GameplayGlobals.hpp"
 #include "PhotoEnemyEclManager.hpp"
 #include "EclInstruction.hpp"
+#include "ecl/EclBranchInstruction.hpp"
 #include "ecl/EclOperands.hpp"
 #include "PhotoEnemyManagerLayout.hpp"
 #include "utils.hpp"
@@ -217,8 +218,11 @@ EclRawInstruction *__fastcall CompareOperands(
     case ECL_COMPARE_INT_GREATER_EQUAL: if (DEP_READ_INT(enemy, instruction, 0) >= DEP_READ_INT(enemy, instruction, 1)) goto compare_success; goto compare_failure;
     case ECL_COMPARE_FLOAT_GREATER_EQUAL: if (DEP_READ_FLOAT(enemy, instruction, 0) >= DEP_READ_FLOAT(enemy, instruction, 1)) goto compare_success; goto compare_failure;
 compare_success:
-        enemy->activeEclContext->time = instruction->operands[2].asInt;
-        return reinterpret_cast<EclRawInstruction *>(reinterpret_cast<u8 *>(instruction) + instruction->operands[3].asInt);
+        enemy->activeEclContext->time =
+            reinterpret_cast<const EclComparisonBranchInstruction *>(instruction)->target.time;
+        return reinterpret_cast<EclRawInstruction *>(
+            reinterpret_cast<u8 *>(instruction) +
+            reinterpret_cast<const EclComparisonBranchInstruction *>(instruction)->target.byteOffset);
     default:
 compare_failure:
         return NULL;

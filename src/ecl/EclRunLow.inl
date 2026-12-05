@@ -223,9 +223,11 @@ EclRawInstruction *__fastcall CompareOperands(
         // A positive counter takes the same raw time and byte displacement as JUMP.
 
     case ECL_OPCODE_JUMP:
-        context->time = RawInt(instruction, 0);
+        context->time =
+            reinterpret_cast<const EclJumpInstruction *>(instruction)->target.time;
         instruction = reinterpret_cast<EclRawInstruction *>(
-            reinterpret_cast<u8 *>(instruction) + RawInt(instruction, 1));
+            reinterpret_cast<u8 *>(instruction) +
+            reinterpret_cast<const EclJumpInstruction *>(instruction)->target.byteOffset);
         goto low_redispatch_instruction;
 
     case ECL_OPCODE_SET_INT:

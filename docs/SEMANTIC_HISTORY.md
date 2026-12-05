@@ -22689,3 +22689,19 @@ The native C++98 math probe passed under Clang UBSan. All 615 exact units
 in the 72-source closure passed (324,230 bytes, 10,599 relocations, 832
 private label changes). Both VC7.1 link orders and Clang retained all
 mapped sections. Evidence: `.analysis/math-legacy-cleanup/`.
+
+### SEM-636 — type the two ECL relative branch destinations
+
+Jump and countdown commands carry a literal time and signed byte offset
+at `+0x0C/+0x10` in `RunEcl` (`0x00408E70`). Comparison commands carry
+that same pair after their two resolved operands, at `+0x14/+0x18` in
+`CompareOperands` (`0x00411A00`). Neither destination pair uses operand
+resolution. The countdown's counter lvalue remains independently gated;
+a failed comparison does not write the timer.
+
+Both consumers now use the fixed-width branch payload. All 11 exact units
+in the two affected objects passed (31,961 bytes, 757 relocations, 179
+private label changes). Both VC7.1 links and Clang retained all mapped
+sections. Retail and the three links agreed on 356 branch cases, including
+negative destinations, independent operand masks and unordered float
+comparisons. Evidence: `.analysis/ecl-branch-wire/`.

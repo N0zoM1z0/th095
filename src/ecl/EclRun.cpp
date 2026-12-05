@@ -3,6 +3,7 @@
 #include "../Background.hpp"
 #include "../Global.hpp"
 #include "../PhotoBulletManagerLayout.hpp"
+#include "EclBranchInstruction.hpp"
 #include "EclOperands.hpp"
 
 #include <string.h>
