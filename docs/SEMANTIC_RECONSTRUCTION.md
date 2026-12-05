@@ -293,9 +293,12 @@ secondary streams and invalid/default paths. TH095's authored names,
 calling conventions and normalized C++ signatures agree with their canonical
 COFF symbols. `WinMain` uses its C-linkage declaration and `_WinMain@16`
 stack-byte decoration instead. The remaining profile
-splits, unresolved protocol work, and 32-bit file-table rebases are distinct
-from that result. TH08 also linked a native i386 game and checked its layout;
-TH095's Clang game still uses the Win32 i386 ABI.
+splits, unresolved protocols, and 32-bit file-table rebases remain separate
+from that result. TH08 also linked a native i386 game and checked its layout.
+TH095 has a playable Clang Win32 link and a separate scratch i386 link with
+private compatibility overlays. The [native rotation](SEMANTIC_HISTORY.md#scratch-native-i386-attract-mode-rotation)
+and [recording](SEMANTIC_HISTORY.md#scratch-native-i386-recording-and-retail-playback)
+probes exercise the latter, but it is not a supported native build.
 
 Append accepted work to `SEMANTIC_HISTORY.md` using:
 
