@@ -21890,3 +21890,17 @@ round trips, header and mixed-record cases, Best Shot cases, 66 replay
 label cases and nine SC publications match retail. A native UBSan probe
 checks the record widths, trivial copies and the overlapping bytes.
 Evidence: `.analysis/score-records/`.
+
+### SEM-587 — use the Extra group identifier in replay and HUD paths
+
+The replay input header's `level` byte holds the catalog's group ID:
+recording copies it from `g_SelectedScene->group`, and playback uses it to
+index `g_SceneGroups`. The replay writer, title and result replay displays,
+HUD and Best Shot existence check now use `SCENE_EXTRA_GROUP` for group 10.
+Group 11 remains numeric. The catalog, replay-label and palette extents are
+independent of this identifier.
+
+All 48 exact units in the four affected objects passed. Both normal links
+preserve code and writable data; retail and both links agree on 20 replay
+writes, 40 title list renders, seven result renders, ten Best Shot lookups
+and 20 HUD draws. Evidence: `.analysis/extra-scene-group/`.

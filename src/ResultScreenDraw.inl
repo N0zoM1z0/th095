@@ -226,7 +226,7 @@ ChainCallbackResult ResultScreen::Draw()
                     &this->replays[replayListIndex]
                         ->activeInputData->timestamp);
 
-                if (this->replays[replayListIndex]->activeInputData->level == 10)
+                if (this->replays[replayListIndex]->activeInputData->level == SCENE_EXTRA_GROUP)
                 {
                     strcpy(replayListLevelText, "EX");
                 }
@@ -277,7 +277,7 @@ ChainCallbackResult ResultScreen::Draw()
         replayIndex = this->replayCursor.current;
         replayNameTimestamp = LocalTimeFromStoredTimestamp(
             &g_ReplayManager->activeInputData->timestamp);
-        if (g_SelectedScene->group == 10)
+        if (g_SelectedScene->group == SCENE_EXTRA_GROUP)
         {
             strcpy(replayNameLevelText, "EX");
         }

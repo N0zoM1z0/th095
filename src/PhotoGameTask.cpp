@@ -237,7 +237,7 @@ ChainCallbackResult PhotoGameTask::DrawHud()
             locals.photoIndex,
             locals.photoLimit);
 
-        if (g_SelectedScene->group != 10)
+        if (g_SelectedScene->group != SCENE_EXTRA_GROUP)
         {
             locals.scenePosition.x = 472.0f;
             locals.scenePosition.y = 32.0f;
@@ -380,7 +380,7 @@ i32 PhotoGameTask::InitializeSubsystems()
         g_SelectedScene->group + 1,
         g_SelectedScene->scene + 1);
 
-    if (g_SelectedScene->group != 10)
+    if (g_SelectedScene->group != SCENE_EXTRA_GROUP)
     {
         sprintf(
             bestShotPath,

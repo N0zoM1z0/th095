@@ -196,7 +196,7 @@ ChainCallbackResult FrontEndController::Draw()
                         &this->replays[replayIndex]->activeInputData->timestamp);
 
 
-                    if (this->replays[replayIndex]->activeInputData->level == 10)
+                    if (this->replays[replayIndex]->activeInputData->level == SCENE_EXTRA_GROUP)
                     {
                         strcpy(levelText, "EX");
                     }
@@ -227,7 +227,7 @@ ChainCallbackResult FrontEndController::Draw()
                     &this->replays[replayIndex]->activeInputData->timestamp);
 
 
-                if (this->replays[replayIndex]->activeInputData->level == 10)
+                if (this->replays[replayIndex]->activeInputData->level == SCENE_EXTRA_GROUP)
                 {
                     strcpy(levelText, "EX");
                 }

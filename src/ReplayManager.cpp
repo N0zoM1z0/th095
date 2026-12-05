@@ -283,7 +283,7 @@ ZunResult ReplayManager::WriteReplay(char *path, char *replayName)
         sprintf(locals.userDataCursor, "Version %s\r\n", "1.02a");
     locals.userDataCursor += sprintf(locals.userDataCursor, "Name %s\r\n",
                                      locals.inputData->replayName);
-    if (locals.inputData->level == 10)
+    if (locals.inputData->level == SCENE_EXTRA_GROUP)
     {
         locals.userDataCursor +=
             sprintf(locals.userDataCursor, "Level EX\r\n");
