@@ -72,7 +72,7 @@ PhotoGameTask::PhotoGameTask()
 
 // Preserve the target's 16-bit mask result before testing it.
 static __forceinline u16 ReadPhotoDemoInterrupt(
-    const ControllerInputSlotView *slot, u16 mask)
+    const ControllerInputSlot *slot, u16 mask)
 {
     return slot->current & mask;
 }

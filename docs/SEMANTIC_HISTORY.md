@@ -21802,3 +21802,21 @@ code and writable data and resolve all 98 scene-operand references. Retail and
 both links agree on all 93 normalized records, five mission-publication cases,
 six save/progression cases, and the Best Shot loader and writer fixtures.
 Evidence: `.analysis/scene-catalog-owner/`.
+
+### SEM-582 — name the controller input slot and its three bindings
+
+`ControllerInputSlot` is the 0x8E-byte resident state, not a projection.
+Its joystick, Win32 virtual-key and DirectInput scan-code bindings start
+at `+0x58/+0x6A/+0x7C`. The constructor uses the SDK key constants for
+both keyboard domains. Configuration still copies six bindings in slot
+order, Options edits the first joystick binding, and the keyboard pollers
+still use fixed layouts. Slot-zero replay history is separate from live
+input; its repeat update still clears live repeat and sets history bit zero
+when any held counter triggers.
+
+All 149 exact units in the 14-source closure passed, with 116 private labels
+checked against their previous destinations. Both normal links preserve
+code and writable data and resolve all 202 slot and method operands. Both
+match retail on all 27 constructor defaults in each slot, eight configuration
+transfers each way, 1,312 input cases and two-device checks, 180 replay history
+cases, and 43 stream cases. Evidence: `.analysis/controller-input-owner/`.

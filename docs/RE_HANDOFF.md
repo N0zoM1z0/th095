@@ -1,6 +1,6 @@
 # TH095 reconstruction handoff
 
-Continue on `semantic-readable` from semantic checkpoint SEM-581. The target
+Continue on `semantic-readable` from semantic checkpoint SEM-582. The target
 is the original Japanese TH095 v1.02a at `resources/th095.exe`, pinned by
 `config/target.toml`.
 Use [Factory's runtime](SHARED_TOOLS.md), VC7.1 build 3077, and the [bounded
@@ -22,15 +22,16 @@ workflow](RE_WORKFLOW.md). Get live totals with
 
 ## Next bounded task
 
-[SEM-581](SEMANTIC_HISTORY.md#sem-581--name-the-resident-scene-catalog)
-names the twelve-group runtime scene catalog and keeps its borrowed
-mission text separate from the wire records and special-text array.
+[SEM-582](SEMANTIC_HISTORY.md#sem-582--name-the-controller-input-slot-and-its-three-bindings)
+names the resident input slot and its three bindings. Live input and
+slot-zero replay history still have separate state and consumers.
 
-Next close the runtime input slot in `ControllerInputSlot.hpp`. Name
-the joystick binding and the two stored keyboard default sets without
-implying that the current keyboard pollers read them. Trace the separate
-slot-zero replay history through recording and playback. Result Screen
-state 10 still has no established writer.
+Next follow the 0x20-byte photo score breakdown from Camera through
+PhotoStage and the saved score entry. The `detailScore` alias matches
+`scoreBreakdown.finalScore`; verify every caller before removing it.
+Check whether Camera's private alternate-capture bit projection can
+use the existing bit in `PhotoCamera.hpp`. Result Screen state 10 still
+has no established writer.
 
 ## Retained local inputs
 
@@ -40,8 +41,8 @@ state 10 still has no established writer.
   `scripts/runtime-diff.py` are separate work. The SEM-341 stash is historical;
   do not apply it on top of this source.
 - Current normal PE/map pairs are in
-  `build/position-independence/scene-catalog-owner/{regular,reordered}/`.
-  `.analysis/scene-catalog-owner/build-normal.py` layers the current Main,
+  `build/position-independence/controller-input-owner/{regular,reordered}/`.
+  `.analysis/controller-input-owner/build-normal.py` layers the current Main,
   front-end, photo, ECL and input objects over the base normal cache.
   A bare `--link-only` on the base cache omits those updates. If caches are
   absent, build a fresh normal object set with `python3 scripts/build-whole.py`

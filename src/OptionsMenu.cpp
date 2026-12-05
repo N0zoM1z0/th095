@@ -430,7 +430,7 @@ options_finish:
             }
             this->vmIds.SetInterrupt(0x6a, 1);
             g_Supervisor.config.controllerMapping.bindings[0] = this->optionsButtonMapping;
-            g_ControllerInputSlots[0].mappings[0] = g_Supervisor.config.controllerMapping.bindings[0];
+            g_ControllerInputSlots[0].joystickMapping = g_Supervisor.config.controllerMapping.bindings[0];
             g_SoundPlayer.PlaySoundByIdx(SOUND_BACK, 0);
             if (this->optionsSavedWindowed != g_Supervisor.config.windowed)
             {

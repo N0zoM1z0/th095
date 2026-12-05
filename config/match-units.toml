@@ -1058,7 +1058,7 @@ target = 0x00421D00
 [[units.main-present.relocations]]
 offset = 0x69
 type = "DIR32"
-symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A"
+symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A"
 target = 0x004BE218
 addend = 0x6
 
@@ -3075,181 +3075,181 @@ size = 0x1D7
 [[units.main-config-initialize.relocations]]
 offset = 0x6F
 type = "DIR32"
-symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A"
+symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A"
 target = 0x004BE218
 
 [[units.main-config-initialize.relocations]]
 offset = 0x77
 type = "DIR32"
-symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A"
+symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A"
 target = 0x004BE218
 
 [[units.main-config-initialize.relocations]]
 offset = 0x7F
 type = "DIR32"
-symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A"
+symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A"
 target = 0x004BE218
 
 [[units.main-config-initialize.relocations]]
 offset = 0x88
 type = "DIR32"
-symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A"
+symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A"
 target = 0x004BE218
 
 [[units.main-config-initialize.relocations]]
 offset = 0x91
 type = "DIR32"
-symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A"
+symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A"
 target = 0x004BE218
 
 [[units.main-config-initialize.relocations]]
 offset = 0xA1
 type = "DIR32"
-symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A"
+symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A"
 target = 0x004BE218
 
 [[units.main-config-initialize.relocations]]
 offset = 0xA8
 type = "DIR32"
-symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A"
+symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A"
 target = 0x004BE218
 
 [[units.main-config-initialize.relocations]]
 offset = 0xB1
 type = "DIR32"
-symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A"
+symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A"
 target = 0x004BE218
 
 [[units.main-config-initialize.relocations]]
 offset = 0xB9
 type = "DIR32"
-symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A"
+symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A"
 target = 0x004BE218
 
 [[units.main-config-initialize.relocations]]
 offset = 0xC3
 type = "DIR32"
-symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A"
+symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A"
 target = 0x004BE218
 
 [[units.main-config-initialize.relocations]]
 offset = 0xD3
 type = "DIR32"
-symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A"
+symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A"
 target = 0x004BE218
 
 [[units.main-config-initialize.relocations]]
 offset = 0xDB
 type = "DIR32"
-symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A"
+symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A"
 target = 0x004BE218
 
 [[units.main-config-initialize.relocations]]
 offset = 0xE4
 type = "DIR32"
-symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A"
+symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A"
 target = 0x004BE218
 
 [[units.main-config-initialize.relocations]]
 offset = 0xED
 type = "DIR32"
-symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A"
+symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A"
 target = 0x004BE218
 
 [[units.main-config-initialize.relocations]]
 offset = 0xF7
 type = "DIR32"
-symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A"
+symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A"
 target = 0x004BE218
 
 [[units.main-config-initialize.relocations]]
 offset = 0x106
 type = "DIR32"
-symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A"
+symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A"
 target = 0x004BE218
 
 [[units.main-config-initialize.relocations]]
 offset = 0x10E
 type = "DIR32"
-symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A"
+symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A"
 target = 0x004BE218
 
 [[units.main-config-initialize.relocations]]
 offset = 0x116
 type = "DIR32"
-symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A"
+symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A"
 target = 0x004BE218
 
 [[units.main-config-initialize.relocations]]
 offset = 0x11F
 type = "DIR32"
-symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A"
+symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A"
 target = 0x004BE218
 
 [[units.main-config-initialize.relocations]]
 offset = 0x128
 type = "DIR32"
-symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A"
+symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A"
 target = 0x004BE218
 
 [[units.main-config-initialize.relocations]]
 offset = 0x138
 type = "DIR32"
-symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A"
+symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A"
 target = 0x004BE218
 
 [[units.main-config-initialize.relocations]]
 offset = 0x13F
 type = "DIR32"
-symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A"
+symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A"
 target = 0x004BE218
 
 [[units.main-config-initialize.relocations]]
 offset = 0x148
 type = "DIR32"
-symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A"
+symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A"
 target = 0x004BE218
 
 [[units.main-config-initialize.relocations]]
 offset = 0x150
 type = "DIR32"
-symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A"
+symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A"
 target = 0x004BE218
 
 [[units.main-config-initialize.relocations]]
 offset = 0x15A
 type = "DIR32"
-symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A"
+symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A"
 target = 0x004BE218
 
 [[units.main-config-initialize.relocations]]
 offset = 0x16A
 type = "DIR32"
-symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A"
+symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A"
 target = 0x004BE218
 
 [[units.main-config-initialize.relocations]]
 offset = 0x172
 type = "DIR32"
-symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A"
+symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A"
 target = 0x004BE218
 
 [[units.main-config-initialize.relocations]]
 offset = 0x17B
 type = "DIR32"
-symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A"
+symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A"
 target = 0x004BE218
 
 [[units.main-config-initialize.relocations]]
 offset = 0x184
 type = "DIR32"
-symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A"
+symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A"
 target = 0x004BE218
 
 [[units.main-config-initialize.relocations]]
 offset = 0x18E
 type = "DIR32"
-symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A"
+symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A"
 target = 0x004BE218
 
 [units.main-load-config]
@@ -3438,7 +3438,7 @@ target = 0x004C4670
 [[units.main-load-config.relocations]]
 offset = 0x14A
 type = "DIR32"
-symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A"
+symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A"
 target = 0x004BE218
 
 [[units.main-load-config.relocations]]
@@ -3450,7 +3450,7 @@ target = 0x004C4670
 [[units.main-load-config.relocations]]
 offset = 0x154
 type = "DIR32"
-symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A"
+symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A"
 target = 0x004BE218
 
 [[units.main-load-config.relocations]]
@@ -3462,7 +3462,7 @@ target = 0x004C4670
 [[units.main-load-config.relocations]]
 offset = 0x160
 type = "DIR32"
-symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A"
+symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A"
 target = 0x004BE218
 
 [[units.main-load-config.relocations]]
@@ -3474,7 +3474,7 @@ target = 0x004C4670
 [[units.main-load-config.relocations]]
 offset = 0x16C
 type = "DIR32"
-symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A"
+symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A"
 target = 0x004BE218
 
 [[units.main-load-config.relocations]]
@@ -3486,7 +3486,7 @@ target = 0x004C4670
 [[units.main-load-config.relocations]]
 offset = 0x178
 type = "DIR32"
-symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A"
+symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A"
 target = 0x004BE218
 
 [[units.main-load-config.relocations]]
@@ -3498,7 +3498,7 @@ target = 0x004C4670
 [[units.main-load-config.relocations]]
 offset = 0x184
 type = "DIR32"
-symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A"
+symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A"
 target = 0x004BE218
 
 [[units.main-load-config.relocations]]
@@ -3510,7 +3510,7 @@ target = 0x004C4670
 [[units.main-load-config.relocations]]
 offset = 0x190
 type = "DIR32"
-symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A"
+symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A"
 target = 0x004BE218
 
 [[units.main-load-config.relocations]]
@@ -3522,7 +3522,7 @@ target = 0x004C4670
 [[units.main-load-config.relocations]]
 offset = 0x19A
 type = "DIR32"
-symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A"
+symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A"
 target = 0x004BE218
 
 [[units.main-load-config.relocations]]
@@ -3534,7 +3534,7 @@ target = 0x004C4670
 [[units.main-load-config.relocations]]
 offset = 0x1A6
 type = "DIR32"
-symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A"
+symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A"
 target = 0x004BE218
 
 [[units.main-load-config.relocations]]
@@ -3546,7 +3546,7 @@ target = 0x004C4670
 [[units.main-load-config.relocations]]
 offset = 0x1B4
 type = "DIR32"
-symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A"
+symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A"
 target = 0x004BE218
 
 [[units.main-load-config.relocations]]
@@ -3558,7 +3558,7 @@ target = 0x004C4670
 [[units.main-load-config.relocations]]
 offset = 0x1BE
 type = "DIR32"
-symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A"
+symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A"
 target = 0x004BE218
 
 [[units.main-load-config.relocations]]
@@ -3570,7 +3570,7 @@ target = 0x004C4670
 [[units.main-load-config.relocations]]
 offset = 0x1CA
 type = "DIR32"
-symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A"
+symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A"
 target = 0x004BE218
 
 [[units.main-load-config.relocations]]
@@ -3582,7 +3582,7 @@ target = 0x004C4670
 [[units.main-load-config.relocations]]
 offset = 0x1D6
 type = "DIR32"
-symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A"
+symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A"
 target = 0x004BE218
 
 [[units.main-load-config.relocations]]
@@ -3594,7 +3594,7 @@ target = 0x004C4670
 [[units.main-load-config.relocations]]
 offset = 0x1E0
 type = "DIR32"
-symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A"
+symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A"
 target = 0x004BE218
 
 [[units.main-load-config.relocations]]
@@ -3606,7 +3606,7 @@ target = 0x004C4670
 [[units.main-load-config.relocations]]
 offset = 0x1EE
 type = "DIR32"
-symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A"
+symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A"
 target = 0x004BE218
 
 [[units.main-load-config.relocations]]
@@ -3618,7 +3618,7 @@ target = 0x004C4670
 [[units.main-load-config.relocations]]
 offset = 0x1FA
 type = "DIR32"
-symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A"
+symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A"
 target = 0x004BE218
 
 [[units.main-load-config.relocations]]
@@ -3630,7 +3630,7 @@ target = 0x004C4670
 [[units.main-load-config.relocations]]
 offset = 0x204
 type = "DIR32"
-symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A"
+symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A"
 target = 0x004BE218
 
 [[units.main-load-config.relocations]]
@@ -3642,7 +3642,7 @@ target = 0x004C4670
 [[units.main-load-config.relocations]]
 offset = 0x210
 type = "DIR32"
-symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A"
+symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A"
 target = 0x004BE218
 
 [[units.main-load-config.relocations]]
@@ -3654,7 +3654,7 @@ target = 0x004C4670
 [[units.main-load-config.relocations]]
 offset = 0x21C
 type = "DIR32"
-symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A"
+symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A"
 target = 0x004BE218
 
 [[units.main-load-config.relocations]]
@@ -3666,7 +3666,7 @@ target = 0x004C4670
 [[units.main-load-config.relocations]]
 offset = 0x228
 type = "DIR32"
-symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A"
+symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A"
 target = 0x004BE218
 
 [[units.main-load-config.relocations]]
@@ -3678,7 +3678,7 @@ target = 0x004C4670
 [[units.main-load-config.relocations]]
 offset = 0x234
 type = "DIR32"
-symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A"
+symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A"
 target = 0x004BE218
 
 [[units.main-load-config.relocations]]
@@ -3690,7 +3690,7 @@ target = 0x004C4670
 [[units.main-load-config.relocations]]
 offset = 0x240
 type = "DIR32"
-symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A"
+symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A"
 target = 0x004BE218
 
 [[units.main-load-config.relocations]]
@@ -3702,7 +3702,7 @@ target = 0x004C4670
 [[units.main-load-config.relocations]]
 offset = 0x24A
 type = "DIR32"
-symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A"
+symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A"
 target = 0x004BE218
 
 [[units.main-load-config.relocations]]
@@ -3714,7 +3714,7 @@ target = 0x004C4670
 [[units.main-load-config.relocations]]
 offset = 0x256
 type = "DIR32"
-symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A"
+symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A"
 target = 0x004BE218
 
 [[units.main-load-config.relocations]]
@@ -3726,7 +3726,7 @@ target = 0x004C4670
 [[units.main-load-config.relocations]]
 offset = 0x264
 type = "DIR32"
-symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A"
+symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A"
 target = 0x004BE218
 
 [[units.main-load-config.relocations]]
@@ -3738,7 +3738,7 @@ target = 0x004C4670
 [[units.main-load-config.relocations]]
 offset = 0x26E
 type = "DIR32"
-symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A"
+symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A"
 target = 0x004BE218
 
 [[units.main-load-config.relocations]]
@@ -3750,7 +3750,7 @@ target = 0x004C4670
 [[units.main-load-config.relocations]]
 offset = 0x27A
 type = "DIR32"
-symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A"
+symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A"
 target = 0x004BE218
 
 [[units.main-load-config.relocations]]
@@ -3762,7 +3762,7 @@ target = 0x004C4670
 [[units.main-load-config.relocations]]
 offset = 0x286
 type = "DIR32"
-symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A"
+symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A"
 target = 0x004BE218
 
 [[units.main-load-config.relocations]]
@@ -3774,7 +3774,7 @@ target = 0x004C4670
 [[units.main-load-config.relocations]]
 offset = 0x290
 type = "DIR32"
-symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A"
+symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A"
 target = 0x004BE218
 
 [[units.main-load-config.relocations]]
@@ -3786,7 +3786,7 @@ target = 0x004C4670
 [[units.main-load-config.relocations]]
 offset = 0x29E
 type = "DIR32"
-symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A"
+symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A"
 target = 0x004BE218
 
 [[units.main-load-config.relocations]]
@@ -6398,14 +6398,14 @@ relocations = [
   { offset = 0x36, type = "DIR32", symbol = "__imp__EnterCriticalSection@4", target = 0x00495060 },
   { offset = 0x76, type = "DIR32", symbol = "??_C@_0BB@FDECCDMP@scene?5?$CFd?5?9?$DO?5?$CFd?$AN?6?$AA@", target = 0x00496380 },
   { offset = 0x7B, type = "REL32", symbol = "?DebugPrint@utils@th095@@YAXPADZZ", target = 0x00412180 },
-  { offset = 0xAB, type = "DIR32", symbol = "$L90404", target = 0x0042629A },
+  { offset = 0xAB, type = "DIR32", symbol = "$L90414", target = 0x0042629A },
   { offset = 0xBF, type = "REL32", symbol = "?Create@FrontEndController@th095@@SIPAU12@W4FrontEndEntryMode@2@@Z", target = 0x00445CC0 },
-  { offset = 0x107, type = "DIR32", symbol = "$L90405", target = 0x004262B6 },
+  { offset = 0x107, type = "DIR32", symbol = "$L90415", target = 0x004262B6 },
   { offset = 0x11A, type = "REL32", symbol = "?Destroy@FrontEndController@th095@@QAEXXZ", target = 0x00445DE0 },
   { offset = 0x140, type = "DIR32", symbol = "__imp__LeaveCriticalSection@4", target = 0x0049505C },
   { offset = 0x16D, type = "REL32", symbol = "?Destroy@FrontEndController@th095@@QAEXXZ", target = 0x00445DE0 },
   { offset = 0x197, type = "REL32", symbol = "?Destroy@FrontEndController@th095@@QAEXXZ", target = 0x00445DE0 },
-  { offset = 0x1D2, type = "DIR32", symbol = "$L90406", target = 0x004262D2 },
+  { offset = 0x1D2, type = "DIR32", symbol = "$L90416", target = 0x004262D2 },
   { offset = 0x1E0, type = "REL32", symbol = "?Destroy@PhotoGameTask@th095@@QAEXXZ", target = 0x004180A0 },
   { offset = 0x217, type = "REL32", symbol = "?Destroy@PhotoGameTask@th095@@QAEXXZ", target = 0x004180A0 },
   { offset = 0x233, type = "REL32", symbol = "?Create@FrontEndController@th095@@SIPAU12@W4FrontEndEntryMode@2@@Z", target = 0x00445CC0 },
@@ -6419,28 +6419,28 @@ relocations = [
   { offset = 0x328, type = "REL32", symbol = "?ReleaseGameManagers@Supervisor@th095@@QAEXXZ", target = 0x00423D00 },
   { offset = 0x341, type = "DIR32", symbol = "__imp__LeaveCriticalSection@4", target = 0x0049505C },
   { offset = 0x388, type = "DIR32", symbol = "__imp__LeaveCriticalSection@4", target = 0x0049505C },
-  { offset = 0x3AA, type = "DIR32", symbol = "$L89469", target = 0x00425F9F },
-  { offset = 0x3AE, type = "DIR32", symbol = "$L89466", target = 0x00426251 },
-  { offset = 0x3B2, type = "DIR32", symbol = "$L89473", target = 0x00425FD2 },
-  { offset = 0x3B6, type = "DIR32", symbol = "$L89483", target = 0x0042609D },
-  { offset = 0x3BA, type = "DIR32", symbol = "$L89466", target = 0x00426251 },
-  { offset = 0x3BE, type = "DIR32", symbol = "$L89466", target = 0x00426251 },
-  { offset = 0x3C2, type = "DIR32", symbol = "$failure$89471", target = 0x00426214 },
-  { offset = 0x3C6, type = "DIR32", symbol = "$L89480", target = 0x00426000 },
-  { offset = 0x3CA, type = "DIR32", symbol = "$L89475", target = 0x00426098 },
-  { offset = 0x3CE, type = "DIR32", symbol = "$L89481", target = 0x00426053 },
-  { offset = 0x3D2, type = "DIR32", symbol = "$L89475", target = 0x00426098 },
-  { offset = 0x3D6, type = "DIR32", symbol = "$L89475", target = 0x00426098 },
-  { offset = 0x3DA, type = "DIR32", symbol = "$L89478", target = 0x00425FFB },
-  { offset = 0x3DE, type = "DIR32", symbol = "$L89482", target = 0x00426070 },
-  { offset = 0x3E2, type = "DIR32", symbol = "$L89488", target = 0x004260C6 },
-  { offset = 0x3E6, type = "DIR32", symbol = "$L89489", target = 0x004260EB },
-  { offset = 0x3EA, type = "DIR32", symbol = "$L89485", target = 0x00426212 },
-  { offset = 0x3EE, type = "DIR32", symbol = "$L89497", target = 0x004261AA },
-  { offset = 0x3F2, type = "DIR32", symbol = "$L89485", target = 0x00426212 },
-  { offset = 0x3F6, type = "DIR32", symbol = "$L89492", target = 0x00426146 },
-  { offset = 0x3FA, type = "DIR32", symbol = "$L89485", target = 0x00426212 },
-  { offset = 0x3FE, type = "DIR32", symbol = "$L89494", target = 0x0042614B },
+  { offset = 0x3AA, type = "DIR32", symbol = "$L89479", target = 0x00425F9F },
+  { offset = 0x3AE, type = "DIR32", symbol = "$L89476", target = 0x00426251 },
+  { offset = 0x3B2, type = "DIR32", symbol = "$L89483", target = 0x00425FD2 },
+  { offset = 0x3B6, type = "DIR32", symbol = "$L89493", target = 0x0042609D },
+  { offset = 0x3BA, type = "DIR32", symbol = "$L89476", target = 0x00426251 },
+  { offset = 0x3BE, type = "DIR32", symbol = "$L89476", target = 0x00426251 },
+  { offset = 0x3C2, type = "DIR32", symbol = "$failure$89481", target = 0x00426214 },
+  { offset = 0x3C6, type = "DIR32", symbol = "$L89490", target = 0x00426000 },
+  { offset = 0x3CA, type = "DIR32", symbol = "$L89485", target = 0x00426098 },
+  { offset = 0x3CE, type = "DIR32", symbol = "$L89491", target = 0x00426053 },
+  { offset = 0x3D2, type = "DIR32", symbol = "$L89485", target = 0x00426098 },
+  { offset = 0x3D6, type = "DIR32", symbol = "$L89485", target = 0x00426098 },
+  { offset = 0x3DA, type = "DIR32", symbol = "$L89488", target = 0x00425FFB },
+  { offset = 0x3DE, type = "DIR32", symbol = "$L89492", target = 0x00426070 },
+  { offset = 0x3E2, type = "DIR32", symbol = "$L89498", target = 0x004260C6 },
+  { offset = 0x3E6, type = "DIR32", symbol = "$L89499", target = 0x004260EB },
+  { offset = 0x3EA, type = "DIR32", symbol = "$L89495", target = 0x00426212 },
+  { offset = 0x3EE, type = "DIR32", symbol = "$L89507", target = 0x004261AA },
+  { offset = 0x3F2, type = "DIR32", symbol = "$L89495", target = 0x00426212 },
+  { offset = 0x3F6, type = "DIR32", symbol = "$L89502", target = 0x00426146 },
+  { offset = 0x3FA, type = "DIR32", symbol = "$L89495", target = 0x00426212 },
+  { offset = 0x3FE, type = "DIR32", symbol = "$L89504", target = 0x0042614B },
 ]
 [units.main-added-callback]
 source = "src/Main.cpp"
@@ -7180,15 +7180,15 @@ target_address = 0x004328C0
 size = 0x423
 compare_size = 0x443
 relocations = [
-  { offset = 0x1F, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", target = 0x004BE218, addend = 0x2C },
-  { offset = 0x41, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", target = 0x004BE218, addend = 0x2C },
-  { offset = 0x63, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", target = 0x004BE218, addend = 0x2C },
-  { offset = 0x88, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", target = 0x004BE218, addend = 0x2C },
-  { offset = 0xAA, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", target = 0x004BE218, addend = 0x2C },
-  { offset = 0xC8, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", target = 0x004BE218, addend = 0x2C },
-  { offset = 0xE6, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", target = 0x004BE218, addend = 0x2C },
-  { offset = 0x104, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", target = 0x004BE218, addend = 0x2C },
-  { offset = 0x13C, type = "DIR32", symbol = "$L74937", target = 0x00432CE3 },
+  { offset = 0x1F, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A", target = 0x004BE218, addend = 0x2C },
+  { offset = 0x41, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A", target = 0x004BE218, addend = 0x2C },
+  { offset = 0x63, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A", target = 0x004BE218, addend = 0x2C },
+  { offset = 0x88, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A", target = 0x004BE218, addend = 0x2C },
+  { offset = 0xAA, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A", target = 0x004BE218, addend = 0x2C },
+  { offset = 0xC8, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A", target = 0x004BE218, addend = 0x2C },
+  { offset = 0xE6, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A", target = 0x004BE218, addend = 0x2C },
+  { offset = 0x104, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A", target = 0x004BE218, addend = 0x2C },
+  { offset = 0x13C, type = "DIR32", symbol = "$L74947", target = 0x00432CE3 },
   { offset = 0x1D7, type = "DIR32", symbol = "__real@c067000000000000", target = 0x004966E8 },
   { offset = 0x1FC, type = "DIR32", symbol = "__real@4067000000000000", target = 0x004966E0 },
   { offset = 0x21F, type = "DIR32", symbol = "__real@42000000", target = 0x00495440 },
@@ -7220,14 +7220,14 @@ relocations = [
   { offset = 0x408, type = "REL32", symbol = "?PhotoToScreen@th095@@YIPAUFloat3@1@PAU21@PBU21@@Z", target = 0x004186D0 },
   { offset = 0x416, type = "DIR32", symbol = "?g_AnmManager@th095@@3PAUAnmManager@1@A", target = 0x004CA1B8 },
   { offset = 0x41B, type = "REL32", symbol = "?SetPosition@AnmManager@th095@@QAEXUAnmVmId@2@PAUFloat3@2@@Z", target = 0x004451F0 },
-  { offset = 0x423, type = "DIR32", symbol = "$L74198", target = 0x00432A12 },
-  { offset = 0x427, type = "DIR32", symbol = "$L74199", target = 0x00432A1B },
-  { offset = 0x42B, type = "DIR32", symbol = "$L74197", target = 0x00432A09 },
-  { offset = 0x42F, type = "DIR32", symbol = "$L74196", target = 0x00432A00 },
-  { offset = 0x433, type = "DIR32", symbol = "$L74200", target = 0x00432A24 },
-  { offset = 0x437, type = "DIR32", symbol = "$L74202", target = 0x00432A44 },
-  { offset = 0x43B, type = "DIR32", symbol = "$L74201", target = 0x00432A33 },
-  { offset = 0x43F, type = "DIR32", symbol = "$L74203", target = 0x00432A55 },
+  { offset = 0x423, type = "DIR32", symbol = "$L74208", target = 0x00432A12 },
+  { offset = 0x427, type = "DIR32", symbol = "$L74209", target = 0x00432A1B },
+  { offset = 0x42B, type = "DIR32", symbol = "$L74207", target = 0x00432A09 },
+  { offset = 0x42F, type = "DIR32", symbol = "$L74206", target = 0x00432A00 },
+  { offset = 0x433, type = "DIR32", symbol = "$L74210", target = 0x00432A24 },
+  { offset = 0x437, type = "DIR32", symbol = "$L74212", target = 0x00432A44 },
+  { offset = 0x43B, type = "DIR32", symbol = "$L74211", target = 0x00432A33 },
+  { offset = 0x43F, type = "DIR32", symbol = "$L74213", target = 0x00432A55 },
 ]
 
 [units.photo-take-photo]
@@ -7400,12 +7400,12 @@ target_address = 0x00433D10
 size = 0x3D6
 relocations = [
   { offset = 0x28, type = "DIR32", symbol = "__real@3f800000", target = 0x004952BC },
-  { offset = 0x3F, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", target = 0x004BE218, addend = 0x2C },
-  { offset = 0x58, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", target = 0x004BE218, addend = 0x2C },
+  { offset = 0x3F, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A", target = 0x004BE218, addend = 0x2C },
+  { offset = 0x58, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A", target = 0x004BE218, addend = 0x2C },
   { offset = 0xA1, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0xB8, type = "DIR32", symbol = "?g_SoundPlayer@th095@@3VSoundPlayer@1@A", target = 0x004C4EE8 },
   { offset = 0xBD, type = "REL32", symbol = "?PlaySoundByIdx@SoundPlayer@th095@@QAEXW4SoundIdx@2@H@Z", target = 0x00438F20 },
-  { offset = 0x105, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", target = 0x004BE218, addend = 0x2C },
+  { offset = 0x105, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A", target = 0x004BE218, addend = 0x2C },
   { offset = 0x15C, type = "DIR32", symbol = "__real@42700000", target = 0x00495634 },
   { offset = 0x178, type = "DIR32", symbol = "__real@3f800000", target = 0x004952BC },
   { offset = 0x17E, type = "DIR32", symbol = "__real@44480000", target = 0x0049673C },
@@ -7422,8 +7422,8 @@ relocations = [
   { offset = 0x267, type = "DIR32", symbol = "?g_PhotoPlayer@th095@@3PAUPhotoPlayer@1@A", target = 0x004C4E70 },
   { offset = 0x27D, type = "DIR32", symbol = "?g_PhotoBulletManager@th095@@3PAUPhotoBulletManager@1@A", target = 0x004BDD98 },
   { offset = 0x288, type = "REL32", symbol = "?CreateVmAtWorldInto@PhotoWorldVmEmissionAdapter@th095@@QAEXPAUPhotoAnmVmId@2@HPAUFloat3@2@@Z", target = 0x00445060 },
-  { offset = 0x2CB, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", target = 0x004BE218, addend = 0x2C },
-  { offset = 0x2E0, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", target = 0x004BE218, addend = 0x2C },
+  { offset = 0x2CB, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A", target = 0x004BE218, addend = 0x2C },
+  { offset = 0x2E0, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A", target = 0x004BE218, addend = 0x2C },
   { offset = 0x312, type = "DIR32", symbol = "?g_SoundPlayer@th095@@3VSoundPlayer@1@A", target = 0x004C4EE8 },
   { offset = 0x317, type = "REL32", symbol = "?StopSoundByIdx@SoundPlayer@th095@@QAEXW4SoundIdx@2@@Z", target = 0x00439160 },
   { offset = 0x337, type = "DIR32", symbol = "__real@40400000", target = 0x0049539C },
@@ -7608,30 +7608,30 @@ symbol = "?ProcessFrame@ReplayManager@th095@@QAE?AW4ChainCallbackResult@2@XZ"
 target_address = 0x00434830
 size = 0x198
 relocations = [
-  { offset = 0x18, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", target = 0x004BE218, addend = 0x2C },
-  { offset = 0x1F, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", target = 0x004BE218, addend = 0x2E },
-  { offset = 0x26, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", target = 0x004BE218 },
-  { offset = 0x2D, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", target = 0x004BE218, addend = 0x2C },
-  { offset = 0x32, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", target = 0x004BE218 },
-  { offset = 0x37, type = "REL32", symbol = "?UpdateReplayHistory@ControllerInputSlotView@th095@@QAEXXZ", target = 0x004353B0 },
-  { offset = 0x3D, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", target = 0x004BE218 },
-  { offset = 0x43, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", target = 0x004BE218, addend = 0x32 },
+  { offset = 0x18, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A", target = 0x004BE218, addend = 0x2C },
+  { offset = 0x1F, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A", target = 0x004BE218, addend = 0x2E },
+  { offset = 0x26, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A", target = 0x004BE218 },
+  { offset = 0x2D, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A", target = 0x004BE218, addend = 0x2C },
+  { offset = 0x32, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A", target = 0x004BE218 },
+  { offset = 0x37, type = "REL32", symbol = "?UpdateReplayHistory@ControllerInputSlot@th095@@QAEXXZ", target = 0x004353B0 },
+  { offset = 0x3D, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A", target = 0x004BE218 },
+  { offset = 0x43, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A", target = 0x004BE218, addend = 0x32 },
   { offset = 0x5B, type = "DIR32", symbol = "??_C@_0BM@BAOIFBM@error?5?3?5replay?5byffer?5over?6?$AA@", target = 0x0049676C },
   { offset = 0x60, type = "REL32", symbol = "?DebugPrint@utils@th095@@YAXPADZZ", target = 0x00412180 },
-  { offset = 0x79, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", target = 0x004BE218, addend = 0x2C },
-  { offset = 0x88, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", target = 0x004BE218, addend = 0x32 },
-  { offset = 0x98, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", target = 0x004BE218, addend = 0x34 },
+  { offset = 0x79, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A", target = 0x004BE218, addend = 0x2C },
+  { offset = 0x88, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A", target = 0x004BE218, addend = 0x32 },
+  { offset = 0x98, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A", target = 0x004BE218, addend = 0x34 },
   { offset = 0xB4, type = "DIR32", symbol = "?g_Supervisor@th095@@3USupervisor@1@A", target = 0x004C4670, addend = 0x79C },
   { offset = 0xBA, type = "DIR32", symbol = "__real@3f000000", target = 0x00495420 },
   { offset = 0xC0, type = "DIR32", symbol = "__real@43800000", target = 0x00496470 },
   { offset = 0xD6, type = "DIR32", symbol = "?g_Supervisor@th095@@3USupervisor@1@A", target = 0x004C4670, addend = 0x79C },
   { offset = 0xDC, type = "DIR32", symbol = "__real@3f000000", target = 0x00495420 },
   { offset = 0xE1, type = "REL32", symbol = "__ftol2", target = 0x00485664 },
-  { offset = 0x109, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", target = 0x004BE218, addend = 0x2C },
-  { offset = 0x10F, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", target = 0x004BE218, addend = 0x2E },
-  { offset = 0x11E, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", target = 0x004BE218, addend = 0x2C },
-  { offset = 0x12E, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", target = 0x004BE218, addend = 0x32 },
-  { offset = 0x13E, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", target = 0x004BE218, addend = 0x34 },
+  { offset = 0x109, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A", target = 0x004BE218, addend = 0x2C },
+  { offset = 0x10F, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A", target = 0x004BE218, addend = 0x2E },
+  { offset = 0x11E, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A", target = 0x004BE218, addend = 0x2C },
+  { offset = 0x12E, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A", target = 0x004BE218, addend = 0x32 },
+  { offset = 0x13E, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A", target = 0x004BE218, addend = 0x34 },
 ]
 
 [units.replay-manager-draw-fps]
@@ -7794,11 +7794,11 @@ symbol = "?UpdateCursor@ResultScreen@th095@@QAEHH@Z"
 target_address = 0x00429AB0
 size = 0x1C7
 relocations = [
-  { offset = 0xAA, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", target = 0x004BE218, addend = 0x6 },
-  { offset = 0xBA, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", target = 0x004BE218, addend = 0x4 },
+  { offset = 0xAA, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A", target = 0x004BE218, addend = 0x6 },
+  { offset = 0xBA, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A", target = 0x004BE218, addend = 0x4 },
   { offset = 0xE9, type = "REL32", symbol = "?Move@ResultScreenReplayCursor@th095@@QAEHH@Z", target = 0x0041B760 },
-  { offset = 0xF5, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", target = 0x004BE218, addend = 0x6 },
-  { offset = 0x105, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", target = 0x004BE218, addend = 0x4 },
+  { offset = 0xF5, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A", target = 0x004BE218, addend = 0x6 },
+  { offset = 0x105, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A", target = 0x004BE218, addend = 0x4 },
   { offset = 0x134, type = "REL32", symbol = "?Move@ResultScreenReplayCursor@th095@@QAEHH@Z", target = 0x0041B760 },
   { offset = 0x1B6, type = "DIR32", symbol = "?g_SoundPlayer@th095@@3VSoundPlayer@1@A", target = 0x004C4EE8 },
   { offset = 0x1BB, type = "REL32", symbol = "?PlaySoundByIdx@SoundPlayer@th095@@QAEXW4SoundIdx@2@H@Z", target = 0x00438F20 },
@@ -8010,8 +8010,8 @@ relocations = [
   { offset = 0x3B, type = "REL32", symbol = "?Draw@AnmVm@th095@@QAEXXZ", target = 0x004452D0 },
   { offset = 0x4E, type = "REL32", symbol = "?Draw@AnmVm@th095@@QAEXXZ", target = 0x004452D0 },
   { offset = 0x5F, type = "REL32", symbol = "?Draw@AnmVm@th095@@QAEXXZ", target = 0x004452D0 },
-  { offset = 0x97, type = "DIR32", symbol = "$L75755", target = 0x0042A6A1 },
-  { offset = 0x9E, type = "DIR32", symbol = "$L75777", target = 0x0042A68D },
+  { offset = 0x97, type = "DIR32", symbol = "$L75765", target = 0x0042A6A1 },
+  { offset = 0x9E, type = "DIR32", symbol = "$L75787", target = 0x0042A68D },
   { offset = 0xAF, type = "REL32", symbol = "?Draw@AnmVm@th095@@QAEXXZ", target = 0x004452D0 },
   { offset = 0xC0, type = "REL32", symbol = "?Draw@AnmVm@th095@@QAEXXZ", target = 0x004452D0 },
   { offset = 0x10E, type = "DIR32", symbol = "?g_AsciiManager@th095@@3UAsciiManager@1@A", target = 0x004A9F80 },
@@ -8120,11 +8120,11 @@ relocations = [
   { offset = 0x9E4, type = "DIR32", symbol = "__real@41800000", target = 0x0049532C },
   { offset = 0x9F2, type = "DIR32", symbol = "?g_AsciiManager@th095@@3UAsciiManager@1@A", target = 0x004A9F80 },
   { offset = 0x9FC, type = "DIR32", symbol = "?g_AsciiManager@th095@@3UAsciiManager@1@A", target = 0x004A9F80 },
-  { offset = 0xA0D, type = "DIR32", symbol = "$L74212", target = 0x00429D22 },
-  { offset = 0xA11, type = "DIR32", symbol = "$L74213", target = 0x00429D49 },
-  { offset = 0xA15, type = "DIR32", symbol = "$L74224", target = 0x0042A0D8 },
-  { offset = 0xA19, type = "DIR32", symbol = "$L74246", target = 0x0042A30F },
-  { offset = 0xA1D, type = "DIR32", symbol = "$L74209", target = 0x0042A684 },
+  { offset = 0xA0D, type = "DIR32", symbol = "$L74222", target = 0x00429D22 },
+  { offset = 0xA11, type = "DIR32", symbol = "$L74223", target = 0x00429D49 },
+  { offset = 0xA15, type = "DIR32", symbol = "$L74234", target = 0x0042A0D8 },
+  { offset = 0xA19, type = "DIR32", symbol = "$L74256", target = 0x0042A30F },
+  { offset = 0xA1D, type = "DIR32", symbol = "$L74219", target = 0x0042A684 },
 ]
 
 [units.scene-select-is-group-unlocked]
@@ -8690,7 +8690,7 @@ symbol = "?GetControllerInput@Controller@th095@@YIGHHG@Z"
 target_address = 0x00419410
 size = 0x406
 relocations = [
-  { offset = 0x23, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", target = 0x004BE218 },
+  { offset = 0x23, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A", target = 0x004BE218 },
   { offset = 0x2C, type = "DIR32", symbol = "?g_Supervisor@th095@@3USupervisor@1@A", target = 0x004C4670, addend = 0x444 },
   { offset = 0x69, type = "DIR32", symbol = "__imp__joyGetPosEx@8", target = 0x00495268 },
   { offset = 0x8B, type = "REL32", symbol = "?SetButtonFromControllerInputs@Controller@th095@@YIIPAGFGI@Z", target = 0x004198A0 },
@@ -8792,7 +8792,7 @@ symbol = "?GetInput@Controller@th095@@YIGH@Z"
 target_address = 0x00419AE0
 size = 0xA66
 relocations = [
-  { offset = 0x25, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", target = 0x004BE218 },
+  { offset = 0x25, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A", target = 0x004BE218 },
   { offset = 0x31, type = "DIR32", symbol = "?g_ControllerInputEnabled@th095@@3HA", target = 0x004C45F0 },
   { offset = 0x3E, type = "DIR32", symbol = "?g_Supervisor@th095@@3USupervisor@1@A", target = 0x004C4670, addend = 0x444 },
   { offset = 0x57, type = "DIR32", symbol = "__imp__GetKeyboardState@4", target = 0x004951C4 },
@@ -9088,7 +9088,7 @@ target_address = 0x00445E80
 size = 0xB99
 compare_size = 0xBC1
 relocations = [
-  { offset = 0x37, type = "DIR32", symbol = "$L74148", target = 0x00446A19 },
+  { offset = 0x37, type = "DIR32", symbol = "$L74158", target = 0x00446A19 },
   { offset = 0x4F, type = "DIR32", symbol = "?g_Supervisor@th095@@3USupervisor@1@A", target = 0x004C4670 },
   { offset = 0x54, type = "REL32", symbol = "?StopReplayScan@Supervisor@th095@@QAEXXZ", target = 0x00425640 },
   { offset = 0x5A, type = "DIR32", symbol = "?g_Supervisor@th095@@3USupervisor@1@A", target = 0x004C4670, addend = 0x40C },
@@ -9179,16 +9179,16 @@ relocations = [
   { offset = 0xB70, type = "REL32", symbol = "?CreateVm@AnmLoaded@th095@@QAE?AUAnmVmId@2@HH@Z", target = 0x00444EF0 },
   { offset = 0xB7E, type = "REL32", symbol = "?Tick@ZunTimer@th095@@QAEHXZ", target = 0x0041B8A0 },
   { offset = 0xB8C, type = "REL32", symbol = "?Tick@ZunTimer@th095@@QAEHXZ", target = 0x0041B8A0 },
-  { offset = 0xB99, type = "DIR32", symbol = "$L73583", target = 0x00445EBB },
-  { offset = 0xB9D, type = "DIR32", symbol = "$L73619", target = 0x004465C3 },
-  { offset = 0xBA1, type = "DIR32", symbol = "$L73620", target = 0x004465D3 },
-  { offset = 0xBA5, type = "DIR32", symbol = "$L73621", target = 0x004465E3 },
-  { offset = 0xBA9, type = "DIR32", symbol = "$L73651", target = 0x00446898 },
-  { offset = 0xBAD, type = "DIR32", symbol = "$L73626", target = 0x00446632 },
-  { offset = 0xBB1, type = "DIR32", symbol = "$L73638", target = 0x00446762 },
-  { offset = 0xBB5, type = "DIR32", symbol = "$L73622", target = 0x004465F3 },
-  { offset = 0xBB9, type = "DIR32", symbol = "$L73624", target = 0x00446612 },
-  { offset = 0xBBD, type = "DIR32", symbol = "$L73625", target = 0x00446622 },
+  { offset = 0xB99, type = "DIR32", symbol = "$L73593", target = 0x00445EBB },
+  { offset = 0xB9D, type = "DIR32", symbol = "$L73629", target = 0x004465C3 },
+  { offset = 0xBA1, type = "DIR32", symbol = "$L73630", target = 0x004465D3 },
+  { offset = 0xBA5, type = "DIR32", symbol = "$L73631", target = 0x004465E3 },
+  { offset = 0xBA9, type = "DIR32", symbol = "$L73661", target = 0x00446898 },
+  { offset = 0xBAD, type = "DIR32", symbol = "$L73636", target = 0x00446632 },
+  { offset = 0xBB1, type = "DIR32", symbol = "$L73648", target = 0x00446762 },
+  { offset = 0xBB5, type = "DIR32", symbol = "$L73632", target = 0x004465F3 },
+  { offset = 0xBB9, type = "DIR32", symbol = "$L73634", target = 0x00446612 },
+  { offset = 0xBBD, type = "DIR32", symbol = "$L73635", target = 0x00446622 },
 ]
 
 [units.front-end-main-menu-close]
@@ -9507,8 +9507,8 @@ relocations = [
 source = "src/Controller.cpp"
 object = "build/matching/Controller.obj"
 profile = ["/MT", "/EHsc", "/Gs", "/DNDEBUG", "/Zi", "/Gy", "/GF", "/Oi", "/Gr", "/Od", "/Ob1", "/I", "src"]
-functions = ["th095::ControllerInputSlotView::ControllerInputSlotView"]
-symbol = "??0ControllerInputSlotView@th095@@QAE@XZ"
+functions = ["th095::ControllerInputSlot::ControllerInputSlot"]
+symbol = "??0ControllerInputSlot@th095@@QAE@XZ"
 target_address = 0x0041BC00
 size = 0x116
 relocations = []
@@ -9881,24 +9881,24 @@ target_address = 0x0042F190
 size = 0xD87
 compare_size = 0xDC7
 relocations = [
-  { offset = 0x47, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", target = 0x004BE218, addend = 0x2C },
-  { offset = 0x72, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", target = 0x004BE218, addend = 0x2C },
-  { offset = 0x9D, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", target = 0x004BE218, addend = 0x2C },
-  { offset = 0xCB, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", target = 0x004BE218, addend = 0x2C },
-  { offset = 0xF9, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", target = 0x004BE218, addend = 0x2C },
-  { offset = 0x123, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", target = 0x004BE218, addend = 0x2C },
-  { offset = 0x14A, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", target = 0x004BE218, addend = 0x2C },
-  { offset = 0x171, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", target = 0x004BE218, addend = 0x2C },
-  { offset = 0x1BA, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", target = 0x004BE218, addend = 0x2C },
+  { offset = 0x47, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A", target = 0x004BE218, addend = 0x2C },
+  { offset = 0x72, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A", target = 0x004BE218, addend = 0x2C },
+  { offset = 0x9D, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A", target = 0x004BE218, addend = 0x2C },
+  { offset = 0xCB, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A", target = 0x004BE218, addend = 0x2C },
+  { offset = 0xF9, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A", target = 0x004BE218, addend = 0x2C },
+  { offset = 0x123, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A", target = 0x004BE218, addend = 0x2C },
+  { offset = 0x14A, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A", target = 0x004BE218, addend = 0x2C },
+  { offset = 0x171, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A", target = 0x004BE218, addend = 0x2C },
+  { offset = 0x1BA, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A", target = 0x004BE218, addend = 0x2C },
   { offset = 0x211, type = "DIR32", symbol = "?g_PhotoBulletManager@th095@@3PAUPhotoBulletManager@1@A", target = 0x004BDD98 },
   { offset = 0x21C, type = "REL32", symbol = "?CreateVm@PhotoAnmCreateVmEmissionAdapter@th095@@QAE?AUPhotoAnmVmId@2@HH@Z", target = 0x00444EF0 },
-  { offset = 0x265, type = "DIR32", symbol = "$L75127", target = 0x0042FF17 },
-  { offset = 0x33A, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", target = 0x004BE218, addend = 0x2C },
+  { offset = 0x265, type = "DIR32", symbol = "$L75137", target = 0x0042FF17 },
+  { offset = 0x33A, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A", target = 0x004BE218, addend = 0x2C },
   { offset = 0x34C, type = "DIR32", symbol = "__real@3e6147ae", target = 0x004966F0 },
   { offset = 0x358, type = "DIR32", symbol = "__real@3e6147ae", target = 0x004966F0 },
   { offset = 0x39A, type = "DIR32", symbol = "?g_AnmManager@th095@@3PAUAnmManager@1@A", target = 0x004CA1B8 },
   { offset = 0x39F, type = "REL32", symbol = "?SetInterrupt@AnmManager@th095@@QAEXUAnmVmId@2@H@Z", target = 0x00445170 },
-  { offset = 0x3F0, type = "DIR32", symbol = "$L75128", target = 0x0042FF37 },
+  { offset = 0x3F0, type = "DIR32", symbol = "$L75138", target = 0x0042FF37 },
   { offset = 0x4E6, type = "DIR32", symbol = "__real@00000000", target = 0x004A05C4 },
   { offset = 0x4FF, type = "DIR32", symbol = "__real@00000000", target = 0x004A05C4 },
   { offset = 0x554, type = "REL32", symbol = "?SetAndExecuteScript@AnmLoaded@th095@@QAEXPAUAnmVm@2@PAUAnmRawInstr@2@@Z", target = 0x0043A0C0 },
@@ -9928,22 +9928,22 @@ relocations = [
   { offset = 0xCDF, type = "REL32", symbol = "?SetPosition@AnmManager@th095@@QAEXUAnmVmId@2@PAUFloat3@2@@Z", target = 0x004451F0 },
   { offset = 0xCE5, type = "DIR32", symbol = "__real@00000000", target = 0x004A05C4 },
   { offset = 0xCF7, type = "DIR32", symbol = "__real@00000000", target = 0x004A05C4 },
-  { offset = 0xD87, type = "DIR32", symbol = "$L74147", target = 0x0042F429 },
-  { offset = 0xD8B, type = "DIR32", symbol = "$L74148", target = 0x0042F442 },
-  { offset = 0xD8F, type = "DIR32", symbol = "$L74146", target = 0x0042F410 },
-  { offset = 0xD93, type = "DIR32", symbol = "$L74145", target = 0x0042F3F9 },
-  { offset = 0xD97, type = "DIR32", symbol = "$L74149", target = 0x0042F456 },
-  { offset = 0xD9B, type = "DIR32", symbol = "$L74151", target = 0x0042F48E },
-  { offset = 0xD9F, type = "DIR32", symbol = "$L74150", target = 0x0042F472 },
-  { offset = 0xDA3, type = "DIR32", symbol = "$L74152", target = 0x0042F4AA },
-  { offset = 0xDA7, type = "DIR32", symbol = "$L74164", target = 0x0042F5B4 },
-  { offset = 0xDAB, type = "DIR32", symbol = "$L74165", target = 0x0042F5CD },
-  { offset = 0xDAF, type = "DIR32", symbol = "$L74163", target = 0x0042F59B },
-  { offset = 0xDB3, type = "DIR32", symbol = "$L74162", target = 0x0042F584 },
-  { offset = 0xDB7, type = "DIR32", symbol = "$L74166", target = 0x0042F5E1 },
-  { offset = 0xDBB, type = "DIR32", symbol = "$L74168", target = 0x0042F619 },
-  { offset = 0xDBF, type = "DIR32", symbol = "$L74167", target = 0x0042F5FD },
-  { offset = 0xDC3, type = "DIR32", symbol = "$L74169", target = 0x0042F635 },
+  { offset = 0xD87, type = "DIR32", symbol = "$L74157", target = 0x0042F429 },
+  { offset = 0xD8B, type = "DIR32", symbol = "$L74158", target = 0x0042F442 },
+  { offset = 0xD8F, type = "DIR32", symbol = "$L74156", target = 0x0042F410 },
+  { offset = 0xD93, type = "DIR32", symbol = "$L74155", target = 0x0042F3F9 },
+  { offset = 0xD97, type = "DIR32", symbol = "$L74159", target = 0x0042F456 },
+  { offset = 0xD9B, type = "DIR32", symbol = "$L74161", target = 0x0042F48E },
+  { offset = 0xD9F, type = "DIR32", symbol = "$L74160", target = 0x0042F472 },
+  { offset = 0xDA3, type = "DIR32", symbol = "$L74162", target = 0x0042F4AA },
+  { offset = 0xDA7, type = "DIR32", symbol = "$L74174", target = 0x0042F5B4 },
+  { offset = 0xDAB, type = "DIR32", symbol = "$L74175", target = 0x0042F5CD },
+  { offset = 0xDAF, type = "DIR32", symbol = "$L74173", target = 0x0042F59B },
+  { offset = 0xDB3, type = "DIR32", symbol = "$L74172", target = 0x0042F584 },
+  { offset = 0xDB7, type = "DIR32", symbol = "$L74176", target = 0x0042F5E1 },
+  { offset = 0xDBB, type = "DIR32", symbol = "$L74178", target = 0x0042F619 },
+  { offset = 0xDBF, type = "DIR32", symbol = "$L74177", target = 0x0042F5FD },
+  { offset = 0xDC3, type = "DIR32", symbol = "$L74179", target = 0x0042F635 },
 ]
 
 
@@ -9959,7 +9959,7 @@ target_address = 0x0042FF60
 size = 0x195
 compare_size = 0x1A5
 relocations = [
-  { offset = 0x21, type = "DIR32", symbol = "$L75165", target = 0x004300F5 },
+  { offset = 0x21, type = "DIR32", symbol = "$L75175", target = 0x004300F5 },
   { offset = 0x33, type = "DIR32", symbol = "__real@c2a00000", target = 0x004966F4 },
   { offset = 0x3C, type = "DIR32", symbol = "__real@42700000", target = 0x00495634 },
   { offset = 0x42, type = "DIR32", symbol = "__real@43f00000", target = 0x00495394 },
@@ -9978,10 +9978,10 @@ relocations = [
   { offset = 0x15C, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0x17A, type = "REL32", symbol = "?ExecuteScript@AnmManager@th095@@SIHPAUAnmVm@2@@Z", target = 0x0043A600 },
   { offset = 0x188, type = "REL32", symbol = "?Tick@ZunTimer@th095@@QAEHXZ", target = 0x0041B8A0 },
-  { offset = 0x195, type = "DIR32", symbol = "$L74207", target = 0x0042FF85 },
-  { offset = 0x199, type = "DIR32", symbol = "$L74211", target = 0x0042FFFA },
-  { offset = 0x19D, type = "DIR32", symbol = "$L75149", target = 0x00430015 },
-  { offset = 0x1A1, type = "DIR32", symbol = "$L75152", target = 0x0043004E },
+  { offset = 0x195, type = "DIR32", symbol = "$L74217", target = 0x0042FF85 },
+  { offset = 0x199, type = "DIR32", symbol = "$L74221", target = 0x0042FFFA },
+  { offset = 0x19D, type = "DIR32", symbol = "$L75159", target = 0x00430015 },
+  { offset = 0x1A1, type = "DIR32", symbol = "$L75162", target = 0x0043004E },
 ]
 
 # The authored body ends at 0x004101A2; the canonical extent also owns the adjacent 85-entry jump table through 0x004102F6.
@@ -12007,7 +12007,7 @@ relocations = [
   { offset = 0x96, type = "DIR32", symbol = "?g_ActiveMenuController@th095@@3PAUFrontEndController@1@A", target = 0x004CA2F4 },
   { offset = 0x9E, type = "DIR32", symbol = "?g_ActiveMenuController@th095@@3PAUFrontEndController@1@A", target = 0x004CA2F4 },
   { offset = 0xBE, type = "DIR32", symbol = "?g_ReplayUsesArchive@th095@@3W4ReplayPlaybackSource@1@A", target = 0x004BDED0 },
-  { offset = 0xCD, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", target = 0x004BE218 },
+  { offset = 0xCD, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A", target = 0x004BE218 },
   { offset = 0x10F, type = "DIR32", symbol = "?g_Supervisor@th095@@3USupervisor@1@A", target = 0x004C4670, addend = 0x40C },
   { offset = 0x14D, type = "DIR32", symbol = "?g_PhotoPlayer@th095@@3PAUPhotoPlayer@1@A", target = 0x004C4E70 },
   { offset = 0x167, type = "DIR32", symbol = "?g_PhotoStage@th095@@3PAUPhotoStage@1@A", target = 0x004C4E6C },
@@ -15591,23 +15591,23 @@ relocations = [
   { offset = 0x2C0, type = "REL32", symbol = "?CreateVm@FrontEndAnmLoadedEmission@th095@@QAE?AUSceneAnmVmId@2@HH@Z", target = 0x00444EF0 },
   { offset = 0x2F3, type = "DIR32", symbol = "?g_ReplayBrowserSelection@th095@@3HA", target = 0x004BDECC },
   { offset = 0x354, type = "DIR32", symbol = "?g_ReplayBrowserSelection@th095@@3HA", target = 0x004BDECC },
-  { offset = 0x392, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", addend = 0x6, target = 0x004BE218 },
-  { offset = 0x3A2, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", addend = 0x4, target = 0x004BE218 },
+  { offset = 0x392, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A", addend = 0x6, target = 0x004BE218 },
+  { offset = 0x3A2, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A", addend = 0x4, target = 0x004BE218 },
   { offset = 0x3CE, type = "REL32", symbol = "?Move@ResultScreenReplayCursor@th095@@QAEHH@Z", target = 0x0041B760 },
-  { offset = 0x3DA, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", addend = 0x6, target = 0x004BE218 },
-  { offset = 0x3EA, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", addend = 0x4, target = 0x004BE218 },
+  { offset = 0x3DA, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A", addend = 0x6, target = 0x004BE218 },
+  { offset = 0x3EA, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A", addend = 0x4, target = 0x004BE218 },
   { offset = 0x416, type = "REL32", symbol = "?Move@ResultScreenReplayCursor@th095@@QAEHH@Z", target = 0x0041B760 },
   { offset = 0x43C, type = "DIR32", symbol = "?g_SoundPlayer@th095@@3VSoundPlayer@1@A", target = 0x004C4EE8 },
   { offset = 0x441, type = "REL32", symbol = "?PlaySoundByIdx@SoundPlayer@th095@@QAEXW4SoundIdx@2@H@Z", target = 0x00438F20 },
-  { offset = 0x463, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", addend = 0x6, target = 0x004BE218 },
-  { offset = 0x473, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", addend = 0x4, target = 0x004BE218 },
+  { offset = 0x463, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A", addend = 0x6, target = 0x004BE218 },
+  { offset = 0x473, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A", addend = 0x4, target = 0x004BE218 },
   { offset = 0x4A2, type = "REL32", symbol = "?Move@ResultScreenReplayCursor@th095@@QAEHH@Z", target = 0x0041B760 },
-  { offset = 0x4AE, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", addend = 0x6, target = 0x004BE218 },
-  { offset = 0x4BE, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", addend = 0x4, target = 0x004BE218 },
+  { offset = 0x4AE, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A", addend = 0x6, target = 0x004BE218 },
+  { offset = 0x4BE, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A", addend = 0x4, target = 0x004BE218 },
   { offset = 0x4ED, type = "REL32", symbol = "?Move@ResultScreenReplayCursor@th095@@QAEHH@Z", target = 0x0041B760 },
   { offset = 0x516, type = "DIR32", symbol = "?g_SoundPlayer@th095@@3VSoundPlayer@1@A", target = 0x004C4EE8 },
   { offset = 0x51B, type = "REL32", symbol = "?PlaySoundByIdx@SoundPlayer@th095@@QAEXW4SoundIdx@2@H@Z", target = 0x00438F20 },
-  { offset = 0x527, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", addend = 0x6, target = 0x004BE218 },
+  { offset = 0x527, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A", addend = 0x6, target = 0x004BE218 },
   { offset = 0x581, type = "DIR32", symbol = "?g_SoundPlayer@th095@@3VSoundPlayer@1@A", target = 0x004C4EE8 },
   { offset = 0x586, type = "REL32", symbol = "?PlaySoundByIdx@SoundPlayer@th095@@QAEXW4SoundIdx@2@H@Z", target = 0x00438F20 },
   { offset = 0x594, type = "DIR32", symbol = "?g_SoundPlayer@th095@@3VSoundPlayer@1@A", target = 0x004C4EE8 },
@@ -15615,7 +15615,7 @@ relocations = [
   { offset = 0x5B1, type = "REL32", symbol = "?Pop@ResultScreenReplayCursor@th095@@QAEXXZ", target = 0x0041B6E0 },
   { offset = 0x5FE, type = "DIR32", symbol = "?g_SelectedReplayPath@th095@@3PADA", target = 0x004BDDC8 },
   { offset = 0x641, type = "DIR32", symbol = "?g_ReplayBrowserSelection@th095@@3HA", target = 0x004BDECC },
-  { offset = 0x64D, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", addend = 0x6, target = 0x004BE218 },
+  { offset = 0x64D, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A", addend = 0x6, target = 0x004BE218 },
   { offset = 0x663, type = "DIR32", symbol = "?g_SoundPlayer@th095@@3VSoundPlayer@1@A", target = 0x004C4EE8 },
   { offset = 0x668, type = "REL32", symbol = "?PlaySoundByIdx@SoundPlayer@th095@@QAEXW4SoundIdx@2@H@Z", target = 0x00438F20 },
   { offset = 0x680, type = "REL32", symbol = "?Pop@ResultScreenReplayCursor@th095@@QAEXXZ", target = 0x0041B6E0 },
@@ -15650,7 +15650,7 @@ target_address = 0x00451C80
 size = 0x936
 compare_size = 0x94A
 relocations = [
-  { offset = 0x28, type = "DIR32", symbol = "$L73854", target = 0x004525B6 },
+  { offset = 0x28, type = "DIR32", symbol = "$L73864", target = 0x004525B6 },
   { offset = 0x33, type = "REL32", symbol = "?Push@ResultScreenReplayCursor@th095@@QAEXXZ", target = 0x0041B660 },
   { offset = 0x4E, type = "DIR32", symbol = "?g_AnmManager@th095@@3PAUAnmManager@1@A", target = 0x004CA1B8 },
   { offset = 0x53, type = "REL32", symbol = "?SetInterrupt@FrontEndAnmManagerEmission@th095@@QAEXUSceneAnmVmId@2@H@Z", target = 0x00445170 },
@@ -15672,11 +15672,11 @@ relocations = [
   { offset = 0x264, type = "REL32", symbol = "?SetInterrupt@FrontEndAnmManagerEmission@th095@@QAEXUSceneAnmVmId@2@H@Z", target = 0x00445170 },
   { offset = 0x27C, type = "DIR32", symbol = "?g_AnmManager@th095@@3PAUAnmManager@1@A", target = 0x004CA1B8 },
   { offset = 0x281, type = "REL32", symbol = "?SetInterrupt@FrontEndAnmManagerEmission@th095@@QAEXUSceneAnmVmId@2@H@Z", target = 0x00445170 },
-  { offset = 0x2C0, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", addend = 0x6, target = 0x004BE218 },
-  { offset = 0x2D0, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", addend = 0x4, target = 0x004BE218 },
+  { offset = 0x2C0, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A", addend = 0x6, target = 0x004BE218 },
+  { offset = 0x2D0, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A", addend = 0x4, target = 0x004BE218 },
   { offset = 0x305, type = "REL32", symbol = "?Move@ResultScreenReplayCursor@th095@@QAEHH@Z", target = 0x0041B760 },
-  { offset = 0x311, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", addend = 0x6, target = 0x004BE218 },
-  { offset = 0x321, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", addend = 0x4, target = 0x004BE218 },
+  { offset = 0x311, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A", addend = 0x6, target = 0x004BE218 },
+  { offset = 0x321, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A", addend = 0x4, target = 0x004BE218 },
   { offset = 0x356, type = "REL32", symbol = "?Move@ResultScreenReplayCursor@th095@@QAEHH@Z", target = 0x0041B760 },
   { offset = 0x37C, type = "DIR32", symbol = "?g_SoundPlayer@th095@@3VSoundPlayer@1@A", target = 0x004C4EE8 },
   { offset = 0x381, type = "REL32", symbol = "?PlaySoundByIdx@SoundPlayer@th095@@QAEXW4SoundIdx@2@H@Z", target = 0x00438F20 },
@@ -15684,7 +15684,7 @@ relocations = [
   { offset = 0x3C5, type = "REL32", symbol = "?SetInterrupt@FrontEndAnmManagerEmission@th095@@QAEXUSceneAnmVmId@2@H@Z", target = 0x00445170 },
   { offset = 0x3DD, type = "DIR32", symbol = "?g_AnmManager@th095@@3PAUAnmManager@1@A", target = 0x004CA1B8 },
   { offset = 0x3E2, type = "REL32", symbol = "?SetInterrupt@FrontEndAnmManagerEmission@th095@@QAEXUSceneAnmVmId@2@H@Z", target = 0x00445170 },
-  { offset = 0x3F0, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", addend = 0x6, target = 0x004BE218 },
+  { offset = 0x3F0, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A", addend = 0x6, target = 0x004BE218 },
   { offset = 0x406, type = "DIR32", symbol = "?g_SoundPlayer@th095@@3VSoundPlayer@1@A", target = 0x004C4EE8 },
   { offset = 0x40B, type = "REL32", symbol = "?PlaySoundByIdx@SoundPlayer@th095@@QAEXW4SoundIdx@2@H@Z", target = 0x00438F20 },
   { offset = 0x450, type = "DIR32", symbol = "??_C@_0O@POALGMKJ@help_?$CF?42d?4anm?$AA@", target = 0x004978BC },
@@ -15694,7 +15694,7 @@ relocations = [
   { offset = 0x473, type = "REL32", symbol = "?StartReplayScan@Supervisor@th095@@QAEHP6IXPAX@Z0@Z", target = 0x004255B0 },
   { offset = 0x4A1, type = "DIR32", symbol = "?g_AnmManager@th095@@3PAUAnmManager@1@A", target = 0x004CA1B8 },
   { offset = 0x4A6, type = "REL32", symbol = "?SetInterrupt@FrontEndAnmManagerEmission@th095@@QAEXUSceneAnmVmId@2@H@Z", target = 0x00445170 },
-  { offset = 0x4B9, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", addend = 0x6, target = 0x004BE218 },
+  { offset = 0x4B9, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A", addend = 0x6, target = 0x004BE218 },
   { offset = 0x4D1, type = "REL32", symbol = "?Pop@ResultScreenReplayCursor@th095@@QAEXXZ", target = 0x0041B6E0 },
   { offset = 0x4DA, type = "DIR32", symbol = "?g_SoundPlayer@th095@@3VSoundPlayer@1@A", target = 0x004C4EE8 },
   { offset = 0x4DF, type = "REL32", symbol = "?PlaySoundByIdx@SoundPlayer@th095@@QAEXW4SoundIdx@2@H@Z", target = 0x00438F20 },
@@ -15719,20 +15719,20 @@ relocations = [
   { offset = 0x6AE, type = "REL32", symbol = "?LoadTexture@AnmManager@th095@@QAEHPAUAnmTextureEntry@2@PAEHHHH@Z", target = 0x00442B90 },
   { offset = 0x6C3, type = "REL32", symbol = "_free", target = 0x004854BE },
   { offset = 0x70A, type = "REL32", symbol = "?CreateVm@FrontEndAnmLoadedEmission@th095@@QAE?AUSceneAnmVmId@2@HH@Z", target = 0x00444EF0 },
-  { offset = 0x74C, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", addend = 0x6, target = 0x004BE218 },
+  { offset = 0x74C, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A", addend = 0x6, target = 0x004BE218 },
   { offset = 0x76D, type = "DIR32", symbol = "?g_SoundPlayer@th095@@3VSoundPlayer@1@A", target = 0x004C4EE8 },
   { offset = 0x772, type = "REL32", symbol = "?PlaySoundByIdx@SoundPlayer@th095@@QAEXW4SoundIdx@2@H@Z", target = 0x00438F20 },
   { offset = 0x77F, type = "REL32", symbol = "?Move@ResultScreenReplayCursor@th095@@QAEHH@Z", target = 0x0041B760 },
   { offset = 0x79A, type = "DIR32", symbol = "?g_AnmManager@th095@@3PAUAnmManager@1@A", target = 0x004CA1B8 },
   { offset = 0x79F, type = "REL32", symbol = "?SetInterrupt@FrontEndAnmManagerEmission@th095@@QAEXUSceneAnmVmId@2@H@Z", target = 0x00445170 },
-  { offset = 0x7B0, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", addend = 0x6, target = 0x004BE218 },
+  { offset = 0x7B0, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A", addend = 0x6, target = 0x004BE218 },
   { offset = 0x7D1, type = "DIR32", symbol = "?g_SoundPlayer@th095@@3VSoundPlayer@1@A", target = 0x004C4EE8 },
   { offset = 0x7D6, type = "REL32", symbol = "?PlaySoundByIdx@SoundPlayer@th095@@QAEXW4SoundIdx@2@H@Z", target = 0x00438F20 },
   { offset = 0x7E3, type = "REL32", symbol = "?Move@ResultScreenReplayCursor@th095@@QAEHH@Z", target = 0x0041B760 },
   { offset = 0x7FE, type = "DIR32", symbol = "?g_AnmManager@th095@@3PAUAnmManager@1@A", target = 0x004CA1B8 },
   { offset = 0x803, type = "REL32", symbol = "?SetInterrupt@FrontEndAnmManagerEmission@th095@@QAEXUSceneAnmVmId@2@H@Z", target = 0x00445170 },
-  { offset = 0x814, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", addend = 0x6, target = 0x004BE218 },
-  { offset = 0x829, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", addend = 0x6, target = 0x004BE218 },
+  { offset = 0x814, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A", addend = 0x6, target = 0x004BE218 },
+  { offset = 0x829, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A", addend = 0x6, target = 0x004BE218 },
   { offset = 0x83F, type = "DIR32", symbol = "?g_SoundPlayer@th095@@3VSoundPlayer@1@A", target = 0x004C4EE8 },
   { offset = 0x844, type = "REL32", symbol = "?PlaySoundByIdx@SoundPlayer@th095@@QAEXW4SoundIdx@2@H@Z", target = 0x00438F20 },
   { offset = 0x892, type = "DIR32", symbol = "?g_AnmManager@th095@@3PAUAnmManager@1@A", target = 0x004CA1B8 },
@@ -15742,11 +15742,11 @@ relocations = [
   { offset = 0x90A, type = "REL32", symbol = "?SetInterrupt@FrontEndAnmManagerEmission@th095@@QAEXUSceneAnmVmId@2@H@Z", target = 0x00445170 },
   { offset = 0x922, type = "DIR32", symbol = "?g_AnmManager@th095@@3PAUAnmManager@1@A", target = 0x004CA1B8 },
   { offset = 0x927, type = "REL32", symbol = "?SetInterrupt@FrontEndAnmManagerEmission@th095@@QAEXUSceneAnmVmId@2@H@Z", target = 0x00445170 },
-  { offset = 0x936, type = "DIR32", symbol = "$L73402", target = 0x00451CAC },
-  { offset = 0x93A, type = "DIR32", symbol = "$L73677", target = 0x00451F0F },
-  { offset = 0x93E, type = "DIR32", symbol = "$L73399", target = 0x004525B0 },
-  { offset = 0x942, type = "DIR32", symbol = "$L73433", target = 0x004522FE },
-  { offset = 0x946, type = "DIR32", symbol = "$L73799", target = 0x004523AF },
+  { offset = 0x936, type = "DIR32", symbol = "$L73412", target = 0x00451CAC },
+  { offset = 0x93A, type = "DIR32", symbol = "$L73687", target = 0x00451F0F },
+  { offset = 0x93E, type = "DIR32", symbol = "$L73409", target = 0x004525B0 },
+  { offset = 0x942, type = "DIR32", symbol = "$L73443", target = 0x004522FE },
+  { offset = 0x946, type = "DIR32", symbol = "$L73809", target = 0x004523AF },
 ]
 
 [units.music-room-update]
@@ -15792,22 +15792,22 @@ relocations = [
   { offset = 0x620, type = "REL32", symbol = "?GetVm@AnmVmId@th095@@QAEPAUAnmVm@2@XZ", target = 0x004452F0 },
   { offset = 0x65B, type = "DIR32", symbol = "?g_AnmManager@th095@@3PAUAnmManager@1@A", target = 0x004CA1B8 },
   { offset = 0x661, type = "REL32", symbol = "?SceneWriteText@th095@@YAXPAUAnmManager@1@PAUAnmVm@1@IIPBD@Z", target = 0x00443CE0 },
-  { offset = 0x693, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", addend = 0x6, target = 0x004BE218 },
-  { offset = 0x6A3, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", addend = 0x4, target = 0x004BE218 },
+  { offset = 0x693, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A", addend = 0x6, target = 0x004BE218 },
+  { offset = 0x6A3, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A", addend = 0x4, target = 0x004BE218 },
   { offset = 0x6DB, type = "REL32", symbol = "?Move@ResultScreenReplayCursor@th095@@QAEHH@Z", target = 0x0041B760 },
-  { offset = 0x6E7, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", addend = 0x6, target = 0x004BE218 },
-  { offset = 0x6F7, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", addend = 0x4, target = 0x004BE218 },
+  { offset = 0x6E7, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A", addend = 0x6, target = 0x004BE218 },
+  { offset = 0x6F7, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A", addend = 0x4, target = 0x004BE218 },
   { offset = 0x72F, type = "REL32", symbol = "?Move@ResultScreenReplayCursor@th095@@QAEHH@Z", target = 0x0041B760 },
   { offset = 0x758, type = "DIR32", symbol = "?g_SoundPlayer@th095@@3VSoundPlayer@1@A", target = 0x004C4EE8 },
   { offset = 0x75D, type = "REL32", symbol = "?PlaySoundByIdx@SoundPlayer@th095@@QAEXW4SoundIdx@2@H@Z", target = 0x00438F20 },
   { offset = 0x795, type = "REL32", symbol = "?GetVm@AnmVmId@th095@@QAEPAUAnmVm@2@XZ", target = 0x004452F0 },
-  { offset = 0x7D0, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", addend = 0x6, target = 0x004BE218 },
+  { offset = 0x7D0, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A", addend = 0x6, target = 0x004BE218 },
   { offset = 0x80A, type = "REL32", symbol = "?GetVm@AnmVmId@th095@@QAEPAUAnmVm@2@XZ", target = 0x004452F0 },
   { offset = 0x87D, type = "DIR32", symbol = "?g_Supervisor@th095@@3USupervisor@1@A", target = 0x004C4670 },
   { offset = 0x882, type = "REL32", symbol = "?LoadMusic@Supervisor@th095@@QAEHHPAD@Z", target = 0x004251F0 },
   { offset = 0x88B, type = "DIR32", symbol = "?g_Supervisor@th095@@3USupervisor@1@A", target = 0x004C4670 },
   { offset = 0x890, type = "REL32", symbol = "?PlayMusic@Supervisor@th095@@QAEHHH@Z", target = 0x004252F0 },
-  { offset = 0x8A1, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", addend = 0x6, target = 0x004BE218 },
+  { offset = 0x8A1, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A", addend = 0x6, target = 0x004BE218 },
   { offset = 0x8DB, type = "REL32", symbol = "_free", target = 0x004854BE },
   { offset = 0x8FC, type = "REL32", symbol = "?Pop@ResultScreenReplayCursor@th095@@QAEXXZ", target = 0x0041B6E0 },
   { offset = 0x936, type = "REL32", symbol = "?SetInterrupt@AnmVmId@th095@@QAEXH@Z", target = 0x00445330 },
@@ -17543,8 +17543,8 @@ relocations = []
 source = "src/ReplayInputUpdate.cpp"
 object = "build/matching/ReplayInputUpdate.obj"
 profile = ["/MT", "/EHsc", "/Gs", "/DNDEBUG", "/Zi", "/Gy", "/GF", "/Oi", "/Gr", "/Od", "/Ob1", "/I", "src"]
-functions = ["th095::ControllerInputSlotView::UpdateReplayHistory"]
-symbol = "?UpdateReplayHistory@ControllerInputSlotView@th095@@QAEXXZ"
+functions = ["th095::ControllerInputSlot::UpdateReplayHistory"]
+symbol = "?UpdateReplayHistory@ControllerInputSlot@th095@@QAEXXZ"
 target_address = 0x004353B0
 size = 0xF7
 relocations = []
@@ -18246,7 +18246,7 @@ relocations = [
   { offset = 0x1A, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0x2D, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0x46, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
-  { offset = 0x60, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", target = 0x004BE218, addend = 0x32 },
+  { offset = 0x60, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A", target = 0x004BE218, addend = 0x32 },
   { offset = 0x85, type = "REL32", symbol = "?Update@PhotoPlayer@th095@@QAE?AW4ChainCallbackResult@2@XZ", target = 0x0042FF60 },
 ]
 
@@ -18834,9 +18834,9 @@ relocations = [
   { offset = 0xE6B, type = "REL32", symbol = "?SetInterrupt@FrontEndAnmManagerEmission@th095@@QAEXUSceneAnmVmId@2@H@Z", target = 0x00445170 },
   { offset = 0xEA6, type = "DIR32", symbol = "?g_AnmManager@th095@@3PAUAnmManager@1@A", target = 0x004CA1B8 },
   { offset = 0xEAB, type = "REL32", symbol = "?SetInterrupt@FrontEndAnmManagerEmission@th095@@QAEXUSceneAnmVmId@2@H@Z", target = 0x00445170 },
-  { offset = 0xED7, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", addend = 0x6, target = 0x004BE218 },
+  { offset = 0xED7, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A", addend = 0x6, target = 0x004BE218 },
   { offset = 0xEF0, type = "REL32", symbol = "?Move@ResultScreenReplayCursor@th095@@QAEHH@Z", target = 0x0041B760 },
-  { offset = 0xEFC, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", addend = 0x6, target = 0x004BE218 },
+  { offset = 0xEFC, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A", addend = 0x6, target = 0x004BE218 },
   { offset = 0xF15, type = "REL32", symbol = "?Move@ResultScreenReplayCursor@th095@@QAEHH@Z", target = 0x0041B760 },
   { offset = 0xF4B, type = "DIR32", symbol = "?g_SoundPlayer@th095@@3VSoundPlayer@1@A", target = 0x004C4EE8 },
   { offset = 0xF50, type = "REL32", symbol = "?PlaySoundByIdx@SoundPlayer@th095@@QAEXW4SoundIdx@2@H@Z", target = 0x00438F20 },
@@ -18886,8 +18886,8 @@ relocations = [
   { offset = 0x14D0, type = "REL32", symbol = "?SetInterrupt@FrontEndAnmManagerEmission@th095@@QAEXUSceneAnmVmId@2@H@Z", target = 0x00445170 },
   { offset = 0x150B, type = "DIR32", symbol = "?g_AnmManager@th095@@3PAUAnmManager@1@A", target = 0x004CA1B8 },
   { offset = 0x1510, type = "REL32", symbol = "?SetInterrupt@FrontEndAnmManagerEmission@th095@@QAEXUSceneAnmVmId@2@H@Z", target = 0x00445170 },
-  { offset = 0x1521, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", addend = 0x6, target = 0x004BE218 },
-  { offset = 0x1531, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", addend = 0x4, target = 0x004BE218 },
+  { offset = 0x1521, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A", addend = 0x6, target = 0x004BE218 },
+  { offset = 0x1531, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A", addend = 0x4, target = 0x004BE218 },
   { offset = 0x15A7, type = "DIR32", symbol = "?g_Supervisor@th095@@3USupervisor@1@A", target = 0x004C4670 },
   { offset = 0x15B4, type = "DIR32", symbol = "?g_Supervisor@th095@@3USupervisor@1@A", target = 0x004C4670 },
   { offset = 0x15BB, type = "DIR32", symbol = "?g_Supervisor@th095@@3USupervisor@1@A", target = 0x004C4670 },
@@ -18945,8 +18945,8 @@ relocations = [
   { offset = 0x1A6E, type = "DIR32", symbol = "?g_AnmManager@th095@@3PAUAnmManager@1@A", target = 0x004CA1B8 },
   { offset = 0x1A73, type = "REL32", symbol = "?GetVm@FrontEndAnmManagerEmission@th095@@QAEPAUAnmVm@2@USceneAnmVmId@2@@Z", target = 0x00445110 },
   { offset = 0x1A81, type = "REL32", symbol = "?SetSprite@AnmLoaded@th095@@QAE?AW4ZunResult@2@PAUAnmVm@2@H@Z", target = 0x00439E30 },
-  { offset = 0x1A8D, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", addend = 0x6, target = 0x004BE218 },
-  { offset = 0x1A9D, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", addend = 0x4, target = 0x004BE218 },
+  { offset = 0x1A8D, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A", addend = 0x6, target = 0x004BE218 },
+  { offset = 0x1A9D, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A", addend = 0x4, target = 0x004BE218 },
   { offset = 0x1B13, type = "DIR32", symbol = "?g_Supervisor@th095@@3USupervisor@1@A", target = 0x004C4670 },
   { offset = 0x1B20, type = "DIR32", symbol = "?g_Supervisor@th095@@3USupervisor@1@A", target = 0x004C4670 },
   { offset = 0x1B27, type = "DIR32", symbol = "?g_Supervisor@th095@@3USupervisor@1@A", target = 0x004C4670 },
@@ -19037,7 +19037,7 @@ relocations = [
   { offset = 0x244D, type = "REL32", symbol = "?GetVm@FrontEndAnmManagerEmission@th095@@QAEPAUAnmVm@2@USceneAnmVmId@2@@Z", target = 0x00445110 },
   { offset = 0x245B, type = "REL32", symbol = "?SetSprite@AnmLoaded@th095@@QAE?AW4ZunResult@2@PAUAnmVm@2@H@Z", target = 0x00439E30 },
   { offset = 0x2466, type = "DIR32", symbol = "?g_OptionsLastJoystickButton@th095@@3FA", target = 0x004A5894 },
-  { offset = 0x2472, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", addend = 0x6, target = 0x004BE218 },
+  { offset = 0x2472, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A", addend = 0x6, target = 0x004BE218 },
   { offset = 0x24A9, type = "REL32", symbol = "?Pop@ResultScreenReplayCursor@th095@@QAEXXZ", target = 0x0041B6E0 },
   { offset = 0x251C, type = "DIR32", symbol = "?g_AnmManager@th095@@3PAUAnmManager@1@A", target = 0x004CA1B8 },
   { offset = 0x2521, type = "REL32", symbol = "?SetInterrupt@FrontEndAnmManagerEmission@th095@@QAEXUSceneAnmVmId@2@H@Z", target = 0x00445170 },
@@ -19062,19 +19062,19 @@ relocations = [
   { offset = 0x26A7, type = "DIR32", symbol = "?g_Supervisor@th095@@3USupervisor@1@A", target = 0x004C4670 },
   { offset = 0x26B1, type = "DIR32", symbol = "?g_Supervisor@th095@@3USupervisor@1@A", target = 0x004C4670 },
   { offset = 0x26B7, type = "DIR32", symbol = "?g_Supervisor@th095@@3USupervisor@1@A", target = 0x004C4670 },
-  { offset = 0x26BD, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", target = 0x004BE218 },
+  { offset = 0x26BD, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A", target = 0x004BE218 },
   { offset = 0x26C3, type = "DIR32", symbol = "?g_Supervisor@th095@@3USupervisor@1@A", target = 0x004C4670 },
-  { offset = 0x26C9, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", target = 0x004BE218 },
+  { offset = 0x26C9, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A", target = 0x004BE218 },
   { offset = 0x26CE, type = "DIR32", symbol = "?g_Supervisor@th095@@3USupervisor@1@A", target = 0x004C4670 },
-  { offset = 0x26D3, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", target = 0x004BE218 },
+  { offset = 0x26D3, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A", target = 0x004BE218 },
   { offset = 0x26D9, type = "DIR32", symbol = "?g_Supervisor@th095@@3USupervisor@1@A", target = 0x004C4670 },
-  { offset = 0x26DF, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", target = 0x004BE218 },
+  { offset = 0x26DF, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A", target = 0x004BE218 },
   { offset = 0x26E6, type = "DIR32", symbol = "?g_Supervisor@th095@@3USupervisor@1@A", target = 0x004C4670 },
-  { offset = 0x26ED, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", target = 0x004BE218 },
+  { offset = 0x26ED, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A", target = 0x004BE218 },
   { offset = 0x26F6, type = "DIR32", symbol = "?g_SoundPlayer@th095@@3VSoundPlayer@1@A", target = 0x004C4EE8 },
   { offset = 0x26FB, type = "REL32", symbol = "?PlaySoundByIdx@SoundPlayer@th095@@QAEXW4SoundIdx@2@H@Z", target = 0x00438F20 },
   { offset = 0x270F, type = "DIR32", symbol = "?g_Supervisor@th095@@3USupervisor@1@A", target = 0x004C4670 },
-  { offset = 0x272F, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", addend = 0x6, target = 0x004BE218 },
+  { offset = 0x272F, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A", addend = 0x6, target = 0x004BE218 },
   { offset = 0x2741, type = "DIR32", symbol = "?g_SoundPlayer@th095@@3VSoundPlayer@1@A", target = 0x004C4EE8 },
   { offset = 0x2746, type = "REL32", symbol = "?PlaySoundByIdx@SoundPlayer@th095@@QAEXW4SoundIdx@2@H@Z", target = 0x00438F20 },
 ]
@@ -19384,11 +19384,11 @@ target_address = 0x004294C0
 size = 0x52B
 relocations = [
   { offset = 0x20, type = "DIR32", symbol = "?g_PhotoPlayer@th095@@3PAUPhotoPlayer@1@A", target = 0x004C4E70 },
-  { offset = 0x58, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", target = 0x004BE218, addend = 0x6 },
-  { offset = 0x68, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", target = 0x004BE218, addend = 0x4 },
+  { offset = 0x58, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A", target = 0x004BE218, addend = 0x6 },
+  { offset = 0x68, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A", target = 0x004BE218, addend = 0x4 },
   { offset = 0x97, type = "REL32", symbol = "?Move@ResultScreenReplayCursor@th095@@QAEHH@Z", target = 0x0041B760 },
-  { offset = 0xAA, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", target = 0x004BE218, addend = 0x6 },
-  { offset = 0xBA, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", target = 0x004BE218, addend = 0x4 },
+  { offset = 0xAA, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A", target = 0x004BE218, addend = 0x6 },
+  { offset = 0xBA, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A", target = 0x004BE218, addend = 0x4 },
   { offset = 0xE9, type = "REL32", symbol = "?Move@ResultScreenReplayCursor@th095@@QAEHH@Z", target = 0x0041B760 },
   { offset = 0x165, type = "DIR32", symbol = "?g_PhotoStage@th095@@3PAUPhotoStage@1@A", target = 0x004C4E6C },
   { offset = 0x170, type = "REL32", symbol = "?InitializeVm@AnmLoaded@th095@@QAEXPAUAnmVm@2@H@Z", target = 0x00404B80 },
@@ -19400,7 +19400,7 @@ relocations = [
   { offset = 0x1FA, type = "REL32", symbol = "?SetInterrupt@AnmVmId@th095@@QAEXH@Z", target = 0x00445330 },
   { offset = 0x203, type = "DIR32", symbol = "?g_SoundPlayer@th095@@3VSoundPlayer@1@A", target = 0x004C4EE8 },
   { offset = 0x208, type = "REL32", symbol = "?PlaySoundByIdx@SoundPlayer@th095@@QAEXW4SoundIdx@2@H@Z", target = 0x00438F20 },
-  { offset = 0x214, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", target = 0x004BE218, addend = 0x6 },
+  { offset = 0x214, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A", target = 0x004BE218, addend = 0x6 },
   { offset = 0x23C, type = "DIR32", symbol = "?g_PhotoStage@th095@@3PAUPhotoStage@1@A", target = 0x004C4E6C },
   { offset = 0x249, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0x258, type = "DIR32", symbol = "?g_ResultSaveData@th095@@3PAUResultSaveData@1@A", target = 0x004C4E78 },
@@ -19607,16 +19607,16 @@ relocations = [
   { offset = 0x53F, type = "REL32", symbol = "?CreateVmAtScreen@FrontEndAnmLoadedEmission@th095@@QAE?AUSceneAnmVmId@2@HPAUFloat3@2@@Z", target = 0x00444FA0 },
   { offset = 0x591, type = "REL32", symbol = "?CreateVmAtScreen@FrontEndAnmLoadedEmission@th095@@QAE?AUSceneAnmVmId@2@HPAUFloat3@2@@Z", target = 0x00444FA0 },
   { offset = 0x618, type = "REL32", symbol = "?UpdateMainMenuSelection@FrontEndController@th095@@QAEXXZ", target = 0x004479E0 },
-  { offset = 0x644, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", target = 0x004BE218, addend = 0x6 },
-  { offset = 0x654, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", target = 0x004BE218, addend = 0x4 },
+  { offset = 0x644, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A", target = 0x004BE218, addend = 0x6 },
+  { offset = 0x654, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A", target = 0x004BE218, addend = 0x4 },
   { offset = 0x68C, type = "REL32", symbol = "?Move@ResultScreenReplayCursor@th095@@QAEHH@Z", target = 0x0041B760 },
-  { offset = 0x698, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", target = 0x004BE218, addend = 0x6 },
-  { offset = 0x6A8, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", target = 0x004BE218, addend = 0x4 },
+  { offset = 0x698, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A", target = 0x004BE218, addend = 0x6 },
+  { offset = 0x6A8, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A", target = 0x004BE218, addend = 0x4 },
   { offset = 0x6E0, type = "REL32", symbol = "?Move@ResultScreenReplayCursor@th095@@QAEHH@Z", target = 0x0041B760 },
   { offset = 0x712, type = "DIR32", symbol = "?g_SoundPlayer@th095@@3VSoundPlayer@1@A", target = 0x004C4EE8 },
   { offset = 0x717, type = "REL32", symbol = "?PlaySoundByIdx@SoundPlayer@th095@@QAEXW4SoundIdx@2@H@Z", target = 0x00438F20 },
   { offset = 0x722, type = "REL32", symbol = "?UpdateMainMenuSelection@FrontEndController@th095@@QAEXXZ", target = 0x004479E0 },
-  { offset = 0x72E, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", target = 0x004BE218 },
+  { offset = 0x72E, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A", target = 0x004BE218 },
   { offset = 0x73D, type = "DIR32", symbol = "?g_TitleAttractState@th095@@3UTitleAttractState@1@A", target = 0x004CA2FC },
   { offset = 0x74C, type = "DIR32", symbol = "?g_TitleAttractState@th095@@3UTitleAttractState@1@A", target = 0x004CA2FC },
   { offset = 0x755, type = "DIR32", symbol = "?g_TitleAttractState@th095@@3UTitleAttractState@1@A", target = 0x004CA2FC },
@@ -19631,10 +19631,10 @@ relocations = [
   { offset = 0x79F, type = "DIR32", symbol = "?g_TitleAttractState@th095@@3UTitleAttractState@1@A", target = 0x004CA2FC, addend = 0x4 },
   { offset = 0x7A4, type = "DIR32", symbol = "?g_TitleAttractState@th095@@3UTitleAttractState@1@A", target = 0x004CA2FC, addend = 0x4 },
   { offset = 0x7B2, type = "DIR32", symbol = "?g_TitleAttractState@th095@@3UTitleAttractState@1@A", target = 0x004CA2FC, addend = 0x4 },
-  { offset = 0x818, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", target = 0x004BE218, addend = 0x6 },
+  { offset = 0x818, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A", target = 0x004BE218, addend = 0x6 },
   { offset = 0x82E, type = "DIR32", symbol = "?g_SoundPlayer@th095@@3VSoundPlayer@1@A", target = 0x004C4EE8 },
   { offset = 0x833, type = "REL32", symbol = "?PlaySoundByIdx@SoundPlayer@th095@@QAEXW4SoundIdx@2@H@Z", target = 0x00438F20 },
-  { offset = 0x868, type = "DIR32", symbol = "$L74568", target = 0x00447733 },
+  { offset = 0x868, type = "DIR32", symbol = "$L74578", target = 0x00447733 },
   { offset = 0x873, type = "REL32", symbol = "?CloseMainMenu@FrontEndController@th095@@QAEXXZ", target = 0x00447750 },
   { offset = 0x8CD, type = "DIR32", symbol = "?g_Supervisor@th095@@3USupervisor@1@A", target = 0x004C4670 },
   { offset = 0x8E4, type = "DIR32", symbol = "__imp__Sleep@4", target = 0x00495058 },
@@ -19646,16 +19646,16 @@ relocations = [
   { offset = 0xA88, type = "REL32", symbol = "?CloseMainMenu@FrontEndController@th095@@QAEXXZ", target = 0x00447750 },
   { offset = 0xAF2, type = "REL32", symbol = "?CloseMainMenu@FrontEndController@th095@@QAEXXZ", target = 0x00447750 },
   { offset = 0xB5C, type = "REL32", symbol = "?CloseMainMenu@FrontEndController@th095@@QAEXXZ", target = 0x00447750 },
-  { offset = 0xC26, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", target = 0x004BE218, addend = 0x6 },
+  { offset = 0xC26, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A", target = 0x004BE218, addend = 0x6 },
   { offset = 0xC3C, type = "DIR32", symbol = "?g_SoundPlayer@th095@@3VSoundPlayer@1@A", target = 0x004C4EE8 },
   { offset = 0xC41, type = "REL32", symbol = "?PlaySoundByIdx@SoundPlayer@th095@@QAEXW4SoundIdx@2@H@Z", target = 0x00438F20 },
   { offset = 0xCD6, type = "REL32", symbol = "?UpdateMainMenuSelection@FrontEndController@th095@@QAEXXZ", target = 0x004479E0 },
-  { offset = 0xCE3, type = "DIR32", symbol = "$L73743", target = 0x004472BC },
-  { offset = 0xCE7, type = "DIR32", symbol = "$L73760", target = 0x00447467 },
-  { offset = 0xCEB, type = "DIR32", symbol = "$L73762", target = 0x0044753B },
-  { offset = 0xCEF, type = "DIR32", symbol = "$L73761", target = 0x004474D1 },
-  { offset = 0xCF3, type = "DIR32", symbol = "$L73763", target = 0x004475A5 },
-  { offset = 0xCF7, type = "DIR32", symbol = "$exitMainMenu$73765", target = 0x0044760F },
+  { offset = 0xCE3, type = "DIR32", symbol = "$L73753", target = 0x004472BC },
+  { offset = 0xCE7, type = "DIR32", symbol = "$L73770", target = 0x00447467 },
+  { offset = 0xCEB, type = "DIR32", symbol = "$L73772", target = 0x0044753B },
+  { offset = 0xCEF, type = "DIR32", symbol = "$L73771", target = 0x004474D1 },
+  { offset = 0xCF3, type = "DIR32", symbol = "$L73773", target = 0x004475A5 },
+  { offset = 0xCF7, type = "DIR32", symbol = "$exitMainMenu$73775", target = 0x0044760F },
 ]
 
 [units.result-screen-initialize-game]
@@ -19951,18 +19951,18 @@ target_address = 0x00426BF0
 size = 0x1947
 compare_size = 0x1997
 relocations = [
-  { offset = 0x35, type = "DIR32", symbol = "$L75661", target = 0x00428537 },
-  { offset = 0x41, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", target = 0x004BE218, addend = 0x6 },
+  { offset = 0x35, type = "DIR32", symbol = "$L75671", target = 0x00428537 },
+  { offset = 0x41, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A", target = 0x004BE218, addend = 0x6 },
   { offset = 0x55, type = "REL32", symbol = "?InitializeGameResultScreen@th095@@YIXPAUResultScreen@1@@Z", target = 0x00428590 },
   { offset = 0x5F, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0x78, type = "REL32", symbol = "?InitializeReplayResultScreen@th095@@YIXPAUResultScreen@1@@Z", target = 0x004288B0 },
   { offset = 0x83, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0x9C, type = "REL32", symbol = "?InitializePhotoResultScreen@th095@@YIXPAUResultScreen@1@@Z", target = 0x00428E90 },
   { offset = 0xB3, type = "REL32", symbol = "?UpdateCursor@ResultScreen@th095@@QAEHH@Z", target = 0x00429AB0 },
-  { offset = 0xC8, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", target = 0x004BE218, addend = 0x6 },
+  { offset = 0xC8, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A", target = 0x004BE218, addend = 0x6 },
   { offset = 0xDE, type = "DIR32", symbol = "?g_SoundPlayer@th095@@3VSoundPlayer@1@A", target = 0x004C4EE8 },
   { offset = 0xE3, type = "REL32", symbol = "?PlaySoundByIdx@SoundPlayer@th095@@QAEXW4SoundIdx@2@H@Z", target = 0x00438F20 },
-  { offset = 0x1F4, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", target = 0x004BE218, addend = 0x6 },
+  { offset = 0x1F4, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A", target = 0x004BE218, addend = 0x6 },
   { offset = 0x2D8, type = "DIR32", symbol = "?g_SoundPlayer@th095@@3VSoundPlayer@1@A", target = 0x004C4EE8 },
   { offset = 0x2DD, type = "REL32", symbol = "?PlaySoundByIdx@SoundPlayer@th095@@QAEXW4SoundIdx@2@H@Z", target = 0x00438F20 },
   { offset = 0x2E8, type = "DIR32", symbol = "?g_SoundPlayer@th095@@3VSoundPlayer@1@A", target = 0x004C4EE8 },
@@ -19981,10 +19981,10 @@ relocations = [
   { offset = 0x3C7, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0x3D8, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0x3F0, type = "REL32", symbol = "?UpdateCursor@ResultScreen@th095@@QAEHH@Z", target = 0x00429AB0 },
-  { offset = 0x405, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", target = 0x004BE218, addend = 0x6 },
+  { offset = 0x405, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A", target = 0x004BE218, addend = 0x6 },
   { offset = 0x41B, type = "DIR32", symbol = "?g_SoundPlayer@th095@@3VSoundPlayer@1@A", target = 0x004C4EE8 },
   { offset = 0x420, type = "REL32", symbol = "?PlaySoundByIdx@SoundPlayer@th095@@QAEXW4SoundIdx@2@H@Z", target = 0x00438F20 },
-  { offset = 0x531, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", target = 0x004BE218, addend = 0x6 },
+  { offset = 0x531, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A", target = 0x004BE218, addend = 0x6 },
   { offset = 0x5C4, type = "DIR32", symbol = "?g_SoundPlayer@th095@@3VSoundPlayer@1@A", target = 0x004C4EE8 },
   { offset = 0x5C9, type = "REL32", symbol = "?PlaySoundByIdx@SoundPlayer@th095@@QAEXW4SoundIdx@2@H@Z", target = 0x00438F20 },
   { offset = 0x625, type = "DIR32", symbol = "?g_SoundPlayer@th095@@3VSoundPlayer@1@A", target = 0x004C4EE8 },
@@ -20001,7 +20001,7 @@ relocations = [
   { offset = 0x6F9, type = "DIR32", symbol = "?g_ResultSaveData@th095@@3PAUResultSaveData@1@A", target = 0x004C4E78 },
   { offset = 0x6FE, type = "REL32", symbol = "?WriteBestShotData@ResultSaveData@th095@@QAE?AW4ZunResult@2@XZ", target = 0x00435910 },
   { offset = 0x710, type = "REL32", symbol = "?UpdateCursor@ResultScreen@th095@@QAEHH@Z", target = 0x00429AB0 },
-  { offset = 0x725, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", target = 0x004BE218, addend = 0x6 },
+  { offset = 0x725, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A", target = 0x004BE218, addend = 0x6 },
   { offset = 0x7FA, type = "DIR32", symbol = "?g_SoundPlayer@th095@@3VSoundPlayer@1@A", target = 0x004C4EE8 },
   { offset = 0x7FF, type = "REL32", symbol = "?PlaySoundByIdx@SoundPlayer@th095@@QAEXW4SoundIdx@2@H@Z", target = 0x00438F20 },
   { offset = 0x80A, type = "DIR32", symbol = "?g_SoundPlayer@th095@@3VSoundPlayer@1@A", target = 0x004C4EE8 },
@@ -20019,13 +20019,13 @@ relocations = [
   { offset = 0x93C, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0x954, type = "REL32", symbol = "?UpdateCursor@ResultScreen@th095@@QAEHH@Z", target = 0x00429AB0 },
   { offset = 0x968, type = "REL32", symbol = "?UpdatePhotoResultScreen@th095@@YIXPAUResultScreen@1@@Z", target = 0x004294C0 },
-  { offset = 0x974, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", target = 0x004BE218, addend = 0x6 },
+  { offset = 0x974, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A", target = 0x004BE218, addend = 0x6 },
   { offset = 0xA3B, type = "DIR32", symbol = "?g_SoundPlayer@th095@@3VSoundPlayer@1@A", target = 0x004C4EE8 },
   { offset = 0xA40, type = "REL32", symbol = "?PlaySoundByIdx@SoundPlayer@th095@@QAEXW4SoundIdx@2@H@Z", target = 0x00438F20 },
   { offset = 0xA62, type = "DIR32", symbol = "?g_AnmGameSpeed@th095@@3MA", target = 0x004BDED8 },
   { offset = 0xA79, type = "DIR32", symbol = "?g_ResultSaveData@th095@@3PAUResultSaveData@1@A", target = 0x004C4E78 },
   { offset = 0xA7E, type = "REL32", symbol = "?WriteBestShotData@ResultSaveData@th095@@QAE?AW4ZunResult@2@XZ", target = 0x00435910 },
-  { offset = 0xAB6, type = "DIR32", symbol = "$L75662", target = 0x00428577 },
+  { offset = 0xAB6, type = "DIR32", symbol = "$L75672", target = 0x00428577 },
   { offset = 0xAC7, type = "REL32", symbol = "?Push@ResultScreenReplayCursor@th095@@QAEXXZ", target = 0x0041B660 },
   { offset = 0xAEF, type = "REL32", symbol = "?LoadReplays@ResultScreen@th095@@QAE?AW4ZunResult@2@XZ", target = 0x0042A710 },
   { offset = 0xB2C, type = "DIR32", symbol = "?g_Supervisor@th095@@3USupervisor@1@A", target = 0x004C4670, addend = 0x40C },
@@ -20040,7 +20040,7 @@ relocations = [
   { offset = 0xB87, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0xB98, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0xBB0, type = "REL32", symbol = "?UpdateCursor@ResultScreen@th095@@QAEHH@Z", target = 0x00429AB0 },
-  { offset = 0xBC5, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", target = 0x004BE218, addend = 0x6 },
+  { offset = 0xBC5, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A", target = 0x004BE218, addend = 0x6 },
   { offset = 0xC4F, type = "DIR32", symbol = "?g_SoundPlayer@th095@@3VSoundPlayer@1@A", target = 0x004C4EE8 },
   { offset = 0xC54, type = "REL32", symbol = "?PlaySoundByIdx@SoundPlayer@th095@@QAEXW4SoundIdx@2@H@Z", target = 0x00438F20 },
   { offset = 0xC5F, type = "DIR32", symbol = "?g_SoundPlayer@th095@@3VSoundPlayer@1@A", target = 0x004C4EE8 },
@@ -20050,21 +20050,21 @@ relocations = [
   { offset = 0xCD7, type = "DIR32", symbol = "?g_Supervisor@th095@@3USupervisor@1@A", target = 0x004C4670, addend = 0x40C },
   { offset = 0xCE1, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
   { offset = 0xCF2, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
-  { offset = 0xD2C, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", target = 0x004BE218, addend = 0x6 },
-  { offset = 0xD3C, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", target = 0x004BE218, addend = 0x4 },
+  { offset = 0xD2C, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A", target = 0x004BE218, addend = 0x6 },
+  { offset = 0xD3C, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A", target = 0x004BE218, addend = 0x4 },
   { offset = 0xD77, type = "REL32", symbol = "?Move@ResultScreenReplayCursor@th095@@QAEHH@Z", target = 0x0041B760 },
-  { offset = 0xD83, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", target = 0x004BE218, addend = 0x6 },
-  { offset = 0xD93, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", target = 0x004BE218, addend = 0x4 },
+  { offset = 0xD83, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A", target = 0x004BE218, addend = 0x6 },
+  { offset = 0xD93, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A", target = 0x004BE218, addend = 0x4 },
   { offset = 0xDCE, type = "REL32", symbol = "?Move@ResultScreenReplayCursor@th095@@QAEHH@Z", target = 0x0041B760 },
   { offset = 0xE03, type = "DIR32", symbol = "?g_SoundPlayer@th095@@3VSoundPlayer@1@A", target = 0x004C4EE8 },
   { offset = 0xE08, type = "REL32", symbol = "?PlaySoundByIdx@SoundPlayer@th095@@QAEXW4SoundIdx@2@H@Z", target = 0x00438F20 },
-  { offset = 0xE14, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", target = 0x004BE218, addend = 0x6 },
+  { offset = 0xE14, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A", target = 0x004BE218, addend = 0x6 },
   { offset = 0xE2A, type = "DIR32", symbol = "?g_SoundPlayer@th095@@3VSoundPlayer@1@A", target = 0x004C4EE8 },
   { offset = 0xE2F, type = "REL32", symbol = "?PlaySoundByIdx@SoundPlayer@th095@@QAEXW4SoundIdx@2@H@Z", target = 0x00438F20 },
   { offset = 0xE76, type = "DIR32", symbol = "?g_ResultSaveData@th095@@3PAUResultSaveData@1@A", target = 0x004C4E78 },
   { offset = 0xEEA, type = "DIR32", symbol = "??_C@_08GGFKNFHG@?5?5?5?5?5?5?5?5?$AA@", target = 0x00496460 },
   { offset = 0xF9A, type = "REL32", symbol = "?Push@ResultScreenReplayCursor@th095@@QAEXXZ", target = 0x0041B660 },
-  { offset = 0xFAB, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", target = 0x004BE218, addend = 0x6 },
+  { offset = 0xFAB, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A", target = 0x004BE218, addend = 0x6 },
   { offset = 0xFC1, type = "DIR32", symbol = "?g_SoundPlayer@th095@@3VSoundPlayer@1@A", target = 0x004C4EE8 },
   { offset = 0xFC6, type = "REL32", symbol = "?PlaySoundByIdx@SoundPlayer@th095@@QAEXW4SoundIdx@2@H@Z", target = 0x00438F20 },
   { offset = 0xFCC, type = "DIR32", symbol = "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", target = 0x004BDEC8 },
@@ -20084,15 +20084,15 @@ relocations = [
   { offset = 0x123A, type = "DIR32", symbol = "?g_SceneGroupCounts@th095@@3PAHA", target = 0x004A5830 },
   { offset = 0x1243, type = "DIR32", symbol = "?g_SelectedScene@th095@@3PAUSceneDefinition@1@A", target = 0x004CA2F0 },
   { offset = 0x12AD, type = "REL32", symbol = "?PrepareBestShot@ResultScreen@th095@@QAEXXZ", target = 0x004292D0 },
-  { offset = 0x12E3, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", target = 0x004BE218, addend = 0x6 },
-  { offset = 0x12F3, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", target = 0x004BE218, addend = 0x4 },
-  { offset = 0x136C, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", target = 0x004BE218, addend = 0x6 },
-  { offset = 0x137C, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", target = 0x004BE218, addend = 0x4 },
-  { offset = 0x13F5, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", target = 0x004BE218, addend = 0x6 },
-  { offset = 0x1405, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", target = 0x004BE218, addend = 0x4 },
-  { offset = 0x148D, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", target = 0x004BE218, addend = 0x6 },
-  { offset = 0x149D, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", target = 0x004BE218, addend = 0x4 },
-  { offset = 0x1524, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", target = 0x004BE218, addend = 0x6 },
+  { offset = 0x12E3, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A", target = 0x004BE218, addend = 0x6 },
+  { offset = 0x12F3, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A", target = 0x004BE218, addend = 0x4 },
+  { offset = 0x136C, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A", target = 0x004BE218, addend = 0x6 },
+  { offset = 0x137C, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A", target = 0x004BE218, addend = 0x4 },
+  { offset = 0x13F5, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A", target = 0x004BE218, addend = 0x6 },
+  { offset = 0x1405, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A", target = 0x004BE218, addend = 0x4 },
+  { offset = 0x148D, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A", target = 0x004BE218, addend = 0x6 },
+  { offset = 0x149D, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A", target = 0x004BE218, addend = 0x4 },
+  { offset = 0x1524, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A", target = 0x004BE218, addend = 0x6 },
   { offset = 0x1549, type = "DIR32", symbol = "?g_SoundPlayer@th095@@3VSoundPlayer@1@A", target = 0x004C4EE8 },
   { offset = 0x154E, type = "REL32", symbol = "?PlaySoundByIdx@SoundPlayer@th095@@QAEXW4SoundIdx@2@H@Z", target = 0x00438F20 },
   { offset = 0x15B1, type = "DIR32", symbol = "?g_SoundPlayer@th095@@3VSoundPlayer@1@A", target = 0x004C4EE8 },
@@ -20100,7 +20100,7 @@ relocations = [
   { offset = 0x1648, type = "DIR32", symbol = "?g_SoundPlayer@th095@@3VSoundPlayer@1@A", target = 0x004C4EE8 },
   { offset = 0x164D, type = "REL32", symbol = "?PlaySoundByIdx@SoundPlayer@th095@@QAEXW4SoundIdx@2@H@Z", target = 0x00438F20 },
   { offset = 0x1671, type = "DIR32", symbol = "?g_ResultAlphabet@th095@@3PBDB", target = 0x004A441C },
-  { offset = 0x16D1, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", target = 0x004BE218, addend = 0x6 },
+  { offset = 0x16D1, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A", target = 0x004BE218, addend = 0x6 },
   { offset = 0x16E7, type = "DIR32", symbol = "?g_SoundPlayer@th095@@3VSoundPlayer@1@A", target = 0x004C4EE8 },
   { offset = 0x16EC, type = "REL32", symbol = "?PlaySoundByIdx@SoundPlayer@th095@@QAEXW4SoundIdx@2@H@Z", target = 0x00438F20 },
   { offset = 0x1785, type = "REL32", symbol = "?Pop@ResultScreenReplayCursor@th095@@QAEXXZ", target = 0x0041B6E0 },
@@ -20117,26 +20117,26 @@ relocations = [
   { offset = 0x1917, type = "REL32", symbol = "?ExecuteScript@AnmManager@th095@@SIHPAUAnmVm@2@@Z", target = 0x0043A600 },
   { offset = 0x1928, type = "REL32", symbol = "?ExecuteScript@AnmManager@th095@@SIHPAUAnmVm@2@@Z", target = 0x0043A600 },
   { offset = 0x1939, type = "REL32", symbol = "?ExecuteScript@AnmManager@th095@@SIHPAUAnmVm@2@@Z", target = 0x0043A600 },
-  { offset = 0x1947, type = "DIR32", symbol = "$L75245", target = 0x00426C29 },
-  { offset = 0x194B, type = "DIR32", symbol = "$L74000", target = 0x00426C9A },
-  { offset = 0x194F, type = "DIR32", symbol = "$L75311", target = 0x00426EF6 },
-  { offset = 0x1953, type = "DIR32", symbol = "$L74042", target = 0x004272F7 },
-  { offset = 0x1957, type = "DIR32", symbol = "$L75407", target = 0x00427418 },
-  { offset = 0x195B, type = "DIR32", symbol = "$L74065", target = 0x0042753B },
-  { offset = 0x195F, type = "DIR32", symbol = "$L75439", target = 0x00427639 },
-  { offset = 0x1963, type = "DIR32", symbol = "$L74089", target = 0x00427797 },
-  { offset = 0x1967, type = "DIR32", symbol = "$L75466", target = 0x0042785D },
-  { offset = 0x196B, type = "DIR32", symbol = "$L74089", target = 0x00427797 },
-  { offset = 0x196F, type = "DIR32", symbol = "$L75466", target = 0x0042785D },
-  { offset = 0x1973, type = "DIR32", symbol = "$L74021", target = 0x00426FD7 },
-  { offset = 0x1977, type = "DIR32", symbol = "$L75381", target = 0x00427233 },
-  { offset = 0x197B, type = "DIR32", symbol = "$L74106", target = 0x004278F1 },
-  { offset = 0x197F, type = "DIR32", symbol = "$L75580", target = 0x00427ECB },
-  { offset = 0x1983, type = "DIR32", symbol = "$L74144", target = 0x0042837E },
-  { offset = 0x1987, type = "DIR32", symbol = "$L74086", target = 0x00427726 },
-  { offset = 0x198B, type = "DIR32", symbol = "$L74087", target = 0x00427732 },
-  { offset = 0x198F, type = "DIR32", symbol = "$L74085", target = 0x0042771A },
-  { offset = 0x1993, type = "DIR32", symbol = "$L74084", target = 0x004276AA },
+  { offset = 0x1947, type = "DIR32", symbol = "$L75255", target = 0x00426C29 },
+  { offset = 0x194B, type = "DIR32", symbol = "$L74010", target = 0x00426C9A },
+  { offset = 0x194F, type = "DIR32", symbol = "$L75321", target = 0x00426EF6 },
+  { offset = 0x1953, type = "DIR32", symbol = "$L74052", target = 0x004272F7 },
+  { offset = 0x1957, type = "DIR32", symbol = "$L75417", target = 0x00427418 },
+  { offset = 0x195B, type = "DIR32", symbol = "$L74075", target = 0x0042753B },
+  { offset = 0x195F, type = "DIR32", symbol = "$L75449", target = 0x00427639 },
+  { offset = 0x1963, type = "DIR32", symbol = "$L74099", target = 0x00427797 },
+  { offset = 0x1967, type = "DIR32", symbol = "$L75476", target = 0x0042785D },
+  { offset = 0x196B, type = "DIR32", symbol = "$L74099", target = 0x00427797 },
+  { offset = 0x196F, type = "DIR32", symbol = "$L75476", target = 0x0042785D },
+  { offset = 0x1973, type = "DIR32", symbol = "$L74031", target = 0x00426FD7 },
+  { offset = 0x1977, type = "DIR32", symbol = "$L75391", target = 0x00427233 },
+  { offset = 0x197B, type = "DIR32", symbol = "$L74116", target = 0x004278F1 },
+  { offset = 0x197F, type = "DIR32", symbol = "$L75590", target = 0x00427ECB },
+  { offset = 0x1983, type = "DIR32", symbol = "$L74154", target = 0x0042837E },
+  { offset = 0x1987, type = "DIR32", symbol = "$L74096", target = 0x00427726 },
+  { offset = 0x198B, type = "DIR32", symbol = "$L74097", target = 0x00427732 },
+  { offset = 0x198F, type = "DIR32", symbol = "$L74095", target = 0x0042771A },
+  { offset = 0x1993, type = "DIR32", symbol = "$L74094", target = 0x004276AA },
 ]
 
 [units.background-run-stage-script]
@@ -20595,8 +20595,8 @@ relocations = [
   { offset = 0x1AFD, type = "DIR32", symbol = "?g_AnmManager@th095@@3PAUAnmManager@1@A", target = 0x004CA1B8 },
   { offset = 0x1B02, type = "REL32", symbol = "?SetInterrupt@FrontEndAnmManagerEmission@th095@@QAEXUSceneAnmVmId@2@H@Z", target = 0x00445170 },
   { offset = 0x1B1F, type = "REL32", symbol = "?RefreshSceneSelection@FrontEndController@th095@@QAEXH@Z", target = 0x0044BBD0 },
-  { offset = 0x1B2B, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", addend = 0x6, target = 0x004BE218 },
-  { offset = 0x1B7C, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", target = 0x004BE218 },
+  { offset = 0x1B2B, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A", addend = 0x6, target = 0x004BE218 },
+  { offset = 0x1B7C, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A", target = 0x004BE218 },
   { offset = 0x1BA5, type = "DIR32", symbol = "?g_AnmManager@th095@@3PAUAnmManager@1@A", target = 0x004CA1B8 },
   { offset = 0x1BAA, type = "REL32", symbol = "?GetVm@FrontEndAnmManagerEmission@th095@@QAEPAUAnmVm@2@USceneAnmVmId@2@@Z", target = 0x00445110 },
   { offset = 0x1BE4, type = "DIR32", symbol = "?g_AnmManager@th095@@3PAUAnmManager@1@A", target = 0x004CA1B8 },
@@ -20621,12 +20621,12 @@ relocations = [
   { offset = 0x1E59, type = "REL32", symbol = "?GetVm@SceneAnmVmId@th095@@QAEPAUAnmVm@2@XZ", target = 0x004452F0 },
   { offset = 0x1E88, type = "REL32", symbol = "?GetVm@SceneAnmVmId@th095@@QAEPAUAnmVm@2@XZ", target = 0x004452F0 },
   { offset = 0x1E9D, type = "REL32", symbol = "?GetVm@SceneAnmVmId@th095@@QAEPAUAnmVm@2@XZ", target = 0x004452F0 },
-  { offset = 0x1EE2, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", addend = 0x6, target = 0x004BE218 },
+  { offset = 0x1EE2, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A", addend = 0x6, target = 0x004BE218 },
   { offset = 0x1EFF, type = "DIR32", symbol = "?g_ResultSaveData@th095@@3PAUResultSaveData@1@A", target = 0x004C4E78 },
   { offset = 0x1F20, type = "DIR32", symbol = "?g_ResultSaveData@th095@@3PAUResultSaveData@1@A", target = 0x004C4E78 },
-  { offset = 0x1F8A, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", addend = 0x6, target = 0x004BE218 },
+  { offset = 0x1F8A, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A", addend = 0x6, target = 0x004BE218 },
   { offset = 0x1FA3, type = "REL32", symbol = "?Move@ResultScreenReplayCursor@th095@@QAEHH@Z", target = 0x0041B760 },
-  { offset = 0x1FB6, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", addend = 0x6, target = 0x004BE218 },
+  { offset = 0x1FB6, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A", addend = 0x6, target = 0x004BE218 },
   { offset = 0x1FCF, type = "REL32", symbol = "?Move@ResultScreenReplayCursor@th095@@QAEHH@Z", target = 0x0041B760 },
   { offset = 0x200C, type = "DIR32", symbol = "?g_SoundPlayer@th095@@3VSoundPlayer@1@A", target = 0x004C4EE8 },
   { offset = 0x2011, type = "REL32", symbol = "?PlaySoundByIdx@SoundPlayer@th095@@QAEXW4SoundIdx@2@H@Z", target = 0x00438F20 },
@@ -20720,11 +20720,11 @@ relocations = [
   { offset = 0x2A8B, type = "REL32", symbol = "?SetColor1Interpolation@AnmVm@th095@@QAEXHEII@Z", target = 0x00452D70 },
   { offset = 0x2AAC, type = "DIR32", symbol = "?g_ResultSaveData@th095@@3PAUResultSaveData@1@A", target = 0x004C4E78 },
   { offset = 0x2AB1, type = "REL32", symbol = "?IsSceneGroupUnlocked@ResultSaveData@th095@@QAEHH@Z", target = 0x004364F0 },
-  { offset = 0x2B04, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", addend = 0x6, target = 0x004BE218 },
-  { offset = 0x2B14, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", addend = 0x4, target = 0x004BE218 },
+  { offset = 0x2B04, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A", addend = 0x6, target = 0x004BE218 },
+  { offset = 0x2B14, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A", addend = 0x4, target = 0x004BE218 },
   { offset = 0x2B6B, type = "REL32", symbol = "?Move@ResultScreenReplayCursor@th095@@QAEHH@Z", target = 0x0041B760 },
-  { offset = 0x2B77, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", addend = 0x6, target = 0x004BE218 },
-  { offset = 0x2B87, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", addend = 0x4, target = 0x004BE218 },
+  { offset = 0x2B77, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A", addend = 0x6, target = 0x004BE218 },
+  { offset = 0x2B87, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A", addend = 0x4, target = 0x004BE218 },
   { offset = 0x2BDE, type = "REL32", symbol = "?Move@ResultScreenReplayCursor@th095@@QAEHH@Z", target = 0x0041B760 },
   { offset = 0x2C7D, type = "DIR32", symbol = "?g_SceneGroups@th095@@3PAPAUSceneDefinition@1@A", target = 0x004A5800 },
   { offset = 0x2C83, type = "DIR32", symbol = "?g_SelectedScene@th095@@3PAUSceneDefinition@1@A", target = 0x004CA2F0 },
@@ -20763,7 +20763,7 @@ relocations = [
   { offset = 0x2F9C, type = "REL32", symbol = "?SetInterrupt@FrontEndAnmManagerEmission@th095@@QAEXUSceneAnmVmId@2@H@Z", target = 0x00445170 },
   { offset = 0x2FA7, type = "REL32", symbol = "?UpdateSelectedSceneDetails@FrontEndController@th095@@QAEXXZ", target = 0x0044C670 },
   { offset = 0x2FDA, type = "DIR32", symbol = "?g_ResultSaveData@th095@@3PAUResultSaveData@1@A", target = 0x004C4E78 },
-  { offset = 0x2FF6, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", addend = 0x6, target = 0x004BE218 },
+  { offset = 0x2FF6, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A", addend = 0x6, target = 0x004BE218 },
   { offset = 0x300C, type = "DIR32", symbol = "?g_SoundPlayer@th095@@3VSoundPlayer@1@A", target = 0x004C4EE8 },
   { offset = 0x3011, type = "REL32", symbol = "?PlaySoundByIdx@SoundPlayer@th095@@QAEXW4SoundIdx@2@H@Z", target = 0x00438F20 },
   { offset = 0x3064, type = "DIR32", symbol = "?g_SceneGroups@th095@@3PAPAUSceneDefinition@1@A", target = 0x004A5800 },
@@ -20836,7 +20836,7 @@ relocations = [
   { offset = 0x355E, type = "REL32", symbol = "?SetInterrupt@FrontEndAnmManagerEmission@th095@@QAEXUSceneAnmVmId@2@H@Z", target = 0x00445170 },
   { offset = 0x357C, type = "DIR32", symbol = "?g_AnmManager@th095@@3PAUAnmManager@1@A", target = 0x004CA1B8 },
   { offset = 0x3581, type = "REL32", symbol = "?SetInterrupt@FrontEndAnmManagerEmission@th095@@QAEXUSceneAnmVmId@2@H@Z", target = 0x00445170 },
-  { offset = 0x35B3, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", addend = 0x6, target = 0x004BE218 },
+  { offset = 0x35B3, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A", addend = 0x6, target = 0x004BE218 },
   { offset = 0x362E, type = "DIR32", symbol = "?g_SceneGroups@th095@@3PAPAUSceneDefinition@1@A", target = 0x004A5800 },
   { offset = 0x3634, type = "DIR32", symbol = "?g_SelectedScene@th095@@3PAUSceneDefinition@1@A", target = 0x004CA2F0 },
   { offset = 0x3642, type = "REL32", symbol = "?Pop@ResultScreenReplayCursor@th095@@QAEXXZ", target = 0x0041B6E0 },
@@ -21122,7 +21122,7 @@ target_address = 0x00430AB0
 size = 0x1C67
 compare_size = 0x1C7B
 relocations = [
-  { offset = 0x33, type = "DIR32", symbol = "$L75701", target = 0x00432717 },
+  { offset = 0x33, type = "DIR32", symbol = "$L75711", target = 0x00432717 },
   { offset = 0x50, type = "DIR32", symbol = "?g_PhotoEnemyManager@th095@@3PAUPhotoEnemyManager@1@A", target = 0x004BDDC0 },
   { offset = 0x5E, type = "DIR32", symbol = "?g_PhotoPlayer@th095@@3PAUPhotoPlayer@1@A", target = 0x004C4E70 },
   { offset = 0x8B, type = "DIR32", symbol = "__real@42800000", target = 0x00495454 },
@@ -21200,17 +21200,17 @@ relocations = [
   { offset = 0x1018, type = "DIR32", symbol = "?g_AnmManager@th095@@3PAUAnmManager@1@A", target = 0x004CA1B8 },
   { offset = 0x101D, type = "REL32", symbol = "?SetInterrupt@AnmManager@th095@@QAEXUAnmVmId@2@H@Z", target = 0x00445170 },
   { offset = 0x1082, type = "REL32", symbol = "?GetVm@AnmVmId@th095@@QAEPAUAnmVm@2@XZ", target = 0x004452F0 },
-  { offset = 0x10AF, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", target = 0x004BE218, addend = 0x32 },
-  { offset = 0x10D6, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", target = 0x004BE218, addend = 0x2C },
-  { offset = 0x10FD, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", target = 0x004BE218, addend = 0x2C },
-  { offset = 0x1112, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", target = 0x004BE218, addend = 0x2C },
+  { offset = 0x10AF, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A", target = 0x004BE218, addend = 0x32 },
+  { offset = 0x10D6, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A", target = 0x004BE218, addend = 0x2C },
+  { offset = 0x10FD, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A", target = 0x004BE218, addend = 0x2C },
+  { offset = 0x1112, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A", target = 0x004BE218, addend = 0x2C },
   { offset = 0x1154, type = "DIR32", symbol = "__real@3f800000", target = 0x004952BC },
-  { offset = 0x116B, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", target = 0x004BE218, addend = 0x2C },
-  { offset = 0x1180, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", target = 0x004BE218, addend = 0x2C },
-  { offset = 0x11B3, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", target = 0x004BE218, addend = 0x32 },
+  { offset = 0x116B, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A", target = 0x004BE218, addend = 0x2C },
+  { offset = 0x1180, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A", target = 0x004BE218, addend = 0x2C },
+  { offset = 0x11B3, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A", target = 0x004BE218, addend = 0x32 },
   { offset = 0x11C7, type = "REL32", symbol = "?BeginCapture@PhotoCameraState@th095@@QAEXXZ", target = 0x00432730 },
   { offset = 0x11F7, type = "REL32", symbol = "?UpdateViewfinder@PhotoCameraState@th095@@QAEXXZ", target = 0x004328C0 },
-  { offset = 0x1203, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlotView@1@A", target = 0x004BE218, addend = 0x2C },
+  { offset = 0x1203, type = "DIR32", symbol = "?g_ControllerInputSlots@th095@@3PAUControllerInputSlot@1@A", target = 0x004BE218, addend = 0x2C },
   { offset = 0x1217, type = "REL32", symbol = "?TakePhoto@PhotoCameraState@th095@@QAEIXZ", target = 0x00432D10 },
   { offset = 0x1244, type = "DIR32", symbol = "__real@3cc30c31", target = 0x00496700 },
   { offset = 0x1262, type = "DIR32", symbol = "__real@00000000", target = 0x004A05C4 },
@@ -21336,11 +21336,11 @@ relocations = [
   { offset = 0x1C3D, type = "REL32", symbol = "?ExecuteScript@AnmManager@th095@@SIHPAUAnmVm@2@@Z", target = 0x0043A600 },
   { offset = 0x1C4E, type = "REL32", symbol = "?Tick@ZunTimer@th095@@QAEHXZ", target = 0x0041B8A0 },
   { offset = 0x1C5F, type = "REL32", symbol = "?Tick@ZunTimer@th095@@QAEHXZ", target = 0x0041B8A0 },
-  { offset = 0x1C67, type = "DIR32", symbol = "$L74496", target = 0x00430AE7 },
-  { offset = 0x1C6B, type = "DIR32", symbol = "$L74580", target = 0x00431CA0 },
-  { offset = 0x1C6F, type = "DIR32", symbol = "$L74606", target = 0x00432162 },
-  { offset = 0x1C73, type = "DIR32", symbol = "$L75622", target = 0x00432343 },
-  { offset = 0x1C77, type = "DIR32", symbol = "$L74625", target = 0x0043236A },
+  { offset = 0x1C67, type = "DIR32", symbol = "$L74506", target = 0x00430AE7 },
+  { offset = 0x1C6B, type = "DIR32", symbol = "$L74590", target = 0x00431CA0 },
+  { offset = 0x1C6F, type = "DIR32", symbol = "$L74616", target = 0x00432162 },
+  { offset = 0x1C73, type = "DIR32", symbol = "$L75632", target = 0x00432343 },
+  { offset = 0x1C77, type = "DIR32", symbol = "$L74635", target = 0x0043236A },
 ]
 
 [units.scene-best-shot-load]

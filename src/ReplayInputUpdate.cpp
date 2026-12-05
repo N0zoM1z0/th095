@@ -4,7 +4,7 @@ namespace th095
 {
 
 // FUNCTION: TH095 0x004353B0.
-void ControllerInputSlotView::UpdateReplayHistory()
+void ControllerInputSlot::UpdateReplayHistory()
 {
     struct UpdateLocals
     {

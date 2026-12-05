@@ -203,7 +203,7 @@ th095::TextRenderBuffer::TryAllocateBuffer,0x0041BF90,function
 th095::TextRenderBuffer::GetFormatInfo,0x0041C180,function
 th095::TextRenderer::CreateTextBuffer,0x0041C780,function
 th095::TextRenderer::ReleaseTextBuffer,0x0041C8A0,function
-th095::ControllerInputSlotView::ControllerInputSlotView,0x0041BC00,function
+th095::ControllerInputSlot::ControllerInputSlot,0x0041BC00,function
 th095::TextRenderBuffer::TextRenderBuffer,0x0041BDD0,function
 th095::TextRenderBuffer::~TextRenderBuffer,0x0041BE40,function
 th095::ChainElem::ChainElem,0x00418900,function
@@ -617,7 +617,7 @@ th095::PhotoStage::Destroy,0x0042AD00,function
 th095::PhotoStage::OnDraw,0x0042C410,function
 th095::LoadPhotoAnm,0x0042AA90,function
 th095::ReadResultHelpLine,0x0041B920,function
-th095::ControllerInputSlotView::UpdateReplayHistory,0x004353B0,function
+th095::ControllerInputSlot::UpdateReplayHistory,0x004353B0,function
 th095::ScreenEffect::Clear,0x00436760,function
 th095::ScreenEffect::SetViewport,0x00436820,function
 th095::ScreenEffect::CalcFadeIn,0x004368A0,function
