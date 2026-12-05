@@ -1065,14 +1065,14 @@ loop:
 #define msg restartCommandProcessingLocal05
 #define looped averagedPanLocal12
 #define lpThreadParameterCopy iLocal11
-#define waitObj commandCursorLocal02
+#define waitResult commandCursorLocal02
 #define res soundIndexLocal01
 #define stopped jLocal00
-#pragma var_order(msg, looped, lpThreadParameterCopy, waitObj, res, stopped)
+#pragma var_order(msg, looped, lpThreadParameterCopy, waitResult, res, stopped)
 DWORD WINAPI SoundPlayer::BGMPlayerThread(LPVOID lpThreadParameter)
 {
     HRESULT res;
-    DWORD waitObj;
+    DWORD waitResult;
     u32 looped;
     LPVOID lpThreadParameterCopy;
     u32 stopped;
@@ -1083,14 +1083,14 @@ DWORD WINAPI SoundPlayer::BGMPlayerThread(LPVOID lpThreadParameter)
     looped = true;
     while (!stopped)
     {
-        waitObj = MsgWaitForMultipleObjects(1, &g_SoundPlayer.bgmUpdateEvent, FALSE, INFINITE, QS_ALLEVENTS);
+        waitResult = MsgWaitForMultipleObjects(1, &g_SoundPlayer.bgmUpdateEvent, FALSE, INFINITE, QS_ALLEVENTS);
         if (g_SoundPlayer.bgm == NULL)
         {
             stopped = true;
         }
-        switch (waitObj)
+        switch (waitResult)
         {
-        case 0:
+        case WAIT_OBJECT_0:
             if (g_SoundPlayer.bgm != NULL && g_SoundPlayer.bgm->m_bIsPlaying)
             {
                 g_SoundPlayer.bgm->m_bIsLocked = TRUE;
@@ -1098,7 +1098,7 @@ DWORD WINAPI SoundPlayer::BGMPlayerThread(LPVOID lpThreadParameter)
                 g_SoundPlayer.bgm->m_bIsLocked = FALSE;
             }
             break;
-        case 1:
+        case WAIT_OBJECT_0 + 1: // Messages follow the single BGM event.
             while (PeekMessageA(&msg, NULL, 0, 0, PM_REMOVE) != 0)
             {
                 if (msg.message == WM_QUIT)
@@ -1115,7 +1115,7 @@ DWORD WINAPI SoundPlayer::BGMPlayerThread(LPVOID lpThreadParameter)
 #undef msg
 #undef looped
 #undef lpThreadParameterCopy
-#undef waitObj
+#undef waitResult
 #undef res
 #undef stopped
 

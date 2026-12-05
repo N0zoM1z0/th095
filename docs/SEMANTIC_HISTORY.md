@@ -22602,3 +22602,15 @@ All nine Controller and Options units passed, with no ledger changes.
 Both VC7.1 links and the Clang relink retained all mapped sections. Retail
 and the three links agreed on the binding defaults, 36 remap cases and four
 commit buttons. Evidence: `.analysis/options-binding-rows/`.
+
+### SEM-630 — distinguish BGM notification events from queued messages
+
+The BGM worker waits on one notification event. `WAIT_OBJECT_0` handles
+playback progress; `WAIT_OBJECT_0 + 1` drains the message queue. The
+worker's exit and unhandled wait paths are unchanged.
+
+All 27 SoundPlayer units passed (9,720 bytes and 277 relocations). One
+compiler-local label changed spelling, not destination. Both VC7.1 links
+and the Clang relink retained their mapped sections. Retail and all three
+links agreed on six event, message and exit cases. Evidence:
+`.analysis/bgm-notification-waits/`.
