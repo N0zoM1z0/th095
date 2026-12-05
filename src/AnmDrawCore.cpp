@@ -228,28 +228,36 @@ ZunResult AnmManager::DrawInner(AnmVm *vm, i32 flags)
         // so this preserves source-family provenance rather than copying target
         // bytes. Do not generalize this exception beyond this function.
         // Non-MSVC/non-x86 builds use the equivalent C++ path below.
+        // Derive the same operands from the C++ layout: Clang's MASM parser
+        // cannot resolve nested fields on an indexed array symbol.
+        enum
+        {
+            AnmQuadVertexStride = sizeof(AnmVertex),
+            AnmQuadPositionX = offsetof(AnmVertex, position) + offsetof(Float3, x),
+            AnmQuadPositionY = offsetof(AnmVertex, position) + offsetof(Float3, y),
+        };
         __asm
         {
-            fld g_AnmTexturedVertices[0 * TYPE g_AnmTexturedVertices].position.x
+            fld dword ptr g_AnmTexturedVertices[0 * AnmQuadVertexStride + AnmQuadPositionX]
             frndint
             fsub g_AnmHalfPixel
-            fld g_AnmTexturedVertices[1 * TYPE g_AnmTexturedVertices].position.x
+            fld dword ptr g_AnmTexturedVertices[1 * AnmQuadVertexStride + AnmQuadPositionX]
             frndint
             fsub g_AnmHalfPixel
-            fld g_AnmTexturedVertices[0 * TYPE g_AnmTexturedVertices].position.y
+            fld dword ptr g_AnmTexturedVertices[0 * AnmQuadVertexStride + AnmQuadPositionY]
             frndint
             fsub g_AnmHalfPixel
-            fld g_AnmTexturedVertices[2 * TYPE g_AnmTexturedVertices].position.y
+            fld dword ptr g_AnmTexturedVertices[2 * AnmQuadVertexStride + AnmQuadPositionY]
             frndint
             fsub g_AnmHalfPixel
-            fst g_AnmTexturedVertices[2 * TYPE g_AnmTexturedVertices].position.y
-            fstp g_AnmTexturedVertices[3 * TYPE g_AnmTexturedVertices].position.y
-            fst g_AnmTexturedVertices[0 * TYPE g_AnmTexturedVertices].position.y
-            fstp g_AnmTexturedVertices[1 * TYPE g_AnmTexturedVertices].position.y
-            fst g_AnmTexturedVertices[1 * TYPE g_AnmTexturedVertices].position.x
-            fstp g_AnmTexturedVertices[3 * TYPE g_AnmTexturedVertices].position.x
-            fst g_AnmTexturedVertices[0 * TYPE g_AnmTexturedVertices].position.x
-            fstp g_AnmTexturedVertices[2 * TYPE g_AnmTexturedVertices].position.x
+            fst dword ptr g_AnmTexturedVertices[2 * AnmQuadVertexStride + AnmQuadPositionY]
+            fstp dword ptr g_AnmTexturedVertices[3 * AnmQuadVertexStride + AnmQuadPositionY]
+            fst dword ptr g_AnmTexturedVertices[0 * AnmQuadVertexStride + AnmQuadPositionY]
+            fstp dword ptr g_AnmTexturedVertices[1 * AnmQuadVertexStride + AnmQuadPositionY]
+            fst dword ptr g_AnmTexturedVertices[1 * AnmQuadVertexStride + AnmQuadPositionX]
+            fstp dword ptr g_AnmTexturedVertices[3 * AnmQuadVertexStride + AnmQuadPositionX]
+            fst dword ptr g_AnmTexturedVertices[0 * AnmQuadVertexStride + AnmQuadPositionX]
+            fstp dword ptr g_AnmTexturedVertices[2 * AnmQuadVertexStride + AnmQuadPositionX]
         }
 #else
         triangleX1 = RoundAnmCoordinateToNearestEven(

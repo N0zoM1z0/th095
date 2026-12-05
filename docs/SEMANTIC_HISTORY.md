@@ -22354,4 +22354,15 @@ and 162 references changed spelling without changing their destinations;
 mapped sections. Retail and both links agreed on all three factories, seven
 handle sequences, 384 charge cases and 20 draw/lookup cases. Six MinGW i686
 objects confirmed the canonical factory bindings; the focus-effect alias
-remains a modern linker boundary. Evidence: `.analysis/anm-factory-value/`.
+remains a MinGW linker boundary. Evidence: `.analysis/anm-factory-value/`.
+
+### SEM-616 — derive the DrawInner x87 operands from the vertex layout
+
+Clang 18's MASM parser rejects the nested field on an indexed array symbol.
+The existing `DrawInner` exception now uses the C++ vertex stride and X/Y
+offsets for its twelve memory operands. It still executes the same four
+rounds and eight stores; no other assembly or fallback changed. All 18
+strict units passed, and both normal links preserved every mapped section.
+Clang's i686 MSVC frontend compiled the real translation unit with the same
+instruction sequence. Evidence: `.analysis/anm-draw-masm-operands/` and
+`.analysis/modern-msvc-abi/`.
