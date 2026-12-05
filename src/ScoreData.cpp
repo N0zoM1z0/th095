@@ -21,7 +21,7 @@ struct ScoreWriteLocals
 {
     i32 bufferCapacity;
     u8 unknown004[8];
-    ResultScoreEntryView *scoreEntry;
+    SceneScoreRecord *scoreEntry;
     u8 *rawCopyStart;
     u8 *compressedData;
     u32 scoreIndex;
@@ -66,9 +66,9 @@ ZunResult ResultSaveData::WriteBestShotData()
 
             locals.scoreEntry =
                 &this->scoreEntries[locals.pendingBestShotIndex];
-            locals.scoreEntry->magic = SCENE_SCORE_RECORD_MAGIC;
-            locals.scoreEntry->version = SCENE_SCORE_RECORD_VERSION;
-            locals.scoreEntry->size = sizeof(ResultScoreEntryView);
+            locals.scoreEntry->recordHeader.magic = SCENE_SCORE_RECORD_MAGIC;
+            locals.scoreEntry->recordHeader.version = SCENE_SCORE_RECORD_VERSION;
+            locals.scoreEntry->recordHeader.size = sizeof(SceneScoreRecord);
             this->scoreEntries[locals.pendingBestShotIndex]
                 .bestShotChecksum =
                 CalculateAlignedChecksum(
@@ -137,19 +137,20 @@ ZunResult ResultSaveData::WriteBestShotData()
          locals.scoreIndex < ARRAY_SIZE(this->scoreEntries);
          locals.scoreIndex++)
     {
-        if (this->scoreEntries[locals.scoreIndex].magic == SCENE_SCORE_RECORD_MAGIC)
+        if (this->scoreEntries[locals.scoreIndex].recordHeader.magic ==
+            SCENE_SCORE_RECORD_MAGIC)
         {
             this->scoreEntries[locals.scoreIndex].index = locals.scoreIndex;
-            this->scoreEntries[locals.scoreIndex].checksum = 0;
-            this->scoreEntries[locals.scoreIndex].checksum =
+            this->scoreEntries[locals.scoreIndex].recordHeader.checksum = 0;
+            this->scoreEntries[locals.scoreIndex].recordHeader.checksum =
                 CalculateAlignedChecksum(
                     reinterpret_cast<i32 *>(
                         &this->scoreEntries[locals.scoreIndex]),
-                    sizeof(ResultScoreEntryView));
+                    sizeof(SceneScoreRecord));
             memcpy(locals.rawBuffer + locals.outputOffset,
                    &this->scoreEntries[locals.scoreIndex],
-                   sizeof(ResultScoreEntryView));
-            locals.outputOffset += sizeof(ResultScoreEntryView);
+                   sizeof(SceneScoreRecord));
+            locals.outputOffset += sizeof(SceneScoreRecord);
         }
     }
 

@@ -69,7 +69,7 @@ ResultSaveData::~ResultSaveData()
 }
 
 // FUNCTION: TH095 0x00435500.
-void ScoreProfileView::Initialize()
+void ScoreProfileRecord::Initialize()
 {
     this->recordHeader.magic = SCORE_PROFILE_RECORD_MAGIC;
     this->recordHeader.version = SCORE_PROFILE_RECORD_VERSION;

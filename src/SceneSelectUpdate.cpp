@@ -210,7 +210,7 @@ static __forceinline void SceneSelectCreateVmAt(FrontEndController *view, i32 vm
     view->vmIds[vmIndex] = FRONT_END_ANM_LOADED(view->sceneAnm)->CreateVm(vmIndex, 7);
 }
 
-static __forceinline ResultScoreEntryFlagBits *SceneSelectScoreFlagsAt(
+static __forceinline SceneScoreRecordFlagBits *SceneSelectScoreFlagsAt(
     ResultSaveData *saveData, i32 scoreIndex)
 {
     return &saveData->scoreEntries[scoreIndex].flagBits;
@@ -814,7 +814,8 @@ ChainCallbackResult FrontEndController::UpdateSceneSelect()
     }
 
     if (SceneInputAnd(g_ControllerInputSlots[0].pressed, TH_BUTTON_L) != 0 &&
-        g_ResultSaveData->scoreEntries[this->selectedScoreEntryIndex].magic != 0)
+        g_ResultSaveData->scoreEntries[this->selectedScoreEntryIndex]
+                .recordHeader.magic != 0)
     {
         SceneSelectScoreFlagsAt(g_ResultSaveData, this->selectedScoreEntryIndex)
             ->bestShotLocked ^= 1;

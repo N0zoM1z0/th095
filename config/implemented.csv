@@ -626,7 +626,7 @@ th095::ScreenEffect::DrawArcadeFade
 th095::ScreenEffect::DrawArcadePulse
 th095::ResultSaveData::ResultSaveData
 th095::ResultSaveData::~ResultSaveData
-th095::ScoreProfileView::Initialize
+th095::ScoreProfileRecord::Initialize
 th095::InitializeScoreData
 th095::ReleaseScoreData
 th095::PbgArchive::PbgArchive

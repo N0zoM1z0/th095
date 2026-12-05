@@ -67,7 +67,7 @@ static __forceinline void PhotoStageInterruptCurrentEntryPhase(
         *reinterpret_cast<AnmVmId *>(&state->capture.entryVms[entryIndex]), 1);
 }
 
-static inline ResultScoreEntryView *GetPhotoStageScoreEntry(i32 index)
+static inline SceneScoreRecord *GetPhotoStageScoreEntry(i32 index)
 {
     return &g_ResultSaveData->scoreEntries[index];
 }

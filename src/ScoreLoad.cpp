@@ -16,7 +16,7 @@ i32 ResultSaveData::ParseScoreFile()
         size_t allocationSize;
         size_t headerSize;
         void *ownedFile;
-        ScoreRecordHeaderView *cursor;
+        ScoreRecordHeader *cursor;
         i32 remaining;
         u8 *compressedInput;
     } locals;
@@ -61,7 +61,7 @@ initializeScoreFile:
                        this->decompressedData, this->fileHeader->uncompressedSize);
 
         locals.remaining = this->fileHeader->uncompressedSize;
-        locals.cursor = reinterpret_cast<ScoreRecordHeaderView *>(
+        locals.cursor = reinterpret_cast<ScoreRecordHeader *>(
             this->decompressedData);
         while (locals.remaining > 0)
         {
@@ -71,13 +71,13 @@ initializeScoreFile:
                 {
                     if (CalculateAlignedChecksum(
                             reinterpret_cast<i32 *>(locals.cursor),
-                            sizeof(ResultScoreEntryView)) -
+                            sizeof(SceneScoreRecord)) -
                             locals.cursor->checksum == locals.cursor->checksum)
                     {
                         this->scoreEntries[
-                            reinterpret_cast<ResultScoreEntryView *>(
+                            reinterpret_cast<SceneScoreRecord *>(
                                 locals.cursor)->index] =
-                            *reinterpret_cast<ResultScoreEntryView *>(
+                            *reinterpret_cast<SceneScoreRecord *>(
                                 locals.cursor);
                     }
                 }
@@ -88,11 +88,11 @@ initializeScoreFile:
                 {
                     if (CalculateAlignedChecksum(
                             reinterpret_cast<i32 *>(locals.cursor),
-                            sizeof(ScoreProfileView)) -
+                            sizeof(ScoreProfileRecord)) -
                             locals.cursor->checksum == locals.cursor->checksum)
                     {
                         this->profile =
-                            *reinterpret_cast<ScoreProfileView *>(locals.cursor);
+                            *reinterpret_cast<ScoreProfileRecord *>(locals.cursor);
                     }
                 }
             }
@@ -108,7 +108,7 @@ initializeScoreFile:
                 utils::DebugPrint("error ScoreFile Data Error\n");
                 goto initializeScoreFile;
             }
-            locals.cursor = reinterpret_cast<ScoreRecordHeaderView *>(
+            locals.cursor = reinterpret_cast<ScoreRecordHeader *>(
                 reinterpret_cast<u8 *>(locals.cursor) + locals.cursor->size);
         }
     }

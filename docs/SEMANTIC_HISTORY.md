@@ -21872,3 +21872,21 @@ All six PhotoStage exact units passed. Both normal links preserve code and
 writable data. Retail and both links agree on 124 display-builder cases,
 covering all twenty score flag bits individually, both entry modes, and
 all six digit positions. Evidence: `.analysis/photo-stage-digit-position/`.
+
+### SEM-586 — separate score records from the save owner
+
+`ScoreRecords.hpp` declares the pointer-free file header and the complete
+SC and ST records. `SceneScoreRecord` and `ScoreProfileRecord` embed the
+same 0x0C header at byte zero. `ResultSaveData` still owns the file and
+unpacked stream, and embeds the 0x60 scene records and 0x458 profile.
+The record copies, checksum extents and stream-size reads are unchanged.
+The ST label cursors for groups 8–10 share the first three bytes of the RNG
+fill; replay label selection reads both lines before advancing that byte.
+
+All 148 exact units in the 22-source closure passed, with 78 private labels
+checked at their previous destinations. Both normal links preserve code,
+writable data and the exact constructor call destination. The real codec
+round trips, header and mixed-record cases, Best Shot cases, 66 replay
+label cases and nine SC publications match retail. A native UBSan probe
+checks the record widths, trivial copies and the overlapping bytes.
+Evidence: `.analysis/score-records/`.

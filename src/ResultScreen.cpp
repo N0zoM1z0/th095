@@ -496,12 +496,12 @@ void __fastcall InitializePhotoResultScreen(ResultScreen *resultScreen)
             resultScreen->vms[13].color1.color = 0x80000000;
         }
 
-        ResultScoreEntryView *scoreEntry =
+        SceneScoreRecord *scoreEntry =
             &g_ResultSaveData
                  ->scoreEntries[g_ActivePhotoGameTask->bestShotIndex];
-        scoreEntry->magic = SCENE_SCORE_RECORD_MAGIC;
-        scoreEntry->version = SCENE_SCORE_RECORD_VERSION;
-        scoreEntry->size = sizeof(ResultScoreEntryView);
+        scoreEntry->recordHeader.magic = SCENE_SCORE_RECORD_MAGIC;
+        scoreEntry->recordHeader.version = SCENE_SCORE_RECORD_VERSION;
+        scoreEntry->recordHeader.size = sizeof(SceneScoreRecord);
         scoreEntry->index = g_ActivePhotoGameTask->bestShotIndex;
         scoreEntry->flags |= 1;
         if (scoreEntry->score < g_ActivePhotoGameTask->score)
