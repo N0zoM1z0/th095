@@ -23443,3 +23443,22 @@ the same 22 sources. Each image ran 12 full score/profile round trips with
 the real RNG, codec and checksum, plus rewrites of three recorded saves
 with their original and alternate writer stamps. The rewritten bytes
 agree across images. Evidence: `.analysis/score-container-stamp/`.
+
+### SEM-662 — Name the replay FPS sampling and display rules
+
+`ProcessFrame @ 0x00434830` steps the six-byte input stream every frame
+and the separate FPS stream every 30 replay indices, starting at zero.
+Recording allocates `0x11940` FPS bytes, adds 0.5 before truncation, and
+saturates at 255. Playback holds the last sample between reads. Its
+`DrawFps @ 0x004349D0` uses two tints below 30 and 50, white otherwise,
+and resets the shared ASCII color to white after drawing. The load gate
+suppresses both Chain callbacks; this does not tie the replay index to the
+stage clock.
+
+The 12 affected strict units compared 4,351 bytes and 153 relocations
+without ledger changes. Both normal links retained their mapped
+non-resource sections, and Clang rebuilt one source. Retail, both links,
+and Clang each passed 330 input/FPS cases, 48 overlay cases, and two
+load/resume cases. VC7.1 gave named floating constants their own COFF
+storage; integral thresholds preserve the existing pooled literals.
+Evidence: `.analysis/replay-fps-sampling/`.

@@ -1,11 +1,11 @@
 # TH095 reconstruction handoff
 
 Continue on `semantic-readable`. The latest accepted source batch is
-[SEM-661](SEMANTIC_HISTORY.md#sem-661--separate-the-score-container-version-from-the-writer-stamp).
-Score files now distinguish container version 2 from the unchecked writer
-stamp at `+0x0C`. Affected exact units, both links, and four-image score
-round trips passed. The preceding [replay batch](SEMANTIC_HISTORY.md#sem-660--name-both-replay-payload-transforms)
-verified the separate inner and outer codec passes on three recorded tapes.
+[SEM-662](SEMANTIC_HISTORY.md#sem-662--name-the-replay-fps-sampling-and-display-rules).
+Replay now names its FPS sampling interval, saturation and display cutoffs.
+Affected exact units, both links, Clang and four-image stream/overlay checks
+passed. [SEM-661](SEMANTIC_HISTORY.md#sem-661--separate-the-score-container-version-from-the-writer-stamp)
+verified the score container version and separate writer stamp.
 
 Use only Japanese TH095 v1.02a at `resources/th095.exe`, pinned by
 `config/target.toml`, and [Factory's runtime](SHARED_TOOLS.md) with VC7.1
@@ -66,8 +66,8 @@ consumers. Get live coverage from
 ## Retained local inputs
 
 - Current normal PE/map pairs:
-  `build/position-independence/score-container-stamp/{regular,reordered}/`.
-  `.analysis/score-container-stamp/check.py` layers changed objects over
+  `build/position-independence/replay-fps-sampling/{regular,reordered}/`.
+  `.analysis/replay-fps-sampling/check.py` layers changed objects over
   the accepted checkpoints. A bare base `build-whole.py --link-only` does
   not apply those layers. If caches are absent, build a fresh normal object
   set under the caps. The current Clang PE/map is in `build/modern-win32/`.

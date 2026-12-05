@@ -11,6 +11,7 @@
 #include "Rng.hpp"
 #include "SceneData.hpp"
 #include "SupervisorRuntime.hpp"
+#include "ZunColor.hpp"
 #include "ZunMath.hpp"
 
 #include <stdlib.h>
@@ -45,6 +46,18 @@ enum
     REPLAY_PAYLOAD_OUTER_XOR_STEP = 0xe1,
     REPLAY_PAYLOAD_OUTER_CHUNK_SIZE = 0x400
 };
+
+enum
+{
+    REPLAY_RECORDING_FPS_ALLOCATION_SIZE = 0x11940,
+    REPLAY_FPS_SAMPLE_INTERVAL = 30,
+    REPLAY_FPS_SAMPLE_MAX = 0xff,
+    REPLAY_FPS_DISPLAY_LOW_CUTOFF = 30,
+    REPLAY_FPS_DISPLAY_NORMAL_CUTOFF = 50
+};
+
+static const D3DCOLOR REPLAY_FPS_DISPLAY_LOW_COLOR = 0xff5050ff;
+static const D3DCOLOR REPLAY_FPS_DISPLAY_MID_COLOR = 0xffa0a0ff;
 
 struct ReplayInitializeScratch
 {
@@ -101,12 +114,12 @@ ZunResult ReplayManager::Initialize(i32 mode, char *path)
         this->ownedFileHeader = (ReplayFileHeader *)malloc(scratch.headerSize);
         scratch.inputSize = REPLAY_RECORDING_INPUT_ALLOCATION_SIZE;
         this->ownedInputData = (ReplayInputData *)malloc(scratch.inputSize);
-        scratch.fpsSize = 0x11940;
+        scratch.fpsSize = REPLAY_RECORDING_FPS_ALLOCATION_SIZE;
         this->fpsStreamBase = (u8 *)malloc(scratch.fpsSize);
 
         memset(this->ownedFileHeader, 0, sizeof(ReplayFileHeader));
         memset(this->ownedInputData, 0, REPLAY_RECORDING_INPUT_ALLOCATION_SIZE);
-        memset(this->fpsStreamBase, 0, 0x11940);
+        memset(this->fpsStreamBase, 0, REPLAY_RECORDING_FPS_ALLOCATION_SIZE);
 
         this->ownedFileHeader->magic = REPLAY_FILE_MAGIC;
         this->ownedFileHeader->version = REPLAY_FILE_FORMAT_VERSION;
@@ -443,14 +456,16 @@ ChainCallbackResult ReplayManager::DrawFps()
     if (this->mode == REPLAY_MANAGER_PLAYBACK)
     {
         g_AsciiManager.SetColor(
-            (f32)this->replayFps < 30.0f
-                ? 0xff5050ff
-                : ((f32)this->replayFps < 50.0f ? 0xffa0a0ff : 0xffffffff));
+            (f32)this->replayFps < REPLAY_FPS_DISPLAY_LOW_CUTOFF
+                ? REPLAY_FPS_DISPLAY_LOW_COLOR
+                : ((f32)this->replayFps < REPLAY_FPS_DISPLAY_NORMAL_CUTOFF
+                       ? REPLAY_FPS_DISPLAY_MID_COLOR
+                       : COLOR_WHITE));
         position.x = 485.0f;
         position.y = 452.0f;
         position.z = 0.0f;
         g_AsciiManager.AddFormatText(&position, "%3d", this->replayFps);
-        g_AsciiManager.SetColor(0xffffffff);
+        g_AsciiManager.SetColor(COLOR_WHITE);
     }
     return CHAIN_CALLBACK_RESULT_CONTINUE;
 }
@@ -491,10 +506,11 @@ ChainCallbackResult ReplayManager::ProcessFrame()
         this->inputCursor->releasedInput =
             g_ControllerInputSlots[0].replayHistory.released;
 
-        if (this->frameCounter % 30 == 0)
+        if (this->frameCounter % REPLAY_FPS_SAMPLE_INTERVAL == 0)
         {
-            *this->fpsCursor = 256.0f <= g_Supervisor.currentFps + 0.5f
-                                   ? 0xff
+            // Round by adding 0.5 before truncation; saturate the upper end.
+            *this->fpsCursor = REPLAY_FPS_SAMPLE_MAX + 1 <= g_Supervisor.currentFps + 0.5f
+                                   ? REPLAY_FPS_SAMPLE_MAX
                                    : (u8)(g_Supervisor.currentFps + 0.5f);
             this->fpsCursor++;
         }
@@ -510,7 +526,7 @@ ChainCallbackResult ReplayManager::ProcessFrame()
         g_ControllerInputSlots[0].replayHistory.released =
             this->inputCursor->releasedInput;
 
-        if (this->frameCounter % 30 == 0)
+        if (this->frameCounter % REPLAY_FPS_SAMPLE_INTERVAL == 0)
         {
             this->replayFps = *this->fpsCursor;
             this->fpsCursor++;
