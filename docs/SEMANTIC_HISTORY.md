@@ -22968,3 +22968,15 @@ the complete resample and Clang playback both exited successfully. The
 record/play scripts and logs are in `.analysis/modern-fresh-replay/`, and
 the tape and traces are in `build/probes/modern-fresh-replay/`. Jobs ran
 serially under the 20% CPU cap; peak memory rounded to 257 MiB.
+
+### Win32 screenshot worker under the Clang CRT
+
+Retail and Clang each took two successive Home-key screenshots from the
+32-bit title screen under Wine/Xvfb. Both workers wrote complete 640×480
+24-bit BMPs (921,654 bytes each), cleared the Supervisor token and allowed
+the next capture. This covers the Win32 worker that uses `_beginthread`,
+not the replay worker's typed `_beginthreadex` bridge. `ScreenshotThread @
+0x00424980` saves ECX without reading it and returns with plain `ret`;
+the actual CRT call passes `NULL`. The historical fastcall-to-cdecl cast
+still needs a typed adapter for a native backend. Reproducer and logs:
+`.analysis/screenshot-crt-oracle/`.

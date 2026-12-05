@@ -51,6 +51,9 @@ consumers. Get live coverage from
   forms. The [input and worker probes](SEMANTIC_HISTORY.md#native-i386-input-and-worker-probes)
   also execute the real ELF32 Controller and normal worker bodies. See
   `.analysis/native-i386-compat/NOTES.md` for the adapters and remaining APIs.
+  Repeated [Win32 screenshots](SEMANTIC_HISTORY.md#win32-screenshot-worker-under-the-clang-crt)
+  work under Clang/Wine; the screenshot CRT callback still needs a typed
+  native adapter.
 
 ## Retained local inputs
 
