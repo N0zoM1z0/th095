@@ -12,6 +12,21 @@ namespace th095
 
 DIFFABLE_STATIC(PbgArchive, g_PbgArchive);
 
+enum
+{
+    THA1_MAGIC = 0x31414854, // "THA1" after decrypting the header.
+    THA1_FILE_TABLE_DECOMPRESSED_SIZE_BIAS = 123456789,
+    THA1_FILE_TABLE_COMPRESSED_SIZE_BIAS = 987654321,
+    THA1_ENTRY_COUNT_BIAS = 135792468,
+    THA1_HEADER_XOR_SEED = 0x1b,
+    THA1_HEADER_XOR_STEP = 0x37,
+    THA1_FILE_TABLE_XOR_SEED = 0x3e,
+    THA1_FILE_TABLE_XOR_STEP = 0x9b,
+    THA1_FILE_TABLE_DECRYPT_BLOCK_SIZE = 0x80,
+    THA1_FILE_TABLE_FILENAME_ALIGNMENT = 4,
+    THA1_ENTRY_PROFILE_COUNT = 8
+};
+
 struct PbgDecryptProfile
 {
     u8 xorValue;
@@ -24,7 +39,7 @@ typedef char PbgDecryptProfileSizeIs0C[(sizeof(PbgDecryptProfile) == 0x0c) ? 1 :
 // Target .data 0x004A42C8..0x004A4327 contains eight 12-byte filename-
 // checksum-selected decrypt profiles.  Preserve the two otherwise-unused
 // bytes as observed so the complete records remain documented.
-PbgDecryptProfile g_PbgDecryptProfiles[8] = {
+PbgDecryptProfile g_PbgDecryptProfiles[THA1_ENTRY_PROFILE_COUNT] = {
     {0x1b, 0x37, {0xaa, 0x00}, 0x0040, 0x2800},
     {0x51, 0xe9, {0xbb, 0x00}, 0x0040, 0x3000},
     {0xc1, 0x51, {0xcc, 0x00}, 0x0080, 0x3200},
@@ -181,7 +196,7 @@ LPBYTE PbgArchive::ReadDecompressEntry(LPCSTR filename, LPBYTE outBuffer)
     u8 pbgReadProfileIndex;
     pbgReadProfileIndex =
         CalculateByteChecksum((u8 *)pbgReadEntry->filename,
-                              (i32)strlen(pbgReadEntry->filename)) % 8;
+                              (i32)strlen(pbgReadEntry->filename)) % THA1_ENTRY_PROFILE_COUNT;
     FileSystem::Decrypt(
         pbgReadCompressedData, pbgReadCompressedSize,
         g_PbgDecryptProfiles[pbgReadProfileIndex].xorValue,
@@ -218,12 +233,13 @@ entry_read_error:
 // TH08 calls SeekPastString here. Keeping its filename-size scalar inside a
 // bounded inline helper moves the real scalar into the target late allocation
 // phase without adding storage.
-static __forceinline void AllocEntriesSeekPastString(LPVOID *entryData)
+static __forceinline void AllocEntriesSeekPastString(const u8 **entryData)
 {
-    i32 filenameSize = (i32)strlen((const char *)*entryData) + 1;
-    if (filenameSize % 4 != 0)
-        filenameSize += 4 - filenameSize % 4;
-    *entryData = (u8 *)*entryData + filenameSize;
+    i32 filenameSize = (i32)strlen(reinterpret_cast<const char *>(*entryData)) + 1;
+    if (filenameSize % THA1_FILE_TABLE_FILENAME_ALIGNMENT != 0)
+        filenameSize += THA1_FILE_TABLE_FILENAME_ALIGNMENT -
+            filenameSize % THA1_FILE_TABLE_FILENAME_ALIGNMENT;
+    *entryData += filenameSize;
 }
 
 // FUNCTION: TH095 0x00455580; TH08 PbgArchive::AllocEntries is the source oracle.
@@ -234,7 +250,7 @@ PbgArchiveEntry *PbgArchive::AllocEntries(
     {
         PbgArchiveEntry *buffer;
         i32 i;
-        LPVOID entryData;
+        const u8 *entryData;
     } locals;
 
     locals.buffer = NULL;
@@ -242,20 +258,21 @@ PbgArchiveEntry *PbgArchive::AllocEntries(
     if (locals.buffer == NULL)
         goto buffer_alloc_error;
 
-    locals.entryData = entryBuffer;
+    locals.entryData = static_cast<const u8 *>(entryBuffer);
     for (locals.i = 0; locals.i < count; locals.i++)
     {
         locals.buffer[locals.i].filename =
-            CopyFileName((const char *)locals.entryData);
+            CopyFileName(reinterpret_cast<const char *>(locals.entryData));
         AllocEntriesSeekPastString(&locals.entryData);
-        locals.buffer[locals.i].dataOffset = *(u32 *)locals.entryData;
-        locals.entryData = (u8 *)locals.entryData + 4;
-        locals.buffer[locals.i].decompressedSize = *(u32 *)locals.entryData;
-        locals.entryData = (u8 *)locals.entryData + 4;
-        locals.buffer[locals.i].unconsumedMetadata = *(u32 *)locals.entryData;
-        locals.entryData = (u8 *)locals.entryData + 4;
+        locals.buffer[locals.i].dataOffset = *reinterpret_cast<const u32 *>(locals.entryData);
+        locals.entryData += sizeof(u32);
+        locals.buffer[locals.i].decompressedSize = *reinterpret_cast<const u32 *>(locals.entryData);
+        locals.entryData += sizeof(u32);
+        locals.buffer[locals.i].unconsumedMetadata = *reinterpret_cast<const u32 *>(locals.entryData);
+        locals.entryData += sizeof(u32);
     }
 
+    // The final entry's stored size ends at the file table, not at EOF.
     locals.buffer[count].dataOffset = dataOffset;
     locals.buffer[count].decompressedSize = 0;
     return locals.buffer;
@@ -287,14 +304,15 @@ bool PbgArchive::ParseHeader(LPCSTR filename)
     if (m_FileAbstraction->Read(&locals.header, sizeof(locals.header)) == 0)
         goto parse_error;
 
-    FileSystem::Decrypt((LPBYTE)&locals.header, sizeof(locals.header), 0x1b,
-                        0x37, sizeof(locals.header), sizeof(locals.header));
-    if (locals.header.magic != 0x31414854)
+    FileSystem::Decrypt((LPBYTE)&locals.header, sizeof(locals.header),
+                        THA1_HEADER_XOR_SEED, THA1_HEADER_XOR_STEP,
+                        sizeof(locals.header), sizeof(locals.header));
+    if (locals.header.magic != THA1_MAGIC)
         goto parse_error;
 
-    locals.header.encodedFileTableDecompressedSize -= 123456789;
-    locals.header.encodedFileTableCompressedSize -= 987654321;
-    m_NumOfEntries = locals.header.encodedEntryCount - 135792468;
+    locals.header.encodedFileTableDecompressedSize -= THA1_FILE_TABLE_DECOMPRESSED_SIZE_BIAS;
+    locals.header.encodedFileTableCompressedSize -= THA1_FILE_TABLE_COMPRESSED_SIZE_BIAS;
+    m_NumOfEntries = locals.header.encodedEntryCount - THA1_ENTRY_COUNT_BIAS;
 
     locals.size = m_FileAbstraction->GetSize();
     locals.fileTableOffset =
@@ -308,8 +326,9 @@ bool PbgArchive::ParseHeader(LPCSTR filename)
     if (m_FileAbstraction->Read(locals.fileTableBuffer, locals.size) == 0)
         goto parse_error;
 
-    FileSystem::Decrypt(locals.fileTableBuffer, locals.size, 0x3e, 0x9b, 0x80,
-                        locals.size);
+    FileSystem::Decrypt(locals.fileTableBuffer, locals.size,
+                        THA1_FILE_TABLE_XOR_SEED, THA1_FILE_TABLE_XOR_STEP,
+                        THA1_FILE_TABLE_DECRYPT_BLOCK_SIZE, locals.size);
     locals.decompressedFileTable =
         DecompressData(locals.fileTableBuffer, locals.size, NULL,
                        locals.header.encodedFileTableDecompressedSize);

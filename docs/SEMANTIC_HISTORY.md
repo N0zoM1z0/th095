@@ -23284,3 +23284,23 @@ sections. Retail, both VC7.1 links and Clang each passed 96 callback cases
 covering rectangles, color words with pre-existing alpha, and viewport
 ordering at the device and DrawSquare boundaries. Evidence:
 `.analysis/screen-effect-packed-alpha/`.
+
+### SEM-656 — Name the THA1 archive wire constants
+
+`PbgArchive::ParseHeader @ 0x00455360` decrypts the 16-byte header,
+checks `THA1`, and subtracts separate biases for decoded table length,
+stored table length and entry count. The stored length locates the table
+at the end of the file. `AllocEntries @ 0x00455580` borrows that decoded
+buffer, walks each NUL-terminated name rounded to four bytes, and copies
+three dwords. The third word is still unconsumed. The sentinel's offset
+is the start of the file table, so the last payload's stored size excludes
+that table. Payload decoding selects a profile from the stored filename,
+not the spelling used to find the entry.
+
+The 12 affected units passed 2,398 compared bytes and 61 relocations
+without ledger changes. Both normal links retained their mapped non-resource
+sections. Retail, both VC7.1 links and Clang agreed on the complete 262-row
+archive table, all eight initialized profile records, and decoded bytes
+from one actual entry per profile. The same cases checked a missing name
+and bad header tag. The native i386 archive and file code matched sizes and
+fingerprints for all eight entries. Evidence: `.analysis/tha1-archive-wire/`.
