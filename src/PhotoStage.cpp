@@ -151,7 +151,7 @@ static inline u32 GetPhotoStagePixelCount(u32 width, u32 height)
 
 void PhotoStageSlot::Build(
     i32 score, Float3 *photoPosition, Float3 *entryPosition,
-    const PhotoScoreBreakdownView *scoreData)
+    const PhotoScoreBreakdown *scoreData)
 {
     Float3 displayPosition = *photoPosition;
     struct PhotoStageDigitPosition
@@ -745,7 +745,7 @@ ChainCallbackResult PhotoStage::Update()
                                  g_ActivePhotoGameTask->bestShotIndex)
                                  ->scoreBreakdown,
                             &this->slots[this->capture.slot].scoreBreakdown,
-                            sizeof(PhotoScoreBreakdownView));
+                            sizeof(PhotoScoreBreakdown));
                         g_ResultSaveData->ResetBestShotRecord(
                             g_ActivePhotoGameTask->bestShotIndex);
 
@@ -954,7 +954,7 @@ ChainCallbackResult __fastcall PhotoStage::OnUpdate(void *argument)
 
 i32 PhotoStage::SavePhoto(
     i32 slotIndex, const Float3 *position, i32 width, i32 height,
-    i32 score, const PhotoScoreBreakdownView *scoreData)
+    i32 score, const PhotoScoreBreakdown *scoreData)
 {
     PhotoStageSaveLocals locals;
 

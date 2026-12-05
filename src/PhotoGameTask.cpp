@@ -399,7 +399,7 @@ i32 PhotoGameTask::InitializeSubsystems()
     if (!FileSystem::CheckIfFileAlreadyExists(bestShotPath))
     {
         g_ResultSaveData->scoreEntries[this->bestShotIndex].captureTime = 0;
-        g_ResultSaveData->scoreEntries[this->bestShotIndex].detailScore = 0;
+        g_ResultSaveData->scoreEntries[this->bestShotIndex].scoreBreakdown.finalScore = 0;
     }
 
     this->background = Background::Create();

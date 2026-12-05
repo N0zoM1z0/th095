@@ -96,11 +96,7 @@ struct ResultScoreEntryView
     i32 index;
     i32 score;
     u8 unknown014[0x18 - 0x14];
-    union
-    {
-        i32 detailScore;
-        PhotoScoreBreakdownView scoreBreakdown;
-    };
+    PhotoScoreBreakdown scoreBreakdown;
     u8 unknown038[4];
     i32 captureTime;
     i32 bestShotChecksum;

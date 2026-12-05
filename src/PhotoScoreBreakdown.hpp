@@ -7,7 +7,8 @@
 namespace th095
 {
 
-struct PhotoScoreBreakdownView
+// Copied from the camera calculation to the photo slot and saved Best Shot.
+struct PhotoScoreBreakdown
 {
     i32 finalScore;
     i32 baseScore;
@@ -30,14 +31,15 @@ struct PhotoScoreBreakdownView
 };
 
 typedef char PhotoScoreBreakdownSizeIs20[
-    (sizeof(PhotoScoreBreakdownView) == 0x20) ? 1 : -1];
+    (sizeof(PhotoScoreBreakdown) == 0x20 &&
+     offsetof(PhotoScoreBreakdown, finalScore) == 0) ? 1 : -1];
 typedef char PhotoScoreBreakdownMultipliersAt14[
-    (offsetof(PhotoScoreBreakdownView, enemyDistanceMultiplier) == 0x14 &&
-     offsetof(PhotoScoreBreakdownView, bossRateMultiplier) == 0x18)
+    (offsetof(PhotoScoreBreakdown, enemyDistanceMultiplier) == 0x14 &&
+     offsetof(PhotoScoreBreakdown, bossRateMultiplier) == 0x18)
         ? 1
         : -1];
 typedef char PhotoScoreBreakdownFlagsAt1C[
-    (offsetof(PhotoScoreBreakdownView, scoringFlags) == 0x1c) ? 1 : -1];
+    (offsetof(PhotoScoreBreakdown, scoringFlags) == 0x1c) ? 1 : -1];
 
 } // namespace th095
 

@@ -102,7 +102,7 @@ ChainCallbackResult PhotoStage::Draw()
                     0xffffffff;
             else if (this->slots[locals.slotIndex].score >=
                      g_ResultSaveData->scoreEntries[
-                         g_ActivePhotoGameTask->bestShotIndex].detailScore)
+                         g_ActivePhotoGameTask->bestShotIndex].scoreBreakdown.finalScore)
                 this->slots[locals.slotIndex]
                     .overlayVms[locals.vmIndex].color1.color =
                     0xffffff00;

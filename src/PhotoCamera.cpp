@@ -351,7 +351,7 @@ void PhotoCameraState::UpdateViewfinder()
 
 u32 PhotoCameraState::TakePhoto()
 {
-    PhotoScoreBreakdownView scoreData;
+    PhotoScoreBreakdown scoreData;
 
     g_AnmManager->MarkVmForDeletion(PhotoAnmId(this->vmIds[2]));
     g_AnmManager->MarkVmForDeletion(PhotoAnmId(this->vmIds[3]));
@@ -424,7 +424,7 @@ u32 PhotoCameraState::TakePhoto()
 
 void PhotoCameraState::CancelCapture()
 {
-    PhotoScoreBreakdownView scoreData;
+    PhotoScoreBreakdown scoreData;
 
     g_AnmManager->MarkVmForDeletion(PhotoAnmId(this->vmIds[2]));
     g_AnmManager->MarkVmForDeletion(PhotoAnmId(this->vmIds[3]));
@@ -444,13 +444,8 @@ void PhotoCameraState::CancelCapture()
     PhotoSoundPlayer()->StopSoundByIdx(SOUND_CAMERA_FOCUS);
 }
 
-struct PhotoScoreCameraFlagBits
-{
-    u32 alternateCapture : 1;
-};
-
 i32 PhotoCameraState::CalculatePhotoScore(
-    PhotoBullet *bulletTargets, PhotoScoreBreakdownView *scoreData,
+    PhotoBullet *bulletTargets, PhotoScoreBreakdown *scoreData,
     i32 runtimeTargets, i32 stageTargets)
 {
     struct PhotoScoreLocals
@@ -515,12 +510,9 @@ i32 PhotoCameraState::CalculatePhotoScore(
     locals.totalScore += stageTargets * 10;
     scoreData->baseScore = locals.totalScore;
 
-    reinterpret_cast<PhotoScoreCameraFlagBits *>(&this->flags)
-        ->alternateCapture =
+    this->alternateCapture =
         this->CountPhotoTargets(&locals.closestDistance, &locals.bossRate) != 0;
-    scoreData->enemyPhotographed =
-        reinterpret_cast<PhotoScoreCameraFlagBits *>(&this->flags)
-            ->alternateCapture;
+    scoreData->enemyPhotographed = this->alternateCapture;
 
     scoreData->enemyDistanceMultiplier =
         locals.closestDistance >= 96.0f

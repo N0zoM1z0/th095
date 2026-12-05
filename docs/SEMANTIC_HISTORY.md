@@ -21820,3 +21820,22 @@ code and writable data and resolve all 202 slot and method operands. Both
 match retail on all 27 constructor defaults in each slot, eight configuration
 transfers each way, 1,312 input cases and two-device checks, 180 replay history
 cases, and 43 stream cases. Evidence: `.analysis/controller-input-owner/`.
+
+### SEM-583 — use one photo score packet from camera to save data
+
+`PhotoScoreBreakdown` is the 0x20-byte packet produced by Camera, copied
+into a photo slot, and copied into a saved scene record when an unlocked
+Best Shot improves. `scoreBreakdown.finalScore` replaces `detailScore`
+at all four readers and writers. It is not the scene high score or the
+photo slot's independent display score. The camera writes and reads its
+real `alternateCapture` bit at `+0xBB4`; no separate type projects it onto
+the camera's flag word.
+
+All 379 exact units in the 39-source closure passed, with 577 private
+labels checked against their prior destinations. The normal links preserve
+code and writable data and resolve all five decorated packet calls. Retail
+and both links agree on 432 score calculations, 54 packet copies and
+locked/equal/higher save decisions, 18 detail renders, 192 overlay cases,
+and the missing-file/task initialization and Best Shot codec fixtures.
+A native GNU C++03 UBSan probe checks the real packet layout and bit writes.
+Evidence: `.analysis/photo-score-owner/`.

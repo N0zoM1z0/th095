@@ -65,7 +65,7 @@ ZunResult ResultSaveData::LoadBestShotForScene(i32 group, i32 scene)
 
     if (!FileSystem::CheckIfFileAlreadyExists(io.path))
     {
-        this->scoreEntries[recordIndex].detailScore = 0;
+        this->scoreEntries[recordIndex].scoreBreakdown.finalScore = 0;
         this->scoreEntries[recordIndex].captureTime = 0;
         return ZUN_ERROR;
     }

@@ -71,7 +71,7 @@ void FrontEndController::UpdateSelectedSceneDetails()
 
         value = g_ResultSaveData
                     ->scoreEntries[this->selectedScoreEntryIndex]
-                    .detailScore;
+                    .scoreBreakdown.finalScore;
         SET_DETAIL_SPRITE(0x56, value / 100000 % 10 + 0x27);
         SET_DETAIL_SPRITE(0x57, value / 10000 % 10 + 0x27);
         SET_DETAIL_SPRITE(0x58, value / 1000 % 10 + 0x27);

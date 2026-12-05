@@ -690,7 +690,7 @@ def check_photo_bullet_owner() -> None:
         "?CountNearbyTargets@PhotoBulletManager@th095@@QAEHPAUPhotoBulletVector@2@M@Z",
         "?CapturePhotoTargets@PhotoBulletManager@th095@@QAEPAUPhotoBullet@2@PAUPhotoBulletVector@2@0@Z",
         "?CreateVmAtWorldInto@PhotoWorldVmEmissionAdapter@th095@@QAEXPAUPhotoAnmVmId@2@HPAUFloat3@2@@Z",
-        "?CalculatePhotoScore@PhotoCameraState@th095@@QAEHPAUPhotoBullet@2@PAUPhotoScoreBreakdownView@2@HH@Z",
+        "?CalculatePhotoScore@PhotoCameraState@th095@@QAEHPAUPhotoBullet@2@PAUPhotoScoreBreakdown@2@HH@Z",
     )
     for symbol in required_manifest:
         if symbol not in manifest:

@@ -63,7 +63,7 @@ struct PhotoCameraState
     void UpdateViewfinder();
     u32 TakePhoto();
     i32 CalculatePhotoScore(PhotoBullet *bulletTargets,
-                            PhotoScoreBreakdownView *scoreData, i32 runtimeTargets,
+                            PhotoScoreBreakdown *scoreData, i32 runtimeTargets,
                             i32 stageTargets);
     void CancelCapture();
     i32 CountPhotoTargets(f32 *score, f32 *rate);
