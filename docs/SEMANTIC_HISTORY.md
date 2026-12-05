@@ -22719,3 +22719,17 @@ relocations, 17 private label changes). Both VC7.1 links and Clang retained
 all mapped sections. Retail and the three links agreed on six load/rebase
 and nine context-entry cases, including rejected versions and negative
 counts. Evidence: `.analysis/ecl-subroutine-table/`.
+
+### SEM-638 — name the text buffer's startup RNG samples
+
+`CreateTextBuffer` (`0x0041C780`) fills the first 256 bytes of the text
+buffer from the shared RNG, then creates four fonts. The draws occur even
+if the DIB allocation fails, and each byte is the generated word shifted
+right by nine. The field now names those samples; no later rendering use
+has been found.
+
+All 63 strict units in the three-source closure passed (21,396 bytes,
+1,288 relocations) with no ledger changes. Both VC7.1 links and Clang
+retained all mapped sections. Sixteen cases per image compared the actual
+RNG advance, all 256 samples, the neighboring fields and font publication.
+Evidence: `.analysis/text-random-storage/`.

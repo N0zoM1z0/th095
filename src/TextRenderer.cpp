@@ -182,7 +182,7 @@ void __fastcall TextRenderer::CreateTextBuffer()
                                                    D3DFMT_A4R4G4B4);
     for (index = 0; index < 256; index++)
     {
-        g_TextRenderBuffer.unknown000[index] =
+        g_TextRenderBuffer.startupRandomSamples[index] =
             static_cast<u8>((g_Rng.GetRandomU16() >> 8) / 2);
     }
     g_TextFontWidth17OrLess = CreateFontA(

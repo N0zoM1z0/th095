@@ -26,7 +26,8 @@ struct TextRenderBuffer
     TextRenderBuffer();
     ~TextRenderBuffer();
 
-    u8 unknown000[0x100];
+    // Filled by CreateTextBuffer from the main RNG; no later use is known.
+    u8 startupRandomSamples[0x100];
     D3DFORMAT format;
     i32 width;
     i32 height;
