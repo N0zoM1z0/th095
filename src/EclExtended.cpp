@@ -99,7 +99,7 @@ void __fastcall UpdatePlayerProximityAndMarker(
 }
 
 // ECL extended callback table entry 9 @ 0x00413DA0.
-void __fastcall DispatchContextValues(
+void __fastcall StartScreenShakeEnvelope(
     PhotoEnemy *enemy, EclRawInstruction *instruction)
 {
     ScreenEffect::RegisterChain(
@@ -119,7 +119,7 @@ void __fastcall PublishGameSpeed(
 }
 
 // ECL extended callback table entry 12 @ 0x00413FC0.
-void __fastcall SetBackgroundVmsState2(
+void __fastcall SendSpellBackgroundInterrupt2(
     PhotoEnemy *enemy, EclRawInstruction *instruction)
 {
     AnmVm *secondVm;
@@ -133,7 +133,7 @@ void __fastcall SetBackgroundVmsState2(
 }
 
 // ECL extended callback table entry 13 @ 0x00414020.
-void __fastcall SetBackgroundVmsState3(
+void __fastcall SendSpellBackgroundInterrupt3AndResetSpeed(
     PhotoEnemy *enemy, EclRawInstruction *instruction)
 {
     AnmVm *secondVm;
@@ -148,14 +148,14 @@ void __fastcall SetBackgroundVmsState3(
 }
 
 // ECL extended callback table entry 15 @ 0x00414230.
-void __fastcall SetPhotoFlag200(
+void __fastcall SuppressPhotoSound(
     PhotoEnemy *enemy, EclRawInstruction *instruction)
 {
     g_ActivePhotoGameTask->photoSoundSuppressed = 1;
 }
 
 // ECL extended callback table entry 16 @ 0x00414260.
-void __fastcall ClearPhotoFlag200(
+void __fastcall RestorePhotoSound(
     PhotoEnemy *enemy, EclRawInstruction *instruction)
 {
     g_ActivePhotoGameTask->photoSoundSuppressed = 0;
@@ -450,7 +450,7 @@ static __forceinline void FindSpawnedExtendedEffect(ExtendedEffectCallbackLocals
 }
 
 // ECL extended callback table entry 10 @ 0x00413DF0.
-void __fastcall Callback10(PhotoEnemy *enemy, EclRawInstruction *instruction)
+void __fastcall SpawnEnemyScriptLaserSustain40(PhotoEnemy *enemy, EclRawInstruction *instruction)
 {
     ExtendedEffectCallbackLocals locals;
 
@@ -482,7 +482,7 @@ void __fastcall Callback10(PhotoEnemy *enemy, EclRawInstruction *instruction)
 
 
 // ECL extended callback table entry 14 @ 0x00414090.
-void __fastcall Callback14(PhotoEnemy *enemy, EclRawInstruction *instruction)
+void __fastcall SpawnEnemyScriptLaserSustain300(PhotoEnemy *enemy, EclRawInstruction *instruction)
 {
     ExtendedEffectCallbackLocals locals;
 
@@ -514,7 +514,7 @@ void __fastcall Callback14(PhotoEnemy *enemy, EclRawInstruction *instruction)
 
 
 // ECL extended callback table entry 17 @ 0x00414290.
-void __fastcall Callback17(PhotoEnemy *enemy, EclRawInstruction *instruction)
+void __fastcall SpawnEnemyScriptLaserSustain120(PhotoEnemy *enemy, EclRawInstruction *instruction)
 {
     ExtendedEffectCallbackLocals locals;
 
@@ -578,7 +578,7 @@ static __forceinline void SetExtendedBackgroundVm1State3()
 }
 
 // ECL extended callback table entry 1 @ 0x00413410.
-void __fastcall Callback01(PhotoEnemy *enemy, EclRawInstruction *instruction)
+void __fastcall SpawnEnemiesAtWideBullets(PhotoEnemy *enemy, EclRawInstruction *instruction)
 {
     PhotoBullet *index;
     i32 bullet;
@@ -595,7 +595,7 @@ void __fastcall Callback01(PhotoEnemy *enemy, EclRawInstruction *instruction)
 }
 
 // ECL extended callback table entry 2 @ 0x004134A0.
-void __fastcall Callback02(PhotoEnemy *enemy, EclRawInstruction *instruction)
+void __fastcall RedirectTaggedBullets(PhotoEnemy *enemy, EclRawInstruction *instruction)
 {
     u32 originalRotationBits;
     PhotoBullet *index;
@@ -626,7 +626,7 @@ void __fastcall Callback02(PhotoEnemy *enemy, EclRawInstruction *instruction)
 }
 
 // ECL extended callback table entry 3 @ 0x00413620.
-void __fastcall Callback03(PhotoEnemy *enemy, EclRawInstruction *instruction)
+void __fastcall RestoreBulletMotionAndCollision(PhotoEnemy *enemy, EclRawInstruction *instruction)
 {
     PhotoBullet *index;
     i32 bullet;
@@ -649,7 +649,7 @@ void __fastcall Callback03(PhotoEnemy *enemy, EclRawInstruction *instruction)
 }
 
 // ECL extended callback table entry 4 @ 0x00413750.
-void __fastcall Callback04(PhotoEnemy *enemy, EclRawInstruction *instruction)
+void __fastcall TurnTaggedBullets(PhotoEnemy *enemy, EclRawInstruction *instruction)
 {
     u32 originalRotationBits;
     PhotoBullet *index;
@@ -690,23 +690,23 @@ void __fastcall Callback04(PhotoEnemy *enemy, EclRawInstruction *instruction)
 // its reconstructed exact callback; no preferred-base address is embedded.
 EclExtendedCallback g_EclExtendedCallbacks[22] = {
     EclExtended::SpawnDeathPhotoVms,
-    EclExtended::Callback01,
-    EclExtended::Callback02,
-    EclExtended::Callback03,
-    EclExtended::Callback04,
+    EclExtended::SpawnEnemiesAtWideBullets,
+    EclExtended::RedirectTaggedBullets,
+    EclExtended::RestoreBulletMotionAndCollision,
+    EclExtended::TurnTaggedBullets,
     EclExtended::FadeOwnedCapturedBullets,
     EclExtended::UpdatePlayerProximityAndMarker,
     EclExtended::UpdateEnemyMarkerVms,
     EclExtended::SpawnEnemyMarkerVm,
-    EclExtended::DispatchContextValues,
-    EclExtended::Callback10,
+    EclExtended::StartScreenShakeEnvelope,
+    EclExtended::SpawnEnemyScriptLaserSustain40,
     EclExtended::PublishGameSpeed,
-    EclExtended::SetBackgroundVmsState2,
-    EclExtended::SetBackgroundVmsState3,
-    EclExtended::Callback14,
-    EclExtended::SetPhotoFlag200,
-    EclExtended::ClearPhotoFlag200,
-    EclExtended::Callback17,
+    EclExtended::SendSpellBackgroundInterrupt2,
+    EclExtended::SendSpellBackgroundInterrupt3AndResetSpeed,
+    EclExtended::SpawnEnemyScriptLaserSustain300,
+    EclExtended::SuppressPhotoSound,
+    EclExtended::RestorePhotoSound,
+    EclExtended::SpawnEnemyScriptLaserSustain120,
     EclExtended::EnablePhotoTransition,
     EclExtended::DisablePhotoTransition,
     EclExtended::RunPhotoTransition,

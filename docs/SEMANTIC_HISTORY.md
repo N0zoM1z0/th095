@@ -23215,3 +23215,29 @@ both short and full-length names. That fixture captures writes and stubs
 compression and the CRT calls; the C++11 UBSan reader checked the actual
 retail, Clang and native tapes independently. No whole-game replay was
 needed. Evidence: `.analysis/replay-user-data/`.
+
+### SEM-653 — Name all extended ECL callback roles
+
+The 22-entry table at `0x004A4270` now names every callback for its observed
+work. Entries 1–4 spawn enemies at wide active bullets, redirect tagged
+bullets, restore active-bullet motion and collision, or turn tagged bullets.
+Entry 4 uses the bullet's stored speed if the override is not greater than
+`-999.0f`. Entry 9 starts the shake envelope using the first four context
+integers. Entries 10/14/17 start enemy-script laser bodies with sustain
+intervals of 40/300/120 frames and hide the tails. They still find the laser
+by the manager's current ID, even if Spawn at capacity leaves it unchanged.
+Entries 12/13 queue spell-background interrupts 2/3; only 13 resets game
+speed. Entries 15/16 set and clear the photo sound gate used by the camera.
+
+Opcode 118 calls through the table immediately. Opcode 119 installs an entry
+for the live-enemy frame tail and borrows the installing instruction. A
+negative selector clears only the callback, not the instruction pointer.
+Neither path checks the upper bound. The table order, fastcall receivers,
+argument ownership and instruction behavior are unchanged.
+
+The 22 units passed all 5,570 compared bytes and 181 relocations. Both COFF
+profiles owned all 22 table relocations, and the two normal link orders
+resolved both RunEcl operands to their respective tables. Mapped non-resource
+sections stayed unchanged. Retail, the two rebuilt links and Clang each
+passed 94 dispatch/clear cases and eight role cases for shake, background,
+sound and laser callbacks. Evidence: `.analysis/ecl-callback-roles/`.

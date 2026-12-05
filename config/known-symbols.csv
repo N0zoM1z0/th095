@@ -213,12 +213,12 @@ address,name,module,confidence,evidence
 0x00412490,th095::EclRunLow::StartTimedPolarDisplacement,EclManager,exact,Canonical exact 471-byte timed polar displacement helper
 0x00413380,th095::EclExtended::SpawnDeathPhotoVms,EclManager,exact,"Exact ECL extended entry 0: one script-0x123 VM plus thirty-two script-0x122 VMs, sound 0x12, and game speed 0.25"
 0x00413AA0,th095::EclExtended::UpdatePlayerProximityAndMarker,EclManager,exact,Exact ECL extended entry 6: player-distance 1024/4096 thresholds publish +0x2A18 scale and project enemy marker VM
-0x00413DA0,th095::EclExtended::DispatchContextValues,EclManager,exact,Exact ECL extended entry 9: forwards four context integer variables through fastcall mode 7 with terminal value 29
+0x00413DA0,th095::EclExtended::StartScreenShakeEnvelope,EclManager,exact,Exact ECL extended entry 9: forwards four context integer variables through fastcall mode 7 with terminal value 29
 0x00413F90,th095::EclExtended::PublishGameSpeed,EclManager,exact,Exact ECL extended entry 11: context float variable 7 publishes g_AnmGameSpeed
-0x00413FC0,th095::EclExtended::SetBackgroundVmsState2,EclManager,exact,Exact ECL extended entry 12: background dynamic VM handles +0x1FE4/+0x1FE8 receive interrupt 2
-0x00414020,th095::EclExtended::SetBackgroundVmsState3,EclManager,exact,Exact ECL extended entry 13: background dynamic VMs receive interrupt 3 and game speed returns to 1.0
-0x00414230,th095::EclExtended::SetPhotoFlag200,EclManager,exact,Exact ECL extended entry 15: sets photography runtime flag 0x200
-0x00414260,th095::EclExtended::ClearPhotoFlag200,EclManager,exact,Exact ECL extended entry 16: clears photography runtime flag 0x200
+0x00413FC0,th095::EclExtended::SendSpellBackgroundInterrupt2,EclManager,exact,Exact ECL extended entry 12: background dynamic VM handles +0x1FE4/+0x1FE8 receive interrupt 2
+0x00414020,th095::EclExtended::SendSpellBackgroundInterrupt3AndResetSpeed,EclManager,exact,Exact ECL extended entry 13: background dynamic VMs receive interrupt 3 and game speed returns to 1.0
+0x00414230,th095::EclExtended::SuppressPhotoSound,EclManager,exact,Exact ECL extended entry 15: sets photography runtime flag 0x200
+0x00414260,th095::EclExtended::RestorePhotoSound,EclManager,exact,Exact ECL extended entry 16: clears photography runtime flag 0x200
 0x00414430,th095::EclExtended::EnablePhotoTransition,EclManager,exact,"Exact ECL extended entry 18: flag 0x400, interrupt-2 execute on two background VMs, sound 0x26, game speed 1.0"
 0x004144E0,th095::EclExtended::DisablePhotoTransition,EclManager,exact,"Exact ECL extended entry 19: clears flag 0x400, interrupt-3 execute on two background VMs, sound 0x0F"
 0x00414930,th095::EclExtended::ResetOwnedBulletMotion,EclManager,exact,"Exact ECL extended entry 21: scans 1600 0x65C bullets, filters context ownership, clears transform state, and rebuilds 4.5-speed velocity"
@@ -387,12 +387,12 @@ address,name,module,confidence,evidence
 0x00412180,th095::utils::DebugPrint,Utils,exact,Canonical 5-byte empty release-build body plus 119 exact caller relocations and TH08 non-DEBUG source ancestry
 0x00455580,th095::PbgArchive::AllocEntries,PbgArchive,exact,Canonical 524-byte entry-array decoder with ten relocations; TH08 SeekPastString/DeleteArray source ancestry
 0x00455E10,th095::CompressData,Compression,exact,Canonical 1035-byte TH08-ancestral LZSS encoder with 315/315 mnemonics and eight reviewed relocations
-0x00413DF0,th095::EclExtended::Callback10,EclManager,exact,Canonical 404-byte extended-ECL effect callback 10; all six relocations replayed; field38=40
-0x00414090,th095::EclExtended::Callback14,EclManager,exact,Canonical 404-byte extended-ECL effect callback 14; all six relocations replayed; field38=300
-0x00414290,th095::EclExtended::Callback17,EclManager,exact,Canonical 404-byte extended-ECL effect callback 17; all six relocations replayed; field38=120
-0x00413410,th095::EclExtended::Callback01,EclManager,exact,Canonical 140-byte extended-ECL live-bullet width-threshold enemy spawn callback; four relocations replayed
-0x004134A0,th095::EclExtended::Callback02,EclManager,exact,Canonical 378-byte shifted-script owned-bullet callback; twelve relocations replayed
-0x00413620,th095::EclExtended::Callback03,EclManager,exact,Canonical 293-byte direct-script active-bullet callback; eleven relocations replayed
-0x00413750,th095::EclExtended::Callback04,EclManager,exact,Canonical 575-byte shifted-script execute/finalize owned-bullet callback; fourteen relocations replayed
+0x00413DF0,th095::EclExtended::SpawnEnemyScriptLaserSustain40,EclManager,exact,Canonical 404-byte extended-ECL effect callback 10; all six relocations replayed; field38=40
+0x00414090,th095::EclExtended::SpawnEnemyScriptLaserSustain300,EclManager,exact,Canonical 404-byte extended-ECL effect callback 14; all six relocations replayed; field38=300
+0x00414290,th095::EclExtended::SpawnEnemyScriptLaserSustain120,EclManager,exact,Canonical 404-byte extended-ECL effect callback 17; all six relocations replayed; field38=120
+0x00413410,th095::EclExtended::SpawnEnemiesAtWideBullets,EclManager,exact,Canonical 140-byte extended-ECL live-bullet width-threshold enemy spawn callback; four relocations replayed
+0x004134A0,th095::EclExtended::RedirectTaggedBullets,EclManager,exact,Canonical 378-byte shifted-script owned-bullet callback; twelve relocations replayed
+0x00413620,th095::EclExtended::RestoreBulletMotionAndCollision,EclManager,exact,Canonical 293-byte direct-script active-bullet callback; eleven relocations replayed
+0x00413750,th095::EclExtended::TurnTaggedBullets,EclManager,exact,Canonical 575-byte shifted-script execute/finalize owned-bullet callback; fourteen relocations replayed
 0x00412670,th095::EclRunHigh::DispatchShotInstruction,EclManager,exact,"Canonical 756-byte target-local shot descriptor dispatcher; nested minimum-distance early-return preserves x87 memory compare; 15 relocations"
 0x00412970,th095::Enemy::UpdateMovement,EnemyManager,exact,"Canonical 1695-byte movement core plus adjacent 24-byte six-entry switch table; TH08 legacyWork ancestry; 28 relocations"
