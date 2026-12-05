@@ -22784,3 +22784,19 @@ native Clang C++98 and the two changed Win32 fixtures compiled with VC7.1.
 On retail and all three links, 72 literal flag/stride cases and 288 variable
 resolution cases covered the selector domain, adjacent fallbacks, operand
 masks, and separate RNG streams. Evidence: `.analysis/anm-instruction-wire/`.
+
+### Clang Win32 loose replay through results
+
+The SEM-641 Clang link played the retail-created scene 1-1 `th95_01.rpy`
+through the actual Replay Browser under Wine. It loaded the same tape, scene,
+seed and lengths as retail, sampled all 3,179 input indices, reached result
+state 7 with one photo, zero points and cursor 1, then returned to the browser.
+The earlier two runs stopped at their host deadlines before the result.
+
+The strict trace comparison matched 24 of 26 gameplay/input fields. The
+viewfinder X/Y coordinates differed first at indices 540/550 and by at most
+`1.1444092e-5` / `3.0517578e-5` world units. The stage clock started at index
+35 in retail and 33 in Clang; after aligning starts, the difference was at
+most two ticks. The strict comparator therefore still rejects bitwise camera
+parity. The run does not test creating or saving a tape in Clang. Evidence:
+`.analysis/modern-loose-replay/long.log` and `long-compare.log`.

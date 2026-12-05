@@ -30,15 +30,14 @@ consumers. Get live coverage from
   selectors under `src/`.
 - The [experimental Clang Win32 game](../README.md#experimental-clang-win32-build)
   completed all three [archive demos](SEMANTIC_HISTORY.md#clang-win32-full-attract-mode-rotation).
-  The longer loose-file replay attempt reached 2,159 of 3,179 input indices
-  before the host deadline, still advancing. It loaded the expected tape;
-  24 of 26 gameplay/input fields agreed bitwise. X/Y viewfinder positions
-  differed by at most 0.000031 world units; stage-clock phase is separate.
-  There is no terminal/result or return-to-browser evidence yet. For a full
-  check, `.analysis/modern-loose-replay/NOTES.md` gives the staged command,
-  capped timeout, retail reference, and strict comparison. The precision
-  probe in `.analysis/photo-tracking-precision/` does not establish the
-  cause of the live residual. No replay run is queued.
+  The [loose-file replay](SEMANTIC_HISTORY.md#clang-win32-loose-replay-through-results)
+  reached results and returned to the browser after all 3,179 input indices.
+  The result and 24 sampled fields agreed bitwise. The strict comparison
+  still rejects viewfinder X/Y (at most 0.000031 world units); the stage
+  clock is reported separately. The next precision check should isolate the
+  free-tracking branch before changing any build flags or shared math.
+  `.analysis/modern-loose-replay/NOTES.md` records the reproducer and traces.
+  Modern recording and saving have not been checked.
 - Public CI covers native components. The Clang whole-game link targets
   Win32 i386, not native Linux; whole-game modern CI and platform adapters
   remain [open](ROADMAP.md#phase-2-portable-build-boundary).
