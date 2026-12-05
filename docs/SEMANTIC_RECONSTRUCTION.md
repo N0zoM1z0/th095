@@ -236,9 +236,8 @@ The shared `Main.hpp`, runtime clients and lifecycle use the one Win32
 `SupervisorRuntime.hpp` declaration. The fieldless configuration construction
 adapter preserves the target's initialization phase. Pinned VC7.1 and a
 Clang type-only probe verify the layout; a Win32/Wine lifetime checker runs
-both real embedded workers. The Clang layout pass and native component
-fixtures do not establish a native Supervisor or a modern whole-game build.
-See [the declaration and oracle boundary](SUPERVISOR_DECLARATION.md).
+both real embedded workers. The later Clang Win32 game still uses that
+Win32 Supervisor layout. See [the declaration and oracle boundary](SUPERVISOR_DECLARATION.md).
 
 The gameplay viewport initializer, selector and Apply now share the canonical
 parent/elements and typed scalar shake publication. Its old normal aggregate
@@ -285,6 +284,16 @@ A bounded family is closed only when its representation, consumers,
 transitions, ownership axes, unknowns, and applicable oracles are explicit.
 Repository-wide semantic completion requires all of those closures plus a
 portable compiler/runtime oracle; a zero heuristic debt count is insufficient.
+
+TH08's [authored audit](https://github.com/N0zoM1z0/th08/commit/0ae248c10e02415d351d3f71a7e10123554ee1d7)
+and [protocol closeout](https://github.com/N0zoM1z0/th08/commit/14ac8e72c9e2d8adb3ac94433bf2ba8def40fe36)
+provide the reference: check authored signatures and receivers against COFF,
+then review entire opcode, operand, flag and resource domains, including
+secondary streams and invalid/default paths. TH095's authored ABI ledger
+now agrees with its canonical COFF definitions. The remaining profile
+splits, unresolved protocol work, and 32-bit file-table rebases are distinct
+from that result. TH08 also linked a native i386 game and checked its layout;
+TH095's Clang game still uses the Win32 i386 ABI.
 
 Append accepted work to `SEMANTIC_HISTORY.md` using:
 

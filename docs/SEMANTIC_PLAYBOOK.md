@@ -128,8 +128,7 @@ canonical owner must be the type normal code actually uses.
 
 ## 8. Handle exact/normal divergence explicitly
 
-TH095 currently has many `TH095_MATCH_EXACT`, `DIFFBUILD`, and `*Exact.inl`
-boundaries. For each selected batch classify the relationship:
+For each remaining exact/normal boundary, classify the relationship:
 
 - **Same body:** exact replay also covers the normal semantic body, subject to
   profile flags and declarations.
@@ -152,9 +151,11 @@ bytes and relocations?” It does not answer whether a normal-only name or body
 is correct.
 
 The normal/portable oracle answers “does the maintained semantic source compile
-and behave through a different build path?” TH095 currently has normal VC7.1
-whole-product compile/link closure, which catches ownership and declaration
-breakage but is not yet an independent modern-compiler/runtime oracle.
+and behave through a different build path?” Normal VC7.1 links detect
+ownership and declaration breakage. The separate Clang Win32 build exercises
+the game under Wine, while native x86-64 fixtures test shared components.
+Choose the oracle that actually exercises the changed representation or
+transition.
 
 Use `th095-oracle` style experiments for ambiguous source shape:
 
