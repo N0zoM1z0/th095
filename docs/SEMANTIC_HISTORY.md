@@ -22980,3 +22980,26 @@ not the replay worker's typed `_beginthreadex` bridge. `ScreenshotThread @
 the actual CRT call passes `NULL`. The historical fastcall-to-cdecl cast
 still needs a typed adapter for a native backend. Reproducer and logs:
 `.analysis/screenshot-crt-oracle/`.
+
+### SEM-647 — name the captured enemy update phases
+
+`CountPhotoTargets @ 0x004168D0` at `0x00416CFD` is the direct publisher
+of phase 1 in `PhotoEnemy +0x2BF4` bits 8–9. An eligible overlapping enemy
+with a negative capture subroutine enters this phase; a nonnegative
+subroutine instead initializes its ECL context and leaves phase 0.
+Both branches publish the same five charge items. The capture scan rejects
+any already nonzero phase.
+
+`OnUpdate @ 0x00415970` uses phase 0 for ordinary update logic. On phase 1
+it increments to 2 and skips ECL and movement; it still counts the enemy,
+ticks both timers and enqueues it unless hidden. Values 2 and 3 deactivate
+before enqueue or timer work. No transition to 3 was established. Producer
+and consumer now use `PhotoEnemyUpdatePhase.hpp` without changing the
+unsigned two-bit storage or introducing a profile split.
+
+All 23 affected units passed (9,489 bytes, 182 relocations and 17
+destination-checked private labels). Both VC7.1 links and Clang kept their
+mapped sections; the header passed strict C++98. Each image passed 16 state,
+active and hidden combinations, a three-slot ordering case and 33 capture
+cases including edge contact, ECL restart and repeat rejection. Evidence:
+`.analysis/enemy-lifecycle-state/`.

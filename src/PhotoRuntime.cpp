@@ -3,6 +3,7 @@
 #include "PhotoEnemyEclManager.hpp"
 #include "PhotoEnemy.hpp"
 #include "PhotoEnemyManager.hpp"
+#include "PhotoEnemyUpdatePhase.hpp"
 #include "PhotoItemManager.hpp"
 
 namespace th095
@@ -48,7 +49,7 @@ int PhotoEnemyManager::CountPhotoTargets(
             continue;
         if (locals.enemy->control.photoTarget != 0)
             continue;
-        if (locals.enemy->control.lifecycleState != 0)
+        if (locals.enemy->control.lifecycleState != PHOTO_ENEMY_UPDATE_RUN_LOGIC)
             continue;
         if (locals.enemy->control.hiddenFromDrawGroups != 0 ||
             ((locals.enemy->flags1 >> 5) & 1U) != 0 ||
@@ -70,7 +71,7 @@ int PhotoEnemyManager::CountPhotoTargets(
 
         if (locals.enemy->photoCaptureEclSubroutineId < 0)
         {
-            locals.enemy->control.lifecycleState = 1;
+            locals.enemy->control.lifecycleState = PHOTO_ENEMY_UPDATE_ENQUEUE_ONLY;
         }
         else
         {

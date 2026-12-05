@@ -6,6 +6,7 @@
 #include "PhotoEnemy.hpp"
 #include "PhotoEnemyManager.hpp"
 #include "PhotoEnemyTimelineFormat.hpp"
+#include "PhotoEnemyUpdatePhase.hpp"
 #include "PhotoBulletManager.hpp"
 #include "SceneData.hpp"
 #include <stdlib.h>
@@ -587,9 +588,9 @@ ChainCallbackResult __fastcall PhotoEnemyManager::OnUpdate(
             continue;
         }
 
-        if (enemy->control.lifecycleState != 0)
+        if (enemy->control.lifecycleState != PHOTO_ENEMY_UPDATE_RUN_LOGIC)
         {
-            if (enemy->control.lifecycleState >= 2)
+            if (enemy->control.lifecycleState >= PHOTO_ENEMY_UPDATE_TEARDOWN)
             {
                 enemy->Deactivate();
                 continue;
