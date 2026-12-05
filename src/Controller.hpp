@@ -17,17 +17,19 @@ DIFFABLE_EXTERN_ARRAY(JOYCAPSA, 2, g_JoystickCaps);
 
 namespace Controller
 {
-u16 GetJoystickCaps();
-u32 SetButtonFromDirectInputJoystate(u16 *outButtons,
-                                     i16 controllerButtonToTest,
-                                     u16 touhouButton, u8 *inputButtons);
-u32 SetButtonFromControllerInputs(u16 *outButtons,
-                                  i16 controllerButtonToTest,
-                                  u16 touhouButton, u32 inputButtons);
-u8 *GetControllerState(i32 deviceIndex);
-u16 GetControllerInput(i32 controllerIndex, i32 joystickIndex, u16 buttons);
-u16 GetInput(i32 inputIndex);
-void ResetKeyboard();
+// The target passes the first two eligible scalars in ECX and EDX.
+// Declare the convention rather than relying on the old compiler's /Gr.
+u16 __fastcall GetJoystickCaps();
+u32 __fastcall SetButtonFromDirectInputJoystate(u16 *outButtons,
+                                                i16 controllerButtonToTest,
+                                                u16 touhouButton, u8 *inputButtons);
+u32 __fastcall SetButtonFromControllerInputs(u16 *outButtons,
+                                             i16 controllerButtonToTest,
+                                             u16 touhouButton, u32 inputButtons);
+u8 *__fastcall GetControllerState(i32 deviceIndex);
+u16 __fastcall GetControllerInput(i32 controllerIndex, i32 joystickIndex, u16 buttons);
+u16 __fastcall GetInput(i32 inputIndex);
+void __fastcall ResetKeyboard();
 }
 
 } // namespace th095

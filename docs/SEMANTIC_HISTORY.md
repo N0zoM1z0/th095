@@ -22379,3 +22379,19 @@ All 314 strict comparisons in the 37-source closure passed; only 329 audited
 private label spellings moved. Both normal links preserved all mapped
 sections. MIDI free-and-clear cases and the SFX/BGM traces agree with retail
 in both link orders. Evidence: `.analysis/direct-crt-allocation/`.
+
+### SEM-618 — make the Controller entry-point conventions explicit
+
+The seven public input procedures declare the retail `__fastcall` ABI in
+both the header and definitions. VC7.1 formerly supplied it through `/Gr`;
+Clang 18 emitted cdecl for the unannotated procedures even when given a
+fastcall default. This is an interface change, not a change to input mapping
+or to the compiler-sensitive layout dispatch.
+
+The three affected translation units passed all 57 strict comparisons with
+no ledger changes. Both VC7.1 links preserved every mapped section. The
+Clang 18 MSVC-ABI linked executable passed 1,312 retail input vectors, both
+DirectInput device indices and the ANM factory vectors. A separate Wine/Xvfb
+run observed a live retail-titled game window; it was not a gameplay run.
+Evidence: `.analysis/controller-explicit-fastcall/` and
+`.analysis/modern-msvc-abi/`.

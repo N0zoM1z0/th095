@@ -94,7 +94,7 @@ typedef char ControllerInputSlotAt154[
 namespace Controller
 {
 
-u16 GetJoystickCaps()
+u16 __fastcall GetJoystickCaps()
 {
     JOYINFOEX joystickInfo;
 
@@ -227,9 +227,9 @@ static __forceinline void MergeDigitalInput(u16 *out, const u8 *keys, i32 scan =
 
 } // namespace
 
-u32 SetButtonFromDirectInputJoystate(u16 *outButtons,
-                                     i16 controllerButtonToTest,
-                                     u16 touhouButton, u8 *inputButtons)
+u32 __fastcall SetButtonFromDirectInputJoystate(u16 *outButtons,
+                                                i16 controllerButtonToTest,
+                                                u16 touhouButton, u8 *inputButtons)
 {
     if (controllerButtonToTest < 0)
     {
@@ -240,9 +240,9 @@ u32 SetButtonFromDirectInputJoystate(u16 *outButtons,
     return KeyAction(inputButtons[controllerButtonToTest], touhouButton);
 }
 
-u32 SetButtonFromControllerInputs(u16 *outButtons,
-                                  i16 controllerButtonToTest,
-                                  u16 touhouButton, u32 inputButtons)
+u32 __fastcall SetButtonFromControllerInputs(u16 *outButtons,
+                                             i16 controllerButtonToTest,
+                                             u16 touhouButton, u32 inputButtons)
 {
     u32 mask;
 
@@ -256,7 +256,7 @@ u32 SetButtonFromControllerInputs(u16 *outButtons,
     return inputButtons & mask ? touhouButton : 0;
 }
 
-u16 GetControllerInput(i32 controllerIndex, i32 joystickIndex, u16 buttons)
+u16 __fastcall GetControllerInput(i32 controllerIndex, i32 joystickIndex, u16 buttons)
 {
     i32 acquireAttempts;
     ControllerInputLocals locals;
@@ -376,7 +376,7 @@ u16 GetControllerInput(i32 controllerIndex, i32 joystickIndex, u16 buttons)
     return buttons;
 }
 
-u8 *GetControllerState(i32 deviceIndex)
+u8 *__fastcall GetControllerState(i32 deviceIndex)
 {
     i32 acquireAttempts;
     ControllerStateLocals locals;
@@ -445,7 +445,7 @@ u8 *GetControllerState(i32 deviceIndex)
 #define inputBitIndex currentBits
 #define inputCurrentBits result
 #define inputRepeatMask inputSlot
-u16 GetInput(i32 inputIndex)
+u16 __fastcall GetInput(i32 inputIndex)
 {
     u8 keyboardState[256];
     u16 inputButtons;
@@ -542,7 +542,7 @@ u16 GetInput(i32 inputIndex)
 #undef inputStateSlot
 #undef inputButtons
 
-void ResetKeyboard()
+void __fastcall ResetKeyboard()
 {
     u8 keyboardState[256];
 

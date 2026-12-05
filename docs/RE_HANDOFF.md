@@ -1,7 +1,7 @@
 # TH095 reconstruction handoff
 
 Continue on `semantic-readable`. The latest validated batch is
-[SEM-617](SEMANTIC_HISTORY.md#sem-617--separate-release-allocation-from-the-debug-registry).
+[SEM-618](SEMANTIC_HISTORY.md#sem-618--make-the-controller-entry-point-conventions-explicit).
 The target is Japanese TH095 v1.02a at `resources/th095.exe`, pinned by
 `config/target.toml`.
 Use [Factory's runtime](SHARED_TOOLS.md) and VC7.1 build 3077. Get live totals
@@ -27,15 +27,14 @@ units and real transitive consumers.
 
 ## Next bounded task
 
-Clang 18 i686 MSVC-ABI probes now emit every production TU. The scratch
-build in `.analysis/modern-msvc-abi/` uses case-resolved pinned SDK headers
-and supplies the existing polar store width as a TU-local compiler option;
-`DrawInner` itself now compiles without a source overlay. The VC7.1 CRT
-cannot supply Clang's `__CxxFrameHandler3`; release code no longer needs
-`g_ZunMemory`. A small GUI executable linked against MSVCR120 through the
-existing MinGW startup and passed constructor and unwind checks under Wine.
-Next, link the full Clang game against that CRT and compare representative
-runtime paths. The [Controller template controls](BUILD_MATCHING.md#getinput-canonical-exact-closure)
+The experimental full Clang 18 i686 MSVC-ABI game linked and reached a
+visible Wine/Xvfb game window. It also passed the retail input, two-device,
+and ANM factory fixtures. See `.analysis/modern-msvc-abi/{build.py,runtime-final.log,wine-title.log}`.
+It uses case-resolved pinned SDK headers, MSVCR120 with the existing MinGW
+startup, and a TU-local width option for the existing polar stores. The
+separate constructor/unwind smoke passed with that CRT. This is still a
+scratch build; make the route reproducible and test a gameplay trace before
+calling it a maintained product. The [Controller template controls](BUILD_MATCHING.md#getinput-canonical-exact-closure)
 still change VC7.1 emission.
 
 Both builds now use the shared constructor-free handle for ANM factory results.
@@ -60,9 +59,9 @@ Result Screen state 10 still has no established writer.
   `scripts/runtime-diff.py` are separate work. The SEM-341 stash is historical;
   do not apply it on top of this source.
 - Current normal PE/map pairs are in
-  `build/position-independence/direct-crt-allocation/{regular,reordered}/`.
-  `.analysis/direct-crt-allocation/check.py` layers the updated release
-  allocation consumers over the previous checkpoints. A bare `--link-only` on the base cache
+  `build/position-independence/controller-explicit-fastcall/{regular,reordered}/`.
+  `.analysis/controller-explicit-fastcall/check.py` layers the three updated
+  input API consumers over the previous checkpoints. A bare `--link-only` on the base cache
   omits those updates. If caches are absent, build a fresh normal object set
   with `python3 scripts/build-whole.py` and the resource limits.
 - `build/matching/` and the normal object layers are retained, along with
