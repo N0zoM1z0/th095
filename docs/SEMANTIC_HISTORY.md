@@ -22247,3 +22247,26 @@ All 20 Background exact units passed with three destination-checked private
 label updates. Both normal links retained code and data, the 52-case Background
 ANM client passed, and MinGW i686 emitted `Background.obj`. Evidence:
 `.analysis/background-cxx98/`.
+
+### SEM-610 — make the Chain calling convention and ANM results explicit
+
+The calc dispatcher at `0x00418CB4` loads the node's argument into ECX and
+reads EAX after the call; the teardown call at `0x00418986` also uses ECX.
+`Chain.hpp` now spells `__fastcall` on both callback types. Replay Manager,
+Result Screen and ScreenEffect declare the convention at their previously
+unqualified registration targets. Existing casts on those and other legacy
+callbacks still need an argument and result type audit.
+
+The ten ANM wrappers at `0x00444980..0x00444B00` leave EAX intact after calling
+`UpdateVms` or `DrawLayer`. Both callees return the Chain continue value, 1.
+The wrappers now forward that result and register without casts. Both builds
+use the same implementation in `AnmVmLifecycle.cpp` and registrations in
+`AnmManager.cpp`.
+
+All 646 strict units in the 76-source include closure passed. The ten wrapper
+symbols and registration references changed type; 19 private labels were
+rebound after checking their destinations. Both normal link orders retained
+every mapped section and all ten callback addresses. The 171-case Win32 shake
+client passed actual Chain dispatch and the layer-six result check. MinGW i686
+compiled the dispatcher and the previously rejected callers and emits the ECX
+argument/EAX result exchange. Evidence: `.analysis/chain-anm-result/`.

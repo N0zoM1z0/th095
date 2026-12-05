@@ -507,7 +507,7 @@ ChainCallbackResult ReplayManager::ProcessFrame()
     return CHAIN_CALLBACK_RESULT_CONTINUE;
 }
 
-ChainCallbackResult ReplayManager::OnUpdate(ReplayManager *replayManager)
+ChainCallbackResult __fastcall ReplayManager::OnUpdate(ReplayManager *replayManager)
 {
     if (g_ActivePhotoGameTask->gameplayLoadActive)
     {
@@ -516,7 +516,7 @@ ChainCallbackResult ReplayManager::OnUpdate(ReplayManager *replayManager)
     return replayManager->ProcessFrame();
 }
 
-ChainCallbackResult ReplayManager::OnDraw(ReplayManager *replayManager)
+ChainCallbackResult __fastcall ReplayManager::OnDraw(ReplayManager *replayManager)
 {
     if (g_ActivePhotoGameTask->gameplayLoadActive)
     {

@@ -1,7 +1,7 @@
 # TH095 reconstruction handoff
 
 Continue on `semantic-readable`. The latest validated batch is
-[SEM-609](SEMANTIC_HISTORY.md#sem-609--scope-the-stage-draw-and-spell-vm-inputs).
+[SEM-610](SEMANTIC_HISTORY.md#sem-610--make-the-chain-calling-convention-and-anm-results-explicit).
 The target is Japanese TH095 v1.02a at `resources/th095.exe`, pinned by
 `config/target.toml`.
 Use [Factory's runtime](SHARED_TOOLS.md) and VC7.1 build 3077. Get live totals
@@ -27,14 +27,18 @@ units and real transitive consumers.
 
 ## Next bounded task
 
-MinGW i686 emits Background, Main and SupervisorViewport, as well as PBG,
-audio, RunEcl and other ANM adapter clients. The probes use the existing
-portable math branch. Next, audit Chain's callback registrations and types:
-retail puts the node's argument in ECX before calling the calc callback or
-teardown callback. VC7.1 uses `/Gr`; MinGW does not infer `__fastcall` from an
-unqualified function type. Check the callbacks hidden behind casts as well as
-the errors in `.analysis/anm-cast-cxx98/`. The MSVC linker aliases and math
-emission boundary still need work before there is a modern whole-game build.
+The Chain dispatcher and the previously rejected registration callers now
+compile under MinGW i686. Next, replace the unused TH08 priority enums with
+TH095 names at the registration sites. `.analysis/chain-priorities/retail-calls.txt`
+records the 47 target calls, including the ScreenEffect draw argument
+forwarded from its caller. The insertion API need not change.
+
+Several registrations still erase argument or return types.
+`Supervisor::AddedCallback`, for example, can return `-2` when the FPS check
+fails; preserve it when typing the lifetime callbacks. The portable build
+also still needs the ANM linker alias and math boundaries addressed. Clang's
+Windows GNU probe of `AnmManager.cpp` rejected the existing unqualified
+`fstp` memory operand; do not widen the x87 exception.
 
 The remaining ANM `AnmRawEntryView` is the serialized v4 entry, not its
 loaded runtime owner. Keep that distinction when auditing the offset tables.
@@ -48,9 +52,9 @@ Result Screen state 10 still has no established writer.
   `scripts/runtime-diff.py` are separate work. The SEM-341 stash is historical;
   do not apply it on top of this source.
 - Current normal PE/map pairs are in
-  `build/position-independence/background-cxx98/{regular,reordered}/`.
-  `.analysis/background-cxx98/check.py` layers the updated normal Background
-  object over the previous checkpoints. A bare `--link-only` on the base cache
+  `build/position-independence/chain-callback-abi/{regular,reordered}/`.
+  `.analysis/chain-anm-result/check.py` layers the updated normal Chain
+  consumers over the previous checkpoints. A bare `--link-only` on the base cache
   omits those updates. If caches are absent, build a fresh normal object set
   with `python3 scripts/build-whole.py` and the resource limits.
 - `build/matching/` and the normal object layers are retained, along with

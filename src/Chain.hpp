@@ -19,12 +19,10 @@ enum ChainCallbackResult
     CHAIN_CALLBACK_RESULT_RESTART_FROM_FIRST_JOB = (unsigned int)6,
 };
 
-// The target was built with /Gr, so these unannotated free-function types use
-// __fastcall. Keep the enum/ZunResult returns: they are part of CreateElem's
-// decorated ABI and distinguish the real Chain API from the former int-return
-// probe declarations.
-typedef ChainCallbackResult (*ChainCallback)(void *);
-typedef ZunResult (*ChainLifetimeCallback)(void *);
+// The Win32 x86 dispatcher passes the node's argument in ECX. Keep that
+// convention explicit rather than depending on the original /Gr option.
+typedef ChainCallbackResult (__fastcall *ChainCallback)(void *);
+typedef ZunResult (__fastcall *ChainLifetimeCallback)(void *);
 
 enum ChainCalcPriority
 {

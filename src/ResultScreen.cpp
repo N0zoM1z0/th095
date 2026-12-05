@@ -238,7 +238,7 @@ void ResultScreen::Destroy()
     }
 }
 
-ChainCallbackResult ResultScreen::OnUpdate(ResultScreen *resultScreen)
+ChainCallbackResult __fastcall ResultScreen::OnUpdate(ResultScreen *resultScreen)
 {
     if (g_ActivePhotoGameTask->gameplayLoadActive)
     {
@@ -247,7 +247,7 @@ ChainCallbackResult ResultScreen::OnUpdate(ResultScreen *resultScreen)
     return resultScreen->Update();
 }
 
-ChainCallbackResult ResultScreen::OnDraw(ResultScreen *resultScreen)
+ChainCallbackResult __fastcall ResultScreen::OnDraw(ResultScreen *resultScreen)
 {
     if (g_ActivePhotoGameTask->gameplayLoadActive)
     {

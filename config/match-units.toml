@@ -4010,7 +4010,7 @@ target = 0x00485664
 [[units.anm-get-float-var.relocations]]
 offset = 0x2F
 type = "DIR32"
-symbol = "$L72050"
+symbol = "$L72040"
 target = 0x0043A33E
 
 [[units.anm-get-float-var.relocations]]
@@ -4206,7 +4206,7 @@ compare_size = 0xE2
 [[units.anm-get-int-var.relocations]]
 offset = 0x2B
 type = "DIR32"
-symbol = "$L72054"
+symbol = "$L72044"
 target = 0x0043A43A
 
 [[units.anm-get-int-var.relocations]]
@@ -4312,7 +4312,7 @@ target = 0x00485664
 [[units.anm-get-float-var-ptr.relocations]]
 offset = 0x45
 type = "DIR32"
-symbol = "$L72057"
+symbol = "$L72047"
 target = 0x0043A508
 
 [[units.anm-get-float-var-ptr.relocations]]
@@ -4400,7 +4400,7 @@ compare_size = 0xB1
 [[units.anm-get-int-var-ptr.relocations]]
 offset = 0x40
 type = "DIR32"
-symbol = "$L72060"
+symbol = "$L72050"
 target = 0x0043A5C9
 
 [[units.anm-get-int-var-ptr.relocations]]
@@ -4520,7 +4520,7 @@ compare_size = 0x4412
 relocations = [
   { offset = 0x46, type = "DIR32", symbol = "?g_AnmGameSpeed@th095@@3MA", target = 0x004BDED8 },
   { offset = 0x63, type = "DIR32", symbol = "?g_AnmGameSpeed@th095@@3MA", target = 0x004BDED8 },
-  { offset = 0xDD, type = "DIR32", symbol = "$L72750", target = 0x0043E87A },
+  { offset = 0xDD, type = "DIR32", symbol = "$L72740", target = 0x0043E87A },
   { offset = 0x111, type = "DIR32", symbol = "?g_AnmGameSpeed@th095@@3MA", target = 0x004BDED8 },
   { offset = 0x139, type = "REL32", symbol = "?GetIntVar@AnmVm@th095@@QAEHH@Z", target = 0x0043A380 },
   { offset = 0x1B7, type = "REL32", symbol = "?GetIntVar@AnmVm@th095@@QAEHH@Z", target = 0x0043A380 },
@@ -4710,14 +4710,14 @@ relocations = [
   { offset = 0x350F, type = "DIR32", symbol = "?g_AnmGameSpeed@th095@@3MA", target = 0x004BDED8 },
   { offset = 0x3525, type = "REL32", symbol = "?AddNormalizeAngle@th095@@YIMMM@Z", target = 0x0041B500 },
   { offset = 0x359B, type = "REL32", symbol = "?Tick@ZunTimer@th095@@QAEHXZ", target = 0x0041B8A0 },
-  { offset = 0x3698, type = "DIR32", symbol = "$L72751", target = 0x0043E9DE },
+  { offset = 0x3698, type = "DIR32", symbol = "$L72741", target = 0x0043E9DE },
   { offset = 0x36CB, type = "DIR32", symbol = "__real@3f800000", target = 0x004952BC },
   { offset = 0x36DD, type = "DIR32", symbol = "__real@3f800000", target = 0x004952BC },
   { offset = 0x36EB, type = "DIR32", symbol = "__real@3f800000", target = 0x004952BC },
   { offset = 0x3700, type = "DIR32", symbol = "__real@3f800000", target = 0x004952BC },
   { offset = 0x370E, type = "DIR32", symbol = "__real@3f800000", target = 0x004952BC },
   { offset = 0x3726, type = "DIR32", symbol = "__real@3f800000", target = 0x004952BC },
-  { offset = 0x374F, type = "DIR32", symbol = "$L72752", target = 0x0043E9F6 },
+  { offset = 0x374F, type = "DIR32", symbol = "$L72742", target = 0x0043E9F6 },
   { offset = 0x38F6, type = "REL32", symbol = "__ftol2", target = 0x00485664 },
   { offset = 0x3955, type = "REL32", symbol = "__ftol2", target = 0x00485664 },
   { offset = 0x39B4, type = "REL32", symbol = "__ftol2", target = 0x00485664 },
@@ -4825,7 +4825,7 @@ relocations = [
   { offset = 0x439E, type = "DIR32", symbol = "$L71641", target = 0x0043B558 },
   { offset = 0x43A2, type = "DIR32", symbol = "$L71645", target = 0x0043B673 },
   { offset = 0x43A6, type = "DIR32", symbol = "$L71646", target = 0x0043B6A3 },
-  { offset = 0x43AA, type = "DIR32", symbol = "$L72404", target = 0x0043B1E7 },
+  { offset = 0x43AA, type = "DIR32", symbol = "$L72394", target = 0x0043B1E7 },
   { offset = 0x43AE, type = "DIR32", symbol = "$L71598", target = 0x0043AA13 },
   { offset = 0x43B2, type = "DIR32", symbol = "$L71597", target = 0x0043A9CA },
   { offset = 0x43B6, type = "DIR32", symbol = "$L71652", target = 0x0043BBA4 },
@@ -6925,52 +6925,52 @@ relocations = [
   { offset = 0x19D, type = "DIR32", symbol = "?g_AnmTexturedVertices@th095@@3PAUAnmVertex@1@A", target = 0x004CA1C0 },
   { offset = 0x1A7, type = "DIR32", symbol = "?g_AnmTexturedVertices@th095@@3PAUAnmVertex@1@A", target = 0x004CA1C0 },
   { offset = 0x1B1, type = "DIR32", symbol = "?g_AnmTexturedVertices@th095@@3PAUAnmVertex@1@A", target = 0x004CA1C0 },
-  { offset = 0x227, type = "DIR32", symbol = "?OnUpdate@AnmManager@th095@@SIXPAX@Z", target = 0x00444980 },
+  { offset = 0x227, type = "DIR32", symbol = "?OnUpdate@AnmManager@th095@@SI?AW4ChainCallbackResult@2@PAX@Z", target = 0x00444980 },
   { offset = 0x22C, type = "DIR32", symbol = "?g_Chain@th095@@3VChain@1@A", target = 0x004BE3C8 },
   { offset = 0x231, type = "REL32", symbol = "?CreateElem@Chain@th095@@QAEPAVChainElem@2@P6I?AW4ChainCallbackResult@2@PAX@Z@Z", target = 0x004190B0 },
   { offset = 0x248, type = "DIR32", symbol = "?g_Chain@th095@@3VChain@1@A", target = 0x004BE3C8 },
   { offset = 0x24D, type = "REL32", symbol = "?AddToCalcChain@Chain@th095@@QAEHPAVChainElem@2@H@Z", target = 0x00418A20 },
-  { offset = 0x252, type = "DIR32", symbol = "?DrawLayer0@AnmManager@th095@@SIXPAX@Z", target = 0x004449A0 },
+  { offset = 0x252, type = "DIR32", symbol = "?DrawLayer0@AnmManager@th095@@SI?AW4ChainCallbackResult@2@PAX@Z", target = 0x004449A0 },
   { offset = 0x257, type = "DIR32", symbol = "?g_Chain@th095@@3VChain@1@A", target = 0x004BE3C8 },
   { offset = 0x25C, type = "REL32", symbol = "?CreateElem@Chain@th095@@QAEPAVChainElem@2@P6I?AW4ChainCallbackResult@2@PAX@Z@Z", target = 0x004190B0 },
   { offset = 0x273, type = "DIR32", symbol = "?g_Chain@th095@@3VChain@1@A", target = 0x004BE3C8 },
   { offset = 0x278, type = "REL32", symbol = "?AddToDrawChain@Chain@th095@@QAEHPAVChainElem@2@H@Z", target = 0x00418B30 },
-  { offset = 0x27D, type = "DIR32", symbol = "?DrawLayer1@AnmManager@th095@@SIXPAX@Z", target = 0x004449C0 },
+  { offset = 0x27D, type = "DIR32", symbol = "?DrawLayer1@AnmManager@th095@@SI?AW4ChainCallbackResult@2@PAX@Z", target = 0x004449C0 },
   { offset = 0x282, type = "DIR32", symbol = "?g_Chain@th095@@3VChain@1@A", target = 0x004BE3C8 },
   { offset = 0x287, type = "REL32", symbol = "?CreateElem@Chain@th095@@QAEPAVChainElem@2@P6I?AW4ChainCallbackResult@2@PAX@Z@Z", target = 0x004190B0 },
   { offset = 0x29E, type = "DIR32", symbol = "?g_Chain@th095@@3VChain@1@A", target = 0x004BE3C8 },
   { offset = 0x2A3, type = "REL32", symbol = "?AddToDrawChain@Chain@th095@@QAEHPAVChainElem@2@H@Z", target = 0x00418B30 },
-  { offset = 0x2A8, type = "DIR32", symbol = "?DrawLayer2@AnmManager@th095@@SIXPAX@Z", target = 0x004449E0 },
+  { offset = 0x2A8, type = "DIR32", symbol = "?DrawLayer2@AnmManager@th095@@SI?AW4ChainCallbackResult@2@PAX@Z", target = 0x004449E0 },
   { offset = 0x2AD, type = "DIR32", symbol = "?g_Chain@th095@@3VChain@1@A", target = 0x004BE3C8 },
   { offset = 0x2B2, type = "REL32", symbol = "?CreateElem@Chain@th095@@QAEPAVChainElem@2@P6I?AW4ChainCallbackResult@2@PAX@Z@Z", target = 0x004190B0 },
   { offset = 0x2C9, type = "DIR32", symbol = "?g_Chain@th095@@3VChain@1@A", target = 0x004BE3C8 },
   { offset = 0x2CE, type = "REL32", symbol = "?AddToDrawChain@Chain@th095@@QAEHPAVChainElem@2@H@Z", target = 0x00418B30 },
-  { offset = 0x2D3, type = "DIR32", symbol = "?DrawLayer3@AnmManager@th095@@SIXPAX@Z", target = 0x00444A00 },
+  { offset = 0x2D3, type = "DIR32", symbol = "?DrawLayer3@AnmManager@th095@@SI?AW4ChainCallbackResult@2@PAX@Z", target = 0x00444A00 },
   { offset = 0x2D8, type = "DIR32", symbol = "?g_Chain@th095@@3VChain@1@A", target = 0x004BE3C8 },
   { offset = 0x2DD, type = "REL32", symbol = "?CreateElem@Chain@th095@@QAEPAVChainElem@2@P6I?AW4ChainCallbackResult@2@PAX@Z@Z", target = 0x004190B0 },
   { offset = 0x2F4, type = "DIR32", symbol = "?g_Chain@th095@@3VChain@1@A", target = 0x004BE3C8 },
   { offset = 0x2F9, type = "REL32", symbol = "?AddToDrawChain@Chain@th095@@QAEHPAVChainElem@2@H@Z", target = 0x00418B30 },
-  { offset = 0x2FE, type = "DIR32", symbol = "?DrawLayer4@AnmManager@th095@@SIXPAX@Z", target = 0x00444A20 },
+  { offset = 0x2FE, type = "DIR32", symbol = "?DrawLayer4@AnmManager@th095@@SI?AW4ChainCallbackResult@2@PAX@Z", target = 0x00444A20 },
   { offset = 0x303, type = "DIR32", symbol = "?g_Chain@th095@@3VChain@1@A", target = 0x004BE3C8 },
   { offset = 0x308, type = "REL32", symbol = "?CreateElem@Chain@th095@@QAEPAVChainElem@2@P6I?AW4ChainCallbackResult@2@PAX@Z@Z", target = 0x004190B0 },
   { offset = 0x31F, type = "DIR32", symbol = "?g_Chain@th095@@3VChain@1@A", target = 0x004BE3C8 },
   { offset = 0x324, type = "REL32", symbol = "?AddToDrawChain@Chain@th095@@QAEHPAVChainElem@2@H@Z", target = 0x00418B30 },
-  { offset = 0x329, type = "DIR32", symbol = "?DrawLayer5@AnmManager@th095@@SIXPAX@Z", target = 0x00444A40 },
+  { offset = 0x329, type = "DIR32", symbol = "?DrawLayer5@AnmManager@th095@@SI?AW4ChainCallbackResult@2@PAX@Z", target = 0x00444A40 },
   { offset = 0x32E, type = "DIR32", symbol = "?g_Chain@th095@@3VChain@1@A", target = 0x004BE3C8 },
   { offset = 0x333, type = "REL32", symbol = "?CreateElem@Chain@th095@@QAEPAVChainElem@2@P6I?AW4ChainCallbackResult@2@PAX@Z@Z", target = 0x004190B0 },
   { offset = 0x34A, type = "DIR32", symbol = "?g_Chain@th095@@3VChain@1@A", target = 0x004BE3C8 },
   { offset = 0x34F, type = "REL32", symbol = "?AddToDrawChain@Chain@th095@@QAEHPAVChainElem@2@H@Z", target = 0x00418B30 },
-  { offset = 0x354, type = "DIR32", symbol = "?DrawLayer6@AnmManager@th095@@SIXPAX@Z", target = 0x00444A60 },
+  { offset = 0x354, type = "DIR32", symbol = "?DrawLayer6@AnmManager@th095@@SI?AW4ChainCallbackResult@2@PAX@Z", target = 0x00444A60 },
   { offset = 0x359, type = "DIR32", symbol = "?g_Chain@th095@@3VChain@1@A", target = 0x004BE3C8 },
   { offset = 0x35E, type = "REL32", symbol = "?CreateElem@Chain@th095@@QAEPAVChainElem@2@P6I?AW4ChainCallbackResult@2@PAX@Z@Z", target = 0x004190B0 },
   { offset = 0x375, type = "DIR32", symbol = "?g_Chain@th095@@3VChain@1@A", target = 0x004BE3C8 },
   { offset = 0x37A, type = "REL32", symbol = "?AddToDrawChain@Chain@th095@@QAEHPAVChainElem@2@H@Z", target = 0x00418B30 },
-  { offset = 0x37F, type = "DIR32", symbol = "?DrawLayer7@AnmManager@th095@@SIXPAX@Z", target = 0x00444AB0 },
+  { offset = 0x37F, type = "DIR32", symbol = "?DrawLayer7@AnmManager@th095@@SI?AW4ChainCallbackResult@2@PAX@Z", target = 0x00444AB0 },
   { offset = 0x384, type = "DIR32", symbol = "?g_Chain@th095@@3VChain@1@A", target = 0x004BE3C8 },
   { offset = 0x389, type = "REL32", symbol = "?CreateElem@Chain@th095@@QAEPAVChainElem@2@P6I?AW4ChainCallbackResult@2@PAX@Z@Z", target = 0x004190B0 },
   { offset = 0x3A0, type = "DIR32", symbol = "?g_Chain@th095@@3VChain@1@A", target = 0x004BE3C8 },
   { offset = 0x3A5, type = "REL32", symbol = "?AddToDrawChain@Chain@th095@@QAEHPAVChainElem@2@H@Z", target = 0x00418B30 },
-  { offset = 0x3AA, type = "DIR32", symbol = "?DrawLayer8@AnmManager@th095@@SIXPAX@Z", target = 0x00444AE0 },
+  { offset = 0x3AA, type = "DIR32", symbol = "?DrawLayer8@AnmManager@th095@@SI?AW4ChainCallbackResult@2@PAX@Z", target = 0x00444AE0 },
   { offset = 0x3AF, type = "DIR32", symbol = "?g_Chain@th095@@3VChain@1@A", target = 0x004BE3C8 },
   { offset = 0x3B4, type = "REL32", symbol = "?CreateElem@Chain@th095@@QAEPAVChainElem@2@P6I?AW4ChainCallbackResult@2@PAX@Z@Z", target = 0x004190B0 },
   { offset = 0x3CB, type = "DIR32", symbol = "?g_Chain@th095@@3VChain@1@A", target = 0x004BE3C8 },
@@ -7007,7 +7007,7 @@ target_address = 0x004415A0
 size = 0x13D
 compare_size = 0x165
 relocations = [
-  { offset = 0x8C, type = "DIR32", symbol = "$L73033", target = 0x004416DD },
+  { offset = 0x8C, type = "DIR32", symbol = "$L73023", target = 0x004416DD },
   { offset = 0x98, type = "REL32", symbol = "?DrawNoRotation@AnmManager@th095@@QAE?AW4ZunResult@2@PAUAnmVm@2@@Z", target = 0x0043F4A0 },
   { offset = 0xA9, type = "REL32", symbol = "?Draw2D@AnmManager@th095@@QAE?AW4ZunResult@2@PAUAnmVm@2@@Z", target = 0x0043FA40 },
   { offset = 0xBA, type = "REL32", symbol = "?DrawCameraFacingQuad@AnmManager@th095@@QAE?AW4ZunResult@2@PAUAnmVm@2@@Z", target = 0x004400F0 },
@@ -7018,16 +7018,16 @@ relocations = [
   { offset = 0x113, type = "REL32", symbol = "?DrawVertices@AnmManager@th095@@QAE?AW4ZunResult@2@PAUAnmVm@2@PAUAnmVertex@2@H@Z", target = 0x00441330 },
   { offset = 0x121, type = "REL32", symbol = "?DrawNoRotationNoRound@AnmManager@th095@@QAE?AW4ZunResult@2@PAUAnmVm@2@@Z", target = 0x0043F760 },
   { offset = 0x12F, type = "REL32", symbol = "?Draw2D@AnmManager@th095@@QAE?AW4ZunResult@2@PAUAnmVm@2@@Z", target = 0x0043FA40 },
-  { offset = 0x13D, type = "DIR32", symbol = "$L71867", target = 0x00441630 },
-  { offset = 0x141, type = "DIR32", symbol = "$L71868", target = 0x00441641 },
-  { offset = 0x145, type = "DIR32", symbol = "$L71876", target = 0x004416B9 },
-  { offset = 0x149, type = "DIR32", symbol = "$L71877", target = 0x004416C7 },
-  { offset = 0x14D, type = "DIR32", symbol = "$L71869", target = 0x00441652 },
-  { offset = 0x151, type = "DIR32", symbol = "$L71870", target = 0x00441660 },
-  { offset = 0x155, type = "DIR32", symbol = "$L71871", target = 0x0044166E },
-  { offset = 0x159, type = "DIR32", symbol = "$L71872", target = 0x0044167C },
-  { offset = 0x15D, type = "DIR32", symbol = "$L71873", target = 0x0044168A },
-  { offset = 0x161, type = "DIR32", symbol = "$L71874", target = 0x00441698 },
+  { offset = 0x13D, type = "DIR32", symbol = "$L71857", target = 0x00441630 },
+  { offset = 0x141, type = "DIR32", symbol = "$L71858", target = 0x00441641 },
+  { offset = 0x145, type = "DIR32", symbol = "$L71866", target = 0x004416B9 },
+  { offset = 0x149, type = "DIR32", symbol = "$L71867", target = 0x004416C7 },
+  { offset = 0x14D, type = "DIR32", symbol = "$L71859", target = 0x00441652 },
+  { offset = 0x151, type = "DIR32", symbol = "$L71860", target = 0x00441660 },
+  { offset = 0x155, type = "DIR32", symbol = "$L71861", target = 0x0044166E },
+  { offset = 0x159, type = "DIR32", symbol = "$L71862", target = 0x0044167C },
+  { offset = 0x15D, type = "DIR32", symbol = "$L71863", target = 0x0044168A },
+  { offset = 0x161, type = "DIR32", symbol = "$L71864", target = 0x00441698 },
 ]
 
 [units.float3-from-angle-magnitude]
@@ -14126,7 +14126,7 @@ source = "src/AnmVmLifecycle.cpp"
 object = "build/matching/AnmVmLifecycle.obj"
 profile = ["/MT", "/EHsc", "/Gs", "/DNDEBUG", "/Zi", "/Gy", "/GF", "/Oi", "/Gr", "/Od", "/Ob1", "/I", "src"]
 functions = ["th095::AnmManager::OnUpdate"]
-symbol = "?OnUpdate@AnmManager@th095@@SIXPAX@Z"
+symbol = "?OnUpdate@AnmManager@th095@@SI?AW4ChainCallbackResult@2@PAX@Z"
 target_address = 0x00444980
 size = 0x13
 relocations = [
@@ -14138,7 +14138,7 @@ source = "src/AnmVmLifecycle.cpp"
 object = "build/matching/AnmVmLifecycle.obj"
 profile = ["/MT", "/EHsc", "/Gs", "/DNDEBUG", "/Zi", "/Gy", "/GF", "/Oi", "/Gr", "/Od", "/Ob1", "/I", "src"]
 functions = ["th095::AnmManager::DrawLayer0"]
-symbol = "?DrawLayer0@AnmManager@th095@@SIXPAX@Z"
+symbol = "?DrawLayer0@AnmManager@th095@@SI?AW4ChainCallbackResult@2@PAX@Z"
 target_address = 0x004449A0
 size = 0x15
 relocations = [
@@ -14150,7 +14150,7 @@ source = "src/AnmVmLifecycle.cpp"
 object = "build/matching/AnmVmLifecycle.obj"
 profile = ["/MT", "/EHsc", "/Gs", "/DNDEBUG", "/Zi", "/Gy", "/GF", "/Oi", "/Gr", "/Od", "/Ob1", "/I", "src"]
 functions = ["th095::AnmManager::DrawLayer1"]
-symbol = "?DrawLayer1@AnmManager@th095@@SIXPAX@Z"
+symbol = "?DrawLayer1@AnmManager@th095@@SI?AW4ChainCallbackResult@2@PAX@Z"
 target_address = 0x004449C0
 size = 0x15
 relocations = [
@@ -14162,7 +14162,7 @@ source = "src/AnmVmLifecycle.cpp"
 object = "build/matching/AnmVmLifecycle.obj"
 profile = ["/MT", "/EHsc", "/Gs", "/DNDEBUG", "/Zi", "/Gy", "/GF", "/Oi", "/Gr", "/Od", "/Ob1", "/I", "src"]
 functions = ["th095::AnmManager::DrawLayer2"]
-symbol = "?DrawLayer2@AnmManager@th095@@SIXPAX@Z"
+symbol = "?DrawLayer2@AnmManager@th095@@SI?AW4ChainCallbackResult@2@PAX@Z"
 target_address = 0x004449E0
 size = 0x15
 relocations = [
@@ -14174,7 +14174,7 @@ source = "src/AnmVmLifecycle.cpp"
 object = "build/matching/AnmVmLifecycle.obj"
 profile = ["/MT", "/EHsc", "/Gs", "/DNDEBUG", "/Zi", "/Gy", "/GF", "/Oi", "/Gr", "/Od", "/Ob1", "/I", "src"]
 functions = ["th095::AnmManager::DrawLayer3"]
-symbol = "?DrawLayer3@AnmManager@th095@@SIXPAX@Z"
+symbol = "?DrawLayer3@AnmManager@th095@@SI?AW4ChainCallbackResult@2@PAX@Z"
 target_address = 0x00444A00
 size = 0x15
 relocations = [
@@ -14186,7 +14186,7 @@ source = "src/AnmVmLifecycle.cpp"
 object = "build/matching/AnmVmLifecycle.obj"
 profile = ["/MT", "/EHsc", "/Gs", "/DNDEBUG", "/Zi", "/Gy", "/GF", "/Oi", "/Gr", "/Od", "/Ob1", "/I", "src"]
 functions = ["th095::AnmManager::DrawLayer4"]
-symbol = "?DrawLayer4@AnmManager@th095@@SIXPAX@Z"
+symbol = "?DrawLayer4@AnmManager@th095@@SI?AW4ChainCallbackResult@2@PAX@Z"
 target_address = 0x00444A20
 size = 0x15
 relocations = [
@@ -14198,7 +14198,7 @@ source = "src/AnmVmLifecycle.cpp"
 object = "build/matching/AnmVmLifecycle.obj"
 profile = ["/MT", "/EHsc", "/Gs", "/DNDEBUG", "/Zi", "/Gy", "/GF", "/Oi", "/Gr", "/Od", "/Ob1", "/I", "src"]
 functions = ["th095::AnmManager::DrawLayer5"]
-symbol = "?DrawLayer5@AnmManager@th095@@SIXPAX@Z"
+symbol = "?DrawLayer5@AnmManager@th095@@SI?AW4ChainCallbackResult@2@PAX@Z"
 target_address = 0x00444A40
 size = 0x15
 relocations = [
@@ -14210,7 +14210,7 @@ source = "src/AnmVmLifecycle.cpp"
 object = "build/matching/AnmVmLifecycle.obj"
 profile = ["/MT", "/EHsc", "/Gs", "/DNDEBUG", "/Zi", "/Gy", "/GF", "/Oi", "/Gr", "/Od", "/Ob1", "/I", "src"]
 functions = ["th095::AnmManager::DrawLayer6"]
-symbol = "?DrawLayer6@AnmManager@th095@@SIXPAX@Z"
+symbol = "?DrawLayer6@AnmManager@th095@@SI?AW4ChainCallbackResult@2@PAX@Z"
 target_address = 0x00444A60
 size = 0x42
 relocations = [
@@ -14226,7 +14226,7 @@ source = "src/AnmVmLifecycle.cpp"
 object = "build/matching/AnmVmLifecycle.obj"
 profile = ["/MT", "/EHsc", "/Gs", "/DNDEBUG", "/Zi", "/Gy", "/GF", "/Oi", "/Gr", "/Od", "/Ob1", "/I", "src"]
 functions = ["th095::AnmManager::DrawLayer7"]
-symbol = "?DrawLayer7@AnmManager@th095@@SIXPAX@Z"
+symbol = "?DrawLayer7@AnmManager@th095@@SI?AW4ChainCallbackResult@2@PAX@Z"
 target_address = 0x00444AB0
 size = 0x21
 relocations = [
@@ -14240,7 +14240,7 @@ source = "src/AnmVmLifecycle.cpp"
 object = "build/matching/AnmVmLifecycle.obj"
 profile = ["/MT", "/EHsc", "/Gs", "/DNDEBUG", "/Zi", "/Gy", "/GF", "/Oi", "/Gr", "/Od", "/Ob1", "/I", "src"]
 functions = ["th095::AnmManager::DrawLayer8"]
-symbol = "?DrawLayer8@AnmManager@th095@@SIXPAX@Z"
+symbol = "?DrawLayer8@AnmManager@th095@@SI?AW4ChainCallbackResult@2@PAX@Z"
 target_address = 0x00444AE0
 size = 0x21
 relocations = [

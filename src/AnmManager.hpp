@@ -642,16 +642,16 @@ struct AnmManager
 
     i32 UpdateVms();
     i32 DrawLayer(i32 layer);
-    static void __fastcall OnUpdate(void *arg);
-    static void __fastcall DrawLayer0(void *arg);
-    static void __fastcall DrawLayer1(void *arg);
-    static void __fastcall DrawLayer2(void *arg);
-    static void __fastcall DrawLayer3(void *arg);
-    static void __fastcall DrawLayer4(void *arg);
-    static void __fastcall DrawLayer5(void *arg);
-    static void __fastcall DrawLayer6(void *arg);
-    static void __fastcall DrawLayer7(void *arg);
-    static void __fastcall DrawLayer8(void *arg);
+    static ChainCallbackResult __fastcall OnUpdate(void *arg);
+    static ChainCallbackResult __fastcall DrawLayer0(void *arg);
+    static ChainCallbackResult __fastcall DrawLayer1(void *arg);
+    static ChainCallbackResult __fastcall DrawLayer2(void *arg);
+    static ChainCallbackResult __fastcall DrawLayer3(void *arg);
+    static ChainCallbackResult __fastcall DrawLayer4(void *arg);
+    static ChainCallbackResult __fastcall DrawLayer5(void *arg);
+    static ChainCallbackResult __fastcall DrawLayer6(void *arg);
+    static ChainCallbackResult __fastcall DrawLayer7(void *arg);
+    static ChainCallbackResult __fastcall DrawLayer8(void *arg);
 
     void SetMixColorDefault()
     {

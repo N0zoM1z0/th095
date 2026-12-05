@@ -48,7 +48,7 @@ void ScreenEffect::SetViewport(unsigned int clearColor)
 }
 
 // FUNCTION: TH095 0x004368A0; TH08 0x0045B160 is the source-shape oracle.
-int ScreenEffect::CalcFadeIn(ScreenEffect *screenEffect)
+int __fastcall ScreenEffect::CalcFadeIn(ScreenEffect *screenEffect)
 {
     if (screenEffect->duration != 0)
     {
@@ -65,7 +65,7 @@ int ScreenEffect::CalcFadeIn(ScreenEffect *screenEffect)
 }
 
 // FUNCTION: TH095 0x00436D20; TH08 0x0045B800 is the source-shape oracle.
-int ScreenEffect::CalcFadeHold(ScreenEffect *screenEffect)
+int __fastcall ScreenEffect::CalcFadeHold(ScreenEffect *screenEffect)
 {
     if (screenEffect->fadeReleaseRequested == 0)
     {
@@ -86,7 +86,7 @@ int ScreenEffect::CalcFadeHold(ScreenEffect *screenEffect)
 }
 
 // FUNCTION: TH095 0x00437050; TH08 0x0045BB50 is the source-shape oracle.
-int ScreenEffect::DrawFullFade(ScreenEffect *screenEffect)
+int __fastcall ScreenEffect::DrawFullFade(ScreenEffect *screenEffect)
 {
     ScreenEffectRect rect = {0.0f, 0.0f, 640.0f, 480.0f};
     g_AnmManager->FlushVertexBuffer();
@@ -100,7 +100,7 @@ int ScreenEffect::DrawFullFade(ScreenEffect *screenEffect)
 }
 
 // FUNCTION: TH095 0x004370F0; TH08 0x0045BBF0 is the source-shape oracle.
-int ScreenEffect::DrawPartialFade(ScreenEffect *screenEffect)
+int __fastcall ScreenEffect::DrawPartialFade(ScreenEffect *screenEffect)
 {
     ScreenEffectRect rect = {0.0f, 0.0f, 640.0f, 480.0f};
     ScreenEffect::DrawSquare(&rect, (screenEffect->overlayAlpha << 24) | screenEffect->rawParameter0);
@@ -108,7 +108,7 @@ int ScreenEffect::DrawPartialFade(ScreenEffect *screenEffect)
 }
 
 // FUNCTION: TH095 0x00437140; TH08 0x0045BC40 is the source-shape oracle.
-int ScreenEffect::DrawArcadeFade(ScreenEffect *screenEffect)
+int __fastcall ScreenEffect::DrawArcadeFade(ScreenEffect *screenEffect)
 {
     ScreenEffectRect rect = {32.0f, 16.0f, 416.0f, 464.0f};
     ScreenEffect::DrawSquare(&rect, (screenEffect->overlayAlpha << 24) | screenEffect->rawParameter0);
@@ -116,7 +116,7 @@ int ScreenEffect::DrawArcadeFade(ScreenEffect *screenEffect)
 }
 
 // FUNCTION: TH095 0x00437280; TH08 0x0045BD70 is the source-shape oracle.
-int ScreenEffect::DrawArcadePulse(ScreenEffect *screenEffect)
+int __fastcall ScreenEffect::DrawArcadePulse(ScreenEffect *screenEffect)
 {
     // TH095 deliberately shifts this rectangle right relative to TH08.
     ScreenEffectRect rect = {128.0f, 16.0f, 512.0f, 464.0f};
@@ -129,7 +129,7 @@ int ScreenEffect::DrawArcadePulse(ScreenEffect *screenEffect)
 
 // FUNCTION: TH095 0x00436CA0. TH095 removes TH08's menu/retry gate and
 // leaves timer advancement to the owner; this callback only computes alpha.
-int ScreenEffect::CalcFadeOut(ScreenEffect *screenEffect)
+int __fastcall ScreenEffect::CalcFadeOut(ScreenEffect *screenEffect)
 {
     if (g_ScreenEffectCounter != 0)
         return 0;
@@ -149,7 +149,7 @@ int ScreenEffect::CalcFadeOut(ScreenEffect *screenEffect)
 }
 
 // FUNCTION: TH095 0x00437190.
-int ScreenEffect::CalcArcadePulse(ScreenEffect *screenEffect)
+int __fastcall ScreenEffect::CalcArcadePulse(ScreenEffect *screenEffect)
 {
     unsigned int alpha =
         (screenEffect->arcadePulseColor >> 24) & 0xff;
@@ -179,7 +179,7 @@ int ScreenEffect::CalcArcadePulse(ScreenEffect *screenEffect)
 }
 
 // FUNCTION: TH095 0x004372D0.
-int ScreenEffect::CalcShake(ScreenEffect *screenEffect)
+int __fastcall ScreenEffect::CalcShake(ScreenEffect *screenEffect)
 {
     float shakeAmount;
 
@@ -240,7 +240,7 @@ int ScreenEffect::CalcShake(ScreenEffect *screenEffect)
 }
 
 // FUNCTION: TH095 0x004374B0.
-int ScreenEffect::CalcShakeEnvelope(ScreenEffect *screenEffect)
+int __fastcall ScreenEffect::CalcShakeEnvelope(ScreenEffect *screenEffect)
 {
     float shakeAmount;
 
@@ -323,7 +323,7 @@ int ScreenEffect::CalcShakeEnvelope(ScreenEffect *screenEffect)
 }
 
 // FUNCTION: TH095 0x00437700.
-int ScreenEffect::InitializeTimer(ScreenEffect *screenEffect)
+int __fastcall ScreenEffect::InitializeTimer(ScreenEffect *screenEffect)
 {
     ZunTimer *timer = &screenEffect->timer;
     timer->current = 0;
@@ -333,7 +333,7 @@ int ScreenEffect::InitializeTimer(ScreenEffect *screenEffect)
 }
 
 // FUNCTION: TH095 0x00437740.
-int ScreenEffect::DeleteScreenEffect(ScreenEffect *screenEffect)
+int __fastcall ScreenEffect::DeleteScreenEffect(ScreenEffect *screenEffect)
 {
     screenEffect->calcChainElement->deletedCallback = NULL;
     g_Chain.Cut(screenEffect->drawChainElement);

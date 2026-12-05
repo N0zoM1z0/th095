@@ -65,22 +65,22 @@ struct ScreenEffect
 
     static void Clear(unsigned int color);
     static void SetViewport(unsigned int clearColor);
-    static int CalcFadeIn(ScreenEffect *screenEffect);
-    static int CalcFadeOut(ScreenEffect *screenEffect);
-    static int CalcFadeHold(ScreenEffect *screenEffect);
-    static int CalcArcadePulse(ScreenEffect *screenEffect);
-    static int CalcShake(ScreenEffect *screenEffect);
-    static int CalcShakeEnvelope(ScreenEffect *screenEffect);
-    static int InitializeTimer(ScreenEffect *screenEffect);
-    static int DeleteScreenEffect(ScreenEffect *screenEffect);
+    static int __fastcall CalcFadeIn(ScreenEffect *screenEffect);
+    static int __fastcall CalcFadeOut(ScreenEffect *screenEffect);
+    static int __fastcall CalcFadeHold(ScreenEffect *screenEffect);
+    static int __fastcall CalcArcadePulse(ScreenEffect *screenEffect);
+    static int __fastcall CalcShake(ScreenEffect *screenEffect);
+    static int __fastcall CalcShakeEnvelope(ScreenEffect *screenEffect);
+    static int __fastcall InitializeTimer(ScreenEffect *screenEffect);
+    static int __fastcall DeleteScreenEffect(ScreenEffect *screenEffect);
     static ScreenEffect *RegisterChain(
         ScreenEffectType effect, int durationFrames, int primaryParameter,
         int secondaryParameter, int tertiaryParameter, int drawPriority);
     static void DrawSquare(ScreenEffectRect *rect, unsigned int color);
-    static int DrawFullFade(ScreenEffect *screenEffect);
-    static int DrawPartialFade(ScreenEffect *screenEffect);
-    static int DrawArcadeFade(ScreenEffect *screenEffect);
-    static int DrawArcadePulse(ScreenEffect *screenEffect);
+    static int __fastcall DrawFullFade(ScreenEffect *screenEffect);
+    static int __fastcall DrawPartialFade(ScreenEffect *screenEffect);
+    static int __fastcall DrawArcadeFade(ScreenEffect *screenEffect);
+    static int __fastcall DrawArcadePulse(ScreenEffect *screenEffect);
 };
 
 typedef char ScreenEffectSizeIs34[(sizeof(ScreenEffect) == 0x34) ? 1 : -1];

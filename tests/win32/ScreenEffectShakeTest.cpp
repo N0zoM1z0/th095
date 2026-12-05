@@ -151,27 +151,27 @@ static void CheckActive(ScreenEffect *effect, float magnitude, int expectedCurre
     ++cases;
 }
 
-static int __fastcall ObserveCalc(void *)
+static ChainCallbackResult __fastcall ObserveCalc(void *)
 {
     CHECK(Same(Published(), Pair(10.0f, -10.0f)));
     g_Supervisor.ConfigureGameplayViewport(SUPERVISOR_VIEWPORT_PLAYFIELD);
     calcObserved = true;
-    return 1;
+    return CHAIN_CALLBACK_RESULT_CONTINUE;
 }
-static int __fastcall ObserveBeforeReset(void *)
+static ChainCallbackResult __fastcall ObserveBeforeReset(void *)
 {
     CHECK(calcObserved && Same(Published(), Pair(10.0f, -10.0f)));
     CHECK(Same(globalManager->screenShakeOffset, Published()));
     beforeResetObserved = true;
-    return 1;
+    return CHAIN_CALLBACK_RESULT_CONTINUE;
 }
-static int __fastcall ObserveAfterReset(void *)
+static ChainCallbackResult __fastcall ObserveAfterReset(void *)
 {
     CHECK(beforeResetObserved && Same(Published(), Pair(0.0f, 0.0f)));
     CHECK(Same(globalManager->screenShakeOffset, Pair(0.0f, 0.0f)));
     CHECK(Same(OtherSlot(), Pair(27.0f, -35.0f)));
     afterResetObserved = true;
-    return 1;
+    return CHAIN_CALLBACK_RESULT_CONTINUE;
 }
 
 int __cdecl main()
@@ -225,7 +225,7 @@ int __cdecl main()
     u8 parentBefore[sizeof(Supervisor)]; memcpy(parentBefore, &g_Supervisor, sizeof(parentBefore));
     u8 *managerBefore = (u8 *)malloc(sizeof(AnmManager));
     CHECK(managerBefore != NULL); memcpy(managerBefore, globalManager, sizeof(AnmManager));
-    AnmManager::DrawLayer6(drawReceiver);
+    CHECK(AnmManager::DrawLayer6(drawReceiver) == CHAIN_CALLBACK_RESULT_CONTINUE);
     CHECK(Same(Published(), Pair(0.0f, 0.0f)) && Same(globalManager->screenShakeOffset, Pair(0.0f, 0.0f)));
     CHECK(Same(drawReceiver->screenShakeOffset, Pair(-0.0f, 22.0f)) && Same(OtherSlot(), Pair(27.0f, -35.0f)));
     CHECK(memcmp(parentBefore, &g_Supervisor, 0x2cc) == 0);
@@ -238,9 +238,9 @@ int __cdecl main()
     envelope->shakeEnvelopeRampUpFrames = envelope->shakeEnvelopeHoldFrames = envelope->shakeEnvelopeRampDownFrames = 0;
     envelope->timer.SetCurrent(0);
     g_Rng.seed = directionSeeds[1][2];
-    ChainElem *observer = g_Chain.CreateElem((ChainCallback)ObserveCalc); g_Chain.AddToCalcChain(observer, 3);
-    observer = g_Chain.CreateElem((ChainCallback)ObserveBeforeReset); g_Chain.AddToDrawChain(observer, 0x10);
-    observer = g_Chain.CreateElem((ChainCallback)ObserveAfterReset); g_Chain.AddToDrawChain(observer, 0x12);
+    ChainElem *observer = g_Chain.CreateElem(ObserveCalc); g_Chain.AddToCalcChain(observer, 3);
+    observer = g_Chain.CreateElem(ObserveBeforeReset); g_Chain.AddToDrawChain(observer, 0x10);
+    observer = g_Chain.CreateElem(ObserveAfterReset); g_Chain.AddToDrawChain(observer, 0x12);
     CHECK(g_Chain.RunCalcChain() > 0 && calcObserved);
     CHECK(g_Chain.RunDrawChain() > 0 && beforeResetObserved && afterResetObserved);
     CHECK(Same(Published(), Pair(0.0f, 0.0f)) && Same(OtherSlot(), Pair(27.0f, -35.0f)));
