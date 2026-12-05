@@ -22677,3 +22677,15 @@ changes). Both VC7.1 links and Clang retained all mapped sections and the
 retail title bytes. Retail and the three links agreed on six startup
 cases, including the actual −1 request on success and failure. Evidence:
 `.analysis/supervisor-scene-bootstrap/`.
+
+### SEM-635 — remove unused inherited math branches
+
+`ZunMath.hpp` no longer carries the uncalled `FromRotatedVec2` body, the
+unused `sincos` macro or the unimplemented `VectorAngle` declaration.
+The Clang build no longer needs the `TH08_MODERN_PORT` define. The live
+polar helper in `AnmManager.cpp` is unchanged.
+
+The native C++98 math probe passed under Clang UBSan. All 615 exact units
+in the 72-source closure passed (324,230 bytes, 10,599 relocations, 832
+private label changes). Both VC7.1 link orders and Clang retained all
+mapped sections. Evidence: `.analysis/math-legacy-cleanup/`.

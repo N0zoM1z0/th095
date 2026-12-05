@@ -56,7 +56,7 @@ def main() -> int:
         "clang++", "--target=i686-pc-windows-msvc", "-std=c++98", "-O0", "-DNDEBUG",
         "-fms-runtime-lib=dll", "-fms-extensions", "-fasm-blocks", "-fexceptions",
         "-Wno-writable-strings", "-Wno-invalid-offsetof", "-fms-compatibility-version=13.10",
-        "-DWIN32_LEAN_AND_MEAN", "-DTH08_MODERN_PORT", "-Isrc", "-Isrc/ecl",
+        "-DWIN32_LEAN_AND_MEAN", "-Isrc", "-Isrc/ecl",
         "-isystem", str(BUILD / "crt"), "-isystem", str(BUILD / "sdk"),
     ]
     for source, obj in objects.items():

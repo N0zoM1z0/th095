@@ -106,12 +106,11 @@ caller packing and real callback signatures. It is not a fixture parent ABI.
 The supplementary Clang layout probe used i686-pc-windows-msvc with VC7.1
 compatibility and the installed legacy CRT/SDK headers. Recreate its case-only
 SDK VFS on a case-sensitive host when repeating that probe.
-TH08_MODERN_PORT selects an existing math body solely to permit this type/layout
-compile. It accepts neither that math behavior nor a normal/portable game
-product. Narrow diagnostic options admit the legacy offsetof expression;
-the compiler-rejected bad-offset control and independently decoded COFF data
-preserve the checks. The original normal product is built separately without
-that selector. See [the exact boundary](SUPERVISOR_DECLARATION.md).
+The original probe used `TH08_MODERN_PORT` to bypass an unused inherited
+math helper; the current header no longer needs that define. Narrow diagnostic
+options admit the legacy `offsetof` expression. The compiler-rejected
+bad-offset control and independently decoded COFF table establish the layout.
+See [the exact boundary](SUPERVISOR_DECLARATION.md).
 
 
 ## Primary Supervisor Win32 lifetime oracle
