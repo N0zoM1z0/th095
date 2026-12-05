@@ -1,14 +1,13 @@
-#include "AnmVmInterpolation.hpp"
+#include "AnmManager.hpp"
 
 namespace th095
 {
 
-void AnmVmColorInterpolationView::SetColor1Interpolation(
-    i32 duration, u8 mode, u32 initial, u32 final)
+void AnmVm::SetColor1Interpolation(i32 duration, u8 mode, u32 initial, u32 final)
 {
-    this->interpCurrentTimers[1].SetCurrent(0);
-    this->interpEndTimers[1].SetCurrent(duration);
-    this->interpModes[1] = mode;
+    this->interpCurrentTimers[ANM_INTERP_COLOR1].SetCurrent(0);
+    this->interpEndTimers[ANM_INTERP_COLOR1].SetCurrent(duration);
+    this->interpModes[ANM_INTERP_COLOR1] = mode;
     this->color1Initial.r = (u8)((initial >> 16) & 0xff);
     this->color1Initial.g = (u8)((initial >> 8) & 0xff);
     this->color1Initial.b = (u8)(initial & 0xff);

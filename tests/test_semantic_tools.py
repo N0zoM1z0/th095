@@ -842,8 +842,9 @@ class SemanticProtocolGuardTests(unittest.TestCase):
         with self.assertRaises(SystemExit):
             GUARD.check_scene_select_color_interpolation_owner(
                 update.replace(
-                    "reinterpret_cast<AnmVmColorInterpolationView *>(",
-                    "reinterpret_cast<SceneSelectColorInterpolationView *>(",
+                    "initialGroupVm->SetColor1Interpolation(",
+                    "reinterpret_cast<AnmVmColorInterpolationView *>(initialGroupVm)"
+                    "->SetColor1Interpolation(",
                     1,
                 )
             )

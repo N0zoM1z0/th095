@@ -1,7 +1,6 @@
 #include "SceneSelect.hpp"
 #include "FrontEndController.hpp"
 #include "AnmManager.hpp"
-#include "AnmVmInterpolation.hpp"
 #include "ControllerInputSlot.hpp"
 
 #include "ResultScreen.hpp"
@@ -725,19 +724,15 @@ ChainCallbackResult FrontEndController::UpdateSceneSelect()
         if (g_ResultSaveData->IsSceneGroupUnlocked(
                 this->groupCursor.GetCurrent()) != 0)
         {
-            reinterpret_cast<AnmVmColorInterpolationView *>(
-                initialGroupVm)
-                ->SetColor1Interpolation(
-                    60, 0, initialGroupVm->color1.color,
-                    g_SceneGroupColors[this->groupCursor.GetCurrent()]);
+            initialGroupVm->SetColor1Interpolation(
+                60, ANM_INTERP_LINEAR, initialGroupVm->color1.color,
+                g_SceneGroupColors[this->groupCursor.GetCurrent()]);
         }
         else
         {
-            reinterpret_cast<AnmVmColorInterpolationView *>(
-                initialGroupVm)
-                ->SetColor1Interpolation(
-                    60, 0, initialGroupVm->color1.color,
-                    g_SceneLockedInitialColor);
+            initialGroupVm->SetColor1Interpolation(
+                60, ANM_INTERP_LINEAR, initialGroupVm->color1.color,
+                g_SceneLockedInitialColor);
         }
         this->UpdateSelectedSceneDetails();
     }
@@ -922,20 +917,17 @@ ChainCallbackResult FrontEndController::UpdateSceneSelect()
         if (g_ResultSaveData->IsSceneGroupUnlocked(
                 this->groupCursor.GetCurrent()) != 0)
         {
-            reinterpret_cast<AnmVmColorInterpolationView *>(
-                transitionGroupVm)
-                ->SetColor1Interpolation(
-                    60, 0, transitionGroupVm->color1.color,
-                    g_SceneGroupColors[this->groupCursor.GetCurrent()]);
+            transitionGroupVm->SetColor1Interpolation(
+                60, ANM_INTERP_LINEAR, transitionGroupVm->color1.color,
+                g_SceneGroupColors[this->groupCursor.GetCurrent()]);
         }
         else
         {
-            reinterpret_cast<AnmVmColorInterpolationView *>(
-                transitionGroupVm)
-                ->SetColor1Interpolation(
-                    60, 0, transitionGroupVm->color1.color,
-                    g_SceneLockedTransitionColor);
-        }    }
+            transitionGroupVm->SetColor1Interpolation(
+                60, ANM_INTERP_LINEAR, transitionGroupVm->color1.color,
+                g_SceneLockedTransitionColor);
+        }
+    }
     else
     {
         if (g_ResultSaveData->IsSceneGroupUnlocked(

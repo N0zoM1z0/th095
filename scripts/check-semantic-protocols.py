@@ -2319,12 +2319,12 @@ def check_scene_select_color_interpolation_owner(
         update_text if update_text is not None
         else (SRC / "SceneSelectUpdate.cpp").read_text(encoding="utf-8")
     )
-    if body.count("reinterpret_cast<AnmVmColorInterpolationView *>(") != 4:
+    if body.count("->SetColor1Interpolation(") != 4:
         fail("Scene Select lost one of four shared VM color-interpolation calls")
-    if "SceneSelectColorInterpolationView" in body:
-        fail("Scene Select restored the local color-interpolation proxy")
-    if '#include "AnmVmInterpolation.hpp"' not in body:
-        fail("Scene Select lost the shared color-interpolation declaration")
+    if any(proxy in body for proxy in (
+        "SceneSelectColorInterpolationView", "AnmVmColorInterpolationView",
+    )):
+        fail("Scene Select restored a color-interpolation proxy")
 
 
 def check_scene_select_cursor_count_owner(
@@ -4692,7 +4692,7 @@ def main() -> int:
     print("  Supervisor fog cache: one shared TH095 0/1/255 domain at +0x768")
     print("  FrontEnd timers: one shared ZunTimer type with target-order reset helper")
     print("  Scene Select best-shot preview: typed record fields in the shared update")
-    print("  Scene Select VM colors: one shared interpolation ABI view")
+    print("  Scene Select VM colors: interpolation uses canonical AnmVm")
     print("  Front-end cursor: one shared layout and movement/history body")
     print("  FrontEnd VM storage: 154 menu slots followed by mission data, plus preview and transition handles")
     print("  FrontEnd requested states: one shared explicit 0..9 domain")

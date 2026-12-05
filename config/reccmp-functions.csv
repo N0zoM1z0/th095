@@ -133,7 +133,7 @@ th095::ResultSaveData::FindHighestUnlockedSceneGroup,0x004365B0,function
 th095::ResultSaveData::CountCapturedScenes,0x004365F0,function
 th095::ResultSaveData::CountCapturedScenesInGroup,0x00436680,function
 th095::ResultSaveData::GetSceneGroupAttemptCount,0x004366F0,function
-th095::AnmVmColorInterpolationView::SetColor1Interpolation,0x00452D70,function
+th095::AnmVm::SetColor1Interpolation,0x00452D70,function
 th095::FrontEndController::RefreshSceneSelection,0x0044BBD0,function
 th095::SceneValueQueue::Push,0x00450DD0,function
 th095::FrontEndController::BuildScenePreviewText,0x0044BEA0,function

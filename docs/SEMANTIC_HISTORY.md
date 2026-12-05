@@ -21688,3 +21688,21 @@ Both normal links preserve code and writable data. Retail and both links
 agree on two registration results and all five function operands, 48
 update/draw gates, three preload outcomes, both sprite bindings, and the
 release and cut ordering. Evidence is in `.analysis/ascii-callbacks/`.
+
+### SEM-576 — put Scene Select color interpolation on AnmVm
+
+`AnmVm::SetColor1Interpolation @ 0x00452D70` owns the RGB fade. It resets
+the two timers for `ANM_INTERP_COLOR1`, sets the mode, and writes only
+the RGB bytes of the endpoints at `+0x298/+0x29C`. Alpha and the other
+interpolation channels remain untouched. Scene Select's initial and
+transition branches pass their existing VM pointers directly and keep
+the 60-tick linear fade. The separate interpolation view and header
+are gone; emission remains in `AnmVmInterpolation.cpp`.
+
+All 507 exact units in the 59-source `AnmManager.hpp` include closure
+pass, with 785 compiler-private label names checked against their
+original destinations before refresh. Both normal links preserve
+executable code and writable data. Retail and both links agree on 70
+whole-VM setter cases and 44 Scene Select branch cases, including both
+locked colors and all four actual call destinations. Evidence is in
+`.analysis/anm-vm-color-owner/`.

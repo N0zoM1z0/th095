@@ -132,7 +132,7 @@ th095::ResultSaveData::FindHighestUnlockedSceneGroup
 th095::ResultSaveData::CountCapturedScenes
 th095::ResultSaveData::CountCapturedScenesInGroup
 th095::ResultSaveData::GetSceneGroupAttemptCount
-th095::AnmVmColorInterpolationView::SetColor1Interpolation
+th095::AnmVm::SetColor1Interpolation
 th095::FrontEndController::RefreshSceneSelection
 th095::SceneValueQueue::Push
 th095::FrontEndController::BuildScenePreviewText

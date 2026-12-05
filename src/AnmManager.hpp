@@ -281,9 +281,9 @@ struct AnmVmBase
     Float2 uvScrollPos;             // +0x048
     ZunTimer currentTimeInScript;   // +0x050
     ZunTimer waitTimer;             // +0x05c
-    ZunTimer interpCurrentTimers[7];// +0x068
-    ZunTimer interpEndTimers[7];    // +0x0bc
-    u8 interpModes[7];              // +0x110
+    ZunTimer interpCurrentTimers[ANM_INTERP_COUNT]; // +0x068
+    ZunTimer interpEndTimers[ANM_INTERP_COUNT];     // +0x0bc
+    u8 interpModes[ANM_INTERP_COUNT];              // +0x110
     u8 unknown117;
     i32 intVar0;                    // +0x118
     i32 intVar1;                    // +0x11c
@@ -405,6 +405,8 @@ struct AnmVm : AnmVmBase
 
     void Initialize();
     void Draw();
+    // Configures the RGB channel; alpha has its own timer and endpoints.
+    void SetColor1Interpolation(i32 duration, u8 mode, u32 initial, u32 final);
     ZunResult InitializePulsingRadialTrail();
 
     void SetInterrupt(i32 interrupt)
@@ -427,6 +429,9 @@ typedef char AnmVmFlagsAt228[(offsetof(AnmVm, flagsWord) == 0x228) ? 1 : -1];
 typedef char AnmVmAnmFileAt230[(offsetof(AnmVm, anmFile) == 0x230) ? 1 : -1];
 typedef char AnmVmCurrentInstructionAt240[(offsetof(AnmVm, currentInstruction) == 0x240) ? 1 : -1];
 typedef char AnmVmLoadedSpriteAt244[(offsetof(AnmVm, loadedSprite) == 0x244) ? 1 : -1];
+typedef char AnmVmColor1InterpolationEndpoints[
+    (offsetof(AnmVm, color1Initial) == 0x298 &&
+     offsetof(AnmVm, color1Final) == 0x29c) ? 1 : -1];
 typedef char AnmVmSizeIs2CC[(sizeof(AnmVm) == 0x2cc) ? 1 : -1];
 typedef char AnmVmNextAt0[(offsetof(AnmVm, next) == 0x0) ? 1 : -1];
 typedef char AnmVmNextInDrawLayerAt4[
