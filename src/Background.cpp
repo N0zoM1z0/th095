@@ -10,6 +10,9 @@
 #include "RuntimeAbi.hpp"
 #include "SceneData.hpp"
 #include "SupervisorViewportConfiguration.hpp"
+#include "ecl/EclAnmHandleEmission.inl"
+#include "ecl/EclWorldVmSpawnEmission.inl"
+
 namespace th095
 {
 
@@ -1334,25 +1337,21 @@ void Background::SetPhotoArea(const Float3 *position, const Float3 *size)
 void Background::StartSpellBackground()
 {
     this->spellBackgroundFrameCounter = 1;
-    *reinterpret_cast<AnmVmId *>(
-        &this->spellBackgroundVmIds[0]) =
-        g_PhotoEnemyManager->enemyAnm->CreateVmAtWorld(
-            0, &Float3(0.0f, 0.0f, 0.0f));
+    this->spellBackgroundVmIds[0] =
+        TH095_ECL_ANM_SPAWN_WORLD(
+            g_PhotoEnemyManager->enemyAnm, 0, &Float3(0.0f, 0.0f, 0.0f));
 
-    *reinterpret_cast<AnmVmId *>(
-        &this->spellBackgroundVmIds[1]) =
-        g_PhotoEnemyManager->enemyAnm->CreateVmAtWorld(
-            1, &Float3(0.0f, 0.0f, 0.0f));
+    this->spellBackgroundVmIds[1] =
+        TH095_ECL_ANM_SPAWN_WORLD(
+            g_PhotoEnemyManager->enemyAnm, 1, &Float3(0.0f, 0.0f, 0.0f));
 }
 
 // FUNCTION: TH095 0x00404AC0.
 void Background::StopSpellBackground()
 {
     this->spellBackgroundFrameCounter = 0;
-    g_AnmManager->MarkVmForDeletion(*reinterpret_cast<AnmVmId *>(
-        &this->spellBackgroundVmIds[0]));
-    g_AnmManager->MarkVmForDeletion(*reinterpret_cast<AnmVmId *>(
-        &this->spellBackgroundVmIds[1]));
+    TH095_ECL_ANM_MARK_DELETE(this->spellBackgroundVmIds[0].value);
+    TH095_ECL_ANM_MARK_DELETE(this->spellBackgroundVmIds[1].value);
 }
 
 } // namespace th095

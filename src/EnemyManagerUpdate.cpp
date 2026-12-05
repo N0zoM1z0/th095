@@ -587,26 +587,26 @@ static __forceinline i32 IsPhotoEnemyOutsidePlayfield(
 
 // VC7.1 retains argument homes for these reads and the by-value comparison.
 // Direct nonzero tests shorten OnUpdate; use the actual trivial handle storage.
-static __forceinline i32 GetPhotoEnemyAnmVmIdValue(const PhotoEnemyAnmVmIdStorage *id)
+static __forceinline i32 GetPhotoEnemyAnmVmIdValue(const AnmVmIdStorage *id)
 {
     return id->value;
 }
 
 static __forceinline i32 PhotoEnemyAnmVmIdsEqual(
-    const PhotoEnemyAnmVmIdStorage *left, PhotoEnemyAnmVmIdStorage right)
+    const AnmVmIdStorage *left, AnmVmIdStorage right)
 {
     return left->value == right.value;
 }
 
-static __forceinline i32 IsPhotoEnemyAnmVmIdNull(const PhotoEnemyAnmVmIdStorage *id)
+static __forceinline i32 IsPhotoEnemyAnmVmIdNull(const AnmVmIdStorage *id)
 {
-    PhotoEnemyAnmVmIdStorage nullId = { 0 };
+    AnmVmIdStorage nullId = { 0 };
     return PhotoEnemyAnmVmIdsEqual(id, nullId);
 }
 
-static __forceinline void ResetPhotoEnemyAnmVmId(PhotoEnemyAnmVmIdStorage *id)
+static __forceinline void ResetPhotoEnemyAnmVmId(AnmVmIdStorage *id)
 {
-    PhotoEnemyAnmVmIdStorage nullId = { 0 };
+    AnmVmIdStorage nullId = { 0 };
     *id = nullId;
 }
 

@@ -21962,3 +21962,20 @@ All 39 affected exact units passed. Both normal links preserve executable
 code and writable data; twelve focus/charge and fifteen stage-entry cases
 per image agree on when to create a VM and on the result-slot, script and
 position arguments. Evidence: `.analysis/photo-null-temporary/`.
+
+### SEM-592 — share ANM storage for enemy and spell-background handles
+
+The enemy and spell-background slots now use `AnmVmIdStorage`, the same
+constructor-free word used by ANM. World-spawn callers copy that record
+from the callee's hidden result slot. Assigning only the returned scalar
+left `StartSpellBackground @ 0x00404A30` at 143 bytes but changed the
+register order at `+0x46`. The whole-record assignment preserves both
+creation sites. `StopSpellBackground @ 0x00404AC0` passes both values to
+ANM deletion without clearing either slot.
+
+All 188 exact units in the 21-source closure passed. Both normal links
+preserve code and writable data and resolve eight affected operands to
+the canonical world-spawn and deletion methods. Sixteen spell-background
+cases exercise both hidden result slots and real deletion lookup with
+zero, stale, live and high-bit IDs; the enemy and ECL cases also pass.
+Evidence: `.analysis/background-spell-handles/`.

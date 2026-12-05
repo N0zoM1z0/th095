@@ -1,7 +1,7 @@
 #pragma once
 
 #include "AnmVertex.hpp"
-#include "PhotoEnemyAnmVmIdStorage.hpp"
+#include "AnmVmId.hpp"
 #include "EclInstruction.hpp"
 #include "EnemyAnmScripts.hpp"
 #include "EnemyEclContext.hpp"
@@ -73,7 +73,7 @@ struct PhotoEnemy
     PhotoEnemy *nextInDrawGroup;       // +0x0000
     u8 unknown0004[4];
     AnmVm vm;                              // +0x0008
-    PhotoEnemyAnmVmIdStorage anmHandles[2]; // +0x02d4
+    AnmVmIdStorage anmHandles[2]; // +0x02d4
     EnemyEclContext mainEclContext; // +0x02dc
     EnemyEclContext eclCallStack[16]; // +0x050c
     EnemyEclContext *activeEclContext; // +0x280c
@@ -146,8 +146,8 @@ struct PhotoEnemy
     u8 unknown2c0c[2];
     EnemyAnmScripts anmScripts;            // +0x2c0e
     u8 unknown2c1a[2];
-    PhotoEnemyAnmVmIdStorage photoPulseVmId; // +0x2c1c
-    PhotoEnemyAnmVmIdStorage photoMarkerVmId; // +0x2c20
+    AnmVmIdStorage photoPulseVmId; // +0x2c1c
+    AnmVmIdStorage photoMarkerVmId; // +0x2c20
     ZunTimer photoPulseTimer;              // +0x2c24
     ZunTimer photoPulseDurationTimer;      // +0x2c30
     EnemyMovementBounds movementBounds;    // +0x2c3c
@@ -162,7 +162,7 @@ struct PhotoEnemy
     PhotoEnemyTrailConfig trailConfig;     // +0x4ca4
     ZunTimer timer4cac;                     // +0x4cac
     u8 unknown4cb8[4];
-    PhotoEnemyAnmVmIdStorage attachedVmId; // +0x4cbc
+    AnmVmIdStorage attachedVmId; // +0x4cbc
 
     i32 HasActivePhotoPulse() const
     {
