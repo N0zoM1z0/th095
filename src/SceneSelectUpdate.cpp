@@ -605,15 +605,15 @@ ChainCallbackResult FrontEndController::UpdateSceneSelect()
         else
         {
             this->groupCursor.SetCount(
-                12 <= g_ResultSaveData->FindHighestUnlockedSceneGroup() + 2
-                    ? 12 : g_ResultSaveData->FindHighestUnlockedSceneGroup() + 2);
+                SCENE_GROUP_COUNT <= g_ResultSaveData->FindHighestUnlockedSceneGroup() + 2
+                    ? SCENE_GROUP_COUNT : g_ResultSaveData->FindHighestUnlockedSceneGroup() + 2);
         }
         this->groupCursor.wraps = 1;
         this->state = SCENE_SELECT_STATE_ACTIVE;
         this->flagBits.sceneDetailsVisible = 1;
         this->selectedScoreEntryIndex = 0;
 
-        for (initialCursorIndex = 0; initialCursorIndex < 12;
+        for (initialCursorIndex = 0; initialCursorIndex < SCENE_GROUP_COUNT;
              initialCursorIndex++)
         {
             this->sceneCursors[initialCursorIndex].SetCount(

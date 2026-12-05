@@ -54,7 +54,7 @@ ZunResult ResultSaveData::LoadBestShotForScene(i32 group, i32 scene)
 
     this->ResetBestShotRecord(recordIndex);
 
-    if (group != 10)
+    if (group != SCENE_EXTRA_GROUP)
     {
         sprintf(io.path, "bestshot/bs_%.2d_%d.dat", group + 1, scene + 1);
     }

@@ -90,7 +90,7 @@ ZunResult ResultSaveData::WriteBestShotData()
                         this->bestShotRecords[locals.pendingBestShotIndex]
                             .componentCount);
 
-            if (g_SelectedScene->group != 10)
+            if (g_SelectedScene->group != SCENE_EXTRA_GROUP)
             {
                 sprintf(locals.path, "bestshot/bs_%.2d_%d.dat",
                         g_SelectedScene->group + 1,

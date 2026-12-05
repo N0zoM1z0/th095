@@ -108,7 +108,7 @@ ZunResult FrontEndController::Initialize()
         locals.entry = reinterpret_cast<FrontEndMissionEntryView *>(
             *locals.offset +
             reinterpret_cast<uintptr_t>(this->ownedMissionMessageData));
-        if (locals.entry->group < 12)
+        if (locals.entry->group < SCENE_GROUP_COUNT)
         {
             g_SceneGroups[locals.entry->group][locals.entry->scene]
                 .encodedTitleText = locals.entry->encodedText;

@@ -17,7 +17,7 @@ namespace th095
             {0, 0}, 0, 0, 0, {0, 0, 0}                                       \
     }
 
-static SceneDefinitionView g_SceneDefinitions[93] = {
+static SceneDefinition g_SceneDefinitions[93] = {
     // Scene group 0: 6 scene(s).
     TH095_SCENE(0, 0, 0, "world01.std", "enm1.anm", "ecl1_a.ecl", "bgm/th095_01.wav", 0, 1, 3),
     TH095_SCENE(1, 0, 1, "world01.std", "enm2.anm", "ecl2_a.ecl", "bgm/th095_01.wav", 0, 2, 3),
@@ -127,7 +127,7 @@ static SceneDefinitionView g_SceneDefinitions[93] = {
 
 #undef TH095_SCENE
 
-SceneDefinitionView *g_SceneGroups[12] = {
+SceneDefinition *g_SceneGroups[SCENE_GROUP_COUNT] = {
     &g_SceneDefinitions[0],
     &g_SceneDefinitions[6],
     &g_SceneDefinitions[12],
@@ -141,13 +141,13 @@ SceneDefinitionView *g_SceneGroups[12] = {
     &g_SceneDefinitions[77],
     &g_SceneDefinitions[85],
 };
-i32 g_SceneGroupCounts[12] = {6, 6, 8, 9, 8, 8, 8, 8, 8, 8, 8, 8};
-i32 g_SceneUnlockScoreRequirements[12];
-i32 g_SceneUnlockCaptureRequirements[12] = {
+i32 g_SceneGroupCounts[SCENE_GROUP_COUNT] = {6, 6, 8, 9, 8, 8, 8, 8, 8, 8, 8, 8};
+i32 g_SceneUnlockScoreRequirements[SCENE_GROUP_COUNT];
+i32 g_SceneUnlockCaptureRequirements[SCENE_GROUP_COUNT] = {
     0, 4, 8, 14, 20, 25, 30, 35, 40, 45, 66, 99};
-i32 g_SceneUnlockGroupCaptureRequirements[12] = {
+i32 g_SceneUnlockGroupCaptureRequirements[SCENE_GROUP_COUNT] = {
     0, 3, 3, 3, 3, 3, 3, 3, 3, 3, 66, 99};
-SceneDefinitionView *g_SelectedScene;
+SceneDefinition *g_SelectedScene;
 
 i32 ResultSaveData::IsSceneGroupUnlocked(i32 group)
 {
@@ -177,7 +177,7 @@ i32 ResultSaveData::FindHighestUnlockedSceneGroup()
 {
     i32 group;
 
-    for (group = 1; group < 12; group++)
+    for (group = 1; group < SCENE_GROUP_COUNT; group++)
     {
         if (this->IsSceneGroupUnlocked(group) == 0)
         {
@@ -192,7 +192,7 @@ i32 ResultSaveData::CountCapturedScenes()
     i32 count;
 
     count = 0;
-    for (i32 group = 0; group < 12; group++)
+    for (i32 group = 0; group < SCENE_GROUP_COUNT; group++)
     {
         for (i32 scene = 0; scene < g_SceneGroupCounts[group]; scene++)
         {

@@ -8,8 +8,14 @@ namespace th095
 
 typedef const u8 *SceneEncodedText;
 
+enum
+{
+    SCENE_GROUP_COUNT = 12,
+    SCENE_EXTRA_GROUP = 10,
+};
+
 // Static scene resources and the fields populated from mission.msg.
-struct SceneDefinitionView
+struct SceneDefinition
 {
     i32 scoreEntryIndex;
     i32 group;
@@ -23,32 +29,32 @@ struct SceneDefinitionView
     i8 scenePreviewAssetSelector;
     u8 unknown022[2];
     i32 scoreRequirement;
-    SceneEncodedText encodedTitleText;
+    SceneEncodedText encodedTitleText; // Borrows the controller's mission data.
     i8 displayState;
     u8 unknown02d[3];
 };
 
 typedef char SceneDefinitionSizeIs30[
-    (sizeof(SceneDefinitionView) == 0x30) ? 1 : -1];
+    (sizeof(SceneDefinition) == 0x30) ? 1 : -1];
 typedef char SceneDefinitionGroupAndSceneAt04[
-    (offsetof(SceneDefinitionView, group) == 0x04 &&
-     offsetof(SceneDefinitionView, scene) == 0x08) ? 1 : -1];
+    (offsetof(SceneDefinition, group) == 0x04 &&
+     offsetof(SceneDefinition, scene) == 0x08) ? 1 : -1];
 typedef char SceneDefinitionPathsAt0C[
-    (offsetof(SceneDefinitionView, stageDataPath) == 0x0c &&
-     offsetof(SceneDefinitionView, musicPath) == 0x18) ? 1 : -1];
+    (offsetof(SceneDefinition, stageDataPath) == 0x0c &&
+     offsetof(SceneDefinition, musicPath) == 0x18) ? 1 : -1];
 typedef char SceneDefinitionPreviewSelectorsAt20[
-    (offsetof(SceneDefinitionView, groupPreviewAssetSelector) == 0x20 &&
-     offsetof(SceneDefinitionView, scenePreviewAssetSelector) == 0x21) ? 1 : -1];
+    (offsetof(SceneDefinition, groupPreviewAssetSelector) == 0x20 &&
+     offsetof(SceneDefinition, scenePreviewAssetSelector) == 0x21) ? 1 : -1];
 typedef char SceneDefinitionMissionFieldsAt24[
-    (offsetof(SceneDefinitionView, scoreRequirement) == 0x24 &&
-     offsetof(SceneDefinitionView, encodedTitleText) == 0x28 &&
-     offsetof(SceneDefinitionView, displayState) == 0x2c) ? 1 : -1];
+    (offsetof(SceneDefinition, scoreRequirement) == 0x24 &&
+     offsetof(SceneDefinition, encodedTitleText) == 0x28 &&
+     offsetof(SceneDefinition, displayState) == 0x2c) ? 1 : -1];
 
-extern SceneDefinitionView *g_SceneGroups[12];
-extern i32 g_SceneGroupCounts[12];
-extern i32 g_SceneUnlockScoreRequirements[12];
-extern i32 g_SceneUnlockCaptureRequirements[12];
-extern i32 g_SceneUnlockGroupCaptureRequirements[12];
-extern SceneDefinitionView *g_SelectedScene;
+extern SceneDefinition *g_SceneGroups[SCENE_GROUP_COUNT];
+extern i32 g_SceneGroupCounts[SCENE_GROUP_COUNT];
+extern i32 g_SceneUnlockScoreRequirements[SCENE_GROUP_COUNT];
+extern i32 g_SceneUnlockCaptureRequirements[SCENE_GROUP_COUNT];
+extern i32 g_SceneUnlockGroupCaptureRequirements[SCENE_GROUP_COUNT];
+extern SceneDefinition *g_SelectedScene;
 
 } // namespace th095

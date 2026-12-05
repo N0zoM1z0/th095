@@ -21783,3 +21783,22 @@ creation, embedded and file uploads, alpha bleed, clear, empty preview
 stride, capture and release against retail. In upload cases the input buffer
 is distinct from the retained file pointer. Evidence is in
 `.analysis/anm-texture-entry/`.
+
+### SEM-581 — name the resident scene catalog
+
+`SceneDefinition` names the actual 0x30-byte scene record. `SceneSelect.cpp`
+owns all 93 records, its twelve group pointers, and the borrowed selection
+used by gameplay and replay. `FrontEndController::Initialize @ 0x004456F0`
+sets the score requirement, display state, and borrowed title pointer for
+an in-range `mission.msg` group. Other group tags address the controller's
+special-text and display arrays instead; the file entry remains a wire
+view. `SCENE_GROUP_COUNT` names the catalog and cursor bound, not the
+preview palette's extent. Group 10 alone uses the `bs_ex` Best Shot filename
+in the loader and writer.
+
+All 195 exact units in the 22-source closure passed, including 123 private
+labels checked against their previous destinations. Both normal links preserve
+code and writable data and resolve all 98 scene-operand references. Retail and
+both links agree on all 93 normalized records, five mission-publication cases,
+six save/progression cases, and the Best Shot loader and writer fixtures.
+Evidence: `.analysis/scene-catalog-owner/`.

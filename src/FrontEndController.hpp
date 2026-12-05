@@ -33,7 +33,7 @@ struct FrontEndController
     ZunTimer animationTimer;
     ResultScreenReplayCursor groupCursor;
     ResultScreenReplayCursor secondaryCursor;
-    ResultScreenReplayCursor sceneCursors[12];
+    ResultScreenReplayCursor sceneCursors[SCENE_GROUP_COUNT];
     i32 selectedScoreEntryIndex;
     SceneAnmVmIdArray vmIds;
     u8 *ownedMissionMessageData;
