@@ -686,9 +686,7 @@ ChainCallbackResult __fastcall PhotoEnemyManager::OnUpdate(
                 *g_AnmManager->GetPosition(
                     *reinterpret_cast<AnmVmId *>(
                         &enemy->attachedVmId));
-            PhotoToScreen(
-                &positions.screen,
-                reinterpret_cast<Float3 *>(&enemy->position));
+            PhotoToScreen(&positions.screen, &enemy->position);
             positions.attached =
                 (positions.screen - positions.attached) * 0.07f +
                 positions.attached;
@@ -711,9 +709,7 @@ ChainCallbackResult __fastcall PhotoEnemyManager::OnUpdate(
                         &enemy->photoPulseVmId));
             if (enemy->photoPulseTimer > 0)
             {
-                PhotoToScreen(
-                    &photoPulseVm->positionOffset,
-                    reinterpret_cast<Float3 *>(&enemy->position));
+                PhotoToScreen(&photoPulseVm->positionOffset, &enemy->position);
                 photoPulseVm->scale.y =
                     static_cast<f32>(enemy->photoPulseTimer) /
                     static_cast<f32>(enemy->photoPulseDurationTimer) * 2.0f;
@@ -747,9 +743,7 @@ ChainCallbackResult __fastcall PhotoEnemyManager::OnUpdate(
                     g_AnmManager->GetVm(
                         *reinterpret_cast<AnmVmId *>(
                             &enemy->photoMarkerVmId));
-                PhotoToScreen(
-                    &photoMarkerVm->positionOffset,
-                    reinterpret_cast<Float3 *>(&enemy->position));
+                PhotoToScreen(&photoMarkerVm->positionOffset, &enemy->position);
             }
         }
         else
@@ -797,8 +791,7 @@ ChainCallbackResult __fastcall PhotoEnemyManager::OnUpdate(
         if (enemy->control.collidable != 0)
         {
             g_PhotoPlayer->CheckBulletCollision(
-                reinterpret_cast<Float3 *>(&enemy->position),
-                &enemy->collisionSize);
+                &enemy->position, &enemy->collisionSize);
         }
         AnmManager::ExecuteScript(&enemy->vm);
 

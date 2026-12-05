@@ -1,6 +1,6 @@
 # TH095 reconstruction handoff
 
-Continue on `semantic-readable` from semantic checkpoint SEM-587. The target
+Continue on `semantic-readable` from semantic checkpoint SEM-588. The target
 is the original Japanese TH095 v1.02a at `resources/th095.exe`, pinned by
 `config/target.toml`.
 Use [Factory's runtime](SHARED_TOOLS.md), VC7.1 build 3077, and the [bounded
@@ -22,14 +22,15 @@ workflow](RE_WORKFLOW.md). Get live totals with
 
 ## Next bounded task
 
-[SEM-587](SEMANTIC_HISTORY.md#sem-587--use-the-extra-group-identifier-in-replay-and-hud-paths)
-names the Extra group in replay metadata, title and result rows, the HUD
-and Best Shot lookup. The replay header still stores the catalog group.
+[SEM-588](SEMANTIC_HISTORY.md#sem-588--pass-enemy-and-laser-positions-directly)
+passes the canonical EnemyInf and PhotoEffect positions directly. The
+normal and exact builds preserve the projection and collision calls.
 
-Next remove redundant casts around canonical positions on EnemyInf and
-PhotoEffect. Check the ANM screen conversion and shot/collision callers
-against the retail receiver and argument locations. Result Screen state
-10 still has no established writer.
+Next probe the EnemyInf VM-handle consumers in `EnemyManagerUpdate.cpp`.
+The embedded handle is a trivial word, but the null check, reset and
+by-value ANM calls have different VC7.1 allocation phases. Start with
+read-only handle access, then test the other forms independently. Result
+Screen state 10 still has no established writer.
 
 ## Retained local inputs
 
@@ -39,8 +40,8 @@ against the retail receiver and argument locations. Result Screen state
   `scripts/runtime-diff.py` are separate work. The SEM-341 stash is historical;
   do not apply it on top of this source.
 - Current normal PE/map pairs are in
-  `build/position-independence/extra-scene-group/{regular,reordered}/`.
-  `.analysis/extra-scene-group/build-normal.py` layers the current Main,
+  `build/position-independence/world-position-casts/{regular,reordered}/`.
+  `.analysis/world-position-casts/build-normal.py` layers the current Main,
   front-end, photo, ECL and input objects over the base normal cache.
   A bare `--link-only` on the base cache omits those updates. If caches are
   absent, build a fresh normal object set with `python3 scripts/build-whole.py`

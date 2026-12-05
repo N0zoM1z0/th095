@@ -21904,3 +21904,17 @@ All 48 exact units in the four affected objects passed. Both normal links
 preserve code and writable data; retail and both links agree on 20 replay
 writes, 40 title list renders, seven result renders, ten Best Shot lookups
 and 20 HUD draws. Evidence: `.analysis/extra-scene-group/`.
+
+### SEM-588 — pass enemy and laser positions directly
+
+Enemy update passes its actual `Float3` position to attached-VM following,
+pulse and marker placement, and player collision. The straight and rotating
+laser draw paths likewise pass the position on their `PhotoEffect` base.
+The eight same-type casts are gone. ANM handle storage and the marker's
+separate world-space spawn position are unchanged.
+
+All 56 exact units in both objects passed. Both normal links preserve code
+and writable data. Sixteen enemy cases and 36 laser draws per image exercise
+the real coordinate conversion and check argument addresses, visibility
+gates, tail draws and collision forwarding. Evidence:
+`.analysis/world-position-casts/`.

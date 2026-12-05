@@ -172,17 +172,13 @@ i32 PhotoStraightLaser::Initialize(void *args)
 
 i32 PhotoStraightLaser::Draw()
 {
-    PhotoToScreen(
-        &this->bodyVm.position,
-        reinterpret_cast<const Float3 *>(&this->position));
+    PhotoToScreen(&this->bodyVm.position, &this->position);
     this->bodyVm.rotation.z =
         AddNormalizeAngle(this->angle, 1.5707964f);
     this->bodyVm.Draw();
     if (this->tailOffset == 0.0f)
     {
-        PhotoToScreen(
-            &this->tailVm.position,
-            reinterpret_cast<const Float3 *>(&this->position));
+        PhotoToScreen(&this->tailVm.position, &this->position);
         this->tailVm.Draw();
     }
     return 0;
@@ -331,17 +327,13 @@ i32 PhotoRotatingLaser::Initialize(void *args)
 
 i32 PhotoRotatingLaser::Draw()
 {
-    PhotoToScreen(
-        &this->bodyVm.position,
-        reinterpret_cast<const Float3 *>(&this->position));
+    PhotoToScreen(&this->bodyVm.position, &this->position);
     this->bodyVm.rotation.z =
         AddNormalizeAngle(this->angle, 1.5707964f);
     this->bodyVm.Draw();
     if (this->tailOffset == 0.0f)
     {
-        PhotoToScreen(
-            &this->tailVm.position,
-            reinterpret_cast<const Float3 *>(&this->position));
+        PhotoToScreen(&this->tailVm.position, &this->position);
         this->tailVm.Draw();
     }
     return 0;
