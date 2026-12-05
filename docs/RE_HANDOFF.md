@@ -1,6 +1,6 @@
 # TH095 reconstruction handoff
 
-Continue on `semantic-readable` from semantic checkpoint SEM-589. The target
+Continue on `semantic-readable` from semantic checkpoint SEM-590. The target
 is the original Japanese TH095 v1.02a at `resources/th095.exe`, pinned by
 `config/target.toml`.
 Use [Factory's runtime](SHARED_TOOLS.md), VC7.1 build 3077, and the [bounded
@@ -22,15 +22,14 @@ workflow](RE_WORKFLOW.md). Get live totals with
 
 ## Next bounded task
 
-[SEM-589](SEMANTIC_HISTORY.md#sem-589--read-and-reset-the-enemys-stored-vm-handles-directly)
-uses the actual EnemyInf handle storage for reads, null comparison and
-reset. The typed inline forms preserve VC7.1's argument homes.
+[SEM-590](SEMANTIC_HISTORY.md#sem-590--pass-enemy-handle-values-to-anm-without-casting-their-storage)
+removes the EnemyInf handle casts at ANM call sites. Position, lookup,
+deletion and marker creation still bind to the original ANM methods.
 
-Next probe the remaining EnemyInf calls into ANM: by-value lookup,
-position and deletion, and the marker's returned-handle assignment.
-Keep member lookup that clears a missed handle separate from a manager
-lookup that takes its value. Result Screen state 10 still has no established
-writer.
+Next consolidate the three identical `PhotoAnmVmIdValue` comparison
+temporaries in the camera, player, and stage sources. Keep the proven
+VC7.1 comparison shape out of the runtime handle declaration. Result
+Screen state 10 still has no established writer.
 
 ## Retained local inputs
 
@@ -40,8 +39,8 @@ writer.
   `scripts/runtime-diff.py` are separate work. The SEM-341 stash is historical;
   do not apply it on top of this source.
 - Current normal PE/map pairs are in
-  `build/position-independence/enemy-handle-storage/{regular,reordered}/`.
-  `.analysis/enemy-handle-storage/build-normal.py` layers the current Main,
+  `build/position-independence/enemy-handle-calls/{regular,reordered}/`.
+  `.analysis/enemy-handle-calls/build-normal.py` layers the current Main,
   front-end, photo, ECL and input objects over the base normal cache.
   A bare `--link-only` on the base cache omits those updates. If caches are
   absent, build a fresh normal object set with `python3 scripts/build-whole.py`

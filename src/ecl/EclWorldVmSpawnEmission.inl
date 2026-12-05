@@ -7,10 +7,10 @@ namespace th095
 namespace EclRunHigh
 {
 
-// The three stored results in RunEcl copy a POD handle through the pointer
-// returned in EAX. CreateVmAtWorld receives the hidden result pointer before
-// the script and position, and returns that pointer. A canonical AnmVmId
-// result at these sites changes the caller's copy order under VC7.1.
+// RunEcl and enemy update copy a POD handle through the pointer returned in
+// EAX. CreateVmAtWorld receives the hidden result pointer before the script
+// and position. A canonical AnmVmId result changes the RunEcl copy order;
+// assigning just its value adds one byte to the enemy update's marker path.
 struct WorldVmSpawnEmission
 {
     PhotoEnemyAnmVmIdStorage CreateVmAtWorld(i32 script, Float3 *position);

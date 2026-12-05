@@ -21932,3 +21932,20 @@ All 22 exact units in `EnemyManagerUpdate.cpp` passed. Both normal links
 preserve code and writable data. Thirty-six cases per image cover attached
 follow/freeze, pulse expiry, and marker spawn, movement and disposal.
 Evidence: `.analysis/enemy-handle-storage/`.
+
+### SEM-590 — pass enemy handle values to ANM without casting their storage
+
+Enemy update and teardown use the existing ECL handle boundary for
+lookup, positioning and deferred deletion. The calls pass one stored ID
+word and do not clear a handle on a manager lookup miss. Marker creation
+uses the existing POD return boundary: `CreateVmAtWorld` takes the
+caller-provided result pointer and returns it in EAX, then enemy update
+copies the returned word into its trivial slot. The constructed-argument
+probe grew update from 1,853 to 2,037 bytes; assigning only the canonical
+return's `value` grew it to 1,854. The shared emission calls own no state.
+
+All 45 affected exact units passed, including both ECL consumers. Both
+normal links preserve code and writable data and resolve the nine updated
+operands to canonical ANM methods. Retail and both links agree on 36
+enemy handle transitions, twelve teardowns and ten ECL world-VM cases.
+Evidence: `.analysis/enemy-handle-calls/`.

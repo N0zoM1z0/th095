@@ -1,5 +1,4 @@
 #include "AnmManager.hpp"
-#include "AnmVmId.hpp"
 #include "GameplayGlobals.hpp"
 #include "PhotoEnemyEclManager.hpp"
 #include "PhotoGamePlayer.hpp"
@@ -7,6 +6,8 @@
 #include "PhotoEnemyManager.hpp"
 #include "PhotoBulletManager.hpp"
 #include "SceneData.hpp"
+#include "ecl/EclAnmHandleEmission.inl"
+#include "ecl/EclWorldVmSpawnEmission.inl"
 #include <stdlib.h>
 #include <string.h>
 
@@ -690,16 +691,13 @@ ChainCallbackResult __fastcall PhotoEnemyManager::OnUpdate(
                 Float3 screen;
             } positions;
             positions.attached =
-                *g_AnmManager->GetPosition(
-                    *reinterpret_cast<AnmVmId *>(
-                        &enemy->attachedVmId));
+                *TH095_ECL_ANM_MANAGER->GetPosition(enemy->attachedVmId.value);
             PhotoToScreen(&positions.screen, &enemy->position);
             positions.attached =
                 (positions.screen - positions.attached) * 0.07f +
                 positions.attached;
-            g_AnmManager->SetPosition(
-                *reinterpret_cast<AnmVmId *>(&enemy->attachedVmId),
-                &positions.attached);
+            TH095_ECL_ANM_MANAGER->SetPosition(
+                enemy->attachedVmId.value, &positions.attached);
         }
 
         if (enemy->photoPulseTimer > 0)
@@ -709,10 +707,7 @@ ChainCallbackResult __fastcall PhotoEnemyManager::OnUpdate(
 
         if (GetPhotoEnemyAnmVmIdValue(&enemy->photoPulseVmId) != 0)
         {
-            AnmVm *photoPulseVm =
-                g_AnmManager->GetVm(
-                    *reinterpret_cast<AnmVmId *>(
-                        &enemy->photoPulseVmId));
+            AnmVm *photoPulseVm = TH095_ECL_ANM_GET_VM(enemy->photoPulseVmId.value);
             if (enemy->photoPulseTimer > 0)
             {
                 PhotoToScreen(&photoPulseVm->positionOffset, &enemy->position);
@@ -723,9 +718,7 @@ ChainCallbackResult __fastcall PhotoEnemyManager::OnUpdate(
             }
             else
             {
-                g_AnmManager->MarkVmForDeletion(
-                    *reinterpret_cast<AnmVmId *>(
-                        &enemy->photoPulseVmId));
+                TH095_ECL_ANM_MARK_DELETE(enemy->photoPulseVmId.value);
                 ResetPhotoEnemyAnmVmId(&enemy->photoPulseVmId);
             }
         }
@@ -734,25 +727,18 @@ ChainCallbackResult __fastcall PhotoEnemyManager::OnUpdate(
         {
             if (IsPhotoEnemyAnmVmIdNull(&enemy->photoMarkerVmId))
             {
-                *reinterpret_cast<AnmVmId *>(
-                    &enemy->photoMarkerVmId) =
-                    g_PhotoBulletManager->bulletAnm
-                        ->CreateVmAtWorld(0x127, &enemy->worldPosition);
+                enemy->photoMarkerVmId = TH095_ECL_ANM_SPAWN_WORLD(
+                    g_PhotoBulletManager->bulletAnm, 0x127, &enemy->worldPosition);
             }
             else
             {
-                AnmVm *photoMarkerVm =
-                    g_AnmManager->GetVm(
-                        *reinterpret_cast<AnmVmId *>(
-                            &enemy->photoMarkerVmId));
+                AnmVm *photoMarkerVm = TH095_ECL_ANM_GET_VM(enemy->photoMarkerVmId.value);
                 PhotoToScreen(&photoMarkerVm->positionOffset, &enemy->position);
             }
         }
         else
         {
-            g_AnmManager->MarkVmForDeletion(
-                *reinterpret_cast<AnmVmId *>(
-                    &enemy->photoMarkerVmId));
+            TH095_ECL_ANM_MARK_DELETE(enemy->photoMarkerVmId.value);
             ResetPhotoEnemyAnmVmId(&enemy->photoMarkerVmId);
         }
 
@@ -930,15 +916,13 @@ void PhotoEnemy::Deactivate()
     i32 pulseVmId = this->photoPulseVmId.value;
     if (pulseVmId != 0)
     {
-        g_AnmManager->MarkVmForDeletion(
-            *reinterpret_cast<AnmVmId *>(&this->photoPulseVmId));
+        TH095_ECL_ANM_MARK_DELETE(this->photoPulseVmId.value);
     }
 
     i32 attachedVmId = this->attachedVmId.value;
     if (attachedVmId != 0)
     {
-        g_AnmManager->MarkVmForDeletion(
-            *reinterpret_cast<AnmVmId *>(&this->attachedVmId));
+        TH095_ECL_ANM_MARK_DELETE(this->attachedVmId.value);
     }
 
     for (argumentIndex = 0; argumentIndex < 16; ++argumentIndex)
