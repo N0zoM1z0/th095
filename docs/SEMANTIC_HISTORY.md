@@ -23317,3 +23317,16 @@ paths, the twelve scene group pointers and all 93 initial scene records
 with their path strings. This check covers those initialized owners, not
 unnamed storage, the rest of each scalar owner's allocation, or dynamic
 initialization. Evidence: `.analysis/th08-readability-audit/initialized.log`.
+
+### Native charge precision at the first demo difference
+
+In native playback of demos 0 and 1, the first charge difference is at
+input index 119: retail stores `0x3F2A68BC`, the scratch ELF32 build
+`0x3F2A68BD`. The preceding value is `0x3F2947AD` in both. In an isolated
+`PhotoCameraState::UpdateCharge @ 0x00433D10` case with that input and
+focus frame 59, the retail, Win32 Clang and ELF32 bodies all produce
+`0x3F2A68BC` under x87 single precision, and `0x3F2A68BD` under double
+or extended precision. This reproduces the observed direction without an
+ELF-specific formula. It does not identify the live native control word
+or establish a whole-game FPU setting. Evidence:
+`.analysis/native-demo-rotation/charge.log`.
