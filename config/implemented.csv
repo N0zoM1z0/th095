@@ -183,7 +183,7 @@ th095::FrontEndController::UpdateMainMenu
 th095::FrontEndController::CloseMainMenu
 th095::FrontEndController::UpdateMainMenuSelection
 th095::FrontEndController::UpdateSceneSelect
-th095::AnmTextureEntryView::Clear
+th095::AnmTextureEntry::Clear
 th095::LoadSceneSelectionAssets
 th095::ResultSaveData::LoadBestShotForScene
 th095::CalculateAlignedChecksum

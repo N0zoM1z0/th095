@@ -206,7 +206,7 @@ struct AnmLoadedSprite
 
 typedef char AnmLoadedSpriteSizeIs44[(sizeof(AnmLoadedSprite) == 0x44) ? 1 : -1];
 
-struct AnmTextureEntryView;
+struct AnmTextureEntry;
 
 struct AnmLoaded
 {
@@ -215,7 +215,7 @@ struct AnmLoaded
     i32 totalEntries;
     AnmLoadedSprite *sprites;
     AnmRawInstr **scripts;
-    AnmTextureEntryView *textures;
+    AnmTextureEntry *textures;
     i32 postloadEntryNumber;
 
     void LoadSprite(i32 spriteIdx, AnmLoadedSprite *loadedSprite);
@@ -463,27 +463,21 @@ struct VertexTex1Xyzrhw
 
 struct AnmRawEntryView;
 
-struct AnmTextureEntryView
+struct AnmTextureEntry
 {
     IDirect3DTexture8 *texture;
-    u8 *rawData;
-    union
-    {
-        i32 size;
-        i32 rawDataSize;
-    };
-    union
-    {
-        i32 unknown00c;
-        i32 bytesPerPixel;
-        i32 format;
-    };
+    u8 *rawData;         // Owned external-file buffer, if present.
+    i32 sourceByteCount; // Set by preload or upload; upload leaves rawData alone.
+    i32 bytesPerPixel;   // Stride of one pixel in the selected texture format.
 
     void Clear();
 };
 
-typedef char AnmTextureEntryViewSizeIs10[
-    (sizeof(AnmTextureEntryView) == 0x10) ? 1 : -1];
+typedef char AnmTextureEntryLayout[
+    (sizeof(AnmTextureEntry) == 0x10 &&
+     offsetof(AnmTextureEntry, rawData) == 0x04 &&
+     offsetof(AnmTextureEntry, sourceByteCount) == 0x08 &&
+     offsetof(AnmTextureEntry, bytesPerPixel) == 0x0c) ? 1 : -1];
 
 // The verified TH095 manager embeds thirteen preload slots beginning at
 // +0x2c.  Earlier exact units described this region through a TU-local view;
@@ -579,18 +573,18 @@ struct AnmManager
                                 AnmRawEntryView *rawEntry);
     i32 LoadTextureData(AnmLoaded *anm, i32 entryNumber, i32 spriteCount,
                         i32 scriptCount, AnmRawEntryView *rawEntry);
-    i32 CreateTextureFromFile(AnmTextureEntryView *entry, i32 format,
+    i32 CreateTextureFromFile(AnmTextureEntry *entry, i32 format,
                               i32 colorKey);
-    i32 CreateTextureFromAnm(AnmTextureEntryView *entry,
+    i32 CreateTextureFromAnm(AnmTextureEntry *entry,
                              void *textureData, i32 format);
-    i32 CreateEmptyTexture(AnmTextureEntryView *entry, i32 width,
+    i32 CreateEmptyTexture(AnmTextureEntry *entry, i32 width,
                            i32 height, i32 format);
-    void ApplyTextureAlphaBleed(AnmTextureEntryView *entry);
-    i32 LoadTexture(AnmTextureEntryView *entry, u8 *data, i32 size,
+    void ApplyTextureAlphaBleed(AnmTextureEntry *entry);
+    i32 LoadTexture(AnmTextureEntry *entry, u8 *data, i32 size,
                     i32 format, i32 unused, i32 hasData);
-    i32 LoadTextureRegion(AnmTextureEntryView *entry, u8 *data, i32 size,
+    i32 LoadTextureRegion(AnmTextureEntry *entry, u8 *data, i32 size,
                           i32 format, i32 unused, i32 hasData, i32 top);
-    void ReleaseAnmEntry(AnmTextureEntryView *entry);
+    void ReleaseAnmEntry(AnmTextureEntry *entry);
     ZunResult ServicePreloadedAnims();
     i32 LoadSurface(i32 surfaceIndex, const char *path);
     void SetupVertexBuffer();

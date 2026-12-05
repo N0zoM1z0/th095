@@ -57,11 +57,12 @@ static __forceinline void LeaveAnmPostloadCriticalSection() {}
 #endif
 // FUNCTION: TH095 0x00442E10.
 i32 AnmManager::CreateTextureFromFile(
-    AnmTextureEntryView *entry, i32 format, i32 colorKey)
+    AnmTextureEntry *entry, i32 format, i32 colorKey)
 {
     format = GetAnmFormat(format);
     if (D3DXCreateTextureFromFileInMemoryEx(
-            g_Supervisor.d3dDevice, entry->rawData, entry->size, 0, 0, 0, 0,
+            g_Supervisor.d3dDevice, entry->rawData, entry->sourceByteCount,
+            0, 0, 0, 0,
             g_TextureFormatD3D8Mapping[format], D3DPOOL_MANAGED,
             D3DX_FILTER_LINEAR, static_cast<DWORD>(-1), colorKey, NULL, NULL,
             &entry->texture) != D3D_OK)
@@ -76,7 +77,7 @@ i32 AnmManager::CreateTextureFromFile(
 
 // FUNCTION: TH095 0x00442E90.
 i32 AnmManager::CreateTextureFromAnm(
-    AnmTextureEntryView *entry, void *textureData, i32 format)
+    AnmTextureEntry *entry, void *textureData, i32 format)
 {
     IDirect3DSurface8 *textureSurfaceLevel;
     RECT sourceRect;
@@ -125,7 +126,7 @@ error:
 
 // FUNCTION: TH095 0x00442FC0.
 i32 AnmManager::CreateEmptyTexture(
-    AnmTextureEntryView *entry, i32 width, i32 height, i32 format)
+    AnmTextureEntry *entry, i32 width, i32 height, i32 format)
 {
     D3DXCreateTexture(
         g_Supervisor.d3dDevice, width, height, 1, 0,
@@ -219,10 +220,10 @@ AnmLoaded *AnmManager::ReadAnmEntries(
     }
 
     state.slot->loaded.totalEntries = state.totalEntries;
-    state.slot->loaded.textures = reinterpret_cast<AnmTextureEntryView *>(
-        malloc(state.totalEntries * sizeof(AnmTextureEntryView)));
+    state.slot->loaded.textures = reinterpret_cast<AnmTextureEntry *>(
+        malloc(state.totalEntries * sizeof(AnmTextureEntry)));
     memset(state.slot->loaded.textures, 0,
-           state.totalEntries * sizeof(AnmTextureEntryView));
+           state.totalEntries * sizeof(AnmTextureEntry));
     state.slot->loaded.sprites = reinterpret_cast<AnmLoadedSprite *>(
         AllocateAnmArray(state.totalSprites * sizeof(AnmLoadedSprite)));
     state.slot->loaded.scripts = reinterpret_cast<AnmRawInstr **>(
@@ -340,7 +341,7 @@ i32 AnmManager::LoadExternalTextureData(
                     state.path);
                 return ZUN_ERROR;
             }
-            anm->textures[entryNumber].size =
+            anm->textures[entryNumber].sourceByteCount =
                 state.fileSize;
             anm->textures[entryNumber].rawData =
                 state.fileData;
@@ -588,7 +589,7 @@ void AnmManager::ReleaseAnm(i32 anmIdx)
 }
 
 // FUNCTION: TH095 0x00443AC0.
-void AnmManager::ReleaseAnmEntry(AnmTextureEntryView *entry)
+void AnmManager::ReleaseAnmEntry(AnmTextureEntry *entry)
 {
     if (entry->texture != NULL)
     {

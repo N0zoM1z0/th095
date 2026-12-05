@@ -122,7 +122,7 @@ typedef char SceneTextureAlphaBleedSurfaceAt7C[
     (offsetof(SceneTextureAlphaBleedLocals, surface) == 0x7c) ? 1 : -1];
 
 void AnmManager::ApplyTextureAlphaBleed(
-    AnmTextureEntryView *entry)
+    AnmTextureEntry *entry)
 {
     SceneTextureAlphaBleedLocals locals;
 
@@ -303,13 +303,13 @@ void AnmManager::ApplyTextureAlphaBleed(
     locals.surface->Release();
 }
 
-i32 AnmManager::LoadTexture(AnmTextureEntryView *entry, u8 *data,
+i32 AnmManager::LoadTexture(AnmTextureEntry *entry, u8 *data,
                             i32 size, i32 format, i32, i32 hasData)
 {
     SceneTextureLoadLocals locals;
 
     format = GetAnmFormat(format);
-    entry->size = size;
+    entry->sourceByteCount = size;
 
     locals.surface = NULL;
     entry->texture->GetSurfaceLevel(0, &locals.surface);
@@ -353,7 +353,7 @@ i32 AnmManager::LoadTexture(AnmTextureEntryView *entry, u8 *data,
 #pragma var_order(regionSurface, regionFileDestinationRect, regionDescription, \
                   regionSourceRect, regionDataDestinationRect, regionHeader, \
                   regionRawEntry, this)
-i32 AnmManager::LoadTextureRegion(AnmTextureEntryView *entry,
+i32 AnmManager::LoadTextureRegion(AnmTextureEntry *entry,
                                   u8 *data, i32 size, i32 format,
                                   i32, i32 hasData, i32 top)
 {
@@ -366,7 +366,7 @@ i32 AnmManager::LoadTextureRegion(AnmTextureEntryView *entry,
     AnmRawEntryView *regionRawEntry;
 
     format = GetAnmFormat(format);
-    entry->size = size;
+    entry->sourceByteCount = size;
 
     regionSurface = NULL;
     entry->texture->GetSurfaceLevel(0, &regionSurface);
@@ -428,7 +428,7 @@ struct SceneTextureClearLocals
 typedef char SceneTextureClearLocalsSizeIs2C[
     (sizeof(SceneTextureClearLocals) == 0x2c) ? 1 : -1];
 
-void AnmTextureEntryView::Clear()
+void AnmTextureEntry::Clear()
 {
     SceneTextureClearLocals locals;
 

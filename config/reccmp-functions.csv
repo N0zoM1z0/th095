@@ -192,7 +192,7 @@ th095::AccumulateArgb8888Neighbor,0x00442A50,function
 th095::AccumulateArgb1555Neighbor,0x00442AB0,function
 th095::AccumulateArgb4444Neighbor,0x0041C570,function
 th095::GetAnmFormat,0x00442B40,function
-th095::AnmTextureEntryView::Clear,0x004453B0,function
+th095::AnmTextureEntry::Clear,0x004453B0,function
 th095::LoadSceneSelectionAssets,0x0044D0A0,function
 th095::ResultSaveData::LoadBestShotForScene,0x00435E90,function
 th095::CalculateAlignedChecksum,0x0041BA80,function

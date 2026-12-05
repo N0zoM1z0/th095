@@ -21763,3 +21763,23 @@ links preserve code and writable data. Retail and both links agree on
 texture-entry releases, 216 preload/load cases and both service paths.
 The normal synchronous failure case still drops lock 6. Evidence is in
 `.analysis/anm-allocation-owner/`.
+
+### SEM-580 — name the runtime ANM texture entry
+
+`AnmTextureEntry` is the 0x10-byte resident entry owned by `AnmLoaded`,
+not the serialized THTX header. It holds the D3D reference and, for an
+external file, the retained file buffer. `LoadExternalTextureData` sets
+that pointer together with the source byte count; `LoadTexture` and
+`LoadTextureRegion` replace the count without taking ownership of the
+upload buffer. The last dword holds the selected bytes per pixel, not
+an ANM or D3D format selector. Both unions of aliases are gone. The
+loader, capture, clear and release paths retain their original operations.
+
+All 507 exact units in the 59-source include closure pass. The 785
+private-label refreshes preserve their original destinations. Both normal
+links preserve executable code and writable data and resolve all 17
+texture-method calls. The fixtures compare external-file publication and
+creation, embedded and file uploads, alpha bleed, clear, empty preview
+stride, capture and release against retail. In upload cases the input buffer
+is distinct from the retained file pointer. Evidence is in
+`.analysis/anm-texture-entry/`.
