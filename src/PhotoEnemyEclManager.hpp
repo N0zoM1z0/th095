@@ -11,6 +11,7 @@
 namespace th095
 {
 
+struct EclRawInstruction;
 struct EnemyEclContext;
 struct PhotoEnemy;
 
@@ -24,7 +25,7 @@ struct PhotoEclTimelineStorage
 struct PhotoEclManager
 {
     PhotoEclFile *eclFile;                   // +0x000, owned allocation
-    u32 *subroutineAddresses;               // +0x004, inside eclFile
+    EclRawInstruction **subroutineAddresses; // +0x004, rebased table inside eclFile
     PhotoEclTimelineStorage timelineStorage; // +0x008
     EclCallParameters callParameters;       // +0x168
 

@@ -258,8 +258,9 @@ The VC7.1 and Clang Win32 products both use 32-bit runtime pointers. Three
 loaders turn file-relative table entries into addresses in place:
 
 - `PhotoEclManager::Load` overwrites the active timeline and subroutine
-  locations in its `PhotoEclFile` buffer. `InitializeContext` consumes the
-  resulting 32-bit addresses; it does not add the file base again.
+  locations in its `PhotoEclFile` buffer. The manager borrows the rebased
+  subroutine table as `EclRawInstruction **`; `InitializeContext` reads the
+  pointer without adding the file base again.
 - `PhotoPlayer::LoadSht` overwrites each `descriptorLocation` in its owned
   `PhotoShtFile` before walking the descriptor list.
 - `Background::LoadStageDataInner` reuses the copied stage's `objectOffsets`

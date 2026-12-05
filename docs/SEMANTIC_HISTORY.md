@@ -22705,3 +22705,17 @@ private label changes). Both VC7.1 links and Clang retained all mapped
 sections. Retail and the three links agreed on 356 branch cases, including
 negative destinations, independent operand masks and unordered float
 comparisons. Evidence: `.analysis/ecl-branch-wire/`.
+
+### SEM-637 — type rebased ECL subroutine entries
+
+`PhotoEclManager::Load` (`0x00408CE0`) still rebases the 32-bit file words
+in place. The manager's borrowed table now holds `EclRawInstruction *`
+entries, so `InitializeContext` (`0x00408DE0`) reads the instruction directly.
+There is no new allocation, second base addition or change to the serialized
+table. Negative IDs still leave the context untouched.
+
+All 38 units in the eight-source closure passed (47,156 bytes, 1,299
+relocations, 17 private label changes). Both VC7.1 links and Clang retained
+all mapped sections. Retail and the three links agreed on six load/rebase
+and nine context-entry cases, including rejected versions and negative
+counts. Evidence: `.analysis/ecl-subroutine-table/`.

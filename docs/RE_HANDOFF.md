@@ -1,7 +1,7 @@
 # TH095 reconstruction handoff
 
 Continue on `semantic-readable`. The latest validated batch is
-[SEM-636](SEMANTIC_HISTORY.md#sem-636--type-the-two-ecl-relative-branch-destinations).
+[SEM-637](SEMANTIC_HISTORY.md#sem-637--type-rebased-ecl-subroutine-entries).
 The target is Japanese TH095 v1.02a at `resources/th095.exe`, pinned by
 `config/target.toml`.
 Use [Factory's runtime](SHARED_TOOLS.md) and VC7.1 build 3077. Get live totals
@@ -42,10 +42,10 @@ The remaining photo focus-effect alias supplies a caller-owned result slot at
 only in stack homes, while placement construction adds code. Keep this ABI
 boundary narrow while evaluating a modern product.
 
-Next, type the ECL manager's rebased subroutine entries as instruction
-pointers while retaining the on-disk 32-bit offsets. The target and
-four-image loader/context cases are in `.analysis/ecl-subroutine-table/`.
-Result Screen state 10 still has no established writer.
+Next, name the text buffer's 256 startup RNG samples without assigning
+them a rendering role. The target loop and 16-case four-image fixture are
+in `.analysis/text-random-storage/`. Result Screen state 10 still has no
+established writer.
 
 ## Retained local inputs
 
@@ -55,9 +55,9 @@ Result Screen state 10 still has no established writer.
   `scripts/runtime-diff.py` are separate work. The SEM-341 stash is historical;
   do not apply it on top of this source.
 - Current normal PE/map pairs are in
-  `build/position-independence/ecl-branch-wire/{regular,reordered}/`.
-  `.analysis/ecl-branch-wire/check.py` layers both ECL consumers over the
-  previous checkpoints. A bare `--link-only` on the base cache
+  `build/position-independence/ecl-subroutine-table/{regular,reordered}/`.
+  `.analysis/ecl-subroutine-table/check.py` layers the manager and its
+  consumers over the previous checkpoints. A bare `--link-only` on the base cache
   omits those updates. If caches are absent, build a fresh normal object set
   with `python3 scripts/build-whole.py` and the resource limits.
 - `build/matching/` and the normal object layers are retained, along with
