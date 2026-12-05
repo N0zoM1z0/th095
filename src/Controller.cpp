@@ -26,6 +26,8 @@ ControllerInputSlot::ControllerInputSlot()
     this->joystickMapping.rightButton = -1;
     this->joystickMapping.skipButton = 1;
 
+    // The saved defaults keep their original order. The actual keyboard
+    // pollers use the fixed X/aim and Z/photo layout instead.
     this->virtualKeyMapping.aimButton = 'Z';
     this->virtualKeyMapping.photoButton = 'X';
     this->virtualKeyMapping.focusButton = VK_SHIFT;
@@ -68,9 +70,9 @@ typedef char ControllerStateJoystickInfoAt11C[
 struct ControllerInputLocals
 {
     DIJOYSTATE2 joystickState;
-    u32 joystickShootPressed;
+    u32 unconsumedJoystickWord; // The target does not read this frame word.
     HRESULT result;
-    u32 directInputShootPressed;
+    u32 directInputAimPressed;
     u32 axisDeadzone;
     JOYINFOEX joystickInfo;
     ControllerInputSlot *inputSlot;
@@ -351,7 +353,7 @@ u16 __fastcall GetControllerInput(i32 controllerIndex, i32 joystickIndex, u16 bu
         return buttons;
     }
 
-    locals.directInputShootPressed = SetButtonFromDirectInputJoystate(
+    locals.directInputAimPressed = SetButtonFromDirectInputJoystate(
         &buttons, locals.inputSlot->joystickMapping.aimButton,
         TH_BUTTON_AIM, locals.joystickState.rgbButtons);
     SetButtonFromDirectInputJoystate(

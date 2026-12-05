@@ -1,7 +1,7 @@
 # TH095 reconstruction handoff
 
 Continue on `semantic-readable`. The latest validated batch is
-[SEM-628](SEMANTIC_HISTORY.md#sem-628--name-the-aim-photo-and-menu-input-actions).
+[SEM-629](SEMANTIC_HISTORY.md#sem-629--name-the-options-joystick-binding-rows).
 The target is Japanese TH095 v1.02a at `resources/th095.exe`, pinned by
 `config/target.toml`.
 Use [Factory's runtime](SHARED_TOOLS.md) and VC7.1 build 3077. Get live totals
@@ -42,12 +42,11 @@ The remaining photo focus-effect alias supplies a caller-owned result slot at
 only in stack homes, while placement construction adds code. Keep this ABI
 boundary narrow while evaluating a modern product.
 
-The input bits now name the aim and photo actions. Next, name the three
-Options binding rows for those actions and Menu, and clarify the saved
-keyboard defaults beside their initializer. The binding fixture in
-`.analysis/input-action-names/` distinguishes them from live polling.
-The ANM v4 entry and sprite-transform cache are the next shared-header
-scope; the baseline fixtures are in `.analysis/anm-sprite-transform-cache/`.
+Next, name the BGM worker's two Win32 wait results: the notification event
+and the message queue after it. The baseline fixture is in
+`.analysis/bgm-notification-waits/`. The ANM v4 entry and sprite-transform
+cache are the next shared-header scope; their baseline fixtures are in
+`.analysis/anm-sprite-transform-cache/`.
 
 The remaining ANM `AnmRawEntryView` is the serialized v4 entry, not its
 loaded runtime owner. Keep that distinction when auditing the offset tables.
@@ -61,9 +60,9 @@ Result Screen state 10 still has no established writer.
   `scripts/runtime-diff.py` are separate work. The SEM-341 stash is historical;
   do not apply it on top of this source.
 - Current normal PE/map pairs are in
-  `build/position-independence/input-action-names/{regular,reordered}/`.
-  `.analysis/input-action-names/check.py` layers the input consumers over
-  the previous checkpoints. A bare `--link-only` on the base cache
+  `build/position-independence/options-binding-rows/{regular,reordered}/`.
+  `.analysis/options-binding-rows/check.py` layers the Controller and Options
+  objects over the previous checkpoints. A bare `--link-only` on the base cache
   omits those updates. If caches are absent, build a fresh normal object set
   with `python3 scripts/build-whole.py` and the resource limits.
 - `build/matching/` and the normal object layers are retained, along with

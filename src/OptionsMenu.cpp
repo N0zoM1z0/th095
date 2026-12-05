@@ -151,19 +151,19 @@ __forceinline void FrontEndController::UpdateWindowModeSprites()
 
 __forceinline void FrontEndController::UpdateOptionsSelectionSprites()
 {
-    this->vmIds.SetInterrupt(0x6b, (this->groupCursor.GetCurrent() != OPTIONS_MENU_ITEM_BUTTON02_BINDING) + 2);
-    this->vmIds.SetInterrupt(0x6c, (this->groupCursor.GetCurrent() != OPTIONS_MENU_ITEM_BUTTON00_BINDING) + 2);
-    this->vmIds.SetInterrupt(0x6d, (this->groupCursor.GetCurrent() != OPTIONS_MENU_ITEM_BUTTON06_BINDING) + 2);
+    this->vmIds.SetInterrupt(0x6b, (this->groupCursor.GetCurrent() != OPTIONS_MENU_ITEM_PHOTO_BINDING) + 2);
+    this->vmIds.SetInterrupt(0x6c, (this->groupCursor.GetCurrent() != OPTIONS_MENU_ITEM_AIM_BINDING) + 2);
+    this->vmIds.SetInterrupt(0x6d, (this->groupCursor.GetCurrent() != OPTIONS_MENU_ITEM_MENU_BINDING) + 2);
     this->vmIds.SetInterrupt(0x6e, (this->groupCursor.GetCurrent() != OPTIONS_MENU_ITEM_WINDOW_MODE) + 2);
     this->vmIds.SetInterrupt(0x6f, (this->groupCursor.GetCurrent() != OPTIONS_MENU_ITEM_BGM_VOLUME) + 2);
     this->vmIds.SetInterrupt(0x70, (this->groupCursor.GetCurrent() != OPTIONS_MENU_ITEM_SFX_VOLUME) + 2);
     this->vmIds.SetInterrupt(0x71, (this->groupCursor.GetCurrent() != OPTIONS_MENU_ITEM_EXIT) + 2);
-    this->vmIds.SetInterrupt(0x72, (this->groupCursor.GetCurrent() != OPTIONS_MENU_ITEM_BUTTON02_BINDING) + 2);
-    this->vmIds.SetInterrupt(0x73, (this->groupCursor.GetCurrent() != OPTIONS_MENU_ITEM_BUTTON02_BINDING) + 2);
-    this->vmIds.SetInterrupt(0x74, (this->groupCursor.GetCurrent() != OPTIONS_MENU_ITEM_BUTTON00_BINDING) + 2);
-    this->vmIds.SetInterrupt(0x75, (this->groupCursor.GetCurrent() != OPTIONS_MENU_ITEM_BUTTON00_BINDING) + 2);
-    this->vmIds.SetInterrupt(0x76, (this->groupCursor.GetCurrent() != OPTIONS_MENU_ITEM_BUTTON06_BINDING) + 2);
-    this->vmIds.SetInterrupt(0x77, (this->groupCursor.GetCurrent() != OPTIONS_MENU_ITEM_BUTTON06_BINDING) + 2);
+    this->vmIds.SetInterrupt(0x72, (this->groupCursor.GetCurrent() != OPTIONS_MENU_ITEM_PHOTO_BINDING) + 2);
+    this->vmIds.SetInterrupt(0x73, (this->groupCursor.GetCurrent() != OPTIONS_MENU_ITEM_PHOTO_BINDING) + 2);
+    this->vmIds.SetInterrupt(0x74, (this->groupCursor.GetCurrent() != OPTIONS_MENU_ITEM_AIM_BINDING) + 2);
+    this->vmIds.SetInterrupt(0x75, (this->groupCursor.GetCurrent() != OPTIONS_MENU_ITEM_AIM_BINDING) + 2);
+    this->vmIds.SetInterrupt(0x76, (this->groupCursor.GetCurrent() != OPTIONS_MENU_ITEM_MENU_BINDING) + 2);
+    this->vmIds.SetInterrupt(0x77, (this->groupCursor.GetCurrent() != OPTIONS_MENU_ITEM_MENU_BINDING) + 2);
     this->vmIds.SetInterrupt(0x78, (this->groupCursor.GetCurrent() != OPTIONS_MENU_ITEM_WINDOW_MODE) + 2);
     this->vmIds.SetInterrupt(0x79, (this->groupCursor.GetCurrent() != OPTIONS_MENU_ITEM_WINDOW_MODE) + 2);
     this->vmIds.SetInterrupt(0x7a, (this->groupCursor.GetCurrent() != OPTIONS_MENU_ITEM_BGM_VOLUME) + 2);
@@ -199,7 +199,7 @@ ChainCallbackResult FrontEndController::UpdateOptionsMenu()
         g_Supervisor.StopReplayScan();
         FrontEndResetTimer(&this->stateTimer);
         this->groupCursor.Push();
-        this->groupCursor.Set(OPTIONS_MENU_ITEM_BUTTON02_BINDING);
+        this->groupCursor.Set(OPTIONS_MENU_ITEM_PHOTO_BINDING);
         this->groupCursor.count = OPTIONS_MENU_ITEM_COUNT;
         this->groupCursor.wraps = 1;
         this->state = OPTIONS_MENU_STATE_ACTIVE;
@@ -354,7 +354,7 @@ ChainCallbackResult FrontEndController::UpdateOptionsMenu()
         {
             switch (this->groupCursor.GetCurrent())
             {
-            case OPTIONS_MENU_ITEM_BUTTON02_BINDING:
+            case OPTIONS_MENU_ITEM_PHOTO_BINDING:
                 g_SoundPlayer.PlaySoundByIdx(SOUND_SELECT, 0);
                 if (this->optionsButtonMapping.menuButton == shallow.joystickButton)
                 {
@@ -369,7 +369,7 @@ ChainCallbackResult FrontEndController::UpdateOptionsMenu()
                 this->optionsButtonMapping.photoButton = shallow.joystickButton;
                 break;
 
-            case OPTIONS_MENU_ITEM_BUTTON00_BINDING:
+            case OPTIONS_MENU_ITEM_AIM_BINDING:
                 g_SoundPlayer.PlaySoundByIdx(SOUND_SELECT, 0);
                 if (this->optionsButtonMapping.menuButton == shallow.joystickButton)
                 {
@@ -384,7 +384,7 @@ ChainCallbackResult FrontEndController::UpdateOptionsMenu()
                 this->optionsButtonMapping.aimButton = shallow.joystickButton;
                 break;
 
-            case OPTIONS_MENU_ITEM_BUTTON06_BINDING:
+            case OPTIONS_MENU_ITEM_MENU_BINDING:
                 g_SoundPlayer.PlaySoundByIdx(SOUND_SELECT, 0);
                 if (this->optionsButtonMapping.aimButton == shallow.joystickButton)
                 {

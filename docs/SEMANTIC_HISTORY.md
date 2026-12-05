@@ -22589,3 +22589,16 @@ the three links agreed on 1,312 input vectors, both joystick indices, 384
 charge and 20 draw/lookup cases, 67 title cases, the binding defaults, 36
 Options remaps and four commit buttons. The largest job peaked at 183 MiB
 under the 20% one-core quota. Evidence: `.analysis/input-action-names/`.
+
+### SEM-629 — name the Options joystick binding rows
+
+The Options rows now name the Photo, Aim and Menu bindings rather than
+their byte offsets. The Controller's DirectInput return slot uses the Aim
+name as well. Its initializer explains why the saved Z/X defaults differ
+from live keyboard polling. Neither the values nor the serialization
+changed.
+
+All nine Controller and Options units passed, with no ledger changes.
+Both VC7.1 links and the Clang relink retained all mapped sections. Retail
+and the three links agreed on the binding defaults, 36 remap cases and four
+commit buttons. Evidence: `.analysis/options-binding-rows/`.
