@@ -95,7 +95,7 @@ struct PhotoStage
         struct
         {
             u32 capturing : 1;
-            u32 waitingForTexture : 1;
+            u32 blankCapture : 1; // The request had no positive image width.
             u32 firstCaptureFrame : 1;
             u32 playerPassed : 1;
             u32 unknownFlags04 : 28;

@@ -22,6 +22,15 @@
 namespace th095
 {
 
+enum PhotoStageCaptureFrame
+{
+    PHOTO_CAPTURE_BEGIN_FRAME = 0,
+    PHOTO_CAPTURE_TEXTURE_FRAME = 1,
+    PHOTO_CAPTURE_SCORE_FRAME = 2,
+    PHOTO_CAPTURE_ENTRY_INTERRUPT_FRAME = 10,
+    PHOTO_CAPTURE_FINISH_FRAME = 35
+};
+
 struct PhotoStageSaveLocals
 {
     f32 entryX;
@@ -454,7 +463,7 @@ static __forceinline i32 PhotoStageEntryVmIsZero(const AnmVmIdStorage &id)
     return id.value == PhotoAnmVmIdValue(0).value;
 }
 
-static __forceinline void PhotoStageInitFrame35Position(Float3 *position, f32 y)
+static __forceinline void PhotoStageInitializeFinalEntryOffset(Float3 *position, f32 y)
 {
     position->x = 0.0f;
     position->y = y;
@@ -470,14 +479,14 @@ static __forceinline void PhotoStageInitFrame35Position(Float3 *position, f32 y)
 #define top resultDrawBacking092
 #define captureVm resultDrawBacking026
 #define bottom resultDrawBacking022
-#define resultDrawBacking012 resultDrawBacking139
+#define captureScreenPosition resultDrawBacking139
 #define right resultDrawBacking135
-#define readByteCountLocal02 resultDrawBacking131
-#define resultDrawBacking063 resultDrawBacking119
-#define resultDrawFrameIndex000 resultDrawBacking115
-#define frame35Vm resultDrawBacking111
+#define sourceLeft resultDrawBacking131
+#define captureSurface resultDrawBacking119
+#define interruptedEntryIndex resultDrawBacking115
+#define finishedCaptureVm resultDrawBacking111
 #define entryIndex resultDrawBacking089
-#define frame35Position resultDrawBacking085
+#define finishedEntryPosition resultDrawBacking085
 #define fadeVm1 resultDrawBacking081
 #define fadeIndex1 resultDrawBacking017
 #define fadeVm2 resultDrawBacking013
@@ -492,14 +501,14 @@ ChainCallbackResult PhotoStage::Update()
     AnmVm *fadeVm2;
     i32 fadeIndex1;
     AnmVm *fadeVm1;
-    Float3 frame35Position;
+    Float3 finishedEntryPosition;
     i32 entryIndex;
-    AnmVm *frame35Vm;
-    i32 resultDrawFrameIndex000;
-    PhotoStageTextureClearLocalsOracle resultDrawBacking063;
-    i32 readByteCountLocal02;
+    AnmVm *finishedCaptureVm;
+    i32 interruptedEntryIndex;
+    PhotoStageTextureClearLocalsOracle captureSurface;
+    i32 sourceLeft;
     i32 right;
-    Float3 resultDrawBacking012;
+    Float3 captureScreenPosition;
     i32 bottom;
     AnmVm *captureVm;
     i32 top;
@@ -533,27 +542,27 @@ ChainCallbackResult PhotoStage::Update()
 
     if (this->capturing != 0)
     {
-        if (this->captureFrame == 1)
+        if (this->captureFrame == PHOTO_CAPTURE_TEXTURE_FRAME)
         {
-            PhotoToScreen(&resultDrawBacking012, &this->capture.position);
+            PhotoToScreen(&captureScreenPosition, &this->capture.position);
 
             if (this->capture.width > 0)
             {
-                readByteCountLocal02 = (i32)resultDrawBacking012.x -
+                sourceLeft = (i32)captureScreenPosition.x -
                     (this->capture.width - 6) / 2;
-                rawLeft = readByteCountLocal02;
-                right = readByteCountLocal02 - 6 + this->capture.width;
+                rawLeft = sourceLeft;
+                right = sourceLeft - 6 + this->capture.width;
 
-                if ((f32)readByteCountLocal02 < 128.0f)
+                if ((f32)sourceLeft < 128.0f)
                 {
-                    readByteCountLocal02 = 128;
+                    sourceLeft = 128;
                 }
                 if ((f32)right >= 512.0f)
                 {
                     right = 511;
                 }
 
-                top = (i32)resultDrawBacking012.y -
+                top = (i32)captureScreenPosition.y -
                     (this->capture.height - 6) / 2;
                 rawTop = top;
                 bottom = top - 6 + this->capture.height;
@@ -567,77 +576,77 @@ ChainCallbackResult PhotoStage::Update()
                     bottom = 463;
                 }
 
-                this->capture.width = right - readByteCountLocal02 + 6;
+                this->capture.width = right - sourceLeft + 6;
                 this->capture.height = bottom - top + 6;
 
                 PhotoStagePublishCaptureRequestArgs(
                     g_AnmManager, this->capture.slot,
-                    readByteCountLocal02, right, top, bottom);
+                    sourceLeft, right, top, bottom);
 
                 // The capture texture needs a draw even when frameskip is enabled.
                 g_GameWindow.framesSinceRedraw = 99;
                 g_ActivePhotoGameTask->resetFpsSample = 1;
-                this->waitingForTexture = 0;
+                this->blankCapture = 0;
             }
             else
             {
                 this->capture.width = 64;
                 this->capture.height = 48;
-                this->waitingForTexture = 1;
+                this->blankCapture = 1;
             }
 
-            resultDrawBacking063.surface = NULL;
+            captureSurface.surface = NULL;
             this->anm->textures
                 [this->capture.slot]
-                .texture->GetSurfaceLevel(0, &resultDrawBacking063.surface);
-            resultDrawBacking063.surface->LockRect(&resultDrawBacking063.lockedRect, NULL, 0);
+                .texture->GetSurfaceLevel(0, &captureSurface.surface);
+            captureSurface.surface->LockRect(&captureSurface.lockedRect, NULL, 0);
 
-            for (resultDrawBacking063.y = 0; resultDrawBacking063.y < this->capture.height; resultDrawBacking063.y++)
+            for (captureSurface.y = 0; captureSurface.y < this->capture.height; captureSurface.y++)
             {
-                resultDrawBacking063.row = reinterpret_cast<u8 *>(resultDrawBacking063.lockedRect.pBits) +
-                    resultDrawBacking063.y * resultDrawBacking063.lockedRect.Pitch;
+                captureSurface.row = reinterpret_cast<u8 *>(captureSurface.lockedRect.pBits) +
+                    captureSurface.y * captureSurface.lockedRect.Pitch;
                 memset(
-                    resultDrawBacking063.row,
+                    captureSurface.row,
                     0,
                     this->capture.width *
                         this->anm->textures[this->capture.slot]
                             .bytesPerPixel);
             }
-            for (resultDrawBacking063.y = 0; resultDrawBacking063.y < 3; resultDrawBacking063.y++)
+            for (captureSurface.y = 0; captureSurface.y < 3; captureSurface.y++)
             {
-                resultDrawBacking063.row = reinterpret_cast<u8 *>(resultDrawBacking063.lockedRect.pBits) +
-                    resultDrawBacking063.y * resultDrawBacking063.lockedRect.Pitch;
+                captureSurface.row = reinterpret_cast<u8 *>(captureSurface.lockedRect.pBits) +
+                    captureSurface.y * captureSurface.lockedRect.Pitch;
                 memset(
-                    resultDrawBacking063.row,
+                    captureSurface.row,
                     0xff,
                     this->capture.width *
                         this->anm->textures[this->capture.slot]
                             .bytesPerPixel);
             }
-            for (resultDrawBacking063.y = this->capture.height - 3;
-                 resultDrawBacking063.y < this->capture.height;
-                 resultDrawBacking063.y++)
+            for (captureSurface.y = this->capture.height - 3;
+                 captureSurface.y < this->capture.height;
+                 captureSurface.y++)
             {
-                resultDrawBacking063.row = reinterpret_cast<u8 *>(resultDrawBacking063.lockedRect.pBits) +
-                    resultDrawBacking063.y * resultDrawBacking063.lockedRect.Pitch;
+                captureSurface.row = reinterpret_cast<u8 *>(captureSurface.lockedRect.pBits) +
+                    captureSurface.y * captureSurface.lockedRect.Pitch;
                 memset(
-                    resultDrawBacking063.row,
+                    captureSurface.row,
                     0xff,
                     this->capture.width *
                         this->anm->textures[this->capture.slot]
                             .bytesPerPixel);
             }
-            for (resultDrawBacking063.y = 3; resultDrawBacking063.y < this->capture.height - 3; resultDrawBacking063.y++)
+            for (captureSurface.y = 3; captureSurface.y < this->capture.height - 3; captureSurface.y++)
             {
-                resultDrawBacking063.row = reinterpret_cast<u8 *>(resultDrawBacking063.lockedRect.pBits) +
-                    resultDrawBacking063.y * resultDrawBacking063.lockedRect.Pitch;
+                captureSurface.row = reinterpret_cast<u8 *>(captureSurface.lockedRect.pBits) +
+                    captureSurface.y * captureSurface.lockedRect.Pitch;
                 memset(
-                    resultDrawBacking063.row, 0xff,
+                    captureSurface.row, 0xff,
                     this->anm->textures[this->capture.slot]
                             .bytesPerPixel *
                         3);
                 memset(
-                    resultDrawBacking063.row + (this->capture.width - 3) *
+                    captureSurface.row + (this->capture.width - 3) *
                         this->anm->textures[this->capture.slot]
                             .bytesPerPixel,
                     0xff,
@@ -646,8 +655,8 @@ ChainCallbackResult PhotoStage::Update()
                         3);
             }
 
-            resultDrawBacking063.surface->UnlockRect();
-            resultDrawBacking063.surface->Release();
+            captureSurface.surface->UnlockRect();
+            captureSurface.surface->Release();
 
             if (ReadStoredPhotoVmId(&this->capturedPhotoVms[this->capture.slot]) != 0)
             {
@@ -666,15 +675,15 @@ ChainCallbackResult PhotoStage::Update()
             captureVm->spriteSize.x = (f32)this->capture.width;
             captureVm->spriteSize.y = (f32)this->capture.height;
             g_AnmManager->SetPosition(
-                this->capturedPhotoVms[this->capture.slot], &resultDrawBacking012);
+                this->capturedPhotoVms[this->capture.slot], &captureScreenPosition);
 
             ClearPhotoStageGlobalCaptureActive(g_ActivePhotoGameTask);
             SetPhotoStageGlobalCapturedPhotoActive(
                 g_ActivePhotoGameTask);
         }
-        else if (this->captureFrame == 2)
+        else if (this->captureFrame == PHOTO_CAPTURE_SCORE_FRAME)
         {
-            if (this->waitingForTexture == 0)
+            if (this->blankCapture == 0)
             {
                 ScreenEffect::RegisterChain(
                     SCREEN_EFFECT_ARCADE_PULSE, 15, 1, 0xc0ffafcf, 0, CHAIN_DRAW_SCREEN_EFFECT);
@@ -807,35 +816,35 @@ ChainCallbackResult PhotoStage::Update()
                 g_PhotoBulletManager->ClearCapturedBullets();
             }
         }
-        else if (this->captureFrame == 10)
+        else if (this->captureFrame == PHOTO_CAPTURE_ENTRY_INTERRUPT_FRAME)
         {
-            if (this->waitingForTexture == 0 &&
+            if (this->blankCapture == 0 &&
                 this->capture.slot != PHOTO_STAGE_UNNUMBERED_CAPTURE_SLOT)
             {
                 PhotoStageInterruptCurrentEntryPhase(
-                    this, resultDrawFrameIndex000);
+                    this, interruptedEntryIndex);
             }
         }
-        else if (this->captureFrame == 35)
+        else if (this->captureFrame == PHOTO_CAPTURE_FINISH_FRAME)
         {
-            if (this->waitingForTexture == 0 &&
+            if (this->blankCapture == 0 &&
                 this->capture.slot != PHOTO_STAGE_UNNUMBERED_CAPTURE_SLOT)
             {
                 entryIndex = g_PhotoPlayer->camera.GetPhotoIndex() - 1;
                 g_AnmManager->SetInterrupt(
                     this->capture.entryVms[entryIndex], 1);
 
-                frame35Vm = g_AnmManager->GetVm(
+                finishedCaptureVm = g_AnmManager->GetVm(
                     this->capturedPhotoVms[this->capture.slot]);
-                PhotoStageInitFrame35Position(
-                    &frame35Position,
-                    (-frame35Vm->spriteSize.y * 0.4f) / 2.0f);
-                Rotate(&frame35Position, &frame35Position, frame35Vm->rotation.z);
-                frame35Position += frame35Vm->position;
+                PhotoStageInitializeFinalEntryOffset(
+                    &finishedEntryPosition,
+                    (-finishedCaptureVm->spriteSize.y * 0.4f) / 2.0f);
+                Rotate(&finishedEntryPosition, &finishedEntryPosition, finishedCaptureVm->rotation.z);
+                finishedEntryPosition += finishedCaptureVm->position;
                 this->capture.entryVms[entryIndex] =
-                    g_PhotoFrontManager->frontAnm->CreateVmAtScreen(10, &frame35Position);
-                frame35Position.y -= 6.0f;
-                g_PhotoFrontManager->frontAnm->CreateVmAtScreen(11, &frame35Position);
+                    g_PhotoFrontManager->frontAnm->CreateVmAtScreen(10, &finishedEntryPosition);
+                finishedEntryPosition.y -= 6.0f;
+                g_PhotoFrontManager->frontAnm->CreateVmAtScreen(11, &finishedEntryPosition);
             }
 
             ClearPhotoStageGlobalCapturedPhotoActive(
@@ -844,7 +853,7 @@ ChainCallbackResult PhotoStage::Update()
         }
 
         this->captureFrame++;
-        if (this->captureFrame == 1)
+        if (this->captureFrame == PHOTO_CAPTURE_TEXTURE_FRAME)
         {
             this->firstCaptureFrame = 1;
         }
@@ -908,14 +917,14 @@ ChainCallbackResult PhotoStage::Update()
 #undef top
 #undef captureVm
 #undef bottom
-#undef resultDrawBacking012
+#undef captureScreenPosition
 #undef right
-#undef readByteCountLocal02
-#undef resultDrawBacking063
-#undef resultDrawFrameIndex000
-#undef frame35Vm
+#undef sourceLeft
+#undef captureSurface
+#undef interruptedEntryIndex
+#undef finishedCaptureVm
 #undef entryIndex
-#undef frame35Position
+#undef finishedEntryPosition
 #undef fadeVm1
 #undef fadeIndex1
 #undef fadeVm2
@@ -946,7 +955,7 @@ i32 PhotoStage::SavePhoto(
     this->capturing = 1;
     locals.globalState = g_ActivePhotoGameTask;
     locals.globalState->captureActive = 1;
-    this->captureFrame = 0;
+    this->captureFrame = PHOTO_CAPTURE_BEGIN_FRAME;
     this->capture.position = *position;
     this->capture.width = width;
     this->capture.height = height;

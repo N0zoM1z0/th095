@@ -23134,3 +23134,24 @@ VC7.1 links and Clang kept their mapped sections. The four images passed
 camera guard checks the new field name. Rebuilding the same native
 consumer set produced a byte-identical scratch ELF32 image, so the
 archive demo was not repeated. Evidence: `.analysis/photo-capture-slots/`.
+
+## SEM-650 — Name the capture ticks and blank image branch
+
+`PhotoStage::SavePhoto @ 0x0042C450` starts the capture counter at zero.
+`PhotoStage::Update @ 0x0042AD60` publishes `firstCaptureFrame` at the
+end of that update. At tick 1 it prepares the bordered texture and
+positions the capture VM. Nonpositive requested width chooses the 64×48
+placeholder, so bit 1 is `blankCapture`, not a pending-texture flag.
+If the ANM copy request is already busy, a positive-width capture still
+follows the ordinary branch. Tick 2 skips scoring and clearing effects
+for a blank image; ticks 10 and 35 skip numbered entry work for blank or
+unnumbered captures. Tick 35 ends the capture in every case.
+
+The 12 affected translation units passed 143 strict units (106,901
+compared bytes, 3,335 relocations, no ledger changes). Both VC7.1 link
+orders kept their mapped non-resource sections. Five clipping/border
+cases and 12 phase sequences each passed on retail, both rebuilt link
+orders, and Clang Win32. The native probe relink was byte-identical, so
+there was no need to replay its archive demo. Exact replay peaked at
+124,391,424 bytes under the shared CPU and memory caps. Evidence:
+`.analysis/photo-capture-timing/`.
