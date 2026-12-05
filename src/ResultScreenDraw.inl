@@ -226,7 +226,7 @@ ChainCallbackResult ResultScreen::Draw()
                     &this->replays[replayListIndex]
                         ->activeInputData->timestamp);
 
-                if (this->replays[replayListIndex]->activeInputData->level == SCENE_EXTRA_GROUP)
+                if (this->replays[replayListIndex]->activeInputData->sceneGroup == SCENE_EXTRA_GROUP)
                 {
                     strcpy(replayListLevelText, "EX");
                 }
@@ -234,11 +234,11 @@ ChainCallbackResult ResultScreen::Draw()
                 {
                     sprintf(replayListLevelText, "%2d",
                             this->replays[replayListIndex]
-                                    ->activeInputData->level +
+                                    ->activeInputData->sceneGroup +
                                 1);
                 }
                 sprintf(replayListSceneText, "%d",
-                        this->replays[replayListIndex]->activeInputData->scene + 1);
+                        this->replays[replayListIndex]->activeInputData->sceneIndex + 1);
                 g_AsciiManager.AddFormatText(
                     &replayListPosition,
                     "No.%.2d %s %s-%s %.2d/%.2d %.2d:%.2d %6d",

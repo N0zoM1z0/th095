@@ -197,15 +197,15 @@ ChainCallbackResult FrontEndController::Draw()
                         &this->replays[replayIndex]->activeInputData->timestamp);
 
 
-                    if (this->replays[replayIndex]->activeInputData->level == SCENE_EXTRA_GROUP)
+                    if (this->replays[replayIndex]->activeInputData->sceneGroup == SCENE_EXTRA_GROUP)
                     {
                         strcpy(levelText, "EX");
                     }
                     else
                     {
-                        sprintf(levelText, "%2d", this->replays[replayIndex]->activeInputData->level + 1);
+                        sprintf(levelText, "%2d", this->replays[replayIndex]->activeInputData->sceneGroup + 1);
                     }
-                    sprintf(sceneText, "%d", this->replays[replayIndex]->activeInputData->scene + 1);
+                    sprintf(sceneText, "%d", this->replays[replayIndex]->activeInputData->sceneIndex + 1);
                     g_AsciiManager.AddFormatText(
                         &position,
                         "No.%.2d %s %s-%s %.2d/%.2d/%.2d %.2d:%.2d %6d %2.0f%%",
@@ -228,15 +228,15 @@ ChainCallbackResult FrontEndController::Draw()
                     &this->replays[replayIndex]->activeInputData->timestamp);
 
 
-                if (this->replays[replayIndex]->activeInputData->level == SCENE_EXTRA_GROUP)
+                if (this->replays[replayIndex]->activeInputData->sceneGroup == SCENE_EXTRA_GROUP)
                 {
                     strcpy(levelText, "EX");
                 }
                 else
                 {
-                    sprintf(levelText, "%2d", this->replays[replayIndex]->activeInputData->level + 1);
+                    sprintf(levelText, "%2d", this->replays[replayIndex]->activeInputData->sceneGroup + 1);
                 }
-                sprintf(sceneText, "%d", this->replays[replayIndex]->activeInputData->scene + 1);
+                sprintf(sceneText, "%d", this->replays[replayIndex]->activeInputData->sceneIndex + 1);
                 memcpy(userId, this->replays[replayIndex]->path + 7, sizeof(userId) - 1);
                 userId[sizeof(userId) - 1] = '\0';
                 g_AsciiManager.AddFormatText(

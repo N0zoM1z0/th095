@@ -104,13 +104,13 @@ ZunResult ReplayManager::Initialize(i32 mode, char *path)
             this->activeInputData + 1);
         this->fpsCursor = this->fpsStreamBase;
 
-        this->activeInputData->playerConfigId = static_cast<u16>(g_SelectedScene->scoreEntryIndex);
-        this->activeInputData->level = static_cast<i8>(g_SelectedScene->group);
-        this->activeInputData->scene =
+        this->activeInputData->scoreEntryIndex = static_cast<u16>(g_SelectedScene->scoreEntryIndex);
+        this->activeInputData->sceneGroup = static_cast<i8>(g_SelectedScene->group);
+        this->activeInputData->sceneIndex =
             static_cast<i8>(g_SelectedScene->scene);
-        memcpy(this->activeInputData->globalStateSnapshot,
+        memcpy(&this->activeInputData->recordedConfiguration,
                &g_ActivePhotoGameTask->runtimeConfig,
-               sizeof(this->activeInputData->globalStateSnapshot));
+               sizeof(this->activeInputData->recordedConfiguration));
         this->activeInputData->rngSeed = g_Rng.seed;
     }
     else if (this->mode == REPLAY_MANAGER_PLAYBACK)
@@ -128,11 +128,11 @@ ZunResult ReplayManager::Initialize(i32 mode, char *path)
         scratch.rngSeed = this->activeInputData->rngSeed;
         g_Rng.seed = scratch.rngSeed;
         g_SelectedScene =
-            g_SceneGroups[this->activeInputData->level] +
-            this->activeInputData->scene;
+            g_SceneGroups[this->activeInputData->sceneGroup] +
+            this->activeInputData->sceneIndex;
         memcpy(&g_ActivePhotoGameTask->runtimeConfig,
-               this->activeInputData->globalStateSnapshot,
-               sizeof(this->activeInputData->globalStateSnapshot));
+               &this->activeInputData->recordedConfiguration,
+               sizeof(this->activeInputData->recordedConfiguration));
     }
     else if (this->mode == REPLAY_MANAGER_LOAD_ONLY)
     {
@@ -273,7 +273,7 @@ ZunResult ReplayManager::WriteReplay(char *path, char *replayName)
         sprintf(locals.userDataCursor, "Version %s\r\n", "1.02a");
     locals.userDataCursor += sprintf(locals.userDataCursor, "Name %s\r\n",
                                      locals.inputData->replayName);
-    if (locals.inputData->level == SCENE_EXTRA_GROUP)
+    if (locals.inputData->sceneGroup == SCENE_EXTRA_GROUP)
     {
         locals.userDataCursor +=
             sprintf(locals.userDataCursor, "Level EX\r\n");
@@ -282,10 +282,10 @@ ZunResult ReplayManager::WriteReplay(char *path, char *replayName)
     {
         locals.userDataCursor += sprintf(locals.userDataCursor,
                                          "Level %d\r\n",
-                                         locals.inputData->level + 1);
+                                         locals.inputData->sceneGroup + 1);
     }
     locals.userDataCursor += sprintf(locals.userDataCursor, "Scene %d\r\n",
-                                     locals.inputData->scene + 1);
+                                     locals.inputData->sceneIndex + 1);
     locals.localTime = LocalTimeFromStoredTimestamp(&locals.inputData->timestamp);
     locals.userDataCursor += sprintf(
         locals.userDataCursor, "Date %.2d/%.2d/%.2d %.2d:%.2d\r\n",

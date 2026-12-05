@@ -1,6 +1,7 @@
 #ifndef TH095_REPLAY_FILE_FORMAT_HPP
 #define TH095_REPLAY_FILE_FORMAT_HPP
 
+#include "GameConfiguration.hpp"
 #include "inttypes.hpp"
 
 #include <stddef.h>
@@ -25,15 +26,15 @@ struct ReplayFileHeader
 
 struct ReplayInputData
 {
-    u16 playerConfigId;              // +0x00
-    i8 level;                        // +0x02
-    i8 scene;                        // +0x03
+    u16 scoreEntryIndex;             // +0x00
+    i8 sceneGroup;                   // +0x02
+    i8 sceneIndex;                   // +0x03
     u16 rngSeed;                     // +0x04
     u8 unknown006;
     char replayName[9];              // +0x07, eight visible bytes plus NUL
     i32 timestamp;                   // +0x10
     i32 score;                       // +0x14
-    u8 globalStateSnapshot[0xc8];     // +0x18
+    GameConfiguration recordedConfiguration; // +0x18, copied from the active photo task
     f32 slowRate;                    // +0xe0
     u8 unknown0e4[0x0c];
     u32 inputStreamSize;              // +0xf0
@@ -47,6 +48,9 @@ typedef char ReplayInputDataReplayNameAt07[
      sizeof(((ReplayInputData *)0)->replayName) == 9) ? 1 : -1];
 typedef char ReplayInputDataTimestampAt10[
     (offsetof(ReplayInputData, timestamp) == 0x10) ? 1 : -1];
+typedef char ReplayInputDataConfigurationLayout[
+    (offsetof(ReplayInputData, recordedConfiguration) == 0x18 &&
+     offsetof(ReplayInputData, slowRate) == 0xe0) ? 1 : -1];
 typedef char ReplayInputDataSizeIsF8[
     (sizeof(ReplayInputData) == 0xf8) ? 1 : -1];
 

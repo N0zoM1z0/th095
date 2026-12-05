@@ -22750,3 +22750,19 @@ all mapped sections. Retail and the three links agreed on 28 cases covering
 capture entry, corner order and scaling, the age threshold, marker swaps
 and the displayed digits. The layout guard rejects changed array counts.
 Evidence: `.analysis/photo-camera-age/`.
+
+### SEM-640 — type the recorded replay scene and configuration
+
+`ReplayManager::Initialize` (`0x004342A0`) records the scene's score-entry
+index separately from its signed group and scene index. Playback selects
+by group/index, and the browser and save labels use those same fields.
+The 0xC8-byte snapshot now uses plain `GameConfiguration`, not the active
+task's construction adapter. Both directions still copy the complete wire
+image at replay `+0x18`; the decompressed header remains `0xF8` bytes.
+
+All 129 units in the 15-source closure passed (95,733 bytes, 4,040
+relocations, 78 private label changes). Both VC7.1 links and Clang
+retained all mapped sections. Native Clang checked the wire layout and
+trivial copyability. Retail and the three links agreed on ten record,
+playback, load-only and failure cases. Evidence:
+`.analysis/replay-configuration-wire/`.
