@@ -23304,3 +23304,16 @@ archive table, all eight initialized profile records, and decoded bytes
 from one actual entry per profile. The same cases checked a missing name
 and bad header tag. The native i386 archive and file code matched sizes and
 fingerprints for all eight entries. Evidence: `.analysis/tha1-archive-wire/`.
+
+### Initialized writable owners in the linked images
+
+A TH08-style check for missing initializers found no nonzero-to-zero
+first word among the 25 named globals reached by authored relocations
+into raw-backed writable target data. It checked both normal link orders
+and Clang. The six changed first words all point to relocated code or
+data. A second pass checked every destination in both ECL callback
+tables, all three PBG mode strings, the result alphabet, all 37 sound
+paths, the twelve scene group pointers and all 93 initial scene records
+with their path strings. This check covers those initialized owners, not
+unnamed storage, the rest of each scalar owner's allocation, or dynamic
+initialization. Evidence: `.analysis/th08-readability-audit/initialized.log`.
