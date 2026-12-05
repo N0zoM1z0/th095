@@ -81,16 +81,16 @@ void __fastcall UpdatePlayerProximityAndMarker(
 
     locals.enemyPosition = &enemy->position;
     locals.playerPosition =
-        &g_RuntimePlayerOwner->playerPosition;
+        &g_PhotoPlayer->playerPosition;
     locals.distanceSquared =
         (locals.playerPosition->y - locals.enemyPosition->y) *
             (locals.playerPosition->y - locals.enemyPosition->y) +
         (locals.playerPosition->x - locals.enemyPosition->x) *
             (locals.playerPosition->x - locals.enemyPosition->x);
     if (locals.distanceSquared < 1024.0f)
-        g_RuntimePlayerOwner->movementScale = 0.25f;
+        g_PhotoPlayer->movementScale = 0.25f;
     else if (locals.distanceSquared < 4096.0f)
-        g_RuntimePlayerOwner->movementScale =
+        g_PhotoPlayer->movementScale =
             (locals.distanceSquared - 1024.0f) / 3072.0f * 0.75f + 0.25f;
 
     locals.vm = TH095_ECL_ANM_GET_VM(
@@ -352,8 +352,8 @@ void __fastcall RunPhotoTransition(
     if (!g_ActivePhotoGameTask->photoTransitionActive &&
         enemy->activeEclContext->scriptState.extraIntVariables[2] == 0 &&
         ExtendedCameraIsCharging(
-            &g_RuntimePlayerOwner->camera) &&
-        g_RuntimePlayerOwner->camera.CountPhotoTargets(NULL, NULL) != 0)
+            &g_PhotoPlayer->camera) &&
+        g_PhotoPlayer->camera.CountPhotoTargets(NULL, NULL) != 0)
     {
         g_ActivePhotoGameTask->photoTransitionActive = 1;
         locals.firstStartVm = TH095_ECL_ANM_GET_VM(
@@ -368,18 +368,18 @@ void __fastcall RunPhotoTransition(
         g_AnmGameSpeed = 1.0f;
         enemy->activeEclContext->scriptState.extraIntVariables[2] = 120;
 
-        if (g_RuntimePlayerOwner->camera.viewfinderPosition.x < 0.0f)
+        if (g_PhotoPlayer->camera.viewfinderPosition.x < 0.0f)
             locals.targetX =
-                g_RuntimePlayerOwner->camera.viewfinderSize.x *
+                g_PhotoPlayer->camera.viewfinderSize.x *
                     0.60000002f +
-                g_RuntimePlayerOwner->camera.viewfinderPosition.x;
+                g_PhotoPlayer->camera.viewfinderPosition.x;
         else
             locals.targetX =
-                g_RuntimePlayerOwner->camera.viewfinderPosition.x -
-                g_RuntimePlayerOwner->camera.viewfinderSize.x *
+                g_PhotoPlayer->camera.viewfinderPosition.x -
+                g_PhotoPlayer->camera.viewfinderSize.x *
                     0.60000002f;
 
-        if (g_RuntimePlayerOwner->playerPosition.y <
+        if (g_PhotoPlayer->playerPosition.y <
             enemy->position.y)
             locals.targetY =
                 ::th095::g_Rng.GetRandomF32() * 64.0f + enemy->position.y;

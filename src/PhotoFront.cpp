@@ -212,14 +212,14 @@ ChainCallbackResult PhotoFrontManager::Update()
         }
 
         locals.alpha = 0xff;
-        if (g_RuntimePlayerOwner->playerPosition.y < 64.0f)
+        if (g_PhotoPlayer->playerPosition.y < 64.0f)
         {
             locals.alpha = 0x40;
         }
-        else if (g_RuntimePlayerOwner->playerPosition.y < 128.0f)
+        else if (g_PhotoPlayer->playerPosition.y < 128.0f)
         {
             locals.alpha =
-                (static_cast<u32>(g_RuntimePlayerOwner->playerPosition.y - 64.0f) *
+                (static_cast<u32>(g_PhotoPlayer->playerPosition.y - 64.0f) *
                  0xbf >> 6) +
                 0x40;
         }

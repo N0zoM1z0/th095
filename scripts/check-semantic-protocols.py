@@ -445,9 +445,9 @@ def check_ecl_extended_type_boundaries() -> None:
     required_normal_bindings = (
         "Float3 position;",
         '#include "PhotoGamePlayer.hpp"',
-        "g_RuntimePlayerOwner->playerPosition",
-        "g_RuntimePlayerOwner->movementScale",
-        "g_RuntimePlayerOwner->camera.CountPhotoTargets(",
+        "g_PhotoPlayer->playerPosition",
+        "g_PhotoPlayer->movementScale",
+        "g_PhotoPlayer->camera.CountPhotoTargets(",
         "camera->mode == PHOTO_CAMERA_CHARGING",
     )
     for binding in required_normal_bindings:
@@ -3921,32 +3921,28 @@ def check_photo_camera_state_owner() -> None:
 def check_ecl_photo_player_owner() -> None:
     allocation = (SRC / "PhotoGamePlayer.hpp").read_text(encoding="utf-8")
     camera = (SRC / "PhotoCamera.hpp").read_text(encoding="utf-8")
-    compatibility = (SRC / "PhotoPlayerRuntime.hpp").read_text(encoding="utf-8")
-    if any(profile in source for source in (allocation, camera, compatibility)
+    if any(profile in source for source in (allocation, camera)
            for profile in PROFILE_NAMES):
         fail("PlayerInf and camera must use one layout across profiles")
-    if ('#include "PhotoGamePlayer.hpp"' not in compatibility or
-            "typedef PhotoGameUpdateView PhotoPlayerRuntimeView;" not in compatibility):
-        fail("expansion PlayerInf must alias the canonical allocation")
 
     for fact in (
         "AnmVm effectVm;",
         "PhotoPlayerMovementDirection movementState;",
         "PhotoPlayerCameraTrackingMode cameraTrackingMode;",
-        "offsetof(PhotoGameUpdateView, effectAnm) == 0x0004",
-        "offsetof(PhotoGameUpdateView, effectVm) == 0x0008",
-        "offsetof(PhotoGameUpdateView, movementState) == 0x02d4",
-        "offsetof(PhotoGameUpdateView, cameraTrackingMode) == 0x02d8",
-        "offsetof(PhotoGameUpdateView, completionTimer) == 0x0420",
-        "offsetof(PhotoGameUpdateView, playerPosition) == 0x1e30",
-        "offsetof(PhotoGameUpdateView, camera) == 0x1e3c",
+        "offsetof(PhotoPlayer, effectAnm) == 0x0004",
+        "offsetof(PhotoPlayer, effectVm) == 0x0008",
+        "offsetof(PhotoPlayer, movementState) == 0x02d4",
+        "offsetof(PhotoPlayer, cameraTrackingMode) == 0x02d8",
+        "offsetof(PhotoPlayer, completionTimer) == 0x0420",
+        "offsetof(PhotoPlayer, playerPosition) == 0x1e30",
+        "offsetof(PhotoPlayer, camera) == 0x1e3c",
     ):
         if fact not in allocation:
             fail(f"canonical PlayerInf layout lost fact: {fact}")
     if "offsetof(PhotoCameraState, photoLimit) == 0xbb0" not in camera:
         fail("canonical camera layout lost the photo limit")
     if any(re.search(r"\b(?:class|struct)\s+PhotoPlayer(?:RuntimeView|CameraRuntimeView)\b",
-                     source) for source in (allocation, camera, compatibility)):
+                     source) for source in (allocation, camera)):
         fail("retired PlayerInf storage projection was restored")
 
     if "f32 AngleToPoint(const Float3 *point);" not in allocation:
@@ -3957,7 +3953,7 @@ def check_ecl_photo_player_owner() -> None:
     for name in ("PhotoCamera.cpp", "PhotoStage.cpp",
                  "EclDependencies.cpp", "EnemyShotDispatch.cpp"):
         source = (SRC / name).read_text(encoding="utf-8")
-        if '#include "PhotoGamePlayer.hpp"' not in source or "g_RuntimePlayerOwner" not in source:
+        if '#include "PhotoGamePlayer.hpp"' not in source or "g_PhotoPlayer" not in source:
             fail(f"{name} must consume the typed PlayerInf owner")
         if any(token in source for token in (
             "PhotoCameraPlayerEmission", "PhotoGameStateView",
@@ -3976,12 +3972,12 @@ def check_ecl_photo_player_owner() -> None:
         fail("RunEcl camera-limit assignment lost the canonical photoLimit field")
 
     target = (SRC / "ecl" / "EclRunTargetHigh.inl").read_text(encoding="utf-8")
-    if not re.search(r"AssignPhotoCameraLimit\(\s*&g_RuntimePlayerOwner->camera,", target):
+    if not re.search(r"AssignPhotoCameraLimit\(\s*&g_PhotoPlayer->camera,", target):
         fail("RunEcl opcode 141 must derive the camera subobject from PlayerInf")
 
     for name, count in (("EclRunLow.inl", 2), ("EclRunTargetPhoto.inl", 4)):
         handlers = (SRC / "ecl" / name).read_text(encoding="utf-8")
-        if handlers.count("g_RuntimePlayerOwner->AngleFromPoint(") != count:
+        if handlers.count("g_PhotoPlayer->AngleFromPoint(") != count:
             fail(f"{name} must call the canonical PlayerInf angle method")
 
 

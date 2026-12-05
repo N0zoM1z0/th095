@@ -68,9 +68,9 @@ f32 PhotoEnemyView::ResolveFloat(f32 operand)
     case EclOperands::ECL_ENEMY_POSITION_X: return this->worldPosition.x;
     case EclOperands::ECL_ENEMY_POSITION_Y: return this->worldPosition.y;
     case EclOperands::ECL_ENEMY_POSITION_Z: return this->worldPosition.z;
-    case EclOperands::ECL_PLAYER_POSITION_X: return g_RuntimePlayerOwner->playerPosition.x;
-    case EclOperands::ECL_PLAYER_POSITION_Y: return g_RuntimePlayerOwner->playerPosition.y;
-    case EclOperands::ECL_PLAYER_POSITION_Z: return g_RuntimePlayerOwner->playerPosition.z;
+    case EclOperands::ECL_PLAYER_POSITION_X: return g_PhotoPlayer->playerPosition.x;
+    case EclOperands::ECL_PLAYER_POSITION_Y: return g_PhotoPlayer->playerPosition.y;
+    case EclOperands::ECL_PLAYER_POSITION_Z: return g_PhotoPlayer->playerPosition.z;
     case 0x275d: return this->activeEclContext->scriptState.extraFloatVariables[0];
     case 0x275e: return this->activeEclContext->scriptState.extraFloatVariables[1];
     case 0x275f: return this->activeEclContext->scriptState.extraFloatVariables[2];
@@ -89,11 +89,11 @@ f32 PhotoEnemyView::ResolveFloat(f32 operand)
     case EclOperands::ECL_SCHEDULED_PHOTO_INDEX1: return (f32)this->eclSchedule.photoIndices[1];
     case EclOperands::ECL_SCHEDULED_PHOTO_INDEX2: return (f32)this->eclSchedule.photoIndices[2];
     case EclOperands::ECL_SCHEDULED_PHOTO_INDEX3: return (f32)this->eclSchedule.photoIndices[3];
-    case EclOperands::ECL_ANGLE_TO_PLAYER: return g_RuntimePlayerOwner->AngleFromPoint(&this->worldPosition);
+    case EclOperands::ECL_ANGLE_TO_PLAYER: return g_PhotoPlayer->AngleFromPoint(&this->worldPosition);
     case EclOperands::ECL_SHOT_ANGLE_TO_PLAYER:
     {
         Float3 position = this->worldPosition + this->shootOffset;
-        return g_RuntimePlayerOwner->AngleFromPoint(&position);
+        return g_PhotoPlayer->AngleFromPoint(&position);
     }
 
     case EclOperands::ECL_ENEMY_MOVEMENT_ANGLE: return this->movementAngle;
@@ -107,13 +107,13 @@ f32 PhotoEnemyView::ResolveFloat(f32 operand)
     case 0x2752: return (f32)this->unknown2c50;
     case EclOperands::ECL_DISTANCE_TO_PLAYER:
     {
-        Float3 delta = g_RuntimePlayerOwner->playerPosition - this->worldPosition;
+        Float3 delta = g_PhotoPlayer->playerPosition - this->worldPosition;
         return D3DXVec3Length(reinterpret_cast<D3DXVECTOR3 *>(&delta));
     }
     case EclOperands::ECL_PLAYER_PHOTO_INDEX:
-        return (f32)g_RuntimePlayerOwner->camera.GetPhotoIndex();
+        return (f32)g_PhotoPlayer->camera.GetPhotoIndex();
     case EclOperands::ECL_PLAYER_PHOTOS_TAKEN:
-        return (f32)g_RuntimePlayerOwner->camera.GetPhotosTaken();
+        return (f32)g_PhotoPlayer->camera.GetPhotosTaken();
     case EclOperands::ECL_FIRST_PHOTO_TARGET_WORLD_X: return g_PhotoEnemyManager->photoTargets[0]->worldPosition.x;
     case EclOperands::ECL_FIRST_PHOTO_TARGET_WORLD_Y: return g_PhotoEnemyManager->photoTargets[0]->worldPosition.y;
     default: return operand;

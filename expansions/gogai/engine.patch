@@ -160,7 +160,7 @@
 --- a/src/EclExtended.cpp
 +++ b/src/EclExtended.cpp
 @@ -4,6 +4,7 @@
- #include "PhotoPlayerRuntime.hpp"
+ #include "PhotoGamePlayer.hpp"
  #include "PhotoEnemyControl.hpp"
  #include "PhotoEnemyEclAccess.hpp"
 +#include "SakuyaDirector.hpp"

@@ -552,13 +552,13 @@ void ResultScreen::PrepareBestShot()
             &g_PhotoStage->capturedPhotoVms[bestShot])->SetInterrupt(2);
         PrepareBestShotCursorSetPhase(&this->photoCursor, bestShot);
 
-        if (bestShot < ReadResultPhotoLimit(&g_RuntimePlayerOwner->camera))
+        if (bestShot < ReadResultPhotoLimit(&g_PhotoPlayer->camera))
         {
             this->photoCursor.count =
-                ReadResultPhotoLimit(&g_RuntimePlayerOwner->camera);
+                ReadResultPhotoLimit(&g_PhotoPlayer->camera);
             this->photoCursor.wraps = 1;
             for (i32 i = 0;
-                 i < ReadResultPhotoLimit(&g_RuntimePlayerOwner->camera);
+                 i < ReadResultPhotoLimit(&g_PhotoPlayer->camera);
                  i++)
             {
                 reinterpret_cast<AnmVmId *>(&g_PhotoStage->capturedPhotoVms[i])
@@ -592,7 +592,7 @@ void __fastcall UpdatePhotoResultScreen(ResultScreen *resultScreen)
 
     direction = 0;
     if (resultScreen->photoCursor.GetCurrent() <
-        ReadResultPhotoLimit(&g_RuntimePlayerOwner->camera))
+        ReadResultPhotoLimit(&g_PhotoPlayer->camera))
     {
         resultScreen->photoCursor.SaveCurrent();
         if (IsResultMenuInputPressed(0x40))

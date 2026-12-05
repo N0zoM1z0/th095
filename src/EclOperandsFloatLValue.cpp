@@ -38,9 +38,9 @@ f32 *__fastcall ResolveFloatLValue(
     case ECL_ENEMY_POSITION_X: return &enemy->position.x;
     case ECL_ENEMY_POSITION_Y: return &enemy->position.y;
     case ECL_ENEMY_POSITION_Z: return &enemy->position.z;
-    case ECL_PLAYER_POSITION_X: return &g_RuntimePlayerOwner->playerPosition.x;
-    case ECL_PLAYER_POSITION_Y: return &g_RuntimePlayerOwner->playerPosition.y;
-    case ECL_PLAYER_POSITION_Z: return &g_RuntimePlayerOwner->playerPosition.z;
+    case ECL_PLAYER_POSITION_X: return &g_PhotoPlayer->playerPosition.x;
+    case ECL_PLAYER_POSITION_Y: return &g_PhotoPlayer->playerPosition.y;
+    case ECL_PLAYER_POSITION_Z: return &g_PhotoPlayer->playerPosition.z;
 
     case 0x275d: return &enemy->activeEclContext->scriptState.extraFloatVariables[0];
     case 0x275e: return &enemy->activeEclContext->scriptState.extraFloatVariables[1];

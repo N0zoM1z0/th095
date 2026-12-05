@@ -49,7 +49,7 @@ void __fastcall BeginBoundaryAwareMove(
 {
     f32 angle;
 
-    if (g_RuntimePlayerOwner->playerPosition.x < enemy->position.x)
+    if (g_PhotoPlayer->playerPosition.x < enemy->position.x)
     {
         angle = AddNormalizeAngle(
             g_Rng.GetRandomF32InRange(1.5707964f) + 2.3561945f, 0.0f);

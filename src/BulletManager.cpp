@@ -554,7 +554,7 @@ i32 PhotoBulletManagerView::SpawnBulletPattern(
     i32 index1;
     f32 angleToPlayer;
 
-    angleToPlayer = g_RuntimePlayerOwner->AngleFromPoint(
+    angleToPlayer = g_PhotoPlayer->AngleFromPoint(
         reinterpret_cast<Float3 *>(&descriptor->position));
     for (index2 = 0; index2 < descriptor->count2; ++index2)
     {
@@ -774,7 +774,7 @@ void PhotoBulletView::UpdateAimedDirectionChange()
                 ~PHOTO_BULLET_TRANSFORM_CHANGE_DIRECTION_AIMED;
         }
         this->angle = AddNormalizeAngle(
-            g_RuntimePlayerOwner->AngleFromPoint(
+            g_PhotoPlayer->AngleFromPoint(
                 reinterpret_cast<Float3 *>(&this->position)),
             this->exStates[3].directionChangeAngle);
         memcpy(&this->speed, &this->exStates[3].directionChangeSpeed, sizeof(this->speed));
@@ -1255,7 +1255,7 @@ i32 PhotoBulletManagerView::Update()
             bullet->position += bullet->velocity * g_AnmGameSpeed;
             if (bullet->collidable != 0)
             {
-                if (g_RuntimePlayerOwner->CheckBulletCollision(
+                if (g_PhotoPlayer->CheckBulletCollision(
                         reinterpret_cast<Float3 *>(&bullet->position),
                         reinterpret_cast<Float3 *>(&bullet->collisionSize)) != 0)
                 {

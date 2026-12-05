@@ -357,7 +357,7 @@ enter_registered_subroutine:
         break;
 
     case ECL_OPCODE_RANDOM_ANGLE_BY_HORIZONTAL_REGION:
-        if (((g_RuntimePlayerOwner->playerPosition.x <
+        if (((g_PhotoPlayer->playerPosition.x <
               enemy->position.x) &&
              (enemy->position.x > 96.0f)) ||
             (enemy->position.x > 288.0f))
@@ -398,7 +398,7 @@ enter_registered_subroutine:
 
     case ECL_OPCODE_SET_PHOTO_LIMIT:
         AssignPhotoCameraLimit(
-            &g_RuntimePlayerOwner->camera,
+            &g_PhotoPlayer->camera,
             ECL_READ_INT(0));
         break;
 

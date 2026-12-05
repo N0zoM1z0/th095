@@ -486,7 +486,7 @@ EclRawInstruction *__fastcall CompareOperands(
         enemy->movementAngle =
             AddNormalizeAngle(
                 ReadFloat(0),
-                g_RuntimePlayerOwner->AngleFromPoint(
+                g_PhotoPlayer->AngleFromPoint(
                     &enemy->position));
         enemy->speed = ReadFloat(1);
         break;
@@ -496,7 +496,7 @@ EclRawInstruction *__fastcall CompareOperands(
             enemy->movementAngle =
                 AddNormalizeAngle(
                     ReadFloat(2),
-                    g_RuntimePlayerOwner->AngleFromPoint(
+                    g_PhotoPlayer->AngleFromPoint(
                         &enemy->position));
             enemy->speed = ReadFloat(3);
             enemy->control.movementMode = PHOTO_ENEMY_MOVEMENT_POLAR;

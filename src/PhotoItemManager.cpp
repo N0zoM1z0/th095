@@ -110,14 +110,14 @@ static __forceinline void NormalizeAndScaleItemVelocity(
 }
 
 static __forceinline void AddIndexedItemCameraCharge(
-    PhotoGameUpdateView *game, i32 photoIndex)
+    PhotoPlayer *game, i32 photoIndex)
 {
     game->camera.charge += static_cast<f32>(photoIndex) * 0.0002f + 0.0016f;
     if (game->camera.charge > 1.0f)
         game->camera.charge = 1.0f;
 }
 
-static __forceinline void AddFixedItemCameraCharge(PhotoGameUpdateView *game)
+static __forceinline void AddFixedItemCameraCharge(PhotoPlayer *game)
 {
     game->camera.charge += 0.004f;
     if (game->camera.charge > 1.0f)
@@ -157,7 +157,7 @@ ChainCallbackResult PhotoItemManager::Update()
         }
         else
         {
-            locals.direction = g_RuntimePlayerOwner->playerPosition - locals.item->position;
+            locals.direction = g_PhotoPlayer->playerPosition - locals.item->position;
             NormalizeAndScaleItemVelocity(
                 locals.direction, &locals.item->velocity,
                 locals.item->homingSpeed);
@@ -172,20 +172,20 @@ ChainCallbackResult PhotoItemManager::Update()
         locals.boundsMin.y = locals.item->position.y - 0.0f;
         locals.boundsMax.x = locals.item->position.x + 0.0f;
         locals.boundsMax.y = locals.item->position.y + 0.0f;
-        if (!(g_RuntimePlayerOwner->photoTargetBoundsMin.x > locals.boundsMax.x ||
-              g_RuntimePlayerOwner->photoTargetBoundsMin.y > locals.boundsMax.y ||
-              g_RuntimePlayerOwner->photoTargetBoundsMax.x < locals.boundsMin.x ||
-              g_RuntimePlayerOwner->photoTargetBoundsMax.y < locals.boundsMin.y))
+        if (!(g_PhotoPlayer->photoTargetBoundsMin.x > locals.boundsMax.x ||
+              g_PhotoPlayer->photoTargetBoundsMin.y > locals.boundsMax.y ||
+              g_PhotoPlayer->photoTargetBoundsMax.x < locals.boundsMin.x ||
+              g_PhotoPlayer->photoTargetBoundsMax.y < locals.boundsMin.y))
         {
             locals.item->active = 0;
-            if (g_RuntimePlayerOwner->camera.alternateCapture != 0)
+            if (g_PhotoPlayer->camera.alternateCapture != 0)
             {
                 AddIndexedItemCameraCharge(
-                    g_RuntimePlayerOwner, g_RuntimePlayerOwner->camera.photoIndex);
+                    g_PhotoPlayer, g_PhotoPlayer->camera.photoIndex);
             }
             else
             {
-                AddFixedItemCameraCharge(g_RuntimePlayerOwner);
+                AddFixedItemCameraCharge(g_PhotoPlayer);
             }
             if (g_ActivePhotoGameTask->photoSoundSuppressed == 0)
             {

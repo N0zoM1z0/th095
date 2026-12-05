@@ -190,14 +190,14 @@ ChainCallbackResult PhotoCardInfo::Update()
                 ->drawEnabled = 1;
         }
 
-        if (g_RuntimePlayerOwner->playerPosition.y < 64.0f)
+        if (g_PhotoPlayer->playerPosition.y < 64.0f)
         {
             alpha = 0x40;
         }
-        else if (g_RuntimePlayerOwner->playerPosition.y < 128.0f)
+        else if (g_PhotoPlayer->playerPosition.y < 128.0f)
         {
             alpha =
-                ((u32)(g_RuntimePlayerOwner->playerPosition.y - 64.0f) * 0xbf >> 6) +
+                ((u32)(g_PhotoPlayer->playerPosition.y - 64.0f) * 0xbf >> 6) +
                 0x40;
         }
     }

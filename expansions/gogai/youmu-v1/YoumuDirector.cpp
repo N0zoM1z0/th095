@@ -7,7 +7,7 @@
 #include "PhotoEffectRuntime.hpp"
 #include "PhotoEnemy.hpp"
 #include "PhotoEnemyManager.hpp"
-#include "PhotoPlayerRuntime.hpp"
+#include "PhotoGamePlayer.hpp"
 #include "PhotoRotatingLaserArgs.hpp"
 #include "SceneData.hpp"
 #include <string.h>
@@ -166,7 +166,7 @@ void __fastcall GogaiYoumuTick(Enemy *opaque,EclRawInstruction *)
 {
     if(g_SelectedScene==NULL || g_SelectedScene->group!=11 || g_SelectedScene->scene<0 || g_SelectedScene->scene>7)return;
     PhotoEnemyView *actor=reinterpret_cast<PhotoEnemyView *>(opaque);
-    PhotoPlayerRuntimeView *player=TH095_RUNTIME_GLOBAL_PTR(PhotoPlayerRuntimeView,g_RuntimePlayerOwner);if(actor==NULL || player==NULL)return;
+    PhotoPlayer *player=TH095_RUNTIME_GLOBAL_PTR(PhotoPlayer,g_PhotoPlayer);if(actor==NULL || player==NULL)return;
     if(subject!=actor){GogaiYoumuReset(NULL,NULL);subject=actor;choreography.Reset(g_SelectedScene->scene,ym::Point(actor->position.x,actor->position.y));}
     ym::Input in;in.player=ym::Point(player->playerPosition.x,player->playerPosition.y);
     float elapsed=ym::Choreography::Clamp(g_AnmGameSpeed,0,1);accumulated+=elapsed;UpdateVisuals(elapsed);

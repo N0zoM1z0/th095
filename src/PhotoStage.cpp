@@ -62,7 +62,7 @@ static __forceinline void PhotoStageInterruptCurrentEntryPhase(
     PhotoStage *state, i32 &entryIndex)
 {
     u8 compilerStorage[8];
-    entryIndex = g_RuntimePlayerOwner->camera.GetPhotoIndex() - 1;
+    entryIndex = g_PhotoPlayer->camera.GetPhotoIndex() - 1;
     g_AnmManager->SetInterrupt(
         *reinterpret_cast<AnmVmId *>(&state->capture.entryVms[entryIndex]), 1);
 }
@@ -538,9 +538,9 @@ ChainCallbackResult PhotoStage::Update()
     }
 
     if (PhotoStageEntryVmIsZero(this->capture.entryVms[0]) &&
-        ReadPhotoLimit(&g_RuntimePlayerOwner->camera) > 0)
+        ReadPhotoLimit(&g_PhotoPlayer->camera) > 0)
     {
-        for (k = 0; k < ReadPhotoLimit(&g_RuntimePlayerOwner->camera); k++)
+        for (k = 0; k < ReadPhotoLimit(&g_PhotoPlayer->camera); k++)
         {
             entryPosition.x = PhotoStageEntryXValue(k);
             entryPosition.y = 400.0f - (f32)(k % 5) * 80.0f;
@@ -841,7 +841,7 @@ ChainCallbackResult PhotoStage::Update()
             if (this->waitingForTexture == 0 &&
                 this->capture.slot != 10)
             {
-                entryIndex = g_RuntimePlayerOwner->camera.GetPhotoIndex() - 1;
+                entryIndex = g_PhotoPlayer->camera.GetPhotoIndex() - 1;
                 g_AnmManager->SetInterrupt(
                     *reinterpret_cast<AnmVmId *>(&this->capture.entryVms[entryIndex]), 1);
 
@@ -877,11 +877,11 @@ ChainCallbackResult PhotoStage::Update()
     if (this->playerPassed == 0)
     {
         if (this->displayBoundary.y + 32.0f >
-                g_RuntimePlayerOwner->playerPosition.y &&
+                g_PhotoPlayer->playerPosition.y &&
             ((this->displayBoundary.x < 320.0f &&
-              g_RuntimePlayerOwner->playerPosition.x < 0.0f) ||
+              g_PhotoPlayer->playerPosition.x < 0.0f) ||
              (this->displayBoundary.x >= 320.0f &&
-              g_RuntimePlayerOwner->playerPosition.x >= 0.0f)))
+              g_PhotoPlayer->playerPosition.x >= 0.0f)))
         {
             this->playerPassed = 1;
             fadeVm1 = this->displayVms;
@@ -895,11 +895,11 @@ ChainCallbackResult PhotoStage::Update()
         }
     }
     else if (!(this->displayBoundary.y + 32.0f >
-                   g_RuntimePlayerOwner->playerPosition.y &&
+                   g_PhotoPlayer->playerPosition.y &&
                ((this->displayBoundary.x < 320.0f &&
-                 g_RuntimePlayerOwner->playerPosition.x < 0.0f) ||
+                 g_PhotoPlayer->playerPosition.x < 0.0f) ||
                 (this->displayBoundary.x >= 320.0f &&
-                 g_RuntimePlayerOwner->playerPosition.x >= 0.0f))))
+                 g_PhotoPlayer->playerPosition.x >= 0.0f))))
     {
         this->playerPassed = 0;
         fadeVm2 = this->displayVms;
@@ -972,8 +972,8 @@ i32 PhotoStage::SavePhoto(
     this->capture.height = height;
     this->capture.slot = slotIndex;
 
-    if (g_RuntimePlayerOwner->playerPosition.y < 224.0f &&
-        g_RuntimePlayerOwner->playerPosition.x < 0.0f)
+    if (g_PhotoPlayer->playerPosition.y < 224.0f &&
+        g_PhotoPlayer->playerPosition.x < 0.0f)
     {
         locals.photoX = 352.0f;
     }

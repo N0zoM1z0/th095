@@ -21515,3 +21515,24 @@ links preserve executable code and writable data. In both, the two factory
 callbacks and all 169 stage references follow their link. Retail and both
 links agree on 192 draw, 88 SavePhoto, 15 update-gate and 64 capture-frame
 cases. Evidence is in `.analysis/photo-stage-typed/`.
+
+### SEM-568 — give PlayerInf its owning type and three typed callbacks
+
+`PhotoPlayer` owns the 0x2A40-byte PlayerInf allocation, its embedded
+camera and three Chain nodes. The constructor publishes `g_PhotoPlayer`
+at `0x004C4E70`, and teardown clears it. Both builds use typed callbacks:
+when photo transition suppresses ordinary update, only the replay-history
+bomb **press** can request another capture. Player draw checks the gameplay
+load bit; camera draw still delegates to the camera. The SHOT loader keeps
+its file views and rebases descriptor offsets in place. The factory and
+loader no longer hide their locals behind macros.
+
+All 385 exact units across 31 affected sources pass, including the 23
+private label changes at unchanged relocation destinations. Both normal
+links preserve executable code and writable data. All 125 player
+references and the three factory callbacks reach their linked destinations.
+Retail and both links agree on publication and teardown, 228 callback
+calls, 20 SHOT loads, six camera starts, six player deaths and 108
+motion/focus cases. The five expansion directors use `PhotoPlayer`
+directly; the overlay still fails `git apply --check` with the same
+pre-existing diagnostics. Evidence is in `.analysis/photo-player-typed/`.

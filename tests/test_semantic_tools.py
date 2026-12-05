@@ -291,7 +291,7 @@ class SemanticProtocolGuardTests(unittest.TestCase):
         GUARD.check_ecl_photo_player_owner()
         player = (ROOT / "src" / "PhotoGamePlayer.hpp").read_text(encoding="utf-8")
         camera = (ROOT / "src" / "PhotoCamera.hpp").read_text(encoding="utf-8")
-        self.assertIn("offsetof(PhotoGameUpdateView, camera) == 0x1e3c", player)
+        self.assertIn("offsetof(PhotoPlayer, camera) == 0x1e3c", player)
         self.assertIn("offsetof(PhotoCameraState, photoLimit) == 0xbb0", camera)
         high = (ROOT / "src" / "ecl" / "EclRunHigh.inl").read_text(encoding="utf-8")
         self.assertNotIn("PhotoCameraOpcodeState", high)

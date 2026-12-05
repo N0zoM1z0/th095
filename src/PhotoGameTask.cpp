@@ -122,7 +122,7 @@ ChainCallbackResult PhotoGameTask::Update()
         {
             i32 photoLimit;
             for (locals.i = 0;
-                 photoLimit = g_RuntimePlayerOwner->camera.photoLimit,
+                 photoLimit = g_PhotoPlayer->camera.photoLimit,
                  locals.i < photoLimit;
                  locals.i++)
             {
@@ -143,7 +143,7 @@ ChainCallbackResult PhotoGameTask::Update()
     {
         i32 photoLimit;
         for (locals.j = 0;
-             photoLimit = g_RuntimePlayerOwner->camera.photoLimit,
+             photoLimit = g_PhotoPlayer->camera.photoLimit,
              locals.j < photoLimit;
              locals.j++)
         {
@@ -193,14 +193,14 @@ ChainCallbackResult PhotoGameTask::DrawHud()
     if (g_PhotoStage->firstCaptureFrame == 0)
     {
         locals.alpha = 0xff;
-        if (g_RuntimePlayerOwner->playerPosition.y < 64.0f)
+        if (g_PhotoPlayer->playerPosition.y < 64.0f)
         {
             locals.alpha = 0x40;
         }
-        else if (g_RuntimePlayerOwner->playerPosition.y < 128.0f)
+        else if (g_PhotoPlayer->playerPosition.y < 128.0f)
         {
             locals.alpha =
-                ((u32)(g_RuntimePlayerOwner->playerPosition.y - 64.0f) * 0xbf >> 6) +
+                ((u32)(g_PhotoPlayer->playerPosition.y - 64.0f) * 0xbf >> 6) +
                 0x40;
         }
 
@@ -225,9 +225,9 @@ ChainCallbackResult PhotoGameTask::DrawHud()
 
         g_AsciiManager.color.color = locals.alpha << 24 | 0xdfefff;
         locals.photoLimit =
-            g_RuntimePlayerOwner->camera.photoLimit;
+            g_PhotoPlayer->camera.photoLimit;
         locals.photoIndex =
-            g_RuntimePlayerOwner->camera.photoIndex;
+            g_PhotoPlayer->camera.photoIndex;
         locals.photoCountPosition.x = 409.0f;
         locals.photoCountPosition.y = 19.0f;
         locals.photoCountPosition.z = 0.0f;
@@ -422,7 +422,7 @@ i32 PhotoGameTask::InitializeSubsystems()
     {
         return ZUN_ERROR;
     }
-    this->player = PhotoGameUpdateView::Create();
+    this->player = PhotoPlayer::Create();
     if (this->player == NULL)
     {
         return ZUN_ERROR;

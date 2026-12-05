@@ -23,10 +23,10 @@ void __fastcall DispatchShotInstruction(PhotoEnemyView *enemy, EclShotInstructio
     // Preserve the TH08-ancestral nested early-return source shape.
     if (enemy->minimumPlayerDistanceSquared > 0.0f)
     {
-        if (((enemy->worldPosition.x - g_RuntimePlayerOwner->playerPosition.x) *
-                 (enemy->worldPosition.x - g_RuntimePlayerOwner->playerPosition.x) +
-             (enemy->worldPosition.y - g_RuntimePlayerOwner->playerPosition.y) *
-                 (enemy->worldPosition.y - g_RuntimePlayerOwner->playerPosition.y)) <
+        if (((enemy->worldPosition.x - g_PhotoPlayer->playerPosition.x) *
+                 (enemy->worldPosition.x - g_PhotoPlayer->playerPosition.x) +
+             (enemy->worldPosition.y - g_PhotoPlayer->playerPosition.y) *
+                 (enemy->worldPosition.y - g_PhotoPlayer->playerPosition.y)) <
             enemy->minimumPlayerDistanceSquared)
             return;
     }

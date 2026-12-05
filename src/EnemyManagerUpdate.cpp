@@ -794,7 +794,7 @@ i32 __fastcall PhotoEnemyManagerView::OnUpdate(
 
         if (enemy->control.collidable != 0)
         {
-            g_RuntimePlayerOwner->CheckBulletCollision(
+            g_PhotoPlayer->CheckBulletCollision(
                 reinterpret_cast<Float3 *>(&enemy->position),
                 &enemy->collisionSize);
         }
@@ -975,7 +975,7 @@ i32 PhotoEnemyView::UpdateScheduledEclCalls()
 
         activeScheduleCount++;
         i32 scheduledArgumentIndex;
-        i32 scheduledCurrentPhoto = g_RuntimePlayerOwner->camera.photoIndex;
+        i32 scheduledCurrentPhoto = g_PhotoPlayer->camera.photoIndex;
         if (scheduledCurrentPhoto >= this->eclSchedule.photoIndices[scheduleIndex])
         {
             g_PhotoEnemyManager->eclManager->InitializeContext(

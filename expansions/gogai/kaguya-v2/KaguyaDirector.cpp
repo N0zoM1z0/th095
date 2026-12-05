@@ -8,7 +8,7 @@
 #include "PhotoEffectRuntime.hpp"
 #include "PhotoEnemy.hpp"
 #include "PhotoEnemyManager.hpp"
-#include "PhotoPlayerRuntime.hpp"
+#include "PhotoGamePlayer.hpp"
 #include "PhotoRotatingLaserArgs.hpp"
 #include "SceneData.hpp"
 #include <string.h>
@@ -203,7 +203,7 @@ void __fastcall GogaiKaguyaTick(Enemy *opaque,EclRawInstruction *)
 {
     if(g_SelectedScene==NULL || g_SelectedScene->group!=11 || g_SelectedScene->scene<0 || g_SelectedScene->scene>7) return;
     PhotoEnemyView *actor=reinterpret_cast<PhotoEnemyView *>(opaque);
-    PhotoPlayerRuntimeView *player=TH095_RUNTIME_GLOBAL_PTR(PhotoPlayerRuntimeView,g_RuntimePlayerOwner);
+    PhotoPlayer *player=TH095_RUNTIME_GLOBAL_PTR(PhotoPlayer,g_PhotoPlayer);
     if(actor==NULL || player==NULL) return;
     if(subject!=actor)
     {

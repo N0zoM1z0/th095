@@ -198,7 +198,7 @@ address,name,module,confidence,evidence
 0x00441330,th095::AnmManager::DrawVertices,AnmManager,exact,Canonical generated-vertex triangle-strip submitter
 0x00441480,th095::AnmManager::DrawTriangleFan,AnmManager,exact,Canonical radial-trail triangle-fan submitter
 0x00442260,th095::AnmManager::SetupVertexBuffer,AnmManager,exact,Canonical 682-byte managed quad vertex-buffer setup with 25 relocations
-0x0042F190,th095::PhotoGameUpdateView::UpdateMainState,PhotoGame,high,Exact live-play movement/focus/bounds/history hub and target temporary chronology
+0x0042F190,th095::PhotoPlayer::UpdateMainState,PhotoGame,high,Exact live-play movement/focus/bounds/history hub and target temporary chronology
 0x00411150,th095::EclHelpers::ConfigurePolarMotion,EclManager,exact,Canonical exact 564-byte TH095 polar movement helper
 0x00411390,th095::EclHelpers::ConfigureRelativeMotion,EclManager,exact,Canonical exact 519-byte TH095 relative movement helper
 0x004115A0,th095::EclRunLow::InterpolateLinear,EclManager,exact,Canonical exact 89-byte ECL linear interpolation callback
@@ -323,7 +323,7 @@ address,name,module,confidence,evidence
 0x00436DD0,th095::ScreenEffect::RegisterChain,ScreenEffect,exact,Exact eight-case ScreenEffect factory/Chain registration; 598-byte authored body plus 32-byte compiler switch table; TH095 swaps enum values 3/4 relative to TH08
 0x00401000,th095::AsciiManager::OnUpdate,AsciiManager,exact,Exact replay/photo reset gate; source-local EitherFlag preserves target OR accumulator register
 0x0041E9C0,th095::PhotoStraightLaser::CheckCollision,PhotoEffect,exact,"Exact 12-unit straight-laser collision sampling, capture particles, gap trimming and fragment spawning"
-0x00430180,th095::PhotoGameUpdateView::OnUpdate,PhotoGame,exact,Exact player calc-chain photo-global gate and direct capture-input path
+0x00430180,th095::PhotoPlayer::OnUpdate,PhotoGame,exact,Exact player calc-chain photo-global gate and direct capture-input path
 0x004356D0,th095::ResultSaveDataView::ParseScoreFile,ScoreData,exact,Exact TH95 score-file version/decrypt/decompress/record parser with reset fallback and dual raw/decompressed ownership
 0x0041B580,th095::NormalizeAngle,Global,exact,Exact single-angle normalization with 32-iteration guard and shared pi/two-pi constants
 0x0041B600,th095::Rotate,Global,exact,Exact 2D vector rotation; TH095 evaluates sin/cos once each and reuses two true locals

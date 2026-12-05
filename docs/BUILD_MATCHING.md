@@ -419,7 +419,7 @@ residual can reflect a misplaced shared semantic tail, so compare branch
   non-target copy; loading it inside the helper moves the one real ownership
   local behind the outer delete-expression homes and reproduces the 480-byte
   target without padding.
-- `PhotoGameUpdateView::UpdateMainState @ 0x0042F190` proves the
+- `PhotoPlayer::UpdateMainState @ 0x0042F190` proves the
   complementary allocation-phase rule. Build 3077 allocates anonymous return
   objects owned by the outer function before locals introduced by later inline
   expansions. The target therefore needs the `CreateVm` sret plus six `Float3`
@@ -726,7 +726,7 @@ This exactly reproduces `or eax, ecx` in both shake callbacks and is a useful
 oracle for other one-byte bitfield-OR residuals. The same pattern is now
 independently canonical in `AsciiManager::OnUpdate @ 0x00401000`,
 `PhotoBulletManagerView::OnUpdate @ 0x004059C0`, and
-`PhotoGameUpdateView::OnUpdate @ 0x00430180`, so prefer it over swapping source
+`PhotoPlayer::OnUpdate @ 0x00430180`, so prefer it over swapping source
 operands whenever the target load order is already proven. Do not generalize it
 unless the load order and target accumulator are independently proven.
 
@@ -1019,7 +1019,7 @@ contains two real, repeated `InitializeAndSetSprite` expansions. A shared
 source-local `__forceinline` phase with an eight-byte compiler reservation must
 wrap **both** call sites: wrapping only the second leaves the outer allocation
 phase eight bytes short, while wrapping both reproduces the target homes and all
-394 bytes. `PhotoGameUpdateView::Initialize @ 0x0042ECA0` instead has one real
+394 bytes. `PhotoPlayer::Initialize @ 0x0042ECA0` instead has one real
 `ZunTimer::operator=(-1)` expansion. Binding the target-observed `0x2C`
 reservation to that assignment phase moves only the hidden timer receiver and
 outer `this` to `EBP-0x30/-0x34`, preserving the original 392-byte instruction
@@ -1029,7 +1029,7 @@ to the semantic inline operation that owns the displaced hidden temporary, and
 a partial/wrong-phase variant is a required negative control.
 
 The same discipline applies at constructor and tail-call boundaries.
-`PhotoGameUpdateView::PhotoGameUpdateView @ 0x0042EA70` already has every member-
+`PhotoPlayer::PhotoPlayer @ 0x0042EA70` already has every member-
 construction temporary in the correct target home; only the authored constructor
 body receiver is twelve bytes too shallow. Put the real `DebugPrint`, full-object
 `memset`, and singleton publication in one source-local `__forceinline` body phase
@@ -1769,7 +1769,7 @@ replay exactly.
 
 The old 6,399/6,415 best had the correct semantics but the wrong allocation
 chronology. Its two `PhotoAnmVmIdValue(0)` equality RHS objects were allocated
-in a shallow class. Exact `PhotoGameUpdateView::UpdateMainState` provides the
+in a shallow class. Exact `PhotoPlayer::UpdateMainState` provides the
 positive sibling oracle: a pointer `IsZero` frontend can place that same
 by-value zero object into the deep class while leaving the following `CreateVm`
 structure-return home shallow. Applying that frontend to both camera branches

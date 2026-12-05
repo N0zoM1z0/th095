@@ -75,9 +75,9 @@ i32 __fastcall ResolveInt(PhotoEnemyView *enemy, i32 operand)
     case ECL_ENEMY_POSITION_X: return (i32)enemy->worldPosition.x;
     case ECL_ENEMY_POSITION_Y: return (i32)enemy->worldPosition.y;
     case ECL_ENEMY_POSITION_Z: return (i32)enemy->worldPosition.z;
-    case ECL_PLAYER_POSITION_X: return (i32)g_RuntimePlayerOwner->playerPosition.x;
-    case ECL_PLAYER_POSITION_Y: return (i32)g_RuntimePlayerOwner->playerPosition.y;
-    case ECL_PLAYER_POSITION_Z: return (i32)g_RuntimePlayerOwner->playerPosition.z;
+    case ECL_PLAYER_POSITION_X: return (i32)g_PhotoPlayer->playerPosition.x;
+    case ECL_PLAYER_POSITION_Y: return (i32)g_PhotoPlayer->playerPosition.y;
+    case ECL_PLAYER_POSITION_Z: return (i32)g_PhotoPlayer->playerPosition.z;
     case ECL_ENEMY_INTERPOLATION_ORIGIN_X: return (i32)enemy->movementInterpolationOrigin.x;
     case ECL_ENEMY_INTERPOLATION_ORIGIN_Y: return (i32)enemy->movementInterpolationOrigin.y;
     case ECL_ENEMY_INTERPOLATION_ORIGIN_Z: return (i32)enemy->movementInterpolationOrigin.z;
@@ -102,16 +102,16 @@ i32 __fastcall ResolveInt(PhotoEnemyView *enemy, i32 operand)
     case ECL_ENEMY_SCORE: return enemy->score;
 
     case ECL_ANGLE_TO_PLAYER:
-        return (i32)g_RuntimePlayerOwner->AngleFromPoint(&enemy->worldPosition);
+        return (i32)g_PhotoPlayer->AngleFromPoint(&enemy->worldPosition);
     case ECL_DISTANCE_TO_PLAYER:
     {
-        Float3 delta = g_RuntimePlayerOwner->playerPosition - enemy->worldPosition;
+        Float3 delta = g_PhotoPlayer->playerPosition - enemy->worldPosition;
         return (i32)D3DXVec3Length(reinterpret_cast<D3DXVECTOR3 *>(&delta));
     }
     case ECL_PLAYER_PHOTO_INDEX:
-        return g_RuntimePlayerOwner->camera.GetPhotoIndex();
+        return g_PhotoPlayer->camera.GetPhotoIndex();
     case ECL_PLAYER_PHOTOS_TAKEN:
-        return g_RuntimePlayerOwner->camera.GetPhotosTaken();
+        return g_PhotoPlayer->camera.GetPhotosTaken();
     case ECL_FIRST_PHOTO_TARGET_WORLD_X: return (i32)g_PhotoEnemyManager->photoTargets[0]->worldPosition.x;
     case ECL_FIRST_PHOTO_TARGET_WORLD_Y: return (i32)g_PhotoEnemyManager->photoTargets[0]->worldPosition.y;
     default: return operand;

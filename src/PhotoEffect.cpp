@@ -96,7 +96,7 @@ i32 PhotoStraightLaser::Update()
         collisionOrigin.FromAngleMagnitude(this->angle, 8.0f);
         collisionOrigin += this->position;
 
-        if (g_RuntimePlayerOwner->CalcLaserHitbox(
+        if (g_PhotoPlayer->CalcLaserHitbox(
                 &collisionOrigin,
                 this->angle,
                 this->width < 32.0f
@@ -106,7 +106,7 @@ i32 PhotoStraightLaser::Update()
         {
             Float3 collisionSize(32.0f, 32.0f, 0.0f);
             this->CheckCollision(
-                &g_RuntimePlayerOwner->playerPosition,
+                &g_PhotoPlayer->playerPosition,
                 &collisionSize,
                 0);
         }
@@ -270,7 +270,7 @@ i32 PhotoRotatingLaser::Update()
         collisionOrigin.FromAngleMagnitude(this->angle, 8.0f);
         collisionOrigin += this->position;
 
-        if (g_RuntimePlayerOwner->CalcLaserHitbox(
+        if (g_PhotoPlayer->CalcLaserHitbox(
                 &collisionOrigin,
                 this->angle,
                 this->width < 32.0f
@@ -280,7 +280,7 @@ i32 PhotoRotatingLaser::Update()
         {
             Float3 collisionSize(32.0f, 32.0f, 0.0f);
             this->CheckCollision(
-                &g_RuntimePlayerOwner->playerPosition,
+                &g_PhotoPlayer->playerPosition,
                 &collisionSize,
                 0);
         }

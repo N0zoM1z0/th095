@@ -9,7 +9,7 @@
 #include "PhotoEnemy.hpp"
 #include "PhotoEnemyManager.hpp"
 #include "PhotoGameTask.hpp"
-#include "PhotoPlayerRuntime.hpp"
+#include "PhotoGamePlayer.hpp"
 #include "SceneData.hpp"
 
 #include <string.h>
@@ -429,8 +429,8 @@ void __fastcall GogaiSakuyaTick(Enemy *opaque, EclRawInstruction *)
         g_SelectedScene->scene < 0 || g_SelectedScene->scene > 7)
         return;
     PhotoEnemyView *actor = reinterpret_cast<PhotoEnemyView *>(opaque);
-    PhotoPlayerRuntimeView *player = TH095_RUNTIME_GLOBAL_PTR(
-        PhotoPlayerRuntimeView, g_RuntimePlayerOwner);
+    PhotoPlayer *player = TH095_RUNTIME_GLOBAL_PTR(
+        PhotoPlayer, g_PhotoPlayer);
     if (player == NULL || actor == NULL) return;
     if (subject != actor)
     {

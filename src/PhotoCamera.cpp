@@ -147,7 +147,7 @@ static inline u32 PhotoEitherFlag(u32 left, u32 right)
     return left | right;
 }
 
-f32 PhotoGameUpdateView::AngleToPoint(const Float3 *point)
+f32 PhotoPlayer::AngleToPoint(const Float3 *point)
 {
     f32 deltaX = point->x - this->playerPosition.x;
     f32 deltaY = point->y - this->playerPosition.y;
@@ -361,10 +361,10 @@ u32 PhotoCameraState::TakePhoto()
 
     scoreData.nearbyTargetCount = g_PhotoBulletManager->CountNearbyTargets(
         reinterpret_cast<PhotoBulletVector *>(
-            &g_RuntimePlayerOwner->playerPosition),
+            &g_PhotoPlayer->playerPosition),
         22.0f);
     scoreData.nearbyTargetCount += g_PhotoEffectManager->CountNearbyTargets(
-        &g_RuntimePlayerOwner->playerPosition, 22.0f);
+        &g_PhotoPlayer->playerPosition, 22.0f);
 
     this->CalculatePhotoScore(
         g_PhotoBulletManager->CapturePhotoTargets(
@@ -404,9 +404,9 @@ u32 PhotoCameraState::TakePhoto()
     {
         this->charge = 0.0f;
         this->mode = PHOTO_CAMERA_DISABLED;
-        g_RuntimePlayerOwner->mode =
+        g_PhotoPlayer->mode =
             PHOTO_PLAYER_MODE_PHOTO_LIMIT_TRANSITION;
-        g_RuntimePlayerOwner->completionTimer = 0;
+        g_PhotoPlayer->completionTimer = 0;
     }
     else
     {
@@ -550,7 +550,7 @@ i32 PhotoCameraState::CalculatePhotoScore(
     bounds.playerHalfHeight = 16.0f;
     bounds.playerHalfWidth = 16.0f;
     bounds.playerPosition =
-        &g_RuntimePlayerOwner->playerPosition;
+        &g_PhotoPlayer->playerPosition;
     bounds.playerHalfWidth *= 0.5f;
     bounds.playerHalfHeight *= 0.5f;
     locals.viewfinderHalfWidth *= 0.5f;
@@ -872,7 +872,7 @@ normalCharge:
         {
             TH095_PHOTO_BULLET_SPAWN_WORLD(
                 g_PhotoBulletManager->bulletAnm, &locals.effect, 0x124,
-                &g_RuntimePlayerOwner->playerPosition);
+                &g_PhotoPlayer->playerPosition);
         }
         this->focusChargeFrames++;
         this->flags |= PHOTO_FLAG_CHARGE_EFFECT_ACTIVE;
@@ -1008,25 +1008,25 @@ void __fastcall UpdatePhotoCamera(PhotoCameraState *camera)
             if (g_PhotoEnemyManager->photoTargets[0] == NULL)
             {
                 camera->cameraOffset =
-                    g_RuntimePlayerOwner->playerPosition;
+                    g_PhotoPlayer->playerPosition;
                 camera->cameraOffset.y -= 64.0f;
             }
             else
             {
-                if (g_RuntimePlayerOwner->cameraTrackingMode ==
+                if (g_PhotoPlayer->cameraTrackingMode ==
                     PHOTO_PLAYER_CAMERA_TRACKING_TARGET_SLOW)
                 {
                     camera->trackingRadius = 56.0f;
                 }
-                else if (g_RuntimePlayerOwner->cameraTrackingMode ==
+                else if (g_PhotoPlayer->cameraTrackingMode ==
                          PHOTO_PLAYER_CAMERA_TRACKING_TARGET)
                 {
                     f32 playerDistance = PhotoDistance2D(
-                        &g_RuntimePlayerOwner->playerPosition,
+                        &g_PhotoPlayer->playerPosition,
                         &camera->viewfinderPosition);
                     f32 bossDistance = PhotoDistance2D(
                         &g_PhotoEnemyManager->photoTargets[0]->position,
-                        &g_RuntimePlayerOwner->playerPosition);
+                        &g_PhotoPlayer->playerPosition);
                     if (playerDistance < 56.0f)
                     {
                         camera->trackingRadius = 56.0f;
@@ -1053,12 +1053,12 @@ void __fastcall UpdatePhotoCamera(PhotoCameraState *camera)
                     camera->trackingRadius += 1.0f;
                 }
 
-                if (g_RuntimePlayerOwner->cameraTrackingMode !=
+                if (g_PhotoPlayer->cameraTrackingMode !=
                     PHOTO_PLAYER_CAMERA_TRACKING_FREE)
                 {
                     camera->cameraOffset = PhotoCameraTrackingDifference(
                         g_PhotoEnemyManager->photoTargets[0]->position,
-                        g_RuntimePlayerOwner->playerPosition);
+                        g_PhotoPlayer->playerPosition);
                     NormalizeAndScalePhotoOffset(
                         camera->cameraOffset,
                         &camera->cameraOffset,
@@ -1067,12 +1067,12 @@ void __fastcall UpdatePhotoCamera(PhotoCameraState *camera)
                 else
                 {
                     Float3 playerDelta =
-                        g_RuntimePlayerOwner->playerPosition -
+                        g_PhotoPlayer->playerPosition -
                         camera->previousTrackingOrigin;
                     f32 targetAngle;
                     if (playerDelta.y * playerDelta.y + playerDelta.x * playerDelta.x < 0.1f)
                     {
-                        targetAngle = g_RuntimePlayerOwner->AngleToPoint(
+                        targetAngle = g_PhotoPlayer->AngleToPoint(
                             &g_PhotoEnemyManager->photoTargets[0]->position);
                     }
                     else
@@ -1086,13 +1086,13 @@ void __fastcall UpdatePhotoCamera(PhotoCameraState *camera)
                         camera->trackingAngle, camera->trackingRadius);
                 }
                 camera->cameraOffset =
-                    g_RuntimePlayerOwner->playerPosition +
+                    g_PhotoPlayer->playerPosition +
                     camera->cameraOffset;
                 camera->previousTrackingOrigin =
-                    g_RuntimePlayerOwner->playerPosition;
+                    g_PhotoPlayer->playerPosition;
             }
 
-            if (g_RuntimePlayerOwner->cameraTrackingMode !=
+            if (g_PhotoPlayer->cameraTrackingMode !=
                 PHOTO_PLAYER_CAMERA_TRACKING_FREE)
             {
                 camera->viewfinderPosition =
@@ -1101,10 +1101,10 @@ void __fastcall UpdatePhotoCamera(PhotoCameraState *camera)
                     camera->viewfinderPosition;
                 Float3 angleDelta =
                     camera->viewfinderPosition -
-                    g_RuntimePlayerOwner->playerPosition;
+                    g_PhotoPlayer->playerPosition;
                 camera->trackingAngle = atan2f(angleDelta.y, angleDelta.x);
             }
-            else if (g_RuntimePlayerOwner->movementState !=
+            else if (g_PhotoPlayer->movementState !=
                      PHOTO_PLAYER_DIRECTION_NONE)
             {
                 camera->viewfinderPosition =
@@ -1123,7 +1123,7 @@ void __fastcall UpdatePhotoCamera(PhotoCameraState *camera)
         else
         {
             camera->cameraOffset =
-                g_RuntimePlayerOwner->playerPosition;
+                g_PhotoPlayer->playerPosition;
             camera->viewfinderPosition =
                 (camera->cameraOffset - camera->viewfinderPosition) * 0.4f +
                 camera->viewfinderPosition;
@@ -1262,16 +1262,16 @@ updateCharge:
 cameraActive:
         {
             f32 targetAngle =
-                g_RuntimePlayerOwner->AngleToPoint(&camera->viewfinderPosition);
+                g_PhotoPlayer->AngleToPoint(&camera->viewfinderPosition);
             targetAngle += 0.3926991f;
             if (targetAngle < 0.0f)
                 targetAngle += 6.2831855f;
             i32 angleSector = (i32)(targetAngle / 0.7853982f);
-            g_RuntimePlayerOwner->effectAnm->SetAndExecuteScriptIdx(
-                &g_RuntimePlayerOwner->effectVm,
+            g_PhotoPlayer->effectAnm->SetAndExecuteScriptIdx(
+                &g_PhotoPlayer->effectVm,
                 5);
-            g_RuntimePlayerOwner->effectAnm->SetSprite(
-                &g_RuntimePlayerOwner->effectVm,
+            g_PhotoPlayer->effectAnm->SetSprite(
+                &g_PhotoPlayer->effectVm,
                 angleSector + 0x18);
 
             if (camera->CountPhotoTargets(NULL, NULL) != 0)
@@ -1346,15 +1346,15 @@ cameraActive:
     {
         if (PhotoTimerAdvancedTo(&camera->modeTimer, 20) != 0)
         {
-            if (g_RuntimePlayerOwner->movementState ==
+            if (g_PhotoPlayer->movementState ==
                     PHOTO_PLAYER_DIRECTION_NONE ||
-                g_RuntimePlayerOwner->movementState ==
+                g_PhotoPlayer->movementState ==
                     PHOTO_PLAYER_DIRECTION_UP ||
-                g_RuntimePlayerOwner->movementState ==
+                g_PhotoPlayer->movementState ==
                     PHOTO_PLAYER_DIRECTION_DOWN)
             {
-                g_RuntimePlayerOwner->effectAnm->InitializeVm(
-                    &g_RuntimePlayerOwner->effectVm,
+                g_PhotoPlayer->effectAnm->InitializeVm(
+                    &g_PhotoPlayer->effectVm,
                     0);
             }
             if ((camera->flags & PHOTO_FLAG_ALTERNATE_CAPTURE) != 0)
@@ -1371,7 +1371,7 @@ cameraActive:
                         g_PhotoStage->anm, 0x21, 0).value,
                     PhotoToScreen(
                         &effectPosition,
-                        &g_RuntimePlayerOwner->playerPosition));
+                        &g_PhotoPlayer->playerPosition));
             }
             else
             {
@@ -1387,7 +1387,7 @@ cameraActive:
                         g_PhotoStage->anm, 0x22, 0).value,
                     PhotoToScreen(
                         &effectPosition,
-                        &g_RuntimePlayerOwner->playerPosition));
+                        &g_PhotoPlayer->playerPosition));
             }
         }
         if (camera->modeTimer >= 60)
