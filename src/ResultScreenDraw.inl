@@ -17,7 +17,7 @@ static __forceinline i32 ResultFindBestShotPhase()
     // best-shot frontend. 0/4/8/16-byte controls and moving the same 12
     // bytes to the total-score or ordinary-shot phases do not replay exact.
     u8 compilerStorage[12];
-    return g_PhotoStageState->FindBestShot();
+    return g_PhotoStage->FindBestShot();
 }
 
 static __forceinline void DrawResultBestShotLinePhase(
@@ -29,7 +29,7 @@ static __forceinline void DrawResultBestShotLinePhase(
     position->z = 0.0f;
     g_AsciiManager.AddFormatText(
         position, "  Best Shot   %.6d",
-        g_PhotoStageState->slots[photoIndex].score);
+        g_PhotoStage->slots[photoIndex].score);
 }
 
 static __forceinline void DrawResultShotLinePhase(
@@ -41,7 +41,7 @@ static __forceinline void DrawResultShotLinePhase(
     position->z = 0.0f;
     g_AsciiManager.AddFormatText(
         position, "       Shot   %.6d",
-        g_PhotoStageState->slots[photoIndex].score);
+        g_PhotoStage->slots[photoIndex].score);
 }
 
 // TH08's patched #pragma var_order is used only as a local-order oracle here.

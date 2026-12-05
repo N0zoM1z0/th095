@@ -55,16 +55,16 @@ static __forceinline void PhotoCameraInitializeViewfinderPhase(AnmVm *vm)
     // 0x2C VC7.1 allocation phase.  A single live VM pointer is essential:
     // extra explicit parameters add a non-target dword to each inline phase.
     u8 compilerStorage[0x2c];
-    g_PhotoStageState->anm->InitializeVm(vm, 0x24);
+    g_PhotoStage->anm->InitializeVm(vm, 0x24);
 }
 
 void PhotoCameraState::Initialize()
 {
     memset(this, 0, sizeof(*this));
     this->vmIds[0] = TH095_PHOTO_ANM_CREATE_VM(
-        g_PhotoStageState->anm, 0x16, 0);
+        g_PhotoStage->anm, 0x16, 0);
     this->vmIds[1] = TH095_PHOTO_ANM_CREATE_VM(
-        g_PhotoStageState->anm, 0x17, 0);
+        g_PhotoStage->anm, 0x17, 0);
     this->viewfinderPosition = g_RuntimePlayerOwner->playerPosition;
     this->viewfinderPosition.x = 0.0f;
     this->viewfinderPosition.y = 400.0f;
@@ -78,10 +78,10 @@ void PhotoCameraState::Initialize()
     PhotoCameraInitializeViewfinderPhase(&this->viewfinderVms[1]);
     PhotoCameraInitializeViewfinderPhase(&this->viewfinderVms[2]);
     PhotoCameraInitializeViewfinderPhase(&this->viewfinderVms[3]);
-    g_PhotoStageState->anm->SetSprite(&this->viewfinderVms[0], 0x10);
-    g_PhotoStageState->anm->SetSprite(&this->viewfinderVms[1], 0xf);
-    g_PhotoStageState->anm->SetSprite(&this->viewfinderVms[2], 0xf);
-    g_PhotoStageState->anm->SetSprite(&this->viewfinderVms[3], 0x19);
+    g_PhotoStage->anm->SetSprite(&this->viewfinderVms[0], 0x10);
+    g_PhotoStage->anm->SetSprite(&this->viewfinderVms[1], 0xf);
+    g_PhotoStage->anm->SetSprite(&this->viewfinderVms[2], 0xf);
+    g_PhotoStage->anm->SetSprite(&this->viewfinderVms[3], 0x19);
 
     this->viewfinderVms[0].position = Float3(-36.0f, -12.0f, 0.0f);
     this->viewfinderVms[1].position = Float3(-27.0f, -12.0f, 0.0f);

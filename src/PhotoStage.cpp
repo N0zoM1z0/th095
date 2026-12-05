@@ -29,14 +29,6 @@ struct PhotoAnmVmIdValue
     }
 };
 
-enum PhotoStageFlags
-{
-    PHOTO_STAGE_CAPTURING = 1 << 0,
-    PHOTO_STAGE_WAITING_FOR_TEXTURE = 1 << 1,
-    PHOTO_STAGE_FIRST_CAPTURE_FRAME = 1 << 2,
-    PHOTO_STAGE_PLAYER_PASSED = 1 << 3,
-};
-
 struct PhotoStageSaveLocals
 {
     f32 entryX;
@@ -67,7 +59,7 @@ static inline i32 ReadPhotoLimit(const PhotoCameraState *camera)
 }
 
 static __forceinline void PhotoStageInterruptCurrentEntryPhase(
-    PhotoStageStateView *state, i32 &entryIndex)
+    PhotoStage *state, i32 &entryIndex)
 {
     u8 compilerStorage[8];
     entryIndex = g_RuntimePlayerOwner->camera.GetPhotoIndex() - 1;
@@ -108,8 +100,8 @@ void __fastcall InitializePhotoStageDisplayVm(
 {
     u8 unknownStack[0x2c];
 
-    g_PhotoStageState->anm->InitializeVm(vm, 0x23);
-    g_PhotoStageState->anm->SetSprite(vm, spriteIndex);
+    g_PhotoStage->anm->InitializeVm(vm, 0x23);
+    g_PhotoStage->anm->SetSprite(vm, spriteIndex);
     vm->positionOffset = *position;
     vm->intVar0 = renderMode;
     vm->counterVar1 = 1;
@@ -123,7 +115,7 @@ static inline u32 GetPhotoStagePixelCount(u32 width, u32 height)
 #define ADD_PHOTO_STAGE_DISPLAY_VM(spriteIndex)                              \
     {                                                                        \
         InitializePhotoStageDisplayVm(                                      \
-            &g_PhotoStageState->displayVms[displayVmCount++],                \
+            &g_PhotoStage->displayVms[displayVmCount++],                \
             &displayPosition, (spriteIndex), renderMode);                    \
     }
 
@@ -185,8 +177,8 @@ void PhotoStageSlot::Build(
         leadingDigitVisible = 0;
         if (digit != 0)
         {
-            g_PhotoStageState->anm->InitializeVm(&this->overlayVms[0], 0x1e);
-            g_PhotoStageState->anm->SetSprite(
+            g_PhotoStage->anm->InitializeVm(&this->overlayVms[0], 0x1e);
+            g_PhotoStage->anm->SetSprite(
                 &this->overlayVms[0], digit + 15);
             leadingDigitVisible = 1;
         }
@@ -197,8 +189,8 @@ void PhotoStageSlot::Build(
         digit = (score / 10000) % 10;
         if (digit != 0 || leadingDigitVisible != 0)
         {
-            g_PhotoStageState->anm->InitializeVm(&this->overlayVms[1], 0x1e);
-            g_PhotoStageState->anm->SetSprite(
+            g_PhotoStage->anm->InitializeVm(&this->overlayVms[1], 0x1e);
+            g_PhotoStage->anm->SetSprite(
                 &this->overlayVms[1], digit + 15);
             leadingDigitVisible = 1;
         }
@@ -209,8 +201,8 @@ void PhotoStageSlot::Build(
         digit = (score / 1000) % 10;
         if (digit != 0 || leadingDigitVisible != 0)
         {
-            g_PhotoStageState->anm->InitializeVm(&this->overlayVms[2], 0x1e);
-            g_PhotoStageState->anm->SetSprite(
+            g_PhotoStage->anm->InitializeVm(&this->overlayVms[2], 0x1e);
+            g_PhotoStage->anm->SetSprite(
                 &this->overlayVms[2], digit + 15);
             leadingDigitVisible = 1;
         }
@@ -221,8 +213,8 @@ void PhotoStageSlot::Build(
         digit = (score / 100) % 10;
         if (digit != 0 || leadingDigitVisible != 0)
         {
-            g_PhotoStageState->anm->InitializeVm(&this->overlayVms[3], 0x1e);
-            g_PhotoStageState->anm->SetSprite(
+            g_PhotoStage->anm->InitializeVm(&this->overlayVms[3], 0x1e);
+            g_PhotoStage->anm->SetSprite(
                 &this->overlayVms[3], digit + 15);
             leadingDigitVisible = 1;
         }
@@ -231,16 +223,16 @@ void PhotoStageSlot::Build(
         digitPosition.x += 9.0f;
 
         digit = (score / 10) % 10;
-        g_PhotoStageState->anm->InitializeVm(&this->overlayVms[4], 0x1e);
-        g_PhotoStageState->anm->SetSprite(
+        g_PhotoStage->anm->InitializeVm(&this->overlayVms[4], 0x1e);
+        g_PhotoStage->anm->SetSprite(
             &this->overlayVms[4], digit + 15);
         this->overlayVms[4].positionOffset =
             *reinterpret_cast<const Float3 *>(&digitPosition);
         digitPosition.x += 9.0f;
 
         digit = score % 10;
-        g_PhotoStageState->anm->InitializeVm(&this->overlayVms[5], 0x1e);
-        g_PhotoStageState->anm->SetSprite(
+        g_PhotoStage->anm->InitializeVm(&this->overlayVms[5], 0x1e);
+        g_PhotoStage->anm->SetSprite(
             &this->overlayVms[5], digit + 15);
         this->overlayVms[5].positionOffset =
             *reinterpret_cast<const Float3 *>(&digitPosition);
@@ -251,9 +243,9 @@ void PhotoStageSlot::Build(
     displayPosition.y += 16.0f;
     i32 displayVmCount = 0;
     memset(
-        g_PhotoStageState->displayVms, 0,
-        sizeof(g_PhotoStageState->displayVms));
-    g_PhotoStageState->flags &= ~PHOTO_STAGE_PLAYER_PASSED;
+        g_PhotoStage->displayVms, 0,
+        sizeof(g_PhotoStage->displayVms));
+    g_PhotoStage->playerPassed = 0;
 
     {
         // PhotoFrontManager::Initialize independently proves the same
@@ -386,7 +378,7 @@ void PhotoStageSlot::Build(
         ADD_PHOTO_STAGE_DISPLAY_VM(0x1a);
         displayPosition.x += 9.0f;
         InitializePhotoStageDisplayVm(
-            &g_PhotoStageState->displayVms[displayVmCount++],
+            &g_PhotoStage->displayVms[displayVmCount++],
             &displayPosition,
             (i32)(scoreData->bossRateMultiplier * 10.0f) %
                     10 +
@@ -397,7 +389,7 @@ void PhotoStageSlot::Build(
         displayPosition.y += 12.0f;
     }
 
-    g_PhotoStageState->displayBoundary = displayPosition;
+    g_PhotoStage->displayBoundary = displayPosition;
 }
 
 #undef digitPosition
@@ -407,7 +399,7 @@ void PhotoStageSlot::Build(
 
 #include "PhotoStageCaptureRequest.inl"
 
-static __forceinline void PhotoStageAccumulateCapturedScore(PhotoStageStateView *state)
+static __forceinline void PhotoStageAccumulateCapturedScore(PhotoStage *state)
 {
     if ((state->slots[state->capture.slot].scoreBreakdown.scoringFlags & PHOTO_SCORE_ENEMY) != 0)
     {
@@ -419,7 +411,7 @@ static __forceinline void PhotoStageAccumulateCapturedScore(PhotoStageStateView 
     }
 }
 
-static __forceinline void PhotoStagePublishSlowRate(PhotoStageStateView *state)
+static __forceinline void PhotoStagePublishSlowRate(PhotoStage *state)
 {
     state->slots[state->capture.slot].slowRate =
         GetPhotoStageBestShotRecord(g_ActivePhotoGameTask->bestShotIndex)->slowRate =
@@ -511,7 +503,7 @@ static __forceinline void PhotoStageInitFrame35Position(Float3 *position, f32 y)
 #define fadeIndex2 resultDrawBacking127
 #define executeVmIndex resultDrawBacking123
 #define entryPosition resultDrawBacking107
-i32 PhotoStageStateView::Update()
+ChainCallbackResult PhotoStage::Update()
 {
     Float3 entryPosition;
     i32 executeVmIndex;
@@ -604,13 +596,13 @@ i32 PhotoStageStateView::Update()
                 // The capture texture needs a draw even when frameskip is enabled.
                 g_GameWindow.framesSinceRedraw = 99;
                 g_ActivePhotoGameTask->resetFpsSample = 1;
-                this->flags &= ~PHOTO_STAGE_WAITING_FOR_TEXTURE;
+                this->waitingForTexture = 0;
             }
             else
             {
                 this->capture.width = 64;
                 this->capture.height = 48;
-                this->flags |= PHOTO_STAGE_WAITING_FOR_TEXTURE;
+                this->waitingForTexture = 1;
             }
 
             resultDrawBacking063.surface = NULL;
@@ -868,17 +860,17 @@ i32 PhotoStageStateView::Update()
 
             ClearPhotoStageGlobalCapturedPhotoActive(
                 g_ActivePhotoGameTask);
-            this->flags &= ~PHOTO_STAGE_CAPTURING;
+            this->capturing = 0;
         }
 
         this->captureFrame++;
         if (this->captureFrame == 1)
         {
-            this->flags |= PHOTO_STAGE_FIRST_CAPTURE_FRAME;
+            this->firstCaptureFrame = 1;
         }
         else
         {
-            this->flags &= ~PHOTO_STAGE_FIRST_CAPTURE_FRAME;
+            this->firstCaptureFrame = 0;
         }
     }
 
@@ -891,7 +883,7 @@ i32 PhotoStageStateView::Update()
              (this->displayBoundary.x >= 320.0f &&
               g_RuntimePlayerOwner->playerPosition.x >= 0.0f)))
         {
-            this->flags |= PHOTO_STAGE_PLAYER_PASSED;
+            this->playerPassed = 1;
             fadeVm1 = this->displayVms;
             for (fadeIndex1 = 0; fadeIndex1 < 80; fadeIndex1++, fadeVm1++)
             {
@@ -909,7 +901,7 @@ i32 PhotoStageStateView::Update()
                 (this->displayBoundary.x >= 320.0f &&
                  g_RuntimePlayerOwner->playerPosition.x >= 0.0f))))
     {
-        this->flags &= ~PHOTO_STAGE_PLAYER_PASSED;
+        this->playerPassed = 0;
         fadeVm2 = this->displayVms;
         for (fadeIndex2 = 0; fadeIndex2 < 80; fadeIndex2++, fadeVm2++)
         {
@@ -925,7 +917,7 @@ i32 PhotoStageStateView::Update()
         AnmManager::ExecuteScript(&this->displayVms[executeVmIndex]);
     }
 
-    return 1;
+    return CHAIN_CALLBACK_RESULT_CONTINUE;
 }
 
 #undef i
@@ -951,34 +943,34 @@ i32 PhotoStageStateView::Update()
 #undef executeVmIndex
 #undef entryPosition
 
-i32 __fastcall UpdatePhotoStage(PhotoStageStateView *stage)
+ChainCallbackResult __fastcall PhotoStage::OnUpdate(void *argument)
 {
     if (g_ActivePhotoGameTask->gameplayLoadActive != 0)
     {
-        return 1;
+        return CHAIN_CALLBACK_RESULT_CONTINUE;
     }
-    return stage->Update();
+    return static_cast<PhotoStage *>(argument)->Update();
 }
 
-i32 PhotoStageStateView::SavePhoto(
+i32 PhotoStage::SavePhoto(
     i32 slotIndex, const Float3 *position, i32 width, i32 height,
     i32 score, const PhotoScoreBreakdownView *scoreData)
 {
     PhotoStageSaveLocals locals;
 
-    if ((this->flags & PHOTO_STAGE_CAPTURING) != 0)
+    if (this->capturing != 0)
     {
         return -1;
     }
 
-    this->flags |= PHOTO_STAGE_CAPTURING;
+    this->capturing = 1;
     locals.globalState = g_ActivePhotoGameTask;
     locals.globalState->captureActive = 1;
     this->captureFrame = 0;
-    *this->GetCapturePosition() = *position;
-    this->GetCaptureWidth() = width;
-    this->GetCaptureHeight() = height;
-    this->GetCaptureSlot() = slotIndex;
+    this->capture.position = *position;
+    this->capture.width = width;
+    this->capture.height = height;
+    this->capture.slot = slotIndex;
 
     if (g_RuntimePlayerOwner->playerPosition.y < 224.0f &&
         g_RuntimePlayerOwner->playerPosition.x < 0.0f)
@@ -1013,7 +1005,7 @@ i32 PhotoStageStateView::SavePhoto(
     return 0;
 }
 
-i32 PhotoStageStateView::CapturePhotoPixels(i32 photoIndex)
+i32 PhotoStage::CapturePhotoPixels(i32 photoIndex)
 {
     PhotoStageCaptureLocals locals;
 

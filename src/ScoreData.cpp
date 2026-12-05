@@ -59,7 +59,7 @@ ZunResult ResultSaveDataView::WriteBestShotData()
             if (this->bestShotRecords[locals.pendingBestShotIndex].photoIndex >=
                 0)
             {
-                g_PhotoStageState->CapturePhotoPixels(
+                g_PhotoStage->CapturePhotoPixels(
                     this->bestShotRecords[locals.pendingBestShotIndex]
                         .photoIndex);
             }

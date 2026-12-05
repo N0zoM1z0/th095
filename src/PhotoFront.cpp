@@ -272,7 +272,7 @@ ChainCallbackResult PhotoFrontManager::Draw()
 {
     u32 vmIndex;
 
-    if (g_PhotoStageState->firstCaptureFrame == 0)
+    if (g_PhotoStage->firstCaptureFrame == 0)
     {
         for (vmIndex = 0; vmIndex < 6; vmIndex++)
         {

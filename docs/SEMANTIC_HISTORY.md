@@ -21498,3 +21498,20 @@ Retail and both links agree on four lifetime, 70 capture-to-spawn, 384
 pickup and 96 callback/draw cases. Both factories register the typed
 callbacks; all ten ItemInf references reach the published slot. Evidence
 is in `.analysis/photo-item-callbacks/`.
+
+### SEM-567 — give PhotoInf its owning type and typed callbacks
+
+`PhotoStage` owns the live capture header, eleven photo slots and eighty
+standalone display VMs. The constructor publishes `g_PhotoStage` at
+`0x004C4E6C`; GameTask owns the allocation and ECL, the camera, and the
+result screen use the published pointer. `SavePhoto` writes the capture
+header directly. The stage uses named bits for capture and display state,
+without changing the flag word. Its Chain callbacks preserve the original
+load gates, including viewport setup before the draw gate.
+
+All 385 exact units across 31 affected sources pass. The 261 private label
+updates preserved their offsets, addends and destinations. Both normal
+links preserve executable code and writable data. In both, the two factory
+callbacks and all 169 stage references follow their link. Retail and both
+links agree on 192 draw, 88 SavePhoto, 15 update-gate and 64 capture-frame
+cases. Evidence is in `.analysis/photo-stage-typed/`.

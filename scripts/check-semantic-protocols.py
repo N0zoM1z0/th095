@@ -3585,14 +3585,14 @@ def check_photo_stage_owner() -> None:
     header = (SRC / "PhotoStageLayout.hpp").read_text(encoding="utf-8")
     if any(name in header for name in PROFILE_NAMES):
         fail("canonical PhotoStageLayout.hpp must not select a build-profile layout")
-    if len(re.findall(r"\bstruct\s+PhotoStageStateView\s*\{", header)) != 1:
+    if len(re.findall(r"\bstruct\s+PhotoStage\s*\{", header)) != 1:
         fail("PhotoStageLayout.hpp must define exactly one canonical stage owner")
     required_layout = (
-        "sizeof(PhotoStageStateView) == 0x25730",
-        "offsetof(PhotoStageStateView, scoreMultiplier) == 0x25718",
-        "offsetof(PhotoStageStateView, anm) == 0x2571c",
-        "offsetof(PhotoStageStateView, calcChain) == 0x25728",
-        "offsetof(PhotoStageStateView, drawChain) == 0x2572c",
+        "sizeof(PhotoStage) == 0x25730",
+        "offsetof(PhotoStage, scoreMultiplier) == 0x25718",
+        "offsetof(PhotoStage, anm) == 0x2571c",
+        "offsetof(PhotoStage, calcChain) == 0x25728",
+        "offsetof(PhotoStage, drawChain) == 0x2572c",
     )
     for fact in required_layout:
         if fact not in header:
@@ -3615,7 +3615,7 @@ def check_photo_stage_owner() -> None:
         fail("normal PhotoOverlay must not restore the retired stage owner")
     if "PhotoStageSlotLifetimeView" in overlay:
         fail("normal PhotoOverlay must not restore its shifted slot projection")
-    if "PhotoStageStateView::Create" not in overlay:
+    if "PhotoStage::Create" not in overlay:
         fail("normal PhotoOverlay must implement the canonical stage lifecycle")
 
     ecl_run = (SRC / "ecl" / "EclRun.cpp").read_text(encoding="utf-8")
@@ -3623,7 +3623,7 @@ def check_photo_stage_owner() -> None:
         if retired in ecl_run:
             fail(f"EclRun restored a retired stage-score projection: {retired}")
     photo_ops = (SRC / "ecl" / "EclRunTargetPhoto.inl").read_text(encoding="utf-8")
-    if "g_PhotoStageState->scoreMultiplier" not in photo_ops:
+    if "g_PhotoStage->scoreMultiplier" not in photo_ops:
         fail("EclRun lost canonical stage score access")
 
 

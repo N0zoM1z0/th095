@@ -1312,13 +1312,13 @@ static __forceinline void BackgroundSetPhotoAreaPhase(
     if ((view
              ->photoAreaVms[0].flagsWord & 1) == 0)
     {
-        g_PhotoStageState->anm->InitializeVm(
+        g_PhotoStage->anm->InitializeVm(
             &view->photoAreaVms[0],
             0x25);
-        g_PhotoStageState->anm->InitializeVm(
+        g_PhotoStage->anm->InitializeVm(
             &view->photoAreaVms[1],
             0x26);
-        g_PhotoStageState->anm->InitializeVm(
+        g_PhotoStage->anm->InitializeVm(
             &view->photoAreaVms[2],
             0x27);
     }

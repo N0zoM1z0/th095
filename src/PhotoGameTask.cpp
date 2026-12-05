@@ -128,7 +128,7 @@ ChainCallbackResult PhotoGameTask::Update()
             {
                 AnmManager::ExecuteScript(
                     reinterpret_cast<AnmVmId *>(
-                        &g_PhotoStageState->capturedPhotoVms[locals.i])->GetVm());
+                        &g_PhotoStage->capturedPhotoVms[locals.i])->GetVm());
             }
         }
         return CHAIN_CALLBACK_RESULT_BREAK;
@@ -149,7 +149,7 @@ ChainCallbackResult PhotoGameTask::Update()
         {
             AnmManager::ExecuteScript(
                 reinterpret_cast<AnmVmId *>(
-                    &g_PhotoStageState->capturedPhotoVms[locals.j])->GetVm());
+                    &g_PhotoStage->capturedPhotoVms[locals.j])->GetVm());
         }
         return CHAIN_CALLBACK_RESULT_BREAK;
     }
@@ -190,7 +190,7 @@ ChainCallbackResult PhotoGameTask::DrawHud()
     {
         return CHAIN_CALLBACK_RESULT_CONTINUE;
     }
-    if (g_PhotoStageState->firstCaptureFrame == 0)
+    if (g_PhotoStage->firstCaptureFrame == 0)
     {
         locals.alpha = 0xff;
         if (g_RuntimePlayerOwner->playerPosition.y < 64.0f)
@@ -417,7 +417,7 @@ i32 PhotoGameTask::InitializeSubsystems()
     {
         return ZUN_ERROR;
     }
-    this->photoOverlay = PhotoStageStateView::Create();
+    this->photoOverlay = PhotoStage::Create();
     if (this->photoOverlay == NULL)
     {
         return ZUN_ERROR;

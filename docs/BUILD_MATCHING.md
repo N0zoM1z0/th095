@@ -604,7 +604,7 @@ the shared `PhotoStageSlot` declares its two arrays directly and owns the
 recorded constructor, destructor and Build.
 
 Second, logically equivalent cleanup control flow is codegen-visible under the
-pinned `/Od /Ob1` profile. `PhotoStageStateView::Create @ 0x0042ABC0` needs
+pinned `/Od /Ob1` profile. `PhotoStage::Create @ 0x0042ABC0` needs
 `if (Initialize() != 0) goto create_error;`: VC7.1 then keeps the target
 conditional jump followed by the two-byte jump to shared cleanup. A structured
 success-only `if` is two bytes short. The factory's `{manager, chain}` aggregate
@@ -619,7 +619,7 @@ Do not replace that alignment with explicit padding. Likewise, the exact result
 help parser must keep CR/LF tests as signed `i8` comparisons and Shift-JIS
 lead-byte range tests as unsigned `u8` comparisons.
 
-`PhotoStageStateView::Draw @ 0x0042C220` is now a positive no-hoist oracle. The target keeps six scalar locals and repeatedly materializes the full slot/VM indexed address independently in each color branch and once more for `Draw()`. Hoisting an `AnmVm*` creates a seventh local and shrinks the exact 434-byte target shape to 370 bytes. Keep the repeated indexed expressions. `PhotoRuntimeView::CountPhotoTargets @ 0x004168D0` is now the positive vector-lifetime companion: a gapless 0x3C aggregate owns `{i, enemy, captureMaximum, enemyMaximum, enemyMinimum, captureMinimum, count}` from deep to shallow; the TH08 `Float3::operator/` body is force-inlined at all three half-size sites; and the final capture maximum must be written as `captureMaximum = captureMaximum + *position`, not `+=`. The non-compound form preserves two anonymous 12-byte Float3 return/copy objects, expanding the all-live frame from 0xEC to the target 0x104 without padding.
+`PhotoStage::Draw @ 0x0042C220` is now a positive no-hoist oracle. The target keeps six scalar locals and repeatedly materializes the full slot/VM indexed address independently in each color branch and once more for `Draw()`. Hoisting an `AnmVm*` creates a seventh local and shrinks the exact 434-byte target shape to 370 bytes. Keep the repeated indexed expressions. `PhotoRuntimeView::CountPhotoTargets @ 0x004168D0` is now the positive vector-lifetime companion: a gapless 0x3C aggregate owns `{i, enemy, captureMaximum, enemyMaximum, enemyMinimum, captureMinimum, count}` from deep to shallow; the TH08 `Float3::operator/` body is force-inlined at all three half-size sites; and the final capture maximum must be written as `captureMaximum = captureMaximum + *position`, not `+=`. The non-compound form preserves two anonymous 12-byte Float3 return/copy objects, expanding the all-live frame from 0xEC to the target 0x104 without padding.
 
 ### Options initial-VM temporary chronology
 
@@ -1280,7 +1280,7 @@ AddDisplayVm/pointer/reference alternatives also regress.  Do not promote Build
 merely because the reservation is now corroborated; zero-byte replay and the
 correct operation-owned phase remain mandatory.
 
-For `PhotoStageStateView::Update @ 0x0042AD60`, the crop and opening
+For `PhotoStage::Update @ 0x0042AD60`, the crop and opening
 instruction topology is now closed without dead locals.  The target's two
 coordinate copy pairs are real value snapshots: compute `rawLeft/rawTop`, copy
 them to `left/top`, and reuse the raw values for `right/bottom`.  This truthful
@@ -1686,11 +1686,11 @@ return slot. The existing four-byte representation copy preserves all
 
 ### PhotoStage Update: current-entry interrupt phase closes the final allocation lane (2026-09-06)
 
-`PhotoStageStateView::Update @ 0x0042AD60` is canonical exact for all 5,309 authored bytes and all 130 relocations. The former zero-diff getter probe had the right allocation location but the wrong owner. The accepted source uses one real current-entry interrupt frontend: a source-local force-inlined helper takes `PhotoStageStateView *state` and `i32 &entryIndex`, computes `entryIndex = GetPhotoStageCamera()->GetPhotoIndex() - 1`, and immediately interrupts `state->slots[0].entryVms[entryIndex]`. The reference aliases the existing live outer index and introduces no replacement value.
+`PhotoStage::Update @ 0x0042AD60` is canonical exact for all 5,309 authored bytes and all 130 relocations. The former zero-diff getter probe had the right allocation location but the wrong owner. The accepted source uses one real current-entry interrupt frontend: a source-local force-inlined helper takes `PhotoStage *state` and `i32 &entryIndex`, computes `entryIndex = GetPhotoStageCamera()->GetPhotoIndex() - 1`, and immediately interrupts `state->slots[0].entryVms[entryIndex]`. The reference aliases the existing live outer index and introduces no replacement value.
 
-Two exact `UpdatePhotoResultScreen` frontends provide independent provenance. `ResultPhotoInterruptCurrentPhase` owns an eight-byte current-photo VM-interrupt phase, while `ResultPhotoInterruptPreviousPhase` proves that an owner pointer, cursor getter, indexed VM lookup, and interrupt can share one semantic allocation phase. PhotoStage controls locate the boundary precisely: an index-only helper using `g_PhotoStageState` is one byte short because its absolute global load is shorter than target `mov eax,[ebp-this]`; a state-plus-already-computed-index helper restores the 5,309-byte extent but leaves only the getter result temporary two bytes wrong at 4,787/4,789. Putting the assignment in the call argument is identical. VM-id member and nested-game-camera getter frontends regress the allocation lane to 4,576/4,789.
+Two exact `UpdatePhotoResultScreen` frontends provide independent provenance. `ResultPhotoInterruptCurrentPhase` owns an eight-byte current-photo VM-interrupt phase, while `ResultPhotoInterruptPreviousPhase` proves that an owner pointer, cursor getter, indexed VM lookup, and interrupt can share one semantic allocation phase. PhotoStage controls locate the boundary precisely: an index-only helper using `g_PhotoStage` is one byte short because its absolute global load is shorter than target `mov eax,[ebp-this]`; a state-plus-already-computed-index helper restores the 5,309-byte extent but leaves only the getter result temporary two bytes wrong at 4,787/4,789. Putting the assignment in the call argument is identical. VM-id member and nested-game-camera getter frontends regress the allocation lane to 4,576/4,789.
 
-Cold stock-VC7.1 build 3077 now replays 4,789/4,789 comparable bytes, all 413 paired EBP operands, and all 130 relocation destinations. `UpdatePhotoStage`, `SavePhoto`, `InitializePhotoStageDisplayVm`, and `CapturePhotoPixels` remain exact from the same rebuilt translation unit.
+Cold stock-VC7.1 build 3077 now replays 4,789/4,789 comparable bytes, all 413 paired EBP operands, and all 130 relocation destinations. `PhotoStage::OnUpdate`, `SavePhoto`, `InitializePhotoStageDisplayVm`, and `CapturePhotoPixels` remain exact from the same rebuilt translation unit.
 
 
 ### Hard-lane compiler-class boundaries: Camera, WinMain, Enemy ctor, CreateVm (2026-09-06)
@@ -1714,7 +1714,7 @@ The canonical unit replays 649/649 non-relocation bytes and all 21 relocations: 
 
 The earlier `PhotoStageDisplayView::Build @ 0x0042C5C0` hidden-receiver barrier is superseded. The semantic body was already complete, but the old source-local pointer producer named an `AnmVm *displayVm` at every inline call site. VC7.1 therefore allocated all 92 named pointer homes before hidden `this`: the pointer addresses themselves matched target, but `this` fell to `EBP-0x2B4` instead of target `-0x140`, leaving 7,245/7,288 comparable bytes. Direct pointer expressions removed the 92 homes entirely. Conditional pointer expressions proved the missing compiler class by turning the spills into `tv` values after `this`, but `/Od` retained both conditional arms and bloated the body; reference, identity, template, inline-policy, and member/free-owner controls do not preserve both topology and class.
 
-The closing source uses the real counter side effect directly in the indexed lvalue: `&g_PhotoStageState->displayVms[displayVmCount++]`. No extra pointer local is introduced. VC7.1 now emits the target `compute pointer -> spill -> reload -> call` sequence at every emission while classifying all 92 spill values as compiler `tv` homes. The resulting physical order is exactly `this @ EBP-0x140`, then the 92 pointer homes at `-0x144..-0x2B0`. The final hand-written emission must use the same postfix-index source shape; converting only the macro call sites leaves four comparable bytes wrong.
+The closing source uses the real counter side effect directly in the indexed lvalue: `&g_PhotoStage->displayVms[displayVmCount++]`. No extra pointer local is introduced. VC7.1 now emits the target `compute pointer -> spill -> reload -> call` sequence at every emission while classifying all 92 spill values as compiler `tv` homes. The resulting physical order is exactly `this @ EBP-0x140`, then the 92 pointer homes at `-0x144..-0x2B0`. The final hand-written emission must use the same postfix-index source shape; converting only the macro call sites leaves four comparable bytes wrong.
 
 The remaining `0x108` shallow-to-hidden-`this` interval is not licensed by Build alone. Exact `PhotoFrontManager::Initialize` independently repeats the same target boundary and already binds it to the first real direct `InitializeVm` frontend. Build adds an important VC7.1 allocation-class refinement: one monolithic `0x108` class, a `0x104` class, `0x100`, and `0xFC` controls all preserve the 8,560-byte extent but retain the wrong receiver/value ordering. Splitting the proven interval into `0x100` plus one four-byte class immediately before the first real display emission yields the exact target class ordering without changing emitted semantics. This is a compiler-phase reproduction backed by the independent FrontInf target, not a general license for frame padding.
 
@@ -2777,7 +2777,7 @@ unsigned-conversion,conversion-assume-edge,postparameter-holes}.py` and
 
 An inline history increment returning `inputBitIndex++` keeps the old-index
 store even when the caller discards the result. Unlike the live postfix
-address argument in `PhotoStageStateView::Build`, returning an unused
+address argument in `PhotoStageSlot::Build`, returning an unused
 `&heldFrames[index++]` drops the pointer computation but retains the
 postfix spill. Advancing first and returning the previous element's
 address leaves `0x11C` again. See `c2-temps/{postfix-history,postfix-address-cursor}.py`.

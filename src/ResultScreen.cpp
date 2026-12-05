@@ -274,7 +274,7 @@ ZunResult ResultScreen::LoadReplays()
     return ZUN_SUCCESS;
 }
 
-i32 PhotoStageStateView::FindBestShot()
+i32 PhotoStage::FindBestShot()
 {
     i32 bestShot;
 
@@ -536,10 +536,10 @@ static __forceinline void PrepareBestShotCursorSetPhase(
 
 void ResultScreen::PrepareBestShot()
 {
-    i32 bestShot = g_PhotoStageState->FindBestShot();
+    i32 bestShot = g_PhotoStage->FindBestShot();
     if (bestShot >= 0)
     {
-        g_PhotoStageState->anm->InitializeVm(
+        g_PhotoStage->anm->InitializeVm(
             &this->photoVm, bestShot * 2 + 1);
 
         AnmVm *vm = &this->photoVm;
@@ -549,7 +549,7 @@ void ResultScreen::PrepareBestShot()
         // Pass the same trivial handle storage to the AnmVmId ABI directly.
         // VC7.1 adds receiver temporaries through the PhotoAnmVmId methods.
         reinterpret_cast<AnmVmId *>(
-            &g_PhotoStageState->capturedPhotoVms[bestShot])->SetInterrupt(2);
+            &g_PhotoStage->capturedPhotoVms[bestShot])->SetInterrupt(2);
         PrepareBestShotCursorSetPhase(&this->photoCursor, bestShot);
 
         if (bestShot < ReadResultPhotoLimit(&g_RuntimePlayerOwner->camera))
@@ -561,7 +561,7 @@ void ResultScreen::PrepareBestShot()
                  i < ReadResultPhotoLimit(&g_RuntimePlayerOwner->camera);
                  i++)
             {
-                reinterpret_cast<AnmVmId *>(&g_PhotoStageState->capturedPhotoVms[i])
+                reinterpret_cast<AnmVmId *>(&g_PhotoStage->capturedPhotoVms[i])
                     ->GetVm()->flagsWord |=
                     ANM_VM_BYPASS_PHOTO_GAME_SUPPRESSION;
             }
@@ -574,7 +574,7 @@ static __forceinline void ResultPhotoInterruptPreviousPhase(
 {
     u8 compilerStorage[0x24];
     reinterpret_cast<AnmVmId *>(
-        &g_PhotoStageState->capturedPhotoVms[resultScreen->photoCursor.GetPrevious()])
+        &g_PhotoStage->capturedPhotoVms[resultScreen->photoCursor.GetPrevious()])
         ->SetInterrupt(3);
 }
 
@@ -582,7 +582,7 @@ static __forceinline void ResultPhotoInterruptCurrentPhase(i32 photoIndex)
 {
     u8 compilerStorage[8];
     reinterpret_cast<AnmVmId *>(
-        &g_PhotoStageState->capturedPhotoVms[photoIndex])->SetInterrupt(2);
+        &g_PhotoStage->capturedPhotoVms[photoIndex])->SetInterrupt(2);
 }
 
 void __fastcall UpdatePhotoResultScreen(ResultScreen *resultScreen)
@@ -611,7 +611,7 @@ void __fastcall UpdatePhotoResultScreen(ResultScreen *resultScreen)
             i32 photoIndex = resultScreen->photoCursor.GetCurrent();
             resultScreen->photoTransitionVm = resultScreen->photoVm;
             resultScreen->photoTransitionVm.SetInterrupt((direction <= 0) + 7);
-            g_PhotoStageState->anm->InitializeVm(
+            g_PhotoStage->anm->InitializeVm(
                 &resultScreen->photoVm, photoIndex * 2 + 1);
             resultScreen->photoVm.SetInterrupt((direction > 0) + 9);
 
@@ -632,7 +632,7 @@ void __fastcall UpdatePhotoResultScreen(ResultScreen *resultScreen)
         g_ResultSaveData
             ->scoreEntries[g_ActivePhotoGameTask->bestShotIndex]
             .scoreBreakdown =
-            g_PhotoStageState->slots[photoIndex].scoreBreakdown;
+            g_PhotoStage->slots[photoIndex].scoreBreakdown;
         g_ResultSaveData->UpdateBestShotRecord(
             g_ActivePhotoGameTask->bestShotIndex);
 
@@ -644,13 +644,13 @@ void __fastcall UpdatePhotoResultScreen(ResultScreen *resultScreen)
             .magic = 0x53545342;
         g_ResultSaveData
             ->bestShotRecords[g_ActivePhotoGameTask->bestShotIndex]
-            .width = static_cast<u16>(g_PhotoStageState->slots[photoIndex].width);
+            .width = static_cast<u16>(g_PhotoStage->slots[photoIndex].width);
         g_ResultSaveData
             ->bestShotRecords[g_ActivePhotoGameTask->bestShotIndex]
-            .height = static_cast<u16>(g_PhotoStageState->slots[photoIndex].height);
+            .height = static_cast<u16>(g_PhotoStage->slots[photoIndex].height);
         g_ResultSaveData
             ->bestShotRecords[g_ActivePhotoGameTask->bestShotIndex]
-            .score = g_PhotoStageState->slots[photoIndex].score;
+            .score = g_PhotoStage->slots[photoIndex].score;
         g_ResultSaveData
             ->bestShotRecords[g_ActivePhotoGameTask->bestShotIndex]
             .group = (u16)(g_SelectedScene->group + 1);
@@ -667,18 +667,18 @@ void __fastcall UpdatePhotoResultScreen(ResultScreen *resultScreen)
         g_ResultSaveData
             ->bestShotRecords[g_ActivePhotoGameTask->bestShotIndex]
             .componentCount =
-            (u8)((g_PhotoStageState->anm->textures[photoIndex].bytesPerPixel == 4) + 2);
+            (u8)((g_PhotoStage->anm->textures[photoIndex].bytesPerPixel == 4) + 2);
         g_ResultSaveData
             ->scoreEntries[g_ActivePhotoGameTask->bestShotIndex]
-            .bestShotSlowRate = g_PhotoStageState->slots[photoIndex].slowRate;
+            .bestShotSlowRate = g_PhotoStage->slots[photoIndex].slowRate;
         g_ResultSaveData
             ->scoreEntries[g_ActivePhotoGameTask->bestShotIndex]
-            .captureTime = g_PhotoStageState->slots[photoIndex].timestamp;
+            .captureTime = g_PhotoStage->slots[photoIndex].timestamp;
         strcpy(
             g_ResultSaveData
                 ->bestShotRecords[g_ActivePhotoGameTask->bestShotIndex]
                 .comment,
-            g_PhotoStageState->slots[photoIndex].comment);
+            g_PhotoStage->slots[photoIndex].comment);
         g_ResultSaveData
             ->bestShotRecords[g_ActivePhotoGameTask->bestShotIndex]
             .photoIndex = photoIndex;

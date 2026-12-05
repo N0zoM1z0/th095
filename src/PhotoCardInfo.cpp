@@ -156,7 +156,7 @@ ChainCallbackResult PhotoCardInfo::Update()
     }
 
     i32 alpha = 0xff;
-    if (g_PhotoStageState->firstCaptureFrame != 0)
+    if (g_PhotoStage->firstCaptureFrame != 0)
     {
         if (g_AnmManager->GetVm(
                 *reinterpret_cast<AnmVmId *>(&this->backgroundVmId)) != NULL)

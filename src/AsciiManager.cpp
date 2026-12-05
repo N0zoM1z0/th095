@@ -57,8 +57,8 @@ i32 AsciiManager::OnDrawLowPrio(AsciiManager *ascii)
 // FUNCTION: TH095 0x004010B0.
 i32 AsciiManager::OnDrawHighPrio(AsciiManager *ascii)
 {
-    if (g_PhotoStageState != NULL &&
-        g_PhotoStageState->firstCaptureFrame != 0)
+    if (g_PhotoStage != NULL &&
+        g_PhotoStage->firstCaptureFrame != 0)
     {
         return 1;
     }

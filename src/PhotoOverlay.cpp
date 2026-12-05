@@ -12,14 +12,12 @@
 namespace th095
 {
 
-PhotoStageStateView *g_PhotoStageState;
+PhotoStage *g_PhotoStage;
 
 namespace utils
 {
 void DebugPrint(char *format, ...);
 }
-
-i32 __fastcall UpdatePhotoStage(PhotoStageStateView *stage);
 
 // The two embedded AnmVm arrays supply the slot's construction and unwind work.
 // FUNCTION: TH095 0x0042A940.
@@ -33,38 +31,38 @@ PhotoStageSlot::~PhotoStageSlot()
 }
 
 // FUNCTION: TH095 0x0042A8A0.
-PhotoStageStateView::PhotoStageStateView()
+PhotoStage::PhotoStage()
 {
     utils::DebugPrint("initialize PhotoInf\n");
     memset(this, 0, sizeof(*this));
-    g_PhotoStageState = this;
+    g_PhotoStage = this;
 }
 
 // FUNCTION: TH095 0x0042AAF0.
-PhotoStageStateView::~PhotoStageStateView()
+PhotoStage::~PhotoStage()
 {
     utils::DebugPrint("shutdown PhotoInf\n");
     g_Chain.Cut(this->calcChain);
     g_Chain.Cut(this->drawChain);
     g_AnmManager->MarkVmsForDeletion(this->anm);
-    g_PhotoStageState = NULL;
+    g_PhotoStage = NULL;
 }
 
 // FUNCTION: TH095 0x0042AA30.
-i32 PhotoStageStateView::Initialize()
+ZunResult PhotoStage::Initialize()
 {
     this->anm = g_AnmManager->PreloadAnm(9, "photo.anm");
     if (this->anm == NULL)
     {
         g_GameErrorContext.Log("\x8e\xca\x90\x5e\x83\x66\x81\x5b\x83\x5e\x82\xaa\x8c\xa9\x82\xc2\x82\xa9\x82\xe8\x82\xdc\x82\xb9\x82\xf1\x81\x42" "\x83\x66\x81\x5b\x83\x5e\x82\xaa\x89\xf3\x82\xea\x82\xc4\x82\xa2\x82\xdc\x82\xb7\r\n");
-        return -1;
+        return ZUN_ERROR;
     }
     this->scoreMultiplier = 1.0f;
-    return 0;
+    return ZUN_SUCCESS;
 }
 
 // FUNCTION: TH095 0x0042C220.
-i32 PhotoStageStateView::Draw()
+ChainCallbackResult PhotoStage::Draw()
 {
     struct DrawLocals
     {
@@ -119,41 +117,41 @@ i32 PhotoStageStateView::Draw()
                 .overlayVms[locals.vmIndex].Draw();
         }
     }
-    return 1;
+    return CHAIN_CALLBACK_RESULT_CONTINUE;
 }
 
 // FUNCTION: TH095 0x0042C410.
-i32 __fastcall DrawPhotoStage(PhotoStageStateView *manager)
+ChainCallbackResult __fastcall PhotoStage::OnDraw(void *argument)
 {
     g_Supervisor.ConfigureGameplayViewport(TH095_SUPERVISOR_VIEWPORT_FULL_WINDOW);
     if (g_ActivePhotoGameTask->gameplayLoadActive != 0)
     {
-        return 1;
+        return CHAIN_CALLBACK_RESULT_CONTINUE;
     }
-    return manager->Draw();
+    return static_cast<PhotoStage *>(argument)->Draw();
 }
 
 // FUNCTION: TH095 0x0042ABC0.
-PhotoStageStateView *PhotoStageStateView::Create()
+PhotoStage *PhotoStage::Create()
 {
     struct CreateLocals
     {
-        PhotoStageStateView *manager;
+        PhotoStage *manager;
         ChainElem *chain;
     } locals;
 
-    locals.manager = new PhotoStageStateView();
-    if (locals.manager->Initialize() != 0)
+    locals.manager = new PhotoStage();
+    if (locals.manager->Initialize() != ZUN_SUCCESS)
     {
         goto create_error;
     }
 
-    locals.chain = g_Chain.CreateElem((ChainCallback)UpdatePhotoStage);
+    locals.chain = g_Chain.CreateElem(PhotoStage::OnUpdate);
     locals.chain->arg = locals.manager;
     g_Chain.AddToCalcChain(locals.chain, 8);
     locals.manager->calcChain = locals.chain;
 
-    locals.chain = g_Chain.CreateElem((ChainCallback)DrawPhotoStage);
+    locals.chain = g_Chain.CreateElem(PhotoStage::OnDraw);
     locals.chain->arg = locals.manager;
     g_Chain.AddToDrawChain(locals.chain, 0x1a);
     locals.manager->drawChain = locals.chain;
@@ -169,9 +167,9 @@ create_error:
 }
 
 // FUNCTION: TH095 0x0042AD00.
-void PhotoStageStateView::Destroy()
+void PhotoStage::Destroy()
 {
-    PhotoStageStateView *manager = this;
+    PhotoStage *manager = this;
     if (manager != NULL)
     {
         delete manager;
