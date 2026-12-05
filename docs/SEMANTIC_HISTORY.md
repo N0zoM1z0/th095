@@ -22835,3 +22835,22 @@ separators, seven stale integral/enum return spellings (including
 `ResolveShortcut`), and two fictitious constructor/destructor return types.
 The rescan found no normalized differences. No executable input, symbol,
 extent or coverage changed. Evidence: `.analysis/th08-readability-audit/`.
+
+### SEM-643 — audit the complete ECL selector domain and its write subsets
+
+The four target resolvers in `0x0040FAE0..0x00410DB0` do not expose one
+interchangeable set: the integer read recognizes 79 selectors, the float
+read 84, and the writable subsets contain 24 integers and 39 floats.
+The two holes at `0x2728/0x2729` remain literal. `0x2752` is an unnamed
+read from enemy `+0x2C50`, not a destination. Enemy XYZ reads world
+position, but its float lvalue selects local position. A missing mask or
+unsupported lvalue leaves the address at the inline operand.
+
+All four linked images agreed on the whole range and both adjacent values
+(88 selectors, including four mask states per lvalue). The fixture checks
+RNG stream advance and verifies the receivers and arguments at the angle
+call and modern sqrt boundary. The existing guard now checks the named
+selector values and each dispatch subset. Its obsolete emission-adapter
+test was replaced; three negative controls rejected a filled hole,
+a dropped read and a write for a read-only selector. No game source or
+executable input changed. Evidence: `.analysis/ecl-local-selectors/domain.py`.

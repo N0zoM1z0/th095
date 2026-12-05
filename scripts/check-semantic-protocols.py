@@ -3931,23 +3931,36 @@ def check_ecl_comparison_dispatch() -> None:
 
 
 def check_ecl_resolver_owner() -> None:
+    header = SRC / "ecl" / "EclOperands.hpp"
     explicit_enum(
-        SRC / "ecl" / "EclOperands.hpp", "EclLocalOperandSelector", "ECL_LOCAL_",
+        header, "EclLocalOperandSelector", "ECL_LOCAL_",
         [*range(0x2710, 0x2720), *range(0x2724, 0x2728), *range(0x275d, 0x2761)],
     )
-    for filename, signature in (
-        ("EclOperandsInt.cpp", "ResolveInt(PhotoEnemy *enemy"),
-        ("EclOperandsIntLValue.cpp", "PhotoEnemy *enemy, i32 *operand"),
-        ("EclOperandsFloatLValue.cpp", "PhotoEnemy *enemy, f32 *operand"),
-        ("EclOperandsFloat.cpp", "PhotoEnemy::ResolveFloat(f32 operand)"),
+    entries = re.findall(rf"\b(ECL_\w+)\s*=\s*({INTEGER_LITERAL})",
+                         source_without_comments(header.read_text(encoding="utf-8")))
+    names = {name: int(value.rstrip("uUlL"), 0) for name, value in entries}
+    readable = set(range(0x2710, 0x2766)) - {0x2728, 0x2729}
+    if len(names) != len(entries) or sorted(names.values()) != sorted(readable - {0x2752}):
+        fail("ECL selector names must cover the observed domain without naming its holes or unresolved word")
+    # Only the readers accept the unresolved word at enemy +0x2C50.
+    names["0x2752"] = 0x2752
+    int_reads = readable - {*range(0x274e, 0x2752), 0x2765}
+    int_writes = {*range(0x2710, 0x2718), *range(0x2724, 0x2728),
+                  *range(0x2734, 0x2738), *range(0x273c, 0x2740), 0x2731, 0x2733, 0x275b, 0x275c}
+    float_writes = {*range(0x2718, 0x2720), *range(0x272a, 0x2730),
+                    *range(0x2738, 0x273c), *range(0x2740, 0x2751), *range(0x275d, 0x2761)}
+    for filename, signature, expected in (
+        ("EclOperandsInt.cpp", "ResolveInt(PhotoEnemy *enemy", int_reads),
+        ("EclOperandsIntLValue.cpp", "PhotoEnemy *enemy, i32 *operand", int_writes),
+        ("EclOperandsFloatLValue.cpp", "PhotoEnemy *enemy, f32 *operand", float_writes),
+        ("EclOperandsFloat.cpp", "PhotoEnemy::ResolveFloat(f32 operand", readable),
     ):
         source = (SRC / filename).read_text(encoding="utf-8")
         if signature not in source:
             fail(f"{filename} must resolve operands on the compact enemy")
-        # The readable word at +0x2C50 still lacks a semantic role.
-        numeric = re.findall(rf"\bcase\s+({INTEGER_LITERAL})\s*:", source)
-        if any(value != "0x2752" for value in numeric):
-            fail(f"{filename} must use the named ECL selectors")
+        cases = re.findall(r"\bcase\s+(?:EclOperands::)?([^:\s]+)\s*:", source_without_comments(source))
+        if len(cases) != len(expected) or {names.get(case) for case in cases} != expected:
+            fail(f"{filename} must use the target-backed ECL selector subset")
     for filename in ("EclRun.cpp", "EclRunHigh.inl"):
         source = (SRC / "ecl" / filename).read_text(encoding="utf-8")
         if "EnemyFloatOperandView" in source or "EnemyFloatOperandEclEmission" in source:

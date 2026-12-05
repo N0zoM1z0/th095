@@ -294,18 +294,8 @@ class SemanticProtocolGuardTests(unittest.TestCase):
         self.assertNotIn("PhotoCameraOpcodeState", high)
         self.assertNotIn("opcode141Value", high)
 
-    def test_ecl_float_resolver_guard_accepts_method_only_adapter(self) -> None:
-        GUARD.check_ecl_float_resolver_boundary()
-        high = (ROOT / "src" / "ecl" / "EclRunHigh.inl").read_text(
-            encoding="utf-8"
-        )
-        self.assertNotIn("struct EnemyFloatOperandView", high)
-        emission = (
-            ROOT / "src" / "ecl" / "EnemyFloatOperandEclEmission.hpp"
-        ).read_text(encoding="utf-8")
-        self.assertNotIn("TH095_MATCH_EXACT", emission)
-        self.assertNotIn("DIFFBUILD", emission)
-        self.assertIn("f32 ResolveFloat(EclRawOperand operand);", emission)
+    def test_ecl_resolver_guard_accepts_canonical_owner_and_selector_subsets(self) -> None:
+        GUARD.check_ecl_resolver_owner()
 
     def test_straight_laser_packet_guard_accepts_canonical_layout(self) -> None:
         GUARD.check_photo_straight_laser_packet()
