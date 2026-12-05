@@ -22491,3 +22491,35 @@ VC7.1 links retained all mapped sections. Retail, both links and Clang all
 passed 28 ECL script-install/bank cases and 106 direction cases, including
 both dead-zone boundaries, mirroring, and an unrecognized prior byte.
 Evidence: `.analysis/enemy-anm-direction/`.
+
+### SEM-624 — name the title menu choices
+
+`UpdateMainMenu` and `UpdateMainMenuSelection` use a six-choice title domain
+without changing the cursor that Scene Select also uses for mission groups.
+The title sends highlight interrupts to three layers per choice. Music Room
+is row 2 and Options row 3; their switch bodies stay in target order. Cancel
+selects Exit if another row is highlighted and exits if it is already selected.
+
+All four strict units in `FrontEndController.cpp` passed, including its
+switch tables and 245 relocations. Eighteen private labels were renumbered;
+both VC7.1 links and the scoped Clang relink retained all mapped sections.
+Retail, both VC7.1 links and Clang passed 67 cases for confirmation,
+cancellation, wrapping, the 30-tick gate, highlights and demo selection.
+Evidence: `.analysis/title-menu-choices/`.
+
+### Clang Win32 full attract-mode rotation
+
+Retail and the Clang image completed `demo0`, `demo1` and `demo2` in title
+order under Wine/Xvfb, returning from each playback. Across all 8,127 input
+indices, the ten sampled gameplay fields agreed exactly. Final scores were
+52,930, 46,530 and 282,950, with six, five and eight photos respectively.
+The title-menu relink retains the mapped sections of the tested Clang image.
+
+The stage clock started at the same index in demos 0 and 2, and five indices
+later in Clang's demo 1. After aligning the first stage tick, the two clocks
+stayed within one tick throughout playback. The independent startup fixture
+confirms the asymmetry: both clocks stop during loading, but replay advances
+while the front-end controller is still published and stage time does not.
+That fixture does not identify the exact release frame in the live traces.
+Evidence: `.analysis/modern-demo-rotation/` and
+`build/probes/modern-demo-rotation/{retail,modern}/trace.json`.

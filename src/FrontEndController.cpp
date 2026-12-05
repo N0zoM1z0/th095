@@ -59,6 +59,18 @@ struct MainMenuVmPositions
 typedef char FrontEndUpdateLocalsSizeIs3C[
     (sizeof(FrontEndUpdateLocals) == 0x3c) ? 1 : -1];
 
+// The group cursor holds these choices on the title, not mission group IDs.
+enum TitleMenuChoice
+{
+    TITLE_MENU_SCENE_SELECT = 0,
+    TITLE_MENU_REPLAY = 1,
+    TITLE_MENU_MUSIC_ROOM = 2,
+    TITLE_MENU_OPTIONS = 3,
+    TITLE_MENU_HELP = 4,
+    TITLE_MENU_EXIT = 5,
+    TITLE_MENU_CHOICE_COUNT = 6,
+};
+
 // Returning to the title resets the idle counter, not the demo rotation.
 struct TitleAttractState
 {
@@ -424,24 +436,42 @@ void FrontEndController::CloseMainMenu()
 
 void FrontEndController::UpdateMainMenuSelection()
 {
-    g_AnmManager->SetInterrupt(this->vmIds.values[0], (this->GetSelectedGroup() != 0) + 2);
-    g_AnmManager->SetInterrupt(this->vmIds.values[6], (this->GetSelectedGroup() != 0) + 2);
-    g_AnmManager->SetInterrupt(this->vmIds.values[1], (this->GetSelectedGroup() != 1) + 2);
-    g_AnmManager->SetInterrupt(this->vmIds.values[7], (this->GetSelectedGroup() != 1) + 2);
-    g_AnmManager->SetInterrupt(this->vmIds.values[2], (this->GetSelectedGroup() != 2) + 2);
-    g_AnmManager->SetInterrupt(this->vmIds.values[8], (this->GetSelectedGroup() != 2) + 2);
-    g_AnmManager->SetInterrupt(this->vmIds.values[3], (this->GetSelectedGroup() != 3) + 2);
-    g_AnmManager->SetInterrupt(this->vmIds.values[9], (this->GetSelectedGroup() != 3) + 2);
-    g_AnmManager->SetInterrupt(this->vmIds.values[4], (this->GetSelectedGroup() != 4) + 2);
-    g_AnmManager->SetInterrupt(this->vmIds.values[10], (this->GetSelectedGroup() != 4) + 2);
-    g_AnmManager->SetInterrupt(this->vmIds.values[5], (this->GetSelectedGroup() != 5) + 2);
-    g_AnmManager->SetInterrupt(this->vmIds.values[11], (this->GetSelectedGroup() != 5) + 2);
-    g_AnmManager->SetInterrupt(this->vmIds.values[12], (this->GetSelectedGroup() != 0) + 2);
-    g_AnmManager->SetInterrupt(this->vmIds.values[13], (this->GetSelectedGroup() != 1) + 2);
-    g_AnmManager->SetInterrupt(this->vmIds.values[14], (this->GetSelectedGroup() != 2) + 2);
-    g_AnmManager->SetInterrupt(this->vmIds.values[15], (this->GetSelectedGroup() != 3) + 2);
-    g_AnmManager->SetInterrupt(this->vmIds.values[16], (this->GetSelectedGroup() != 4) + 2);
-    g_AnmManager->SetInterrupt(this->vmIds.values[17], (this->GetSelectedGroup() != 5) + 2);
+    g_AnmManager->SetInterrupt(
+        this->vmIds.values[0], (this->GetSelectedGroup() != TITLE_MENU_SCENE_SELECT) + 2);
+    g_AnmManager->SetInterrupt(
+        this->vmIds.values[6], (this->GetSelectedGroup() != TITLE_MENU_SCENE_SELECT) + 2);
+    g_AnmManager->SetInterrupt(
+        this->vmIds.values[1], (this->GetSelectedGroup() != TITLE_MENU_REPLAY) + 2);
+    g_AnmManager->SetInterrupt(
+        this->vmIds.values[7], (this->GetSelectedGroup() != TITLE_MENU_REPLAY) + 2);
+    g_AnmManager->SetInterrupt(
+        this->vmIds.values[2], (this->GetSelectedGroup() != TITLE_MENU_MUSIC_ROOM) + 2);
+    g_AnmManager->SetInterrupt(
+        this->vmIds.values[8], (this->GetSelectedGroup() != TITLE_MENU_MUSIC_ROOM) + 2);
+    g_AnmManager->SetInterrupt(
+        this->vmIds.values[3], (this->GetSelectedGroup() != TITLE_MENU_OPTIONS) + 2);
+    g_AnmManager->SetInterrupt(
+        this->vmIds.values[9], (this->GetSelectedGroup() != TITLE_MENU_OPTIONS) + 2);
+    g_AnmManager->SetInterrupt(
+        this->vmIds.values[4], (this->GetSelectedGroup() != TITLE_MENU_HELP) + 2);
+    g_AnmManager->SetInterrupt(
+        this->vmIds.values[10], (this->GetSelectedGroup() != TITLE_MENU_HELP) + 2);
+    g_AnmManager->SetInterrupt(
+        this->vmIds.values[5], (this->GetSelectedGroup() != TITLE_MENU_EXIT) + 2);
+    g_AnmManager->SetInterrupt(
+        this->vmIds.values[11], (this->GetSelectedGroup() != TITLE_MENU_EXIT) + 2);
+    g_AnmManager->SetInterrupt(
+        this->vmIds.values[12], (this->GetSelectedGroup() != TITLE_MENU_SCENE_SELECT) + 2);
+    g_AnmManager->SetInterrupt(
+        this->vmIds.values[13], (this->GetSelectedGroup() != TITLE_MENU_REPLAY) + 2);
+    g_AnmManager->SetInterrupt(
+        this->vmIds.values[14], (this->GetSelectedGroup() != TITLE_MENU_MUSIC_ROOM) + 2);
+    g_AnmManager->SetInterrupt(
+        this->vmIds.values[15], (this->GetSelectedGroup() != TITLE_MENU_OPTIONS) + 2);
+    g_AnmManager->SetInterrupt(
+        this->vmIds.values[16], (this->GetSelectedGroup() != TITLE_MENU_HELP) + 2);
+    g_AnmManager->SetInterrupt(
+        this->vmIds.values[17], (this->GetSelectedGroup() != TITLE_MENU_EXIT) + 2);
 }
 
 ChainCallbackResult FrontEndController::UpdateMainMenu()
@@ -452,7 +482,7 @@ ChainCallbackResult FrontEndController::UpdateMainMenu()
     {
     case FRONT_END_MAIN_MENU_STATE_INITIALIZE:
     {
-        this->groupCursor.count = 6;
+        this->groupCursor.count = TITLE_MENU_CHOICE_COUNT;
         this->groupCursor.wraps = 1;
         this->state = FRONT_END_MAIN_MENU_STATE_ACTIVE;
 
@@ -536,7 +566,7 @@ ChainCallbackResult FrontEndController::UpdateMainMenu()
         g_SoundPlayer.PlaySoundByIdx(SOUND_SELECT, 0);
         switch (this->groupCursor.GetCurrent())
         {
-        case 0:
+        case TITLE_MENU_SCENE_SELECT:
         {
             this->CloseMainMenu();
             this->requestedState = FRONT_END_REQUESTED_STATE_SCENE_SELECT;
@@ -566,19 +596,19 @@ ChainCallbackResult FrontEndController::UpdateMainMenu()
             this->currentDisplayState = -1;
             return CHAIN_CALLBACK_RESULT_CONTINUE;
         }
-        case 1:
+        case TITLE_MENU_REPLAY:
             this->CloseMainMenu();
             this->requestedState = FRONT_END_REQUESTED_STATE_REPLAY_BROWSER;
             this->state = REPLAY_BROWSER_STATE_INITIALIZE;
             FrontEndResetTimer(&this->stateTimer);
             return CHAIN_CALLBACK_RESULT_CONTINUE;
-        case 3:
+        case TITLE_MENU_OPTIONS:
             this->CloseMainMenu();
             this->requestedState = FRONT_END_REQUESTED_STATE_OPTIONS;
             this->state = OPTIONS_MENU_STATE_INITIALIZE;
             FrontEndResetTimer(&this->stateTimer);
             return CHAIN_CALLBACK_RESULT_CONTINUE;
-        case 2:
+        case TITLE_MENU_MUSIC_ROOM:
             // The target emits the state-7 block before state 8, while its
             // adjacent switch table routes menu row 2 to state 8 and row 3
             // to state 7.  Keeping the cases in this source order preserves
@@ -591,13 +621,13 @@ ChainCallbackResult FrontEndController::UpdateMainMenu()
             this->state = MUSIC_ROOM_STATE_INITIALIZE;
             FrontEndResetTimer(&this->stateTimer);
             return CHAIN_CALLBACK_RESULT_CONTINUE;
-        case 4:
+        case TITLE_MENU_HELP:
             this->CloseMainMenu();
             this->requestedState = FRONT_END_REQUESTED_STATE_HELP;
             this->state = HELP_MENU_INITIALIZE;
             FrontEndResetTimer(&this->stateTimer);
             return CHAIN_CALLBACK_RESULT_CONTINUE;
-        case 5:
+        case TITLE_MENU_EXIT:
         exitMainMenu:
             this->requestedState = FRONT_END_REQUESTED_STATE_EXIT;
             this->state = 0;
@@ -609,11 +639,11 @@ ChainCallbackResult FrontEndController::UpdateMainMenu()
     if (FrontEndInputAnd(g_ControllerInputSlots[0].pressed, TH_BUTTON_MENU | TH_BUTTON_SHOOT) != 0)
     {
         g_SoundPlayer.PlaySoundByIdx(SOUND_BACK, 0);
-        if (this->groupCursor.GetCurrent() == 5)
+        if (this->groupCursor.GetCurrent() == TITLE_MENU_EXIT)
         {
             goto exitMainMenu;
         }
-        this->groupCursor.Set(5);
+        this->groupCursor.Set(TITLE_MENU_EXIT);
         this->UpdateMainMenuSelection();
     }
     break;

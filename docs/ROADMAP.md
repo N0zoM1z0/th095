@@ -72,7 +72,8 @@ queues, cursor movement, worker handoffs, and ABI layouts. The native tests
 exercise real shared code, including pointers above 4 GB, but do not build or
 run the whole game. The experimental [Clang Win32 build](../README.md#experimental-clang-win32-build)
 links the entire game separately from VC7.1. It passed input and factory
-fixtures and completed the first archive demo under Wine. The native
+fixtures and completed all three archive demos under Wine with matching
+sampled gameplay. The native
 platform interfaces and modern CI lane remain open.
 
 - [ ] Add a modern CI compile lane without changing the pinned VC7.1 comparison path.

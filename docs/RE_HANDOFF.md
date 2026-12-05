@@ -1,7 +1,7 @@
 # TH095 reconstruction handoff
 
 Continue on `semantic-readable`. The latest validated batch is
-[SEM-623](SEMANTIC_HISTORY.md#sem-623--name-the-enemy-animation-direction-cache).
+[SEM-624](SEMANTIC_HISTORY.md#sem-624--name-the-title-menu-choices).
 The target is Japanese TH095 v1.02a at `resources/th095.exe`, pinned by
 `config/target.toml`.
 Use [Factory's runtime](SHARED_TOOLS.md) and VC7.1 build 3077. Get live totals
@@ -28,10 +28,9 @@ units and real transitive consumers.
 ## Next bounded task
 
 `python3 scripts/build-modern-win32.py` reproduces the experimental Clang 18
-MSVC-ABI game as `build/modern-win32/th095.exe`. Its mapped sections match the
-prototype that passed the input/device and ANM factory checks and played all
-2,712 frames of demo0. All ten gameplay fields match retail; the stage timers
-can lead by one tick. See [the modern-build evidence](SEMANTIC_HISTORY.md#modern-win32-build-and-demo0).
+MSVC-ABI game as `build/modern-win32/th095.exe`. It passed the input/device
+and ANM factory checks and now matches retail's ten sampled gameplay fields
+across all three archive demos. See [the attract-mode evidence](SEMANTIC_HISTORY.md#clang-win32-full-attract-mode-rotation).
 The [Controller template controls](BUILD_MATCHING.md#getinput-canonical-exact-closure)
 still change VC7.1 emission.
 
@@ -41,12 +40,11 @@ The remaining photo focus-effect alias supplies a caller-owned result slot at
 only in stack homes, while placement construction adds code. Keep this ABI
 boundary narrow while evaluating a modern product.
 
-The enemy ANM direction cache now names the mirrored direction and unset
-state; the alternate bank's non-null publisher is still unknown. Next, name
-the title menu's six choices, especially Cancel's select-or-activate behavior
-on Exit. Keep title choices separate from mission groups that reuse its cursor.
-The expanded Wine/Xvfb attract-mode check is under
-`.analysis/modern-demo-rotation/`.
+The title choices now distinguish the six menu rows from the mission groups
+that reuse the cursor. Next, name the Background interpolation timer slots.
+Slot 3 advances the periodic camera motion; the interpolation loop still
+visits all four slots. The prior enemy ANM bank's non-null publisher remains
+unknown.
 
 The remaining ANM `AnmRawEntryView` is the serialized v4 entry, not its
 loaded runtime owner. Keep that distinction when auditing the offset tables.
@@ -60,8 +58,8 @@ Result Screen state 10 still has no established writer.
   `scripts/runtime-diff.py` are separate work. The SEM-341 stash is historical;
   do not apply it on top of this source.
 - Current normal PE/map pairs are in
-  `build/position-independence/enemy-anm-direction/{regular,reordered}/`.
-  `.analysis/enemy-anm-direction/check.py` layers the enemy ANM consumers over
+  `build/position-independence/title-menu-choices/{regular,reordered}/`.
+  `.analysis/title-menu-choices/check.py` layers the title object over
   the previous checkpoints. A bare `--link-only` on the base cache
   omits those updates. If caches are absent, build a fresh normal object set
   with `python3 scripts/build-whole.py` and the resource limits.

@@ -166,8 +166,9 @@ an initial build, repeat `--source src/YourFile.cpp` for affected translation
 units to rebuild only those objects, or use `--link-only` to relink.
 
 This MSVC-ABI build uses MSVCR120 and requires the original game assets to
-run. It is a separate runtime check, not a replacement for VC7.1 exact
-replay or a native Linux port.
+run. [All three archive demos](docs/SEMANTIC_HISTORY.md#clang-win32-full-attract-mode-rotation)
+matched retail's sampled gameplay under Wine. This is a separate runtime
+check, not a replacement for VC7.1 exact replay or a native Linux port.
 
 ## Test-only no-death launcher
 

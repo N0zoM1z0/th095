@@ -2466,6 +2466,13 @@ def check_front_end_requested_state_owner(
         if f"this->requestedState = FRONT_END_REQUESTED_STATE_{state};" not in scene_update:
             fail(f"Scene Select lost named {state} publication")
 
+    explicit_enum(controller_path, "TitleMenuChoice", "TITLE_MENU_", list(range(7)))
+    signature = "ChainCallbackResult FrontEndController::UpdateMainMenu()"
+    start = controller.find(signature)
+    if start < 0:
+        fail("FrontEnd coordinator lost its title-menu update")
+    reject_numeric_cases(braced_body_after(controller, start, signature), signature)
+
 
 def check_front_end_flags_owner(
     controller_text: str | None = None,
