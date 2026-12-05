@@ -1,5 +1,6 @@
 #include "Main.hpp"
 #include "Midi.hpp"
+#include "SupervisorLockSlot.hpp"
 
 #ifdef TH095_MATCH_EXACT
 #define SUPERVISOR_AXIS_CALLBACK_BODY "SupervisorControllerCallbackEmission.inl"
@@ -326,8 +327,8 @@ f64 GameWindow::GetTimestamp()
     f64 timestampValue;
     f64 timestamp;
 
-    g_Supervisor.EnterCriticalSectionWrapper(5);
-    g_Supervisor.criticalSectionLockCounts[5]++;
+    g_Supervisor.EnterCriticalSectionWrapper(SUPERVISOR_LOCK_FRAME_AND_SCENE);
+    g_Supervisor.criticalSectionLockCounts[SUPERVISOR_LOCK_FRAME_AND_SCENE]++;
 
     if (g_GameWindow.performanceFrequency.QuadPart != 0)
     {
@@ -337,8 +338,8 @@ f64 GameWindow::GetTimestamp()
         if (g_GameWindow.timeOrigin > timestampValue)
             g_GameWindow.timeOrigin = timestampValue;
 
-        g_Supervisor.LeaveCriticalSectionWrapper(5);
-        g_Supervisor.criticalSectionLockCounts[5]--;
+        g_Supervisor.LeaveCriticalSectionWrapper(SUPERVISOR_LOCK_FRAME_AND_SCENE);
+        g_Supervisor.criticalSectionLockCounts[SUPERVISOR_LOCK_FRAME_AND_SCENE]--;
         return timestampValue - g_GameWindow.timeOrigin;
     }
     else
@@ -351,8 +352,8 @@ f64 GameWindow::GetTimestamp()
         timestampValue = g_GameWindow.timeOrigin * 1000.0;
         timestampValue = (timestamp - timestampValue) / 1000.0;
 
-        g_Supervisor.LeaveCriticalSectionWrapper(5);
-        g_Supervisor.criticalSectionLockCounts[5]--;
+        g_Supervisor.LeaveCriticalSectionWrapper(SUPERVISOR_LOCK_FRAME_AND_SCENE);
+        g_Supervisor.criticalSectionLockCounts[SUPERVISOR_LOCK_FRAME_AND_SCENE]--;
         return timestampValue;
     }
 #undef timestampValue
@@ -1167,8 +1168,8 @@ void Supervisor::ThreadClose()
 {
     ReplayScanWorker *worker;
 
-    this->EnterCriticalSectionWrapper(6);
-    this->criticalSectionLockCounts[6]++;
+    this->EnterCriticalSectionWrapper(SUPERVISOR_LOCK_RESOURCE_WORKER);
+    this->criticalSectionLockCounts[SUPERVISOR_LOCK_RESOURCE_WORKER]++;
     worker = &this->replayScanWorker;
     if (worker->threadHandle != NULL)
     {
@@ -1176,8 +1177,8 @@ void Supervisor::ThreadClose()
         worker->threadHandle = 0;
         WriteWorkerSignal(worker->active, 0);
     }
-    this->LeaveCriticalSectionWrapper(6);
-    this->criticalSectionLockCounts[6]--;
+    this->LeaveCriticalSectionWrapper(SUPERVISOR_LOCK_RESOURCE_WORKER);
+    this->criticalSectionLockCounts[SUPERVISOR_LOCK_RESOURCE_WORKER]--;
 }
 void Supervisor::InitializeCriticalSections()
 {

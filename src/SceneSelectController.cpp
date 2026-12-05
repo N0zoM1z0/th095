@@ -1,6 +1,7 @@
 #include "SceneSelect.hpp"
 #include "AnmManager.hpp"
 #include "FrontEndController.hpp"
+#include "SupervisorLockSlot.hpp"
 
 namespace th095
 {
@@ -65,8 +66,8 @@ void FrontEndController::RefreshSceneSelection(i32)
     i32 refreshLockedGroup;
     i32 refreshStateGroup;
 
-    g_Supervisor.EnterCriticalSectionWrapper(4);
-    g_Supervisor.criticalSectionLockCounts[4]++;
+    g_Supervisor.EnterCriticalSectionWrapper(SUPERVISOR_LOCK_FRONT_END_DATA);
+    g_Supervisor.criticalSectionLockCounts[SUPERVISOR_LOCK_FRONT_END_DATA]++;
 
     refreshSelectedGroup = this->groupCursor.current;
     refreshGroupCursorIndex = this->groupCursor.current;
@@ -133,8 +134,8 @@ void FrontEndController::RefreshSceneSelection(i32)
         this->vmIds.SetInterrupt(0x16, 5);
     }
 
-    g_Supervisor.LeaveCriticalSectionWrapper(4);
-    g_Supervisor.criticalSectionLockCounts[4]--;
+    g_Supervisor.LeaveCriticalSectionWrapper(SUPERVISOR_LOCK_FRONT_END_DATA);
+    g_Supervisor.criticalSectionLockCounts[SUPERVISOR_LOCK_FRONT_END_DATA]--;
     this->previewTimer = 0;
 }
 #undef refreshDisplayState

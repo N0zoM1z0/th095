@@ -22646,3 +22646,19 @@ All 20 Background units passed (10,485 bytes, 327 relocations, 28 private
 label changes). Both VC7.1 links and Clang retained all mapped sections.
 Retail and the three links agreed on 60 draw/update, opcode, cull and mode
 boundary cases. Evidence: `.analysis/background-object-protocol/`.
+
+### SEM-633 — name Supervisor's critical-section slots
+
+The seven Win32 locks and their byte counters stay on Supervisor. Slots 0,
+2, 3, 4, 5 and 6 serve Chain, files, error logging, front-end data,
+frame/scene coordination and the resource worker respectively. Slot 1 is
+initialized and deleted but has no established dedicated consumer. The
+normal-only ANM postload guard uses the worker lock without touching its
+counter. Lock, callback and counter ordering are unchanged.
+
+All 109 units in the 12-source closure passed (54,495 bytes, 2,595
+relocations, 40 private label changes). Both VC7.1 links and Clang retained
+all mapped sections. Retail and the three links agreed on the six lock
+selections, worker counter updates, all seven init/teardown calls and four
+scene startup branches. The FPS guard rejects a changed slot value or
+consumer. Evidence: `.analysis/supervisor-lock-slots/`.

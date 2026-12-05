@@ -2927,9 +2927,12 @@ def check_supervisor_fps_boundary(overrides: dict[str, str] | None = None) -> No
                  "this->fpsFrameCount = 0;"):
         if fact not in sampler:
             fail(f"FPS sampler lost its target transition: {fact}")
+    if not re.search(r"\bSUPERVISOR_LOCK_FRAME_AND_SCENE\s*=\s*5\s*,", read("SupervisorLockSlot.hpp")):
+        fail("FPS producer changed the frame/scene lock slot")
     producer = read("SupervisorFinalizeFrame.inl")
     receiver = "static_cast<Supervisor *>(argument)"
-    for operation in ("EnterCriticalSectionWrapper(5);", "LeaveCriticalSectionWrapper(5);",
+    for operation in ("EnterCriticalSectionWrapper(SUPERVISOR_LOCK_FRAME_AND_SCENE);",
+                      "LeaveCriticalSectionWrapper(SUPERVISOR_LOCK_FRAME_AND_SCENE);",
                       "fpsFrameCount += g_Supervisor.config.frameskipConfig + 1;"):
         if f"{receiver}->{operation}" not in producer:
             fail(f"FPS producer lost receiver/global-config ownership: {operation}")

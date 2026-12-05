@@ -1,5 +1,6 @@
 #include "Global.hpp"
 #include "Main.hpp"
+#include "SupervisorLockSlot.hpp"
 
 #include <stdlib.h>
 #include <string.h>
@@ -173,8 +174,8 @@ LPBYTE OpenFile(LPCSTR path, i32 *fileSize, BOOL loadFromDisk)
 
     locals.unused = -1;
 
-    EnterFileSystemCriticalSection(2);
-    g_Supervisor.criticalSectionLockCounts[2]++;
+    EnterFileSystemCriticalSection(SUPERVISOR_LOCK_FILE_IO);
+    g_Supervisor.criticalSectionLockCounts[SUPERVISOR_LOCK_FILE_IO]++;
     if (!loadFromDisk)
     {
         locals.entryName = strrchr(path, '\\');
@@ -215,8 +216,8 @@ LPBYTE OpenFile(LPCSTR path, i32 *fileSize, BOOL loadFromDisk)
                 goto error;
             }
             g_PbgArchive.ReadDecompressEntry(locals.entryName, locals.data);
-            LeaveFileSystemCriticalSection(2);
-            g_Supervisor.criticalSectionLockCounts[2]--;
+            LeaveFileSystemCriticalSection(SUPERVISOR_LOCK_FILE_IO);
+            g_Supervisor.criticalSectionLockCounts[SUPERVISOR_LOCK_FILE_IO]--;
             goto done;
         }
     }
@@ -246,14 +247,14 @@ LPBYTE OpenFile(LPCSTR path, i32 *fileSize, BOOL loadFromDisk)
         *fileSize = locals.size;
     }
     CloseHandle(locals.handle);
-    LeaveFileSystemCriticalSection(2);
-    g_Supervisor.criticalSectionLockCounts[2]--;
+    LeaveFileSystemCriticalSection(SUPERVISOR_LOCK_FILE_IO);
+    g_Supervisor.criticalSectionLockCounts[SUPERVISOR_LOCK_FILE_IO]--;
 done:
     return locals.data;
 
 error:
-    LeaveFileSystemCriticalSection(2);
-    g_Supervisor.criticalSectionLockCounts[2]--;
+    LeaveFileSystemCriticalSection(SUPERVISOR_LOCK_FILE_IO);
+    g_Supervisor.criticalSectionLockCounts[SUPERVISOR_LOCK_FILE_IO]--;
     return NULL;
 }
 
@@ -261,8 +262,8 @@ BOOL CheckIfFileAlreadyExists(LPCSTR path)
 {
     HANDLE handle;
 
-    EnterFileSystemCriticalSection(2);
-    g_Supervisor.criticalSectionLockCounts[2]++;
+    EnterFileSystemCriticalSection(SUPERVISOR_LOCK_FILE_IO);
+    g_Supervisor.criticalSectionLockCounts[SUPERVISOR_LOCK_FILE_IO]++;
     handle = CreateFileA(path, GENERIC_READ, FILE_SHARE_READ, NULL,
                          OPEN_EXISTING,
                          FILE_FLAG_SEQUENTIAL_SCAN | FILE_ATTRIBUTE_NORMAL,
@@ -270,12 +271,12 @@ BOOL CheckIfFileAlreadyExists(LPCSTR path)
     if (handle != INVALID_HANDLE_VALUE)
     {
         CloseHandle(handle);
-        LeaveFileSystemCriticalSection(2);
-        g_Supervisor.criticalSectionLockCounts[2]--;
+        LeaveFileSystemCriticalSection(SUPERVISOR_LOCK_FILE_IO);
+        g_Supervisor.criticalSectionLockCounts[SUPERVISOR_LOCK_FILE_IO]--;
         return TRUE;
     }
-    LeaveFileSystemCriticalSection(2);
-    g_Supervisor.criticalSectionLockCounts[2]--;
+    LeaveFileSystemCriticalSection(SUPERVISOR_LOCK_FILE_IO);
+    g_Supervisor.criticalSectionLockCounts[SUPERVISOR_LOCK_FILE_IO]--;
     return FALSE;
 }
 

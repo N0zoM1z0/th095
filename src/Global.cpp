@@ -1,5 +1,6 @@
 #include "Global.hpp"
 #include "Main.hpp"
+#include "SupervisorLockSlot.hpp"
 
 namespace th095
 {
@@ -65,8 +66,8 @@ i32 Chain::AddToCalcChain(ChainElem *elem, i32 priority)
         elem->addedCallback = NULL;
     }
 
-    g_Supervisor.EnterCriticalSectionWrapper(0);
-    g_Supervisor.criticalSectionLockCounts[0]++;
+    g_Supervisor.EnterCriticalSectionWrapper(SUPERVISOR_LOCK_CHAIN);
+    g_Supervisor.criticalSectionLockCounts[SUPERVISOR_LOCK_CHAIN]++;
     elem->priority = priority;
     while (current->next != NULL)
     {
@@ -94,8 +95,8 @@ i32 Chain::AddToCalcChain(ChainElem *elem, i32 priority)
         current->next = elem;
     }
 
-    g_Supervisor.LeaveCriticalSectionWrapper(0);
-    g_Supervisor.criticalSectionLockCounts[0]--;
+    g_Supervisor.LeaveCriticalSectionWrapper(SUPERVISOR_LOCK_CHAIN);
+    g_Supervisor.criticalSectionLockCounts[SUPERVISOR_LOCK_CHAIN]--;
     return result;
 }
 
@@ -110,8 +111,8 @@ i32 Chain::AddToDrawChain(ChainElem *elem, i32 priority)
         elem->addedCallback = NULL;
     }
 
-    g_Supervisor.EnterCriticalSectionWrapper(0);
-    g_Supervisor.criticalSectionLockCounts[0]++;
+    g_Supervisor.EnterCriticalSectionWrapper(SUPERVISOR_LOCK_CHAIN);
+    g_Supervisor.criticalSectionLockCounts[SUPERVISOR_LOCK_CHAIN]++;
     elem->priority = priority;
     while (current->next != NULL)
     {
@@ -139,8 +140,8 @@ i32 Chain::AddToDrawChain(ChainElem *elem, i32 priority)
         current->next = elem;
     }
 
-    g_Supervisor.LeaveCriticalSectionWrapper(0);
-    g_Supervisor.criticalSectionLockCounts[0]--;
+    g_Supervisor.LeaveCriticalSectionWrapper(SUPERVISOR_LOCK_CHAIN);
+    g_Supervisor.criticalSectionLockCounts[SUPERVISOR_LOCK_CHAIN]--;
     return result;
 }
 
@@ -150,8 +151,8 @@ i32 Chain::RunCalcChain()
     i32 updatedCount;
     ChainCallbackResult result;
 
-    g_Supervisor.EnterCriticalSectionWrapper(0);
-    g_Supervisor.criticalSectionLockCounts[0]++;
+    g_Supervisor.EnterCriticalSectionWrapper(SUPERVISOR_LOCK_CHAIN);
+    g_Supervisor.criticalSectionLockCounts[SUPERVISOR_LOCK_CHAIN]++;
 
 restartFromFirstJob:
     updatedCount = 0;
@@ -161,11 +162,11 @@ restartFromFirstJob:
         if (current->callback != NULL)
         {
         executeAgain:
-            g_Supervisor.LeaveCriticalSectionWrapper(0);
-            g_Supervisor.criticalSectionLockCounts[0]--;
+            g_Supervisor.LeaveCriticalSectionWrapper(SUPERVISOR_LOCK_CHAIN);
+            g_Supervisor.criticalSectionLockCounts[SUPERVISOR_LOCK_CHAIN]--;
             result = current->callback(current->arg);
-            g_Supervisor.EnterCriticalSectionWrapper(0);
-            g_Supervisor.criticalSectionLockCounts[0]++;
+            g_Supervisor.EnterCriticalSectionWrapper(SUPERVISOR_LOCK_CHAIN);
+            g_Supervisor.criticalSectionLockCounts[SUPERVISOR_LOCK_CHAIN]++;
 
             switch (result)
             {
@@ -205,8 +206,8 @@ restartFromFirstJob:
     }
 
 loopExit:
-    g_Supervisor.LeaveCriticalSectionWrapper(0);
-    g_Supervisor.criticalSectionLockCounts[0]--;
+    g_Supervisor.LeaveCriticalSectionWrapper(SUPERVISOR_LOCK_CHAIN);
+    g_Supervisor.criticalSectionLockCounts[SUPERVISOR_LOCK_CHAIN]--;
     return updatedCount;
 }
 
@@ -218,18 +219,18 @@ i32 Chain::RunDrawChain()
 
     updatedCount = 0;
     current = &this->drawChain;
-    g_Supervisor.EnterCriticalSectionWrapper(0);
-    g_Supervisor.criticalSectionLockCounts[0]++;
+    g_Supervisor.EnterCriticalSectionWrapper(SUPERVISOR_LOCK_CHAIN);
+    g_Supervisor.criticalSectionLockCounts[SUPERVISOR_LOCK_CHAIN]++;
     while (current != NULL)
     {
         if (current->callback != NULL)
         {
         executeAgain:
-            g_Supervisor.LeaveCriticalSectionWrapper(0);
-            g_Supervisor.criticalSectionLockCounts[0]--;
+            g_Supervisor.LeaveCriticalSectionWrapper(SUPERVISOR_LOCK_CHAIN);
+            g_Supervisor.criticalSectionLockCounts[SUPERVISOR_LOCK_CHAIN]--;
             result = current->callback(current->arg);
-            g_Supervisor.EnterCriticalSectionWrapper(0);
-            g_Supervisor.criticalSectionLockCounts[0]++;
+            g_Supervisor.EnterCriticalSectionWrapper(SUPERVISOR_LOCK_CHAIN);
+            g_Supervisor.criticalSectionLockCounts[SUPERVISOR_LOCK_CHAIN]++;
 
             switch (result)
             {
@@ -266,8 +267,8 @@ i32 Chain::RunDrawChain()
     }
 
 loopExit:
-    g_Supervisor.LeaveCriticalSectionWrapper(0);
-    g_Supervisor.criticalSectionLockCounts[0]--;
+    g_Supervisor.LeaveCriticalSectionWrapper(SUPERVISOR_LOCK_CHAIN);
+    g_Supervisor.criticalSectionLockCounts[SUPERVISOR_LOCK_CHAIN]--;
     return updatedCount;
 }
 
@@ -336,11 +337,11 @@ void Chain::Cut(ChainElem *toRemove)
         return;
     }
 
-    g_Supervisor.EnterCriticalSectionWrapper(0);
-    g_Supervisor.criticalSectionLockCounts[0]++;
+    g_Supervisor.EnterCriticalSectionWrapper(SUPERVISOR_LOCK_CHAIN);
+    g_Supervisor.criticalSectionLockCounts[SUPERVISOR_LOCK_CHAIN]++;
     this->CutImpl(toRemove);
-    g_Supervisor.LeaveCriticalSectionWrapper(0);
-    g_Supervisor.criticalSectionLockCounts[0]--;
+    g_Supervisor.LeaveCriticalSectionWrapper(SUPERVISOR_LOCK_CHAIN);
+    g_Supervisor.criticalSectionLockCounts[SUPERVISOR_LOCK_CHAIN]--;
 }
 
 void Chain::CutImpl(ChainElem *toRemove)
@@ -390,12 +391,12 @@ destroyElem:
 
         if (toRemove->isHeapAllocated)
         {
-            g_Supervisor.LeaveCriticalSectionWrapper(0);
-            g_Supervisor.criticalSectionLockCounts[0]--;
+            g_Supervisor.LeaveCriticalSectionWrapper(SUPERVISOR_LOCK_CHAIN);
+            g_Supervisor.criticalSectionLockCounts[SUPERVISOR_LOCK_CHAIN]--;
             delete toRemove;
             toRemove = NULL;
-            g_Supervisor.EnterCriticalSectionWrapper(0);
-            g_Supervisor.criticalSectionLockCounts[0]++;
+            g_Supervisor.EnterCriticalSectionWrapper(SUPERVISOR_LOCK_CHAIN);
+            g_Supervisor.criticalSectionLockCounts[SUPERVISOR_LOCK_CHAIN]++;
         }
         else
         {
@@ -403,11 +404,11 @@ destroyElem:
             {
                 ChainLifetimeCallback callback = toRemove->deletedCallback;
                 toRemove->deletedCallback = NULL;
-                g_Supervisor.LeaveCriticalSectionWrapper(0);
-                g_Supervisor.criticalSectionLockCounts[0]--;
+                g_Supervisor.LeaveCriticalSectionWrapper(SUPERVISOR_LOCK_CHAIN);
+                g_Supervisor.criticalSectionLockCounts[SUPERVISOR_LOCK_CHAIN]--;
                 callback(toRemove->arg);
-                g_Supervisor.EnterCriticalSectionWrapper(0);
-                g_Supervisor.criticalSectionLockCounts[0]++;
+                g_Supervisor.EnterCriticalSectionWrapper(SUPERVISOR_LOCK_CHAIN);
+                g_Supervisor.criticalSectionLockCounts[SUPERVISOR_LOCK_CHAIN]++;
             }
         }
     }

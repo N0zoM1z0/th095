@@ -25,8 +25,8 @@ ChainCallbackResult Supervisor::UpdateSceneState()
 
     if (this->activeSceneState != this->requestedSceneState)
     {
-        this->EnterCriticalSectionWrapper(5);
-        this->criticalSectionLockCounts[5]++;
+        this->EnterCriticalSectionWrapper(SUPERVISOR_LOCK_FRAME_AND_SCENE);
+        this->criticalSectionLockCounts[SUPERVISOR_LOCK_FRAME_AND_SCENE]++;
         this->previousActiveSceneState = this->activeSceneState;
         utils::DebugPrint(
             "scene %d -> %d\r\n", this->activeSceneState, this->requestedSceneState);
@@ -53,8 +53,8 @@ ChainCallbackResult Supervisor::UpdateSceneState()
             case SUPERVISOR_STATE_EXIT:
                 this->frontEndController->Destroy();
                 this->frontEndController = NULL;
-                this->LeaveCriticalSectionWrapper(5);
-                this->criticalSectionLockCounts[5]--;
+                this->LeaveCriticalSectionWrapper(SUPERVISOR_LOCK_FRAME_AND_SCENE);
+                this->criticalSectionLockCounts[SUPERVISOR_LOCK_FRAME_AND_SCENE]--;
                 return CHAIN_CALLBACK_RESULT_EXIT_GAME_SUCCESS;
 
             case SUPERVISOR_STATE_PHOTO_GAME:
@@ -126,14 +126,14 @@ ChainCallbackResult Supervisor::UpdateSceneState()
         case SUPERVISOR_STATE_ERROR:
         failure:
             this->ReleaseGameManagers();
-            this->LeaveCriticalSectionWrapper(5);
-            this->criticalSectionLockCounts[5]--;
+            this->LeaveCriticalSectionWrapper(SUPERVISOR_LOCK_FRAME_AND_SCENE);
+            this->criticalSectionLockCounts[SUPERVISOR_LOCK_FRAME_AND_SCENE]--;
             return CHAIN_CALLBACK_RESULT_EXIT_GAME_SUCCESS;
         }
 
         this->activeSceneState = this->requestedSceneState;
-        this->LeaveCriticalSectionWrapper(5);
-        this->criticalSectionLockCounts[5]--;
+        this->LeaveCriticalSectionWrapper(SUPERVISOR_LOCK_FRAME_AND_SCENE);
+        this->criticalSectionLockCounts[SUPERVISOR_LOCK_FRAME_AND_SCENE]--;
     }
     return CHAIN_CALLBACK_RESULT_CONTINUE;
 }

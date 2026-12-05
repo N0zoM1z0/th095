@@ -6,6 +6,7 @@
 #include "ReplayPlayback.hpp"
 #include "SceneSelect.hpp"
 #include "SoundPlayer.hpp"
+#include "SupervisorLockSlot.hpp"
 
 #include <direct.h>
 #include <stdio.h>
@@ -61,8 +62,8 @@ ChainCallbackResult FrontEndController::UpdateReplayBrowser()
     case REPLAY_BROWSER_STATE_INITIALIZE:
         g_Supervisor.StopReplayScan();
 
-        g_Supervisor.EnterCriticalSectionWrapper(4);
-        g_Supervisor.criticalSectionLockCounts[4]++;
+        g_Supervisor.EnterCriticalSectionWrapper(SUPERVISOR_LOCK_FRONT_END_DATA);
+        g_Supervisor.criticalSectionLockCounts[SUPERVISOR_LOCK_FRONT_END_DATA]++;
         for (i = 0; i < 80; i++)
         {
             if (this->replays[i] != NULL)
@@ -71,8 +72,8 @@ ChainCallbackResult FrontEndController::UpdateReplayBrowser()
                 this->replays[i] = NULL;
             }
         }
-        g_Supervisor.LeaveCriticalSectionWrapper(4);
-        g_Supervisor.criticalSectionLockCounts[4]--;
+        g_Supervisor.LeaveCriticalSectionWrapper(SUPERVISOR_LOCK_FRONT_END_DATA);
+        g_Supervisor.criticalSectionLockCounts[SUPERVISOR_LOCK_FRONT_END_DATA]--;
 
         g_Supervisor.StartReplayScan(
             LoadReplayBrowserEntries, NULL);
@@ -185,24 +186,24 @@ ChainCallbackResult FrontEndController::UpdateReplayBrowser()
 
 ZunResult FrontEndController::LoadReplaySlot(i32 slot, char *path)
 {
-    g_Supervisor.EnterCriticalSectionWrapper(4);
-    g_Supervisor.criticalSectionLockCounts[4]++;
+    g_Supervisor.EnterCriticalSectionWrapper(SUPERVISOR_LOCK_FRONT_END_DATA);
+    g_Supervisor.criticalSectionLockCounts[SUPERVISOR_LOCK_FRONT_END_DATA]++;
     if (this->replays[slot] != NULL)
     {
         delete this->replays[slot];
         this->replays[slot] = NULL;
     }
     this->replays[slot] = NULL;
-    g_Supervisor.LeaveCriticalSectionWrapper(4);
-    g_Supervisor.criticalSectionLockCounts[4]--;
+    g_Supervisor.LeaveCriticalSectionWrapper(SUPERVISOR_LOCK_FRONT_END_DATA);
+    g_Supervisor.criticalSectionLockCounts[SUPERVISOR_LOCK_FRONT_END_DATA]--;
 
     ReplayManager *replay = ReplayManager::Load(path);
 
-    g_Supervisor.EnterCriticalSectionWrapper(4);
-    g_Supervisor.criticalSectionLockCounts[4]++;
+    g_Supervisor.EnterCriticalSectionWrapper(SUPERVISOR_LOCK_FRONT_END_DATA);
+    g_Supervisor.criticalSectionLockCounts[SUPERVISOR_LOCK_FRONT_END_DATA]++;
     this->replays[slot] = replay;
-    g_Supervisor.LeaveCriticalSectionWrapper(4);
-    g_Supervisor.criticalSectionLockCounts[4]--;
+    g_Supervisor.LeaveCriticalSectionWrapper(SUPERVISOR_LOCK_FRONT_END_DATA);
+    g_Supervisor.criticalSectionLockCounts[SUPERVISOR_LOCK_FRONT_END_DATA]--;
     return ZUN_SUCCESS;
 }
 

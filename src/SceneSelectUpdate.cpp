@@ -2,6 +2,7 @@
 #include "FrontEndController.hpp"
 #include "AnmManager.hpp"
 #include "ControllerInputSlot.hpp"
+#include "SupervisorLockSlot.hpp"
 
 #include "ResultScreen.hpp"
 #include "SoundPlayer.hpp"
@@ -275,11 +276,11 @@ static __forceinline void SceneSelectProcessLoadedSceneQueue(
                         (&view->loadedSceneQueue)->Front()].comment);
             }
         }
-        g_Supervisor.EnterCriticalSectionWrapper(4);
-        g_Supervisor.criticalSectionLockCounts[4]++;
+        g_Supervisor.EnterCriticalSectionWrapper(SUPERVISOR_LOCK_FRONT_END_DATA);
+        g_Supervisor.criticalSectionLockCounts[SUPERVISOR_LOCK_FRONT_END_DATA]++;
         view->loadedSceneQueue.Pop();
-        g_Supervisor.LeaveCriticalSectionWrapper(4);
-        g_Supervisor.criticalSectionLockCounts[4]--;
+        g_Supervisor.LeaveCriticalSectionWrapper(SUPERVISOR_LOCK_FRONT_END_DATA);
+        g_Supervisor.criticalSectionLockCounts[SUPERVISOR_LOCK_FRONT_END_DATA]--;
         view->UpdateSelectedSceneDetails();
     }
 }
@@ -362,11 +363,11 @@ ChainCallbackResult FrontEndController::UpdateSceneSelect()
         free(pendingSecondaryFree);
         this->pendingTextures.secondaryData[0] = 0;
 
-        g_Supervisor.EnterCriticalSectionWrapper(4);
-        g_Supervisor.criticalSectionLockCounts[4]++;
+        g_Supervisor.EnterCriticalSectionWrapper(SUPERVISOR_LOCK_FRONT_END_DATA);
+        g_Supervisor.criticalSectionLockCounts[SUPERVISOR_LOCK_FRONT_END_DATA]++;
 #include "FrontEndPendingTextureAdvance.inl"
-        g_Supervisor.LeaveCriticalSectionWrapper(4);
-        g_Supervisor.criticalSectionLockCounts[4]--;
+        g_Supervisor.LeaveCriticalSectionWrapper(SUPERVISOR_LOCK_FRONT_END_DATA);
+        g_Supervisor.criticalSectionLockCounts[SUPERVISOR_LOCK_FRONT_END_DATA]--;
 
         if (this->pendingTextures.count == 0)
         {
@@ -565,15 +566,15 @@ ChainCallbackResult FrontEndController::UpdateSceneSelect()
                 FreeSceneOwned(groupPreviewDataNegativeFreeValue);
             }
 
-            g_Supervisor.EnterCriticalSectionWrapper(4);
-            g_Supervisor.criticalSectionLockCounts[4]++;
+            g_Supervisor.EnterCriticalSectionWrapper(SUPERVISOR_LOCK_FRONT_END_DATA);
+            g_Supervisor.criticalSectionLockCounts[SUPERVISOR_LOCK_FRONT_END_DATA]++;
             this->loadedGroupQueue.Pop();
             SceneSelectQueuePopPhase(&this->groupPreviewDataQueue);
             SceneSelectQueuePopPhase(&this->scenePreviewDataQueue);
             SceneSelectQueuePopPhase(&this->groupPreviewSizeQueue);
             SceneSelectQueuePopPhase(&this->scenePreviewSizeQueue);
-            g_Supervisor.LeaveCriticalSectionWrapper(4);
-            g_Supervisor.criticalSectionLockCounts[4]--;
+            g_Supervisor.LeaveCriticalSectionWrapper(SUPERVISOR_LOCK_FRONT_END_DATA);
+            g_Supervisor.criticalSectionLockCounts[SUPERVISOR_LOCK_FRONT_END_DATA]--;
             if (SceneSelectDrainedQueueSizePhase(&this->loadedGroupQueue) == 0)
                 this->vmIds.SetInterrupt(0x14, 4);
         }

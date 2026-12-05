@@ -1,6 +1,7 @@
 #include "AnmManager.hpp"
 #include "AnmTextureFormat.hpp"
 #include "AnmWireFormat.hpp"
+#include "SupervisorLockSlot.hpp"
 
 #include <stdlib.h>
 
@@ -31,12 +32,12 @@ const u32 g_TextureFormatBytesPerPixel[6] = {4, 4, 2, 2, 3, 2};
 // must remain outside this lock so the main thread can complete the entry.
 static __forceinline void EnterAnmPostloadCriticalSection()
 {
-    g_Supervisor.EnterCriticalSectionWrapper(6);
+    g_Supervisor.EnterCriticalSectionWrapper(SUPERVISOR_LOCK_RESOURCE_WORKER);
 }
 
 static __forceinline void LeaveAnmPostloadCriticalSection()
 {
-    g_Supervisor.LeaveCriticalSectionWrapper(6);
+    g_Supervisor.LeaveCriticalSectionWrapper(SUPERVISOR_LOCK_RESOURCE_WORKER);
 }
 
 // PostloadAnmEntry can return NULL if texture creation fails.

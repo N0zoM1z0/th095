@@ -1,5 +1,6 @@
 #include "Global.hpp"
 #include "Main.hpp"
+#include "SupervisorLockSlot.hpp"
 
 #include <stdarg.h>
 #include <stdio.h>
@@ -7,8 +8,6 @@
 
 namespace th095
 {
-
-enum { GAME_ERROR_CRITICAL_SECTION = 3 };
 
 GameErrorContext::GameErrorContext()
 {
@@ -38,8 +37,8 @@ const char *GameErrorContext::Log(const char *fmt, ...)
     va_list args;
 
     va_start(args, fmt);
-    EnterErrorCritical(GAME_ERROR_CRITICAL_SECTION);
-    g_Supervisor.criticalSectionLockCounts[GAME_ERROR_CRITICAL_SECTION]++;
+    EnterErrorCritical(SUPERVISOR_LOCK_GAME_ERROR);
+    g_Supervisor.criticalSectionLockCounts[SUPERVISOR_LOCK_GAME_ERROR]++;
     vsprintf(tmpBuffer, fmt, args);
     tmpBufferSize = strlen(tmpBuffer);
     if (this->bufferEnd + tmpBufferSize < &this->buffer[sizeof(this->buffer) - 1])
@@ -49,8 +48,8 @@ const char *GameErrorContext::Log(const char *fmt, ...)
         this->bufferEnd[0] = '\0';
     }
     va_end(args);
-    LeaveErrorCritical(GAME_ERROR_CRITICAL_SECTION);
-    g_Supervisor.criticalSectionLockCounts[GAME_ERROR_CRITICAL_SECTION]--;
+    LeaveErrorCritical(SUPERVISOR_LOCK_GAME_ERROR);
+    g_Supervisor.criticalSectionLockCounts[SUPERVISOR_LOCK_GAME_ERROR]--;
     return fmt;
 }
 
@@ -61,8 +60,8 @@ const char *GameErrorContext::Fatal(const char *fmt, ...)
     va_list args;
 
     va_start(args, fmt);
-    EnterErrorCritical(GAME_ERROR_CRITICAL_SECTION);
-    g_Supervisor.criticalSectionLockCounts[GAME_ERROR_CRITICAL_SECTION]++;
+    EnterErrorCritical(SUPERVISOR_LOCK_GAME_ERROR);
+    g_Supervisor.criticalSectionLockCounts[SUPERVISOR_LOCK_GAME_ERROR]++;
     vsprintf(tmpBuffer, fmt, args);
     tmpBufferSize = strlen(tmpBuffer);
     if (this->bufferEnd + tmpBufferSize < &this->buffer[sizeof(this->buffer) - 1])
@@ -73,8 +72,8 @@ const char *GameErrorContext::Fatal(const char *fmt, ...)
     }
     va_end(args);
     this->showMessageBox = true;
-    LeaveErrorCritical(GAME_ERROR_CRITICAL_SECTION);
-    g_Supervisor.criticalSectionLockCounts[GAME_ERROR_CRITICAL_SECTION]--;
+    LeaveErrorCritical(SUPERVISOR_LOCK_GAME_ERROR);
+    g_Supervisor.criticalSectionLockCounts[SUPERVISOR_LOCK_GAME_ERROR]--;
     return fmt;
 }
 

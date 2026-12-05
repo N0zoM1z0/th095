@@ -1,4 +1,5 @@
 #include "FrontEndController.hpp"
+#include "SupervisorLockSlot.hpp"
 
 #ifdef TH095_MATCH_EXACT
 // Retail forwards unconditionally. Update breaks the Chain while the worker
@@ -167,8 +168,8 @@ ChainCallbackResult FrontEndController::Draw()
         char levelText[8];
         Float3 position(104.0f, 88.0f, 0.0f);
 
-        g_Supervisor.EnterCriticalSectionWrapper(4);
-        g_Supervisor.criticalSectionLockCounts[4]++;
+        g_Supervisor.EnterCriticalSectionWrapper(SUPERVISOR_LOCK_FRONT_END_DATA);
+        g_Supervisor.criticalSectionLockCounts[SUPERVISOR_LOCK_FRONT_END_DATA]++;
         for (i32 replayIndex = FrontEndDrawSnapshot(this->groupCursor.current) * 20;
              replayIndex < FrontEndDrawSnapshot(this->groupCursor.current) * 20 + 20; replayIndex++)
         {
@@ -248,8 +249,8 @@ ChainCallbackResult FrontEndController::Draw()
             }
             position.y += 18.0f;
         }
-        g_Supervisor.LeaveCriticalSectionWrapper(4);
-        g_Supervisor.criticalSectionLockCounts[4]--;
+        g_Supervisor.LeaveCriticalSectionWrapper(SUPERVISOR_LOCK_FRONT_END_DATA);
+        g_Supervisor.criticalSectionLockCounts[SUPERVISOR_LOCK_FRONT_END_DATA]--;
         g_AsciiManager.color.color = 0xffffffff;
     }
         break;
