@@ -23175,3 +23175,23 @@ most one tick of drift after alignment. Audio was disabled. Native
 recording and playback each peaked under 97 MB in the capped container.
 Evidence: `.analysis/native-i386-compat/record-cross-play.log` and
 `build/probes/native-i386-compat/{record,record-native-play,record-retail-play}/`.
+
+### SEM-651 — Read movement control from the enemy owner
+
+`PhotoEnemy::UpdateMovement @ 0x00412970` now reads the same typed mode,
+easing, and mirror fields that ECL writes. The target extracts bits
+10–11, 12–14, and 16 of the compact enemy's `+0x2BF4` word. Easing 0
+and 7 both leave progress unchanged after its lower clamp. This is not
+the full-width `EnemyEclInterpolationSlot` selector; its overlapping
+curve values do not make the storage domains interchangeable. Movement
+expiry clears only the two mode bits. Interpolated expiry also snaps
+to the endpoint and clears velocity, even if the in-progress X velocity
+was mirrored.
+
+The single affected unit passed its whole 1,719-byte comparison, including
+the switch table and all 28 relocations. Both VC7.1 link orders retained
+their mapped non-resource sections. Retail, both rebuilt links, and Clang
+passed 108 cases each across movement dispatch, easing including 7, X
+mirror, expiry and fractional game speed. The native probe relink was
+byte-identical, so its playback evidence carries forward. Evidence:
+`.analysis/enemy-movement-control/`.

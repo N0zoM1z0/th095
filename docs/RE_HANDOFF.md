@@ -1,10 +1,11 @@
 # TH095 reconstruction handoff
 
 Continue on `semantic-readable`. The latest accepted source batch is
-[SEM-650](SEMANTIC_HISTORY.md#sem-650--name-the-capture-ticks-and-blank-image-branch).
-PhotoStage names the capture ticks and the blank-image branch. Affected
-exact units, both normal link orders, Clang and focused four-image cases
-passed. The scratch native relink was byte-identical.
+[SEM-651](SEMANTIC_HISTORY.md#sem-651--read-movement-control-from-the-enemy-owner).
+Enemy movement uses the canonical control fields. Its full exact unit,
+both normal link orders, Clang and the four-image movement cases passed.
+[SEM-650](SEMANTIC_HISTORY.md#sem-650--name-the-capture-ticks-and-blank-image-branch)
+verified the preceding photo capture batch.
 
 Use only Japanese TH095 v1.02a at `resources/th095.exe`, pinned by
 `config/target.toml`, and [Factory's runtime](SHARED_TOOLS.md) with VC7.1
@@ -64,8 +65,8 @@ consumers. Get live coverage from
 ## Retained local inputs
 
 - Current normal PE/map pairs:
-  `build/position-independence/photo-capture-timing/{regular,reordered}/`.
-  `.analysis/photo-capture-timing/check.py` layers changed objects over
+  `build/position-independence/enemy-movement-control/{regular,reordered}/`.
+  `.analysis/enemy-movement-control/check.py` layers changed objects over
   the accepted checkpoints. A bare base `build-whole.py --link-only` does
   not apply those layers. If caches are absent, build a fresh normal object
   set under the caps. The current Clang PE/map is in `build/modern-win32/`.
