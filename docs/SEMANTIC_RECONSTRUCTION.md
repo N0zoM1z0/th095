@@ -246,11 +246,11 @@ through normal-object comparisons and actual Win32 owner/D3DX execution with
 typed SDK API bindings. This does not accept a graphics driver or native parent;
 see [the ownership and oracle boundary](GAMEPLAY_VIEWPORT.md).
 
-Background camera publication and viewport methods also share that parent and
+Background camera publication and viewport methods share that parent and
 element in both profiles. Independent normal-target comparisons cover both
-changed methods, and actual stage streams feed the canonical fields into D3DX.
-The stage interpreter's normal extent and other selected bodies remain open;
-see [the camera and profile boundary](BACKGROUND_VIEWPORT.md).
+methods and all 5,229 bytes and 117 relocations of the stage interpreter.
+Actual stage streams feed the canonical fields into D3DX. See
+[the camera and stage evidence](BACKGROUND_VIEWPORT.md#actual-normal-win32-oracle).
 
 AnmDrawCore also consumes the canonical active configuration and fixed camera
 in both products. Its eighteen exact/normal comparisons and unchanged normal
