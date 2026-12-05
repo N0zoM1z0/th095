@@ -31,7 +31,7 @@ struct AnmLoaded;
 struct DummyMidiTimer;
 struct Float3;
 class MidiOutput;
-struct FrontEndControllerView;
+struct FrontEndController;
 struct PhotoGameTask;
 
 // Canonical declaration for the target Win32 0x7BC Supervisor used by Main,
@@ -101,7 +101,7 @@ struct Supervisor
     i32 versionDataSize;                             // +0x774
     u8 *versionData;                                 // +0x778
     u8 unknown77c[4];
-    FrontEndControllerView *frontEndController;      // +0x780
+    FrontEndController *frontEndController;      // +0x780
     PhotoGameTask *photoGameTask;                // +0x784
     u32 fpsFrameCount;                               // +0x788
     f64 lagNumerator;                                // +0x78c

@@ -21595,3 +21595,26 @@ preserve code and writable data and resolve all 13 typed ECL calls.
 Retail and both links agree on 28 loader/lifetime cases, including
 failure teardown, zero and populated tables, negative subroutine IDs
 and both interpreter results. Evidence is in `.analysis/ecl-script-owner/`.
+
+### SEM-572 — name TitleTaskInf and type its published pointer
+
+`FrontEndController` is the 0x6514-byte TitleTaskInf allocation retained by
+Supervisor at `+0x780`. The separate slot `g_ActiveMenuController` at
+`0x004CA2F4` is borrowed. Attested xrefs show that only the constructor
+publishes `this` and only the destructor clears it. The title worker, menu
+helpers and GameTask all borrow that same controller; none replaces it with a
+pause object. Those readers no longer cast a `void *`. The entry field at
+`+0x6124` and the factory now share `FrontEndEntryMode` for title, Scene Select
+and Replay Browser. The resource initializer returns `ZunResult`, not a Chain
+result. The callback results and the normal pending-load gate are unchanged.
+
+All 607 exact units in the 69-source include closure pass, with six
+private-label changes checked against their original destinations. The
+breadth comes from the forward declarations in `Main.hpp` and
+`SupervisorRuntime.hpp`; unrelated objects were reused. Both normal link
+orders preserve executable code and writable data. Each resolves all ten
+publication references and 61 owner call and callback operands. Retail and
+both links agree on all three factory modes, initializer success and all
+three early failures, Chain registration and forwarding, worker completion,
+and clearing the publication after both Chain elements have been cut.
+Evidence is in `.analysis/front-end-owner/`.

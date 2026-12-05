@@ -106,14 +106,14 @@ static __forceinline void FrontEndDrainQueueValue(ScenePreviewDataQueue *queue)
 }
 
 static __forceinline void FrontEndCreateSceneVm(
-    FrontEndControllerView *controller,
+    FrontEndController *controller,
     i32 scriptIndex)
 {
     controller->vmIds[scriptIndex] =
         FRONT_END_ANM_LOADED(controller->sceneAnm)->CreateVm(scriptIndex, 7);
 }
 
-ChainCallbackResult FrontEndControllerView::Update()
+ChainCallbackResult FrontEndController::Update()
 {
     FrontEndUpdateLocals locals;
 
@@ -399,7 +399,7 @@ ChainCallbackResult FrontEndControllerView::Update()
     return CHAIN_CALLBACK_RESULT_CONTINUE;
 }
 
-void FrontEndControllerView::CloseMainMenu()
+void FrontEndController::CloseMainMenu()
 {
     this->vmIds.SetInterrupt(0, 1);
     this->vmIds.SetInterrupt(1, 1);
@@ -423,7 +423,7 @@ void FrontEndControllerView::CloseMainMenu()
     this->vmIds.SetInterrupt(16, 1);
 }
 
-void FrontEndControllerView::UpdateMainMenuSelection()
+void FrontEndController::UpdateMainMenuSelection()
 {
     FRONT_END_ANM_MANAGER->SetInterrupt(this->vmIds.values[0], (this->GetSelectedGroup() != 0) + 2);
     FRONT_END_ANM_MANAGER->SetInterrupt(this->vmIds.values[6], (this->GetSelectedGroup() != 0) + 2);
@@ -445,7 +445,7 @@ void FrontEndControllerView::UpdateMainMenuSelection()
     FRONT_END_ANM_MANAGER->SetInterrupt(this->vmIds.values[17], (this->GetSelectedGroup() != 5) + 2);
 }
 
-ChainCallbackResult FrontEndControllerView::UpdateMainMenu()
+ChainCallbackResult FrontEndController::UpdateMainMenu()
 {
     MainMenuVmPositions positions;
 

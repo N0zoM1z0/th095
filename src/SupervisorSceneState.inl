@@ -37,7 +37,7 @@ i32 Supervisor::UpdateSceneState()
         case 0:
             this->requestedSceneState = SUPERVISOR_STATE_FRONT_END;
             this->frontEndController =
-                FrontEndControllerView::Create(FRONT_END_ENTRY_MAIN_MENU);
+                FrontEndController::Create(FRONT_END_ENTRY_MAIN_MENU);
             if (this->frontEndController == NULL)
             {
                 goto failure;
@@ -83,7 +83,7 @@ i32 Supervisor::UpdateSceneState()
                 this->photoGameTask->Destroy();
                 this->photoGameTask = NULL;
                 this->frontEndController =
-                    FrontEndControllerView::Create(
+                    FrontEndController::Create(
                         locals.replayMode != REPLAY_MANAGER_RECORD
                             ? FRONT_END_ENTRY_REPLAY_BROWSER : FRONT_END_ENTRY_SCENE_SELECT);
                 if (this->frontEndController == NULL)

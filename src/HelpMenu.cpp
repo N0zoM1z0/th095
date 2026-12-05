@@ -11,13 +11,13 @@
 namespace th095
 {
 
-static __forceinline void HelpMenuCreateVmAt(FrontEndControllerView *view, i32 scriptIndex)
+static __forceinline void HelpMenuCreateVmAt(FrontEndController *view, i32 scriptIndex)
 {
     view->vmIds[scriptIndex] =
         FRONT_END_ANM_LOADED(view->sceneAnm)->CreateVm(scriptIndex, 7);
 }
 
-static __forceinline void HelpMenuFreeAnmData(FrontEndControllerView *view)
+static __forceinline void HelpMenuFreeAnmData(FrontEndController *view)
 {
     u8 *data = view->helpAnmData;
     free(data);
@@ -37,8 +37,7 @@ static __forceinline u16 IsHelpMenuInputPressed(u16 buttons)
 
 void __fastcall LoadHelpAnm(void *unused)
 {
-    FrontEndControllerView *helpMenu =
-        static_cast<FrontEndControllerView *>(g_ActiveMenuController);
+    FrontEndController *helpMenu = g_ActiveMenuController;
 
     helpMenu->helpAnmData = FileSystem::OpenFile(
         helpMenu->helpAnmPath, &helpMenu->helpAnmSize, FALSE);
@@ -47,7 +46,7 @@ void __fastcall LoadHelpAnm(void *unused)
     WriteWorkerSignal(g_Supervisor.replayScanWorker.exitSignal, 1);
 }
 
-i32 FrontEndControllerView::UpdateHelpMenu()
+i32 FrontEndController::UpdateHelpMenu()
 {
     switch (this->state)
     {

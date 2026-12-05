@@ -54,7 +54,7 @@ static __forceinline void RefreshSelectionQueuePush(
 #define refreshUnlockGroup soundIndexLocal01
 #define refreshLockedGroup jLocal00
 #define refreshStateGroup preloadBufferLocal03
-void FrontEndControllerView::RefreshSceneSelection(i32)
+void FrontEndController::RefreshSceneSelection(i32)
 {
     i8 refreshDisplayState;
     i32 refreshSelectedGroup;
@@ -204,7 +204,7 @@ void FrontEndControllerView::RefreshSceneSelection(i32)
                 : " ");                                                                 \
     }
 
-void FrontEndControllerView::BuildScenePreviewText()
+void FrontEndController::BuildScenePreviewText()
 {
     if (this->previewTimer == 0)
     {
@@ -232,7 +232,7 @@ void FrontEndControllerView::BuildScenePreviewText()
 #undef PREVIEW_TEXT_VM
 #undef DRAW_SCENE_PREVIEW_TEXT
 
-char *FrontEndControllerView::ResolveSceneText(
+char *FrontEndController::ResolveSceneText(
     SceneEncodedText encodedText,
     i32 column, i32 argument1, i32 argument2)
 {

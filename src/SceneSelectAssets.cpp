@@ -17,7 +17,7 @@ struct SceneSelectionAssetLoadLocals
     u8 *primaryData;
     i32 i;
     char facePath[256];
-    FrontEndControllerView *view;
+    FrontEndController *view;
     i32 queueValue;
 };
 
@@ -125,8 +125,7 @@ static __forceinline void SceneSelectionFinishPhase()
 void __fastcall LoadSceneSelectionAssets(void *threadParameter)
 {
     SceneSelectionAssetLoadLocals locals;
-    locals.view =
-        static_cast<FrontEndControllerView *>(g_ActiveMenuController);
+    locals.view = g_ActiveMenuController;
 
     while (true)
     {

@@ -37,7 +37,7 @@ struct AnmVm;
 struct AnmManager;
 struct AnmLoaded;
 struct Float3;
-struct FrontEndControllerView;
+struct FrontEndController;
 struct PhotoGameTask;
 struct DummyMidiTimer;
 

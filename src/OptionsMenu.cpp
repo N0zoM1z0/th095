@@ -26,31 +26,31 @@ inline u16 IsOptionsMenuInputPressed(u16 buttons)
                  ((g_ControllerInputSlots[0].repeat & buttons) != 0));
 }
 
-static __forceinline void OptionsCreateFixedVm(FrontEndControllerView *menu, i32 scriptIndex)
+static __forceinline void OptionsCreateFixedVm(FrontEndController *menu, i32 scriptIndex)
 {
     menu->vmIds[scriptIndex] = FRONT_END_ANM_LOADED(menu->sceneAnm)->CreateVm(scriptIndex, 7);
 }
 
 static __forceinline void OptionsCreateInitialVm(
-    FrontEndControllerView *menu, i32 scriptIndex)
+    FrontEndController *menu, i32 scriptIndex)
 {
     menu->vmIds[scriptIndex] = FRONT_END_ANM_LOADED(menu->sceneAnm)->CreateVm(scriptIndex, 7);
 }
 
 
-static __forceinline AnmVm *FindOptionsVm(FrontEndControllerView *menu, i32 index)
+static __forceinline AnmVm *FindOptionsVm(FrontEndController *menu, i32 index)
 {
     // The Scene Select call boundary keeps the POD handle for VC7.1.
     // GetVm still returns the real AnmVm; the menu does not own its storage.
     return FRONT_END_ANM_MANAGER->GetVm(menu->vmIds[index]);
 }
 
-__forceinline void FrontEndControllerView::SetOptionDigitSprite(i32 vmIndex, i32 digit)
+__forceinline void FrontEndController::SetOptionDigitSprite(i32 vmIndex, i32 digit)
 {
     this->sceneAnm->SetSprite(FindOptionsVm(this, vmIndex), digit + 0x66);
 }
 
-__forceinline void FrontEndControllerView::UpdateButton00Sprites()
+__forceinline void FrontEndController::UpdateButton00Sprites()
 {
     struct ButtonDigitLocals
     {
@@ -63,7 +63,7 @@ __forceinline void FrontEndControllerView::UpdateButton00Sprites()
     this->sceneAnm->SetSprite(FindOptionsVm(this, 0x75), digits.onesSprite);
 }
 
-__forceinline void FrontEndControllerView::UpdateButton02Sprites()
+__forceinline void FrontEndController::UpdateButton02Sprites()
 {
     struct ButtonDigitLocals
     {
@@ -76,7 +76,7 @@ __forceinline void FrontEndControllerView::UpdateButton02Sprites()
     this->sceneAnm->SetSprite(FindOptionsVm(this, 0x73), digits.onesSprite);
 }
 
-__forceinline void FrontEndControllerView::UpdateButton06Sprites()
+__forceinline void FrontEndController::UpdateButton06Sprites()
 {
     struct ButtonDigitLocals
     {
@@ -89,7 +89,7 @@ __forceinline void FrontEndControllerView::UpdateButton06Sprites()
     this->sceneAnm->SetSprite(FindOptionsVm(this, 0x77), digits.onesSprite);
 }
 
-__forceinline void FrontEndControllerView::UpdateBgmVolumeSprites(i32 value)
+__forceinline void FrontEndController::UpdateBgmVolumeSprites(i32 value)
 {
     if (value >= 100)
     {
@@ -112,7 +112,7 @@ __forceinline void FrontEndControllerView::UpdateBgmVolumeSprites(i32 value)
     this->SetOptionDigitSprite(0x7c, value % 10);
 }
 
-__forceinline void FrontEndControllerView::UpdateSfxVolumeSprites(i32 value)
+__forceinline void FrontEndController::UpdateSfxVolumeSprites(i32 value)
 {
     if (value >= 100)
     {
@@ -135,7 +135,7 @@ __forceinline void FrontEndControllerView::UpdateSfxVolumeSprites(i32 value)
     this->SetOptionDigitSprite(0x80, value % 10);
 }
 
-__forceinline void FrontEndControllerView::UpdateWindowModeSprites()
+__forceinline void FrontEndController::UpdateWindowModeSprites()
 {
     if (g_Supervisor.config.windowed == 0)
     {
@@ -149,7 +149,7 @@ __forceinline void FrontEndControllerView::UpdateWindowModeSprites()
     }
 }
 
-__forceinline void FrontEndControllerView::UpdateOptionsSelectionSprites()
+__forceinline void FrontEndController::UpdateOptionsSelectionSprites()
 {
     this->vmIds.SetInterrupt(0x6b, (this->groupCursor.GetCurrent() != OPTIONS_MENU_ITEM_BUTTON02_BINDING) + 2);
     this->vmIds.SetInterrupt(0x6c, (this->groupCursor.GetCurrent() != OPTIONS_MENU_ITEM_BUTTON00_BINDING) + 2);
@@ -176,7 +176,7 @@ __forceinline void FrontEndControllerView::UpdateOptionsSelectionSprites()
     this->vmIds.SetInterrupt(0x81, (this->groupCursor.GetCurrent() != OPTIONS_MENU_ITEM_SFX_VOLUME) + 2);
 }
 
-ChainCallbackResult FrontEndControllerView::UpdateOptionsMenu()
+ChainCallbackResult FrontEndController::UpdateOptionsMenu()
 {
     struct ShallowOptionLocals
     {

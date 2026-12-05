@@ -18,10 +18,10 @@
 namespace th095
 {
 
-ChainCallbackResult __fastcall FrontEndControllerView::OnUpdate(void *argument)
+ChainCallbackResult __fastcall FrontEndController::OnUpdate(void *argument)
 {
-    APPLY_TITLE_LOAD_GATE(static_cast<const FrontEndControllerView *>(argument))
-    return static_cast<FrontEndControllerView *>(argument)->Update();
+    APPLY_TITLE_LOAD_GATE(static_cast<const FrontEndController *>(argument))
+    return static_cast<FrontEndController *>(argument)->Update();
 }
 
 } // namespace th095
@@ -62,7 +62,7 @@ static __forceinline i32 FrontEndDrawSnapshot(i32 value)
 #define totalScore preloadBufferLocal03
 #define i bufferLocal04
 static __forceinline void FrontEndDrawSceneSummary(
-    FrontEndControllerView *view)
+    FrontEndController *view)
 {
     Float3 totalScorePosition;
     Float3 capturedPosition;
@@ -153,7 +153,7 @@ static __forceinline void FrontEndDrawSceneSummary(
 #define userId averagedPanLocal12
 #define levelText iLocal11
 #define position commandCursorLocal02
-ChainCallbackResult FrontEndControllerView::Draw()
+ChainCallbackResult FrontEndController::Draw()
 {
     switch (this->requestedState)
     {
@@ -263,9 +263,9 @@ ChainCallbackResult FrontEndControllerView::Draw()
 #undef levelText
 #undef position
 
-ChainCallbackResult __fastcall FrontEndControllerView::OnDraw(void *controller)
+ChainCallbackResult __fastcall FrontEndController::OnDraw(void *controller)
 {
-    return static_cast<FrontEndControllerView *>(controller)->Draw();
+    return static_cast<FrontEndController *>(controller)->Draw();
 }
 
 #undef LocalTimeFromStoredTimestamp

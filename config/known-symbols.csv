@@ -53,15 +53,15 @@ address,name,module,confidence,evidence
 0x00441DC0,th095::AnmManager::AnmManager,AnmManager,exact,Canonical anm-manager-constructor VC7.1 comparison with 88 relocations
 0x004421B0,th095::AnmManager::~AnmManager,AnmManager,exact,Canonical anm-manager-destructor VC7.1 comparison with 8 relocations
 0x0041BB00,th095::ReplayScanWorker::RequestExit,ReplayScanWorker,exact,Canonical replay-scan-worker-request-exit VC7.1 comparison
-0x0044DCA0,th095::FrontEndControllerView::UpdateReplayBrowser,ReplayBrowser,exact,Canonical exact 2054-byte replay-browser update with 77 relocations
+0x0044DCA0,th095::FrontEndController::UpdateReplayBrowser,ReplayBrowser,exact,Canonical exact 2054-byte replay-browser update with 77 relocations
 0x00450C30,th095::LoadReplayBrowserEntries,ReplayBrowser,high,Complete built-in and user replay enumeration callback
-0x00450E20,th095::FrontEndControllerView::LoadReplaySlot,ReplayBrowser,exact,Canonical replay-browser-load-slot VC7.1 comparison with 19 relocations
+0x00450E20,th095::FrontEndController::LoadReplaySlot,ReplayBrowser,exact,Canonical replay-browser-load-slot VC7.1 comparison with 19 relocations
 0x0041BAE0,th095::ReplayScanWorker::~ReplayScanWorker,ReplayScanWorker,exact,Canonical replay-scan-worker destructor VC7.1 comparison
 0x0041BB20,th095::ReplayScanWorker::Stop,ReplayScanWorker,exact,Canonical replay-scan-worker stop VC7.1 comparison with three relocations
 0x0041BBA0,th095::ReplayScanWorker::Start,ReplayScanWorker,exact,Canonical replay-scan-worker start VC7.1 comparison with two relocations
 0x004255B0,th095::Supervisor::StartReplayScan,Supervisor,exact,Canonical Supervisor replay-scan launch VC7.1 comparison with five relocations
 0x00425640,th095::Supervisor::StopReplayScan,Supervisor,exact,Canonical Supervisor replay-scan stop VC7.1 comparison
-0x0044E4B0,th095::FrontEndControllerView::UpdateOptionsMenu,OptionsMenu,exact,Canonical 10103-byte options/key-configuration state machine with 372 replayed relocations
+0x0044E4B0,th095::FrontEndController::UpdateOptionsMenu,OptionsMenu,exact,Canonical 10103-byte options/key-configuration state machine with 372 replayed relocations
 0x004193A0,th095::Controller::GetJoystickCaps,Controller,exact,Canonical controller-get-joystick-caps VC7.1 comparison with seven relocations
 0x00419410,th095::Controller::GetControllerInput,Controller,exact,Canonical controller-get-controller-input VC7.1 comparison with 37 relocations
 0x00419820,th095::Controller::SetButtonFromDirectInputJoystate,Controller,exact,Canonical relocation-free DirectInput button mapper comparison
@@ -74,19 +74,19 @@ address,name,module,confidence,evidence
 0x0041A960,th095::FileSystem::OpenFile,FileSystem,exact,Canonical file-system-open-file VC7.1 comparison with 37 relocations
 0x0041ABA0,th095::FileSystem::CheckIfFileAlreadyExists,FileSystem,exact,Canonical file-system-check-exists VC7.1 comparison with 14 relocations
 0x00450F60,th095::SceneValueQueue::Pop,SceneSelect,high,Complete shared sixteen-entry queue pop with a two-byte callee-saved-register residual
-0x00450FC0,th095::FrontEndControllerView::UpdateMusicRoom,MusicRoom,exact,Canonical exact 2872-byte Music Room update/parser with 76 relocations
+0x00450FC0,th095::FrontEndController::UpdateMusicRoom,MusicRoom,exact,Canonical exact 2872-byte Music Room update/parser with 76 relocations
 0x00451B00,th095::SkipMusicCommentLine,MusicRoom,exact,Canonical relocation-free music-room-skip-comment-line comparison
 0x00451B90,th095::ReadMusicCommentLine,MusicRoom,exact,Canonical relocation-free music-room-read-comment-line comparison
-0x00451C80,th095::FrontEndControllerView::UpdateHelpMenu,HelpMenu,exact,Canonical exact 2358-byte Help update; 2378-byte compare extent includes five-entry switch table
+0x00451C80,th095::FrontEndController::UpdateHelpMenu,HelpMenu,exact,Canonical exact 2358-byte Help update; 2378-byte compare extent includes five-entry switch table
 0x004525D0,th095::LoadHelpAnm,HelpMenu,exact,Canonical help-menu-load-anm comparison with four relocations
-0x00445E40,th095::FrontEndControllerView::OnUpdate,FrontEndController,exact,Canonical ownership wrapper targeting the shared update state machine
-0x00445E60,th095::FrontEndControllerView::OnDraw,FrontEndController,exact,Canonical ownership wrapper targeting the shared draw path
-0x00445E80,th095::FrontEndControllerView::Update,FrontEndController,high,Shared front-end dispatcher identified by exact wrapper and complete target call graph
-0x00446A50,th095::FrontEndControllerView::UpdateMainMenu,FrontEndController,exact,Shared-controller state 1 target with title-menu transitions and six-row VM setup
-0x00447750,th095::FrontEndControllerView::CloseMainMenu,FrontEndController,exact,Canonical twenty-VM main-menu close interrupt sequence
-0x004479E0,th095::FrontEndControllerView::UpdateMainMenuSelection,FrontEndController,exact,Canonical eighteen-VM main-menu selection interrupt sequence
-0x00447D00,th095::FrontEndControllerView::UpdateSceneSelect,SceneSelect,high,Shared-controller state 2 target and root of the TH095 scene-selection cluster
-0x00452630,th095::FrontEndControllerView::Draw,FrontEndController,high,Complete scene-result and replay-browser text renderer with exact 19-call topology
+0x00445E40,th095::FrontEndController::OnUpdate,FrontEndController,exact,Canonical ownership wrapper targeting the shared update state machine
+0x00445E60,th095::FrontEndController::OnDraw,FrontEndController,exact,Canonical ownership wrapper targeting the shared draw path
+0x00445E80,th095::FrontEndController::Update,FrontEndController,high,Shared front-end dispatcher identified by exact wrapper and complete target call graph
+0x00446A50,th095::FrontEndController::UpdateMainMenu,FrontEndController,exact,Shared-controller state 1 target with title-menu transitions and six-row VM setup
+0x00447750,th095::FrontEndController::CloseMainMenu,FrontEndController,exact,Canonical twenty-VM main-menu close interrupt sequence
+0x004479E0,th095::FrontEndController::UpdateMainMenuSelection,FrontEndController,exact,Canonical eighteen-VM main-menu selection interrupt sequence
+0x00447D00,th095::FrontEndController::UpdateSceneSelect,SceneSelect,high,Shared-controller state 2 target and root of the TH095 scene-selection cluster
+0x00452630,th095::FrontEndController::Draw,FrontEndController,high,Complete scene-result and replay-browser text renderer with exact 19-call topology
 0x004362A0,th095::ResultSaveDataView::LoadScenePreviewTexture,SceneSelect,high,Target-local selected-scene thumbnail upload into an ANM texture
 0x00442B90,th095::AnmManager::LoadTexture,AnmTexture,exact,Canonical file-or-embedded texture upload with seven relocations
 0x00442CA0,th095::AnmManager::LoadTextureRegion,AnmTexture,exact,Canonical 354-byte partial texture upload with seven relocations
@@ -174,14 +174,14 @@ address,name,module,confidence,evidence
 0x00444AB0,th095::AnmManager::DrawLayer7,AnmManager,exact,Canonical 33-byte viewport-selecting layer callback with three relocations
 0x00444AE0,th095::AnmManager::DrawLayer8,AnmManager,exact,Canonical 33-byte viewport-selecting layer callback with three relocations
 0x00444B10,th095::AnmManager::UpdateVms,AnmManager,exact,Exact 358-byte nine-layer VM execution deletion and draw-list rebuild; target OR accumulator reproduced by bounded inline helper
-0x00445440,th095::FrontEndControllerView::FrontEndControllerView,FrontEndController,exact,Canonical full-size construction of timers cursors queues and singleton state
-0x004456F0,th095::FrontEndControllerView::Initialize,FrontEndController,exact,Canonical title ANM mission-message sound and photo-resource initialization
-0x00445980,th095::FrontEndControllerView::LoadThread,FrontEndController,exact,Canonical capture-aware asynchronous front-end loader
-0x00445A50,th095::FrontEndControllerView::LoadResources,FrontEndController,exact,Canonical ordered TH095 photo resource preload chain
-0x00445AA0,th095::FrontEndControllerView::~FrontEndControllerView,FrontEndController,high,Complete front-end replay chain message queue and preview-data cleanup
+0x00445440,th095::FrontEndController::FrontEndController,FrontEndController,exact,Canonical full-size construction of timers cursors queues and singleton state
+0x004456F0,th095::FrontEndController::Initialize,FrontEndController,exact,Canonical title ANM mission-message sound and photo-resource initialization
+0x00445980,th095::FrontEndController::LoadThread,FrontEndController,exact,Canonical capture-aware asynchronous front-end loader
+0x00445A50,th095::FrontEndController::LoadResources,FrontEndController,exact,Canonical ordered TH095 photo resource preload chain
+0x00445AA0,th095::FrontEndController::~FrontEndController,FrontEndController,high,Complete front-end replay chain message queue and preview-data cleanup
 0x00445CA0,th095::ReleaseFrontEndAnms,FrontEndController,exact,Canonical title ANM slot release helper
-0x00445CC0,th095::FrontEndControllerView::Create,FrontEndController,exact,Canonical controller allocation chain registration and worker startup
-0x00445DE0,th095::FrontEndControllerView::Destroy,FrontEndController,exact,Canonical front-end deleting wrapper
+0x00445CC0,th095::FrontEndController::Create,FrontEndController,exact,Canonical controller allocation chain registration and worker startup
+0x00445DE0,th095::FrontEndController::Destroy,FrontEndController,exact,Canonical front-end deleting wrapper
 0x0043EA20,th095::AnmManager::SetRenderStateForVm3D,AnmManager,exact,Canonical blend color-mixing and texture-factor state helper
 0x0043EC20,th095::AnmManager::SetRenderStateForVm,AnmManager,exact,Canonical two-dimensional blend-state helper
 0x0043ECD0,th095::AnmManager::DrawInner,AnmManager,high,Complete seven-caller screen-space quad culling and batching hub

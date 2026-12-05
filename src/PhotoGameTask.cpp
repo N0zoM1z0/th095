@@ -49,8 +49,8 @@ typedef char PhotoGameTaskDrawHudAlphaAt44[
 
 struct PhotoGameTaskUpdateLocals
 {
-    FrontEndControllerView *activeFrontEnd;
-    FrontEndControllerView *shutdownFrontEnd;
+    FrontEndController *activeFrontEnd;
+    FrontEndController *shutdownFrontEnd;
     i32 previousSecond;
     i32 j;
     i32 i;
@@ -87,7 +87,7 @@ ChainCallbackResult PhotoGameTask::Update()
         g_Supervisor.requestedSceneState = SUPERVISOR_STATE_ERROR;
         if (g_ActiveMenuController != NULL)
         {
-            locals.shutdownFrontEnd = static_cast<FrontEndControllerView *>(g_ActiveMenuController);
+            locals.shutdownFrontEnd = g_ActiveMenuController;
             locals.shutdownFrontEnd->transitionReady = 1;
         }
         return CHAIN_CALLBACK_RESULT_CONTINUE;
@@ -102,7 +102,7 @@ ChainCallbackResult PhotoGameTask::Update()
     g_Supervisor.StopReplayScan();
     if (g_ActiveMenuController != NULL)
     {
-        locals.activeFrontEnd = static_cast<FrontEndControllerView *>(g_ActiveMenuController);
+        locals.activeFrontEnd = g_ActiveMenuController;
         locals.activeFrontEnd->transitionReady = 1;
         return CHAIN_CALLBACK_RESULT_CONTINUE;
     }

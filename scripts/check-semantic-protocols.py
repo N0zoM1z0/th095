@@ -2270,8 +2270,8 @@ def check_scene_select_front_end_prefix_owner(
     for marker in (
         "ZunTimer stateTimer;", "ZunTimer animationTimer;",
         "AnmLoaded *transitionAnm;", "ResultScreenReplayCursor secondaryCursor;",
-        "offsetof(FrontEndControllerView, transitionAnm) == 0x04",
-        "offsetof(FrontEndControllerView, secondaryCursor) == 0xf8",
+        "offsetof(FrontEndController, transitionAnm) == 0x04",
+        "offsetof(FrontEndController, secondaryCursor) == 0xf8",
     ):
         if marker not in owner:
             fail(f"Front-end controller lost shared Scene Select field: {marker}")
@@ -2378,10 +2378,10 @@ def check_front_end_transition_vm_owner(owner_text: str | None = None) -> None:
     table = source_without_comments((SRC / "SceneMenuVmIds.hpp").read_text(encoding="utf-8"))
     for marker in (
         "SceneAnmVmIdArray vmIds;", "SceneAnmVmId previewTextVmIds[3];",
-        "SceneAnmVmId transitionVm;", "offsetof(FrontEndControllerView, vmIds) == 0xbf4",
-        "offsetof(FrontEndControllerView, ownedMissionMessageData)",
-        "offsetof(FrontEndControllerView, previewTextVmIds) == 0xe94",
-        "offsetof(FrontEndControllerView, transitionVm) == 0x6100",
+        "SceneAnmVmId transitionVm;", "offsetof(FrontEndController, vmIds) == 0xbf4",
+        "offsetof(FrontEndController, ownedMissionMessageData)",
+        "offsetof(FrontEndController, previewTextVmIds) == 0xe94",
+        "offsetof(FrontEndController, transitionVm) == 0x6100",
     ):
         if marker not in header:
             fail(f"FrontEnd controller lost menu VM storage: {marker}")
@@ -2541,7 +2541,7 @@ def check_front_end_flags_owner(
         fail("FrontEnd coordinator lost its named load-failure consumer")
     if "this->titleLoadFailed" in controller or "unknownFlags2" in controller:
         fail("FrontEnd coordinator restored its selected local bitfield")
-    if "offsetof(FrontEndControllerView, flagBits) == 0x6120" not in owner:
+    if "offsetof(FrontEndController, flagBits) == 0x6120" not in owner:
         fail("FrontEnd coordinator lost its flag-word offset assertion")
 
     consumers = {
@@ -2561,7 +2561,7 @@ def check_front_end_flags_owner(
     for name, markers in consumers.items():
         body = source_without_comments((SRC / name).read_text(encoding="utf-8"))
         owner = body
-        if name == "SceneSelectAssets.cpp" and "FrontEndControllerView *view;" not in body:
+        if name == "SceneSelectAssets.cpp" and "FrontEndController *view;" not in body:
             fail("asset worker lost its actual controller receiver")
         if '#include "FrontEndController.hpp"' in body:
             owner = (SRC / "FrontEndController.hpp").read_text(encoding="utf-8")
@@ -2607,7 +2607,7 @@ def check_front_end_scene_queue_owner(controller_text: str | None = None) -> Non
     if actual != expected:
         fail("FrontEnd controller lost the ordered nine-queue layout")
     for field, offset in (*queue_fields, ("stateHistory", "63b0"), ("pendingTextures", "63cc")):
-        if f"offsetof(FrontEndControllerView, {field}) == 0x{offset}" not in owner:
+        if f"offsetof(FrontEndController, {field}) == 0x{offset}" not in owner:
             fail(f"FrontEnd controller lost the {field} offset assertion")
     if "SceneStateHistory stateHistory;" not in owner:
         fail("FrontEnd controller lost its post-queue history")
@@ -3163,7 +3163,7 @@ def check_scene_asset_wait_protocol(cancel_text: str | None = None) -> None:
     if re.sub(r"\s+", "", wait) != re.sub(r"\s+", "", expected_wait):
         fail("preview wait changed queue/sleep/cancellation order")
     body = source_without_comments((SRC / "SceneSelectAssets.cpp").read_text(encoding="utf-8"))
-    if "FrontEndControllerView *view;" not in body:
+    if "FrontEndController *view;" not in body:
         fail("asset worker lost its controller owner")
     if "return g_Supervisor.flags.receivedCloseMsg;" not in body:
         fail("asset worker lost the typed Supervisor close flag")
@@ -3198,9 +3198,9 @@ def check_front_end_pending_texture_owner(header_text: str | None = None) -> Non
         fail("FrontEnd controller lost its target pointer-layout evidence")
     body = source_without_comments((SRC / "SceneSelectAssets.cpp").read_text(encoding="utf-8"))
     owner = (SRC / "FrontEndController.hpp").read_text(encoding="utf-8")
-    if "FrontEndControllerView *view;" not in body:
+    if "FrontEndController *view;" not in body:
         fail("asset worker lost its actual pending-data receiver")
-    if "offsetof(FrontEndControllerView, pendingTextures) == 0x63cc" not in owner:
+    if "offsetof(FrontEndController, pendingTextures) == 0x63cc" not in owner:
         fail("asset worker lost its controller/pending-data layout evidence")
     if re.search(r"reinterpret_cast<i32>\s*\(\s*FileSystem::OpenFile", body):
         fail("asset worker restored pointer truncation at pending publication")

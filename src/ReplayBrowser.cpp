@@ -17,7 +17,7 @@ namespace th095
 // Target 0x004BDECC remembers the browser cursor.
 DIFFABLE_STATIC(i32, g_ReplayBrowserSelection);
 
-static __forceinline void ReplayBrowserCreateVmAt(FrontEndControllerView *view, i32 index)
+static __forceinline void ReplayBrowserCreateVmAt(FrontEndController *view, i32 index)
 {
     view->vmIds[index] = FRONT_END_ANM_LOADED(view->sceneAnm)->CreateVm(index, 7);
 }
@@ -27,7 +27,7 @@ struct ReplayBrowserLoadLocals
     i32 scanFinished1;
     i32 i;
     char path[MAX_PATH];
-    FrontEndControllerView *browser;
+    FrontEndController *browser;
     WIN32_FIND_DATAA findData;
     i32 slot;
     HANDLE findHandle;
@@ -51,7 +51,7 @@ inline u16 IsReplayBrowserMenuInputPressed(u16 buttons)
                  ((g_ControllerInputSlots[0].repeat & buttons) != 0));
 }
 
-ChainCallbackResult FrontEndControllerView::UpdateReplayBrowser()
+ChainCallbackResult FrontEndController::UpdateReplayBrowser()
 {
     i32 i;
     i32 replayIndex;
@@ -183,7 +183,7 @@ ChainCallbackResult FrontEndControllerView::UpdateReplayBrowser()
     return CHAIN_CALLBACK_RESULT_CONTINUE;
 }
 
-ZunResult FrontEndControllerView::LoadReplaySlot(i32 slot, char *path)
+ZunResult FrontEndController::LoadReplaySlot(i32 slot, char *path)
 {
     g_Supervisor.EnterCriticalSectionWrapper(4);
     g_Supervisor.criticalSectionLockCounts[4]++;
@@ -211,8 +211,7 @@ void __fastcall LoadReplayBrowserEntries(void *)
     i32 scanFinished2;
     ReplayBrowserLoadLocals locals;
 
-    locals.browser =
-        static_cast<FrontEndControllerView *>(g_ActiveMenuController);
+    locals.browser = g_ActiveMenuController;
     for (locals.i = 0; locals.i < 20; locals.i++)
     {
         if (locals.browser->requestedState != FRONT_END_REQUESTED_STATE_REPLAY_BROWSER)

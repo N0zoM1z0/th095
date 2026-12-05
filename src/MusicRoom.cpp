@@ -18,7 +18,7 @@ struct MusicRoomVmIds
 
 typedef char MusicRoomVmIdsLayout[
     (offsetof(MusicRoomVmIds, descriptions) == 0x80 &&
-     sizeof(MusicRoomVmIds) == sizeof(((FrontEndControllerView *)0)->musicVmStorage)) ? 1 : -1];
+     sizeof(MusicRoomVmIds) == sizeof(((FrontEndController *)0)->musicVmStorage)) ? 1 : -1];
 
 static __forceinline i32 MusicRoomTimerAtLeast(ZunTimer *timer, i32 value)
 {
@@ -30,12 +30,12 @@ static __forceinline i32 MusicRoomTimerChangedAndEven(ZunTimer *timer)
     return timer->current != timer->previous && timer->current % 2 == 0;
 }
 
-static __forceinline void MusicRoomCreateVmAt(FrontEndControllerView *view, i32 scriptIndex)
+static __forceinline void MusicRoomCreateVmAt(FrontEndController *view, i32 scriptIndex)
 {
     view->vmIds[scriptIndex] = FRONT_END_ANM_LOADED(view->sceneAnm)->CreateVm(scriptIndex, 7);
 }
 
-static __forceinline void MusicRoomFreeCommentFile(FrontEndControllerView *view)
+static __forceinline void MusicRoomFreeCommentFile(FrontEndController *view)
 {
     char *block = view->musicCommentFile;
     free(block);
@@ -97,7 +97,7 @@ char *__fastcall ReadMusicCommentLine(char *destination, char *cursor,
     return current;
 }
 
-i32 FrontEndControllerView::UpdateMusicRoom()
+i32 FrontEndController::UpdateMusicRoom()
 {
 // The controller allocates these handle slots without running AnmVmId constructors.
 #define musicVms (reinterpret_cast<MusicRoomVmIds *>(&this->musicVmStorage))

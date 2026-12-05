@@ -114,39 +114,39 @@ static __forceinline void SceneSelectQueuePopPhase(Queue *queue)
         SCENE_MENU_VM(view->vmIds[vmIndex])->drawEnabled = 1;  \
     }
 
-static __forceinline void SceneSelectInitialTimerViewPhase(FrontEndControllerView *view)
+static __forceinline void SceneSelectInitialTimerViewPhase(FrontEndController *view)
 {
     u8 compilerStorage[4];
     FrontEndResetTimer(&view->stateTimer);
 }
 
 static __forceinline i32 SceneSelectInitialSelectionGroupPhase(
-    FrontEndControllerView *view)
+    FrontEndController *view)
 {
     u8 compilerStorage[0x10];
     return view->groupCursor.GetCurrent();
 }
 
 static __forceinline i32 SceneSelectPostTransitionGroupPhase(
-    FrontEndControllerView *view)
+    FrontEndController *view)
 {
     u8 compilerStorage[0x10];
     return view->groupCursor.GetCurrent();
 }
 
-static __forceinline void SceneSelectClearPreviewVmPhase(FrontEndControllerView *view)
+static __forceinline void SceneSelectClearPreviewVmPhase(FrontEndController *view)
 {
     SceneAnmVmId clearedVmId = {0};
     view->vmIds.values[0x82] = clearedVmId;
 }
 
 static __forceinline void SceneSelectCreateIndexedVm(
-    FrontEndControllerView *view, i32 vmIndex)
+    FrontEndController *view, i32 vmIndex)
 {
     view->vmIds[vmIndex] = FRONT_END_ANM_LOADED(view->sceneAnm)->CreateVm(vmIndex, 7);
 }
 
-static __forceinline void SceneSelectInitialSceneVmPhase(FrontEndControllerView *view, i32 initialSceneIndex)
+static __forceinline void SceneSelectInitialSceneVmPhase(FrontEndController *view, i32 initialSceneIndex)
 {
     SceneSelectCreateIndexedVm(view, initialSceneIndex * 3 + 0x25);
     SceneSelectCreateIndexedVm(view, initialSceneIndex * 3 + 0x26);
@@ -169,12 +169,12 @@ static __forceinline void SceneSelectInitialSceneVmPhase(FrontEndControllerView 
     }
 }
 
-static __forceinline void SceneSelectInitialVmCreatePhase(FrontEndControllerView *view, i32 initialVmIndex)
+static __forceinline void SceneSelectInitialVmCreatePhase(FrontEndController *view, i32 initialVmIndex)
 {
     SceneSelectCreateIndexedVm(view, 0x4c + initialVmIndex);
 }
 
-static __forceinline void SceneSelectNewGroupSceneVmPhase(FrontEndControllerView *view, i32 newGroupIndex, i32 groupDirection)
+static __forceinline void SceneSelectNewGroupSceneVmPhase(FrontEndController *view, i32 newGroupIndex, i32 groupDirection)
 {
     SceneSelectCreateIndexedVm(view, newGroupIndex * 3 + 0x25);
     SceneSelectCreateIndexedVm(view, newGroupIndex * 3 + 0x26);
@@ -206,7 +206,7 @@ static __forceinline void SceneSelectNewGroupSceneVmPhase(FrontEndControllerView
     }
 }
 
-static __forceinline void SceneSelectCreateVmAt(FrontEndControllerView *view, i32 vmIndex)
+static __forceinline void SceneSelectCreateVmAt(FrontEndController *view, i32 vmIndex)
 {
     view->vmIds[vmIndex] = FRONT_END_ANM_LOADED(view->sceneAnm)->CreateVm(vmIndex, 7);
 }
@@ -230,7 +230,7 @@ static __forceinline i32 SceneSelectDrainedQueueSizePhase(SceneValueQueue *queue
 #define loadedSceneLoadQueue resultDrawBacking096
 #define loadedSceneLoadValue resultDrawBacking092
 static __forceinline void SceneSelectProcessLoadedSceneQueue(
-    FrontEndControllerView *view)
+    FrontEndController *view)
 {
     i32 loadedSceneLoadValue;
     SceneValueQueue *loadedSceneLoadQueue;
@@ -314,7 +314,7 @@ static __forceinline void SceneSelectProcessLoadedSceneQueue(
 #define groupPreviewDataNegativeValue resultDrawBacking123
 #define groupPreviewDataNegativeFreeQueue resultDrawBacking107
 #define groupPreviewDataNegativeFreeValue resultDrawBacking103
-ChainCallbackResult FrontEndControllerView::UpdateSceneSelect()
+ChainCallbackResult FrontEndController::UpdateSceneSelect()
 {
 #define activeSceneCursor                                                   \
     (this->sceneCursors[this->groupCursor.GetCurrent()])
