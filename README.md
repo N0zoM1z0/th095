@@ -157,6 +157,18 @@ Running `scripts/build-whole.py` without a mode cold-compiles and links the
 verified production graph. `--link-only` reuses an existing cold object set;
 all modes remain fail-closed and never create a stubbed or force-linked image.
 
+### Experimental Clang Win32 build
+
+On Linux with Clang/LLD 18, LLVM ar, the i686 MinGW-w64 libraries and the
+pinned SDK used above, run `python3 scripts/build-modern-win32.py` under the
+same resource limits. The output is `build/modern-win32/th095.exe`. After
+an initial build, repeat `--source src/YourFile.cpp` for affected translation
+units to rebuild only those objects, or use `--link-only` to relink.
+
+This MSVC-ABI build uses MSVCR120 and requires the original game assets to
+run. It is a separate runtime check, not a replacement for VC7.1 exact
+replay or a native Linux port.
+
 ## Test-only no-death launcher
 
 For manual endurance testing of the archived 2026-09-10 reconstructed artifact

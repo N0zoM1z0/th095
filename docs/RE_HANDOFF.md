@@ -27,15 +27,19 @@ units and real transitive consumers.
 
 ## Next bounded task
 
-The experimental full Clang 18 i686 MSVC-ABI game linked and reached a
-visible Wine/Xvfb game window. It also passed the retail input, two-device,
-and ANM factory fixtures. See `.analysis/modern-msvc-abi/{build.py,runtime-final.log,wine-title.log}`.
-It uses case-resolved pinned SDK headers, MSVCR120 with the existing MinGW
-startup, and a TU-local width option for the existing polar stores. The
-separate constructor/unwind smoke passed with that CRT. This is still a
-scratch build; make the route reproducible and test a gameplay trace before
-calling it a maintained product. The [Controller template controls](BUILD_MATCHING.md#getinput-canonical-exact-closure)
+`python3 scripts/build-modern-win32.py` reproduces the experimental Clang 18
+MSVC-ABI game as `build/modern-win32/th095.exe`. Its mapped sections match the
+prototype that passed the input/device and ANM factory checks and played all
+2,712 frames of demo0. All ten gameplay fields match retail; the stage timers
+can lead by one tick. See [the modern-build evidence](SEMANTIC_HISTORY.md#modern-win32-build-and-demo0).
+The [Controller template controls](BUILD_MATCHING.md#getinput-canonical-exact-closure)
 still change VC7.1 emission.
+
+Next, close the ANM script completion result. A scratch `AnmScriptResult`
+and explicit `__fastcall` preserve the interpreter, VM lifecycle and bullet
+objects. `INCOMPLETE` includes disabled scripts; only `FINISHED` tells the
+manager and bullet owners to release their entries. See
+`.analysis/anm-script-result/probe.log` before replaying the shared closure.
 
 Both builds now use the shared constructor-free handle for ANM factory results.
 The remaining photo focus-effect alias supplies a caller-owned result slot at

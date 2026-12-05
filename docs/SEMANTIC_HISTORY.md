@@ -22395,3 +22395,18 @@ DirectInput device indices and the ANM factory vectors. A separate Wine/Xvfb
 run observed a live retail-titled game window; it was not a gameplay run.
 Evidence: `.analysis/controller-explicit-fastcall/` and
 `.analysis/modern-msvc-abi/`.
+
+### Modern Win32 build and demo0
+
+`scripts/build-modern-win32.py` builds the experimental Clang 18 i686 game
+with LLD, MSVCR120 and MinGW's GUI startup. The pinned VC7.1 build and exact
+ledgers are unchanged. A fresh object set, link-only pass and single-source
+rebuild produced `build/modern-win32/th095.exe` with the same mapped sections
+as the independently exercised prototype.
+
+Under Wine/Xvfb the prototype released the archive replay after all 2,712
+indices of demo0. Score, XYZ, RNG seed, camera mode and charge, photo index,
+taken count and limit agree with retail at every index. The stage timers
+match or lead by one tick. Both games finish with 52,930 points and six
+photos. Build and fixture logs are in `.analysis/modern-msvc-abi/`; the
+process trace is `build/probes/modern-msvc-abi/demo0/trace.json`.

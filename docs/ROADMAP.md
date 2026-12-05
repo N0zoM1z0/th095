@@ -70,15 +70,13 @@ VC7 comparison, and the playable Windows i386 behavior.
 The [semantic index](SEMANTIC_INDEX.md) tracks component checks for shared
 queues, cursor movement, worker handoffs, and ABI layouts. The native tests
 exercise real shared code, including pointers above 4 GB, but do not build or
-run the whole game. The [handoff](RE_HANDOFF.md) records the current MinGW i686
-bring-up evidence and next compiler issues. There is no maintained modern
-whole-game product yet.
+run the whole game. The experimental [Clang Win32 build](../README.md#experimental-clang-win32-build)
+links the entire game separately from VC7.1. It passed input and factory
+fixtures and completed the first archive demo under Wine. The native
+platform interfaces and modern CI lane remain open.
 
-- [ ] Add a separate modern build product and CI compile lane without changing the
-  pinned VC7.1 comparison path.
-- [ ] First prove a modern 32-bit Windows build when useful. This isolates compiler
-  and runtime-library differences before pointer width and operating system
-  change at the same time.
+- [ ] Add a modern CI compile lane without changing the pinned VC7.1 comparison path.
+- [x] Prove a modern 32-bit Windows build before changing pointer width or platform.
 - [ ] Introduce narrow adapters for window/message-loop handling, input, clocks,
   threads and synchronization, files/directories, dynamic text, rendering, PCM
   audio, streamed BGM, and optional MIDI.
