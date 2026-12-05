@@ -23135,7 +23135,7 @@ camera guard checks the new field name. Rebuilding the same native
 consumer set produced a byte-identical scratch ELF32 image, so the
 archive demo was not repeated. Evidence: `.analysis/photo-capture-slots/`.
 
-## SEM-650 — Name the capture ticks and blank image branch
+### SEM-650 — Name the capture ticks and blank image branch
 
 `PhotoStage::SavePhoto @ 0x0042C450` starts the capture counter at zero.
 `PhotoStage::Update @ 0x0042AD60` publishes `firstCaptureFrame` at the
@@ -23155,3 +23155,23 @@ orders, and Clang Win32. The native probe relink was byte-identical, so
 there was no need to replay its archive demo. Exact replay peaked at
 124,391,424 bytes under the shared CPU and memory caps. Evidence:
 `.analysis/photo-capture-timing/`.
+
+### Scratch native i386 recording and retail playback
+
+The scratch ELF32 build recorded scene 0-0 with seed 53206 and saved a
+new `th95_01.rpy` (2,815 bytes, SHA-256
+`0effdb3ffd359ff5b9efcbe6f0201c05bd0e1a975d0b3660095c05a4719035a4`).
+The record result was state 3, one photo and zero points. Native and
+retail both loaded that exact tape through the Replay Browser, sampled
+all 3,174 input indices, reached result state 7 with the same photo
+count and score, and returned to the browser. In the probe, X11 key
+injection drove the ordinary title, gameplay and result input paths.
+
+Replay metadata and 24 of 26 gameplay fields matched bitwise. The
+remaining fields were viewfinder X (first difference at 761; maximum
+0.00000572 world units) and Y (first at 1093; maximum 0.00003052).
+The stage clock started at index 34 in retail and 35 in native, with at
+most one tick of drift after alignment. Audio was disabled. Native
+recording and playback each peaked under 97 MB in the capped container.
+Evidence: `.analysis/native-i386-compat/record-cross-play.log` and
+`build/probes/native-i386-compat/{record,record-native-play,record-retail-play}/`.

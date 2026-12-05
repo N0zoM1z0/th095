@@ -56,8 +56,10 @@ consumers. Get live coverage from
   native adapter. The [scratch native i386 link](SEMANTIC_HISTORY.md#scratch-native-i386-title-and-archive-demo)
   bridges the six missing symbols, reaches the title and completes archive
   demo 0 with the retail score/photo count. It uses private source overlays
-  for the ANM return convention and screenshot launch. Retain the separate
-  Win32 products; the private native probe is not a production backend.
+  for the ANM return convention and screenshot launch. A [native-recorded tape](SEMANTIC_HISTORY.md#scratch-native-i386-recording-and-retail-playback)
+  also played through results on native and retail; strict camera X/Y
+  parity remains open. Retain the separate Win32 products; the private
+  native probe is not a production backend.
 
 ## Retained local inputs
 
