@@ -6,7 +6,6 @@
 #include "PhotoEnemyManager.hpp"
 #include "PhotoBulletManager.hpp"
 #include "SceneData.hpp"
-#include "AnmVmCreateEmission.hpp"
 #include <stdlib.h>
 #include <string.h>
 
@@ -731,8 +730,7 @@ ChainCallbackResult __fastcall PhotoEnemyManager::OnUpdate(
         {
             if (IsPhotoEnemyAnmVmIdNull(&enemy->photoMarkerVmId))
             {
-                enemy->photoMarkerVmId = TH095_ANM_CREATE_WORLD_VM(
-                    g_PhotoBulletManager->bulletAnm, 0x127, &enemy->worldPosition);
+                enemy->photoMarkerVmId = g_PhotoBulletManager->bulletAnm->CreateVmAtWorld(0x127, &enemy->worldPosition);
             }
             else
             {

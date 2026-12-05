@@ -3,9 +3,9 @@ void Supervisor::SetupLoadingVms(Float3 *position)
 {
     if (this->loadingScreenState == SUPERVISOR_LOADING_SCREEN_INACTIVE)
     {
-        g_SupervisorLoadingVms[0] = this->loadingAnm->CreateVm(0, 7);
-        g_SupervisorLoadingVms[1] = this->loadingAnm->CreateVm(1, 7);
-        g_SupervisorLoadingVms[2] = this->loadingAnm->CreateVm(2, 7);
+        static_cast<AnmVmIdStorage &>(g_SupervisorLoadingVms[0]) = this->loadingAnm->CreateVm(0, 7);
+        static_cast<AnmVmIdStorage &>(g_SupervisorLoadingVms[1]) = this->loadingAnm->CreateVm(1, 7);
+        static_cast<AnmVmIdStorage &>(g_SupervisorLoadingVms[2]) = this->loadingAnm->CreateVm(2, 7);
         this->loadingScreenState = SUPERVISOR_LOADING_SCREEN_VMS_ACTIVE;
         g_AnmManager->SetPosition(static_cast<const AnmVmIdStorage &>(g_SupervisorLoadingVms[0]), position);
         g_AnmManager->SetPosition(static_cast<const AnmVmIdStorage &>(g_SupervisorLoadingVms[1]), position);

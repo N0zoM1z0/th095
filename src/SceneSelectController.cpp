@@ -152,7 +152,7 @@ void FrontEndController::RefreshSceneSelection(i32)
 // The three dynamic columns belong to text.anm, published by Supervisor.
 #define BUILD_SCENE_PREVIEW_LINE(vmSlot, scriptIndex, columnIndex)                      \
     PREVIEW_TEXT_VM(vmSlot) =                                                           \
-        FRONT_END_ANM_LOADED(g_Supervisor.textAnm)->CreateVm(scriptIndex, 7);           \
+        g_Supervisor.textAnm->CreateVm(scriptIndex, 7);           \
     g_AnmManager->GetVm(PREVIEW_TEXT_VM(vmSlot))->glyphHeight = 0x13;          \
     g_AnmManager->GetVm(PREVIEW_TEXT_VM(vmSlot))->glyphWidth = 0x13;           \
     if (g_ResultSaveData->IsSceneGroupUnlocked(this->GetSelectedGroup()) == 0)          \

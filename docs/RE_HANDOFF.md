@@ -1,7 +1,7 @@
 # TH095 reconstruction handoff
 
 Continue on `semantic-readable`. The latest validated batch is
-[SEM-614](SEMANTIC_HISTORY.md#sem-614--use-stored-anm-handles-for-manager-operations).
+[SEM-615](SEMANTIC_HISTORY.md#sem-615--return-stored-handles-directly-from-anm-factories).
 The target is Japanese TH095 v1.02a at `resources/th095.exe`, pinned by
 `config/target.toml`.
 Use [Factory's runtime](SHARED_TOOLS.md) and VC7.1 build 3077. Get live totals
@@ -35,12 +35,11 @@ unqualified `fstp` operand. Do not widen the x87 exception. The scan and
 Controller controls are under `.analysis/modern-windows-current/` and
 `.analysis/controller-portable-merge/`.
 
-Next, move the ANM factory results onto the same constructor-free handle as
-their manager calls. `.analysis/anm-factory-value/` strictly compares isolated
-`AddVm` and all three `CreateVm` producers with `AnmVmIdStorage` returns, also
-with const position inputs. The real callers still need validation. In
-particular, the photo-bullet caller passes its stored destination directly as
-the result slot; do not assume ordinary assignment preserves that emission.
+Both builds now use the shared constructor-free handle for ANM factory results.
+The remaining photo focus-effect alias supplies a caller-owned result slot at
+`EBP-4`. In `.analysis/anm-factory-value/`, a named or discarded result differs
+only in stack homes, while placement construction adds code. Keep this ABI
+boundary narrow while evaluating a modern product.
 
 Chain still has some erased argument and return types. In particular,
 `Supervisor::AddedCallback` can return `-2` on FPS-check failure; preserve it
@@ -58,8 +57,8 @@ Result Screen state 10 still has no established writer.
   `scripts/runtime-diff.py` are separate work. The SEM-341 stash is historical;
   do not apply it on top of this source.
 - Current normal PE/map pairs are in
-  `build/position-independence/anm-direct-get-vm/{regular,reordered}/`.
-  `.analysis/anm-direct-get-vm/check.py` layers the updated ANM handle
+  `build/position-independence/anm-factory-value/{regular,reordered}/`.
+  `.analysis/anm-factory-value/check.py` layers the updated ANM factory
   consumers over the previous checkpoints. A bare `--link-only` on the base cache
   omits those updates. If caches are absent, build a fresh normal object set
   with `python3 scripts/build-whole.py` and the resource limits.

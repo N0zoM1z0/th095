@@ -10,7 +10,6 @@
 #include "RuntimeAbi.hpp"
 #include "SceneData.hpp"
 #include "SupervisorViewportConfiguration.hpp"
-#include "AnmVmCreateEmission.hpp"
 
 namespace th095
 {
@@ -1326,17 +1325,14 @@ void Background::StartSpellBackground()
 {
     this->spellBackgroundFrameCounter = 1;
 
-    // The factory only reads the origin through PhotoToScreen. Its legacy
-    // signature takes Float3 *, so pass each non-const temporary for one call.
+    // Each call reads its own temporary origin through PhotoToScreen.
     this->spellBackgroundVmIds[0] =
-        TH095_ANM_CREATE_WORLD_VM(
-            g_PhotoEnemyManager->enemyAnm, 0,
-            const_cast<Float3 *>(&static_cast<const Float3 &>(Float3(0.0f, 0.0f, 0.0f))));
+        g_PhotoEnemyManager->enemyAnm->CreateVmAtWorld(
+            0, &static_cast<const Float3 &>(Float3(0.0f, 0.0f, 0.0f)));
 
     this->spellBackgroundVmIds[1] =
-        TH095_ANM_CREATE_WORLD_VM(
-            g_PhotoEnemyManager->enemyAnm, 1,
-            const_cast<Float3 *>(&static_cast<const Float3 &>(Float3(0.0f, 0.0f, 0.0f))));
+        g_PhotoEnemyManager->enemyAnm->CreateVmAtWorld(
+            1, &static_cast<const Float3 &>(Float3(0.0f, 0.0f, 0.0f)));
 }
 
 // FUNCTION: TH095 0x00404AC0.

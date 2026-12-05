@@ -3,7 +3,6 @@
 #include "SupervisorRuntime.hpp"
 #include "SceneData.hpp"
 #include "PhotoFront.hpp"
-#include "AnmVmCreateEmission.hpp"
 #include "PhotoStage.hpp"
 #include "PhotoGamePlayer.hpp"
 #include "GameplayGlobals.hpp"
@@ -93,10 +92,10 @@ i32 PhotoFrontManager::Initialize()
         return ZUN_ERROR;
     }
 
-    vmIds[0] = TH095_ANM_CREATE_VM(this->frontAnm, 0, 7);
-    vmIds[1] = TH095_ANM_CREATE_VM(this->frontAnm, 1, 7);
-    vmIds[2] = TH095_ANM_CREATE_VM(this->frontAnm, 2, 7);
-    vmIds[3] = TH095_ANM_CREATE_VM(this->frontAnm, 3, 7);
+    vmIds[0] = this->frontAnm->CreateVm(0, 7);
+    vmIds[1] = this->frontAnm->CreateVm(1, 7);
+    vmIds[2] = this->frontAnm->CreateVm(2, 7);
+    vmIds[3] = this->frontAnm->CreateVm(3, 7);
 
     if (g_Supervisor.flags.resultRestartActive != 0)
     {

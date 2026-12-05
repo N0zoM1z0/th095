@@ -364,8 +364,7 @@ i32 PhotoStraightLaser::DespawnWithParticles()
     {
         secondaryCount++;
         secondaryVm = g_AnmManager->GetVm(
-            static_cast<const AnmVmIdStorage &>(
-                g_PhotoEffectManager->anm->CreateVmAtWorld(0x126, &secondaryPosition)));
+            g_PhotoEffectManager->anm->CreateVmAtWorld(0x126, &secondaryPosition));
         secondaryVm->color1.color = g_PhotoEffectColors[this->spawn.color];
         secondaryPosition += secondaryStep;
         secondaryDistance += 12.0f;
@@ -390,8 +389,7 @@ i32 PhotoRotatingLaser::DespawnWithParticles()
     {
         secondaryCount++;
         secondaryVm = g_AnmManager->GetVm(
-            static_cast<const AnmVmIdStorage &>(
-                g_PhotoEffectManager->anm->CreateVmAtWorld(0x126, &secondaryPosition)));
+            g_PhotoEffectManager->anm->CreateVmAtWorld(0x126, &secondaryPosition));
         secondaryVm->color1.color = g_PhotoEffectColors[this->spawn.color];
         secondaryPosition += secondaryStep;
         secondaryDistance += 12.0f;
@@ -455,8 +453,7 @@ i32 PhotoStraightLaser::CheckCollision(
             hits[sampleCount] = 1;
             hitCount++;
             AnmVm *vm = g_AnmManager->GetVm(
-                static_cast<const AnmVmIdStorage &>(
-                    g_PhotoEffectManager->anm->CreateVmAtWorld(0x126, &sample)));
+                g_PhotoEffectManager->anm->CreateVmAtWorld(0x126, &sample));
             vm->color1.color = g_PhotoEffectColors[this->spawn.color];
             if (capture != 0)
             {
@@ -602,8 +599,7 @@ i32 PhotoRotatingLaser::CheckCollision(
             hits[sampleCount] = 1;
             hitCount++;
             AnmVm *vm = g_AnmManager->GetVm(
-                static_cast<const AnmVmIdStorage &>(
-                    g_PhotoEffectManager->anm->CreateVmAtWorld(0x126, &sample)));
+                g_PhotoEffectManager->anm->CreateVmAtWorld(0x126, &sample));
             vm->color1.color = g_PhotoEffectColors[this->spawn.color];
             if (capture != 0)
             {

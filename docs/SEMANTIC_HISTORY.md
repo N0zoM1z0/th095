@@ -22336,3 +22336,22 @@ private labels were audited. Both normal links preserved every mapped
 section and matched retail on eight handle/operation vectors and an empty
 list. MinGW i686 compiled the selected callers and binds all five operations
 to the real owner. Evidence: `.analysis/anm-direct-get-vm/`.
+
+### SEM-615 — return stored handles directly from ANM factories
+
+`AddVm` and the three `AnmLoaded` factories return `AnmVmIdStorage` in both
+builds. Screen and world creation take const positions. The title, ECL, and
+photo callers use the real factories, removing three linker aliases. AddVm
+still inserts at the tail and skips ID zero on wrap. `UpdateCharge` retains
+its single alias for the caller-provided result slot at `EBP-4`: discarding
+or naming a normal result gives the same extent but moves the result and
+other locals under VC7.1. The slot was verified at the actual linked call.
+
+All 507 strict units in the 59-source closure passed, including the bounded
+Background recheck after removing the obsolete const cast. Four definitions
+and 162 references changed spelling without changing their destinations;
+284 private label identities changed. Both normal link orders preserved all
+mapped sections. Retail and both links agreed on all three factories, seven
+handle sequences, 384 charge cases and 20 draw/lookup cases. Six MinGW i686
+objects confirmed the canonical factory bindings; the focus-effect alias
+remains a modern linker boundary. Evidence: `.analysis/anm-factory-value/`.

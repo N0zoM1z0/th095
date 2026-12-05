@@ -220,10 +220,10 @@ struct AnmLoaded
 
     void LoadSprite(i32 spriteIdx, AnmLoadedSprite *loadedSprite);
     ZunResult SetSprite(struct AnmVm *vm, i32 spriteIdx);
-    AnmVmId CreateVm(i32 scriptIndex, i32 drawLayer);
+    AnmVmIdStorage CreateVm(i32 scriptIndex, i32 drawLayer);
     void InitializeVm(struct AnmVm *vm, i32 scriptIndex);
-    AnmVmId CreateVmAtScreen(i32 scriptIndex, Float3 *position);
-    AnmVmId CreateVmAtWorld(i32 scriptIndex, Float3 *position);
+    AnmVmIdStorage CreateVmAtScreen(i32 scriptIndex, const Float3 *position);
+    AnmVmIdStorage CreateVmAtWorld(i32 scriptIndex, const Float3 *position);
     void SetAndExecuteScript(struct AnmVm *vm, AnmRawInstr *beginningOfScript);
 
     void SetAndExecuteScriptIdx(struct AnmVm *vm, i32 scriptIndex);
@@ -613,7 +613,7 @@ struct AnmManager
                           i32 srcW, i32 srcH, i32 dstX, i32 dstY, i32 dstW, i32 dstH);
     void CaptureToSurface(i32 surfaceIndex, i32 srcX, i32 srcY, i32 srcW,
                           i32 srcH, i32 dstX, i32 dstY, i32 dstW, i32 dstH);
-    AnmVmId AddVm(AnmVm *vm);
+    AnmVmIdStorage AddVm(AnmVm *vm);
     i32 RemoveVm(AnmVm *vm);
     AnmVm *GetVm(AnmVmIdStorage id);
     void SetInterrupt(AnmVmIdStorage id, i32 interrupt);

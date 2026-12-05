@@ -293,7 +293,7 @@ void __fastcall UpdateEnemyMarkerVms(PhotoEnemy *enemy, EclRawInstruction *instr
 void __fastcall SpawnEnemyMarkerVm(
     PhotoEnemy *enemy, EclRawInstruction *instruction)
 {
-    AnmVmId markerHandle = g_PhotoEnemyManager->enemyAnm->CreateVmAtWorld(
+    AnmVmIdStorage markerHandle = g_PhotoEnemyManager->enemyAnm->CreateVmAtWorld(
         enemy->activeEclContext->scriptState.extraIntVariables[2],
         &enemy->worldPosition);
     AnmVm *vm = markerHandle.GetVm();

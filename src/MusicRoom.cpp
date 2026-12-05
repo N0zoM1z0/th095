@@ -22,7 +22,7 @@ static __forceinline i32 MusicRoomTimerChangedAndEven(ZunTimer *timer)
 
 static __forceinline void MusicRoomCreateVmAt(FrontEndController *view, i32 scriptIndex)
 {
-    view->vmIds[scriptIndex] = FRONT_END_ANM_LOADED(view->sceneAnm)->CreateVm(scriptIndex, 7);
+    view->vmIds[scriptIndex] = view->sceneAnm->CreateVm(scriptIndex, 7);
 }
 
 static __forceinline void MusicRoomFreeCommentFile(FrontEndController *view)

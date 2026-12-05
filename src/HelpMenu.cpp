@@ -14,7 +14,7 @@ namespace th095
 static __forceinline void HelpMenuCreateVmAt(FrontEndController *view, i32 scriptIndex)
 {
     view->vmIds[scriptIndex] =
-        FRONT_END_ANM_LOADED(view->sceneAnm)->CreateVm(scriptIndex, 7);
+        view->sceneAnm->CreateVm(scriptIndex, 7);
 }
 
 static __forceinline void HelpMenuFreeAnmData(FrontEndController *view)

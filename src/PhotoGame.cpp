@@ -1,7 +1,6 @@
 #include "ControllerInputSlot.hpp"
 #include "PhotoGamePlayer.hpp"
 #include "PhotoAnmComparisonEmission.hpp"
-#include "AnmVmCreateEmission.hpp"
 #include "Global.hpp"
 #include "PhotoStage.hpp"
 #include "PhotoBulletManager.hpp"
@@ -51,10 +50,8 @@ static __forceinline void PhotoCameraInitializeViewfinderPhase(AnmVm *vm)
 void PhotoCameraState::Initialize()
 {
     memset(this, 0, sizeof(*this));
-    this->vmIds[0] = TH095_ANM_CREATE_VM(
-        g_PhotoStage->anm, 0x16, 0);
-    this->vmIds[1] = TH095_ANM_CREATE_VM(
-        g_PhotoStage->anm, 0x17, 0);
+    this->vmIds[0] = g_PhotoStage->anm->CreateVm(0x16, 0);
+    this->vmIds[1] = g_PhotoStage->anm->CreateVm(0x17, 0);
     this->viewfinderPosition = g_PhotoPlayer->playerPosition;
     this->viewfinderPosition.x = 0.0f;
     this->viewfinderPosition.y = 400.0f;
@@ -277,14 +274,12 @@ void PhotoPlayer::Die()
     this->mode = PHOTO_PLAYER_MODE_DEATH_TRANSITION;
     PhotoToScreen(&screenPosition, &this->playerPosition);
     g_AnmManager->SetPosition(
-        static_cast<const AnmVmIdStorage &>(
-            g_PhotoBulletManager->bulletAnm->CreateVm(0x121, 0)),
+        g_PhotoBulletManager->bulletAnm->CreateVm(0x121, 0),
         &screenPosition);
     for (i32 i = 0; i < 32; ++i)
     {
         g_AnmManager->SetPosition(
-            static_cast<const AnmVmIdStorage &>(
-                g_PhotoBulletManager->bulletAnm->CreateVm(0x122, 0)),
+            g_PhotoBulletManager->bulletAnm->CreateVm(0x122, 0),
             &screenPosition);
     }
     this->completionTimer = 0;
@@ -424,9 +419,7 @@ i32 PhotoPlayer::UpdateMainState()
     {
         if (PhotoGameFocusVmIsZero(&this->focusVm))
         {
-            this->focusVm = TH095_ANM_CREATE_VM(
-                g_PhotoBulletManager->bulletAnm,
-                0x11f, 6);
+            this->focusVm = g_PhotoBulletManager->bulletAnm->CreateVm(0x11f, 6);
         }
 
         switch (this->movementState)

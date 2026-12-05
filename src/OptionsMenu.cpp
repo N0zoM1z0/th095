@@ -28,13 +28,13 @@ inline u16 IsOptionsMenuInputPressed(u16 buttons)
 
 static __forceinline void OptionsCreateFixedVm(FrontEndController *menu, i32 scriptIndex)
 {
-    menu->vmIds[scriptIndex] = FRONT_END_ANM_LOADED(menu->sceneAnm)->CreateVm(scriptIndex, 7);
+    menu->vmIds[scriptIndex] = menu->sceneAnm->CreateVm(scriptIndex, 7);
 }
 
 static __forceinline void OptionsCreateInitialVm(
     FrontEndController *menu, i32 scriptIndex)
 {
-    menu->vmIds[scriptIndex] = FRONT_END_ANM_LOADED(menu->sceneAnm)->CreateVm(scriptIndex, 7);
+    menu->vmIds[scriptIndex] = menu->sceneAnm->CreateVm(scriptIndex, 7);
 }
 
 

@@ -142,7 +142,7 @@ static __forceinline void SceneSelectClearPreviewVmPhase(FrontEndController *vie
 static __forceinline void SceneSelectCreateIndexedVm(
     FrontEndController *view, i32 vmIndex)
 {
-    view->vmIds[vmIndex] = FRONT_END_ANM_LOADED(view->sceneAnm)->CreateVm(vmIndex, 7);
+    view->vmIds[vmIndex] = view->sceneAnm->CreateVm(vmIndex, 7);
 }
 
 static __forceinline void SceneSelectInitialSceneVmPhase(FrontEndController *view, i32 initialSceneIndex)
@@ -207,7 +207,7 @@ static __forceinline void SceneSelectNewGroupSceneVmPhase(FrontEndController *vi
 
 static __forceinline void SceneSelectCreateVmAt(FrontEndController *view, i32 vmIndex)
 {
-    view->vmIds[vmIndex] = FRONT_END_ANM_LOADED(view->sceneAnm)->CreateVm(vmIndex, 7);
+    view->vmIds[vmIndex] = view->sceneAnm->CreateVm(vmIndex, 7);
 }
 
 static __forceinline SceneScoreRecordFlagBits *SceneSelectScoreFlagsAt(

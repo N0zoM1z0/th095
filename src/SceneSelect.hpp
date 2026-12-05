@@ -6,7 +6,7 @@
 #include "SceneValueQueue.hpp"
 #include "ScenePreviewDataQueue.hpp"
 #include "AnmManager.hpp"
-#include "FrontEndAnmEmission.hpp"
+#include "SceneMenuVmIds.hpp"
 #include "PixelFormats.hpp"
 #include "ReplayScanWorker.hpp"
 #include "SupervisorFlags.hpp"

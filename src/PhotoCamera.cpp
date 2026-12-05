@@ -1,7 +1,6 @@
 #include "Background.hpp"
 #include "PhotoGamePlayer.hpp"
 #include "PhotoAnmComparisonEmission.hpp"
-#include "AnmVmCreateEmission.hpp"
 #include "PhotoCameraBulletEmission.inl"
 #include "PhotoBulletManager.hpp"
 #include "PhotoEnemy.hpp"
@@ -138,15 +137,15 @@ void PhotoCameraState::BeginCapture()
     this->modeTimer = 0;
     this->flags &= ~PHOTO_FLAG_TARGET_SOUND_PLAYED;
     this->vmIds[2] =
-        TH095_ANM_CREATE_VM(g_PhotoStage->anm, 0x18, 0);
+        g_PhotoStage->anm->CreateVm(0x18, 0);
     this->vmIds[3] =
-        TH095_ANM_CREATE_VM(g_PhotoStage->anm, 0x19, 0);
+        g_PhotoStage->anm->CreateVm(0x19, 0);
     this->vmIds[4] =
-        TH095_ANM_CREATE_VM(g_PhotoStage->anm, 0x1a, 0);
+        g_PhotoStage->anm->CreateVm(0x1a, 0);
     this->vmIds[5] =
-        TH095_ANM_CREATE_VM(g_PhotoStage->anm, 0x1b, 0);
+        g_PhotoStage->anm->CreateVm(0x1b, 0);
     this->vmIds[6] =
-        TH095_ANM_CREATE_VM(g_PhotoStage->anm, 0x1c, 0);
+        g_PhotoStage->anm->CreateVm(0x1c, 0);
     if (ReadStoredPhotoVmId(&this->vmIds[9]) != 0)
     {
         g_AnmManager->MarkVmForDeletion(this->vmIds[9]);
@@ -1111,8 +1110,7 @@ updateCharge:
                     }
                     if (PhotoCameraVmIdIsZero(&camera->vmIds[9]))
                     {
-                        camera->vmIds[9] = TH095_ANM_CREATE_VM(
-                            g_PhotoStage->anm, 0x1f, 0);
+                        camera->vmIds[9] = g_PhotoStage->anm->CreateVm(0x1f, 0);
                     }
                     camera->vmIds[0].SetInterrupt(2);
                     camera->vmIds[1].SetInterrupt(2);
@@ -1150,8 +1148,7 @@ updateCharge:
                     }
                     if (PhotoCameraVmIdIsZero(&camera->vmIds[10]))
                     {
-                        camera->vmIds[10] = TH095_ANM_CREATE_VM(
-                            g_PhotoStage->anm, 0x20, 0);
+                        camera->vmIds[10] = g_PhotoStage->anm->CreateVm(0x20, 0);
                     }
                     g_AnmManager->SetInterrupt(camera->vmIds[0], 3);
                     g_AnmManager->SetInterrupt(camera->vmIds[1], 3);
@@ -1307,8 +1304,7 @@ cameraActive:
                 }
                 Float3 effectPosition;
                 g_AnmManager->SetPosition(
-                    TH095_ANM_CREATE_VM(
-                        g_PhotoStage->anm, 0x21, 0),
+                    g_PhotoStage->anm->CreateVm(0x21, 0),
                     PhotoToScreen(
                         &effectPosition,
                         &g_PhotoPlayer->playerPosition));
@@ -1323,8 +1319,7 @@ cameraActive:
                 }
                 Float3 effectPosition;
                 g_AnmManager->SetPosition(
-                    TH095_ANM_CREATE_VM(
-                        g_PhotoStage->anm, 0x22, 0),
+                    g_PhotoStage->anm->CreateVm(0x22, 0),
                     PhotoToScreen(
                         &effectPosition,
                         &g_PhotoPlayer->playerPosition));

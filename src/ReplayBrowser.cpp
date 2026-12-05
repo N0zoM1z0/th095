@@ -19,7 +19,7 @@ DIFFABLE_STATIC(i32, g_ReplayBrowserSelection);
 
 static __forceinline void ReplayBrowserCreateVmAt(FrontEndController *view, i32 index)
 {
-    view->vmIds[index] = FRONT_END_ANM_LOADED(view->sceneAnm)->CreateVm(index, 7);
+    view->vmIds[index] = view->sceneAnm->CreateVm(index, 7);
 }
 
 struct ReplayBrowserLoadLocals

@@ -154,7 +154,7 @@ i32 AnmManager::DrawLayer(i32 layer)
 }
 
 // FUNCTION: TH095 0x00444D10.
-AnmVmId AnmManager::AddVm(AnmVm *vm)
+AnmVmIdStorage AnmManager::AddVm(AnmVm *vm)
 {
     vm->next = NULL;
 
@@ -178,7 +178,7 @@ AnmVmId AnmManager::AddVm(AnmVm *vm)
         this->nextVmId++;
     }
     vm->id = this->nextVmId;
-    return AnmVmId(this->nextVmId);
+    return this->nextVmId;
 }
 
 // FUNCTION: TH095 0x00444E00.
@@ -212,7 +212,7 @@ i32 AnmManager::RemoveVm(AnmVm *node)
 }
 
 // FUNCTION: TH095 0x00444EF0.
-AnmVmId AnmLoaded::CreateVm(i32 scriptIndex, i32 drawLayer)
+AnmVmIdStorage AnmLoaded::CreateVm(i32 scriptIndex, i32 drawLayer)
 {
     AnmVm *vm = new AnmVm;
     vm->drawLayer = drawLayer;
@@ -221,8 +221,8 @@ AnmVmId AnmLoaded::CreateVm(i32 scriptIndex, i32 drawLayer)
 }
 
 // FUNCTION: TH095 0x00444FA0.
-AnmVmId AnmLoaded::CreateVmAtScreen(
-    i32 scriptIndex, Float3 *position)
+AnmVmIdStorage AnmLoaded::CreateVmAtScreen(
+    i32 scriptIndex, const Float3 *position)
 {
     AnmVm *vm = new AnmVm;
     this->InitializeVm(vm, scriptIndex);
@@ -231,8 +231,8 @@ AnmVmId AnmLoaded::CreateVmAtScreen(
 }
 
 // FUNCTION: TH095 0x00445060.
-AnmVmId AnmLoaded::CreateVmAtWorld(
-    i32 scriptIndex, Float3 *position)
+AnmVmIdStorage AnmLoaded::CreateVmAtWorld(
+    i32 scriptIndex, const Float3 *position)
 {
     AnmVm *vm = new AnmVm;
     this->InitializeVm(vm, scriptIndex);

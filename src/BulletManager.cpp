@@ -981,8 +981,7 @@ i32 PhotoBulletManager::ClearCapturedBullets()
 
         PhotoBulletCapturedDeactivatePhase(bullet);
         captureVm = g_AnmManager->GetVm(
-            static_cast<const AnmVmIdStorage &>(
-                this->bulletAnm->CreateVmAtWorld(0x126, &bullet->position)));
+            this->bulletAnm->CreateVmAtWorld(0x126, &bullet->position));
         if (bullet->vm.loadedSprite != NULL)
         {
             if (bullet->vm.loadedSprite->widthPx <= 16.0f)

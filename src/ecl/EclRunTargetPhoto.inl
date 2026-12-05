@@ -229,8 +229,7 @@
     {
         Float3 position = enemy->worldPosition + enemy->shootOffset;
         enemy->anmHandles[ECL_READ_INT(0)] =
-            TH095_ANM_CREATE_WORLD_VM(
-                g_PhotoEnemyManager->enemyAnm, ECL_READ_INT(1), &position);
+            g_PhotoEnemyManager->enemyAnm->CreateVmAtWorld(ECL_READ_INT(1), &position);
         break;
     }
 

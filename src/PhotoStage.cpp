@@ -1,6 +1,5 @@
 #include "PhotoStage.hpp"
 #include "PhotoAnmComparisonEmission.hpp"
-#include "AnmVmCreateEmission.hpp"
 #include "PhotoCardInfo.hpp"
 #include "PhotoFront.hpp"
 #include "PhotoEffectRuntime.hpp"
@@ -526,8 +525,7 @@ ChainCallbackResult PhotoStage::Update()
             entryPosition.y = 400.0f - (f32)(k % 5) * 80.0f;
             entryPosition.z = 0.0f;
             this->capture.entryVms[k] =
-                TH095_ANM_CREATE_SCREEN_VM(
-                    g_PhotoFrontManager->frontAnm, 12, &entryPosition);
+                g_PhotoFrontManager->frontAnm->CreateVmAtScreen(12, &entryPosition);
         }
     }
 
@@ -655,7 +653,7 @@ ChainCallbackResult PhotoStage::Update()
                     this->capturedPhotoVms[this->capture.slot]);
             }
             this->capturedPhotoVms[this->capture.slot] =
-                TH095_ANM_CREATE_VM(this->anm, this->capture.slot * 2, 0);
+                this->anm->CreateVm(this->capture.slot * 2, 0);
 
             captureVm = g_AnmManager->GetVm(
                 this->capturedPhotoVms[this->capture.slot]);
@@ -833,8 +831,7 @@ ChainCallbackResult PhotoStage::Update()
                 Rotate(&frame35Position, &frame35Position, frame35Vm->rotation.z);
                 frame35Position += frame35Vm->position;
                 this->capture.entryVms[entryIndex] =
-                    TH095_ANM_CREATE_SCREEN_VM(
-                    g_PhotoFrontManager->frontAnm, 10, &frame35Position);
+                    g_PhotoFrontManager->frontAnm->CreateVmAtScreen(10, &frame35Position);
                 frame35Position.y -= 6.0f;
                 g_PhotoFrontManager->frontAnm->CreateVmAtScreen(11, &frame35Position);
             }

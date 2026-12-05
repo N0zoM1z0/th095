@@ -21,7 +21,6 @@
 #include "../PhotoEnemyManagerLayout.hpp"
 #include "../PhotoStageLayout.hpp"
 #include "../PhotoGamePlayer.hpp"
-#include "../AnmVmCreateEmission.hpp"
 
 #define TH095_ECL_RESOLVE_FLOAT(enemy, operand) \
     (enemy)->ResolveFloat((operand).asFloat)

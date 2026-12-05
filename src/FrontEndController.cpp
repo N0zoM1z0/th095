@@ -1,6 +1,5 @@
 #include "AnmManager.hpp"
 #include "FrontEndController.hpp"
-#include "FrontEndAnmEmission.hpp"
 #include "SceneSelect.hpp"
 #include "FrontEndGlobals.hpp"
 #include "ReplayPlayback.hpp"
@@ -110,7 +109,7 @@ static __forceinline void FrontEndCreateSceneVm(
     i32 scriptIndex)
 {
     controller->vmIds[scriptIndex] =
-        FRONT_END_ANM_LOADED(controller->sceneAnm)->CreateVm(scriptIndex, 7);
+        controller->sceneAnm->CreateVm(scriptIndex, 7);
 }
 
 ChainCallbackResult FrontEndController::Update()
@@ -198,7 +197,7 @@ ChainCallbackResult FrontEndController::Update()
             FrontEndCreateSceneVm(this, 0x67);
             FrontEndCreateSceneVm(this, 0x19);
             FrontEndCreateSceneVm(this, 0x1a);
-            this->transitionVm = FRONT_END_ANM_LOADED(this->transitionAnm)->CreateVm(0, 7);
+            this->transitionVm = this->transitionAnm->CreateVm(0, 7);
             FrontEndCreateSceneVm(this, 0x1b);
             FrontEndCreateSceneVm(this, 0x64);
             FrontEndCreateSceneVm(this, 0x65);
@@ -211,7 +210,7 @@ ChainCallbackResult FrontEndController::Update()
             FrontEndResetTimer(&this->stateTimer);
             FrontEndCreateSceneVm(this, 0x19);
             FrontEndCreateSceneVm(this, 0x1a);
-            this->transitionVm = FRONT_END_ANM_LOADED(this->transitionAnm)->CreateVm(0, 7);
+            this->transitionVm = this->transitionAnm->CreateVm(0, 7);
             FrontEndCreateSceneVm(this, 0x1b);
             FrontEndCreateSceneVm(this, 0x64);
             FrontEndCreateSceneVm(this, 0x65);
@@ -226,7 +225,7 @@ ChainCallbackResult FrontEndController::Update()
             this->groupCursor.Set(1);
             FrontEndCreateSceneVm(this, 0x19);
             FrontEndCreateSceneVm(this, 0x1a);
-            this->transitionVm = FRONT_END_ANM_LOADED(this->transitionAnm)->CreateVm(0, 7);
+            this->transitionVm = this->transitionAnm->CreateVm(0, 7);
             FrontEndCreateSceneVm(this, 0x1b);
             FrontEndCreateSceneVm(this, 0x64);
             FrontEndCreateSceneVm(this, 0x65);
@@ -462,7 +461,7 @@ ChainCallbackResult FrontEndController::UpdateMainMenu()
     positions.position.y = yValue;                                            \
     positions.position.z = 0.0f;                                              \
     this->vmIds[index] =                                                      \
-        FRONT_END_ANM_LOADED(this->sceneAnm)->CreateVmAtScreen(index, &positions.position)
+        this->sceneAnm->CreateVmAtScreen(index, &positions.position)
         CREATE_MAIN_MENU_VM(position0, 0, 130.0f);
         CREATE_MAIN_MENU_VM(position1, 1, 168.0f);
         CREATE_MAIN_MENU_VM(position2, 2, 206.0f);
