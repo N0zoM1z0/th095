@@ -412,7 +412,7 @@ i32 PhotoGameTask::InitializeSubsystems()
     {
         return ZUN_ERROR;
     }
-    this->bullets = PhotoBulletManagerView::Create();
+    this->bullets = PhotoBulletManager::Create();
     if (this->bullets == NULL)
     {
         return ZUN_ERROR;

@@ -465,7 +465,7 @@ def check_ecl_extended_type_boundaries() -> None:
 
     for access in (
         '#include "PhotoBulletManagerLayout.hpp"',
-        "PhotoBulletView *",
+        "PhotoBullet *",
         "g_PhotoBulletManager->bulletAnm",
         "g_PhotoBulletManager->bullets",
     ):
@@ -536,17 +536,17 @@ def check_photo_bullet_owner() -> None:
         fail("PhotoBulletSpawnDescriptor.hpp must define exactly one descriptor")
     if re.search(r"\bstruct\s+PhotoBulletSpawnDescriptor\s*\{", entry + header):
         fail("BulletInf must not restore a duplicate spawn descriptor")
-    if len(re.findall(r"\bstruct\s+PhotoBulletManagerView\s*\{", entry + header)) != 1:
+    if len(re.findall(r"\bstruct\s+PhotoBulletManager\s*\{", entry + header)) != 1:
         fail("BulletInf must define exactly one canonical owner")
-    if "extern PhotoBulletManagerView *g_PhotoBulletManager;" not in header:
+    if "extern PhotoBulletManager *g_PhotoBulletManager;" not in header:
         fail("BulletInf layout must declare the shared manager slot")
     required_layout = (
-        "sizeof(PhotoBulletView) == 0x65c",
-        "offsetof(PhotoBulletManagerView, bullets) == 0x4c",
-        "offsetof(PhotoBulletManagerView, calcChain) == 0x27c5a8",
-        "offsetof(PhotoBulletManagerView, drawChain) == 0x27c5ac",
-        "offsetof(PhotoBulletManagerView, bulletAnm) == 0x27c5b0",
-        "sizeof(PhotoBulletManagerView) == 0x27c5b8",
+        "sizeof(PhotoBullet) == 0x65c",
+        "offsetof(PhotoBulletManager, bullets) == 0x4c",
+        "offsetof(PhotoBulletManager, calcChain) == 0x27c5a8",
+        "offsetof(PhotoBulletManager, drawChain) == 0x27c5ac",
+        "offsetof(PhotoBulletManager, bulletAnm) == 0x27c5b0",
+        "sizeof(PhotoBulletManager) == 0x27c5b8",
     )
     for fact in required_layout:
         if fact not in header:
@@ -576,13 +576,13 @@ def check_photo_bullet_owner() -> None:
     camera_header = (SRC / "PhotoCamera.hpp").read_text(encoding="utf-8")
     if any(name in camera_header for name in PROFILE_NAMES):
         fail("PhotoCamera.hpp must remain profile-selector-free")
-    if "struct PhotoBulletView;" not in camera_header:
+    if "struct PhotoBullet;" not in camera_header:
         fail("PhotoCamera.hpp must forward the canonical captured-bullet owner")
     if "PhotoCapturedBulletView" in camera_header:
         fail("PhotoCamera.hpp restored the captured-bullet projection")
-    if "CalculatePhotoScore(PhotoBulletView *bulletTargets" not in camera_header:
+    if "CalculatePhotoScore(PhotoBullet *bulletTargets" not in camera_header:
         fail("PhotoCamera score API lost the canonical captured-bullet type")
-    if re.search(r"\bstruct\s+PhotoBulletManagerView\s*\{", camera_header):
+    if re.search(r"\bstruct\s+PhotoBulletManager\s*\{", camera_header):
         fail("PhotoCamera.hpp must not restore its mixed Background/BulletInf proxy")
     for include in (
         '#include "PhotoBulletManager.hpp"',
@@ -678,29 +678,29 @@ def check_photo_bullet_owner() -> None:
 
     manifest = (ROOT / "config" / "match-units.toml").read_text(encoding="utf-8")
     for retired in (
-        "?BeginPhotoCapture@PhotoBulletManagerView@th095@@",
-        "?CountNearbyTargets@PhotoBulletManagerView@th095@@QAEHPBUFloat3@2@M@Z",
-        "?CapturePhotoTargets@PhotoBulletManagerView@th095@@QAEPAXPBUFloat3@2@0@Z",
+        "?BeginPhotoCapture@PhotoBulletManager@th095@@",
+        "?CountNearbyTargets@PhotoBulletManager@th095@@QAEHPBUFloat3@2@M@Z",
+        "?CapturePhotoTargets@PhotoBulletManager@th095@@QAEPAXPBUFloat3@2@0@Z",
         "?CalculatePhotoScore@PhotoCameraState@th095@@QAEHPAUPhotoCapturedBulletView@2@PAHHH@Z",
     ):
         if retired in manifest:
             fail(f"PhotoCamera manifest restored mixed owner/type ABI: {retired}")
     required_manifest = (
         "?SetPhotoArea@Background@th095@@QAEXPBUFloat3@2@0@Z",
-        "?CountNearbyTargets@PhotoBulletManagerView@th095@@QAEHPAUPhotoBulletVector@2@M@Z",
-        "?CapturePhotoTargets@PhotoBulletManagerView@th095@@QAEPAUPhotoBulletView@2@PAUPhotoBulletVector@2@0@Z",
+        "?CountNearbyTargets@PhotoBulletManager@th095@@QAEHPAUPhotoBulletVector@2@M@Z",
+        "?CapturePhotoTargets@PhotoBulletManager@th095@@QAEPAUPhotoBullet@2@PAUPhotoBulletVector@2@0@Z",
         "?CreateVmAtWorldInto@PhotoWorldVmEmissionAdapter@th095@@QAEXPAUPhotoAnmVmId@2@HPAUFloat3@2@@Z",
-        "?CalculatePhotoScore@PhotoCameraState@th095@@QAEHPAUPhotoBulletView@2@PAUPhotoScoreBreakdownView@2@HH@Z",
+        "?CalculatePhotoScore@PhotoCameraState@th095@@QAEHPAUPhotoBullet@2@PAUPhotoScoreBreakdownView@2@HH@Z",
     )
     for symbol in required_manifest:
         if symbol not in manifest:
             fail(f"PhotoCamera manifest lost canonical/emission ABI: {symbol}")
 
     forbidden_local_owners = {
-        SRC / "BulletManager.cpp": "struct PhotoBulletManagerView",
-        SRC / "ecl" / "EclRun.cpp": "struct PhotoBulletManagerView",
-        SRC / "EnemyShotDispatch.cpp": "struct PhotoBulletManagerView",
-        SRC / "PhotoGameTask.cpp": "struct PhotoBulletManagerView",
+        SRC / "BulletManager.cpp": "struct PhotoBulletManager",
+        SRC / "ecl" / "EclRun.cpp": "struct PhotoBulletManager",
+        SRC / "EnemyShotDispatch.cpp": "struct PhotoBulletManager",
+        SRC / "PhotoGameTask.cpp": "struct PhotoBulletManager",
         SRC / "PhotoItemManager.cpp": "struct ItemBulletManagerView",
     }
     for path, token in forbidden_local_owners.items():

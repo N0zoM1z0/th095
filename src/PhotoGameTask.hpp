@@ -11,7 +11,7 @@ namespace th095
 {
 
 struct Background;
-struct PhotoBulletManagerView;
+struct PhotoBulletManager;
 struct PhotoEffectManager;
 struct PhotoEnemyManagerView;
 struct PhotoFrontManager;
@@ -32,7 +32,7 @@ struct PhotoGameTask
 {
     Background *background;                 // +0x000
     PhotoFrontManager *front;                // +0x004
-    PhotoBulletManagerView *bullets;         // +0x008
+    PhotoBulletManager *bullets;         // +0x008
     PhotoPlayer *player;             // +0x00c
     ReplayManager *replay;                   // +0x010
     PhotoEnemyManagerView *enemies;          // +0x014

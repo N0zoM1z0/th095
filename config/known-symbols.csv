@@ -1,17 +1,17 @@
 address,name,module,confidence,evidence
-0x00405A30,th095::PhotoBulletManagerView::SpawnSingleBullet,BulletManager,exact,"Exact 2,133-byte SpawnSingleBullet plus 36-byte switch table; all 41 relocations replayed from maintained VC7.1 source"
-0x004062B0,th095::PhotoBulletView::AdvanceTransformProgram,BulletManager,high,Complete TH095 transform dispatcher with target-proven 0x65C bullet layout
-0x00406CC0,th095::PhotoBulletManagerView::SpawnBulletPattern,BulletManager,exact,Canonical 181-byte pattern fanout with five relocations
-0x004077A0,th095::PhotoBulletView::BeginDespawn,BulletManager,exact,Canonical relocation-free 116-byte state transition
-0x00406D80,th095::PhotoBulletView::UpdateDeceleration,BulletManager,exact,Canonical TH095 deceleration transform update
-0x00406E20,th095::PhotoBulletView::UpdateVectorAcceleration,BulletManager,exact,Canonical TH095 vector acceleration transform update
-0x00406F90,th095::PhotoBulletView::UpdatePolarAcceleration,BulletManager,exact,Canonical TH095 polar acceleration transform update
-0x00407050,th095::PhotoBulletView::UpdateRelativeDirectionChange,BulletManager,exact,Canonical TH095 relative direction transform update
-0x004071A0,th095::PhotoBulletView::UpdateAbsoluteDirectionChange,BulletManager,exact,Canonical TH095 absolute direction transform update
-0x004072E0,th095::PhotoBulletView::UpdateAimedDirectionChange,BulletManager,exact,Canonical TH095 aimed direction transform update
-0x00407440,th095::PhotoBulletView::UpdateBoundaryBounce,BulletManager,high,Complete centered-playfield boundary bounce transform update
-0x00407620,th095::PhotoBulletView::UpdateHorizontalWrap,BulletManager,exact,Canonical TH095 horizontal wrap transform update
-0x004076E0,th095::PhotoBulletView::UpdateVerticalWrap,BulletManager,exact,Canonical TH095 vertical wrap transform update
+0x00405A30,th095::PhotoBulletManager::SpawnSingleBullet,BulletManager,exact,"Exact 2,133-byte SpawnSingleBullet plus 36-byte switch table; all 41 relocations replayed from maintained VC7.1 source"
+0x004062B0,th095::PhotoBullet::AdvanceTransformProgram,BulletManager,high,Complete TH095 transform dispatcher with target-proven 0x65C bullet layout
+0x00406CC0,th095::PhotoBulletManager::SpawnBulletPattern,BulletManager,exact,Canonical 181-byte pattern fanout with five relocations
+0x004077A0,th095::PhotoBullet::BeginDespawn,BulletManager,exact,Canonical relocation-free 116-byte state transition
+0x00406D80,th095::PhotoBullet::UpdateDeceleration,BulletManager,exact,Canonical TH095 deceleration transform update
+0x00406E20,th095::PhotoBullet::UpdateVectorAcceleration,BulletManager,exact,Canonical TH095 vector acceleration transform update
+0x00406F90,th095::PhotoBullet::UpdatePolarAcceleration,BulletManager,exact,Canonical TH095 polar acceleration transform update
+0x00407050,th095::PhotoBullet::UpdateRelativeDirectionChange,BulletManager,exact,Canonical TH095 relative direction transform update
+0x004071A0,th095::PhotoBullet::UpdateAbsoluteDirectionChange,BulletManager,exact,Canonical TH095 absolute direction transform update
+0x004072E0,th095::PhotoBullet::UpdateAimedDirectionChange,BulletManager,exact,Canonical TH095 aimed direction transform update
+0x00407440,th095::PhotoBullet::UpdateBoundaryBounce,BulletManager,high,Complete centered-playfield boundary bounce transform update
+0x00407620,th095::PhotoBullet::UpdateHorizontalWrap,BulletManager,exact,Canonical TH095 horizontal wrap transform update
+0x004076E0,th095::PhotoBullet::UpdateVerticalWrap,BulletManager,exact,Canonical TH095 vertical wrap transform update
 0x00401C10,th095::AnmVm::Initialize,AnmVm,exact,Canonical anm-vm-initialize VC7.1 comparison
 0x00408E70,th095::PhotoEnemyEclManagerView::RunEcl,EclManager,exact,Canonical 0x69D3 authored body and 0x6C63 COFF extent with 647 replayed relocations
 0x00418720,th095::GameConfiguration::Initialize,Main,exact,Canonical 200-byte config initialization and controller-mapping serialization
@@ -115,11 +115,11 @@ address,name,module,confidence,evidence
 0x0042C5C0,th095::PhotoStageSlot::Build,PhotoStage,high,Complete TH095 flag-driven photograph HUD builder
 0x0042E730,th095::InitializePhotoStageDisplayVm,PhotoStage,exact,Canonical photo-HUD VM initializer
 0x0042E7B0,th095::PhotoStage::CapturePhotoPixels,PhotoStage,exact,Canonical best-shot texture pixel copy
-0x00405850,th095::PhotoBulletView::Deactivate,BulletManager,exact,Canonical relocation-free 107-byte inactive transition
-0x00407820,th095::PhotoBulletManagerView::CapturePhotoTargets,BulletManager,exact,Canonical exact TH095 camera AABB capture-list builder
-0x00407C90,th095::PhotoBulletManagerView::ClearCapturedBullets,BulletManager,high,Complete photographed-bullet effect and item conversion
-0x004081B0,th095::PhotoBulletManagerView::DespawnAllBullets,BulletManager,exact,Canonical 102-byte despawn sweep with one relocation
-0x00408220,th095::PhotoBulletManagerView::CountNearbyTargets,BulletManager,exact,Canonical exact TH095 camera proximity scoring path
+0x00405850,th095::PhotoBullet::Deactivate,BulletManager,exact,Canonical relocation-free 107-byte inactive transition
+0x00407820,th095::PhotoBulletManager::CapturePhotoTargets,BulletManager,exact,Canonical exact TH095 camera AABB capture-list builder
+0x00407C90,th095::PhotoBulletManager::ClearCapturedBullets,BulletManager,high,Complete photographed-bullet effect and item conversion
+0x004081B0,th095::PhotoBulletManager::DespawnAllBullets,BulletManager,exact,Canonical 102-byte despawn sweep with one relocation
+0x00408220,th095::PhotoBulletManager::CountNearbyTargets,BulletManager,exact,Canonical exact TH095 camera proximity scoring path
 0x00408610,th095::PhotoCardInfo::PhotoCardInfo,PhotoCardInfo,exact,Canonical 90-byte constructor with three relocations
 0x00408670,th095::PhotoCardInfo::Initialize,PhotoCardInfo,high,Exact-sized semantic reconstruction with all nine relocation targets
 0x00408760,th095::PhotoCardInfo::~PhotoCardInfo,PhotoCardInfo,exact,Canonical 104-byte destructor with eleven relocations
@@ -132,20 +132,20 @@ address,name,module,confidence,evidence
 0x00408CB0,th095::PhotoCardInfo::OnDraw,PhotoCardInfo,exact,Canonical 45-byte draw callback with two relocations
 0x00404B80,th095::AnmLoaded::InitializeVm,AnmManager,high,Exact-sized shared 29-caller VM initializer with both relocation targets
 0x00404C60,th095::GetPhotoBulletScriptBase,BulletManager,exact,Canonical 21-byte bullet script table accessor
-0x00404C80,th095::PhotoBulletManagerView::PhotoBulletManagerView,BulletManager,exact,Canonical 127-byte manager constructor with ten relocations
-0x00404D00,th095::PhotoBulletView::PhotoBulletView,BulletManager,exact,Canonical 185-byte bullet constructor with one relocation
-0x00404DC0,th095::PhotoBulletView::~PhotoBulletView,BulletManager,exact,Canonical 52-byte bullet destructor with one relocation
-0x00404E00,th095::PhotoBulletManagerView::Initialize,BulletManager,exact,Canonical 98-byte manager initializer with six relocations
+0x00404C80,th095::PhotoBulletManager::PhotoBulletManager,BulletManager,exact,Canonical 127-byte manager constructor with ten relocations
+0x00404D00,th095::PhotoBullet::PhotoBullet,BulletManager,exact,Canonical 185-byte bullet constructor with one relocation
+0x00404DC0,th095::PhotoBullet::~PhotoBullet,BulletManager,exact,Canonical 52-byte bullet destructor with one relocation
+0x00404E00,th095::PhotoBulletManager::Initialize,BulletManager,exact,Canonical 98-byte manager initializer with six relocations
 0x00404E70,th095::LoadPhotoBulletAnm,BulletManager,exact,Canonical 52-byte bullet ANM loader with six relocations
 0x00404EB0,th095::ReleasePhotoBulletAnm,BulletManager,exact,Canonical 20-byte bullet ANM release helper with two relocations
-0x00404ED0,th095::PhotoBulletManagerView::~PhotoBulletManagerView,BulletManager,exact,Canonical 167-byte manager destructor with fifteen relocations
-0x00404F80,th095::PhotoBulletManagerView::Create,BulletManager,exact,Canonical 316-byte manager factory with nineteen relocations
-0x004050C0,th095::PhotoBulletManagerView::Destroy,BulletManager,exact,Canonical 95-byte deleting wrapper with two relocations
-0x00405120,th095::PhotoBulletManagerView::Update,BulletManager,high,Complete exact-sized 1600-slot update reconstruction with all thirty relocation targets
-0x004058C0,th095::PhotoBulletManagerView::Draw,BulletManager,exact,Canonical 56-byte six-bucket draw dispatcher
-0x00405900,th095::PhotoBulletManagerView::DrawBucket,BulletManager,exact,Canonical 180-byte bucket traversal with four relocations
-0x004059C0,th095::PhotoBulletManagerView::OnUpdate,BulletManager,exact,Exact projectile update callback gate; inline EitherFlag closes the former one-byte OR register residual
-0x00405A00,th095::PhotoBulletManagerView::OnDraw,BulletManager,exact,Canonical 45-byte draw callback with two relocations
+0x00404ED0,th095::PhotoBulletManager::~PhotoBulletManager,BulletManager,exact,Canonical 167-byte manager destructor with fifteen relocations
+0x00404F80,th095::PhotoBulletManager::Create,BulletManager,exact,Canonical 316-byte manager factory with nineteen relocations
+0x004050C0,th095::PhotoBulletManager::Destroy,BulletManager,exact,Canonical 95-byte deleting wrapper with two relocations
+0x00405120,th095::PhotoBulletManager::Update,BulletManager,high,Complete exact-sized 1600-slot update reconstruction with all thirty relocation targets
+0x004058C0,th095::PhotoBulletManager::Draw,BulletManager,exact,Canonical 56-byte six-bucket draw dispatcher
+0x00405900,th095::PhotoBulletManager::DrawBucket,BulletManager,exact,Canonical 180-byte bucket traversal with four relocations
+0x004059C0,th095::PhotoBulletManager::OnUpdate,BulletManager,exact,Exact projectile update callback gate; inline EitherFlag closes the former one-byte OR register residual
+0x00405A00,th095::PhotoBulletManager::OnDraw,BulletManager,exact,Canonical 45-byte draw callback with two relocations
 0x004048B0,th095::CubicHermiteInterpolate,Background,exact,Canonical 152-byte Hermite interpolation helper with nine relocations
 0x00404950,th095::Background::SetPhotoArea,Background,exact,Complete TH095 camera rectangle and three-VM initialization path
 0x00404A30,th095::Background::StartSpellBackground,Background,exact,Canonical 143-byte spell-photo background start with four relocations

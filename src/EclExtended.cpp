@@ -26,7 +26,7 @@ namespace EclExtended
 {
 
 static __forceinline void ReinitializeExtendedBullet(
-    PhotoBulletView *bullet, i32 scriptBankOffset)
+    PhotoBullet *bullet, i32 scriptBankOffset)
 {
     // Keep the existing InitializeVm frame reservation in callbacks 2-4.
     u8 compilerStorage[0x2c];
@@ -203,8 +203,8 @@ void __fastcall DisablePhotoTransition(
 void __fastcall ResetOwnedBulletMotion(
     PhotoEnemyView *enemy, EclRawInstruction *instruction)
 {
-    PhotoBulletView *bullet = g_PhotoBulletManager->bullets;
-    for (i32 i = 0; i < 0x640; ++i, ++bullet)
+    PhotoBullet *bullet = g_PhotoBulletManager->bullets;
+    for (i32 i = 0; i < PHOTO_BULLET_POOL_CAPACITY; ++i, ++bullet)
     {
         if (bullet->state == PHOTO_BULLET_STATE_INACTIVE)
             continue;
@@ -231,11 +231,11 @@ void __fastcall FadeOwnedCapturedBullets(
         ZunTimer *endTimer;
         ZunTimer *currentTimer;
         i32 i;
-        PhotoBulletView *bullet;
+        PhotoBullet *bullet;
     } locals;
 
     locals.bullet = g_PhotoBulletManager->bullets;
-    for (locals.i = 0; locals.i < 0x640; ++locals.i, ++locals.bullet)
+    for (locals.i = 0; locals.i < PHOTO_BULLET_POOL_CAPACITY; ++locals.i, ++locals.bullet)
     {
         if (locals.bullet->state == PHOTO_BULLET_STATE_INACTIVE)
             continue;
@@ -581,11 +581,11 @@ static __forceinline void SetExtendedBackgroundVm1State3()
 // ECL extended callback table entry 1 @ 0x00413410.
 void __fastcall Callback01(PhotoEnemyView *enemy, EclRawInstruction *instruction)
 {
-    PhotoBulletView *index;
+    PhotoBullet *index;
     i32 bullet;
 
     index = g_PhotoBulletManager->bullets;
-    for (bullet = 0; bullet < 0x640; bullet++, index++)
+    for (bullet = 0; bullet < PHOTO_BULLET_POOL_CAPACITY; bullet++, index++)
     {
         if (index->state == PHOTO_BULLET_STATE_INACTIVE ||
             index->vm.loadedSprite->widthPx < 64.0f)
@@ -602,11 +602,11 @@ void __fastcall Callback01(PhotoEnemyView *enemy, EclRawInstruction *instruction
 void __fastcall Callback02(PhotoEnemyView *enemy, EclRawInstruction *instruction)
 {
     u32 originalRotationBits;
-    PhotoBulletView *index;
+    PhotoBullet *index;
     i32 bullet;
 
     index = g_PhotoBulletManager->bullets;
-    for (bullet = 0; bullet < 0x640; bullet++, index++)
+    for (bullet = 0; bullet < PHOTO_BULLET_POOL_CAPACITY; bullet++, index++)
     {
         if (index->state == PHOTO_BULLET_STATE_INACTIVE)
             continue;
@@ -632,11 +632,11 @@ void __fastcall Callback02(PhotoEnemyView *enemy, EclRawInstruction *instruction
 // ECL extended callback table entry 3 @ 0x00413620.
 void __fastcall Callback03(PhotoEnemyView *enemy, EclRawInstruction *instruction)
 {
-    PhotoBulletView *index;
+    PhotoBullet *index;
     i32 bullet;
 
     index = g_PhotoBulletManager->bullets;
-    for (bullet = 0; bullet < 0x640; bullet++, index++)
+    for (bullet = 0; bullet < PHOTO_BULLET_POOL_CAPACITY; bullet++, index++)
     {
         if (index->state == PHOTO_BULLET_STATE_INACTIVE)
             continue;
@@ -656,11 +656,11 @@ void __fastcall Callback03(PhotoEnemyView *enemy, EclRawInstruction *instruction
 void __fastcall Callback04(PhotoEnemyView *enemy, EclRawInstruction *instruction)
 {
     u32 originalRotationBits;
-    PhotoBulletView *index;
+    PhotoBullet *index;
     i32 bullet;
 
     index = g_PhotoBulletManager->bullets;
-    for (bullet = 0; bullet < 0x640; bullet++, index++)
+    for (bullet = 0; bullet < PHOTO_BULLET_POOL_CAPACITY; bullet++, index++)
     {
         if (index->state == PHOTO_BULLET_STATE_INACTIVE)
             continue;

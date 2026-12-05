@@ -89,7 +89,7 @@ class SemanticProtocolGuardTests(unittest.TestCase):
         )
         self.assertNotIn("TH095_MATCH_EXACT", header)
         self.assertNotIn("DIFFBUILD", header)
-        self.assertIn("sizeof(PhotoBulletManagerView) == 0x27c5b8", header)
+        self.assertIn("sizeof(PhotoBulletManager) == 0x27c5b8", header)
         emission = (ROOT / "src" / "PhotoCameraBulletEmission.inl").read_text(
             encoding="utf-8"
         )
@@ -106,7 +106,7 @@ class SemanticProtocolGuardTests(unittest.TestCase):
         self.assertNotIn("PhotoBulletManager.hpp", camera_header)
         self.assertNotIn("TH095_MATCH_EXACT", camera_header)
         self.assertNotIn("DIFFBUILD", camera_header)
-        self.assertIn("struct PhotoBulletView;", camera_header)
+        self.assertIn("struct PhotoBullet;", camera_header)
         self.assertNotIn("PhotoCapturedBulletView", camera_header)
         camera_source = (ROOT / "src" / "PhotoCamera.cpp").read_text(
             encoding="utf-8"

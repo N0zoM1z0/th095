@@ -126,7 +126,7 @@ u32 Flight(PhotoBulletTransformRecord *r,const ym::Batch &b,int blade,int tag)
 }
 void Spawn(const ym::Batch &b)
 {
-    PhotoBulletManagerView *m=TH095_RUNTIME_GLOBAL_PTR(PhotoBulletManagerView,g_RuntimeBulletManagerOwner);if(m==NULL)return;
+    PhotoBulletManager *m=TH095_RUNTIME_GLOBAL_PTR(PhotoBulletManager,g_RuntimeBulletManagerOwner);if(m==NULL)return;
     PhotoBulletSpawnDescriptor shot;shot.bulletType=static_cast<i16>(b.kind);shot.color=static_cast<i16>(b.color);
     shot.count1=shot.count2=1;shot.aimMode=PHOTO_BULLET_AIM_FAN;
     unsigned cohort=(++serial)&0x7ff;
@@ -136,7 +136,7 @@ void Spawn(const ym::Batch &b)
         shot.speed1=shot.speed2=b.Speed(i)*(b.motion==ym::DELAY?b.initial:1.0f);
         int tag=0x59000000|(choreography.mode<<20)|(cohort<<8)|((b.source<0?0:b.source+1)<<5)|i;
         shot.transformFlags=Flight(shot.transforms,b,i,tag);m->SpawnBulletPattern(&shot);
-        PhotoBulletView *bullet=m->bulletCursor==m->bullets?&m->bullets[0x63f]:m->bulletCursor-1;
+        PhotoBullet *bullet=m->bulletCursor==m->bullets?&m->bullets[0x63f]:m->bulletCursor-1;
         if(bullet->state!=PHOTO_BULLET_STATE_ACTIVE || bullet->ownerTag!=tag)continue;
         ++g_GogaiYoumuTelemetry.bulletsCreated;g_GogaiYoumuTelemetry.motionMask|=1<<b.motion;
         g_GogaiYoumuTelemetry.sourceMask|=1<<(b.source<0?0:b.source+1);
@@ -188,8 +188,8 @@ void __fastcall GogaiYoumuTick(Enemy *opaque,EclRawInstruction *)
     actor->vm.rotation.z=lean;actor->vm.updateRotation=1;actor->vm.renderModeBits=ANM_VM_DRAW_MODE_2D;UpdateSoul(actor);
     PhotoEffectManager *effects=TH095_RUNTIME_GLOBAL_PTR(PhotoEffectManager,g_RuntimeEffectManagerOwner);int active=0;
     if(effects!=NULL)for(PhotoEffect *e=effects->listRoot.next;e!=NULL;e=e->next)if(e->state!=PHOTO_EFFECT_STATE_RETIRED)++active;
-    PhotoBulletManagerView *bullets=TH095_RUNTIME_GLOBAL_PTR(PhotoBulletManagerView,g_RuntimeBulletManagerOwner);int held=0;
-    if(bullets!=NULL)for(int i=0;i<0x640;++i){PhotoBulletView &b=bullets->bullets[i];if(b.state==PHOTO_BULLET_STATE_ACTIVE && (static_cast<unsigned>(b.ownerTag)>>24)==0x59 && b.speed==0)++held;}
+    PhotoBulletManager *bullets=TH095_RUNTIME_GLOBAL_PTR(PhotoBulletManager,g_RuntimeBulletManagerOwner);int held=0;
+    if(bullets!=NULL)for(int i=0;i<0x640;++i){PhotoBullet &b=bullets->bullets[i];if(b.state==PHOTO_BULLET_STATE_ACTIVE && (static_cast<unsigned>(b.ownerTag)>>24)==0x59 && b.speed==0)++held;}
     GogaiYoumuTelemetry &t=g_GogaiYoumuTelemetry;t.normalFrame=choreography.frame;t.cycle=choreography.cycle;t.sceneId=choreography.mode;t.phase=published.phase;
     t.x=p.x;t.y=p.y;t.targetX=choreography.target.x;t.targetY=choreography.target.y;t.chargeProgress=published.gathering?published.charge:0;t.rotaryAngle=published.orbit;
     t.activeLasers=active;t.heldBlades=held;t.spawnSerial=serial;

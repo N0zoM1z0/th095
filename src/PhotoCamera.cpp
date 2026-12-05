@@ -450,7 +450,7 @@ struct PhotoScoreCameraFlagBits
 };
 
 i32 PhotoCameraState::CalculatePhotoScore(
-    PhotoBulletView *bulletTargets, PhotoScoreBreakdownView *scoreData,
+    PhotoBullet *bulletTargets, PhotoScoreBreakdownView *scoreData,
     i32 runtimeTargets, i32 stageTargets)
 {
     struct PhotoScoreLocals
@@ -462,7 +462,7 @@ i32 PhotoCameraState::CalculatePhotoScore(
         f32 bossRate;
         f32 closestDistance;
         i32 preservedNearbyTargets;
-        PhotoBulletView *firstBullet;
+        PhotoBullet *firstBullet;
         i32 bulletScore;
         i32 colorCounts[7];
         i32 colorPresenceCount;

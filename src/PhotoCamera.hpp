@@ -9,7 +9,7 @@
 namespace th095
 {
 
-struct PhotoBulletView;
+struct PhotoBullet;
 // Compiler-only four-byte equality temporary; this is not handle storage.
 struct PhotoAnmVmIdValue;
 
@@ -62,7 +62,7 @@ struct PhotoCameraState
     void BeginCapture();
     void UpdateViewfinder();
     u32 TakePhoto();
-    i32 CalculatePhotoScore(PhotoBulletView *bulletTargets,
+    i32 CalculatePhotoScore(PhotoBullet *bulletTargets,
                             PhotoScoreBreakdownView *scoreData, i32 runtimeTargets,
                             i32 stageTargets);
     void CancelCapture();

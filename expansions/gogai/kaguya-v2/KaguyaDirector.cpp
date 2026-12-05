@@ -55,7 +55,7 @@ void RetireBeams()
 
 void UpdateOrnaments(PhotoEnemyView *actor)
 {
-    PhotoBulletManagerView *manager=TH095_RUNTIME_GLOBAL_PTR(PhotoBulletManagerView,g_RuntimeBulletManagerOwner);
+    PhotoBulletManager *manager=TH095_RUNTIME_GLOBAL_PTR(PhotoBulletManager,g_RuntimeBulletManagerOwner);
     if(manager==NULL || manager->bulletAnm==NULL) return;
     int active=0;
     const int palette[8]={6,5,2,4,6,3,2,7};
@@ -150,7 +150,7 @@ u32 Flight(PhotoBulletTransformRecord *records,const kg::Batch &batch,int blade,
 
 void Spawn(const kg::Batch &batch)
 {
-    PhotoBulletManagerView *manager=TH095_RUNTIME_GLOBAL_PTR(PhotoBulletManagerView,g_RuntimeBulletManagerOwner);
+    PhotoBulletManager *manager=TH095_RUNTIME_GLOBAL_PTR(PhotoBulletManager,g_RuntimeBulletManagerOwner);
     if(manager==NULL) return;
     PhotoBulletSpawnDescriptor shot;
     shot.bulletType=static_cast<i16>(batch.kind);shot.color=static_cast<i16>(batch.color);
@@ -165,7 +165,7 @@ void Spawn(const kg::Batch &batch)
         int tag=0x4b000000|(choreography.mode<<20)|(cohort<<8)|i;
         shot.transformFlags=Flight(shot.transforms,batch,i,tag);
         manager->SpawnBulletPattern(&shot);
-        PhotoBulletView *bullet=manager->bulletCursor==manager->bullets?&manager->bullets[0x63f]:manager->bulletCursor-1;
+        PhotoBullet *bullet=manager->bulletCursor==manager->bullets?&manager->bullets[0x63f]:manager->bulletCursor-1;
         if(bullet->state!=PHOTO_BULLET_STATE_ACTIVE || bullet->ownerTag!=tag) continue;
         bullet->vm.scale.x=bullet->vm.scale.y=batch.kind==kg::SUN?0.85f:1.0f;
         bullet->vm.updateScale=1;
@@ -234,11 +234,11 @@ void __fastcall GogaiKaguyaTick(Enemy *opaque,EclRawInstruction *)
     int active=0;
     if(effects!=NULL) for(PhotoEffect *p=effects->listRoot.next;p!=NULL;p=p->next)
         if(p->state!=PHOTO_EFFECT_STATE_RETIRED) ++active;
-    PhotoBulletManagerView *bullets=TH095_RUNTIME_GLOBAL_PTR(PhotoBulletManagerView,g_RuntimeBulletManagerOwner);
+    PhotoBulletManager *bullets=TH095_RUNTIME_GLOBAL_PTR(PhotoBulletManager,g_RuntimeBulletManagerOwner);
     int held=0;
     if(bullets!=NULL) for(int i=0;i<0x640;++i)
     {
-        PhotoBulletView &b=bullets->bullets[i];
+        PhotoBullet &b=bullets->bullets[i];
         if(b.state==PHOTO_BULLET_STATE_ACTIVE && (static_cast<unsigned>(b.ownerTag)>>24)==0x4b && b.speed==0) ++held;
     }
     g_GogaiKaguyaTelemetry.normalFrame=choreography.frame;g_GogaiKaguyaTelemetry.cycle=choreography.cycle;

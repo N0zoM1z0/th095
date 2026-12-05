@@ -21536,3 +21536,20 @@ calls, 20 SHOT loads, six camera starts, six player deaths and 108
 motion/focus cases. The five expansion directors use `PhotoPlayer`
 directly; the overlay still fails `git apply --check` with the same
 pre-existing diagnostics. Evidence is in `.analysis/photo-player-typed/`.
+
+### SEM-569 — name the BulletInf pool and its Chain callbacks
+
+`PhotoBulletManager` owns the inline `PhotoBullet` pool. Initialization
+loads `bullet.anm`, then sets the cursor and the last element's sentinel
+state. Spawn uses that state to wrap the cursor. Update, capture and ECL
+scan only the 1,600 usable slots; the constructed sentinel is not a
+projectile. The spawn descriptor remains separate. The factory registers
+typed calc/draw callbacks, and draw names `AnmVm::updateRotation`.
+
+All 382 exact units across 28 affected sources pass. Private-label
+updates leave their relocation sites and destinations unchanged. Both
+normal links preserve executable code and writable data; all 30 manager
+references and the two registered callbacks resolve correctly. Retail
+and both links agree on 183 lifetime, initialization, wrap/full-pool,
+draw, and ECL cases. The expansion overlay still fails to apply with
+the same diagnostics. Evidence is in `.analysis/bullet-pool-owner/`.

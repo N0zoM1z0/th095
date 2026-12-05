@@ -40,7 +40,7 @@ float targetLean = 0.0f;
 unsigned spawnSerial = 0;
 struct FrozenKnife
 {
-    PhotoBulletView *bullet;
+    PhotoBullet *bullet;
     int tag, side;
     float originalAngle, middleAngle, targetAngle, speed;
     PhotoBulletVector position;
@@ -132,7 +132,7 @@ void UpdateChargeKnives(PhotoEnemyView *actor)
 {
     if(!g_GogaiSakuyaTelemetry.chargeActive)
     { ClearChargeKnives(); return; }
-    PhotoBulletManagerView *manager=TH095_RUNTIME_GLOBAL_PTR(PhotoBulletManagerView,g_RuntimeBulletManagerOwner);
+    PhotoBulletManager *manager=TH095_RUNTIME_GLOBAL_PTR(PhotoBulletManager,g_RuntimeBulletManagerOwner);
     if(manager==NULL || manager->bulletAnm==NULL) return;
     float progress=g_GogaiSakuyaTelemetry.chargeProgress;
     float time=g_GogaiSakuyaTelemetry.ticks+accumulatedTime;
@@ -230,8 +230,8 @@ u32 WriteFlight(PhotoBulletTransformRecord *records,const gogai::KnifeBatch &bat
 
 void SpawnKnives(const gogai::KnifeBatch &batch)
 {
-    PhotoBulletManagerView *manager = TH095_RUNTIME_GLOBAL_PTR(
-        PhotoBulletManagerView, g_RuntimeBulletManagerOwner);
+    PhotoBulletManager *manager = TH095_RUNTIME_GLOBAL_PTR(
+        PhotoBulletManager, g_RuntimeBulletManagerOwner);
     if (manager == NULL) return;
     PhotoBulletSpawnDescriptor shot;
     shot.bulletType = static_cast<i16>(batch.type);
@@ -255,7 +255,7 @@ void SpawnKnives(const gogai::KnifeBatch &batch)
         // The native single-shot producer leaves the cursor after its new
         // slot, wrapping at the sentinel. Check the tag before touching it:
         // an exhausted pool must not resize an unrelated existing bullet.
-        PhotoBulletView *created = manager->bulletCursor == &manager->bullets[0]
+        PhotoBullet *created = manager->bulletCursor == &manager->bullets[0]
             ? &manager->bullets[0x63f] : manager->bulletCursor-1;
         if (created->state != PHOTO_BULLET_STATE_ACTIVE || created->ownerTag != tag) continue;
         // Full-size native handled knives retain their native eight-unit hitbox.
@@ -271,12 +271,12 @@ void SpawnKnives(const gogai::KnifeBatch &batch)
 void BeginRewrite(int role)
 {
     frozenKnifeCount = 0;
-    PhotoBulletManagerView *manager = TH095_RUNTIME_GLOBAL_PTR(
-        PhotoBulletManagerView, g_RuntimeBulletManagerOwner);
+    PhotoBulletManager *manager = TH095_RUNTIME_GLOBAL_PTR(
+        PhotoBulletManager, g_RuntimeBulletManagerOwner);
     if (manager == NULL) return;
     for (int i = 0; i < 0x640 && frozenKnifeCount < 512; ++i)
     {
-        PhotoBulletView *bullet = &manager->bullets[i];
+        PhotoBullet *bullet = &manager->bullets[i];
         unsigned tag = static_cast<unsigned>(bullet->ownerTag);
         if (bullet->state != PHOTO_BULLET_STATE_ACTIVE ||
             (tag & 0xff000000) != 0x53000000 || ((tag >> 20) & 15) != static_cast<unsigned>(role)) continue;
@@ -314,7 +314,7 @@ void RewriteKnives(float progress)
     for (int i = 0; i < frozenKnifeCount; ++i)
     {
         FrozenKnife &knife = frozenKnives[i];
-        PhotoBulletView *bullet = knife.bullet;
+        PhotoBullet *bullet = knife.bullet;
         if (bullet->state != PHOTO_BULLET_STATE_ACTIVE || bullet->ownerTag != knife.tag) continue;
         float from=progress<0.48f?knife.originalAngle:knife.middleAngle;
         float to=progress<0.48f?knife.middleAngle:knife.targetAngle;
@@ -334,7 +334,7 @@ void ReleaseKnives(int role)
     for (int i = 0; i < frozenKnifeCount; ++i)
     {
         FrozenKnife &knife = frozenKnives[i];
-        PhotoBulletView *bullet = knife.bullet;
+        PhotoBullet *bullet = knife.bullet;
         if (bullet->state != PHOTO_BULLET_STATE_ACTIVE || bullet->ownerTag != knife.tag) continue;
         gogai::KnifeBatch flight;
         int ordinal=knife.tag&0x7f, tier=ordinal%3;

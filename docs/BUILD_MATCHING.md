@@ -725,7 +725,7 @@ argument evaluation) while the helper accumulates `first | second` into EAX.
 This exactly reproduces `or eax, ecx` in both shake callbacks and is a useful
 oracle for other one-byte bitfield-OR residuals. The same pattern is now
 independently canonical in `AsciiManager::OnUpdate @ 0x00401000`,
-`PhotoBulletManagerView::OnUpdate @ 0x004059C0`, and
+`PhotoBulletManager::OnUpdate @ 0x004059C0`, and
 `PhotoPlayer::OnUpdate @ 0x00430180`, so prefer it over swapping source
 operands whenever the target load order is already proven. Do not generalize it
 unless the load order and target accumulator are independently proven.
@@ -865,7 +865,7 @@ object lifetime and stable symbol provenance.
 
 ### Bullet-core phase ownership and exact spawn closure
 
-`PhotoBulletManagerView::SpawnSingleBullet @ 0x00405A30` is canonical exact.
+`PhotoBulletManager::SpawnSingleBullet @ 0x00405A30` is canonical exact.
 Keep the five genuine long-lived values in one gapless 20-byte aggregate
 `{transformFlags, angle, bullet, i, speed}` so stock VC7 lays out
 `speed/i/bullet/angle/transformFlags @ EBP-0x04..-0x14`.  Keep the count-2
@@ -893,14 +893,14 @@ replay exactly.  Adding the helper renumbers only compiler-private labels in
 `AdvanceTransformProgram`; a fresh 2,563-byte structural audit proves all
 destinations unchanged before manifest identity is refreshed.
 
-`PhotoBulletView::AdvanceTransformProgram @ 0x004062B0` remains the independent
+`PhotoBullet::AdvanceTransformProgram @ 0x004062B0` remains the independent
 positive companion. Its different `0x2C` boundary is before hidden `this` and
 is owned by the real final common `++transformIndex`; it should still not be
 used as a size-only excuse for other functions.  The useful general rule is
 **same operation + independently repeated target phase**, not same reservation
 size.
 
-`PhotoBulletView::UpdateBoundaryBounce @ 0x00407440` is now canonical exact for
+`PhotoBullet::UpdateBoundaryBounce @ 0x00407440` is now canonical exact for
 all 469 authored bytes and all seventeen relocations.  The formerly isolated
 seven-byte sequence at `0x004075AE..0x004075B4` is not modeled as a literal
 `magnitude = magnitude` source assignment.  TH08's exact ancestor at
@@ -1585,7 +1585,7 @@ and explain relocation of the compiler hole without disturbing the already
 correct deep lane; do not reintroduce a dummy dword.
 ### Bullet update: repeated Deactivate phases close the 16-byte interval (2026-09-06)
 
-`PhotoBulletManagerView::Update @ 0x00405120` is now exact for all 1,835
+`PhotoBulletManager::Update @ 0x00405120` is now exact for all 1,835
 authored bytes.  The old exact-sized source left a target-only 16-byte interval
 before the deepest receiver class.  Putting one 0x10 reservation in the
 `PhotoBulletIsOutsidePlayfield` helper improves 1,684/1,715 comparable bytes to
@@ -1596,8 +1596,8 @@ target wants those three at `EBP-0xB0/-0xB4/-0xB8`, then the unreferenced
 
 The accepted source uses one shared force-inlined Deactivate frontend at the two
 real post-playfield call sites.  Each call owns eight bytes.  This is not an
-arbitrary 8+8 split: exact `PhotoBulletManagerView::ClearCapturedBullets`
-independently proves the same `PhotoBulletView::Deactivate()` frontend owns an
+arbitrary 8+8 split: exact `PhotoBulletManager::ClearCapturedBullets`
+independently proves the same `PhotoBullet::Deactivate()` frontend owns an
 eight-byte allocation phase.  Reusing it twice in Update moves only the late
 compiler class and emits 1,715/1,715 comparable bytes.  The configured
 `photo-bullet-manager-update` unit replays all 30 relocations and all
