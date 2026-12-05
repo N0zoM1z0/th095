@@ -88,7 +88,7 @@ ZunResult ResultSaveData::WriteBestShotData()
                         this->bestShotRecords[locals.pendingBestShotIndex]
                             .height *
                         this->bestShotRecords[locals.pendingBestShotIndex]
-                            .componentCount);
+                            .bytesPerPixel);
 
             if (g_SelectedScene->group != SCENE_EXTRA_GROUP)
             {
@@ -114,7 +114,7 @@ ZunResult ResultSaveData::WriteBestShotData()
                 this->bestShotRecords[locals.pendingBestShotIndex].width *
                     this->bestShotRecords[locals.pendingBestShotIndex].height *
                     this->bestShotRecords[locals.pendingBestShotIndex]
-                        .componentCount,
+                        .bytesPerPixel,
                 &locals.compressedPhotoSize);
             FileSystem::WriteToOpenFile(locals.compressedPhotoData,
                                         locals.compressedPhotoSize);

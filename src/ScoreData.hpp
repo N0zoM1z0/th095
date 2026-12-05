@@ -15,24 +15,29 @@ enum ResultBestShotPayloadFormatValue
     RESULT_BEST_SHOT_PAYLOAD_COMMENT_AND_COMPRESSED_PIXELS = 2,
 };
 
+enum
+{
+    RESULT_BEST_SHOT_FILE_MAGIC = 0x53545342, // "BSTS" on disk
+    RESULT_BEST_SHOT_WRITER_GAME_VERSION_102A = 0x102
+};
+
+static const i32 RESULT_BEST_SHOT_A4R4G4B4_BYTES = 2;
+static const i32 RESULT_BEST_SHOT_BGR24_BYTES = 3;
+
 // The file prefix ends before comment; the optional comment ends before valid.
 // The tail is runtime-only and owns the file and decoded pixel buffers.
 struct ResultBestShotRecord
 {
     u32 magic;
     ResultBestShotPayloadFormat payloadFormat;
-    u8 componentCount;
+    u8 bytesPerPixel; // Packed pixel stride, not the number of color channels.
     u16 group;
     u16 scene;
-    u16 version;
+    u16 writerGameVersion;
     u16 width;
     u16 height;
     i32 score;
-    union
-    {
-        u8 unknown014[4];
-        f32 slowRate;
-    };
+    f32 slowRate;
     char comment[0x50];
     u8 valid;
     u8 componentsLoaded;
@@ -77,8 +82,11 @@ typedef char ResultBestShotRecordSizeIs78[
     (sizeof(ResultBestShotRecord) == 0x78) ? 1 : -1];
 typedef char ResultBestShotPayloadFormatSizeIs1[
     (sizeof(ResultBestShotPayloadFormat) == 1) ? 1 : -1];
-typedef char ResultBestShotPayloadFormatAt04[
-    (offsetof(ResultBestShotRecord, payloadFormat) == 0x04) ? 1 : -1];
+typedef char ResultBestShotPixelFormatAt04[
+    (offsetof(ResultBestShotRecord, payloadFormat) == 0x04 &&
+     offsetof(ResultBestShotRecord, bytesPerPixel) == 0x05 &&
+     offsetof(ResultBestShotRecord, writerGameVersion) == 0x0a &&
+     offsetof(ResultBestShotRecord, slowRate) == 0x14) ? 1 : -1];
 typedef char ResultSaveProfileAt08[
     (offsetof(ResultSaveData, profile) == 0x08) ? 1 : -1];
 typedef char ResultSaveScoreEntriesAt460[

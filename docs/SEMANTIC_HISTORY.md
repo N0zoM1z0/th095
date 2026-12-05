@@ -23462,3 +23462,30 @@ and Clang each passed 330 input/FPS cases, 48 overlay cases, and two
 load/resume cases. VC7.1 gave named floating constants their own COFF
 storage; integral thresholds preserve the existing pooled literals.
 Evidence: `.analysis/replay-fps-sampling/`.
+
+### SEM-663 — Model the Best Shot pixel stride and header
+
+The automatic and manual Best Shot producers stamp `BSTS`, format 2,
+and writer game version `0x102`. Byte `+0x05` is bytes per pixel, not a
+channel count. With value 3, `CapturePhotoPixels @ 0x0042E7B0` copies BGR
+and omits the source alpha byte; the other path writes two packed 4444
+bytes per pixel, setting the high alpha nibble. The preview selects
+D3DFMT_R8G8B8 for 3 and D3DFMT_A4R4G4B4 otherwise, with pitch based on the
+stored stride. File format 1 has no comment; the loader takes the comment
+path for every other format. The captured slow rate is the float at
+`+0x14`, preserved across staging and included in the file checksum.
+
+The 148 affected units across 22 sources compared 114,820 bytes and
+4,668 relocations. The ledger changed only 78 destination-checked private
+labels; both VC7.1 links retained their mapped non-resource sections.
+Clang rebuilt the same sources. Per image: 32 pixel copies, 18 preview
+uploads/clears, 48 manual and 24 automatic publications, and 72 file/format
+cases plus eight round trips. Three actual Best Shot files decoded with
+their matching saves and yielded the same complete pixel buffers in all
+four images. The 31-object i386 probe update since SEM-657 produced a
+byte-identical ELF, so its earlier runtime evidence still applies.
+
+VC7.1 changed the boolean-to-byte register sequence when the producer
+added an enum stride constant (`0x14BF` instead of `0x14BD` bytes in
+`PhotoStage::Update`). A signed integral constant keeps the target's
+arithmetic and original emission. Evidence: `.analysis/best-shot-pixel-format/`.

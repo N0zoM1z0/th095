@@ -668,7 +668,7 @@ void __fastcall UpdatePhotoResultScreen(ResultScreen *resultScreen)
             .valid = 1;
         g_ResultSaveData
             ->bestShotRecords[g_ActivePhotoGameTask->bestShotIndex]
-            .magic = 0x53545342;
+            .magic = RESULT_BEST_SHOT_FILE_MAGIC;
         g_ResultSaveData
             ->bestShotRecords[g_ActivePhotoGameTask->bestShotIndex]
             .width = static_cast<u16>(g_PhotoStage->slots[photoIndex].width);
@@ -690,11 +690,12 @@ void __fastcall UpdatePhotoResultScreen(ResultScreen *resultScreen)
             RESULT_BEST_SHOT_PAYLOAD_COMMENT_AND_COMPRESSED_PIXELS;
         g_ResultSaveData
             ->bestShotRecords[g_ActivePhotoGameTask->bestShotIndex]
-            .version = 0x102;
+            .writerGameVersion = RESULT_BEST_SHOT_WRITER_GAME_VERSION_102A;
         g_ResultSaveData
             ->bestShotRecords[g_ActivePhotoGameTask->bestShotIndex]
-            .componentCount =
-            (u8)((g_PhotoStage->anm->textures[photoIndex].bytesPerPixel == 4) + 2);
+            .bytesPerPixel =
+            (u8)((g_PhotoStage->anm->textures[photoIndex].bytesPerPixel == 4) +
+                 RESULT_BEST_SHOT_A4R4G4B4_BYTES);
         g_ResultSaveData
             ->scoreEntries[g_ActivePhotoGameTask->bestShotIndex]
             .bestShotSlowRate = g_PhotoStage->slots[photoIndex].slowRate;

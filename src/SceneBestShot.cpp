@@ -85,7 +85,7 @@ ZunResult ResultSaveData::LoadBestShotForScene(i32 group, i32 scene)
             SceneBestShotPixelAlloc(
                 this->bestShotRecords[recordIndex].width *
                 this->bestShotRecords[recordIndex].height *
-                this->bestShotRecords[recordIndex].componentCount);
+                this->bestShotRecords[recordIndex].bytesPerPixel);
 
         if (this->bestShotRecords[recordIndex].payloadFormat ==
             RESULT_BEST_SHOT_PAYLOAD_COMPRESSED_PIXELS)
@@ -95,7 +95,7 @@ ZunResult ResultSaveData::LoadBestShotForScene(i32 group, i32 scene)
                 this->bestShotRecords[recordIndex].pixelData,
                 this->bestShotRecords[recordIndex].width *
                     this->bestShotRecords[recordIndex].height *
-                    this->bestShotRecords[recordIndex].componentCount);
+                    this->bestShotRecords[recordIndex].bytesPerPixel);
             memset(this->bestShotRecords[recordIndex].comment, 0,
                    sizeof(this->bestShotRecords[recordIndex].comment));
         }
@@ -109,7 +109,7 @@ ZunResult ResultSaveData::LoadBestShotForScene(i32 group, i32 scene)
                 this->bestShotRecords[recordIndex].pixelData,
                 this->bestShotRecords[recordIndex].width *
                     this->bestShotRecords[recordIndex].height *
-                    this->bestShotRecords[recordIndex].componentCount);
+                    this->bestShotRecords[recordIndex].bytesPerPixel);
         }
 
         if (this->scoreEntries[recordIndex].bestShotChecksum !=
@@ -123,7 +123,7 @@ ZunResult ResultSaveData::LoadBestShotForScene(i32 group, i32 scene)
                 reinterpret_cast<i32 *>(this->bestShotRecords[recordIndex].pixelData),
                 this->bestShotRecords[recordIndex].width *
                     this->bestShotRecords[recordIndex].height *
-                    this->bestShotRecords[recordIndex].componentCount))
+                    this->bestShotRecords[recordIndex].bytesPerPixel))
         {
             utils::DebugPrint("Best Shot Sum Check Error\n");
         }

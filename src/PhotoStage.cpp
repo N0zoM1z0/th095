@@ -742,7 +742,7 @@ ChainCallbackResult PhotoStage::Update()
                             g_ActivePhotoGameTask->bestShotIndex)->valid = 1;
                         GetPhotoStageBestShotRecord(
                             g_ActivePhotoGameTask->bestShotIndex)->magic =
-                            0x53545342;
+                            RESULT_BEST_SHOT_FILE_MAGIC;
                         GetPhotoStageBestShotRecord(
                             g_ActivePhotoGameTask->bestShotIndex)->width =
                             (u16)this->capture.width;
@@ -763,15 +763,15 @@ ChainCallbackResult PhotoStage::Update()
                             g_ActivePhotoGameTask->bestShotIndex)->payloadFormat =
                             RESULT_BEST_SHOT_PAYLOAD_COMMENT_AND_COMPRESSED_PIXELS;
                         GetPhotoStageBestShotRecord(
-                            g_ActivePhotoGameTask->bestShotIndex)->version =
-                            0x102;
+                            g_ActivePhotoGameTask->bestShotIndex)
+                            ->writerGameVersion = RESULT_BEST_SHOT_WRITER_GAME_VERSION_102A;
                         GetPhotoStageBestShotRecord(
                             g_ActivePhotoGameTask->bestShotIndex)
-                            ->componentCount =
+                            ->bytesPerPixel =
                             (u8)((this->anm->textures
                                       [this->capture.slot]
                                           .bytesPerPixel == 4) +
-                                2);
+                                RESULT_BEST_SHOT_A4R4G4B4_BYTES);
                         GetPhotoStageScoreEntry(
                             g_ActivePhotoGameTask->bestShotIndex)->bestShotSlowRate =
                             this->slots[this->capture.slot].slowRate;
@@ -1009,7 +1009,7 @@ i32 PhotoStage::CapturePhotoPixels(i32 photoIndex)
                 .height) *
         (u32)g_ResultSaveData
             ->bestShotRecords[g_ActivePhotoGameTask->bestShotIndex]
-            .componentCount;
+            .bytesPerPixel;
     locals.record = &g_ResultSaveData
         ->bestShotRecords[g_ActivePhotoGameTask->bestShotIndex];
     locals.record->pixelData =
@@ -1025,7 +1025,7 @@ i32 PhotoStage::CapturePhotoPixels(i32 photoIndex)
         .pixelData;
     if (g_ResultSaveData
             ->bestShotRecords[g_ActivePhotoGameTask->bestShotIndex]
-            .componentCount == 3)
+            .bytesPerPixel == RESULT_BEST_SHOT_BGR24_BYTES)
     {
         for (locals.y = 0;
              locals.y <
@@ -1042,7 +1042,8 @@ i32 PhotoStage::CapturePhotoPixels(i32 photoIndex)
                      (i32)g_ResultSaveData
                          ->bestShotRecords[g_ActivePhotoGameTask->bestShotIndex]
                          .width;
-                 locals.x++, locals.source += 4, locals.destination += 3)
+                 locals.x++, locals.source += 4,
+                 locals.destination += RESULT_BEST_SHOT_BGR24_BYTES)
             {
                 locals.destination[0] = locals.source[0];
                 locals.destination[1] = locals.source[1];
@@ -1067,11 +1068,12 @@ i32 PhotoStage::CapturePhotoPixels(i32 photoIndex)
                      (i32)g_ResultSaveData
                          ->bestShotRecords[g_ActivePhotoGameTask->bestShotIndex]
                          .width;
-                 locals.x++, locals.source += 2, locals.destination += 2)
+                 locals.x++, locals.source += RESULT_BEST_SHOT_A4R4G4B4_BYTES,
+                 locals.destination += RESULT_BEST_SHOT_A4R4G4B4_BYTES)
             {
                 locals.destination[0] = locals.source[0];
-                locals.destination[1] =
-                    (locals.source[1] & 0x0f) | 0xf0;
+                // Keep the color nibbles and save packed 4444 with opaque alpha.
+                locals.destination[1] = (locals.source[1] & 0x0f) | 0xf0;
             }
         }
     }
