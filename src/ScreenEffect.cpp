@@ -16,6 +16,15 @@ namespace th095
 
 DIFFABLE_STATIC(int, g_ScreenEffectCounter);
 
+enum ScreenShakeOffsetChoice
+{
+    SCREEN_SHAKE_OFFSET_ZERO = 0,
+    SCREEN_SHAKE_OFFSET_AS_IS = 1,
+    SCREEN_SHAKE_OFFSET_NEGATED = 2,
+};
+
+static const u32 SCREEN_SHAKE_OFFSET_CHOICE_COUNT = 3;
+
 static __forceinline int ScreenEffectEitherFlag(int first, int second)
 {
     return first | second;
@@ -211,28 +220,28 @@ int __fastcall ScreenEffect::CalcShake(ScreenEffect *screenEffect)
     shakeAmount = shakeAmount / screenEffect->duration;
     shakeAmount = (float)screenEffect->rawParameter0 + shakeAmount;
 
-    switch (g_Rng.GetRandomU32InRange(3))
+    switch (g_Rng.GetRandomU32InRange(SCREEN_SHAKE_OFFSET_CHOICE_COUNT))
     {
-    case 0:
+    case SCREEN_SHAKE_OFFSET_ZERO:
         g_Supervisor.viewportConfigurations[TH095_SUPERVISOR_VIEWPORT_PLAYFIELD].screenShakeOffset.x = 0.0f;
         break;
-    case 1:
+    case SCREEN_SHAKE_OFFSET_AS_IS:
         g_Supervisor.viewportConfigurations[TH095_SUPERVISOR_VIEWPORT_PLAYFIELD].screenShakeOffset.x = shakeAmount;
         break;
-    case 2:
+    case SCREEN_SHAKE_OFFSET_NEGATED:
         g_Supervisor.viewportConfigurations[TH095_SUPERVISOR_VIEWPORT_PLAYFIELD].screenShakeOffset.x = -shakeAmount;
         break;
     }
 
-    switch (g_Rng.GetRandomU32InRange(3))
+    switch (g_Rng.GetRandomU32InRange(SCREEN_SHAKE_OFFSET_CHOICE_COUNT))
     {
-    case 0:
+    case SCREEN_SHAKE_OFFSET_ZERO:
         g_Supervisor.viewportConfigurations[TH095_SUPERVISOR_VIEWPORT_PLAYFIELD].screenShakeOffset.y = 0.0f;
         break;
-    case 1:
+    case SCREEN_SHAKE_OFFSET_AS_IS:
         g_Supervisor.viewportConfigurations[TH095_SUPERVISOR_VIEWPORT_PLAYFIELD].screenShakeOffset.y = shakeAmount;
         break;
-    case 2:
+    case SCREEN_SHAKE_OFFSET_NEGATED:
         g_Supervisor.viewportConfigurations[TH095_SUPERVISOR_VIEWPORT_PLAYFIELD].screenShakeOffset.y = -shakeAmount;
         break;
     }
@@ -294,28 +303,28 @@ int __fastcall ScreenEffect::CalcShakeEnvelope(ScreenEffect *screenEffect)
 
     shakeAmount = (float)screenEffect->shakeEnvelopeAmplitude * shakeAmount;
 
-    switch (g_Rng.GetRandomU32InRange(3))
+    switch (g_Rng.GetRandomU32InRange(SCREEN_SHAKE_OFFSET_CHOICE_COUNT))
     {
-    case 0:
+    case SCREEN_SHAKE_OFFSET_ZERO:
         g_Supervisor.viewportConfigurations[TH095_SUPERVISOR_VIEWPORT_PLAYFIELD].screenShakeOffset.x = 0.0f;
         break;
-    case 1:
+    case SCREEN_SHAKE_OFFSET_AS_IS:
         g_Supervisor.viewportConfigurations[TH095_SUPERVISOR_VIEWPORT_PLAYFIELD].screenShakeOffset.x = shakeAmount;
         break;
-    case 2:
+    case SCREEN_SHAKE_OFFSET_NEGATED:
         g_Supervisor.viewportConfigurations[TH095_SUPERVISOR_VIEWPORT_PLAYFIELD].screenShakeOffset.x = -shakeAmount;
         break;
     }
 
-    switch (g_Rng.GetRandomU32InRange(3))
+    switch (g_Rng.GetRandomU32InRange(SCREEN_SHAKE_OFFSET_CHOICE_COUNT))
     {
-    case 0:
+    case SCREEN_SHAKE_OFFSET_ZERO:
         g_Supervisor.viewportConfigurations[TH095_SUPERVISOR_VIEWPORT_PLAYFIELD].screenShakeOffset.y = 0.0f;
         break;
-    case 1:
+    case SCREEN_SHAKE_OFFSET_AS_IS:
         g_Supervisor.viewportConfigurations[TH095_SUPERVISOR_VIEWPORT_PLAYFIELD].screenShakeOffset.y = shakeAmount;
         break;
-    case 2:
+    case SCREEN_SHAKE_OFFSET_NEGATED:
         g_Supervisor.viewportConfigurations[TH095_SUPERVISOR_VIEWPORT_PLAYFIELD].screenShakeOffset.y = -shakeAmount;
         break;
     }

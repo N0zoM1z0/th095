@@ -1,7 +1,7 @@
 # TH095 reconstruction handoff
 
 Continue on `semantic-readable`. The latest validated batch is
-[SEM-612](SEMANTIC_HISTORY.md#sem-612--name-the-choices-in-each-result-screen-menu).
+[SEM-613](SEMANTIC_HISTORY.md#sem-613--name-the-screeneffect-shake-choices).
 The target is Japanese TH095 v1.02a at `resources/th095.exe`, pinned by
 `config/target.toml`.
 Use [Factory's runtime](SHARED_TOOLS.md) and VC7.1 build 3077. Get live totals
@@ -27,20 +27,18 @@ units and real transitive consumers.
 
 ## Next bounded task
 
-The Result Screen now names the four menu-choice domains separately from
-replay-slot and Best Shot indices. Next, name the three shake offset choices
-shared by `ScreenEffect::CalcShake` and `CalcShakeEnvelope`. Preserve the two
-independent RNG draws and positive/negative zero; the existing shake client
-covers the direction pairs and both phases. Chain's priority and callback
-changes are validated, and the formerly rejected callers compile under MinGW
-i686.
+A serial MinGW i686 syntax pass across production source, with the existing
+portable math define, found two rejected translation units. Next, probe
+`Controller.cpp`'s `__if_exists` and `__assume` before changing GetInput:
+[its exact closure](BUILD_MATCHING.md#getinput-canonical-exact-closure) depends
+on when VC7.1 prunes the bound-button arm. `AnmManager.cpp` still has the
+legacy x87 polar body; Clang rejects its unqualified `fstp` operand. Do not
+widen the x87 exception. The scan is in `.analysis/modern-windows-current/`;
+syntax acceptance does not resolve the ANM linker aliases.
 
-Several registrations still erase argument or return types.
-`Supervisor::AddedCallback`, for example, can return `-2` when the FPS check
-fails; preserve it when typing the lifetime callbacks. The portable build
-also still needs the ANM linker alias and math boundaries addressed. Clang's
-Windows GNU probe of `AnmManager.cpp` rejected the existing unqualified
-`fstp` memory operand; do not widen the x87 exception.
+Chain still has some erased argument and return types. In particular,
+`Supervisor::AddedCallback` can return `-2` on FPS-check failure; preserve it
+when typing the lifetime callbacks.
 
 The remaining ANM `AnmRawEntryView` is the serialized v4 entry, not its
 loaded runtime owner. Keep that distinction when auditing the offset tables.
@@ -54,8 +52,8 @@ Result Screen state 10 still has no established writer.
   `scripts/runtime-diff.py` are separate work. The SEM-341 stash is historical;
   do not apply it on top of this source.
 - Current normal PE/map pairs are in
-  `build/position-independence/result-menu-options/{regular,reordered}/`.
-  `.analysis/result-menu-options/check.py` layers the updated ResultScreen
+  `build/position-independence/screen-shake-choices/{regular,reordered}/`.
+  `.analysis/screen-shake-choices/check.py` layers the updated ScreenEffect
   object over the previous checkpoints. A bare `--link-only` on the base cache
   omits those updates. If caches are absent, build a fresh normal object set
   with `python3 scripts/build-whole.py` and the resource limits.

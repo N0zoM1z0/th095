@@ -4184,6 +4184,12 @@ def check_small_closed_domains() -> None:
         [priority for priority in range(31) if priority != 22],
     )
     explicit_enum(
+        SRC / "ScreenEffect.cpp",
+        "ScreenShakeOffsetChoice",
+        "SCREEN_SHAKE_OFFSET_",
+        [0, 1, 2],
+    )
+    explicit_enum(
         SRC / "PhotoCardInfo.hpp",
         "PhotoCardInfoState",
         "PHOTO_CARD_INFO_STATE_",

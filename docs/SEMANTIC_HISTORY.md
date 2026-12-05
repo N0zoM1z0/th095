@@ -22304,3 +22304,15 @@ Both normal links retained code and data; retail and both links agreed on
 24 initializers, 48 non-record transitions and 13 other exit choices per
 image. MinGW i686 emitted the changed object. Evidence:
 `.analysis/result-menu-options/`.
+
+### SEM-613 — name the ScreenEffect shake choices
+
+Linear shake and envelope shake each reduce two primary RNG draws modulo
+three and publish X before Y. `ScreenShakeOffsetChoice` names the shared
+zero, unchanged and negated results without merging the draws or changing
+signed-zero behavior. The two magnitude calculations remain separate.
+
+All 14 ScreenEffect units passed with no relocation-ledger changes. Both
+normal link orders retained every mapped section, and the 171-case Win32
+shake client passed. The existing domain guard rejects a changed choice
+value. Evidence: `.analysis/screen-shake-choices/`.
