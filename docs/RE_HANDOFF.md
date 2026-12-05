@@ -1,10 +1,11 @@
 # TH095 reconstruction handoff
 
 Continue on `semantic-readable`. The latest accepted source batch is
-[SEM-659](SEMANTIC_HISTORY.md#sem-659--name-the-file-open-source-at-every-call).
-All `FileSystem::OpenFile` calls now name their archive or disk source.
-The `BOOL` ABI and target path handling are unchanged. Affected exact units,
-both links, Clang and four-image boundary checks passed.
+[SEM-660](SEMANTIC_HISTORY.md#sem-660--name-both-replay-payload-transforms).
+The replay loader and writer now name the inner and outer payload passes.
+The four images decoded three intact tapes identically through both file
+sources with fixture I/O. The preceding [file source batch](SEMANTIC_HISTORY.md#sem-659--name-the-file-open-source-at-every-call)
+named archive and disk at every `FileSystem::OpenFile` call.
 
 Use only Japanese TH095 v1.02a at `resources/th095.exe`, pinned by
 `config/target.toml`, and [Factory's runtime](SHARED_TOOLS.md) with VC7.1
@@ -65,8 +66,8 @@ consumers. Get live coverage from
 ## Retained local inputs
 
 - Current normal PE/map pairs:
-  `build/position-independence/file-open-sources/{regular,reordered}/`.
-  `.analysis/file-open-sources/check.py` layers changed objects over
+  `build/position-independence/replay-payload-transform/{regular,reordered}/`.
+  `.analysis/replay-payload-transform/check.py` layers changed objects over
   the accepted checkpoints. A bare base `build-whole.py --link-only` does
   not apply those layers. If caches are absent, build a fresh normal object
   set under the caps. The current Clang PE/map is in `build/modern-win32/`.

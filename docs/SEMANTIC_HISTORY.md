@@ -23408,3 +23408,20 @@ VC7.1 link orders retained their mapped non-resource sections, and Clang
 rebuilt the same 17 sources. Retail, both links and Clang each passed 224
 source, separator, failure, size-output and lock cases. Evidence:
 `.analysis/file-open-sources/`.
+
+### SEM-660 — Name both replay payload transforms
+
+`WriteReplay @ 0x00434A90` compresses the input header, input frames and FPS
+samples as one LZSS payload. It applies the inner XOR/reordering pass
+(initial `0x3D`, step `0x7A`, chunk `0x80`) and then the outer pass
+(`0xAA`, `0xE1`, `0x400`). `LoadReplay @ 0x00435130` undoes them in reverse
+order before LZSS. Both calls pass the compressed payload length as the
+limit; neither touches the separate file header or `USER` chunks.
+
+The 12 affected units compared 4,351 bytes and 153 relocations with no
+ledger changes. Both VC7.1 links retained their mapped non-resource
+sections; Clang rebuilt one source. Across all four images, the real
+loader, decryption and LZSS routines produced identical complete payloads
+for retail-, Clang-, and native-recorded tapes through both file-source
+lanes with fixture I/O. The writer fixture also checked both calls and
+header/trailer output. Evidence: `.analysis/replay-payload-transform/`.

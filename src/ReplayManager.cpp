@@ -34,6 +34,18 @@ void *Read(u32 size);
 
 u8 *__fastcall CompressData(u8 *input, i32 inputSize, i32 *outputSize);
 
+// The replay writer wraps the LZSS payload with the inner transform first;
+// the loader removes the outer transform first. Neither pass covers the header.
+enum
+{
+    REPLAY_PAYLOAD_INNER_XOR_INITIAL = 0x3d,
+    REPLAY_PAYLOAD_INNER_XOR_STEP = 0x7a,
+    REPLAY_PAYLOAD_INNER_CHUNK_SIZE = 0x80,
+    REPLAY_PAYLOAD_OUTER_XOR_INITIAL = 0xaa,
+    REPLAY_PAYLOAD_OUTER_XOR_STEP = 0xe1,
+    REPLAY_PAYLOAD_OUTER_CHUNK_SIZE = 0x400
+};
+
 struct ReplayInitializeScratch
 {
     u16 unused000;
@@ -180,11 +192,11 @@ ZunResult ReplayManager::LoadReplay(char *path)
     locals.allocationSize = this->ownedFileHeader->decompressedPayloadSize;
     this->ownedInputData = (ReplayInputData *)malloc(locals.allocationSize);
     FileSystem::Decrypt(locals.compressedData, this->ownedFileHeader->compressedPayloadSize,
-                        0xaa, 0xe1, 0x400,
-                        this->ownedFileHeader->compressedPayloadSize);
+                        REPLAY_PAYLOAD_OUTER_XOR_INITIAL, REPLAY_PAYLOAD_OUTER_XOR_STEP,
+                        REPLAY_PAYLOAD_OUTER_CHUNK_SIZE, this->ownedFileHeader->compressedPayloadSize);
     FileSystem::Decrypt(locals.compressedData, this->ownedFileHeader->compressedPayloadSize,
-                        0x3d, 0x7a, 0x80,
-                        this->ownedFileHeader->compressedPayloadSize);
+                        REPLAY_PAYLOAD_INNER_XOR_INITIAL, REPLAY_PAYLOAD_INNER_XOR_STEP,
+                        REPLAY_PAYLOAD_INNER_CHUNK_SIZE, this->ownedFileHeader->compressedPayloadSize);
     DecompressData(locals.compressedData, this->ownedFileHeader->compressedPayloadSize,
                        (u8 *)this->ownedInputData,
                        this->ownedFileHeader->decompressedPayloadSize);
@@ -241,10 +253,12 @@ ZunResult ReplayManager::WriteReplay(char *path, char *replayName)
         &locals.compressedSize);
     free(locals.uncompressedData);
 
-    FileSystem::Encrypt(locals.compressedData, locals.compressedSize, 0x3d,
-                        0x7a, 0x80, locals.compressedSize);
-    FileSystem::Encrypt(locals.compressedData, locals.compressedSize, 0xaa,
-                        0xe1, 0x400, locals.compressedSize);
+    FileSystem::Encrypt(locals.compressedData, locals.compressedSize,
+                        REPLAY_PAYLOAD_INNER_XOR_INITIAL, REPLAY_PAYLOAD_INNER_XOR_STEP,
+                        REPLAY_PAYLOAD_INNER_CHUNK_SIZE, locals.compressedSize);
+    FileSystem::Encrypt(locals.compressedData, locals.compressedSize,
+                        REPLAY_PAYLOAD_OUTER_XOR_INITIAL, REPLAY_PAYLOAD_OUTER_XOR_STEP,
+                        REPLAY_PAYLOAD_OUTER_CHUNK_SIZE, locals.compressedSize);
 
     this->ownedFileHeader->decompressedPayloadSize =
         sizeof(ReplayInputData) + locals.inputData->inputStreamSize +
