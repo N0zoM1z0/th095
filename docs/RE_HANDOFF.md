@@ -1,8 +1,8 @@
 # TH095 reconstruction handoff
 
 Continue on `semantic-readable`. The latest accepted source batch is
-[SEM-642](SEMANTIC_HISTORY.md#sem-642--document-the-two-record-child-bullet-transform-in-code).
-It names the packed child-pattern fields and records the two-record dispatch.
+[SEM-644](SEMANTIC_HISTORY.md#sem-644--expose-the-enemy-timeline-wire-records).
+It separates the enemy timeline's serialized records from its runtime cursor.
 The affected exact units, both normal link orders, the Clang build and
 focused four-image cases passed.
 There is no unfinished tracked source patch or active build.
@@ -34,19 +34,24 @@ consumers. Get live coverage from
   reached results and returned to the browser after all 3,179 input indices.
   The result and 24 sampled fields agreed bitwise. The strict comparison
   still rejects viewfinder X/Y (at most 0.000031 world units); the stage
-  clock is reported separately. The next precision check should isolate the
-  free-tracking branch before changing any build flags or shared math.
-  `.analysis/modern-loose-replay/NOTES.md` records the reproducer and traces.
+  clock is reported separately. The first target's movement delta already
+  differed at index 204; the camera's first X difference was at 540. The
+  two timed ECL polar helpers reproduce the movement delta with fixed
+  inputs, while fixed-angle camera tracking agrees. The clean double
+  expression changed the target extent, so the shared source is unchanged.
+  Reproducers: `.analysis/{modern-loose-replay,photo-tracking-precision}/`.
   Modern recording and saving have not been checked.
 - Public CI covers native components. The Clang whole-game link targets
   Win32 i386, not native Linux; whole-game modern CI and platform adapters
-  remain [open](ROADMAP.md#phase-2-portable-build-boundary).
+  remain [open](ROADMAP.md#phase-2-portable-build-boundary). A cached i386
+  build container is available for native probes; see
+  `.analysis/native-i386-compat/NOTES.md` before fetching tools.
 
 ## Retained local inputs
 
 - Current normal PE/map pairs:
-  `build/position-independence/bullet-child-pattern/{regular,reordered}/`.
-  `.analysis/bullet-child-pattern/check.py` layers the changed object over
+  `build/position-independence/enemy-timeline-wire/{regular,reordered}/`.
+  `.analysis/enemy-timeline-wire/check.py` layers the changed object over
   the accepted checkpoints. A bare base `build-whole.py --link-only` does
   not apply those layers. If caches are absent, build a fresh normal object
   set under the caps. The current Clang PE/map is in `build/modern-win32/`.

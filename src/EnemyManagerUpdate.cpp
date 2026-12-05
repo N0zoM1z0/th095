@@ -4,6 +4,7 @@
 #include "PhotoGamePlayer.hpp"
 #include "PhotoEnemy.hpp"
 #include "PhotoEnemyManager.hpp"
+#include "PhotoEnemyTimelineFormat.hpp"
 #include "PhotoBulletManager.hpp"
 #include "SceneData.hpp"
 #include <stdlib.h>
@@ -97,84 +98,6 @@ PhotoEnemyTimeline::PhotoEnemyTimeline()
 {
 }
 #endif
-
-enum PhotoEnemyTimelineOpcode
-{
-    TIMELINE_SPAWN_FIXED = 0,
-    TIMELINE_SPAWN_FIXED_MIRRORED = 1,
-    TIMELINE_SPAWN_IN_RANGE = 2,
-    TIMELINE_SPAWN_ACROSS_PLAYFIELD = 3,
-    TIMELINE_SPAWN_IN_RANGE_MIRRORED = 4,
-    TIMELINE_SPAWN_ACROSS_PLAYFIELD_MIRRORED = 5,
-    TIMELINE_REQUEST_ENEMY_SUBROUTINE = 8,
-    TIMELINE_WAIT_FOR_ENEMY_INACTIVE = 10,
-    TIMELINE_SPAWN_WITH_PARAMETERS = 11,
-    TIMELINE_SPAWN_WITH_PARAMETERS_MIRRORED = 12,
-    TIMELINE_SPAWN_FIXED_ALTERNATE = 15, // Same arguments and behavior as opcode 0.
-};
-
-struct PhotoEnemyTimelineInstruction
-{
-    i32 time;
-    i16 opcode;
-    u8 size;
-    u8 unknown07;
-};
-
-typedef char PhotoEnemyTimelineInstructionSizeIs8[
-    (sizeof(PhotoEnemyTimelineInstruction) == 8) ? 1 : -1];
-
-struct PhotoEnemyTimelineSpawnArgs
-{
-    i32 subroutineId;
-    f32 x;
-    f32 y;
-    i32 life;
-    i32 itemDrop;
-    i32 score;
-};
-
-struct PhotoEnemyTimelineRandomRangeArgs
-{
-    i32 subroutineId;
-    f32 minimumX;
-    f32 maximumX;
-    f32 y;
-    i32 life;
-    i32 itemDrop;
-    i32 score;
-};
-
-struct PhotoEnemyTimelineRandomWidthArgs
-{
-    i32 subroutineId;
-    f32 y;
-    i32 life;
-    i32 itemDrop;
-    i32 score;
-};
-
-struct PhotoEnemyTimelineExtendedSpawnArgs
-{
-    i32 subroutineId;
-    f32 x;
-    f32 y;
-    i32 life;
-    i32 timelineParam0;
-    i32 timelineParam1;
-    i32 score;
-};
-
-struct PhotoEnemyTimelineSubroutineArgs
-{
-    i32 enemySlot;
-    i32 subroutineIndex;
-};
-
-struct PhotoEnemyTimelineWaitArgs
-{
-    i32 enemySlot;
-};
 
 #pragma var_order(i, enemy, this)
 PhotoEnemyManager::PhotoEnemyManager()
@@ -333,9 +256,9 @@ void PhotoEnemyTimeline::Run()
 {
     u32 mirrorMovementX = 0;
 
-    while (this->instruction->time >= 0)
+    while (this->instruction->scheduledFrame >= 0)
     {
-        if (this->timer == this->instruction->time)
+        if (this->timer == this->instruction->scheduledFrame)
         {
             mirrorMovementX = 0;
             switch (this->instruction->opcode)
@@ -455,13 +378,13 @@ void PhotoEnemyTimeline::Run()
                 break;
             }
         }
-        else if (this->timer < this->instruction->time)
+        else if (this->timer < this->instruction->scheduledFrame)
         {
             break;
         }
 
         this->instruction = reinterpret_cast<const PhotoEnemyTimelineInstruction *>(
-            reinterpret_cast<const u8 *>(this->instruction) + this->instruction->size);
+            reinterpret_cast<const u8 *>(this->instruction) + this->instruction->recordSize);
     }
 
 finish:

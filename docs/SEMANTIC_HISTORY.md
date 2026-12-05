@@ -22801,6 +22801,19 @@ most two ticks. The strict comparator therefore still rejects bitwise camera
 parity. The run does not test creating or saving a tape in Clang. Evidence:
 `.analysis/modern-loose-replay/long.log` and `long-compare.log`.
 
+The follow-up localized the residual upstream of camera smoothing. At input
+204 the two games published different interpolation X deltas for the first
+photo target (`95.6636962890625` versus `95.66370391845703`), with the same
+origin, duration and easing. Both actual timed ECL polar helpers reproduce
+those exact values with the same literal angle, speed and duration under
+all three tested x87 precision settings. The exact live instruction was
+not sampled. VC7.1 keeps the intrinsic trig result through multiplication;
+Clang spills float intermediates. Both paths resolve indirect speed and
+duration operands in the same order. An explicit double expression lost
+six target bytes, while a forced-inline float wrapper still spilled in
+Clang. The shared expression stays unchanged. Evidence:
+`.analysis/photo-tracking-precision/`.
+
 ### SEM-642 — document the two-record child bullet transform in code
 
 ECL opcode 101 writes ordinary 24-byte transform slots. The child-spawn
@@ -22854,3 +22867,20 @@ selector values and each dispatch subset. Its obsolete emission-adapter
 test was replaced; three negative controls rejected a filled hole,
 a dropped read and a write for a read-only selector. No game source or
 executable input changed. Evidence: `.analysis/ecl-local-selectors/domain.py`.
+
+### SEM-644 — expose the enemy timeline wire records
+
+`PhotoEnemyTimelineFormat.hpp` now owns the eight-byte instruction header
+and opcode-specific arguments. The runtime timeline borrows its cursor.
+`Run @ 0x004163F0` dispatches only at the scheduled frame: overdue records
+and unhandled opcodes advance by the recorded byte size, a future frame
+pauses at the cursor, and a negative frame ends the stream. An active-enemy
+wait keeps the cursor and cancels the common timer advance. The unobserved
+header byte and two extended spawn parameters retain neutral names.
+
+All 22 affected units passed (8,215 bytes, 165 relocations, 17 checked
+private labels). Native Clang accepted the standalone header in strict
+C++98. Both VC7.1 links and Clang retained mapped sections. Retail and all
+three builds passed 23 cases covering opcodes 0–15 and outside values,
+serialized stride, spawn arguments, RNG advance, time and wait branches.
+Evidence: `.analysis/enemy-timeline-wire/`.
