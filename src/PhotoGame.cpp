@@ -103,10 +103,10 @@ PhotoPlayer::~PhotoPlayer()
     g_Chain.Cut(this->drawCameraChain);
     g_PhotoPlayer = NULL;
     g_AnmManager->MarkVmsForDeletion(this->effectAnm);
-    if (this->movementConfig != NULL)
+    if (this->shotFile != NULL)
     {
-        PhotoPlayerMovementConfigView *movementConfig = this->movementConfig;
-        free(movementConfig);
+        PhotoShtFile *shotFile = this->shotFile;
+        free(shotFile);
     }
 }
 
@@ -147,14 +147,14 @@ ZunResult PhotoPlayer::Initialize()
     this->playerPosition.y = 400.0f;
     PhotoGameSetStateTimerPhase(&this->stateTimer);
     this->hurtboxHalfSize.x =
-        this->hurtboxHalfSize.y = this->movementConfig->hurtboxSize / 2.0f;
+        this->hurtboxHalfSize.y = this->shotFile->hurtboxSize / 2.0f;
     this->hurtboxHalfSize.z = 5.0f;
     this->grazeHalfSize.x =
-        this->grazeHalfSize.y = this->movementConfig->grazeSize / 2.0f;
+        this->grazeHalfSize.y = this->shotFile->grazeSize / 2.0f;
     this->grazeHalfSize.z = 5.0f;
     this->photoTargetHalfSize.x =
         this->photoTargetHalfSize.y =
-            this->movementConfig->photoTargetSize / 2.0f;
+            this->shotFile->photoTargetSize / 2.0f;
     this->photoTargetHalfSize.z = 5.0f;
     return ZUN_SUCCESS;
 }
@@ -229,42 +229,38 @@ void PhotoPlayer::Destroy()
     }
 }
 
-typedef char PhotoPlayerShotPowerLevelsLayout[
-    (offsetof(PhotoPlayerMovementConfigView, shotPowerLevels) == 0x24 &&
-     sizeof(PhotoPlayerMovementConfigView::ShotPowerLevel) == 0x8) ? 1 : -1];
-
 ZunResult PhotoPlayer::LoadSht(char *path)
 {
     struct
     {
         f32 focusedDiagonalFactor;
         f32 normalDiagonalFactor;
-        PhotoPlayerShotDescriptorView *descriptor;
+        PhotoShtDescriptor *descriptor;
         i32 powerLevelIndex;
     } locals;
 
-    this->movementConfig = reinterpret_cast<PhotoPlayerMovementConfigView *>(
+    this->shotFile = reinterpret_cast<PhotoShtFile *>(
         FileSystem::OpenFile(path, NULL, 0));
-    if (this->movementConfig == NULL)
+    if (this->shotFile == NULL)
     {
         return ZUN_ERROR;
     }
 
     locals.normalDiagonalFactor = static_cast<f32>(cos(0.7853982f));
-    this->movementConfig->normalDiagonalSpeed = locals.normalDiagonalFactor *
-                                                this->movementConfig->normalAxisSpeed;
+    this->shotFile->normalDiagonalSpeed =
+        locals.normalDiagonalFactor * this->shotFile->normalAxisSpeed;
     locals.focusedDiagonalFactor = static_cast<f32>(cos(0.7853982f));
-    this->movementConfig->focusedDiagonalSpeed = locals.focusedDiagonalFactor *
-                                                 this->movementConfig->focusedAxisSpeed;
+    this->shotFile->focusedDiagonalSpeed =
+        locals.focusedDiagonalFactor * this->shotFile->focusedAxisSpeed;
 
     for (locals.powerLevelIndex = 0;
-         locals.powerLevelIndex < this->movementConfig->shotPowerLevelCount;
+         locals.powerLevelIndex < this->shotFile->shotPowerLevelCount;
          ++locals.powerLevelIndex)
     {
-        this->movementConfig->shotPowerLevels[locals.powerLevelIndex].descriptorLocation +=
-            reinterpret_cast<u32>(this->movementConfig);
-        locals.descriptor = reinterpret_cast<PhotoPlayerShotDescriptorView *>(
-            this->movementConfig->shotPowerLevels[locals.powerLevelIndex].descriptorLocation);
+        this->shotFile->shotPowerLevels[locals.powerLevelIndex].descriptorLocation +=
+            reinterpret_cast<u32>(this->shotFile);
+        locals.descriptor = reinterpret_cast<PhotoShtDescriptor *>(
+            this->shotFile->shotPowerLevels[locals.powerLevelIndex].descriptorLocation);
         while (locals.descriptor->fireInterval >= 0)
         {
             ++locals.descriptor;
@@ -435,31 +431,31 @@ i32 PhotoPlayer::UpdateMainState()
         switch (this->movementState)
         {
         case PHOTO_PLAYER_DIRECTION_RIGHT:
-            horizontalSpeed = this->movementConfig->focusedAxisSpeed;
+            horizontalSpeed = this->shotFile->focusedAxisSpeed;
             break;
         case PHOTO_PLAYER_DIRECTION_LEFT:
-            horizontalSpeed = -this->movementConfig->focusedAxisSpeed;
+            horizontalSpeed = -this->shotFile->focusedAxisSpeed;
             break;
         case PHOTO_PLAYER_DIRECTION_UP:
-            verticalSpeed = -this->movementConfig->focusedAxisSpeed;
+            verticalSpeed = -this->shotFile->focusedAxisSpeed;
             break;
         case PHOTO_PLAYER_DIRECTION_DOWN:
-            verticalSpeed = this->movementConfig->focusedAxisSpeed;
+            verticalSpeed = this->shotFile->focusedAxisSpeed;
             break;
         case PHOTO_PLAYER_DIRECTION_UP_LEFT:
-            horizontalSpeed = -this->movementConfig->focusedDiagonalSpeed;
+            horizontalSpeed = -this->shotFile->focusedDiagonalSpeed;
             verticalSpeed = horizontalSpeed;
             break;
         case PHOTO_PLAYER_DIRECTION_DOWN_LEFT:
-            verticalSpeed = this->movementConfig->focusedDiagonalSpeed;
+            verticalSpeed = this->shotFile->focusedDiagonalSpeed;
             horizontalSpeed = -verticalSpeed;
             break;
         case PHOTO_PLAYER_DIRECTION_UP_RIGHT:
-            horizontalSpeed = this->movementConfig->focusedDiagonalSpeed;
+            horizontalSpeed = this->shotFile->focusedDiagonalSpeed;
             verticalSpeed = -horizontalSpeed;
             break;
         case PHOTO_PLAYER_DIRECTION_DOWN_RIGHT:
-            horizontalSpeed = this->movementConfig->focusedDiagonalSpeed;
+            horizontalSpeed = this->shotFile->focusedDiagonalSpeed;
             verticalSpeed = horizontalSpeed;
             break;
         default:
@@ -485,31 +481,31 @@ i32 PhotoPlayer::UpdateMainState()
         switch (this->movementState)
         {
         case PHOTO_PLAYER_DIRECTION_RIGHT:
-            horizontalSpeed = this->movementConfig->normalAxisSpeed;
+            horizontalSpeed = this->shotFile->normalAxisSpeed;
             break;
         case PHOTO_PLAYER_DIRECTION_LEFT:
-            horizontalSpeed = -this->movementConfig->normalAxisSpeed;
+            horizontalSpeed = -this->shotFile->normalAxisSpeed;
             break;
         case PHOTO_PLAYER_DIRECTION_UP:
-            verticalSpeed = -this->movementConfig->normalAxisSpeed;
+            verticalSpeed = -this->shotFile->normalAxisSpeed;
             break;
         case PHOTO_PLAYER_DIRECTION_DOWN:
-            verticalSpeed = this->movementConfig->normalAxisSpeed;
+            verticalSpeed = this->shotFile->normalAxisSpeed;
             break;
         case PHOTO_PLAYER_DIRECTION_UP_LEFT:
-            horizontalSpeed = -this->movementConfig->normalDiagonalSpeed;
+            horizontalSpeed = -this->shotFile->normalDiagonalSpeed;
             verticalSpeed = horizontalSpeed;
             break;
         case PHOTO_PLAYER_DIRECTION_DOWN_LEFT:
-            verticalSpeed = this->movementConfig->normalDiagonalSpeed;
+            verticalSpeed = this->shotFile->normalDiagonalSpeed;
             horizontalSpeed = -verticalSpeed;
             break;
         case PHOTO_PLAYER_DIRECTION_UP_RIGHT:
-            horizontalSpeed = this->movementConfig->normalDiagonalSpeed;
+            horizontalSpeed = this->shotFile->normalDiagonalSpeed;
             verticalSpeed = -horizontalSpeed;
             break;
         case PHOTO_PLAYER_DIRECTION_DOWN_RIGHT:
-            horizontalSpeed = this->movementConfig->normalDiagonalSpeed;
+            horizontalSpeed = this->shotFile->normalDiagonalSpeed;
             verticalSpeed = horizontalSpeed;
             break;
         default:

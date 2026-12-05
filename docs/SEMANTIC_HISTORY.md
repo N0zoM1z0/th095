@@ -21993,3 +21993,20 @@ normal links preserved code and writable data and bound all nineteen changed
 operands to the four canonical ANM methods. Retail and both links agree on
 the lifecycle, the two spawn result slots, 192 update cases with independent
 VM presence, and seven callback gates. Evidence: `.analysis/card-anm-handles/`.
+
+### SEM-594 — separate the PlayerInf owner from its SHOT file format
+
+`PhotoPlayer::shotFile @ +0x410` owns the loaded `player.sht` allocation.
+`PhotoShtFile.hpp` declares its fixed-width fields and 0x38-byte descriptors
+separately from PlayerInf. `LoadSht @ 0x00430260` calculates two diagonal
+speeds, rebases the four-byte descriptor locations in place, and scans each
+list to a negative interval. The initializer consumes three distinct sizes
+for hurtbox, graze and photo-target bounds; movement reads the loaded speeds.
+The destructor frees the file, not the descriptors inside it. Unread fields
+stay opaque.
+
+All 233 exact units in the 18-source closure passed. Both normal links
+preserved code and writable data. Each image passed twenty SHOT loads, four
+bounds initializations, 108 movement/focus cases, and loaded/NULL teardown.
+The file layout also passed a native C++03 UBSan probe; the loader still
+rebases to i386 addresses. Evidence: `.analysis/player-sht-file/`.

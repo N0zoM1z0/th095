@@ -2,6 +2,7 @@
 #define TH095_PHOTO_GAME_PLAYER_HPP
 
 #include "PhotoCamera.hpp"
+#include "PhotoShtFile.hpp"
 
 namespace th095
 {
@@ -40,39 +41,6 @@ enum PhotoPlayerCameraTrackingMode
 typedef char PhotoPlayerCameraTrackingModeSizeIs4[
     (sizeof(PhotoPlayerCameraTrackingMode) == 4) ? 1 : -1];
 
-struct PhotoPlayerMovementConfigView
-{
-    u16 unknown000;
-    u16 shotPowerLevelCount;
-    f32 hurtboxSize;
-    f32 grazeSize;
-    f32 unknown00c;
-    f32 photoTargetSize;
-    f32 normalAxisSpeed;
-    f32 focusedAxisSpeed;
-    f32 normalDiagonalSpeed;
-    f32 focusedDiagonalSpeed;
-    struct ShotPowerLevel
-    {
-        u32 descriptorLocation; // File offset before LoadSht rebases it in place.
-        i32 unknown004;
-    } shotPowerLevels[1];
-};
-
-struct PhotoPlayerShotDescriptorView
-{
-    i16 fireInterval;
-    u8 unknown002[0x38 - 2];
-};
-
-typedef char PhotoPlayerShotDescriptorSizeIs38[
-    (sizeof(PhotoPlayerShotDescriptorView) == 0x38) ? 1 : -1];
-
-typedef char PhotoPlayerNormalAxisSpeedAt14[
-    (offsetof(PhotoPlayerMovementConfigView, normalAxisSpeed) == 0x14) ? 1 : -1];
-typedef char PhotoPlayerFocusedDiagonalSpeedAt20[
-    (offsetof(PhotoPlayerMovementConfigView, focusedDiagonalSpeed) == 0x20) ? 1 : -1];
-
 struct PhotoPlayerFrameStateView
 {
     ZunTimer timer;
@@ -102,7 +70,7 @@ struct PhotoPlayer
     Float3 velocity;
     f32 currentHorizontalSpeed;
     f32 currentVerticalSpeed;
-    PhotoPlayerMovementConfigView *movementConfig;
+    PhotoShtFile *shotFile; // Owned file buffer; descriptors borrow from it.
     ZunTimer stateTimer;
     ZunTimer completionTimer;
     PhotoPlayerFrameStateView frameStates[128];
@@ -154,8 +122,8 @@ typedef char PhotoGameUpdateBoundsAt3A8[
     (offsetof(PhotoPlayer, hurtboxBoundsMin) == 0x03a8) ? 1 : -1];
 typedef char PhotoGameUpdateVelocityAt3FC[
     (offsetof(PhotoPlayer, velocity) == 0x03fc) ? 1 : -1];
-typedef char PhotoGameUpdateMovementConfigAt410[
-    (offsetof(PhotoPlayer, movementConfig) == 0x0410) ? 1 : -1];
+typedef char PhotoPlayerShotFileAt410[
+    (offsetof(PhotoPlayer, shotFile) == 0x0410) ? 1 : -1];
 typedef char PhotoGameUpdateStateTimerAt414[
     (offsetof(PhotoPlayer, stateTimer) == 0x0414) ? 1 : -1];
 typedef char PhotoGameUpdateFrameStatesAt42C[
