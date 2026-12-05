@@ -50,6 +50,11 @@ Aggregate Float2 copying emits 387 bytes and fifteen relocations, including one
 fewer ANM-owner load. The canonical source therefore uses two readable float
 assignments, preserving target load/store order without integer casts.
 
+The look-at call binds its input vectors to const references before taking
+their addresses. This keeps the C++98 temporary lifetimes and target stack
+homes; named local vectors move the VC7.1 homes. See
+[SEM-608](SEMANTIC_HISTORY.md#sem-608--bind-the-d3d-look-at-inputs-in-c98).
+
 The normal body changes from the former 387-byte aggregate copy to the shared
 396-byte scalar form. Its acceptance requires separate normal-object target
 comparisons and runtime checks. An all-normal graph comparison must record this

@@ -464,6 +464,9 @@ LRESULT __stdcall GameWindow::WindowProc(HWND window, UINT message, WPARAM wpara
     return DefWindowProcA(window, message, wparam, lparam);
 }
 
+// D3D8 uses zero to request the adapter's default fullscreen refresh rate.
+static const UINT D3D8_DEFAULT_FULLSCREEN_REFRESH_RATE = 0;
+
 // Reuse the target-proven VC7.1 identifier hash buckets from the sound lane
 // to reproduce the original var-order layout with the stock compiler.
 #define failedToSetFramerate restartCommandProcessingLocal05
@@ -538,7 +541,7 @@ i32 GameWindow::InitD3DRendering()
         }
         else
         {
-            presentParameters.FullScreen_RefreshRateInHz = D3DPRESENT_RATE_DEFAULT;
+            presentParameters.FullScreen_RefreshRateInHz = D3D8_DEFAULT_FULLSCREEN_REFRESH_RATE;
             presentParameters.SwapEffect = D3DSWAPEFFECT_COPY;
             presentParameters.FullScreen_PresentationInterval = D3DPRESENT_INTERVAL_IMMEDIATE;
             g_GameErrorContext.Log(
@@ -595,7 +598,7 @@ i32 GameWindow::InitD3DRendering()
                         g_GameErrorContext.Log(
                             "\x83\x8a\x83\x74\x83\x8c\x83\x62\x83\x56\x83\x85\x83\x8c\x81\x5b\x83\x67"
                             "\x82\xaa\x95\xcf\x8d\x58\x82\xc5\x82\xab\x82\xdc\x82\xb9\x82\xf1\r\n");
-                        presentParameters.FullScreen_RefreshRateInHz = D3DPRESENT_RATE_DEFAULT;
+                        presentParameters.FullScreen_RefreshRateInHz = D3D8_DEFAULT_FULLSCREEN_REFRESH_RATE;
                         g_Supervisor.couldSetRefreshRate = FALSE;
                         failedToSetFramerate = TRUE;
                         continue;
@@ -662,8 +665,12 @@ i32 GameWindow::InitD3DRendering()
     fov = D3DX_PI / 6.0f;
     cameraDistance = halfHeight / (f32)tan(fov / 2.0f);
 
-    D3DXMatrixLookAtLH(&g_Supervisor.viewMatrix, &D3DXVECTOR3(halfWidth, -halfHeight, -cameraDistance),
-                       &D3DXVECTOR3(halfWidth, -halfHeight, 0.0f), &D3DXVECTOR3(0.0f, 1.0f, 0.0f));
+    // Bind the const inputs for this call without changing the three argument temporaries.
+    D3DXMatrixLookAtLH(
+        &g_Supervisor.viewMatrix,
+        &static_cast<const D3DXVECTOR3 &>(D3DXVECTOR3(halfWidth, -halfHeight, -cameraDistance)),
+        &static_cast<const D3DXVECTOR3 &>(D3DXVECTOR3(halfWidth, -halfHeight, 0.0f)),
+        &static_cast<const D3DXVECTOR3 &>(D3DXVECTOR3(0.0f, 1.0f, 0.0f)));
     D3DXMatrixPerspectiveFovLH(&g_Supervisor.projectionMatrix, fov, aspectRatio, 100.0f, 10000.0f);
     g_Supervisor.d3dDevice->SetTransform(D3DTS_VIEW, &g_Supervisor.viewMatrix);
     g_Supervisor.d3dDevice->SetTransform(D3DTS_PROJECTION, &g_Supervisor.projectionMatrix);

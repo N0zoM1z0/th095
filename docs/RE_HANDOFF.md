@@ -1,7 +1,7 @@
 # TH095 reconstruction handoff
 
 Continue on `semantic-readable`. The latest validated batch is
-[SEM-607](SEMANTIC_HISTORY.md#sem-607--separate-cast-delimiters-from-global-qualifiers).
+[SEM-608](SEMANTIC_HISTORY.md#sem-608--bind-the-d3d-look-at-inputs-in-c98).
 The target is Japanese TH095 v1.02a at `resources/th095.exe`, pinned by
 `config/target.toml`.
 Use [Factory's runtime](SHARED_TOOLS.md) and VC7.1 build 3077. Get live totals
@@ -27,14 +27,15 @@ units and real transitive consumers.
 
 ## Next bounded task
 
-MinGW i686 compiles PBG, both audio objects, RunEcl and the other accepted
-ANM adapter clients using the existing portable math branch. Next, check the
-D3DX look-at inputs in `Main.cpp` and `SupervisorViewport.cpp`: both take the
-address of a temporary. Main also uses a refresh-rate token absent from the
-MinGW D3D8 header. The ANM probe logs under `.analysis/anm-cast-cxx98/` also
-identify separate Background lifetime and Chain callback issues. The MSVC
-linker aliases and math emission boundary still matter for a modern whole-game
-build.
+MinGW i686 emits Main and SupervisorViewport now, as well as PBG, audio,
+RunEcl and other ANM adapter clients. The probes use the existing portable
+math branch. Next, check `Background.cpp`: `RenderObjects` jumps across
+initializers, and `StartSpellBackground` takes the address of two `Float3`
+temporaries. The ANM probe logs under `.analysis/anm-cast-cxx98/` also identify
+Chain callback issues. Audit both the registrations and the callback types:
+VC7.1 uses `/Gr`, while MinGW does not infer `__fastcall` from an unqualified
+function type. The MSVC linker aliases and math emission boundary still need
+work before there is a modern whole-game build.
 
 The remaining ANM `AnmRawEntryView` is the serialized v4 entry, not its
 loaded runtime owner. Keep that distinction when auditing the offset tables.
@@ -48,10 +49,10 @@ Result Screen state 10 still has no established writer.
   `scripts/runtime-diff.py` are separate work. The SEM-341 stash is historical;
   do not apply it on top of this source.
 - Current normal PE/map pairs are in
-  `build/position-independence/anm-cast-cxx98/{regular,reordered}/`.
-  `.analysis/anm-cast-cxx98/check.py` layers the affected normal objects over
-  the DirectSound and PBG checkpoints. A bare `--link-only` on the base cache
-  omits those updates. If caches are absent, build a fresh normal object set
+  `build/position-independence/d3d-look-at-cxx98/{regular,reordered}/`.
+  `.analysis/d3d-look-at-cxx98/check.py` layers the two updated normal objects
+  over the previous checkpoints. A bare `--link-only` on the base cache omits
+  those updates. If caches are absent, build a fresh normal object set
   with `python3 scripts/build-whole.py` and the resource limits.
 - `build/matching/` and the normal object layers are retained, along with
   the current PE/map pairs, recent baselines, and runtime evidence. Older

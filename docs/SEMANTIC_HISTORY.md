@@ -22212,3 +22212,20 @@ mapped sections. MinGW i686 emitted 15 of the 20 consumer objects, including
 RunEcl, PhotoCamera and FrontEndController. The other five now fail on
 Background's local lifetimes or Chain callback types, not the cast tokens.
 Evidence: `.analysis/anm-cast-cxx98/`.
+
+### SEM-608 — bind the D3D look-at inputs in C++98
+
+`GameWindow::InitD3DRendering @ 0x00420E20` and
+`Supervisor::ApplyGameplayViewport @ 0x00425910` now take the addresses of
+const references bound to their eye, target and up temporaries. Named local
+vectors enlarged Main's body by three bytes and moved the viewport stack
+homes. The shared const-reference form preserves the original inputs and
+order. Main's two default-rate paths still pass zero, the value used by the
+retail code and the pinned SDK's missing-in-MinGW token.
+
+All 51 affected exact units passed. The 25 renumbered private labels are in
+Main's scene-state dispatcher; their offsets, types and destinations did not
+change. Both normal link orders retained every mapped section. The Win32
+viewport client passed 96 owner/SDK cases, five stage-camera handoffs and 64
+projection/boundary cases. Both modified objects compile under MinGW i686.
+Evidence: `.analysis/d3d-look-at-cxx98/`.

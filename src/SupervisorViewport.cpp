@@ -73,9 +73,11 @@ void Supervisor::ApplyGameplayViewport(
 
     D3DXMatrixLookAtLH(
         &configuration->viewMatrix,
-        &D3DXVECTOR3(viewportMiddleWidth, viewportMiddleHeight, cameraDistance),
-        &D3DXVECTOR3(viewportMiddleWidth, viewportMiddleHeight, 0.0f),
-        &D3DXVECTOR3(0.0f, -1.0f, 0.0f));
+        &static_cast<const D3DXVECTOR3 &>(
+            D3DXVECTOR3(viewportMiddleWidth, viewportMiddleHeight, cameraDistance)),
+        &static_cast<const D3DXVECTOR3 &>(
+            D3DXVECTOR3(viewportMiddleWidth, viewportMiddleHeight, 0.0f)),
+        &static_cast<const D3DXVECTOR3 &>(D3DXVECTOR3(0.0f, -1.0f, 0.0f)));
     D3DXMatrixPerspectiveFovLH(
         &configuration->projectionMatrix, fov, aspectRatio, 1.0f, 10000.0f);
     g_Supervisor.d3dDevice->SetTransform(
