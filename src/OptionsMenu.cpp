@@ -461,7 +461,7 @@ ChainCallbackResult FrontEndController::UpdateOptionsMenu()
 options_finish:
             this->groupCursor.Pop();
             this->requestedState = FRONT_END_REQUESTED_STATE_MAIN_MENU;
-            this->state = OPTIONS_MENU_STATE_INITIALIZE;
+            this->state = FRONT_END_MAIN_MENU_STATE_INITIALIZE;
             FrontEndResetTimer(&this->stateTimer);
             this->vmIds.SetInterrupt(TITLE_ANM_SCRIPT_SUBMENU_BACKGROUND_LEFT, TITLE_ANM_BACKGROUND_FADE_OUT);
             this->vmIds.SetInterrupt(TITLE_ANM_SCRIPT_SUBMENU_BACKGROUND_RIGHT, TITLE_ANM_BACKGROUND_FADE_OUT);

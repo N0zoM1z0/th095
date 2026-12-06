@@ -1,21 +1,12 @@
 # TH095 reconstruction handoff
 
-Continue on `gpt-6.2-sol/semantic-th08`. [SEM-724](SEMANTIC_HISTORY.md#sem-724--separate-spell-background-scripts-from-retained-vm-handles)
-and [SEM-725](SEMANTIC_HISTORY.md#sem-725--name-spell-background-appearance-requests)
-separate the spell-background base/overlay scripts, their VM handles, and
-the optional appearance labels. Affected strict comparisons passed. Retail
-and both normal VC7.1 links agree on the queued, immediate and timed label
-requests, including a missing handler. [SEM-726](SEMANTIC_HISTORY.md#sem-726--separate-laser-body-and-tail-anm-selection)
-then names the laser tail's color bank and shared activation request.
-[SEM-727](SEMANTIC_HISTORY.md#sem-727--name-the-title-vm-dismissal-at-gameplay-handoff)
-separates the title VM sweep from the badge fade at gameplay handoff;
-[SEM-728](SEMANTIC_HISTORY.md#sem-728--name-the-player-aim-effect-layer-and-release)
-records how releasing aim retires the separate effect VM.
-[SEM-729](SEMANTIC_HISTORY.md#sem-729--remove-the-retired-anm-initializer-declaration-switch)
-removes an unused selector; pinned controls still require the initializer's
-existing eight-byte emission phase. [SEM-730](SEMANTIC_HISTORY.md#sem-730--borrow-scene-resource-names-as-read-only-strings)
-qualifies all four scene paths as read-only and propagates that contract
-through ECL and music loading.
+Continue on `gpt-6.2-sol/semantic-th08`. The latest batches close
+[scene path borrowing](SEMANTIC_HISTORY.md#sem-730--borrow-scene-resource-names-as-read-only-strings),
+[FrontInf's timer slots](SEMANTIC_HISTORY.md#sem-731--name-the-six-embedded-timer-vm-slots),
+the [laser sample grid](SEMANTIC_HISTORY.md#sem-732--name-the-shared-laser-sample-grid),
+and the five [title-menu return substates](SEMANTIC_HISTORY.md#sem-733--use-the-destination-substate-on-return-to-title).
+The affected strict comparisons, both normal Win32 links, Clang Win32,
+native i386 layout, and scoped runtime cases passed.
 The authored exact and COFF signature audits are done; the
 [semantic audit](SEMANTIC_RECONSTRUCTION.md) is not. Use TH08 commits
 `0ae248c1` and `14ac8e72` for method, not layouts or names.
@@ -32,8 +23,8 @@ The authored exact and COFF signature audits are done; the
   [Equivalent command](RE_WORKFLOW.md#host-resource-limits). Replay affected
   exact units and transitive consumers rather than cold-replaying by default.
 - The current normal VC7.1 PE/map pairs are in
-  `build/position-independence/scene-readonly-paths/{regular,reordered}/`.
-  `.analysis/scene-readonly-paths/normal-objects.txt` records the layered
+  `build/position-independence/front-end-return-substate/{regular,reordered}/`.
+  `.analysis/front-end-return-substate/normal-objects.txt` records the layered
   link inputs; `.analysis/semantic-spell-background/normal.py` rebuilds only
   the changed sources before relinking. A bare `build-whole.py --link-only` does
   not assemble those layers. If they are unavailable, bootstrap a fresh

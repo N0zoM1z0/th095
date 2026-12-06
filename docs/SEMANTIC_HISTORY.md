@@ -25335,3 +25335,19 @@ length boundaries, rotated query, cut placement and capture particles.
 The fixture clears stack scratch: retail only writes X and Y in
 `FromAngleMagnitude`, and despawn does not initialize the step's Z.
 Evidence: `.analysis/photo-laser-sample-grid/`.
+
+### SEM-733 — Use the destination substate on return to title
+
+Scene Select, Replay Browser, Options, Music Room and Help all publish
+requested screen 1 and substate 0 on return to the title menu. The
+coordinator dispatches `UpdateMainMenu` without replacing the substate;
+it consumes 0 to restore its six choices and enter the active state.
+The five publishers now use the main menu's initializer, not the
+outgoing screen's coincidentally equal value. Direct gameplay handoffs
+are unchanged.
+
+All ten strict units in the five affected sources passed. Both normal
+VC7.1 links and Clang Win32 retained mapped non-resource sections, and
+native i386 retained all 15 audited extents. Retail and the three Win32
+builds agreed on all five return paths. Evidence:
+`.analysis/front-end-return-substate/`.

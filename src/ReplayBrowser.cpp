@@ -177,7 +177,7 @@ ChainCallbackResult FrontEndController::UpdateReplayBrowser()
             this->requestedState = FRONT_END_REQUESTED_STATE_MAIN_MENU;
             this->groupCursor.Pop();
             FrontEndResetTimer(&this->stateTimer);
-            this->state = REPLAY_BROWSER_STATE_INITIALIZE;
+            this->state = FRONT_END_MAIN_MENU_STATE_INITIALIZE;
             g_Supervisor.replayScanWorker.RequestExit();
             this->vmIds.SetInterrupt(REPLAY_BROWSER_ANM_SCRIPT_HEADING, REPLAY_BROWSER_ANM_DISMISS);
             this->vmIds.SetInterrupt(REPLAY_BROWSER_ANM_SCRIPT_NAVIGATION_HINT, REPLAY_BROWSER_ANM_DISMISS);

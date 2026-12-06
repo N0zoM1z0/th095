@@ -285,7 +285,7 @@ i32 FrontEndController::UpdateMusicRoom()
             this->versionBadgeVm.SetInterrupt(TITLE_VERSION_ANM_RESTORE_MAIN_MENU);
             this->vmIds.SetInterrupt(TITLE_ANM_SCRIPT_COPYRIGHT, TITLE_ANM_LOGO_RESTORE_MAIN_MENU);
             this->requestedState = FRONT_END_REQUESTED_STATE_MAIN_MENU;
-            this->state = MUSIC_ROOM_STATE_INITIALIZE;
+            this->state = FRONT_END_MAIN_MENU_STATE_INITIALIZE;
             FrontEndResetTimer(&this->stateTimer);
             g_Supervisor.LoadMusic(0, "bgm/th095_00.wav");
             g_Supervisor.PlayMusic(0, 0);
