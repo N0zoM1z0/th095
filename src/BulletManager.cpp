@@ -1,6 +1,7 @@
 #include "AnmManager.hpp"
 #include "AnmResourceSlot.hpp"
 #include "AnmVmId.hpp"
+#include "PhotoBulletAnmInterrupt.hpp"
 #include "PhotoBulletManager.hpp"
 #include "PhotoItemManager.hpp"
 #include "SoundPlayer.hpp"
@@ -311,27 +312,27 @@ i32 PhotoBulletManager::SpawnSingleBullet(
     locals.transformFlags = descriptor->transformFlags;
     if ((descriptor->transformFlags & PHOTO_BULLET_TRANSFORM_SPAWN_FAST) != 0)
     {
-        locals.bullet->vm.pendingInterrupt = 7;
+        locals.bullet->vm.pendingInterrupt = PHOTO_BULLET_ANM_INTERRUPT_SPAWN_FAST;
         locals.bullet->state = PHOTO_BULLET_STATE_SPAWN_TRANSITION;
         locals.bullet->position -= locals.bullet->velocity * 4.0f;
     }
     else if ((descriptor->transformFlags &
               PHOTO_BULLET_TRANSFORM_SPAWN_NORMAL) != 0)
     {
-        locals.bullet->vm.pendingInterrupt = 8;
+        locals.bullet->vm.pendingInterrupt = PHOTO_BULLET_ANM_INTERRUPT_SPAWN_NORMAL;
         locals.bullet->state = PHOTO_BULLET_STATE_SPAWN_TRANSITION;
         locals.bullet->position -= locals.bullet->velocity * 4.0f;
     }
     else if ((descriptor->transformFlags &
               PHOTO_BULLET_TRANSFORM_SPAWN_SLOW) != 0)
     {
-        locals.bullet->vm.pendingInterrupt = 9;
+        locals.bullet->vm.pendingInterrupt = PHOTO_BULLET_ANM_INTERRUPT_SPAWN_SLOW;
         locals.bullet->state = PHOTO_BULLET_STATE_SPAWN_TRANSITION;
         locals.bullet->position -= locals.bullet->velocity * 4.0f;
     }
     else
     {
-        locals.bullet->vm.pendingInterrupt = 2;
+        locals.bullet->vm.pendingInterrupt = PHOTO_BULLET_ANM_INTERRUPT_ACTIVATE;
     }
 
     memcpy(locals.bullet->transforms, descriptor->transforms,
@@ -593,7 +594,7 @@ i32 PhotoBullet::BeginDespawn()
         this->state == PHOTO_BULLET_STATE_ACTIVE)
     {
         this->state = PHOTO_BULLET_STATE_DESPAWN_TRANSITION;
-        this->vm.pendingInterrupt = 1;
+        this->vm.pendingInterrupt = PHOTO_BULLET_ANM_INTERRUPT_DESPAWN;
         this->stateTimer = 0;
         return 1;
     }
@@ -1260,7 +1261,7 @@ ChainCallbackResult PhotoBulletManager::Update()
                         &bullet->position, &bullet->collisionSize) != 0)
                 {
                     bullet->state = PHOTO_BULLET_STATE_DESPAWN_TRANSITION;
-                    bullet->vm.pendingInterrupt = 1;
+                    bullet->vm.pendingInterrupt = PHOTO_BULLET_ANM_INTERRUPT_DESPAWN;
                     break;
                 }
             }

@@ -8,6 +8,7 @@
 #include "PhotoRotatingLaser.hpp"
 #include "PhotoEffectRuntime.hpp"
 #include "PhotoEnemyManagerLayout.hpp"
+#include "PhotoBulletAnmInterrupt.hpp"
 #include "PhotoBulletManagerLayout.hpp"
 #include "ScreenEffect.hpp"
 #include "Rng.hpp"
@@ -611,7 +612,7 @@ void __fastcall RedirectTaggedBullets(PhotoEnemy *enemy, EclRawInstruction *inst
             memcpy(&originalRotationBits, &index->vm.rotation.z, sizeof(originalRotationBits));
             ReinitializeExtendedBullet(index, 0x10);
             index->vm.rotateWithBulletAngle = 0;
-            index->vm.pendingInterrupt = 2;
+            index->vm.pendingInterrupt = PHOTO_BULLET_ANM_INTERRUPT_ACTIVATE;
             memcpy(&index->vm.rotation.z, &originalRotationBits, sizeof(originalRotationBits));
             index->velocity.FromAngleMagnitude(enemy->activeEclContext->scriptState.extraFloatVariables[2],
                 enemy->activeEclContext->scriptState.extraFloatVariables[3]);
@@ -638,7 +639,7 @@ void __fastcall RestoreBulletMotionAndCollision(PhotoEnemy *enemy, EclRawInstruc
             continue;
 
         ReinitializeExtendedBullet(index, 0);
-        index->vm.pendingInterrupt = 2;
+        index->vm.pendingInterrupt = PHOTO_BULLET_ANM_INTERRUPT_ACTIVATE;
         index->velocity.FromAngleMagnitude(index->angle, index->speed);
         index->collidable = 1;
         index->captureDisabled = 0;
@@ -665,7 +666,7 @@ void __fastcall TurnTaggedBullets(PhotoEnemy *enemy, EclRawInstruction *instruct
             memcpy(&originalRotationBits, &index->vm.rotation.z, sizeof(originalRotationBits));
             ReinitializeExtendedBullet(index, 0x10);
             index->vm.rotateWithBulletAngle = 0;
-            index->vm.pendingInterrupt = 2;
+            index->vm.pendingInterrupt = PHOTO_BULLET_ANM_INTERRUPT_ACTIVATE;
             memcpy(&index->vm.rotation.z, &originalRotationBits, sizeof(originalRotationBits));
             index->velocity.FromAngleMagnitude(enemy->activeEclContext->scriptState.extraFloatVariables[2] +
                     index->angle,

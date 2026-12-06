@@ -23692,3 +23692,29 @@ the same mapped non-resource sections, and Clang rebuilt those 18 TUs.
 Retail, both VC7.1 layouts and Clang each passed ten loads with the real
 file, guarded short markers, empty lists and open failure. The native
 relink is byte-identical. Evidence: `.analysis/player-sht-terminator/`.
+
+### SEM-669 — Name projectile animation interrupts
+
+The bullet VM's request IDs belong to `bullet.anm`, not to the transform
+flag or lifecycle-state domains. `SpawnSingleBullet @ 0x00405A30` tests
+fast, normal and slow spawn flags in that order and sends 7, 8 or 9. It
+requests 2 for immediate activation. `BeginDespawn @ 0x004077A0` and the
+collision path in `Update @ 0x00405120` both send 1. ECL extensions 2–4
+request activation on the bullet VM they reinitialize; the neighboring
+spell-background requests use a separate namespace.
+
+The verified archive has 298 bullet scripts in postload order. Of those,
+272 expose all five labels, one exposes only 1, and 25 have no interrupt
+labels. The special scripts keep the VM's existing missing-label dispatch.
+In script 0 the spawn lanes last 8, 15 and 25 ticks before activating with
+integer slot 0 set. The next manager update sees that slot and promotes the
+bullet to active. Label 1 animates the despawn and then deletes the VM.
+
+`PhotoBulletAnmInterrupt.hpp` declares the five requests shared by the two
+producer TUs. All 57 units match (20,394 bytes, 449 relocations, 17 verified
+private label renames). Both normal links preserve mapped non-resource
+sections and Clang rebuilt the two TUs. Retail, both VC7.1 layouts and
+Clang exercised all eight flag combinations, both despawn paths, a real
+missing label and the three ECL callbacks using archive script bytes.
+The incremental native relink is byte-identical. Evidence:
+`.analysis/bullet-anm-interrupts/`.
