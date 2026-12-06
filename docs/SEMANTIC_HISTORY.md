@@ -25467,3 +25467,23 @@ passed layout; its three differing code bytes are line numbers at
 `__assert_fail` sites in `GetInput`. Retail and all three Win32 builds
 agreed on 112 config loads, 48 device-routing cases, and the Options
 binding fixture. Evidence: `.analysis/config-controller-bindings/`.
+
+### SEM-740 — Name ANM upload formats and the embedded source argument
+
+The six format IDs in `AnmTextureFormat.hpp` index the retail D3D8 and
+pixel-stride tables at `0x00496F10` and `0x00496F28`. With 16-bit textures
+forced, `GetAnmFormat @ 0x00442B40` selects A4R4G4B4 for the unspecified
+and A8R8G8B8 requests, and R5G6B5 for R8G8B8. This changes the upload
+request, not the THTX header's source format or pitch.
+
+Help pages and Scene Select portraits request A8R8G8B8; mission cards
+and their regions request A4R4G4B4. Both upload entry points treat every
+nonzero source argument as an embedded ANM entry. The separate source
+names preserve that default and leave the unused argument untouched.
+
+All 24 exact units in the four affected TUs pass; 12 private label updates
+retain their destinations. Both VC7.1 link orders and Clang Win32 retain
+mapped non-resource sections. Native i386 retains its allocated sections
+and passes layout. Retail and all three Win32 builds agree on 288 uploads,
+ten alpha/clear cases and the nine Help paths via both confirm buttons.
+Evidence: `.analysis/anm-texture-format-domain/`.

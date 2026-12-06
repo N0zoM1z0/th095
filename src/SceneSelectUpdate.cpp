@@ -1,5 +1,6 @@
 #include "SceneSelect.hpp"
 #include "AnmDrawLayer.hpp"
+#include "AnmTextureFormat.hpp"
 #include "SceneSelectAnm.hpp"
 #include "FrontEndController.hpp"
 #include "TitleVersionAnm.hpp"
@@ -358,13 +359,13 @@ ChainCallbackResult FrontEndController::UpdateSceneSelect()
                 &this->sceneAnm->textures[SCENE_SELECT_ANM_TEXTURE_PORTRAIT],
                 this->pendingTextures.primaryData[0],
                 this->pendingTextures.primarySize[0],
-                1, 0, 1);
+                ANM_TEXTURE_FORMAT_A8R8G8B8, 0, ANM_TEXTURE_UPLOAD_EMBEDDED);
             this->sceneAnm->textures[SCENE_SELECT_ANM_TEXTURE_PORTRAIT].texture->PreLoad();
             g_AnmManager->LoadTexture(
                 &this->sceneAnm->textures[SCENE_SELECT_ANM_TEXTURE_PORTRAIT_LOWER],
                 this->pendingTextures.secondaryData[0],
                 this->pendingTextures.secondarySize[0],
-                1, 0, 1);
+                ANM_TEXTURE_FORMAT_A8R8G8B8, 0, ANM_TEXTURE_UPLOAD_EMBEDDED);
             this->sceneAnm->textures[SCENE_SELECT_ANM_TEXTURE_PORTRAIT_LOWER].texture->PreLoad();
         }
         pendingPrimaryFree = this->pendingTextures.primaryData[0];
@@ -460,7 +461,7 @@ ChainCallbackResult FrontEndController::UpdateSceneSelect()
                         &this->sceneAnm->textures[SCENE_SELECT_ANM_TEXTURE_MISSION_CARD],
                         groupPreviewDataPositiveValue,
                         groupPreviewSizePositiveValue,
-                        5, 0, 1);
+                        ANM_TEXTURE_FORMAT_A4R4G4B4, 0, ANM_TEXTURE_UPLOAD_EMBEDDED);
 
                     scenePreviewSizePositiveQueue =
                         &this->scenePreviewSizeQueue;
@@ -491,7 +492,8 @@ ChainCallbackResult FrontEndController::UpdateSceneSelect()
                         &this->sceneAnm->textures[SCENE_SELECT_ANM_TEXTURE_MISSION_CARD],
                         scenePreviewDataPositiveValue,
                         scenePreviewSizePositiveValue,
-                        5, 0, 1, SCENE_SELECT_MISSION_OBJECTIVE_Y);
+                        ANM_TEXTURE_FORMAT_A4R4G4B4, 0, ANM_TEXTURE_UPLOAD_EMBEDDED,
+                        SCENE_SELECT_MISSION_OBJECTIVE_Y);
                     this->sceneAnm->textures[SCENE_SELECT_ANM_TEXTURE_MISSION_CARD].texture->PreLoad();
                 }
 
@@ -558,7 +560,7 @@ ChainCallbackResult FrontEndController::UpdateSceneSelect()
                         &this->sceneAnm->textures[SCENE_SELECT_ANM_TEXTURE_MISSION_CARD],
                         groupPreviewDataNegativeValue,
                         groupPreviewSizeNegativeValue,
-                        5, 0, 1);
+                        ANM_TEXTURE_FORMAT_A4R4G4B4, 0, ANM_TEXTURE_UPLOAD_EMBEDDED);
                     this->sceneAnm->textures[SCENE_SELECT_ANM_TEXTURE_MISSION_CARD].texture->PreLoad();
                 }
 

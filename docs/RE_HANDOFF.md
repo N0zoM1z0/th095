@@ -16,6 +16,8 @@ any script chooses its actual layer. [SEM-738](SEMANTIC_HISTORY.md#sem-738--name
 names the D3DX XYZ boundary and preserves DrawMode7's separate U-as-W view.
 [SEM-739](SEMANTIC_HISTORY.md#sem-739--separate-configuration-binding-positions-from-device-selectors)
 distinguishes the six serialized binding positions from device assignments.
+[SEM-740](SEMANTIC_HISTORY.md#sem-740--name-anm-upload-formats-and-the-embedded-source-argument)
+keeps texture conversion requests separate from wire formats and source kinds.
 The affected strict comparisons, both normal Win32 links, Clang Win32,
 native i386 layout, and scoped runtime cases passed.
 The authored exact and COFF signature audits are done; the
@@ -34,8 +36,8 @@ The authored exact and COFF signature audits are done; the
   [Equivalent command](RE_WORKFLOW.md#host-resource-limits). Replay affected
   exact units and transitive consumers rather than cold-replaying by default.
 - The current normal VC7.1 PE/map pairs are in
-  `build/position-independence/config-controller-bindings/{regular,reordered}/`.
-  `.analysis/config-controller-bindings/normal-objects.txt` records the layered
+  `build/position-independence/anm-texture-format-domain/{regular,reordered}/`.
+  `.analysis/anm-texture-format-domain/normal-objects.txt` records the layered
   link inputs; `.analysis/semantic-spell-background/normal.py` rebuilds only
   the changed sources before relinking. A bare `build-whole.py --link-only` does
   not assemble those layers. If they are unavailable, bootstrap a fresh
@@ -43,6 +45,11 @@ The authored exact and COFF signature audits are done; the
   the [native preview](../platform/linux-i386/README.md) is `build/native-i386/th095`.
 
 ## Next bounded task
+
+Name the per-row wait fed to `photo.anm` script `0x23`. Its initializer
+currently calls the value `renderMode`, but the real interpreter uses it
+as the wait before the blink and scale animation. The fixture and script
+operands are in `.analysis/photo-score-row-delay/`.
 
 Review the remaining ABI and frame-shape exceptions against their
 negative controls. The replay initializer's nearest scratch-free frame
@@ -75,6 +82,9 @@ retiring that alias.
   passed track changes and title restoration with and without preload.
   Public CI covers portable components, not the ELF. Native MIDI,
   64-bit ports and packaging are still open.
+- The [replay load publication window](RUNTIME_ISSUES.md#replay-load-publication-can-split-a-calc-pass)
+  is present in retail. A native rotation completed demos 0 and 2 but
+  started demo 1 one player update ahead and returned early.
 - If future replay traces disagree during an update,
   `.analysis/bullet-control-word/trace-boundary.py` samples after the calc chain.
 

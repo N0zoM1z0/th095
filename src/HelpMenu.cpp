@@ -1,5 +1,6 @@
 #include "AnmManager.hpp"
 #include "AnmDrawLayer.hpp"
+#include "AnmTextureFormat.hpp"
 #include "FileOpenSource.hpp"
 #include "ControllerInputSlot.hpp"
 #include "Global.hpp"
@@ -185,7 +186,8 @@ i32 FrontEndController::UpdateHelpMenu()
     {
         g_AnmManager->LoadTexture(
             &this->sceneAnm->textures[TITLE_ANM_TEXTURE_MENU_CONTENT],
-            this->helpAnmData, this->helpAnmSize, 1, 0, 1);
+            this->helpAnmData, this->helpAnmSize,
+            ANM_TEXTURE_FORMAT_A8R8G8B8, 0, ANM_TEXTURE_UPLOAD_EMBEDDED);
         HelpMenuFreeAnmData(this);
         this->sceneAnm->textures[TITLE_ANM_TEXTURE_MENU_CONTENT].texture->PreLoad();
         HelpMenuCreateVmAt(this, HELP_ANM_SCRIPT_PAGE);

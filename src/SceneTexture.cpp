@@ -62,11 +62,11 @@ i32 __fastcall GetAnmFormat(i32 format)
         if (g_TextureFormatD3D8Mapping[format] == D3DFMT_A8R8G8B8 ||
             g_TextureFormatD3D8Mapping[format] == D3DFMT_UNKNOWN)
         {
-            format = 5;
+            format = ANM_TEXTURE_FORMAT_A4R4G4B4;
         }
         else if (g_TextureFormatD3D8Mapping[format] == D3DFMT_R8G8B8)
         {
-            format = 3;
+            format = ANM_TEXTURE_FORMAT_R5G6B5;
         }
     }
     return format;
@@ -314,7 +314,7 @@ i32 AnmManager::LoadTexture(AnmTextureEntry *entry, u8 *data,
 
     locals.surface = NULL;
     entry->texture->GetSurfaceLevel(0, &locals.surface);
-    if (hasData == 0)
+    if (hasData == ANM_TEXTURE_UPLOAD_IMAGE_FILE)
     {
         D3DXLoadSurfaceFromFileInMemory(locals.surface, NULL, NULL, data,
                                         size, NULL, D3DX_FILTER_NONE, 0, NULL);
@@ -371,7 +371,7 @@ i32 AnmManager::LoadTextureRegion(AnmTextureEntry *entry,
 
     regionSurface = NULL;
     entry->texture->GetSurfaceLevel(0, &regionSurface);
-    if (hasData == 0)
+    if (hasData == ANM_TEXTURE_UPLOAD_IMAGE_FILE)
     {
         regionSurface->GetDesc(&regionDescription);
         regionFileDestinationRect.left = 0;

@@ -361,6 +361,22 @@ def check_anm_resource_slots() -> None:
         fail("ANM resource acquisition must cover all thirteen named slots")
 
 
+def check_anm_texture_upload_formats() -> None:
+    header = SRC / "AnmTextureFormat.hpp"
+    ids = dict(enum_entries(header, "AnmTextureFormatId", "ANM_TEXTURE_FORMAT_"))
+    formats = ("UNSPECIFIED", "A8R8G8B8", "A1R5G5B5", "R5G6B5", "R8G8B8", "A4R4G4B4")
+    if ids != {f"ANM_TEXTURE_FORMAT_{fmt}": i for i, fmt in enumerate(formats)}:
+        fail("ANM texture format IDs must keep the six mapped wire values")
+    sources = dict(enum_entries(header, "AnmTextureUploadSource", "ANM_TEXTURE_UPLOAD_"))
+    if sources != {"ANM_TEXTURE_UPLOAD_IMAGE_FILE": 0, "ANM_TEXTURE_UPLOAD_EMBEDDED": 1}:
+        fail("ANM upload-source arguments must remain separate from texture formats")
+    texture = SRC / "SceneTexture.cpp"
+    for name in ("LoadTexture", "LoadTextureRegion"):
+        body = source_without_comments(function_body(texture, f"i32 AnmManager::{name}("))
+        if not re.search(r"if\s*\(\s*hasData\s*==\s*ANM_TEXTURE_UPLOAD_IMAGE_FILE\s*\)", body):
+            fail(f"ANM {name} must treat all nonzero source selectors as embedded")
+
+
 def check_anm_vm_draw_modes() -> None:
     header = SRC / "AnmManager.hpp"
     explicit_enum(header, "AnmVmDrawMode", "ANM_VM_DRAW_MODE_", list(range(11)))
@@ -4712,6 +4728,7 @@ def main() -> int:
         return 0
     check_anm_opcode_protocol()
     check_anm_resource_slots()
+    check_anm_texture_upload_formats()
     check_anm_vm_draw_modes()
     check_anm_vm_draw_layers()
     check_background_protocol()
