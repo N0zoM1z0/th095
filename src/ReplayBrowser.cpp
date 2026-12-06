@@ -17,6 +17,18 @@
 namespace th095
 {
 
+// Replay Browser scripts in title.anm. Each handle is stored by script index.
+enum ReplayBrowserAnmScript
+{
+    REPLAY_BROWSER_ANM_SCRIPT_HEADING = 0x1f,
+    REPLAY_BROWSER_ANM_SCRIPT_NAVIGATION_HINT = 0x47,
+};
+
+enum ReplayBrowserAnmInterrupt
+{
+    REPLAY_BROWSER_ANM_DISMISS = 1,
+};
+
 // Target 0x004BDECC remembers the browser cursor.
 i32 g_ReplayBrowserSelection;
 
@@ -95,8 +107,8 @@ ChainCallbackResult FrontEndController::UpdateReplayBrowser()
         this->vmIds.SetInterrupt(TITLE_ANM_SCRIPT_ENGLISH_SUBTITLE, TITLE_ANM_LOGO_ENTER_SUBMENU);
         this->versionBadgeVm.SetInterrupt(TITLE_VERSION_ANM_DIM_IN_SUBMENU);
         this->vmIds.SetInterrupt(TITLE_ANM_SCRIPT_COPYRIGHT, TITLE_ANM_LOGO_ENTER_SUBMENU);
-        ReplayBrowserCreateVmAt(this, 0x1f);
-        ReplayBrowserCreateVmAt(this, 0x47);
+        ReplayBrowserCreateVmAt(this, REPLAY_BROWSER_ANM_SCRIPT_HEADING);
+        ReplayBrowserCreateVmAt(this, REPLAY_BROWSER_ANM_SCRIPT_NAVIGATION_HINT);
 
         this->secondaryCursor.count = REPLAY_BROWSER_ROWS_PER_PAGE;
         this->secondaryCursor.wraps = 1;
@@ -167,8 +179,8 @@ ChainCallbackResult FrontEndController::UpdateReplayBrowser()
             FrontEndResetTimer(&this->stateTimer);
             this->state = REPLAY_BROWSER_STATE_INITIALIZE;
             g_Supervisor.replayScanWorker.RequestExit();
-            this->vmIds.SetInterrupt(0x1f, 1);
-            this->vmIds.SetInterrupt(0x47, 1);
+            this->vmIds.SetInterrupt(REPLAY_BROWSER_ANM_SCRIPT_HEADING, REPLAY_BROWSER_ANM_DISMISS);
+            this->vmIds.SetInterrupt(REPLAY_BROWSER_ANM_SCRIPT_NAVIGATION_HINT, REPLAY_BROWSER_ANM_DISMISS);
             this->vmIds.SetInterrupt(TITLE_ANM_SCRIPT_SUBMENU_BACKGROUND_LEFT, TITLE_ANM_BACKGROUND_FADE_OUT);
             this->vmIds.SetInterrupt(TITLE_ANM_SCRIPT_SUBMENU_BACKGROUND_RIGHT, TITLE_ANM_BACKGROUND_FADE_OUT);
             ReplayBrowserCreateVmAt(this, TITLE_ANM_SCRIPT_MAIN_BACKGROUND_LEFT);

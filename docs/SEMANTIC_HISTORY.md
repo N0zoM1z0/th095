@@ -24650,3 +24650,18 @@ all seven row highlight cases and the 24 ordered dismissals. A separate
 retail witness checks every script's dismissal, the 23 row tint pairs,
 and both display-mode alpha/return paths. Evidence:
 `.analysis/options-anm-scripts/`.
+
+### SEM-702 — Name the Replay Browser heading and controls hint
+
+`UpdateReplayBrowser @ 0x0044DCA0` creates the Replay Select heading
+(script 31) and the Left/Right page, Up/Down file hint (script 71) in
+`title.anm`. Cancel sends both label 1 before restoring the main
+backdrop. The heading slides left; the hint fades out. These handles
+are separate from the page and file cursors.
+
+All three units in `ReplayBrowser.cpp` match (2,763 bytes, 119
+relocations, no private-label changes). Both normal links and Clang
+preserve mapped non-resource bytes. Each of the four images passes
+11 entry, navigation, confirmation and cancel cases, including the
+script-indexed publications and both dismissals. Evidence:
+`.analysis/replay-browser-anm/`.
