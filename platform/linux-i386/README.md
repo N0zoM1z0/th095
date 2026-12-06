@@ -29,6 +29,15 @@ The output is `build/native-i386/th095`. To rebuild a bounded source change,
 pass the affected TUs (including header consumers) as additional `src/...`
 arguments. Omit that list when changing toolchains or compiler options.
 
+To check the unstripped image and the fifteen audited i386 storage extents:
+
+```sh
+bash platform/linux-i386/verify-layout.sh build/native-i386/th095
+```
+
+The check uses `readelf` and `nm`. It checks section-backed storage, not
+fixed virtual addresses.
+
 ## Run
 
 Put legally obtained `th095.dat` and `thbgm.dat` beside the executable, then
