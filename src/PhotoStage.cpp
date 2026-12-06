@@ -246,77 +246,77 @@ void PhotoStageSlot::Build(
         // while 0x100+4 gives the target this -> tv chronology exactly.
         u8 compilerStorage[0x100];
         u8 compilerStorage4[4];
-        if (PHOTO_SCORE_FLAG_SET(scoreData->scoringFlags, PHOTO_SCORE_UNKNOWN_5))
+        if (PHOTO_SCORE_FLAG_SET(scoreData->scoringFlags, PHOTO_SCORE_SHOW_GEOMETRIC))
         {
-            ADD_PHOTO_STAGE_DISPLAY_VM(0x24);
+            ADD_PHOTO_STAGE_DISPLAY_VM(PHOTO_ANM_SPRITE_GEOMETRIC);
             renderMode += 4;
             displayPosition.y += 12.0f;
         }
     }
-    if (PHOTO_SCORE_FLAG_SET(scoreData->scoringFlags, PHOTO_SCORE_COLOR_1))
+    if (PHOTO_SCORE_FLAG_SET(scoreData->scoringFlags, PHOTO_SCORE_RED))
     {
-        ADD_PHOTO_STAGE_SCORE_ROW(0x25, 300);
+        ADD_PHOTO_STAGE_SCORE_ROW(PHOTO_ANM_SPRITE_RED_SHOT, 300);
     }
-    if (PHOTO_SCORE_FLAG_SET(scoreData->scoringFlags, PHOTO_SCORE_COLOR_2))
+    if (PHOTO_SCORE_FLAG_SET(scoreData->scoringFlags, PHOTO_SCORE_PURPLE))
     {
-        ADD_PHOTO_STAGE_SCORE_ROW(0x26, 300);
+        ADD_PHOTO_STAGE_SCORE_ROW(PHOTO_ANM_SPRITE_PURPLE_SHOT, 300);
     }
-    if (PHOTO_SCORE_FLAG_SET(scoreData->scoringFlags, PHOTO_SCORE_COLOR_3))
+    if (PHOTO_SCORE_FLAG_SET(scoreData->scoringFlags, PHOTO_SCORE_BLUE))
     {
-        ADD_PHOTO_STAGE_SCORE_ROW(0x27, 300);
+        ADD_PHOTO_STAGE_SCORE_ROW(PHOTO_ANM_SPRITE_BLUE_SHOT, 300);
     }
-    if (PHOTO_SCORE_FLAG_SET(scoreData->scoringFlags, PHOTO_SCORE_COLOR_4))
+    if (PHOTO_SCORE_FLAG_SET(scoreData->scoringFlags, PHOTO_SCORE_CYAN))
     {
-        ADD_PHOTO_STAGE_SCORE_ROW(0x28, 300);
+        ADD_PHOTO_STAGE_SCORE_ROW(PHOTO_ANM_SPRITE_CYAN_SHOT, 300);
     }
-    if (PHOTO_SCORE_FLAG_SET(scoreData->scoringFlags, PHOTO_SCORE_COLOR_5))
+    if (PHOTO_SCORE_FLAG_SET(scoreData->scoringFlags, PHOTO_SCORE_GREEN))
     {
-        ADD_PHOTO_STAGE_SCORE_ROW(0x29, 300);
+        ADD_PHOTO_STAGE_SCORE_ROW(PHOTO_ANM_SPRITE_GREEN_SHOT, 300);
     }
-    if (PHOTO_SCORE_FLAG_SET(scoreData->scoringFlags, PHOTO_SCORE_COLOR_6))
+    if (PHOTO_SCORE_FLAG_SET(scoreData->scoringFlags, PHOTO_SCORE_YELLOW))
     {
-        ADD_PHOTO_STAGE_SCORE_ROW(0x2a, 300);
+        ADD_PHOTO_STAGE_SCORE_ROW(PHOTO_ANM_SPRITE_YELLOW_SHOT, 300);
     }
-    if (PHOTO_SCORE_FLAG_SET(scoreData->scoringFlags, PHOTO_SCORE_COLOR_7))
+    if (PHOTO_SCORE_FLAG_SET(scoreData->scoringFlags, PHOTO_SCORE_ORANGE))
     {
-        ADD_PHOTO_STAGE_SCORE_ROW(0x2b, 300);
+        ADD_PHOTO_STAGE_SCORE_ROW(PHOTO_ANM_SPRITE_ORANGE_SHOT, 300);
     }
     if (PHOTO_SCORE_FLAG_SET(scoreData->scoringFlags, PHOTO_SCORE_COLORFUL))
     {
-        ADD_PHOTO_STAGE_SCORE_ROW(0x2c, 900);
+        ADD_PHOTO_STAGE_SCORE_ROW(PHOTO_ANM_SPRITE_COLORFUL_SHOT, 900);
     }
     if (PHOTO_SCORE_FLAG_SET(scoreData->scoringFlags, PHOTO_SCORE_RAINBOW))
     {
-        ADD_PHOTO_STAGE_SCORE_ROW(0x2d, 2100);
+        ADD_PHOTO_STAGE_SCORE_ROW(PHOTO_ANM_SPRITE_RAINBOW_SHOT, 2100);
     }
     if (PHOTO_SCORE_FLAG_SET(scoreData->scoringFlags, PHOTO_SCORE_EMPTY))
     {
-        ADD_PHOTO_STAGE_SCORE_ROW(0x2e, 0);
+        ADD_PHOTO_STAGE_SCORE_ROW(PHOTO_ANM_SPRITE_EMPTY_SHOT, 0);
     }
     if (PHOTO_SCORE_FLAG_SET(scoreData->scoringFlags, PHOTO_SCORE_NO_BULLETS))
     {
-        ADD_PHOTO_STAGE_SCORE_ROW(0x2f, 100);
+        ADD_PHOTO_STAGE_SCORE_ROW(PHOTO_ANM_SPRITE_SOLO_SHOT, 100);
     }
-    if (PHOTO_SCORE_FLAG_SET(scoreData->scoringFlags, PHOTO_SCORE_UNKNOWN_17))
+    if (PHOTO_SCORE_FLAG_SET(scoreData->scoringFlags, PHOTO_SCORE_SHOW_LONELY))
     {
-        ADD_PHOTO_STAGE_SCORE_ROW(0x30, 100);
+        ADD_PHOTO_STAGE_SCORE_ROW(PHOTO_ANM_SPRITE_LONELY_SHOT, 100);
     }
-    if (PHOTO_SCORE_FLAG_SET(scoreData->scoringFlags, PHOTO_SCORE_UNKNOWN_18))
+    if (PHOTO_SCORE_FLAG_SET(scoreData->scoringFlags, PHOTO_SCORE_SHOW_MISS))
     {
-        ADD_PHOTO_STAGE_SCORE_ROW(0x31, 0);
+        ADD_PHOTO_STAGE_SCORE_ROW(PHOTO_ANM_SPRITE_MISS_SHOT, 0);
     }
-    if (PHOTO_SCORE_FLAG_SET(scoreData->scoringFlags, PHOTO_SCORE_UNKNOWN_19))
+    if (PHOTO_SCORE_FLAG_SET(scoreData->scoringFlags, PHOTO_SCORE_SHOW_COUNTER_FLASH))
     {
-        ADD_PHOTO_STAGE_SCORE_ROW(0x32, 0);
+        ADD_PHOTO_STAGE_SCORE_ROW(PHOTO_ANM_SPRITE_COUNTER_FLASH, 0);
     }
     if (PHOTO_SCORE_FLAG_SET(scoreData->scoringFlags, PHOTO_SCORE_NEARBY))
     {
-        ADD_PHOTO_STAGE_SCORE_ROW(0x23, scoreData->nearbyTargetBonus);
+        ADD_PHOTO_STAGE_SCORE_ROW(PHOTO_ANM_SPRITE_RISK_SHOT, scoreData->nearbyTargetBonus);
     }
 
     if ((scoreData->scoringFlags & PHOTO_SCORE_ENEMY) != 0)
     {
-        ADD_PHOTO_STAGE_DISPLAY_VM(0x1f);
+        ADD_PHOTO_STAGE_DISPLAY_VM(PHOTO_ANM_SPRITE_BOSS_SHOT);
         displayPosition.x += 99.0f;
         ADD_PHOTO_STAGE_DISPLAY_VM(
             (i32)(scoreData->enemyDistanceMultiplier * 10.0f) /
@@ -333,7 +333,7 @@ void PhotoStageSlot::Build(
     }
     if (PHOTO_SCORE_FLAG_SET(scoreData->scoringFlags, PHOTO_SCORE_SELF))
     {
-        ADD_PHOTO_STAGE_DISPLAY_VM(0x20);
+        ADD_PHOTO_STAGE_DISPLAY_VM(PHOTO_ANM_SPRITE_SELF_SHOT);
         displayPosition.x += 99.0f;
         ADD_PHOTO_STAGE_DISPLAY_VM(PHOTO_ANM_SPRITE_DIGIT_ZERO + 1);
         displayPosition.x += 9.0f;
@@ -346,7 +346,7 @@ void PhotoStageSlot::Build(
     }
     if (PHOTO_SCORE_FLAG_SET(scoreData->scoringFlags, PHOTO_SCORE_TWO_SHOT))
     {
-        ADD_PHOTO_STAGE_DISPLAY_VM(0x21);
+        ADD_PHOTO_STAGE_DISPLAY_VM(PHOTO_ANM_SPRITE_TWO_SHOT);
         displayPosition.x += 99.0f;
         ADD_PHOTO_STAGE_DISPLAY_VM(PHOTO_ANM_SPRITE_DIGIT_ZERO + 1);
         displayPosition.x += 9.0f;
@@ -359,7 +359,7 @@ void PhotoStageSlot::Build(
     }
     if (PHOTO_SCORE_FLAG_SET(scoreData->scoringFlags, PHOTO_SCORE_BOSS_RATE))
     {
-        ADD_PHOTO_STAGE_DISPLAY_VM(0x22);
+        ADD_PHOTO_STAGE_DISPLAY_VM(PHOTO_ANM_SPRITE_NICE_SHOT);
         displayPosition.x += 99.0f;
         ADD_PHOTO_STAGE_DISPLAY_VM(
             (i32)(scoreData->bossRateMultiplier * 10.0f) /

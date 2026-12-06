@@ -19,6 +19,8 @@ removes redundant views of the ANM vectors, glyph bytes and mix-color pair.
 names the fixed auxiliary scripts in `bullet.anm`.
 [SEM-691](SEMANTIC_HISTORY.md#sem-691--keep-the-ecl-67-trig-result-wide-on-clang-i386)
 corrects the ECL 67 precision difference seen on Clang i386.
+[SEM-692](SEMANTIC_HISTORY.md#sem-692--name-the-photo-score-breakdown-labels)
+names the score breakdown flags and their `photo.anm` sprite labels.
 Affected exact units and mapped bytes in both VC7.1 normal links are preserved.
 
 ## Starting point
@@ -36,8 +38,8 @@ Affected exact units and mapped bytes in both VC7.1 normal links are preserved.
   for the equivalent command. Replay affected exact units and transitive
   consumers; do not start with a full cold replay.
 - The current VC7.1 normal PE/map pairs are in
-  `build/position-independence/ecl-polar-precision/{regular,reordered}/`.
-  `.analysis/ecl-polar-precision/check.py` assembles the local object layers;
+  `build/position-independence/photo-score-labels/{regular,reordered}/`.
+  `.analysis/photo-score-labels/check.py` assembles the local object layers;
   a bare `build-whole.py --link-only` does not. If caches are unavailable,
   build a fresh normal object set under the caps. The Clang PE/map is
   under `build/modern-win32/`; the fresh private ELF is

@@ -24382,3 +24382,27 @@ across 3,172 indices; both reached one photo, zero points and cursor 1
 and returned to the Replay Browser. The stage clock started two indices
 apart and differed by at most two ticks after start alignment.
 Evidence: `.analysis/ecl-polar-precision/modern-fresh-replay-{play,compare}.log`.
+
+### SEM-692 — Name the photo score breakdown labels
+
+The retail `photo.anm` sheet supplies all twenty labels at sprite indices
+`0x1F–0x32`. `PhotoStageSlot::Build @ 0x0042C5C0` uses them with script
+`0x23`; the matching number does not make script 0x23 and sprite 0x23
+the same resource. The seven color flags now follow the captions in order:
+Red, Purple, Blue, Cyan, Green, Yellow and Orange. The camera awards 300
+for a bucket of at least 100 qualifying bullets. Colorful and Rainbow
+also retain their separate count rules and score values.
+
+Bits 5, 17, 18 and 19 select Geometric, Lonely Shot, Miss Shot and
+Counter Flash in the HUD. The names describe what the reader displays;
+no scoring condition or producer for those four bits has been established.
+In particular, Geometric emits a label without digits, while the other
+three display 100, 0 and 0 respectively.
+
+All 39 affected strict units passed (37,337 bytes, 1,172 relocations,
+38 destination-checked private labels). Both VC7.1 normal link orders
+and Clang Win32 retained their mapped non-resource bytes. The runtime
+witness runs `CalculatePhotoScore` with 35 real bullet lists and
+`PhotoStageSlot::Build` with 23 seeded flag words per image, checking
+the score and the ordered label, digits and position passed to the
+display VM. Evidence: `.analysis/photo-score-labels/`.

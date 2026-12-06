@@ -589,37 +589,37 @@ score_flag_done:
 
     if (locals.colorCounts[0] >= 100)
     {
-        scoreData->scoringFlags |= PHOTO_SCORE_COLOR_1;
+        scoreData->scoringFlags |= PHOTO_SCORE_RED;
         locals.totalScore += 300;
     }
     if (locals.colorCounts[1] >= 100)
     {
-        scoreData->scoringFlags |= PHOTO_SCORE_COLOR_2;
+        scoreData->scoringFlags |= PHOTO_SCORE_PURPLE;
         locals.totalScore += 300;
     }
     if (locals.colorCounts[2] >= 100)
     {
-        scoreData->scoringFlags |= PHOTO_SCORE_COLOR_3;
+        scoreData->scoringFlags |= PHOTO_SCORE_BLUE;
         locals.totalScore += 300;
     }
     if (locals.colorCounts[3] >= 100)
     {
-        scoreData->scoringFlags |= PHOTO_SCORE_COLOR_4;
+        scoreData->scoringFlags |= PHOTO_SCORE_CYAN;
         locals.totalScore += 300;
     }
     if (locals.colorCounts[4] >= 100)
     {
-        scoreData->scoringFlags |= PHOTO_SCORE_COLOR_5;
+        scoreData->scoringFlags |= PHOTO_SCORE_GREEN;
         locals.totalScore += 300;
     }
     if (locals.colorCounts[5] >= 100)
     {
-        scoreData->scoringFlags |= PHOTO_SCORE_COLOR_6;
+        scoreData->scoringFlags |= PHOTO_SCORE_YELLOW;
         locals.totalScore += 300;
     }
     if (locals.colorCounts[6] >= 100)
     {
-        scoreData->scoringFlags |= PHOTO_SCORE_COLOR_7;
+        scoreData->scoringFlags |= PHOTO_SCORE_ORANGE;
         locals.totalScore += 300;
     }
 
