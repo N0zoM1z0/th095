@@ -71,9 +71,9 @@ when asynchronous sampling catches a partial update.
 - Clang Win32 completed all three [archive demos](SEMANTIC_HISTORY.md#clang-win32-full-attract-mode-rotation).
   Retail-created and Clang-created loose tapes finish and return to the
   browser. After the [ECL 67 change](SEMANTIC_HISTORY.md#sem-691--keep-the-ecl-67-trig-result-wide-on-clang-i386),
-  the Clang-recorded scene 1-1 tape matches retail on all 26 sampled gameplay
-  and input fields through results. The full retail-recorded tape is separate
-  from this comparison.
+  both scene 1-1 tapes (Clang-recorded and retail-recorded) match retail
+  on all 26 sampled gameplay and input fields through results and return
+  to the Replay Browser. Stage-clock phase is measured separately.
 - [Private native i386 probes](SEMANTIC_HISTORY.md#native-refresh-restart-and-screenshots-in-one-run)
   exercised refresh restart and screenshots; the
   [title WAV loop](SEMANTIC_HISTORY.md#native-title-music-through-the-loop-splice)

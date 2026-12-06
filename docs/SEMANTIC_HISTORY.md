@@ -24383,6 +24383,14 @@ and returned to the Replay Browser. The stage clock started two indices
 apart and differed by at most two ticks after start alignment.
 Evidence: `.analysis/ecl-polar-precision/modern-fresh-replay-{play,compare}.log`.
 
+The retail-recorded scene 1-1 tape also matched all 26 sampled gameplay
+and input fields in the rebuilt Clang Win32 link, across all 3,179 indices
+and through return to the Replay Browser. Both finished with one photo,
+zero points and cursor 1. The stage clocks started at index 35 and
+differed by one tick at four indices. The strict comparison needed no
+tolerance for camera coordinates.
+Evidence: `.analysis/ecl-polar-precision/retail-tape-{play,compare}.log`.
+
 ### SEM-692 — Name the photo score breakdown labels
 
 The retail `photo.anm` sheet supplies all twenty labels at sprite indices
