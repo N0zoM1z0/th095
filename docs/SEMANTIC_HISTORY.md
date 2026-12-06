@@ -24330,3 +24330,19 @@ no-op and default advance distinct from state-changing handlers.
 The normal check passed. Negative controls rejected duplicate cases,
 filled holes, a changed no-op or default, and a numeric timeline label.
 Game source is unchanged. Evidence: `.analysis/ecl-dispatch-coverage/`.
+
+### Check ANM opcode advances and operand resolver domains
+
+The main retail table at `0x0043E87A` has 89 slots for −1 through 87.
+Only 0 (NOP) and 64 (interrupt label) share the out-of-range advance
+at `0x0043DA18`. Interrupt scanning separately consumes 64. Opcodes −1
+and 1 clear visibility before falling into the static behavior of 2.
+
+The four operand tables differ: float value uses all 16 selectors;
+integer value uses 10000–10009; float lvalue uses 10004–10007 and
+10013–10015; integer lvalue uses 10000–10003 and 10008–10009. Out-of-range
+and unhandled selectors keep the literal value or inline operand address.
+The protocol check covers these subsets and fallbacks. Negative controls
+rejected a dropped opcode, a newly handled marker, a changed opcode default,
+a moved lvalue selector, and a changed operand fallback. Game source is
+unchanged. Evidence: `.analysis/anm-dispatch-coverage/`.

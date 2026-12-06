@@ -308,15 +308,39 @@ def reject_numeric_cases(text: str, label: str) -> None:
 
 
 def check_anm_opcode_protocol() -> None:
-    names = explicit_enum(
-        SRC / "AnmWireFormat.hpp", "AnmOpcode", "ANM_OP_", list(range(-1, 88))
-    )
-    text = (SRC / "AnmManager.cpp").read_text(encoding="utf-8")
-    reject_numeric_cases(text, "ANM dispatch")
-    referenced = set(re.findall(r"\bcase\s+(ANM_OP_[A-Z0-9_]+)\s*:", text))
-    unknown = sorted(referenced - set(names))
-    if unknown:
-        fail(f"ANM dispatch references unknown opcodes: {', '.join(unknown)}")
+    header = SRC / "AnmWireFormat.hpp"
+    source = SRC / "AnmManager.cpp"
+    explicit_enum(header, "AnmOpcode", "ANM_OP_", list(range(-1, 88)))
+    opcodes = dict(enum_entries(header, "AnmOpcode", "ANM_OP_"))
+    execute = source_without_comments(function_body(source, "AnmManager::ExecuteScript("))
+    reject_numeric_cases(execute, "ANM dispatch")
+    # The retail table at 0x0043E87A sends NOP and interrupt labels to
+    # the same record advance as an out-of-range opcode.
+    if opcodes.get("ANM_OP_NOP") != 0 or opcodes.get("ANM_OP_INTERRUPT_LABEL") != 64:
+        fail("ANM NOP and interrupt-label values must remain 0 and 64")
+    cases = re.findall(r"\bcase\s+(ANM_OP_\w+)\s*:", execute)
+    if sorted(cases) != sorted(set(opcodes) - {"ANM_OP_NOP", "ANM_OP_INTERRUPT_LABEL"}):
+        fail("ANM dispatch must handle each named opcode once except 0 and 64")
+    if not re.search(r"\bdefault\s*:\s*break\s*;", execute):
+        fail("ANM unhandled opcodes must take the default record advance")
+
+    explicit_enum(header, "AnmVariable", "ANM_VAR_", list(range(10000, 10016)))
+    variables = dict(enum_entries(header, "AnmVariable", "ANM_VAR_"))
+    # Each resolver has its own retail jump table, not a shared lookup domain.
+    for name, values in (
+        ("GetFloatVar", range(10000, 10016)),
+        ("GetIntVar", range(10000, 10010)),
+        ("GetFloatVarPtr", (*range(10004, 10008), *range(10013, 10016))),
+        ("GetIntVarPtr", (*range(10000, 10004), 10008, 10009)),
+    ):
+        body = source_without_comments(function_body(source, f"AnmVm::{name}("))
+        reject_numeric_cases(body, f"ANM {name}")
+        cases = re.findall(r"\bcase\s+(ANM_VAR_\w+)\s*:", body)
+        if sorted(cases) != sorted(k for k, v in variables.items() if v in values):
+            fail(f"ANM {name} must keep its own selector subset")
+        fallback = "varPtr" if name.endswith("Ptr") else "varId"
+        if not re.search(rf"\bdefault\s*:\s*return\s+{fallback}\s*;", body):
+            fail(f"ANM {name} must preserve the literal operand fallback")
 
 
 def check_anm_resource_slots() -> None:
