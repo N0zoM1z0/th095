@@ -33,16 +33,17 @@ consumers. Get live coverage from
   The [loose-file replay](SEMANTIC_HISTORY.md#clang-win32-loose-replay-through-results)
   reached results and returned to the browser after all 3,179 input indices.
   The result and 24 sampled fields agreed bitwise. The strict comparison
-  still rejects viewfinder X/Y (at most 0.000031 world units); the stage
+  still rejects tracking-goal X/Y (at most 0.000031 world units); the stage
   clock is reported separately. The first target's movement delta already
-  differed at index 204; the camera's first X difference was at 540.
+  differed at index 204; the tracking goal first differed at 540.
   [Live samples](SEMANTIC_HISTORY.md#the-live-ecl-67-precision-boundary)
   identify ECL opcode 67 and x87 single precision. A scoped Clang double
   evaluation build did not fix the live delta. The shared source is unchanged.
   Reproducers: `.analysis/{modern-loose-replay,photo-tracking-precision,clang-eval-method}/`.
   [Fresh Clang recording](SEMANTIC_HISTORY.md#clang-win32-fresh-replay-recording-and-save)
   also works: retail and Clang loaded the saved tape, finished all 3,172
-  indices and returned to the browser. The strict camera-X check still fails.
+  indices and returned to the browser. The strict tracking-goal X check
+  still fails.
 - Public CI covers native components. The Clang whole-game link targets
   Win32 i386, not native Linux; whole-game modern CI and platform adapters
   remain [open](ROADMAP.md#phase-2-portable-build-boundary). The cached i386
@@ -61,9 +62,11 @@ consumers. Get live coverage from
   single-precision default in a private adapter made all ten sampled
   fields bitwise equal throughout the [three-demo rotation](SEMANTIC_HISTORY.md#native-d3d8-precision-through-the-full-attract-rotation).
   The [same loose tape](SEMANTIC_HISTORY.md#native-d3d8-precision-on-the-recorded-loose-replay)
-  still matches results and 24/26 fields; camera X/Y differ from the retail
-  trace. The ANM result-slot and screenshot CRT overlays remain private,
-  and a supported native backend is still open.
+  still matches results and 24/26 fields; tracking-goal X/Y differ. A
+  [bounded follow-up](SEMANTIC_HISTORY.md#upstream-source-of-the-native-loose-replay-camera-delta)
+  traced the observed goal and center delta to a one-ULP change in the
+  enemy's X position. The ANM result-slot and screenshot CRT overlays
+  remain private, and a supported native backend is still open.
 
 ## Retained local inputs
 

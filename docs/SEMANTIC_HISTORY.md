@@ -22794,7 +22794,7 @@ state 7 with one photo, zero points and cursor 1, then returned to the browser.
 The earlier two runs stopped at their host deadlines before the result.
 
 The strict trace comparison matched 24 of 26 gameplay/input fields. The
-viewfinder X/Y coordinates differed first at indices 540/550 and by at most
+tracking goal X/Y coordinates (`PhotoCameraState +0x004`) differed first at indices 540/550 and by at most
 `1.1444092e-5` / `3.0517578e-5` world units. The stage clock started at index
 35 in retail and 33 in Clang; after aligning starts, the difference was at
 most two ticks. The strict comparator therefore still rejects bitwise camera
@@ -22959,8 +22959,8 @@ through the result menu. Retail and Clang each loaded the same 2,801-byte
 tape through Replay Browser, played all 3,172 input indices, and returned
 to the browser. The saved result and both playback results agreed.
 
-The cross-image trace matched 25 of 26 sampled fields bitwise. Camera X
-first differed at index 1696, differed at 67 indices, and drifted by up to
+The cross-image trace matched 25 of 26 sampled fields bitwise. The tracking
+goal's X coordinate first differed at index 1696, differed at 67 indices, and drifted by up to
 `5.7220459e-6` world units; the strict comparator still rejects the trace.
 The stage clock started at indices 33 and 34 and differed by at most one
 tick after aligning its start. The first retail sampler missed index 637;
@@ -23022,7 +23022,7 @@ float return boundary in the linked `cosf`/`sinf` wrappers. The variant
 matches the retail literal vector at 53- and 64-bit x87 precision in the
 isolated fixture; at the live 24-bit setting it retains the original
 Clang delta. The two live traces covered all indices 0–560 and still
-first differed in camera X at 540. No production flags or source changed.
+first differed in tracking-goal X at 540. No production flags or source changed.
 Hardware execution breakpoints at the return from each cosine call then
 confirmed the same angle (`0x3EB56AAA`) and operand record at index 204.
 Retail ST0 still held significand `0xF018DCC3E096B000`, while Clang held
@@ -23168,7 +23168,7 @@ count and score, and returned to the browser. In the probe, X11 key
 injection drove the ordinary title, gameplay and result input paths.
 
 Replay metadata and 24 of 26 gameplay fields matched bitwise. The
-remaining fields were viewfinder X (first difference at 761; maximum
+remaining fields were tracking-goal X (first difference at 761; maximum
 0.00000572 world units) and Y (first at 1093; maximum 0.00003052).
 The stage clock started at index 34 in retail and 35 in native, with at
 most one tick of drift after alignment. Audio was disabled. Native
@@ -23558,7 +23558,7 @@ The precision-corrected i386 image also played the existing native-recorded
 2,815-byte tape through the ordinary Replay Browser. All 3,174 input indices
 were captured. Retail and native both reached result state 7 with one photo,
 zero points and cursor 1, then returned to the browser. Of 26 sampled fields,
-24 matched bitwise. Camera X first differs at index 1,630 (610 indices,
+24 matched bitwise. Tracking-goal X differs first at index 1,630 (610 indices,
 maximum `5.7220459e-6`); Y first differs at 1,641 (21 indices, maximum
 `3.0517578e-5`). The strict comparison still rejects both fields. The aligned
 stage clock differs by at most one tick. Container peak: 93,089,792 bytes.
@@ -23605,3 +23605,23 @@ rebuilt 22 sources. Each image passed 76 goal, radius, clamp and mode
 cases, with real distance reads and fixture geometry/ANM calls. The
 precision-corrected i386 relink was byte-identical. Evidence:
 `.analysis/photo-tracking-goal/`.
+
+### Upstream source of the native loose-replay camera delta
+
+The older full replay traces read three floats immediately after the
+camera mode, so their camera X/Y columns are the tracking goal at `+0x004`,
+not the displayed center at `+0xBC4`. A new read-only retail/native pair
+sampled both fields at indices 1,590–1,655 on the same native-recorded tape.
+By the beginning of that window the boss already differed in local X. Its
+subroutine ID, ECL timer and movement flags agreed. At 1,630, boss Y and
+the free camera mode, player origin, inputs, and radius also agreed.
+
+At 1,630, boss X was `0xC2BA9813` on retail and `0xC2BA9812` on native. From
+the same prior angle and center at 1,629, their tracking angles became
+`0xBFF47800` and `0xBFF477FF`, then both X coordinates diverged. In this
+window, goal Y first differed at 1,641 and center Y at 1,652.
+Feeding the measured one-ULP boss X change into the actual camera angle
+and polar routines in retail, both VC7.1 links and Clang reproduced both
+complete output states at x87 `0x007F`. The residual in this window enters
+through the enemy position, not a distinct camera update rule. Evidence:
+`.analysis/photo-tracking-goal/{compare-window,seeded-angle}.log`.
