@@ -3,6 +3,7 @@
 #include "Controller.hpp"
 #include "FrontEndController.hpp"
 #include "TitleVersionAnm.hpp"
+#include "TitleSharedAnm.hpp"
 #include "SceneSelect.hpp"
 #include "Main.hpp"
 #include "SoundPlayer.hpp"
@@ -205,12 +206,12 @@ ChainCallbackResult FrontEndController::UpdateOptionsMenu()
         this->groupCursor.wraps = 1;
         this->state = OPTIONS_MENU_STATE_ACTIVE;
 
-        OptionsCreateInitialVm(this, 0x68);
-        OptionsCreateInitialVm(this, 0x69);
-        this->vmIds.SetInterrupt(0x19, 3);
-        this->vmIds.SetInterrupt(0x1a, 3);
+        OptionsCreateInitialVm(this, TITLE_ANM_SCRIPT_SUBMENU_BACKGROUND_LEFT);
+        OptionsCreateInitialVm(this, TITLE_ANM_SCRIPT_SUBMENU_BACKGROUND_RIGHT);
+        this->vmIds.SetInterrupt(TITLE_ANM_SCRIPT_JAPANESE_LOGO, TITLE_ANM_LOGO_ENTER_SUBMENU);
+        this->vmIds.SetInterrupt(TITLE_ANM_SCRIPT_ENGLISH_SUBTITLE, TITLE_ANM_LOGO_ENTER_SUBMENU);
         this->versionBadgeVm.SetInterrupt(TITLE_VERSION_ANM_DIM_IN_SUBMENU);
-        this->vmIds.SetInterrupt(0x1b, 3);
+        this->vmIds.SetInterrupt(TITLE_ANM_SCRIPT_COPYRIGHT, TITLE_ANM_LOGO_ENTER_SUBMENU);
         OptionsCreateInitialVm(this, 0x6a);
         for (shallow.initialIndex = 0; shallow.initialIndex < 0x17;
              shallow.initialIndex++)
@@ -415,14 +416,14 @@ options_finish:
             this->requestedState = FRONT_END_REQUESTED_STATE_MAIN_MENU;
             this->state = OPTIONS_MENU_STATE_INITIALIZE;
             FrontEndResetTimer(&this->stateTimer);
-            this->vmIds.SetInterrupt(0x68, 1);
-            this->vmIds.SetInterrupt(0x69, 1);
-            OptionsCreateFixedVm(this, 0x66);
-            OptionsCreateFixedVm(this, 0x67);
-            this->vmIds.SetInterrupt(0x19, 2);
-            this->vmIds.SetInterrupt(0x1a, 2);
+            this->vmIds.SetInterrupt(TITLE_ANM_SCRIPT_SUBMENU_BACKGROUND_LEFT, TITLE_ANM_BACKGROUND_FADE_OUT);
+            this->vmIds.SetInterrupt(TITLE_ANM_SCRIPT_SUBMENU_BACKGROUND_RIGHT, TITLE_ANM_BACKGROUND_FADE_OUT);
+            OptionsCreateFixedVm(this, TITLE_ANM_SCRIPT_MAIN_BACKGROUND_LEFT);
+            OptionsCreateFixedVm(this, TITLE_ANM_SCRIPT_MAIN_BACKGROUND_RIGHT);
+            this->vmIds.SetInterrupt(TITLE_ANM_SCRIPT_JAPANESE_LOGO, TITLE_ANM_LOGO_RESTORE_MAIN_MENU);
+            this->vmIds.SetInterrupt(TITLE_ANM_SCRIPT_ENGLISH_SUBTITLE, TITLE_ANM_LOGO_RESTORE_MAIN_MENU);
             this->versionBadgeVm.SetInterrupt(TITLE_VERSION_ANM_RESTORE_MAIN_MENU);
-            this->vmIds.SetInterrupt(0x1b, 2);
+            this->vmIds.SetInterrupt(TITLE_ANM_SCRIPT_COPYRIGHT, TITLE_ANM_LOGO_RESTORE_MAIN_MENU);
             for (shallow.teardownIndex = 0;
                  shallow.teardownIndex < 0x17;
                  shallow.teardownIndex++)

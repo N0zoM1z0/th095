@@ -1,6 +1,7 @@
 #include "AnmManager.hpp"
 #include "FrontEndController.hpp"
 #include "TitleVersionAnm.hpp"
+#include "TitleSharedAnm.hpp"
 #include "TitleMenuAnm.hpp"
 #include "SceneSelect.hpp"
 #include "FrontEndGlobals.hpp"
@@ -20,10 +21,10 @@ namespace th095
 
 struct FrontEndUpdateLocals
 {
-    AnmVm *second69;
-    AnmVm *first68;
-    AnmVm *second67;
-    AnmVm *first66;
+    AnmVm *submenuBackgroundRight;
+    AnmVm *submenuBackgroundLeft;
+    AnmVm *mainBackgroundRight;
+    AnmVm *mainBackgroundLeft;
     i32 replayInterruptIndex;
     i32 gameInterruptIndex;
     u8 *rgb16Pixel;
@@ -207,14 +208,14 @@ ChainCallbackResult FrontEndController::Update()
             this->requestedState = FRONT_END_REQUESTED_STATE_MAIN_MENU;
             FrontEndResetTimer(&this->stateTimer);
             this->state = FRONT_END_MAIN_MENU_STATE_INITIALIZE;
-            FrontEndCreateSceneVm(this, 0x66);
-            FrontEndCreateSceneVm(this, 0x67);
-            FrontEndCreateSceneVm(this, 0x19);
-            FrontEndCreateSceneVm(this, 0x1a);
+            FrontEndCreateSceneVm(this, TITLE_ANM_SCRIPT_MAIN_BACKGROUND_LEFT);
+            FrontEndCreateSceneVm(this, TITLE_ANM_SCRIPT_MAIN_BACKGROUND_RIGHT);
+            FrontEndCreateSceneVm(this, TITLE_ANM_SCRIPT_JAPANESE_LOGO);
+            FrontEndCreateSceneVm(this, TITLE_ANM_SCRIPT_ENGLISH_SUBTITLE);
             this->versionBadgeVm = this->versionBadgeAnm->CreateVm(TITLE_VERSION_ANM_SCRIPT_BADGE, 7);
-            FrontEndCreateSceneVm(this, 0x1b);
-            FrontEndCreateSceneVm(this, 0x64);
-            FrontEndCreateSceneVm(this, 0x65);
+            FrontEndCreateSceneVm(this, TITLE_ANM_SCRIPT_COPYRIGHT);
+            FrontEndCreateSceneVm(this, TITLE_ANM_SCRIPT_GRAIN_TOP);
+            FrontEndCreateSceneVm(this, TITLE_ANM_SCRIPT_GRAIN_BOTTOM);
             break;
         }
         case FRONT_END_ENTRY_SCENE_SELECT:
@@ -222,12 +223,12 @@ ChainCallbackResult FrontEndController::Update()
             this->requestedState = FRONT_END_REQUESTED_STATE_SCENE_SELECT;
             this->state = SCENE_SELECT_STATE_INITIALIZE;
             FrontEndResetTimer(&this->stateTimer);
-            FrontEndCreateSceneVm(this, 0x19);
-            FrontEndCreateSceneVm(this, 0x1a);
+            FrontEndCreateSceneVm(this, TITLE_ANM_SCRIPT_JAPANESE_LOGO);
+            FrontEndCreateSceneVm(this, TITLE_ANM_SCRIPT_ENGLISH_SUBTITLE);
             this->versionBadgeVm = this->versionBadgeAnm->CreateVm(TITLE_VERSION_ANM_SCRIPT_BADGE, 7);
-            FrontEndCreateSceneVm(this, 0x1b);
-            FrontEndCreateSceneVm(this, 0x64);
-            FrontEndCreateSceneVm(this, 0x65);
+            FrontEndCreateSceneVm(this, TITLE_ANM_SCRIPT_COPYRIGHT);
+            FrontEndCreateSceneVm(this, TITLE_ANM_SCRIPT_GRAIN_TOP);
+            FrontEndCreateSceneVm(this, TITLE_ANM_SCRIPT_GRAIN_BOTTOM);
             this->entryMode = FRONT_END_ENTRY_MAIN_MENU;
             return CHAIN_CALLBACK_RESULT_CONTINUE;
         }
@@ -237,12 +238,12 @@ ChainCallbackResult FrontEndController::Update()
             this->state = REPLAY_BROWSER_STATE_INITIALIZE;
             FrontEndResetTimer(&this->stateTimer);
             this->groupCursor.Set(1);
-            FrontEndCreateSceneVm(this, 0x19);
-            FrontEndCreateSceneVm(this, 0x1a);
+            FrontEndCreateSceneVm(this, TITLE_ANM_SCRIPT_JAPANESE_LOGO);
+            FrontEndCreateSceneVm(this, TITLE_ANM_SCRIPT_ENGLISH_SUBTITLE);
             this->versionBadgeVm = this->versionBadgeAnm->CreateVm(TITLE_VERSION_ANM_SCRIPT_BADGE, 7);
-            FrontEndCreateSceneVm(this, 0x1b);
-            FrontEndCreateSceneVm(this, 0x64);
-            FrontEndCreateSceneVm(this, 0x65);
+            FrontEndCreateSceneVm(this, TITLE_ANM_SCRIPT_COPYRIGHT);
+            FrontEndCreateSceneVm(this, TITLE_ANM_SCRIPT_GRAIN_TOP);
+            FrontEndCreateSceneVm(this, TITLE_ANM_SCRIPT_GRAIN_BOTTOM);
             this->entryMode = FRONT_END_ENTRY_MAIN_MENU;
             return CHAIN_CALLBACK_RESULT_CONTINUE;
         }
@@ -379,33 +380,33 @@ ChainCallbackResult FrontEndController::Update()
         break;
     }
 
-    // The controller overlays these VM ids as POD storage; keep the exact
-    // AnmVmId::GetVm ABI while naming their canonical array ownership.
-    locals.first66 =
-        this->vmIds.values[0x66].GetVm();
-    locals.second67 =
-        this->vmIds.values[0x67].GetVm();
-    if (locals.first66 != NULL && locals.second67 != NULL)
+    // The right-hand sprite follows its paired left sprite by 512 pixels.
+    // Copy the tint as well, including Scene Select's group color.
+    locals.mainBackgroundLeft =
+        this->vmIds.values[TITLE_ANM_SCRIPT_MAIN_BACKGROUND_LEFT].GetVm();
+    locals.mainBackgroundRight =
+        this->vmIds.values[TITLE_ANM_SCRIPT_MAIN_BACKGROUND_RIGHT].GetVm();
+    if (locals.mainBackgroundLeft != NULL && locals.mainBackgroundRight != NULL)
     {
-        locals.second67->position = locals.first66->position;
-        locals.second67->position.x += 512.0f;
-        locals.second67->color1.color = locals.first66->color1.color;
+        locals.mainBackgroundRight->position = locals.mainBackgroundLeft->position;
+        locals.mainBackgroundRight->position.x += 512.0f;
+        locals.mainBackgroundRight->color1.color = locals.mainBackgroundLeft->color1.color;
     }
 
-    locals.first68 =
-        this->vmIds.values[0x68].GetVm();
-    locals.second69 =
-        this->vmIds.values[0x69].GetVm();
-    if (locals.first68 != NULL && locals.second69 != NULL)
+    locals.submenuBackgroundLeft =
+        this->vmIds.values[TITLE_ANM_SCRIPT_SUBMENU_BACKGROUND_LEFT].GetVm();
+    locals.submenuBackgroundRight =
+        this->vmIds.values[TITLE_ANM_SCRIPT_SUBMENU_BACKGROUND_RIGHT].GetVm();
+    if (locals.submenuBackgroundLeft != NULL && locals.submenuBackgroundRight != NULL)
     {
-        locals.second69->position = locals.first68->position;
-        locals.second69->position.x += 512.0f;
-        locals.second69->color1.color = locals.first68->color1.color;
+        locals.submenuBackgroundRight->position = locals.submenuBackgroundLeft->position;
+        locals.submenuBackgroundRight->position.x += 512.0f;
+        locals.submenuBackgroundRight->color1.color = locals.submenuBackgroundLeft->color1.color;
     }
 
     if (this->animationTimer.current % 5 == 0)
     {
-        this->sceneAnm->CreateVm(0x1c, 0);
+        this->sceneAnm->CreateVm(TITLE_ANM_SCRIPT_VERTICAL_STREAK, 0);
     }
     this->stateTimer.Tick();
     this->animationTimer.Tick();
@@ -429,8 +430,8 @@ void FrontEndController::CloseMainMenu()
     this->vmIds.SetInterrupt(TITLE_MENU_SCRIPT_MUSIC_ROOM_DIM_TEXT, TITLE_MENU_ROW_DISMISS);
     this->vmIds.SetInterrupt(TITLE_MENU_SCRIPT_OPTIONS_DIM_TEXT, TITLE_MENU_ROW_DISMISS);
     this->vmIds.SetInterrupt(TITLE_MENU_SCRIPT_QUIT_DIM_TEXT, TITLE_MENU_ROW_DISMISS);
-    this->vmIds.SetInterrupt(102, 1);
-    this->vmIds.SetInterrupt(103, 1);
+    this->vmIds.SetInterrupt(TITLE_ANM_SCRIPT_MAIN_BACKGROUND_LEFT, TITLE_ANM_BACKGROUND_FADE_OUT);
+    this->vmIds.SetInterrupt(TITLE_ANM_SCRIPT_MAIN_BACKGROUND_RIGHT, TITLE_ANM_BACKGROUND_FADE_OUT);
     this->vmIds.SetInterrupt(TITLE_MENU_SCRIPT_HELP_STREAK, TITLE_MENU_ROW_DISMISS);
     this->vmIds.SetInterrupt(TITLE_MENU_SCRIPT_HELP_BRIGHT_TEXT, TITLE_MENU_ROW_DISMISS);
     this->vmIds.SetInterrupt(TITLE_MENU_SCRIPT_HELP_DIM_TEXT, TITLE_MENU_ROW_DISMISS);

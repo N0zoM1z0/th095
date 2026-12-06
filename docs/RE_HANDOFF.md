@@ -4,8 +4,9 @@ Continue on `semantic-th08`.
 [SEM-698](SEMANTIC_HISTORY.md#sem-698--share-the-retail-title-load-dispatch)
 retired the normal-only title load gate after cold, delayed-worker and
 replay checks. [SEM-699](SEMANTIC_HISTORY.md#sem-699--name-the-three-title-row-animation-families)
-names the three animation families for the six main-menu choices. Earlier
-asset and replay checkpoints are in [Semantic history](SEMANTIC_HISTORY.md).
+names the three animation families for the six main-menu choices.
+[SEM-700](SEMANTIC_HISTORY.md#sem-700--identify-the-shared-title-art-and-backdrop-pairs)
+names the shared title art, grain, streak and backdrop pairs.
 
 ## Starting point
 
@@ -22,8 +23,8 @@ asset and replay checkpoints are in [Semantic history](SEMANTIC_HISTORY.md).
   for the equivalent command. Replay affected exact units and transitive
   consumers; do not start with a full cold replay.
 - The current VC7.1 normal PE/map pairs are in
-  `build/position-independence/title-menu-rows/{regular,reordered}/`.
-  `.analysis/title-menu-rows/verify.sh` uses the local object layers;
+  `build/position-independence/title-shared-art/{regular,reordered}/`.
+  `.analysis/title-shared-art/verify.sh` uses the local object layers;
   a bare `build-whole.py --link-only` does not assemble them. If caches are unavailable,
   build a fresh normal object set under the caps. The Clang PE/map is
   under `build/modern-win32/`; the most recent replayed private ELF is
@@ -39,9 +40,9 @@ target slots. Check the whole `UpdateCharge` body and real factory
 destination before retiring the alias.
 The main ECL, timeline and ANM dispatch domains have retail-table checks,
 including the ECL operand and STD object fallback paths. Use the decoded
-`title.anm` inventory in `.analysis/text-ascii-anm/` for the shared
-title/logo and paired-background scripts. Keep the remaining profile
-seams distinct from portable-runtime work.
+`title.anm` inventory in `.analysis/text-ascii-anm/` for the remaining
+Options and other submenu-specific scripts. Keep the remaining profile seams
+distinct from portable-runtime work.
 For future live PI checks,
 `.analysis/bullet-control-word/trace-boundary.py` samples after the calc chain
 when asynchronous sampling catches a partial update.

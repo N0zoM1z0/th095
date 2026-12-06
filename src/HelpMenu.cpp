@@ -4,6 +4,7 @@
 #include "Global.hpp"
 #include "FrontEndController.hpp"
 #include "TitleVersionAnm.hpp"
+#include "TitleSharedAnm.hpp"
 #include "SceneSelect.hpp"
 #include "SoundPlayer.hpp"
 
@@ -54,15 +55,15 @@ i32 FrontEndController::UpdateHelpMenu()
     {
     case HELP_MENU_INITIALIZE:
         this->groupCursor.Push();
-        this->vmIds.SetInterrupt(0x66, 1);
-        this->vmIds.SetInterrupt(0x67, 1);
-        HelpMenuCreateVmAt(this, 0x68);
-        HelpMenuCreateVmAt(this, 0x69);
+        this->vmIds.SetInterrupt(TITLE_ANM_SCRIPT_MAIN_BACKGROUND_LEFT, TITLE_ANM_BACKGROUND_FADE_OUT);
+        this->vmIds.SetInterrupt(TITLE_ANM_SCRIPT_MAIN_BACKGROUND_RIGHT, TITLE_ANM_BACKGROUND_FADE_OUT);
+        HelpMenuCreateVmAt(this, TITLE_ANM_SCRIPT_SUBMENU_BACKGROUND_LEFT);
+        HelpMenuCreateVmAt(this, TITLE_ANM_SCRIPT_SUBMENU_BACKGROUND_RIGHT);
         HelpMenuCreateVmAt(this, 0x18);
-        this->vmIds.SetInterrupt(0x19, 3);
-        this->vmIds.SetInterrupt(0x1a, 3);
+        this->vmIds.SetInterrupt(TITLE_ANM_SCRIPT_JAPANESE_LOGO, TITLE_ANM_LOGO_ENTER_SUBMENU);
+        this->vmIds.SetInterrupt(TITLE_ANM_SCRIPT_ENGLISH_SUBTITLE, TITLE_ANM_LOGO_ENTER_SUBMENU);
         this->versionBadgeVm.SetInterrupt(TITLE_VERSION_ANM_DIM_IN_SUBMENU);
-        this->vmIds.SetInterrupt(0x1b, 3);
+        this->vmIds.SetInterrupt(TITLE_ANM_SCRIPT_COPYRIGHT, TITLE_ANM_LOGO_ENTER_SUBMENU);
         this->state = HELP_MENU_PAGE_SELECT;
         FrontEndResetTimer(&this->stateTimer);
         this->groupCursor.count = 9;
@@ -134,15 +135,15 @@ i32 FrontEndController::UpdateHelpMenu()
         {
             this->groupCursor.Pop();
             g_SoundPlayer.PlaySoundByIdx(SOUND_BACK, 0);
-            this->vmIds.SetInterrupt(0x68, 1);
-            this->vmIds.SetInterrupt(0x69, 1);
-            HelpMenuCreateVmAt(this, 0x66);
-            HelpMenuCreateVmAt(this, 0x67);
+            this->vmIds.SetInterrupt(TITLE_ANM_SCRIPT_SUBMENU_BACKGROUND_LEFT, TITLE_ANM_BACKGROUND_FADE_OUT);
+            this->vmIds.SetInterrupt(TITLE_ANM_SCRIPT_SUBMENU_BACKGROUND_RIGHT, TITLE_ANM_BACKGROUND_FADE_OUT);
+            HelpMenuCreateVmAt(this, TITLE_ANM_SCRIPT_MAIN_BACKGROUND_LEFT);
+            HelpMenuCreateVmAt(this, TITLE_ANM_SCRIPT_MAIN_BACKGROUND_RIGHT);
             this->vmIds.SetInterrupt(0x18, 1);
-            this->vmIds.SetInterrupt(0x19, 2);
-            this->vmIds.SetInterrupt(0x1a, 2);
+            this->vmIds.SetInterrupt(TITLE_ANM_SCRIPT_JAPANESE_LOGO, TITLE_ANM_LOGO_RESTORE_MAIN_MENU);
+            this->vmIds.SetInterrupt(TITLE_ANM_SCRIPT_ENGLISH_SUBTITLE, TITLE_ANM_LOGO_RESTORE_MAIN_MENU);
             this->versionBadgeVm.SetInterrupt(TITLE_VERSION_ANM_RESTORE_MAIN_MENU);
-            this->vmIds.SetInterrupt(0x1b, 2);
+            this->vmIds.SetInterrupt(TITLE_ANM_SCRIPT_COPYRIGHT, TITLE_ANM_LOGO_RESTORE_MAIN_MENU);
             for (i32 i = 0; i < 9; i++)
             {
                 this->vmIds.SetInterrupt(0x91 + i, 1);

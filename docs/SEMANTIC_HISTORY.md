@@ -24608,3 +24608,26 @@ relocations and 18 destination-checked private labels). The two
 normal links and Clang retain mapped non-resource bytes. All four
 images pass 18 creation checks, eight selection cases and 20 ordered
 dismissal checks. Evidence: `.analysis/title-menu-rows/`.
+
+### SEM-700 — Identify the shared title art and backdrop pairs
+
+The shared `title.anm` decorations include the Japanese logo, English
+subtitle and copyright (scripts 25–27). The five submenus send label 3,
+dimming the first two and hiding copyright. Label 2 restores all three
+on return. This is separate from the slot-12 version badge. Script 28 is
+the transient vertical streak emitted every fifth animation tick.
+
+Scripts 100/101 scroll the same grain tile from the top and bottom.
+Their label 1 starts a 60-tick fade immediately: the ANM interpreter
+sets the clock to the first instruction after the label, skipping the
+20-tick gap in the file. Scripts 102/103 form the main backdrop; 104/105
+form the submenu backdrop. The coordinator copies the left tile's tint
+and position to the right tile, adding 512 to X. Scene Select writes the
+group-color interpolation into the submenu's left tile.
+
+All 14 affected exact units pass (42,411 bytes, 1,433 relocations and
+24 destination-checked private labels). Both normal links and Clang
+retain mapped non-resource bytes. The four images agree on six entry
+cases and 32 paired-tile or streak cases each; all four also execute
+the shipped logo, grain and backdrop fade paths. Evidence:
+`.analysis/title-shared-art/`.

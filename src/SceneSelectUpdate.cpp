@@ -1,6 +1,7 @@
 #include "SceneSelect.hpp"
 #include "FrontEndController.hpp"
 #include "TitleVersionAnm.hpp"
+#include "TitleSharedAnm.hpp"
 #include "TextAnmScript.hpp"
 #include "AnmManager.hpp"
 #include "ControllerInputSlot.hpp"
@@ -633,12 +634,12 @@ ChainCallbackResult FrontEndController::UpdateSceneSelect()
                           [this->sceneCursors[this->groupCursor.GetCurrent()].GetCurrent()];
         this->selectedScoreEntryIndex = g_SelectedScene->scoreEntryIndex;
 
-        SceneSelectCreateVmAt(this, 0x68);
-        SceneSelectCreateVmAt(this, 0x69);
-        this->vmIds.SetInterrupt(0x19, 3);
-        this->vmIds.SetInterrupt(0x1a, 3);
+        SceneSelectCreateVmAt(this, TITLE_ANM_SCRIPT_SUBMENU_BACKGROUND_LEFT);
+        SceneSelectCreateVmAt(this, TITLE_ANM_SCRIPT_SUBMENU_BACKGROUND_RIGHT);
+        this->vmIds.SetInterrupt(TITLE_ANM_SCRIPT_JAPANESE_LOGO, TITLE_ANM_LOGO_ENTER_SUBMENU);
+        this->vmIds.SetInterrupt(TITLE_ANM_SCRIPT_ENGLISH_SUBTITLE, TITLE_ANM_LOGO_ENTER_SUBMENU);
         this->versionBadgeVm.SetInterrupt(TITLE_VERSION_ANM_DIM_IN_SUBMENU);
-        this->vmIds.SetInterrupt(0x1b, 3);
+        this->vmIds.SetInterrupt(TITLE_ANM_SCRIPT_COPYRIGHT, TITLE_ANM_LOGO_ENTER_SUBMENU);
         SceneSelectCreateVmAt(this, 0x1e);
         SceneSelectCreateVmAt(this, 0x22);
         if (this->groupCursor.GetCurrent() <= 10)
@@ -723,7 +724,7 @@ ChainCallbackResult FrontEndController::UpdateSceneSelect()
         SceneSelectCreateVmAt(this, 0x63);
 
         initialGroupVm =
-            this->vmIds.values[0x68].GetVm();
+            this->vmIds.values[TITLE_ANM_SCRIPT_SUBMENU_BACKGROUND_LEFT].GetVm();
         if (g_ResultSaveData->IsSceneGroupUnlocked(
                 this->groupCursor.GetCurrent()) != 0)
         {
@@ -917,7 +918,7 @@ ChainCallbackResult FrontEndController::UpdateSceneSelect()
             this->groupCursor.GetCurrent() != this->groupCursor.GetCount() - 1);
 
         transitionGroupVm =
-            this->vmIds.values[0x68].GetVm();
+            this->vmIds.values[TITLE_ANM_SCRIPT_SUBMENU_BACKGROUND_LEFT].GetVm();
         if (g_ResultSaveData->IsSceneGroupUnlocked(
                 this->groupCursor.GetCurrent()) != 0)
         {
@@ -1071,14 +1072,14 @@ ChainCallbackResult FrontEndController::UpdateSceneSelect()
             this->requestedState = FRONT_END_REQUESTED_STATE_MAIN_MENU;
             this->state = SCENE_SELECT_STATE_INITIALIZE;
             FrontEndResetTimer(&this->stateTimer);
-            this->vmIds.SetInterrupt(0x68, 1);
-            this->vmIds.SetInterrupt(0x69, 1);
-            SceneSelectCreateVmAt(this, 0x66);
-            SceneSelectCreateVmAt(this, 0x67);
-            this->vmIds.SetInterrupt(0x19, 2);
-            this->vmIds.SetInterrupt(0x1a, 2);
+            this->vmIds.SetInterrupt(TITLE_ANM_SCRIPT_SUBMENU_BACKGROUND_LEFT, TITLE_ANM_BACKGROUND_FADE_OUT);
+            this->vmIds.SetInterrupt(TITLE_ANM_SCRIPT_SUBMENU_BACKGROUND_RIGHT, TITLE_ANM_BACKGROUND_FADE_OUT);
+            SceneSelectCreateVmAt(this, TITLE_ANM_SCRIPT_MAIN_BACKGROUND_LEFT);
+            SceneSelectCreateVmAt(this, TITLE_ANM_SCRIPT_MAIN_BACKGROUND_RIGHT);
+            this->vmIds.SetInterrupt(TITLE_ANM_SCRIPT_JAPANESE_LOGO, TITLE_ANM_LOGO_RESTORE_MAIN_MENU);
+            this->vmIds.SetInterrupt(TITLE_ANM_SCRIPT_ENGLISH_SUBTITLE, TITLE_ANM_LOGO_RESTORE_MAIN_MENU);
             this->versionBadgeVm.SetInterrupt(TITLE_VERSION_ANM_RESTORE_MAIN_MENU);
-            this->vmIds.SetInterrupt(0x1b, 2);
+            this->vmIds.SetInterrupt(TITLE_ANM_SCRIPT_COPYRIGHT, TITLE_ANM_LOGO_RESTORE_MAIN_MENU);
             this->vmIds.SetInterrupt(0x1e, 1);
             this->vmIds.SetInterrupt(0x23, 1);
             this->vmIds.SetInterrupt(0x24, 1);

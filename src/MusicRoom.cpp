@@ -4,6 +4,7 @@
 #include "Global.hpp"
 #include "FrontEndController.hpp"
 #include "TitleVersionAnm.hpp"
+#include "TitleSharedAnm.hpp"
 #include "TextAnmScript.hpp"
 #include "SceneSelect.hpp"
 #include "SoundPlayer.hpp"
@@ -97,10 +98,10 @@ i32 FrontEndController::UpdateMusicRoom()
     case MUSIC_ROOM_STATE_INITIALIZE:
     {
         this->groupCursor.Push();
-        this->vmIds.SetInterrupt(0x66, 1);
-        this->vmIds.SetInterrupt(0x67, 1);
-        MusicRoomCreateVmAt(this, 0x68);
-        MusicRoomCreateVmAt(this, 0x69);
+        this->vmIds.SetInterrupt(TITLE_ANM_SCRIPT_MAIN_BACKGROUND_LEFT, TITLE_ANM_BACKGROUND_FADE_OUT);
+        this->vmIds.SetInterrupt(TITLE_ANM_SCRIPT_MAIN_BACKGROUND_RIGHT, TITLE_ANM_BACKGROUND_FADE_OUT);
+        MusicRoomCreateVmAt(this, TITLE_ANM_SCRIPT_SUBMENU_BACKGROUND_LEFT);
+        MusicRoomCreateVmAt(this, TITLE_ANM_SCRIPT_SUBMENU_BACKGROUND_RIGHT);
         MusicRoomCreateVmAt(this, 0x17);
 
         // Target 0x004510E1 reads 0x004C4AAC, Supervisor::textAnm, for the
@@ -109,10 +110,10 @@ i32 FrontEndController::UpdateMusicRoom()
         g_Supervisor.textAnm->textures[0].Clear();
         this->sceneAnm->textures[13].Clear();
 
-        this->vmIds.SetInterrupt(0x19, 3);
-        this->vmIds.SetInterrupt(0x1a, 3);
+        this->vmIds.SetInterrupt(TITLE_ANM_SCRIPT_JAPANESE_LOGO, TITLE_ANM_LOGO_ENTER_SUBMENU);
+        this->vmIds.SetInterrupt(TITLE_ANM_SCRIPT_ENGLISH_SUBTITLE, TITLE_ANM_LOGO_ENTER_SUBMENU);
         this->versionBadgeVm.SetInterrupt(TITLE_VERSION_ANM_DIM_IN_SUBMENU);
-        this->vmIds.SetInterrupt(0x1b, 3);
+        this->vmIds.SetInterrupt(TITLE_ANM_SCRIPT_COPYRIGHT, TITLE_ANM_LOGO_ENTER_SUBMENU);
         this->state = MUSIC_ROOM_STATE_TRACK_LIST_REVEAL;
         FrontEndResetTimer(&this->stateTimer);
 
@@ -259,15 +260,15 @@ i32 FrontEndController::UpdateMusicRoom()
             for (i32 descriptionIndex = 0; descriptionIndex < 8; descriptionIndex++)
                 this->musicVms.descriptions[descriptionIndex].SetInterrupt(TEXT_ANM_MUSIC_DESCRIPTION_FADE_OUT);
             g_SoundPlayer.PlaySoundByIdx(SOUND_BACK, 0);
-            this->vmIds.SetInterrupt(0x68, 1);
-            this->vmIds.SetInterrupt(0x69, 1);
-            MusicRoomCreateVmAt(this, 0x66);
-            MusicRoomCreateVmAt(this, 0x67);
+            this->vmIds.SetInterrupt(TITLE_ANM_SCRIPT_SUBMENU_BACKGROUND_LEFT, TITLE_ANM_BACKGROUND_FADE_OUT);
+            this->vmIds.SetInterrupt(TITLE_ANM_SCRIPT_SUBMENU_BACKGROUND_RIGHT, TITLE_ANM_BACKGROUND_FADE_OUT);
+            MusicRoomCreateVmAt(this, TITLE_ANM_SCRIPT_MAIN_BACKGROUND_LEFT);
+            MusicRoomCreateVmAt(this, TITLE_ANM_SCRIPT_MAIN_BACKGROUND_RIGHT);
             this->vmIds.SetInterrupt(0x17, 1);
-            this->vmIds.SetInterrupt(0x19, 2);
-            this->vmIds.SetInterrupt(0x1a, 2);
+            this->vmIds.SetInterrupt(TITLE_ANM_SCRIPT_JAPANESE_LOGO, TITLE_ANM_LOGO_RESTORE_MAIN_MENU);
+            this->vmIds.SetInterrupt(TITLE_ANM_SCRIPT_ENGLISH_SUBTITLE, TITLE_ANM_LOGO_RESTORE_MAIN_MENU);
             this->versionBadgeVm.SetInterrupt(TITLE_VERSION_ANM_RESTORE_MAIN_MENU);
-            this->vmIds.SetInterrupt(0x1b, 2);
+            this->vmIds.SetInterrupt(TITLE_ANM_SCRIPT_COPYRIGHT, TITLE_ANM_LOGO_RESTORE_MAIN_MENU);
             this->requestedState = FRONT_END_REQUESTED_STATE_MAIN_MENU;
             this->state = MUSIC_ROOM_STATE_INITIALIZE;
             FrontEndResetTimer(&this->stateTimer);
