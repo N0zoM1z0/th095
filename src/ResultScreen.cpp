@@ -1,5 +1,6 @@
 #include "ResultScreen.hpp"
 #include "ResultScreenAnm.hpp"
+#include "PhotoAnmScript.hpp"
 #include "TextAnmScript.hpp"
 #include "FileOpenSource.hpp"
 #include "AnmResourceSlot.hpp"
@@ -606,13 +607,14 @@ void ResultScreen::PrepareBestShot()
     if (bestShot >= 0)
     {
         g_PhotoStage->anm->InitializeVm(
-            &this->photoVm, bestShot * 2 + 1);
+            &this->photoVm,
+            bestShot * PHOTO_ANM_CAPTURE_DISPLAY_SCRIPT_STRIDE + PHOTO_ANM_CAPTURE_RESULT_SCRIPT_OFFSET);
 
         AnmVm *vm = &this->photoVm;
         vm->spriteSize.x = vm->loadedSprite->uvEnd.x * 256.0f;
         vm->spriteSize.y = vm->loadedSprite->uvEnd.y * 256.0f;
 
-        g_PhotoStage->capturedPhotoVms[bestShot].SetInterrupt(2);
+        g_PhotoStage->capturedPhotoVms[bestShot].SetInterrupt(PHOTO_CAPTURE_DISPLAY_PULSE);
         PrepareBestShotCursorSetPhase(&this->photoCursor, bestShot);
 
         if (bestShot < ReadResultPhotoLimit(&g_PhotoPlayer->camera))
@@ -634,13 +636,13 @@ static __forceinline void ResultPhotoInterruptPreviousPhase(
     ResultScreen *resultScreen)
 {
     u8 compilerStorage[0x24];
-    g_PhotoStage->capturedPhotoVms[resultScreen->photoCursor.GetPrevious()].SetInterrupt(3);
+    g_PhotoStage->capturedPhotoVms[resultScreen->photoCursor.GetPrevious()].SetInterrupt(PHOTO_CAPTURE_DISPLAY_RESTORE);
 }
 
 static __forceinline void ResultPhotoInterruptCurrentPhase(i32 photoIndex)
 {
     u8 compilerStorage[8];
-    g_PhotoStage->capturedPhotoVms[photoIndex].SetInterrupt(2);
+    g_PhotoStage->capturedPhotoVms[photoIndex].SetInterrupt(PHOTO_CAPTURE_DISPLAY_PULSE);
 }
 
 void __fastcall UpdatePhotoResultScreen(ResultScreen *resultScreen)
@@ -668,10 +670,12 @@ void __fastcall UpdatePhotoResultScreen(ResultScreen *resultScreen)
         {
             i32 photoIndex = resultScreen->photoCursor.GetCurrent();
             resultScreen->photoTransitionVm = resultScreen->photoVm;
-            resultScreen->photoTransitionVm.SetInterrupt((direction <= 0) + 7);
+            // Each horizontal label pair is ordered left, then right.
+            resultScreen->photoTransitionVm.SetInterrupt((direction <= 0) + static_cast<i32>(PHOTO_RESULT_PREVIEW_EXIT_LEFT));
             g_PhotoStage->anm->InitializeVm(
-                &resultScreen->photoVm, photoIndex * 2 + 1);
-            resultScreen->photoVm.SetInterrupt((direction > 0) + 9);
+                &resultScreen->photoVm,
+                photoIndex * PHOTO_ANM_CAPTURE_DISPLAY_SCRIPT_STRIDE + PHOTO_ANM_CAPTURE_RESULT_SCRIPT_OFFSET);
+            resultScreen->photoVm.SetInterrupt((direction > 0) + static_cast<i32>(PHOTO_RESULT_PREVIEW_ENTER_FROM_LEFT));
 
             vm = &resultScreen->photoVm;
             vm->spriteSize.x = vm->loadedSprite->uvEnd.x * 256.0f;
@@ -847,7 +851,7 @@ ChainCallbackResult ResultScreen::Update()
             this->replayCursor.Set(RESULT_PAUSE_RESUME);
             FrontEndResetTimer(&this->stateTimer);
             ResultUpdateInterruptFirstPhase(this);
-            this->photoVm.SetInterrupt(1);
+            this->photoVm.SetInterrupt(PHOTO_RESULT_PREVIEW_DISMISS);
             break;
         }
         else if (GetPressedButtons(TH_BUTTON_MENU_CONFIRM) != 0)
@@ -857,7 +861,7 @@ ChainCallbackResult ResultScreen::Update()
             {
             case RESULT_PAUSE_RESUME:
                 ResultUpdateInterruptFirstPhase(this);
-                this->photoVm.SetInterrupt(1);
+                this->photoVm.SetInterrupt(PHOTO_RESULT_PREVIEW_DISMISS);
                 g_SoundPlayer.PlaySoundByIdx(SOUND_BACK, 0);
                 break;
             case RESULT_PAUSE_RESTART:
@@ -906,7 +910,7 @@ ChainCallbackResult ResultScreen::Update()
             this->replayCursor.Set(RESULT_PAUSE_RESUME);
             FrontEndResetTimer(&this->stateTimer);
             ResultUpdateInterruptFirstPhase(this);
-            this->photoVm.SetInterrupt(1);
+            this->photoVm.SetInterrupt(PHOTO_RESULT_PREVIEW_DISMISS);
             break;
         }
         else if (GetPressedButtons(TH_BUTTON_MENU_CONFIRM) != 0)
@@ -917,7 +921,7 @@ ChainCallbackResult ResultScreen::Update()
             case RESULT_PAUSE_RESUME:
                 g_SoundPlayer.PlaySoundByIdx(SOUND_BACK, 0);
                 ResultUpdateInterruptFirstPhase(this);
-                this->photoVm.SetInterrupt(1);
+                this->photoVm.SetInterrupt(PHOTO_RESULT_PREVIEW_DISMISS);
                 break;
             case RESULT_PAUSE_RESTART:
                 g_SoundPlayer.PlaySoundByIdx(SOUND_SELECT, 0);
@@ -1020,7 +1024,7 @@ ChainCallbackResult ResultScreen::Update()
                 {
                     this->vms[i].SetInterrupt(PAUSE_INTERRUPT_FADE_OUT);
                 }
-                this->photoVm.SetInterrupt(1);
+                this->photoVm.SetInterrupt(PHOTO_RESULT_PREVIEW_DISMISS);
                 switch (this->replayCursor.GetCurrent())
                 {
                 default:

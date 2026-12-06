@@ -52,8 +52,28 @@ enum PhotoChargeMarkerAnmInterrupt
     PHOTO_CHARGE_MARKER_FIRST_CAPTURE_FRAME = 5
 };
 
-// A captured photo uses the even script index for its texture slot.
-enum { PHOTO_ANM_CAPTURE_DISPLAY_SCRIPT_STRIDE = 2 };
+// Both scripts in a pair use the same capture texture slot. The even script
+// animates the captured photo; the odd script displays it in the result menu.
+enum
+{
+    PHOTO_ANM_CAPTURE_DISPLAY_SCRIPT_STRIDE = 2,
+    PHOTO_ANM_CAPTURE_RESULT_SCRIPT_OFFSET = 1
+};
+
+enum PhotoCaptureDisplayAnmInterrupt
+{
+    PHOTO_CAPTURE_DISPLAY_PULSE = 2,
+    PHOTO_CAPTURE_DISPLAY_RESTORE = 3
+};
+
+enum PhotoResultPreviewAnmInterrupt
+{
+    PHOTO_RESULT_PREVIEW_DISMISS = 1,
+    PHOTO_RESULT_PREVIEW_EXIT_LEFT = 7,
+    PHOTO_RESULT_PREVIEW_EXIT_RIGHT = 8,
+    PHOTO_RESULT_PREVIEW_ENTER_FROM_LEFT = 9,
+    PHOTO_RESULT_PREVIEW_ENTER_FROM_RIGHT = 10
+};
 
 enum PhotoAnmSprite
 {

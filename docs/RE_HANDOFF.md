@@ -23,8 +23,8 @@ Recent submenu animation findings begin at [SEM-699](SEMANTIC_HISTORY.md#sem-699
   for the equivalent command. Replay affected exact units and transitive
   consumers; do not start with a full cold replay.
 - The current VC7.1 normal PE/map pairs are in
-  `build/position-independence/viewfinder-anm-labels/{regular,reordered}/`.
-  `.analysis/viewfinder-anm-labels/check.py` uses the local object layers;
+  `build/position-independence/capture-preview-anm/{regular,reordered}/`.
+  `.analysis/capture-preview-anm/check.py` uses the local object layers;
   a bare `build-whole.py --link-only` does not assemble them. If caches are unavailable,
   build a fresh normal object set under the caps. The Clang PE/map is
   under `build/modern-win32/`. The [native preview](../platform/linux-i386/README.md)
@@ -41,12 +41,11 @@ the initializer nor naming the two live locals moved both homes to their
 target slots. Check the whole `UpdateCharge` body and real factory
 destination before retiring the alias.
 The main ECL, timeline and ANM dispatch domains have retail-table checks,
-including the ECL operand and STD object fallback paths. The photo mask
-and viewfinder labels are now named. The captured-photo display pair is
-separate: ResultScreen sends labels 2/3 to the even slot scripts, while
-the odd scripts drive the result preview. Start with the asset inventory
-in `.analysis/photo-mask-anm/viewfinder-labels.log`.
-Keep profile seams distinct from portable-runtime work.
+including the ECL operand and STD object fallback paths. The photo mask,
+viewfinder and captured-photo preview labels now have separate names.
+Next, check whether Main's two DirectInput axis wrappers can use the same
+target-observed body. The device call and continuation must still be
+independent of the ignored callback context.
 For future live PI checks,
 `.analysis/bullet-control-word/trace-boundary.py` samples after the calc chain
 when asynchronous sampling catches a partial update.

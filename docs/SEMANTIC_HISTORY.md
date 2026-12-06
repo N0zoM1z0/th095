@@ -25039,3 +25039,24 @@ agree on the charge-glyph, target, first-capture and dismissal publishers.
 All 59 affected units match (47,822 bytes and 1,499 relocations). Normal
 and Clang mapped bytes and the rebuilt native ELF are unchanged.
 Evidence: `.analysis/viewfinder-anm-labels/`.
+
+### SEM-719 — Separate captured-photo and result-preview animation
+
+Capture slot `n` supplies one texture shared by `photo.anm` scripts `2*n`
+and `2*n+1`. `PhotoStage::Update @ 0x0042AD60` creates the even script.
+`PrepareBestShot @ 0x004292D0` initializes the odd result preview and
+sends label 2 to the even capture VM, which pulses on numbered slots.
+Changing selection restores the previous capture VM with label 3 and
+pulses the new one.
+The result preview uses separate labels: outgoing 7/8 slides to X=224/416,
+incoming 9/10 slides from those edges to X=320, and 1 fades out. The
+unnumbered capture uses scripts 20/21 and has no lateral transition labels.
+
+The directional expressions retain signed integer arithmetic: bare enums
+made VC7.1 widen the two comparison results differently, growing
+`UpdatePhotoResultScreen @ 0x004294C0` from `0x52B` to `0x530` bytes.
+The final 82 affected units match (65,486 bytes, 2,079 relocations).
+Both normal link orders and Clang pass the retail comparison for 36
+best-shot/limit and 128 selection cases, 17 capture scenarios, and 72
+asset interpreter paths per image. The linked non-resource sections and
+rebuilt native ELF are unchanged. Evidence: `.analysis/capture-preview-anm/`.
