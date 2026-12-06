@@ -24317,3 +24317,16 @@ All 159 affected strict units passed (92,427 bytes, 2,262 relocations
 and 243 destination-checked private labels). Both normal link orders and
 Clang Win32 preserved their mapped non-resource bytes after rebuilding
 the eight affected sources. Evidence: `.analysis/bullet-auxiliary-scripts/`.
+
+### Check the complete ECL dispatch domains
+
+The retail main table at `0x0040F843` covers 1–158. Ten slots are
+unnamed default advances; the named no-op 3 reaches the same advance.
+The timeline table at `0x00416722` covers 0–15 with eleven handled values
+and five default advances. The protocol check now compares each stream's
+named values and case labels with those domains. It also keeps the main
+no-op and default advance distinct from state-changing handlers.
+
+The normal check passed. Negative controls rejected duplicate cases,
+filled holes, a changed no-op or default, and a numeric timeline label.
+Game source is unchanged. Evidence: `.analysis/ecl-dispatch-coverage/`.

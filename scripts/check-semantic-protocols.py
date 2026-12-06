@@ -3950,6 +3950,46 @@ def check_ecl_comparison_dispatch() -> None:
             fail(f"{path.relative_to(SRC)} must dispatch all twelve named ECL comparisons")
 
 
+def check_ecl_dispatch_domains() -> None:
+    ecl = SRC / "ecl"
+    definitions = (SRC / "EclInstruction.hpp", ecl / "EclRunLow.inl",
+                   ecl / "EclRunHigh.inl", ecl / "EclShotOpcode.hpp")
+    entries = [entry for path in definitions for entry in re.findall(
+        rf"\b(ECL_(?:OPCODE|COMPARE)_\w+)\s*=\s*({INTEGER_LITERAL})",
+        source_without_comments(path.read_text(encoding="utf-8")),
+    )]
+    names = {name: int(value.rstrip("uUlL"), 0) for name, value in entries}
+    # Retail jump table at 0x0040F843. Explicit no-op 3 also advances.
+    expected = set(range(1, 159)) - {57, 61, 110, 111, 122, 123, 125, 127, 129, 134}
+    if len(entries) != len(names) or sorted(names.values()) != sorted(expected):
+        fail("RunEcl must name each handled opcode and leave its default holes unassigned")
+    dispatch = "\n".join(source_without_comments((ecl / name).read_text(encoding="utf-8"))
+                         for name in ("EclRunLow.inl", "EclRunTargetHigh.inl", "EclRunTargetPhoto.inl"))
+    reject_numeric_cases(dispatch, "RunEcl dispatch")
+    cases = re.findall(r"\bcase\s+(\w+)\s*:", dispatch)
+    if sorted(cases) != sorted(names):
+        fail("RunEcl must dispatch each named opcode exactly once")
+    nop = next(name for name, value in names.items() if value == 3)
+    if not re.search(rf"\bcase\s+{nop}\s*:\s*break\s*;", dispatch):
+        fail("ECL opcode 3 must remain an explicit no-op")
+    run = source_without_comments(function_body(ecl / "EclRun.cpp", "ZunResult PhotoEclManager::RunEcl("))
+    switch = re.search(r"\bswitch\s*\(\s*instruction->opcode\s*\)", run)
+    if switch is None:
+        fail("RunEcl must switch on the instruction opcode")
+    body = braced_body_after(run, switch.end(), "RunEcl opcode dispatch")
+    if not re.search(r"\bdefault\s*:\s*break\s*;", body):
+        fail("RunEcl's unhandled opcodes must use the default instruction advance")
+
+    # Retail timeline table at 0x00416722. The five holes take the default advance.
+    timeline = explicit_enum(SRC / "PhotoEnemyTimelineFormat.hpp", "PhotoEnemyTimelineOpcode",
+                             "TIMELINE_", [0, 1, 2, 3, 4, 5, 8, 10, 11, 12, 15])
+    body = source_without_comments(function_body(SRC / "EnemyManagerUpdate.cpp", "void PhotoEnemyTimeline::Run()"))
+    reject_numeric_cases(body, "ECL timeline dispatch")
+    cases = re.findall(r"\bcase\s+(\w+)\s*:", body)
+    if sorted(cases) != sorted(timeline):
+        fail("ECL timeline must dispatch each named opcode exactly once")
+
+
 def check_ecl_resolver_owner() -> None:
     header = SRC / "ecl" / "EclOperands.hpp"
     explicit_enum(
@@ -4655,6 +4695,7 @@ def main() -> int:
     check_photo_camera_state_owner()
     check_ecl_photo_player_owner()
     check_ecl_comparison_dispatch()
+    check_ecl_dispatch_domains()
     check_ecl_resolver_owner()
     check_photo_straight_laser_packet()
     check_photo_rotating_laser_packet()
