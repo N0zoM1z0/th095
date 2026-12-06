@@ -2,6 +2,7 @@
 #include "FileOpenSource.hpp"
 #include "AnmResourceSlot.hpp"
 #include "PhotoAnmScript.hpp"
+#include "PhotoBulletAnmScript.hpp"
 #include "PhotoGamePlayer.hpp"
 #include "PhotoAnmComparisonEmission.hpp"
 #include "Global.hpp"
@@ -280,12 +281,12 @@ void PhotoPlayer::Die()
     this->mode = PHOTO_PLAYER_MODE_DEATH_TRANSITION;
     PhotoToScreen(&screenPosition, &this->playerPosition);
     g_AnmManager->SetPosition(
-        g_PhotoBulletManager->bulletAnm->CreateVm(0x121, 0),
+        g_PhotoBulletManager->bulletAnm->CreateVm(BULLET_ANM_SCRIPT_PLAYER_DEATH_EFFECT, 0),
         &screenPosition);
     for (i32 i = 0; i < 32; ++i)
     {
         g_AnmManager->SetPosition(
-            g_PhotoBulletManager->bulletAnm->CreateVm(0x122, 0),
+            g_PhotoBulletManager->bulletAnm->CreateVm(BULLET_ANM_SCRIPT_DEATH_PARTICLE, 0),
             &screenPosition);
     }
     this->completionTimer = 0;
@@ -425,7 +426,8 @@ i32 PhotoPlayer::UpdateMainState()
     {
         if (PhotoGameFocusVmIsZero(&this->focusVm))
         {
-            this->focusVm = g_PhotoBulletManager->bulletAnm->CreateVm(0x11f, 6);
+            this->focusVm = g_PhotoBulletManager->bulletAnm->CreateVm(
+                BULLET_ANM_SCRIPT_PLAYER_AIM_EFFECT, 6);
         }
 
         switch (this->movementState)

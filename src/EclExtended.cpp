@@ -1,4 +1,5 @@
 #include "PhotoGameTask.hpp"
+#include "PhotoBulletAnmScript.hpp"
 #include "ZunBool.hpp"
 #include "Background.hpp"
 #include "PhotoEnemyLayout.hpp"
@@ -60,9 +61,11 @@ static __forceinline void FinalizeExtendedBulletAfterExecute(
 void __fastcall SpawnDeathPhotoVms(
     PhotoEnemy *enemy, EclRawInstruction *instruction)
 {
-    g_PhotoBulletManager->bulletAnm->CreateVmAtWorld(0x123, &enemy->position);
+    g_PhotoBulletManager->bulletAnm->CreateVmAtWorld(
+        BULLET_ANM_SCRIPT_ENEMY_DEATH_EFFECT, &enemy->position);
     for (i32 i = 0; i < 32; ++i)
-        g_PhotoBulletManager->bulletAnm->CreateVmAtWorld(0x122, &enemy->position);
+        g_PhotoBulletManager->bulletAnm->CreateVmAtWorld(
+            BULLET_ANM_SCRIPT_DEATH_PARTICLE, &enemy->position);
     ::th095::g_SoundPlayer.PlaySoundByIdx(SOUND_TOTAL_BOSS_DEATH, 0);
     g_AnmGameSpeed = 0.25f;
 }

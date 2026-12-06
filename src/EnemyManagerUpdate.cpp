@@ -1,6 +1,7 @@
 #include "AnmManager.hpp"
 #include "FileOpenSource.hpp"
 #include "AnmResourceSlot.hpp"
+#include "PhotoBulletAnmScript.hpp"
 #include "GameplayGlobals.hpp"
 #include "PhotoEnemyEclManager.hpp"
 #include "PhotoGamePlayer.hpp"
@@ -658,7 +659,8 @@ ChainCallbackResult __fastcall PhotoEnemyManager::OnUpdate(
         {
             if (IsPhotoEnemyAnmVmIdNull(&enemy->photoMarkerVmId))
             {
-                enemy->photoMarkerVmId = g_PhotoBulletManager->bulletAnm->CreateVmAtWorld(0x127, &enemy->worldPosition);
+                enemy->photoMarkerVmId = g_PhotoBulletManager->bulletAnm->CreateVmAtWorld(
+                    BULLET_ANM_SCRIPT_PHOTO_TARGET_MARKER, &enemy->worldPosition);
             }
             else
             {

@@ -429,8 +429,8 @@ enter_registered_subroutine:
         g_SoundPlayer.PlaySoundByIdx(SOUND_PHOTO_CARD_START, 0);
 
         enemy->attachedVmId =
-            g_PhotoBulletManager->bulletAnm->CreateVmAtWorld(0xd2,
-                &enemy->position);
+            g_PhotoBulletManager->bulletAnm->CreateVmAtWorld(
+                BULLET_ANM_SCRIPT_PHOTO_CARD_TIMER, &enemy->position);
         g_AnmManager->GetVm(
             enemy->attachedVmId)
             ->counterVar0 = Th095PreserveI32(g_ActivePhotoGameTask->completion.timer.current);
@@ -459,8 +459,8 @@ enter_registered_subroutine:
         enemy->photoPulseDurationTimer =
             ECL_READ_INT(0);
         enemy->photoPulseVmId =
-            g_PhotoBulletManager->bulletAnm->CreateVmAtWorld(0x125,
-                &enemy->position);
+            g_PhotoBulletManager->bulletAnm->CreateVmAtWorld(
+                BULLET_ANM_SCRIPT_PHOTO_PULSE, &enemy->position);
         g_SoundPlayer.PlaySoundByIdx(SOUND_PHOTO_PULSE, 0);
         break;
     }

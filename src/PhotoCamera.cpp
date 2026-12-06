@@ -1,6 +1,7 @@
 #include "Background.hpp"
 #include "PhotoGamePlayer.hpp"
 #include "PhotoAnmScript.hpp"
+#include "PhotoBulletAnmScript.hpp"
 #include "PhotoAnmComparisonEmission.hpp"
 #include "PhotoCameraBulletEmission.inl"
 #include "PhotoBulletManager.hpp"
@@ -824,8 +825,8 @@ normalCharge:
             PhotoTimerAdvancedOnEvenFrame(&this->cameraAgeTimer))
         {
             TH095_PHOTO_BULLET_SPAWN_WORLD(
-                g_PhotoBulletManager->bulletAnm, &locals.effect, 0x124,
-                &g_PhotoPlayer->playerPosition);
+                g_PhotoBulletManager->bulletAnm, &locals.effect,
+                BULLET_ANM_SCRIPT_FOCUS_CHARGE_PARTICLE, &g_PhotoPlayer->playerPosition);
         }
         this->focusChargeFrames++;
         this->flags |= PHOTO_FLAG_CHARGE_EFFECT_ACTIVE;

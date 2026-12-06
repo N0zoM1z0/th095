@@ -24295,3 +24295,25 @@ Supervisor, GameWindow, Chain, input slots, worker and published pointers.
 The build and rotation peaked at about 163 and 193 MiB respectively, each
 in a one-CPU, 20%-quota, no-swap container.
 Evidence: `.analysis/native-current/`.
+
+### SEM-690 — Name the fixed auxiliary scripts in bullet.anm
+
+The bullet and laser managers both acquire `bullet.anm` in preload slot 6.
+The fixed calls now use that file's own vocabulary: the photo-card timer
+(`0xD2`), player aim, the charge item, the player and enemy death effects
+and their common particle, the focus-charge particle, the photo pulse,
+projectile-removal particles, and the photo-target marker (`0x11F–0x127`).
+The projectile type/color formula and the laser body/tail selectors are
+unchanged.
+
+The shipped file contains all ten indices. Its aim effect has interrupt
+label 1, which the player queues when leaving aim. The removal particle
+at `0x126` bypasses photo suppression; both bullet clearing and the laser
+capture and despawn paths use it. The timer script reads the counter that
+ECL opcode 104 seeds from the current task. These uses establish the names
+without relying on what the sprites look like.
+
+All 159 affected strict units passed (92,427 bytes, 2,262 relocations
+and 243 destination-checked private labels). Both normal link orders and
+Clang Win32 preserved their mapped non-resource bytes after rebuilding
+the eight affected sources. Evidence: `.analysis/bullet-auxiliary-scripts/`.

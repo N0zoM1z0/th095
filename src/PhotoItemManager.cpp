@@ -1,5 +1,6 @@
 #include "PhotoItemManager.hpp"
 #include "PhotoBulletManager.hpp"
+#include "PhotoBulletAnmScript.hpp"
 #include "GameplayGlobals.hpp"
 #include "PhotoGameTask.hpp"
 #include "PhotoGamePlayer.hpp"
@@ -248,7 +249,7 @@ ChainCallbackResult __fastcall PhotoItemManager::OnDraw(void *argument)
 static __forceinline void PhotoItemSpawnVmSetupPhase(PhotoChargeItem *item, u32 color)
 {
     u8 compilerStorage[0x2c];
-    g_PhotoBulletManager->bulletAnm->InitializeVm(&item->vm, 0x120);
+    g_PhotoBulletManager->bulletAnm->InitializeVm(&item->vm, BULLET_ANM_SCRIPT_CHARGE_ITEM);
     item->vm.color1.color = color;
 }
 

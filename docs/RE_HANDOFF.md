@@ -15,6 +15,8 @@ keeps the ST label cursors and RNG fill in one aggregate.
 narrows the scheduled call word only at dispatch.
 [SEM-689](SEMANTIC_HISTORY.md#sem-689--use-direct-anm-sprite-glyph-and-mix-color-fields)
 removes redundant views of the ANM vectors, glyph bytes and mix-color pair.
+[SEM-690](SEMANTIC_HISTORY.md#sem-690--name-the-fixed-auxiliary-scripts-in-bulletanm)
+names the fixed auxiliary scripts in `bullet.anm`.
 Affected exact units and mapped bytes in both normal links are preserved.
 
 ## Starting point
@@ -32,8 +34,8 @@ Affected exact units and mapped bytes in both normal links are preserved.
   for the equivalent command. Replay affected exact units and transitive
   consumers; do not start with a full cold replay.
 - The current VC7.1 normal PE/map pairs are in
-  `build/position-independence/anm-direct-fields/{regular,reordered}/`.
-  `.analysis/anm-direct-fields/check.py` assembles the local object layers;
+  `build/position-independence/bullet-auxiliary-scripts/{regular,reordered}/`.
+  `.analysis/bullet-auxiliary-scripts/check.py` assembles the local object layers;
   a bare `build-whole.py --link-only` does not. If caches are unavailable,
   build a fresh normal object set under the caps. The Clang PE/map is
   under `build/modern-win32/`; the fresh private ELF is
@@ -49,8 +51,9 @@ rebuilt all 88 game objects and matched all three archive demos on the
 sampled gameplay fields. The ECL 67 wide-return candidate will relink
 one object and compare the loose replay's displacement and tracking
 windows. The two game-source adaptations remain private.
-The fixed auxiliary scripts in `bullet.anm` are the next resource
-namespace to close; the asset inventory is in `.analysis/bullet-auxiliary-scripts/`.
+The current VC7.1 camera probe tests whether initializing the real
+world-VM result in a local can replace its emission alias. Check the
+whole `UpdateCharge` body and the factory destination, not just extent.
 For future live PI checks,
 `.analysis/bullet-control-word/trace-boundary.py` samples after the calc chain
 when asynchronous sampling catches a partial update.

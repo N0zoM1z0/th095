@@ -2,6 +2,7 @@
 #include "AnmResourceSlot.hpp"
 #include "AnmVmId.hpp"
 #include "PhotoBulletAnmInterrupt.hpp"
+#include "PhotoBulletAnmScript.hpp"
 #include "PhotoBulletManager.hpp"
 #include "PhotoItemManager.hpp"
 #include "SoundPlayer.hpp"
@@ -1022,7 +1023,8 @@ i32 PhotoBulletManager::ClearCapturedBullets()
 
         PhotoBulletCapturedDeactivatePhase(bullet);
         captureVm = g_AnmManager->GetVm(
-            this->bulletAnm->CreateVmAtWorld(0x126, &bullet->position));
+            this->bulletAnm->CreateVmAtWorld(
+                BULLET_ANM_SCRIPT_PROJECTILE_REMOVAL_PARTICLE, &bullet->position));
         if (bullet->vm.loadedSprite != NULL)
         {
             if (bullet->vm.loadedSprite->widthPx <= 16.0f)
