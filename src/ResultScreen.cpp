@@ -452,27 +452,28 @@ void __fastcall InitializeReplayResultScreen(ResultScreen *resultScreen)
         resultScreen->auxiliaryVms[1].glyphWidth = 0x12;
         resultScreen->auxiliaryVms[1].glyphHeight = 0x12;
 
+        // The cursors address bytes, including the low bytes of the RNG fill.
         g_AnmManager->DrawTextLeft(
             &resultScreen->auxiliaryVms[0],
             0xffe0c0, 0x300000,
             resultScreen->sceneLabels[resultScreen->selectedGroup]
-                [g_ResultSaveData->profile.nextSceneByGroup[
-                    resultScreen->selectedGroup]].firstLine);
+                [reinterpret_cast<u8 *>(&g_ResultSaveData->profile.replayLabels)
+                    [resultScreen->selectedGroup]].firstLine);
         g_AnmManager->DrawTextLeft(
             &resultScreen->auxiliaryVms[1],
             0xffe0c0, 0x300000,
             resultScreen->sceneLabels[resultScreen->selectedGroup]
-                [g_ResultSaveData->profile.nextSceneByGroup[
-                    resultScreen->selectedGroup]].secondLine);
+                [reinterpret_cast<u8 *>(&g_ResultSaveData->profile.replayLabels)
+                    [resultScreen->selectedGroup]].secondLine);
 
-        g_ResultSaveData
-            ->profile.nextSceneByGroup[resultScreen->selectedGroup]++;
-        if (g_ResultSaveData
-                ->profile.nextSceneByGroup[resultScreen->selectedGroup] >=
+        reinterpret_cast<u8 *>(&g_ResultSaveData->profile.replayLabels)
+            [resultScreen->selectedGroup]++;
+        if (reinterpret_cast<u8 *>(&g_ResultSaveData->profile.replayLabels)
+                [resultScreen->selectedGroup] >=
             resultScreen->sceneCounts[resultScreen->selectedGroup])
         {
-            g_ResultSaveData
-                ->profile.nextSceneByGroup[resultScreen->selectedGroup] = 0;
+            reinterpret_cast<u8 *>(&g_ResultSaveData->profile.replayLabels)
+                [resultScreen->selectedGroup] = 0;
         }
 
         InitializeReplayNormalTailPhase();

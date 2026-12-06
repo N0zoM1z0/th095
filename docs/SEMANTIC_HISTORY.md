@@ -24207,3 +24207,23 @@ images preserved unrelated bytes in 72 capture publications and 144 lock
 cases each. A native C++03 UBSan probe independently verified the SC
 bitfield's byte layout and updates on x86-64. Evidence:
 `.analysis/scene-score-flag-word/`.
+
+### SEM-687 — Address the ST replay-label cursors as bytes
+
+`ScoreProfileRecord::Initialize` (`0x00435500`) fills 512 halfwords
+starting at ST `+0x22`. `InitializeReplayResultScreen` (`0x004288B0`)
+uses the eleven bytes at `+0x1A` to select both label lines, then
+increments or wraps the selected byte. Groups 8–10 therefore share
+the first three bytes of the RNG fill; the other eight precede it.
+
+The record keeps one aggregate at `+0x1A`. The RNG uses its halfword
+array and the result screen addresses its byte representation. An
+inline cursor accessor added four bytes in VC7.1; the direct byte
+expression preserves both target functions. All 148 affected strict
+units passed (114,820 bytes and 4,668 relocations). Both normal links
+preserved mapped non-resource bytes, and Clang Win32 rebuilt the
+22 consumers. Retail and the three rebuilt images agree on 66 cursor
+advances/wraps and four complete RNG fills each. The retail and VC7.1
+codecs round-trip the same file byte-for-byte, and an x86-64 C++03
+UBSan probe verifies single-byte writes for all eleven groups.
+Evidence: `.analysis/score-profile-label-bytes/`.

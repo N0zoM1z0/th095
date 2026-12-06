@@ -76,8 +76,8 @@ void ScoreProfileRecord::Initialize()
     this->recordHeader.version = SCORE_PROFILE_RECORD_VERSION;
     this->recordHeader.size = sizeof(*this);
     strcpy(this->replayName, "        ");
-    for (u32 i = 0; i < ARRAY_SIZE(this->randomFill.randomWords); ++i)
-        this->randomFill.randomWords[i] = g_Rng.GetRandomU16();
+    for (u32 i = 0; i < ARRAY_SIZE(this->replayLabels.randomWords); ++i)
+        this->replayLabels.randomWords[i] = g_Rng.GetRandomU16();
 }
 
 // FUNCTION: TH095 0x004355F0.
