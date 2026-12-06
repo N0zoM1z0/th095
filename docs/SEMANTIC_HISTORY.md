@@ -23860,3 +23860,24 @@ option stayed clear. Under Xvfb at the 20% CPU cap, the flag changed at
 40.7 seconds, and the title was usable by 47.1 seconds (81,698,816-byte
 container peak). No Win32 code or accepted native baseline changed.
 Evidence: `.analysis/startup-refresh-calibration/{native-fault,native-join,null-wait-win32,live-null-wait}.*`.
+
+### SEM-674 — Name the two sound-worker stop requests
+
+The shared `SoundPlayer +0x5224` word has three produced values. Zero
+lets both workers wait after loading. `JoinThread @ 0x00437810` changes
+zero to `STOP_AFTER_LOADING` (1) only when the initialization thread
+exists; the workers finish loading and skip their keep-alive waits.
+`RequestThreadStop @ 0x004377F0` writes `CANCEL_LOADING` (2), which also
+breaks the per-file and pending-data loops. The initialization wrapper
+sets `initializationComplete` when it exits, even if device setup failed.
+
+The join leaves an existing request intact, repeats only on timeout, and
+attempts to wait on and close both handles even when the second is null.
+These are separate worker handles; no storage layout or launch ABI changed.
+
+All 27 `SoundPlayer.cpp` units match (9,720 bytes, 277 relocations and nine
+verified private label renames). Both normal links retain their mapped
+non-resource sections, Clang rebuilt the TU and the native relink was
+byte-identical. Retail, both VC7.1 layouts and Clang each passed four stop
+requests, 48 join cases, 32 worker runs, six initialization results and
+four waits for missing sound data. Evidence: `.analysis/sound-worker-stop/`.

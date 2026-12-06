@@ -72,10 +72,17 @@ char *g_SFXList[37] = {
 #define TH_ERR_NOT_A_WAV_FILE2                                                                                         \
     "\x57\x61\x76\x20\x83\x74\x83\x40\x83\x43\x83\x8B\x82\xB6\x82\xE1\x82\xC8\x82\xA2\x20\x25\x73\r\n"
 
+enum SoundWorkerStopRequest
+{
+    SOUND_WORKERS_KEEP_ALIVE = 0,
+    SOUND_WORKERS_STOP_AFTER_LOADING = 1,
+    SOUND_WORKERS_CANCEL_LOADING = 2,
+};
+
 void __fastcall SoundPlayerWorkerThread(SoundPlayer *soundPlayer)
 {
     g_SoundPlayer.InitializeDSound(g_SoundPlayer.initializationWindow);
-    while (g_SoundPlayer.workerStopRequest == 0)
+    while (g_SoundPlayer.workerStopRequest == SOUND_WORKERS_KEEP_ALIVE)
     {
         Sleep(1);
     }
@@ -151,7 +158,7 @@ SoundPlayerResult SoundPlayer::InitializeDSound(HWND gameWindow)
 
     for (i32 i = 0; i < ARRAY_SIZE_SIGNED(g_SFXList); i++)
     {
-        if (g_SoundPlayer.workerStopRequest == 2)
+        if (g_SoundPlayer.workerStopRequest == SOUND_WORKERS_CANCEL_LOADING)
             return ZUN_ERROR;
         if (g_SoundPlayer.LoadSound(i, g_SFXList[i]) != ZUN_SUCCESS)
         {
@@ -184,7 +191,7 @@ void __fastcall SoundDataLoaderThread(SoundPlayer *soundPlayer)
 
     for (i = 0; i < ARRAY_SIZE_SIGNED(g_SFXList); i++)
     {
-        if (g_SoundPlayer.workerStopRequest == 2)
+        if (g_SoundPlayer.workerStopRequest == SOUND_WORKERS_CANCEL_LOADING)
             return;
         if (g_SoundPlayer.LoadSoundData(i, g_SFXList[i]) != ZUN_SUCCESS)
         {
@@ -192,7 +199,7 @@ void __fastcall SoundDataLoaderThread(SoundPlayer *soundPlayer)
             return;
         }
     }
-    while (g_SoundPlayer.workerStopRequest == 0)
+    while (g_SoundPlayer.workerStopRequest == SOUND_WORKERS_KEEP_ALIVE)
     {
         Sleep(1);
     }
@@ -209,7 +216,7 @@ SoundPlayerResult SoundPlayer::Initialize(HWND window)
 
 SoundPlayerResult SoundPlayer::RequestThreadStop()
 {
-    this->workerStopRequest = 2;
+    this->workerStopRequest = SOUND_WORKERS_CANCEL_LOADING;
     return ZUN_SUCCESS;
 }
 
@@ -217,14 +224,16 @@ SoundPlayerResult SoundPlayer::JoinThread()
 {
     if (this->initializationThreadHandle != NULL)
     {
-        if (this->workerStopRequest == 0)
+        if (this->workerStopRequest == SOUND_WORKERS_KEEP_ALIVE)
         {
-            this->workerStopRequest = 1;
+            this->workerStopRequest = SOUND_WORKERS_STOP_AFTER_LOADING;
         }
         while (WaitForSingleObject(this->initializationThreadHandle, 100) == WAIT_TIMEOUT)
         {
             Sleep(1);
         }
+        // A startup retry can arrive before the loader has a handle.
+        // A failed wait ends this loop, just like any non-timeout result.
         while (WaitForSingleObject(this->soundDataLoaderThreadHandle, 100) == WAIT_TIMEOUT)
         {
             Sleep(1);
@@ -271,7 +280,7 @@ SoundPlayerResult SoundPlayer::LoadSound(i32 idx, char *path)
     while (this->ownedMusicMetadata[idx] == NULL)
     {
         Sleep(10);
-        if (g_SoundPlayer.workerStopRequest == 2)
+        if (g_SoundPlayer.workerStopRequest == SOUND_WORKERS_CANCEL_LOADING)
             return ZUN_SUCCESS;
     }
     soundFileData = (u8 *)this->ownedMusicMetadata[idx];

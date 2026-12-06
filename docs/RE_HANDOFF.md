@@ -1,9 +1,9 @@
 # TH095 reconstruction handoff
 
 Continue on `semantic-readable`. The latest accepted source batch is
-[SEM-673](SEMANTIC_HISTORY.md#sem-673--name-the-startup-refresh-calibration-limits-and-retry).
-The startup sampler names its limits and the registration retry status.
-The affected exact units, both normal links and four-image clock/device
+[SEM-674](SEMANTIC_HISTORY.md#sem-674--name-the-two-sound-worker-stop-requests).
+The sound workers now distinguish finishing a load from cancelling it.
+The affected exact units, both normal links and four-image stop and join
 fixtures passed. The native relink is unchanged.
 
 Use only Japanese TH095 v1.02a at `resources/th095.exe`, pinned by
@@ -76,8 +76,8 @@ consumers. Get live coverage from
 ## Retained local inputs
 
 - Current normal PE/map pairs:
-  `build/position-independence/startup-refresh-calibration/{regular,reordered}/`.
-  `.analysis/startup-refresh-calibration/check.py` layers changed objects over
+  `build/position-independence/sound-worker-stop/{regular,reordered}/`.
+  `.analysis/sound-worker-stop/check.py` layers changed objects over
   the accepted checkpoints. A bare base `build-whole.py --link-only` does
   not apply those layers. If caches are absent, build a fresh normal object
   set under the caps. The current Clang PE/map is in `build/modern-win32/`.
