@@ -10,6 +10,7 @@
 #include "PhotoEnemyUpdatePhase.hpp"
 #include "PhotoBulletManager.hpp"
 #include "SceneData.hpp"
+#include "SoundPlayer.hpp"
 #include <stdlib.h>
 #include <string.h>
 
@@ -163,8 +164,9 @@ PhotoEnemyManager::PhotoEnemyManager()
     enemy->pendingCallbackFrame = -1;
     enemy->unknown2be6[0] = 0;
     enemy->flags1 &= ~0x00800000;
-    enemy->bulletSpawnDescriptor.spawnSound = 7;
-    enemy->bulletSpawnDescriptor.transformSound = 24;
+    // The spawn cue remains off until a pattern enables PLAY_SPAWN_SOUND.
+    enemy->bulletSpawnDescriptor.spawnSound = SOUND_TAN_WAVE_0_SOFT;
+    enemy->bulletSpawnDescriptor.transformSound = SOUND_KIRA_WAVE_0;
     enemy->minimumPlayerDistanceSquared = 0.0f;
     enemy->stateTimer = 0;
 }

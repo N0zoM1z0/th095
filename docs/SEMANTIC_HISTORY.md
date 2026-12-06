@@ -23718,3 +23718,20 @@ Clang exercised all eight flag combinations, both despawn paths, a real
 missing label and the three ECL callbacks using archive script bytes.
 The incremental native relink is byte-identical. Evidence:
 `.analysis/bullet-anm-interrupts/`.
+
+### SEM-670 — Name the inherited projectile sound defaults
+
+`PhotoEnemyManager::PhotoEnemyManager @ 0x00414B90` seeds the spawn
+template with the soft `se_tan00.wav` cue (SoundIdx 7) and the transform
+`se_kira00.wav` cue (24). Both enemy spawn paths copy those values before
+the first ECL dispatch. The initial flags are zero: storing a spawn cue
+does not turn it on. `SpawnBulletPattern` requires bit `0x200`, whereas
+polar acceleration plays its transform cue only after record zero and
+only for a nonnegative sound ID. `EnemyManagerUpdate.cpp` now uses the
+canonical sound names without changing the descriptor's integer fields.
+
+All 22 units from that TU match (8,215 bytes, 165 relocations). Both
+normal links keep their mapped non-resource sections; Clang rebuilt one
+TU; the native relink is byte-identical. The four PE images passed the
+constructor, both spawn copies, sound-table lookups, and spawn/transform
+cue gates. Evidence: `.analysis/enemy-default-shot-sounds/`.
