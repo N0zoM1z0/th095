@@ -2,7 +2,8 @@
 
 Continue on `semantic-th08`. The current Scene Select batch identifies
 the [best-shot comment](SEMANTIC_HISTORY.md#sem-706--identify-the-best-shot-comment-animation)
-and its separate [image and shade protocol](SEMANTIC_HISTORY.md#sem-707--name-the-best-shot-image-and-slide-protocol).
+and its separate [image and shade protocol](SEMANTIC_HISTORY.md#sem-707--name-the-best-shot-image-and-slide-protocol),
+as well as the [mission card and portrait layers](SEMANTIC_HISTORY.md#sem-708--name-the-scene-select-mission-card-and-portrait-layers).
 The preceding [screenshot-worker batch](SEMANTIC_HISTORY.md#sem-704--bind-the-screenshot-worker-to-the-platform-crt)
 removed the private native Main overlay. Submenu animation evidence is
 in [SEM-699 onward](SEMANTIC_HISTORY.md#sem-699--name-the-three-title-row-animation-families).
@@ -22,8 +23,8 @@ in [SEM-699 onward](SEMANTIC_HISTORY.md#sem-699--name-the-three-title-row-animat
   for the equivalent command. Replay affected exact units and transitive
   consumers; do not start with a full cold replay.
 - The current VC7.1 normal PE/map pairs are in
-  `build/position-independence/scene-image-anm/{regular,reordered}/`.
-  `.analysis/scene-image-anm/verify.sh` uses the local object layers;
+  `build/position-independence/scene-portrait-anm/{regular,reordered}/`.
+  `.analysis/scene-portrait-anm/verify.sh` uses the local object layers;
   a bare `build-whole.py --link-only` does not assemble them. If caches are unavailable,
   build a fresh normal object set under the caps. The Clang PE/map is
   under `build/modern-win32/`; the most recent replayed private ELF is

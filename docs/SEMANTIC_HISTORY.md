@@ -24770,3 +24770,25 @@ sequences and nine shipped script paths, including the slide endpoints
 and dismissal times. Seven affected units match (19,159 bytes and 695
 relocations); both normal links and Clang retain mapped non-resource
 bytes. Evidence: `.analysis/scene-image-anm/`.
+
+### SEM-708 — Name the Scene Select mission card and portrait layers
+
+The mission card is `title.anm` script 20 over writable texture entry 2.
+For an unlocked group the loader uploads a 256×32 title and then a
+separate 256×32 objective at Y=32. The locked-group asset is a single
+256×64 requirement card, with no region upload. Both finish by preloading
+the texture and revealing the VM once the loaded-group queue drains.
+
+Scripts 21 and 22 display the 256×256 portrait and its 256×64 lower
+extension from entries 3 and 4. The shipped `fcNN.anm` and
+`fcNNb.anm` images join at that seam. A new face request fades both out;
+a drained upload reveals both. Skip hides the two portrait parts,
+script 69's dark backdrop and the live preview text, without hiding
+the mission card. Asset transitions use labels 4/5 and dismiss with 1.
+
+Seven units match (19,159 bytes and 695 relocations); both normal links
+and Clang retain mapped non-resource bytes. Each image passed eight
+paired-upload cases, 108 refresh cases, 54 visibility cases and both
+shipped mission-card paths through the real texture upload routines
+with a D3D boundary fixture. The four shipped scripts also ran in all
+four interpreters. Evidence: `.analysis/scene-portrait-anm/`.

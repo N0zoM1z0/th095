@@ -349,17 +349,17 @@ ChainCallbackResult FrontEndController::UpdateSceneSelect()
         if (this->pendingTextures.count == 1)
         {
             g_AnmManager->LoadTexture(
-                &this->sceneAnm->textures[3],
+                &this->sceneAnm->textures[SCENE_SELECT_ANM_TEXTURE_PORTRAIT],
                 this->pendingTextures.primaryData[0],
                 this->pendingTextures.primarySize[0],
                 1, 0, 1);
-            this->sceneAnm->textures[3].texture->PreLoad();
+            this->sceneAnm->textures[SCENE_SELECT_ANM_TEXTURE_PORTRAIT].texture->PreLoad();
             g_AnmManager->LoadTexture(
-                &this->sceneAnm->textures[4],
+                &this->sceneAnm->textures[SCENE_SELECT_ANM_TEXTURE_PORTRAIT_LOWER],
                 this->pendingTextures.secondaryData[0],
                 this->pendingTextures.secondarySize[0],
                 1, 0, 1);
-            this->sceneAnm->textures[4].texture->PreLoad();
+            this->sceneAnm->textures[SCENE_SELECT_ANM_TEXTURE_PORTRAIT_LOWER].texture->PreLoad();
         }
         pendingPrimaryFree = this->pendingTextures.primaryData[0];
         free(pendingPrimaryFree);
@@ -376,8 +376,8 @@ ChainCallbackResult FrontEndController::UpdateSceneSelect()
 
         if (this->pendingTextures.count == 0)
         {
-            this->vmIds.SetInterrupt(0x15, 4);
-            this->vmIds.SetInterrupt(0x16, 4);
+            this->vmIds.SetInterrupt(SCENE_SELECT_ANM_SCRIPT_PORTRAIT, SCENE_SELECT_ANM_REVEAL_ASSET);
+            this->vmIds.SetInterrupt(SCENE_SELECT_ANM_SCRIPT_PORTRAIT_LOWER, SCENE_SELECT_ANM_REVEAL_ASSET);
         }
     }
     else
@@ -451,7 +451,7 @@ ChainCallbackResult FrontEndController::UpdateSceneSelect()
                         groupPreviewDataPositiveValue = 0;
                     }
                     g_AnmManager->LoadTexture(
-                        &this->sceneAnm->textures[2],
+                        &this->sceneAnm->textures[SCENE_SELECT_ANM_TEXTURE_MISSION_CARD],
                         groupPreviewDataPositiveValue,
                         groupPreviewSizePositiveValue,
                         5, 0, 1);
@@ -482,11 +482,11 @@ ChainCallbackResult FrontEndController::UpdateSceneSelect()
                         scenePreviewDataPositiveValue = 0;
                     }
                     g_AnmManager->LoadTextureRegion(
-                        &this->sceneAnm->textures[2],
+                        &this->sceneAnm->textures[SCENE_SELECT_ANM_TEXTURE_MISSION_CARD],
                         scenePreviewDataPositiveValue,
                         scenePreviewSizePositiveValue,
-                        5, 0, 1, 0x20);
-                    this->sceneAnm->textures[2].texture->PreLoad();
+                        5, 0, 1, SCENE_SELECT_MISSION_OBJECTIVE_Y);
+                    this->sceneAnm->textures[SCENE_SELECT_ANM_TEXTURE_MISSION_CARD].texture->PreLoad();
                 }
 
                 groupPreviewDataPositiveFreeQueue =
@@ -549,11 +549,11 @@ ChainCallbackResult FrontEndController::UpdateSceneSelect()
                         groupPreviewDataNegativeValue = 0;
                     }
                     g_AnmManager->LoadTexture(
-                        &this->sceneAnm->textures[2],
+                        &this->sceneAnm->textures[SCENE_SELECT_ANM_TEXTURE_MISSION_CARD],
                         groupPreviewDataNegativeValue,
                         groupPreviewSizeNegativeValue,
                         5, 0, 1);
-                    this->sceneAnm->textures[2].texture->PreLoad();
+                    this->sceneAnm->textures[SCENE_SELECT_ANM_TEXTURE_MISSION_CARD].texture->PreLoad();
                 }
 
                 groupPreviewDataNegativeFreeQueue =
@@ -581,7 +581,7 @@ ChainCallbackResult FrontEndController::UpdateSceneSelect()
             g_Supervisor.LeaveCriticalSectionWrapper(SUPERVISOR_LOCK_FRONT_END_DATA);
             g_Supervisor.criticalSectionLockCounts[SUPERVISOR_LOCK_FRONT_END_DATA]--;
             if (SceneSelectDrainedQueueSizePhase(&this->loadedGroupQueue) == 0)
-                this->vmIds.SetInterrupt(0x14, 4);
+                this->vmIds.SetInterrupt(SCENE_SELECT_ANM_SCRIPT_MISSION_CARD, SCENE_SELECT_ANM_REVEAL_ASSET);
         }
         else
         {
@@ -668,9 +668,9 @@ ChainCallbackResult FrontEndController::UpdateSceneSelect()
 
         SceneSelectCreateVmAt(this, 0x44);
         SceneSelectCreateVmAt(this, 0x48);
-        SceneSelectCreateVmAt(this, 0x15);
-        SceneSelectCreateVmAt(this, 0x16);
-        SceneSelectCreateVmAt(this, 0x45);
+        SceneSelectCreateVmAt(this, SCENE_SELECT_ANM_SCRIPT_PORTRAIT);
+        SceneSelectCreateVmAt(this, SCENE_SELECT_ANM_SCRIPT_PORTRAIT_LOWER);
+        SceneSelectCreateVmAt(this, SCENE_SELECT_ANM_SCRIPT_DETAILS_BACKDROP);
         SceneSelectCreateVmAt(this, 0x46);
 
         for (initialSceneIndex = 0;
@@ -697,7 +697,7 @@ ChainCallbackResult FrontEndController::UpdateSceneSelect()
         SceneSelectCreateVmAt(this, SCENE_SELECT_ANM_SCRIPT_BEST_SHOT_SHADE);
         SceneSelectCreateVmAt(this, SCENE_SELECT_ANM_SCRIPT_BEST_SHOT_IMAGE);
         this->flagBits.previewPending = 1;
-        SceneSelectCreateVmAt(this, 0x14);
+        SceneSelectCreateVmAt(this, SCENE_SELECT_ANM_SCRIPT_MISSION_CARD);
         SceneSelectCreateVmAt(this, 0x49);
         SceneSelectCreateVmAt(this, 0x4a);
         SceneSelectCreateVmAt(this, 0x4b);
@@ -782,9 +782,9 @@ ChainCallbackResult FrontEndController::UpdateSceneSelect()
 
     if (SceneInputAnd(g_ControllerInputSlots[0].current, TH_BUTTON_SKIP) != 0)
     {
-        SCENE_MENU_VM(this->vmIds[0x15])->drawEnabled = 0;
-        SCENE_MENU_VM(this->vmIds[0x16])->drawEnabled = 0;
-        SCENE_MENU_VM(this->vmIds[0x45])->drawEnabled = 0;
+        SCENE_MENU_VM(this->vmIds[SCENE_SELECT_ANM_SCRIPT_PORTRAIT])->drawEnabled = 0;
+        SCENE_MENU_VM(this->vmIds[SCENE_SELECT_ANM_SCRIPT_PORTRAIT_LOWER])->drawEnabled = 0;
+        SCENE_MENU_VM(this->vmIds[SCENE_SELECT_ANM_SCRIPT_DETAILS_BACKDROP])->drawEnabled = 0;
         if (this->previewTextVmIds[0].GetVm() != NULL)
         {
             this->previewTextVmIds[0].GetVm()->drawEnabled = 0;
@@ -801,9 +801,9 @@ ChainCallbackResult FrontEndController::UpdateSceneSelect()
     }
     else
     {
-        SCENE_MENU_VM(this->vmIds[0x15])->drawEnabled = 1;
-        SCENE_MENU_VM(this->vmIds[0x16])->drawEnabled = 1;
-        SCENE_MENU_VM(this->vmIds[0x45])->drawEnabled = 1;
+        SCENE_MENU_VM(this->vmIds[SCENE_SELECT_ANM_SCRIPT_PORTRAIT])->drawEnabled = 1;
+        SCENE_MENU_VM(this->vmIds[SCENE_SELECT_ANM_SCRIPT_PORTRAIT_LOWER])->drawEnabled = 1;
+        SCENE_MENU_VM(this->vmIds[SCENE_SELECT_ANM_SCRIPT_DETAILS_BACKDROP])->drawEnabled = 1;
         if (this->previewTextVmIds[0].GetVm() != NULL)
         {
             this->previewTextVmIds[0].GetVm()->drawEnabled = 1;
@@ -898,7 +898,7 @@ ChainCallbackResult FrontEndController::UpdateSceneSelect()
         this->vmIds.SetInterrupt(SCENE_SELECT_ANM_SCRIPT_BEST_SHOT_IMAGE,
                                  groupDirection > 0 ? SCENE_SELECT_BEST_SHOT_SLIDE_IN_FROM_RIGHT
                                                     : SCENE_SELECT_BEST_SHOT_SLIDE_IN_FROM_LEFT);
-        this->vmIds.SetInterrupt(0x14, 5);
+        this->vmIds.SetInterrupt(SCENE_SELECT_ANM_SCRIPT_MISSION_CARD, SCENE_SELECT_ANM_HIDE_STALE_ASSET);
         this->stateTimer.Set(20);
         this->sceneAnm->SetSprite(
             SCENE_MENU_VM(this->vmIds[0x49]),
@@ -993,7 +993,7 @@ ChainCallbackResult FrontEndController::UpdateSceneSelect()
                     this->selectedScoreEntryIndex);
                 this->vmIds.SetInterrupt(SCENE_SELECT_ANM_SCRIPT_BEST_SHOT_IMAGE,
                                          SCENE_SELECT_BEST_SHOT_RESET_TINT);
-                this->vmIds.SetInterrupt(0x14, 5);
+                this->vmIds.SetInterrupt(SCENE_SELECT_ANM_SCRIPT_MISSION_CARD, SCENE_SELECT_ANM_HIDE_STALE_ASSET);
                 this->sceneAnm->SetSprite(
                     SCENE_MENU_VM(this->vmIds[0x49]),
                     (this->groupCursor.GetCurrent() >= 11
@@ -1039,15 +1039,15 @@ ChainCallbackResult FrontEndController::UpdateSceneSelect()
                 this->vmIds.SetInterrupt(0x21, 1);
                 this->vmIds.SetInterrupt(0x22, 1);
                 this->vmIds.SetInterrupt(0x44, 1);
-                this->vmIds.SetInterrupt(0x15, 1);
-                this->vmIds.SetInterrupt(0x16, 1);
-                this->vmIds.SetInterrupt(0x45, 1);
+                this->vmIds.SetInterrupt(SCENE_SELECT_ANM_SCRIPT_PORTRAIT, SCENE_SELECT_ANM_DISMISS_DETAIL);
+                this->vmIds.SetInterrupt(SCENE_SELECT_ANM_SCRIPT_PORTRAIT_LOWER, SCENE_SELECT_ANM_DISMISS_DETAIL);
+                this->vmIds.SetInterrupt(SCENE_SELECT_ANM_SCRIPT_DETAILS_BACKDROP, SCENE_SELECT_ANM_DISMISS_DETAIL);
                 this->vmIds.SetInterrupt(0x46, 1);
                 this->vmIds.SetInterrupt(SCENE_SELECT_ANM_SCRIPT_BEST_SHOT_SHADE,
                                          SCENE_SELECT_ANM_DISMISS_BEST_SHOT_IMAGE);
                 this->vmIds.SetInterrupt(SCENE_SELECT_ANM_SCRIPT_BEST_SHOT_IMAGE,
                                          SCENE_SELECT_ANM_DISMISS_BEST_SHOT_IMAGE);
-                this->vmIds.SetInterrupt(0x14, 1);
+                this->vmIds.SetInterrupt(SCENE_SELECT_ANM_SCRIPT_MISSION_CARD, SCENE_SELECT_ANM_DISMISS_DETAIL);
                 this->vmIds.SetInterrupt(0x49, 1);
                 this->vmIds.SetInterrupt(0x4a, 1);
                 this->vmIds.SetInterrupt(0x4b, 1);
@@ -1098,9 +1098,9 @@ ChainCallbackResult FrontEndController::UpdateSceneSelect()
             this->vmIds.SetInterrupt(0x21, 1);
             this->vmIds.SetInterrupt(0x22, 1);
             this->vmIds.SetInterrupt(0x44, 1);
-            this->vmIds.SetInterrupt(0x15, 1);
-            this->vmIds.SetInterrupt(0x16, 1);
-            this->vmIds.SetInterrupt(0x45, 1);
+            this->vmIds.SetInterrupt(SCENE_SELECT_ANM_SCRIPT_PORTRAIT, SCENE_SELECT_ANM_DISMISS_DETAIL);
+            this->vmIds.SetInterrupt(SCENE_SELECT_ANM_SCRIPT_PORTRAIT_LOWER, SCENE_SELECT_ANM_DISMISS_DETAIL);
+            this->vmIds.SetInterrupt(SCENE_SELECT_ANM_SCRIPT_DETAILS_BACKDROP, SCENE_SELECT_ANM_DISMISS_DETAIL);
             this->vmIds.SetInterrupt(0x46, 1);
             for (menuExitSceneIndex = 0; menuExitSceneIndex < 9;
                  menuExitSceneIndex++)
@@ -1113,7 +1113,7 @@ ChainCallbackResult FrontEndController::UpdateSceneSelect()
                                      SCENE_SELECT_ANM_DISMISS_BEST_SHOT_IMAGE);
             this->vmIds.SetInterrupt(SCENE_SELECT_ANM_SCRIPT_BEST_SHOT_IMAGE,
                                      SCENE_SELECT_ANM_DISMISS_BEST_SHOT_IMAGE);
-            this->vmIds.SetInterrupt(0x14, 1);
+            this->vmIds.SetInterrupt(SCENE_SELECT_ANM_SCRIPT_MISSION_CARD, SCENE_SELECT_ANM_DISMISS_DETAIL);
             this->vmIds.SetInterrupt(0x49, 1);
             this->vmIds.SetInterrupt(0x4a, 1);
             this->vmIds.SetInterrupt(0x4b, 1);

@@ -134,8 +134,8 @@ void FrontEndController::RefreshSceneSelection(i32)
         this->faceAssetQueue.indices[this->faceAssetQueue.count] = refreshFaceAssetIndex;
         this->faceAssetQueue.count++;
         this->lastQueuedFaceAssetIndex = refreshFaceAssetIndex;
-        this->vmIds.SetInterrupt(0x15, 5);
-        this->vmIds.SetInterrupt(0x16, 5);
+        this->vmIds.SetInterrupt(SCENE_SELECT_ANM_SCRIPT_PORTRAIT, SCENE_SELECT_ANM_HIDE_STALE_ASSET);
+        this->vmIds.SetInterrupt(SCENE_SELECT_ANM_SCRIPT_PORTRAIT_LOWER, SCENE_SELECT_ANM_HIDE_STALE_ASSET);
     }
 
     g_Supervisor.LeaveCriticalSectionWrapper(SUPERVISOR_LOCK_FRONT_END_DATA);

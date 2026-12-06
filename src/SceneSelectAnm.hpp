@@ -7,13 +7,23 @@ enum SceneSelectAnmScript
 {
     SCENE_SELECT_ANM_SCRIPT_BEST_SHOT_IMAGE = 18,
     SCENE_SELECT_ANM_SCRIPT_BEST_SHOT_SHADE = 19,
+    SCENE_SELECT_ANM_SCRIPT_MISSION_CARD = 20,
+    SCENE_SELECT_ANM_SCRIPT_PORTRAIT = 21,
+    SCENE_SELECT_ANM_SCRIPT_PORTRAIT_LOWER = 22,
+    SCENE_SELECT_ANM_SCRIPT_DETAILS_BACKDROP = 69,
     SCENE_SELECT_ANM_SCRIPT_BEST_SHOT_COMMENT = 130,
 };
 
 enum SceneSelectAnmTexture
 {
     SCENE_SELECT_ANM_TEXTURE_BEST_SHOT = 1,
+    SCENE_SELECT_ANM_TEXTURE_MISSION_CARD = 2,
+    SCENE_SELECT_ANM_TEXTURE_PORTRAIT = 3,
+    SCENE_SELECT_ANM_TEXTURE_PORTRAIT_LOWER = 4,
 };
+
+// Unlocked cards use a title band followed by a separate objective band.
+enum { SCENE_SELECT_MISSION_OBJECTIVE_Y = 32 };
 
 enum SceneSelectAnmInterrupt
 {
@@ -26,6 +36,14 @@ enum SceneSelectAnmInterrupt
     SCENE_SELECT_BEST_SHOT_SLIDE_OUT_RIGHT = 8,
     SCENE_SELECT_BEST_SHOT_SLIDE_IN_FROM_LEFT = 9,
     SCENE_SELECT_BEST_SHOT_SLIDE_IN_FROM_RIGHT = 10,
+};
+
+// The mission card and portrait pair share the upload-triggered fade labels.
+enum SceneSelectDetailAnmInterrupt
+{
+    SCENE_SELECT_ANM_DISMISS_DETAIL = 1,
+    SCENE_SELECT_ANM_REVEAL_ASSET = 4,
+    SCENE_SELECT_ANM_HIDE_STALE_ASSET = 5,
 };
 
 } // namespace th095
