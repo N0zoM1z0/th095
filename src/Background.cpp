@@ -64,8 +64,12 @@ struct BackgroundStageHeader
     i32 scriptOffset;
     i32 unknown00c;
     char anmPath[0x80];
-    i32 objectOffsets[1];
+    // File-relative offsets on disk; the loader rebases them to Win32 addresses.
+    u32 objectLocations[1];
 };
+
+typedef char BackgroundStageObjectLocationsAt90[
+    (offsetof(BackgroundStageHeader, objectLocations) == 0x90) ? 1 : -1];
 
 enum BackgroundStageObjectOpcode
 {
@@ -573,7 +577,9 @@ i32 Background::RenderObjects(i32 mode)
         while (instance->objectId >= 0)
         {
             {
-                BackgroundStageObject *stageObject = this->stageObjects[instance->objectId];
+                BackgroundStageObject *stageObject =
+                    reinterpret_cast<BackgroundStageObject *>(
+                        this->stageObjectLocations[instance->objectId]);
                 if (stageObject->mode != mode)
                     goto nextInstance;
 
@@ -692,8 +698,8 @@ i32 Background::UpdateStageObjectVms()
                            ->stageData->objectCount;
          objectIndex++)
     {
-        object = this
-                     ->stageObjects[objectIndex];
+        object = reinterpret_cast<BackgroundStageObject *>(
+            this->stageObjectLocations[objectIndex]);
         if ((object->flags & BACKGROUND_OBJECT_UPDATE_VMS) != 0)
         {
             activeVmCount = 0;
@@ -812,9 +818,7 @@ i32 Background::LoadStageDataInner(const char *path)
         return -1;
     }
 
-    background->stageObjects =
-        reinterpret_cast<BackgroundStageObject **>(
-            background->stageData->objectOffsets);
+    background->stageObjectLocations = background->stageData->objectLocations;
     background->stageObjectInstances =
         reinterpret_cast<BackgroundStageObjectInstance *>(
             background->stageData->objectInstancesOffset +
@@ -826,10 +830,9 @@ i32 Background::LoadStageDataInner(const char *path)
          objectIndex < background->stageData->objectCount;
          objectIndex++)
     {
-        background->stageObjects[objectIndex] =
-            reinterpret_cast<BackgroundStageObject *>(
-                reinterpret_cast<u32 *>(background->stageObjects)[objectIndex] +
-                reinterpret_cast<uintptr_t>(background->stageData));
+        background->stageObjectLocations[objectIndex] =
+            background->stageObjectLocations[objectIndex] +
+            static_cast<u32>(reinterpret_cast<uintptr_t>(background->stageData));
     }
 
     // Semantic owner: stageVmAllocationSize; this backing identifier reproduces
@@ -843,9 +846,11 @@ i32 Background::LoadStageDataInner(const char *path)
          objectIndex < background->stageData->objectCount;
          objectIndex++)
     {
-        background->stageObjects[objectIndex]->flags = BACKGROUND_OBJECT_UPDATE_VMS;
-        instruction =
-            &background->stageObjects[objectIndex]->firstInstruction;
+        reinterpret_cast<BackgroundStageObject *>(
+            background->stageObjectLocations[objectIndex])->flags =
+                BACKGROUND_OBJECT_UPDATE_VMS;
+        instruction = &reinterpret_cast<BackgroundStageObject *>(
+            background->stageObjectLocations[objectIndex])->firstInstruction;
         while (instruction->opcode >= 0)
         {
             background->anm->InitializeVm(

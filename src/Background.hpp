@@ -12,7 +12,6 @@ namespace th095
 {
 
 struct BackgroundStageHeader;
-struct BackgroundStageObject;
 struct BackgroundStageObjectInstance;
 struct BackgroundStageInstruction;
 
@@ -53,7 +52,7 @@ struct Background
     static Background *Create();
 
     BackgroundStageHeader *stageData;                   // +0x0000
-    BackgroundStageObject **stageObjects;                // +0x0004
+    u32 *stageObjectLocations;                          // +0x0004, rebased words in stageData
     BackgroundStageObjectInstance *stageObjectInstances; // +0x0008
     u8 *stageScript;                                     // +0x000c
     ZunTimer stageScriptTimer;                           // +0x0010
@@ -90,6 +89,8 @@ struct Background
     ChainElem *drawLowChain;                            // +0x2018
 };
 
+typedef char BackgroundStageObjectLocationsAt4[
+    (offsetof(Background, stageObjectLocations) == 4) ? 1 : -1];
 typedef char BackgroundStageScriptTimerAt10[
     (offsetof(Background, stageScriptTimer) == 0x10) ? 1 : -1];
 typedef char BackgroundInterpolationModesAt80[

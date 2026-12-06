@@ -24161,3 +24161,19 @@ shipped ECL files, no ordinary subroutine record uses opcodes 58–60; 50
 use opcode 62, which dispatches through the current bank. No non-null
 publisher or teardown for the alternate slot was established.
 Evidence: `.analysis/enemy-alternate-anm/`.
+
+### SEM-685 — Keep Background object locations as 32-bit table words
+
+`LoadStageDataInner` (`0x00402C80`) copies the cached STD file and rebases
+its object words at `stageData + 0x90`. Background `+0x04` borrows that
+table; it no longer aliases the bytes as an array of native pointers.
+The object initialization, VM update and renderer convert a selected word
+when they access the object. The cache retains the original offsets, and
+the live copy keeps the target's Win32 address format.
+
+All 85 strict comparisons in the seven-source header closure passed
+(72,949 bytes, 2,241 relocations and 209 destination-checked private labels).
+Both normal link layouts preserved their mapped bytes and Clang Win32
+rebuilt the same consumers. Retail and all three rebuilt images agreed on
+four STD load paths, including cache hit and failure paths, and 60 object
+update/draw cases. Evidence: `.analysis/background-object-locations/`.

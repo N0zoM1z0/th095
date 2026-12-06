@@ -5,6 +5,8 @@ Continue on `semantic-th08` after merging PR #3 into `main`.
 keeps relocated subroutine entries as 32-bit words until lookup.
 [SEM-684](SEMANTIC_HISTORY.md#sem-684--name-only-the-established-ecl-timer-reset-storage)
 groups the two ECL timer-reset words without inventing a callback role.
+[SEM-685](SEMANTIC_HISTORY.md#sem-685--keep-background-object-locations-as-32-bit-table-words)
+keeps Background's rebased object table as 32-bit location words.
 Affected exact units and the mapped bytes in both normal links are preserved.
 
 ## Starting point
@@ -22,8 +24,8 @@ Affected exact units and the mapped bytes in both normal links are preserved.
   for the equivalent command. Replay affected exact units and transitive
   consumers; do not start with a full cold replay.
 - The current VC7.1 normal PE/map pairs are in
-  `build/position-independence/ecl-timer-reset-words/{regular,reordered}/`.
-  `.analysis/ecl-timer-reset-words/check.py` assembles the local object layers;
+  `build/position-independence/background-object-locations/{regular,reordered}/`.
+  `.analysis/background-object-locations/check.py` assembles the local object layers;
   a bare `build-whole.py --link-only` does not. If caches are unavailable,
   build a fresh normal object set under the caps. The Clang PE/map is
   under `build/modern-win32/`; the prior private ELF is
@@ -31,10 +33,12 @@ Affected exact units and the mapped bytes in both normal links are preserved.
 
 ## Next slice
 
-Audit Background's stage-object location table. The loader rebases
-32-bit entries in the owned stage buffer, but the runtime currently
-aliases the table as native pointer objects. Trace the loader, object VM
-update and renderer before replacing that alias. For future live PI checks,
+Probe the trig-return boundary in `StartTimedPolarDisplacement` with a
+single shared expression before altering movement code. Retail calls the
+wide-return x87 CRT intrinsic, while Clang currently rounds through the
+float wrapper. Keep a change only if it preserves strict VC7.1 matching
+and reduces the observed divergence in a live post-calc trace.
+For future live PI checks,
 `.analysis/bullet-control-word/trace-boundary.py` samples after the calc chain
 when asynchronous sampling catches a partial update.
 
