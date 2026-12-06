@@ -24,24 +24,41 @@ namespace EclRunLow
          ? enemy->ResolveFloat((instruction)->operands[index].asFloat) \
          : (instruction)->operands[index].asFloat)
 
+namespace
+{
+enum BoundaryMoveOperand
+{
+    BOUNDARY_MOVE_DURATION = 0,
+    BOUNDARY_MOVE_EASING = 1,
+    BOUNDARY_MOVE_SPEED = 2,
+};
+
+enum BoundaryMoveMargin
+{
+    BOUNDARY_MOVE_HORIZONTAL_MARGIN = 96,
+    BOUNDARY_MOVE_VERTICAL_MARGIN = 48,
+};
+}
+
 #pragma var_order(end, start)
 
 // FUNCTION: TH095 0x00412490; TH08 0x004222B0 is the source-shape oracle.
 void __fastcall StartTimedPolarDisplacement(
     PhotoEnemy *enemy, EclRawInstruction *instruction, f32 angle)
 {
+    // Each component resolves speed and duration again, before the timer read.
     enemy->movementInterpolationDelta.x =
-        cosf(angle) * DEP_READ_FLOAT(enemy, instruction, 2) *
-        DEP_READ_INT(enemy, instruction, 0);
+        cosf(angle) * DEP_READ_FLOAT(enemy, instruction, BOUNDARY_MOVE_SPEED) *
+        DEP_READ_INT(enemy, instruction, BOUNDARY_MOVE_DURATION);
     enemy->movementInterpolationDelta.y =
-        sinf(angle) * DEP_READ_FLOAT(enemy, instruction, 2) *
-        DEP_READ_INT(enemy, instruction, 0);
+        sinf(angle) * DEP_READ_FLOAT(enemy, instruction, BOUNDARY_MOVE_SPEED) *
+        DEP_READ_INT(enemy, instruction, BOUNDARY_MOVE_DURATION);
     enemy->movementInterpolationDelta.z = 0.0f;
     enemy->movementInterpolationOrigin = enemy->worldPosition;
     enemy->movementTimer =
         (enemy->movementDuration =
-             DEP_READ_INT(enemy, instruction, 0));
-    enemy->control.movementEasing = DEP_READ_INT(enemy, instruction, 1);
+             DEP_READ_INT(enemy, instruction, BOUNDARY_MOVE_DURATION));
+    enemy->control.movementEasing = DEP_READ_INT(enemy, instruction, BOUNDARY_MOVE_EASING);
     enemy->control.movementMode = PHOTO_ENEMY_MOVEMENT_INTERPOLATED;
 }
 
@@ -61,7 +78,7 @@ void __fastcall BeginBoundaryAwareMove(
         angle = g_Rng.GetRandomF32InRange(1.5707964f) - 0.78539819f;
     }
 
-    if (enemy->position.x < enemy->movementBounds.lower.x + 96.0f)
+    if (enemy->position.x < enemy->movementBounds.lower.x + BOUNDARY_MOVE_HORIZONTAL_MARGIN)
     {
         if (angle > 1.5707964f)
             angle = 3.1415927f - angle;
@@ -69,29 +86,30 @@ void __fastcall BeginBoundaryAwareMove(
             angle = -3.1415927f - angle;
     }
 
-    if (enemy->position.x > enemy->movementBounds.upper.x - 96.0f)
+    if (enemy->position.x > enemy->movementBounds.upper.x - BOUNDARY_MOVE_HORIZONTAL_MARGIN)
     {
+        // The nonnegative branch reflects the stored heading, not the new sample.
         if (angle < 1.5707964f && angle >= 0.0f)
             angle = 3.1415927f - enemy->movementAngle;
         else if (angle > -1.5707964f && angle <= 0.0f)
             angle = -3.1415927f - angle;
     }
 
-    if (enemy->position.y < enemy->movementBounds.lower.y + 48.0f &&
+    if (enemy->position.y < enemy->movementBounds.lower.y + BOUNDARY_MOVE_VERTICAL_MARGIN &&
         angle < 0.0f)
     {
         angle = -angle;
     }
-    if (enemy->position.y > enemy->movementBounds.upper.y - 48.0f &&
+    if (enemy->position.y > enemy->movementBounds.upper.y - BOUNDARY_MOVE_VERTICAL_MARGIN &&
         angle > 0.0f)
     {
         angle = -angle;
     }
 
-    if (DEP_READ_INT(enemy, instruction, 0) <= 0)
+    if (DEP_READ_INT(enemy, instruction, BOUNDARY_MOVE_DURATION) <= 0)
     {
         enemy->movementAngle = angle;
-        enemy->speed = DEP_READ_FLOAT(enemy, instruction, 2);
+        enemy->speed = DEP_READ_FLOAT(enemy, instruction, BOUNDARY_MOVE_SPEED);
         enemy->control.movementMode = PHOTO_ENEMY_MOVEMENT_POLAR;
         enemy->movementDuration = 0;
         enemy->movementTimer = 0;

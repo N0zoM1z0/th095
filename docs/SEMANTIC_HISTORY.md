@@ -23636,3 +23636,35 @@ An isolated test of the actual retail and Clang helpers at x87 `0x007F`
 reproduced both live vectors with speed `1.7`, duration 60 and a candidate
 angle `0x4037357E` inferred from the output. The live angle on this tape
 was not sampled. Evidence: `.analysis/native-ecl-polar-window/`.
+
+### SEM-667 — Name ECL boundary-move operands and margins
+
+Opcode 67 reads duration (integer slot 0), easing (integer slot 1), and
+speed (float slot 2) from its 24-byte instruction. `BeginBoundaryAwareMove`
+(`0x00412200`) picks one random heading toward the player's side of the
+screen; equal X takes the rightward branch. It then tests the
+96-unit horizontal and 48-unit vertical bands with strict comparisons.
+At the right edge the nonnegative reflection uses the enemy's stored
+heading, while the negative reflection uses the sample. The vertical
+checks see the result of both horizontal checks.
+
+Nonpositive duration publishes polar mode, clears the timer and duration,
+and leaves the interpolation origin, delta and easing alone.
+`StartTimedPolarDisplacement` (`0x00412490`) handles positive duration: it
+resolves speed and duration
+again for each axis, takes the world position as origin, then resolves
+duration for the clock and publishes easing and interpolated mode. Unlike
+opcode 66's timed helper, it does not mirror the X delta for `mirrorMovementX`.
+The instruction owns the operands; the compact enemy owns the published
+movement state. Both helpers stay in `src/EclDependencies.cpp` in both builds.
+
+Named floating-point margins changed two x87 operand orders and introduced
+new data relocations under `/Od`. Integral names retain the original float
+operations and constants. All ten units from the single affected TU match
+(4,214 bytes, 110 relocations, 13 destination-checked private labels).
+Both normal link orders preserve mapped non-resource sections; Clang rebuilt
+one TU. Retail, both VC7.1 links and Clang passed 84 cases each covering
+thresholds, reflections, literal and resolved operands, and timed versus
+untimed publication. The incrementally relinked native i386 probe is
+byte-identical, so the earlier runtime traces still apply. Evidence:
+`.analysis/ecl-boundary-move/`.
