@@ -161,7 +161,7 @@ PhotoEnemyManager::PhotoEnemyManager()
     {
         enemy->eclSchedule.photoIndices[i] = PHOTO_ENEMY_SCHEDULE_INACTIVE;
     }
-    enemy->pendingCallbackFrame = -1;
+    enemy->eclTimerResetWords.first = -1;
     enemy->unknown2be6[0] = 0;
     enemy->control.unknown023 = 0;
     // The spawn cue remains off until a pattern enables PLAY_SPAWN_SOUND.

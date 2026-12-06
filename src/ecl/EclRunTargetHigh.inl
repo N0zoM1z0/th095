@@ -165,10 +165,8 @@ enter_registered_subroutine:
 
     case ECL_OPCODE_STORE_PAIR_AND_RESET_ECL_TIMER:
     {
-        // No reader of the two stored words has been established in TH095.
-        enemy->pendingCallbackFrame = ECL_READ_INT(0);
-        enemy->unknown2ca8 =
-            ECL_READ_INT(1);
+        enemy->eclTimerResetWords.first = ECL_READ_INT(0);
+        enemy->eclTimerResetWords.second = ECL_READ_INT(1);
         InitializeEclTargetTimer(&enemy->eclTimer);
         break;
     }
@@ -299,8 +297,7 @@ enter_registered_subroutine:
 
     case ECL_OPCODE_COPY_CAPTURE_ID_AND_RESET_ECL_TIMER:
     {
-        enemy->unknown2ca8 =
-            enemy->photoCaptureEclSubroutineId;
+        enemy->eclTimerResetWords.second = enemy->photoCaptureEclSubroutineId;
         InitializeEclTargetTimer(&enemy->eclTimer);
         break;
     }

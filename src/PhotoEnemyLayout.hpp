@@ -39,6 +39,15 @@ struct PhotoEnemyEclSchedule
     PhotoEnemyScheduledCall calls[PHOTO_ENEMY_SCHEDULE_SLOT_COUNT];
 };
 
+// Opcode 116 stores both words before resetting the ECL timer. Opcode 128
+// replaces only the second word with the signed capture subroutine ID.
+// No reader of either stored word is established.
+struct PhotoEnemyEclTimerResetWords
+{
+    i32 first;
+    i32 second;
+};
+
 enum PhotoEnemyTrailFlag
 {
     PHOTO_ENEMY_TRAIL_INITIALIZE_STRIP = 1 << 3,
@@ -149,8 +158,7 @@ struct PhotoEnemy
     f32 minimumPlayerDistanceSquared;      // +0x2c4c
     i32 unknown2c50;                       // +0x2c50
     PhotoEnemyEclSchedule eclSchedule;     // +0x2c54
-    i32 pendingCallbackFrame;              // +0x2ca4
-    i32 unknown2ca8;                       // +0x2ca8
+    PhotoEnemyEclTimerResetWords eclTimerResetWords; // +0x2ca4
     EnemyChildEclBlock *childEclBlocks[16]; // +0x2cac
     TrailSample trailSamples[TRAIL_SAMPLE_COUNT]; // +0x2cec
     AnmVertex trailVertices[194]; // +0x376c
@@ -277,9 +285,10 @@ typedef char PhotoEnemyPhotoPulseAt2C1C[
 typedef char PhotoEnemyMovementBoundsAt2C3C[
     (offsetof(PhotoEnemy, movementBounds) == 0x2c3c &&
      offsetof(PhotoEnemy, minimumPlayerDistanceSquared) == 0x2c4c) ? 1 : -1];
-typedef char PhotoEnemyPendingCallbackFrameAt2CA4[
-    (offsetof(PhotoEnemy, pendingCallbackFrame) == 0x2ca4 &&
-     offsetof(PhotoEnemy, unknown2ca8) == 0x2ca8) ? 1 : -1];
+typedef char PhotoEnemyEclTimerResetWordsLayout[
+    (offsetof(PhotoEnemy, eclTimerResetWords) == 0x2ca4 &&
+     sizeof(PhotoEnemyEclTimerResetWords) == 8 &&
+     offsetof(PhotoEnemyEclTimerResetWords, second) == 4) ? 1 : -1];
 typedef char PhotoEnemyTrailSamplesAt2CEC[
     (offsetof(PhotoEnemy, trailSamples) == 0x2cec) ? 1 : -1];
 typedef char PhotoEnemyTrailVerticesAt376C[

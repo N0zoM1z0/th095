@@ -1,10 +1,11 @@
 # TH095 reconstruction handoff
 
-Continue on `semantic-th08` after merging PR #3 into `main`. [SEM-683](SEMANTIC_HISTORY.md#sem-683--borrow-ecl-subroutine-location-words-rather-than-pointer-objects)
-makes the ECL manager borrow relocated 32-bit subroutine words, converting
-each at lookup. The previous projectile batches separately name the live
-states and program records. The affected units retain strict matches and
-both normal link layouts preserve their mapped bytes.
+Continue on `semantic-th08` after merging PR #3 into `main`.
+[SEM-683](SEMANTIC_HISTORY.md#sem-683--borrow-ecl-subroutine-location-words-rather-than-pointer-objects)
+keeps relocated subroutine entries as 32-bit words until lookup.
+[SEM-684](SEMANTIC_HISTORY.md#sem-684--name-only-the-established-ecl-timer-reset-storage)
+groups the two ECL timer-reset words without inventing a callback role.
+Affected exact units and the mapped bytes in both normal links are preserved.
 
 ## Starting point
 
@@ -21,8 +22,8 @@ both normal link layouts preserve their mapped bytes.
   for the equivalent command. Replay affected exact units and transitive
   consumers; do not start with a full cold replay.
 - The current VC7.1 normal PE/map pairs are in
-  `build/position-independence/ecl-relocated-locations/{regular,reordered}/`.
-  `.analysis/ecl-relocated-locations/check.py` assembles the local object layers;
+  `build/position-independence/ecl-timer-reset-words/{regular,reordered}/`.
+  `.analysis/ecl-timer-reset-words/check.py` assembles the local object layers;
   a bare `build-whole.py --link-only` does not. If caches are unavailable,
   build a fresh normal object set under the caps. The Clang PE/map is
   under `build/modern-win32/`; the prior private ELF is
@@ -30,10 +31,10 @@ both normal link layouts preserve their mapped bytes.
 
 ## Next slice
 
-Trace the alternate ANM slot at EnemyInf `+0x4DFC`. ECL and the shot ANM
-helper select it, but its non-null producer and resource lifetime are not
-established. Check the consumers against the shipped archive before
-promoting any ownership name. For future live PI checks,
+Audit Background's stage-object location table. The loader rebases
+32-bit entries in the owned stage buffer, but the runtime currently
+aliases the table as native pointer objects. Trace the loader, object VM
+update and renderer before replacing that alias. For future live PI checks,
 `.analysis/bullet-control-word/trace-boundary.py` samples after the calc chain
 when asynchronous sampling catches a partial update.
 

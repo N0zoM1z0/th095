@@ -24136,3 +24136,28 @@ on 28 loader/lifetime cases, including reuse of already-seeded cursors.
 Clang passed success, invalid-version and missing-file cases and four
 signed entry selectors. The native C++03 UBSan wire-layout check passed.
 Evidence: `.analysis/ecl-relocated-locations/`.
+
+### SEM-684 — Name only the established ECL timer-reset storage
+
+`PhotoEnemy::eclTimerResetWords` holds the signed words at `+0x2CA4` and
+`+0x2CA8`. Opcode 116 stores both resolved operands before resetting the
+`+0x296C` timer. Opcode 128 sign-extends the capture subroutine ID into
+only the second word and resets the same timer. The template initializer
+sets the first word to `-1`. The direct-displacement scan finds these four
+stores and no reads, so the former `pendingCallbackFrame` name is gone.
+The words' later purpose remains unknown.
+
+All 167 exact units in the 19-source header closure passed (104,943 bytes,
+2,994 relocations). All 516 private-label updates retain their recorded
+destinations. Both normal links kept their mapped bytes; Clang Win32
+rebuilt the same 19 sources. Retail, both normal links and Clang passed
+16 literal/indirect opcode-116 cases and five signed capture IDs through
+opcode 128. Evidence: `.analysis/ecl-timer-reset-words/`.
+
+The separate EnemyInf alternate ANM audit rechecked the three direct reads
+of `+0x4DFC`: two in RunEcl and one in the shot/animation updater. The
+primary resource loader publishes `+0x4DF8`, not `+0x4DFC`. Across the 85
+shipped ECL files, no ordinary subroutine record uses opcodes 58–60; 50
+use opcode 62, which dispatches through the current bank. No non-null
+publisher or teardown for the alternate slot was established.
+Evidence: `.analysis/enemy-alternate-anm/`.
