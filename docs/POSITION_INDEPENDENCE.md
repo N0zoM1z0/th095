@@ -386,6 +386,31 @@ and the reversed link, and index 29 in the regular link. It has a few
 isolated one-sample differences in addition to that start phase. The PE/map
 pairs and live traces are under `build/position-independence/loose-replay/`.
 
+### Replay on the current links
+
+Retail and both SEM-680 links played the same scene 3-6 file through the
+Replay Browser in Wine. All 26 gameplay and input fields matched at all
+2,712 indices, including the raw float bits. All three reached 52,930 points
+and six photos, released the playback manager and returned to the browser.
+The separately sampled stage timer first advanced at indices 20, 24 and 19
+in retail, regular and reversed order. Once both timers were running, the
+regular link stayed four ticks behind retail and the reversed link stayed
+one tick ahead.
+
+A first asynchronous sample in the reversed link saw capture counter 2 at
+index 1643, after the score rose to 37,530. The same in-flight state is
+observable inside `PhotoStage::Update`: the score is published before the
+counter is incremented. A repeat on the same reversed PE used a hardware
+execution breakpoint after the calc-chain return to sample finished
+updates, without patching the executable or relaxing the field comparison.
+At index 1643 it read 37,530 and counter 3, matching both other images.
+
+The trace comparison is `.analysis/bullet-control-word/compare-boundary.py`;
+the PE/map pairs and traces are under `build/position-independence/bullet-control-word/`.
+The runs used one draw per three calculations, a 20% quota on one pinned
+CPU, and a 384 MiB memory limit. The replay used the normal VC7.1 Win32
+product; the experimental native runtime has separate evidence.
+
 ### Fresh recording and save
 
 SEM-526 records a new scene 1-1 run through the unmodified retail menus.
