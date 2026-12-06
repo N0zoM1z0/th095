@@ -25384,3 +25384,24 @@ Win32 retained mapped non-resource sections. Native i386 retained
 all 15 audited extents. Retail and all three Win32 builds agreed on
 13 predicate boundaries and 26 render-loop cases. Evidence:
 `.analysis/background-cull-result/`.
+
+### SEM-736 — Name the BGM queue's per-command steps
+
+`QueueCommand @ 0x00439CF0` initializes the step dword at record
+`+0x08`. `ProcessQueues @ 0x00439200` then uses two load schedules.
+The preloaded path loads, resets, fills and plays at steps 0, 2, 5 and 7,
+and retires at 20 or later. The reopen path stops, recreates, reopens,
+fills and plays at 0 through 4, and retires at 7 or later. Only the
+recreate step stalls while the buffer is locked. Both fill paths replace
+the original argument with the repeat flag. Release retries its wait step
+on nonzero results, closes on step 3, and tests exactly 10 for its other
+retirement path; Stop uses exactly 1. The command still owns an integer
+step so it can represent the intervening ticks and the original fallback.
+
+All 27 SoundPlayer units passed, including all eight jump-table entries;
+nine private labels changed without moving their destinations. Both VC7.1
+link orders and Clang Win32 retained mapped non-resource sections. Native
+i386 retained its allocated sections and passed all 15 layout checks.
+Retail and all three Win32 builds agreed on 184 load-step/argument cases
+plus queue, release, stop, fade, pause and unknown-opcode cases. Evidence:
+`.analysis/sound-bgm-command-stages/`.

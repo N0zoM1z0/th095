@@ -778,6 +778,37 @@ SoundPlayerResult SoundPlayer::InitSoundBuffers()
     return ZUN_SUCCESS;
 }
 
+// Every queued command starts at zero. Load chooses its step schedule from
+// preloadMusic and the argument; the reopen schedule can use a path directly.
+enum { BGM_COMMAND_FIRST_STEP = 0 };
+
+enum BgmPreloadedLoadStep
+{
+    BGM_PRELOADED_LOAD_RESET = 2,
+    BGM_PRELOADED_LOAD_FILL = 5,
+    BGM_PRELOADED_LOAD_PLAY = 7,
+    BGM_PRELOADED_LOAD_RETIRE = 20,
+};
+
+enum BgmReopenStep
+{
+    BGM_REOPEN_RECREATE_BUFFERS = 1,
+    BGM_REOPEN_FILE = 2,
+    BGM_REOPEN_FILL = 3,
+    BGM_REOPEN_PLAY = 4,
+    BGM_REOPEN_RETIRE = 7,
+};
+
+enum BgmReleaseStep
+{
+    BGM_RELEASE_POST_QUIT = 1,
+    BGM_RELEASE_WAIT_FOR_THREAD = 2,
+    BGM_RELEASE_CLOSE = 3,
+    BGM_RELEASE_RETIRE = 10,
+};
+
+enum { BGM_STOP_RETIRE = 1 };
+
 // Stock VC7.1 allocates locals through identifier hash chains. These scoped
 // backing names reproduce the target order documented by TH08's var_order
 // annotation without replacing the pinned compiler frontend.
@@ -826,7 +857,7 @@ loop:
         if (g_Supervisor.config.options.preloadMusic)
         {
             utils::DebugPrint("Sound : PreLoad Stage\r\n");
-            if (commandCursor->step == 0)
+            if (commandCursor->step == BGM_COMMAND_FIRST_STEP)
             {
                 this->StopBGM();
                 this->PreloadBGM(commandCursor->argument, commandCursor->path);
@@ -846,13 +877,13 @@ loop:
     case SOUNDPLAYER_COMMAND_LOAD_BGM:
         if (g_Supervisor.config.options.preloadMusic && commandCursor->argument >= 0)
         {
-            if (commandCursor->step == 0)
+            if (commandCursor->step == BGM_COMMAND_FIRST_STEP)
             {
                 utils::DebugPrint("Sound : Load Stage\r\n");
                 if (this->LoadBGM(commandCursor->argument) != ZUN_SUCCESS)
                     goto next_command;
             }
-            else if (commandCursor->step == 2)
+            else if (commandCursor->step == BGM_PRELOADED_LOAD_RESET)
             {
                 utils::DebugPrint("Sound : Reset Stage\r\n");
                 if (this->bgm != NULL)
@@ -861,7 +892,7 @@ loop:
                         goto next_command;
                 }
             }
-            else if (commandCursor->step == 5)
+            else if (commandCursor->step == BGM_PRELOADED_LOAD_FILL)
             {
                 utils::DebugPrint("Sound : Fill Buffer Stage\r\n");
                 preloadBuffer = this->bgm->GetBuffer(0);
@@ -869,12 +900,12 @@ loop:
                 if (FAILED(this->bgm->FillBufferWithSound(preloadBuffer, commandCursor->argument)))
                     goto next_command;
             }
-            else if (commandCursor->step == 7)
+            else if (commandCursor->step == BGM_PRELOADED_LOAD_PLAY)
             {
                 utils::DebugPrint("Sound : Play Stage\r\n");
                 this->bgm->Play(0, DSBPLAY_LOOPING);
             }
-            else if (commandCursor->step >= 20)
+            else if (commandCursor->step >= BGM_PRELOADED_LOAD_RETIRE)
             {
                 goto next_command;
             }
@@ -883,26 +914,26 @@ loop:
         {
             goto next_command;
         }
-        else if (commandCursor->step == 0)
+        else if (commandCursor->step == BGM_COMMAND_FIRST_STEP)
         {
             utils::DebugPrint("Sound : Stop Stage\r\n");
             this->bgm->Stop();
         }
-        else if (commandCursor->step == 1)
+        else if (commandCursor->step == BGM_REOPEN_RECREATE_BUFFERS)
         {
             if (this->bgm->m_bIsLocked)
                 break;
             utils::DebugPrint("Sound : Recreate Stage\r\n");
             this->bgm->InitSoundBuffers();
         }
-        else if (commandCursor->step == 2)
+        else if (commandCursor->step == BGM_REOPEN_FILE)
         {
             utils::DebugPrint("Sound : ReOpen Stage\r\n");
             bgmPath = commandCursor->argument >= 0 ? this->bgmFileNames[commandCursor->argument] : commandCursor->path;
             bgmFormatIndex = this->GetFmtIndexByName(bgmPath);
             this->bgm->GetWaveFile()->Reopen(&this->bgmFmtData[bgmFormatIndex]);
         }
-        else if (commandCursor->step == 3)
+        else if (commandCursor->step == BGM_REOPEN_FILL)
         {
             utils::DebugPrint("Sound : Fill Buffer Stage\r\n");
             reopenedBuffer = this->bgm->GetBuffer(0);
@@ -911,12 +942,12 @@ loop:
             if (FAILED(this->bgm->FillBufferWithSound(reopenedBuffer, commandCursor->argument)))
                 goto next_command;
         }
-        else if (commandCursor->step == 4)
+        else if (commandCursor->step == BGM_REOPEN_PLAY)
         {
             utils::DebugPrint("Sound : Play Stage\r\n");
             this->bgm->Play(0, DSBPLAY_LOOPING);
         }
-        else if (commandCursor->step >= 7)
+        else if (commandCursor->step >= BGM_REOPEN_RETIRE)
         {
             goto next_command;
         }
@@ -925,19 +956,19 @@ loop:
     case SOUNDPLAYER_COMMAND_RELEASE_BGM:
         if (this->bgm == NULL)
             goto next_command;
-        if (commandCursor->step == 0)
+        if (commandCursor->step == BGM_COMMAND_FIRST_STEP)
         {
             utils::DebugPrint("Sound : Stop Stage\r\n");
             this->bgm->Stop();
         }
-        else if (commandCursor->step == 1)
+        else if (commandCursor->step == BGM_RELEASE_POST_QUIT)
         {
             utils::DebugPrint("Sound : Thread Stop Stage\r\n");
             if (this->bgmThreadHandle == NULL)
                 goto next_command;
             PostThreadMessageA(this->bgmThreadId, WM_QUIT, 0, 0);
         }
-        else if (commandCursor->step == 2)
+        else if (commandCursor->step == BGM_RELEASE_WAIT_FOR_THREAD)
         {
             if (WaitForSingleObject(this->bgmThreadHandle, 256))
             {
@@ -950,7 +981,7 @@ loop:
                 this->bgmThreadHandle = NULL;
             }
         }
-        else if (commandCursor->step == 3)
+        else if (commandCursor->step == BGM_RELEASE_CLOSE)
         {
             utils::DebugPrint("Sound : Handle Close Stage\r\n");
             CloseHandle(this->bgmThreadHandle);
@@ -963,7 +994,7 @@ loop:
             }
             this->bgm = NULL;
         }
-        else if (commandCursor->step == 10)
+        else if (commandCursor->step == BGM_RELEASE_RETIRE)
         {
             goto next_command;
         }
@@ -972,12 +1003,12 @@ loop:
     case SOUNDPLAYER_COMMAND_STOP_BGM:
         if (this->bgm == NULL)
             goto next_command;
-        if (commandCursor->step == 0)
+        if (commandCursor->step == BGM_COMMAND_FIRST_STEP)
         {
             utils::DebugPrint("Sound : Stop Stage\r\n");
             this->bgm->Stop();
         }
-        else if (commandCursor->step == 1)
+        else if (commandCursor->step == BGM_STOP_RETIRE)
         {
             goto next_command;
         }
@@ -1154,7 +1185,7 @@ void SoundPlayer::QueueCommand(i32 opcode, i32 argument, char *path)
         this->commandQueue[i].opcode = opcode;
         this->commandQueue[i].argument = argument;
         strcpy(this->commandQueue[i].path, path);
-        this->commandQueue[i].step = 0;
+        this->commandQueue[i].step = BGM_COMMAND_FIRST_STEP;
 
         break;
     }
