@@ -60,9 +60,9 @@ ZunResult FrontEndController::Initialize()
         return ZUN_ERROR;
     }
 
-    this->transitionAnm =
-        g_AnmManager->PreloadAnm(ANM_RESOURCE_SLOT_TITLE_TRANSITION, "title_v.anm");
-    if (this->transitionAnm == NULL)
+    this->versionBadgeAnm =
+        g_AnmManager->PreloadAnm(ANM_RESOURCE_SLOT_TITLE_VERSION, "title_v.anm");
+    if (this->versionBadgeAnm == NULL)
     {
         g_GameErrorContext.Log(
             "\x83\x5e\x83\x43\x83\x67\x83\x8b\x83\x66\x81\x5b\x83\x5e\x82\xaa"
@@ -159,7 +159,7 @@ loadDone:
 void __fastcall ReleaseFrontEndAnms()
 {
     g_AnmManager->ReleaseAnm(ANM_RESOURCE_SLOT_TITLE);
-    g_AnmManager->ReleaseAnm(ANM_RESOURCE_SLOT_TITLE_TRANSITION);
+    g_AnmManager->ReleaseAnm(ANM_RESOURCE_SLOT_TITLE_VERSION);
 }
 
 // FUNCTION: TH095 0x00445980.

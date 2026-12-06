@@ -2306,8 +2306,8 @@ def check_scene_select_front_end_prefix_owner(
     )
     for marker in (
         "ZunTimer stateTimer;", "ZunTimer animationTimer;",
-        "AnmLoaded *transitionAnm;", "ResultScreenReplayCursor secondaryCursor;",
-        "offsetof(FrontEndController, transitionAnm) == 0x04",
+        "AnmLoaded *versionBadgeAnm;", "ResultScreenReplayCursor secondaryCursor;",
+        "offsetof(FrontEndController, versionBadgeAnm) == 0x04",
         "offsetof(FrontEndController, secondaryCursor) == 0xf8",
     ):
         if marker not in owner:
@@ -2407,7 +2407,7 @@ def check_scene_select_cursor_count_owner(
         fail("Scene Select restored its duplicate cursor-count view")
 
 
-def check_front_end_transition_vm_owner(owner_text: str | None = None) -> None:
+def check_front_end_version_badge_owner(owner_text: str | None = None) -> None:
     header = source_without_comments(
         owner_text if owner_text is not None
         else (SRC / "FrontEndController.hpp").read_text(encoding="utf-8")
@@ -2415,10 +2415,10 @@ def check_front_end_transition_vm_owner(owner_text: str | None = None) -> None:
     table = source_without_comments((SRC / "SceneMenuVmIds.hpp").read_text(encoding="utf-8"))
     for marker in (
         "SceneAnmVmIdArray vmIds;", "AnmVmIdStorage previewTextVmIds[3];",
-        "AnmVmIdStorage transitionVm;", "offsetof(FrontEndController, vmIds) == 0xbf4",
+        "AnmVmIdStorage versionBadgeVm;", "offsetof(FrontEndController, vmIds) == 0xbf4",
         "offsetof(FrontEndController, ownedMissionMessageData)",
         "offsetof(FrontEndController, previewTextVmIds) == 0xe94",
-        "offsetof(FrontEndController, transitionVm) == 0x6100",
+        "offsetof(FrontEndController, versionBadgeVm) == 0x6100",
     ):
         if marker not in header:
             fail(f"FrontEnd controller lost menu VM storage: {marker}")
@@ -2430,45 +2430,37 @@ def check_front_end_transition_vm_owner(owner_text: str | None = None) -> None:
     if "struct SceneSelectControllerView" in scene or "SceneAnmVmIdArray vmIds;" in scene:
         fail("SceneSelect.hpp restored the controller overlay")
 
-    for name, markers in (
-        (
-            "FrontEndController.cpp",
-            (
-                "this->transitionVm.SetInterrupt(1);",
-            ),
-        ),
-        (
-            "SceneSelectUpdate.cpp",
-            (
-                "this->transitionVm.SetInterrupt(3);",
-                "this->transitionVm.SetInterrupt(2);",
-            ),
-        ),
-        (
-            "ReplayBrowser.cpp",
-            (
-                "this->transitionVm.SetInterrupt(3);",
-                "this->transitionVm.SetInterrupt(2);",
-            ),
-        ),
-    ):
+    slots = dict(enum_entries(SRC / "AnmResourceSlot.hpp", "AnmResourceSlot", "ANM_RESOURCE_SLOT_"))
+    lifecycle = source_without_comments((SRC / "FrontEndLifecycle.cpp").read_text(encoding="utf-8"))
+    preload = (r'versionBadgeAnm\s*=\s*g_AnmManager->'
+               r'PreloadAnm\(ANM_RESOURCE_SLOT_TITLE_VERSION,\s*"title_v\.anm"\);')
+    if (slots.get("ANM_RESOURCE_SLOT_TITLE_VERSION") != 12 or not re.search(preload, lifecycle) or
+            "ReleaseAnm(ANM_RESOURCE_SLOT_TITLE_VERSION);" not in lifecycle):
+        fail("FrontEnd must acquire and release the version badge in its own preload slot")
+    asset = SRC / "TitleVersionAnm.hpp"
+    explicit_enum(asset, "TitleVersionAnmScript", "TITLE_VERSION_ANM_SCRIPT_", [0])
+    explicit_enum(asset, "TitleVersionAnmInterrupt", "TITLE_VERSION_ANM_", [1, 2, 3])
+    labels = {
+        "TITLE_VERSION_ANM_FADE_OUT": 1,
+        "TITLE_VERSION_ANM_RESTORE_MAIN_MENU": 2,
+        "TITLE_VERSION_ANM_DIM_IN_SUBMENU": 3,
+    }
+    if dict(enum_entries(asset, "TitleVersionAnmInterrupt", "TITLE_VERSION_ANM_")) != labels:
+        fail("title_v.anm version-badge interrupt meanings must retain their file-local IDs")
+    controller = source_without_comments((SRC / "FrontEndController.cpp").read_text(encoding="utf-8"))
+    creation = (r"versionBadgeVm\s*=\s*this->versionBadgeAnm->"
+                r"CreateVm\(TITLE_VERSION_ANM_SCRIPT_BADGE,\s*7\);")
+    if len(re.findall(creation, controller)) != 3:
+        fail("FrontEnd coordinator lost a version-badge creation")
+    if controller.count("versionBadgeVm.SetInterrupt(TITLE_VERSION_ANM_FADE_OUT);") != 2:
+        fail("FrontEnd game and replay handoffs must both fade the version badge")
+    submenus = ("SceneSelectUpdate.cpp", "ReplayBrowser.cpp", "OptionsMenu.cpp",
+                "MusicRoom.cpp", "HelpMenu.cpp")
+    for name in submenus:
         body = source_without_comments((SRC / name).read_text(encoding="utf-8"))
-        for marker in markers:
-            if marker not in body:
-                fail(f"{name} lost a transition-VM producer/consumer: {marker}")
-        if name == "FrontEndController.cpp" and len(re.findall(
-            r"this->transitionVm\s*=\s*[^;]+->CreateVm\(0, 7\);", body
-        )) != 3:
-            fail("FrontEnd coordinator lost one of three transition-VM creations")
-    for name in (
-        "OptionsMenu.cpp",
-        "MusicRoom.cpp",
-        "HelpMenu.cpp",
-    ):
-        body = source_without_comments((SRC / name).read_text(encoding="utf-8"))
-        for interrupt in (3, 2):
-            if f"this->transitionVm.SetInterrupt({interrupt});" not in body:
-                fail(f"{name} lost transition-VM interrupt {interrupt}")
+        calls = re.findall(r"versionBadgeVm\.SetInterrupt\(([^)]+)\);", body)
+        if calls != ["TITLE_VERSION_ANM_DIM_IN_SUBMENU", "TITLE_VERSION_ANM_RESTORE_MAIN_MENU"]:
+            fail(f"{name} must dim the version badge at entry and restore it on return")
 
 
 def check_front_end_requested_state_owner(
@@ -4715,7 +4707,7 @@ def main() -> int:
     check_scene_select_best_shot_record_access()
     check_scene_select_color_interpolation_owner()
     check_scene_select_cursor_count_owner()
-    check_front_end_transition_vm_owner()
+    check_front_end_version_badge_owner()
     check_front_end_requested_state_owner()
     check_front_end_flags_owner()
     check_front_end_scene_queue_owner()

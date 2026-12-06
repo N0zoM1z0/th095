@@ -2,6 +2,7 @@
 #include "AnmManager.hpp"
 #include "ControllerInputSlot.hpp"
 #include "FrontEndController.hpp"
+#include "TitleVersionAnm.hpp"
 #include "ReplayManager.hpp"
 #include "ReplayPlayback.hpp"
 #include "SceneSelect.hpp"
@@ -91,7 +92,7 @@ ChainCallbackResult FrontEndController::UpdateReplayBrowser()
         ReplayBrowserCreateVmAt(this, 0x69);
         this->vmIds.SetInterrupt(0x19, 3);
         this->vmIds.SetInterrupt(0x1a, 3);
-        this->transitionVm.SetInterrupt(3);
+        this->versionBadgeVm.SetInterrupt(TITLE_VERSION_ANM_DIM_IN_SUBMENU);
         this->vmIds.SetInterrupt(0x1b, 3);
         ReplayBrowserCreateVmAt(this, 0x1f);
         ReplayBrowserCreateVmAt(this, 0x47);
@@ -173,7 +174,7 @@ ChainCallbackResult FrontEndController::UpdateReplayBrowser()
             ReplayBrowserCreateVmAt(this, 0x67);
             this->vmIds.SetInterrupt(0x19, 2);
             this->vmIds.SetInterrupt(0x1a, 2);
-            this->transitionVm.SetInterrupt(2);
+            this->versionBadgeVm.SetInterrupt(TITLE_VERSION_ANM_RESTORE_MAIN_MENU);
             this->vmIds.SetInterrupt(0x1b, 2);
         }
 

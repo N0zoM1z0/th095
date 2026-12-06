@@ -785,7 +785,7 @@ class SemanticProtocolGuardTests(unittest.TestCase):
         GUARD.check_scene_select_front_end_prefix_owner()
         owner = (ROOT / "src" / "FrontEndController.hpp").read_text(encoding="utf-8")
         for old, new in (
-            ("AnmLoaded *transitionAnm;", "u8 unknown0004[4];"),
+            ("AnmLoaded *versionBadgeAnm;", "u8 unknown0004[4];"),
             ("ZunTimer stateTimer;", "ResultScreenTimer stateTimer;"),
             ("ZunTimer animationTimer;", "u8 unknown0014[0x0c];"),
             ("ResultScreenReplayCursor secondaryCursor;", "u8 unknown00f8[0xd8];"),
@@ -803,12 +803,12 @@ class SemanticProtocolGuardTests(unittest.TestCase):
                 )
             )
 
-    def test_transition_vm_guard_rejects_anonymous_storage(self) -> None:
-        GUARD.check_front_end_transition_vm_owner()
+    def test_version_badge_guard_rejects_anonymous_storage(self) -> None:
+        GUARD.check_front_end_version_badge_owner()
         owner = (ROOT / "src" / "FrontEndController.hpp").read_text(encoding="utf-8")
         with self.assertRaises(SystemExit):
-            GUARD.check_front_end_transition_vm_owner(
-                owner.replace("AnmVmIdStorage transitionVm;", "u8 unknown6100[4];", 1)
+            GUARD.check_front_end_version_badge_owner(
+                owner.replace("AnmVmIdStorage versionBadgeVm;", "u8 unknown6100[4];", 1)
             )
 
     def test_scene_best_shot_guard_rejects_raw_access(self) -> None:

@@ -1,5 +1,6 @@
 #include "AnmManager.hpp"
 #include "FrontEndController.hpp"
+#include "TitleVersionAnm.hpp"
 #include "SceneSelect.hpp"
 #include "FrontEndGlobals.hpp"
 #include "ReplayPlayback.hpp"
@@ -209,7 +210,7 @@ ChainCallbackResult FrontEndController::Update()
             FrontEndCreateSceneVm(this, 0x67);
             FrontEndCreateSceneVm(this, 0x19);
             FrontEndCreateSceneVm(this, 0x1a);
-            this->transitionVm = this->transitionAnm->CreateVm(0, 7);
+            this->versionBadgeVm = this->versionBadgeAnm->CreateVm(TITLE_VERSION_ANM_SCRIPT_BADGE, 7);
             FrontEndCreateSceneVm(this, 0x1b);
             FrontEndCreateSceneVm(this, 0x64);
             FrontEndCreateSceneVm(this, 0x65);
@@ -222,7 +223,7 @@ ChainCallbackResult FrontEndController::Update()
             FrontEndResetTimer(&this->stateTimer);
             FrontEndCreateSceneVm(this, 0x19);
             FrontEndCreateSceneVm(this, 0x1a);
-            this->transitionVm = this->transitionAnm->CreateVm(0, 7);
+            this->versionBadgeVm = this->versionBadgeAnm->CreateVm(TITLE_VERSION_ANM_SCRIPT_BADGE, 7);
             FrontEndCreateSceneVm(this, 0x1b);
             FrontEndCreateSceneVm(this, 0x64);
             FrontEndCreateSceneVm(this, 0x65);
@@ -237,7 +238,7 @@ ChainCallbackResult FrontEndController::Update()
             this->groupCursor.Set(1);
             FrontEndCreateSceneVm(this, 0x19);
             FrontEndCreateSceneVm(this, 0x1a);
-            this->transitionVm = this->transitionAnm->CreateVm(0, 7);
+            this->versionBadgeVm = this->versionBadgeAnm->CreateVm(TITLE_VERSION_ANM_SCRIPT_BADGE, 7);
             FrontEndCreateSceneVm(this, 0x1b);
             FrontEndCreateSceneVm(this, 0x64);
             FrontEndCreateSceneVm(this, 0x65);
@@ -310,7 +311,7 @@ ChainCallbackResult FrontEndController::Update()
                 g_AnmManager->SetInterrupt(
                     this->vmIds[locals.gameInterruptIndex], 1);
             }
-            this->transitionVm.SetInterrupt(1);
+            this->versionBadgeVm.SetInterrupt(TITLE_VERSION_ANM_FADE_OUT);
             g_Supervisor.requestedSceneState = SUPERVISOR_STATE_PHOTO_GAME;
             if (g_ReplayUsesArchive == REPLAY_PLAYBACK_SOURCE_LOOSE_FILE)
             {
@@ -357,7 +358,7 @@ ChainCallbackResult FrontEndController::Update()
                 g_AnmManager->SetInterrupt(
                     this->vmIds[locals.replayInterruptIndex], 1);
             }
-            this->transitionVm.SetInterrupt(1);
+            this->versionBadgeVm.SetInterrupt(TITLE_VERSION_ANM_FADE_OUT);
             g_Supervisor.requestedSceneState = SUPERVISOR_STATE_START_REPLAY;
             if (g_ReplayUsesArchive == REPLAY_PLAYBACK_SOURCE_LOOSE_FILE)
             {

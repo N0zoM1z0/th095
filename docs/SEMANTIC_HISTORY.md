@@ -24517,3 +24517,23 @@ All 48 units in `Main.cpp` passed strict comparison (17,081 bytes,
 Both normal VC7.1 links and Clang Win32 preserved mapped non-resource
 bytes. A separate runtime witness checked 24 state, position, handle and
 interrupt cases per image. Evidence: `.analysis/loading-anm-scripts/`.
+
+### SEM-696 — Identify the title version badge
+
+Slot 12's `title_v.anm` has one script and one sprite, the `ver1.02a`
+badge. Label 3 fades it to alpha 64 and places it on layer 1.
+Label 2 restores layer 7 and alpha 255. Label 1 fades it out and deletes
+the VM. These labels do not belong to the separate `title.anm` menu.
+
+`FrontEndController::Initialize @ 0x004456F0` stores the asset at `+0x04`.
+`Update @ 0x00445E80` creates the badge VM in all three entry modes and
+stores the handle at `+0x6100`. Scene Select, Replay Browser, Options,
+Music Room and Help each dim the badge on entry and restore it on return.
+The coordinator fades it when handing off to gameplay or replay playback.
+Both source profiles use the same field names and resource-local enums.
+All 311 strict comparisons in the 25-source closure pass (172,961 bytes,
+6,115 relocations and 24 destination-checked private labels). Both normal
+VC7.1 links and Clang retained their mapped non-resource bytes. Each image
+passed six initializer and 48 fade-publisher cases; a separate witness
+executed the shipped badge script through dim, restore and deletion.
+Evidence: `.analysis/title-transition-anm/`.

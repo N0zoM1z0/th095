@@ -1,5 +1,6 @@
 #include "SceneSelect.hpp"
 #include "FrontEndController.hpp"
+#include "TitleVersionAnm.hpp"
 #include "AnmManager.hpp"
 #include "ControllerInputSlot.hpp"
 #include "SupervisorLockSlot.hpp"
@@ -635,7 +636,7 @@ ChainCallbackResult FrontEndController::UpdateSceneSelect()
         SceneSelectCreateVmAt(this, 0x69);
         this->vmIds.SetInterrupt(0x19, 3);
         this->vmIds.SetInterrupt(0x1a, 3);
-        this->transitionVm.SetInterrupt(3);
+        this->versionBadgeVm.SetInterrupt(TITLE_VERSION_ANM_DIM_IN_SUBMENU);
         this->vmIds.SetInterrupt(0x1b, 3);
         SceneSelectCreateVmAt(this, 0x1e);
         SceneSelectCreateVmAt(this, 0x22);
@@ -1075,7 +1076,7 @@ ChainCallbackResult FrontEndController::UpdateSceneSelect()
             SceneSelectCreateVmAt(this, 0x67);
             this->vmIds.SetInterrupt(0x19, 2);
             this->vmIds.SetInterrupt(0x1a, 2);
-            this->transitionVm.SetInterrupt(2);
+            this->versionBadgeVm.SetInterrupt(TITLE_VERSION_ANM_RESTORE_MAIN_MENU);
             this->vmIds.SetInterrupt(0x1b, 2);
             this->vmIds.SetInterrupt(0x1e, 1);
             this->vmIds.SetInterrupt(0x23, 1);

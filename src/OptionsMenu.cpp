@@ -2,6 +2,7 @@
 #include "AnmManager.hpp"
 #include "Controller.hpp"
 #include "FrontEndController.hpp"
+#include "TitleVersionAnm.hpp"
 #include "SceneSelect.hpp"
 #include "Main.hpp"
 #include "SoundPlayer.hpp"
@@ -208,7 +209,7 @@ ChainCallbackResult FrontEndController::UpdateOptionsMenu()
         OptionsCreateInitialVm(this, 0x69);
         this->vmIds.SetInterrupt(0x19, 3);
         this->vmIds.SetInterrupt(0x1a, 3);
-        this->transitionVm.SetInterrupt(3);
+        this->versionBadgeVm.SetInterrupt(TITLE_VERSION_ANM_DIM_IN_SUBMENU);
         this->vmIds.SetInterrupt(0x1b, 3);
         OptionsCreateInitialVm(this, 0x6a);
         for (shallow.initialIndex = 0; shallow.initialIndex < 0x17;
@@ -420,7 +421,7 @@ options_finish:
             OptionsCreateFixedVm(this, 0x67);
             this->vmIds.SetInterrupt(0x19, 2);
             this->vmIds.SetInterrupt(0x1a, 2);
-            this->transitionVm.SetInterrupt(2);
+            this->versionBadgeVm.SetInterrupt(TITLE_VERSION_ANM_RESTORE_MAIN_MENU);
             this->vmIds.SetInterrupt(0x1b, 2);
             for (shallow.teardownIndex = 0;
                  shallow.teardownIndex < 0x17;

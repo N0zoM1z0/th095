@@ -3,6 +3,7 @@
 #include "ControllerInputSlot.hpp"
 #include "Global.hpp"
 #include "FrontEndController.hpp"
+#include "TitleVersionAnm.hpp"
 #include "SceneSelect.hpp"
 #include "SoundPlayer.hpp"
 
@@ -109,7 +110,7 @@ i32 FrontEndController::UpdateMusicRoom()
 
         this->vmIds.SetInterrupt(0x19, 3);
         this->vmIds.SetInterrupt(0x1a, 3);
-        this->transitionVm.SetInterrupt(3);
+        this->versionBadgeVm.SetInterrupt(TITLE_VERSION_ANM_DIM_IN_SUBMENU);
         this->vmIds.SetInterrupt(0x1b, 3);
         this->state = MUSIC_ROOM_STATE_TRACK_LIST_REVEAL;
         FrontEndResetTimer(&this->stateTimer);
@@ -263,7 +264,7 @@ i32 FrontEndController::UpdateMusicRoom()
             this->vmIds.SetInterrupt(0x17, 1);
             this->vmIds.SetInterrupt(0x19, 2);
             this->vmIds.SetInterrupt(0x1a, 2);
-            this->transitionVm.SetInterrupt(2);
+            this->versionBadgeVm.SetInterrupt(TITLE_VERSION_ANM_RESTORE_MAIN_MENU);
             this->vmIds.SetInterrupt(0x1b, 2);
             this->requestedState = FRONT_END_REQUESTED_STATE_MAIN_MENU;
             this->state = MUSIC_ROOM_STATE_INITIALIZE;
