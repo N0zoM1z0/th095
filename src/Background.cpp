@@ -889,7 +889,7 @@ static __forceinline i32 BackgroundStageTimePhase(Background *background)
 static __forceinline void BackgroundDisableStageVmPhase(AnmVm *vm)
 {
     u8 compilerStorage[0x2c];
-    vm->flagsWord &= ~1;
+    vm->visible = false;
 }
 
 i32 Background::RunStageScript()
@@ -1327,8 +1327,7 @@ static __forceinline void BackgroundSetPhotoAreaPhase(
     view->photoAreaActive = 1;
     view->photoAreaPosition = *position;
     view->photoAreaSize = *size;
-    if ((view
-             ->photoAreaVms[0].flagsWord & 1) == 0)
+    if (!view->photoAreaVms[0].visible)
     {
         g_PhotoStage->anm->InitializeVm(
             &view->photoAreaVms[0],

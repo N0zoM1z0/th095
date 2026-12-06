@@ -1210,7 +1210,7 @@ phase-local compiler reservation combined with target-significant scalar
 backing names. Keep `stageTime` as a real value, but obtain it through a
 source-local pointer producer so it lands at target `EBP-0x70`. Case 14 alone
 owns the former `0x2C` gap: pass the real `AnmVm *` into a force-inline helper
-that carries the reservation and clears `flagsWord`; passing `(background,
+that carries the reservation and clears `visible`; passing `(background,
 index)` is four bytes too deep. The semantic interpolation-slot and inner color
 channel indices use the compiler identifiers `colorIndex` and
 `interpolationIndex` respectively; expose readable aliases instead of swapping

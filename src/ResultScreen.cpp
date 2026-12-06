@@ -624,8 +624,7 @@ void ResultScreen::PrepareBestShot()
                  i < ReadResultPhotoLimit(&g_PhotoPlayer->camera);
                  i++)
             {
-                g_PhotoStage->capturedPhotoVms[i].GetVm()->flagsWord |=
-                    ANM_VM_BYPASS_PHOTO_GAME_SUPPRESSION;
+                g_PhotoStage->capturedPhotoVms[i].GetVm()->bypassPhotoGameSuppression = true;
             }
         }
     }

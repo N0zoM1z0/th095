@@ -7,8 +7,8 @@ shares the vocabulary without changing either physical representation.
 
 ## Physical domain and producers
 
-Canonical AnmVm::flagsWord +0x228 contains an unsigned two-bit selector at
-bits 4..5. Initialize @ 0x00401C10 zeros the VM and writes low flags 7,
+`AnmVm::blendMode` is the unsigned two-bit selector at bits 4–5 of the
+VM flag word at `+0x228`. Initialize @ 0x00401C10 zeros the VM and writes low flags 7,
 establishing selector 0. Opcode 66 in ExecuteScript @ 0x0043A600 consumes the
 literal signed argument at instruction +8, ignoring varMask, then retains its
 low two bits. Negative and oversized arguments therefore also produce 0..3.

@@ -2,7 +2,8 @@
 
 Continue on `semantic-th08`. The [Scene Select palette](SEMANTIC_HISTORY.md#sem-713--give-the-scene-palette-all-twelve-groups)
 owns all twelve groups, and its [heading and navigation art](SEMANTIC_HISTORY.md#sem-714--name-the-scene-select-heading-and-navigation-art)
-are named. The [photo-score word](SEMANTIC_HISTORY.md#sem-712--give-the-photo-score-word-one-bitfield-owner)
+are named. Background and ResultScreen now use the [ANM VM flag fields](SEMANTIC_HISTORY.md#sem-715--use-vm-flag-fields-in-background-and-resultscreen)
+directly. The [photo-score word](SEMANTIC_HISTORY.md#sem-712--give-the-photo-score-word-one-bitfield-owner)
 has one representation across the camera, HUD and score file.
 Recent submenu animation findings begin at [SEM-699](SEMANTIC_HISTORY.md#sem-699--name-the-three-title-row-animation-families).
 
@@ -21,8 +22,8 @@ Recent submenu animation findings begin at [SEM-699](SEMANTIC_HISTORY.md#sem-699
   for the equivalent command. Replay affected exact units and transitive
   consumers; do not start with a full cold replay.
 - The current VC7.1 normal PE/map pairs are in
-  `build/position-independence/scene-chrome-anm/{regular,reordered}/`.
-  `.analysis/scene-chrome-anm/verify.sh` uses the local object layers;
+  `build/position-independence/anm-vm-flag-word/{regular,reordered}/`.
+  `.analysis/anm-vm-flag-word/check.py` uses the local object layers;
   a bare `build-whole.py --link-only` does not assemble them. If caches are unavailable,
   build a fresh normal object set under the caps. The Clang PE/map is
   under `build/modern-win32/`. The [native preview](../platform/linux-i386/README.md)
@@ -39,10 +40,11 @@ the initializer nor naming the two live locals moved both homes to their
 target slots. Check the whole `UpdateCharge` body and real factory
 destination before retiring the alias.
 The main ECL, timeline and ANM dispatch domains have retail-table checks,
-including the ECL operand and STD object fallback paths. For the next layout
-slice, check the remaining scalar overlays of the ANM VM flag word. The
-three raw production accesses are in Background and ResultScreen.
-Keep the profile seams distinct from portable-runtime work.
+including the ECL operand and STD object fallback paths. For the next
+resource slice, `.analysis/photo-mask-anm/` identifies the three photo
+mask layers and their scroll directions. The viewfinder interrupt
+inventory there gives a separate route into the camera's charge and
+target transitions. Keep the profile seams distinct from portable-runtime work.
 For future live PI checks,
 `.analysis/bullet-control-word/trace-boundary.py` samples after the calc chain
 when asynchronous sampling catches a partial update.

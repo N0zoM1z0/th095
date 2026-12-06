@@ -1,6 +1,6 @@
 // Actual normal VM producers, physical fields and geometry consumers.
 #include "AnmWireFormat.hpp"
-#include "AnmManager.hpp"
+#include "AnmVmFlagBytes.hpp"
 #include "AsciiManager.hpp"
 #include "ViewportDeviceFixture.h"
 #include <float.h>
@@ -24,10 +24,10 @@ static unsigned int CheckPhysicalFields()
 {
     unsigned int cases = 0;
     AnmVm vm;
-    CHECK(vm.flagsWord == 0 && vm.alignmentX == 0 && vm.alignmentY == 0);
-    vm.flagsWord = 0xffffffff;
+    CHECK(ReadAnmVmFlagWord(vm) == 0 && vm.alignmentX == 0 && vm.alignmentY == 0);
+    WriteAnmVmFlagWord(vm, 0xffffffff);
     vm.Initialize();
-    CHECK(vm.flagsWord == 7 && vm.alignmentX == 0 && vm.alignmentY == 0);
+    CHECK(ReadAnmVmFlagWord(vm) == 7 && vm.alignmentX == 0 && vm.alignmentY == 0);
     cases += 2;
     for (unsigned int bit = 0; bit < 32; ++bit)
     for (unsigned int complement = 0; complement < 2; ++complement)
@@ -35,12 +35,12 @@ static unsigned int CheckPhysicalFields()
     for (unsigned int y = 0; y < 4; ++y)
     {
         const unsigned int seed = complement ? ~(1u << bit) : 1u << bit;
-        vm.flagsWord = seed;
+        WriteAnmVmFlagWord(vm, seed);
         vm.alignmentX = x;
         const unsigned int afterX = (seed & ~0x000c0000u) | (x << 18);
-        CHECK(vm.flagsWord == afterX);
+        CHECK(ReadAnmVmFlagWord(vm) == afterX);
         vm.alignmentY = y;
-        CHECK(vm.flagsWord == ((afterX & ~0x00300000u) | (y << 20)));
+        CHECK(ReadAnmVmFlagWord(vm) == ((afterX & ~0x00300000u) | (y << 20)));
         CHECK(vm.alignmentX == x && vm.alignmentY == y);
         ++cases;
     }
@@ -66,13 +66,13 @@ static unsigned int CheckScriptProducer()
         script[0].shortArgs[0] = arguments[x]; script[0].shortArgs[1] = arguments[y];
         script[0].varMask = masks[mask];
         script[1].opcode = ANM_OP_STATIC; script[1].instructionSize = sizeof(AnmRawInstr);
-        vm.flagsWord = seeds[seed]; vm.scriptDisabled = false;
-        const unsigned int before = vm.flagsWord;
+        WriteAnmVmFlagWord(vm, seeds[seed]); vm.scriptDisabled = false;
+        const unsigned int before = ReadAnmVmFlagWord(vm);
         vm.intVar0 = 2; vm.intVar1 = 1;
         vm.beginningOfScript = vm.currentInstruction = script;
         g_AnmGameSpeed = 0.625f;
         CHECK(AnmManager::ExecuteScript(&vm) == 1 && vm.currentInstruction == NULL);
-        CHECK(vm.flagsWord == ((before & ~0x003c0000u) | ((arguments[x] & 3u) << 18) | ((arguments[y] & 3u) << 20)));
+        CHECK(ReadAnmVmFlagWord(vm) == ((before & ~0x003c0000u) | ((arguments[x] & 3u) << 18) | ((arguments[y] & 3u) << 20)));
         CHECK(g_AnmGameSpeed == 0.625f);
         ++cases;
     }
@@ -88,12 +88,12 @@ static unsigned int CheckAsciiProducers()
     for (unsigned int gui = 0; gui < 2; ++gui)
     for (unsigned int seed = 0; seed < 4; ++seed)
     {
-        g_AsciiManager.largeText.flagsWord = seeds[seed];
-        const unsigned int other = g_AsciiManager.smallText.flagsWord;
+        WriteAnmVmFlagWord(g_AsciiManager.largeText, seeds[seed]);
+        const unsigned int other = ReadAnmVmFlagWord(g_AsciiManager.smallText);
         ResetViewportDeviceCalls(S_OK);
         if (gui) g_AsciiManager.DrawGuiStrings(); else g_AsciiManager.DrawStrings();
-        CHECK(g_AsciiManager.largeText.flagsWord == ((seeds[seed] & ~0x003c0000u) | 0x00140001u));
-        CHECK(g_AsciiManager.smallText.flagsWord == other);
+        CHECK(ReadAnmVmFlagWord(g_AsciiManager.largeText) == ((seeds[seed] & ~0x003c0000u) | 0x00140001u));
+        CHECK(ReadAnmVmFlagWord(g_AsciiManager.smallText) == other);
         CHECK(g_AsciiManager.numStrings == 0 && g_AsciiManager.numGuiStrings == 0);
         ++cases;
     }

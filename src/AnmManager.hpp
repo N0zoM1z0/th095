@@ -164,8 +164,8 @@ struct AnmVmBase
     ZunColor color2;                // +0x224
     union
     {
-        u16 flags;
-        u32 flagsWord;              // +0x228
+        // Initialize() publishes the default low half in one 16-bit store.
+        u16 initialFlags;           // +0x228
         struct
         {
             u32 visible : 1;
@@ -278,7 +278,7 @@ typedef char AnmVmIntVar0At118[(offsetof(AnmVm, intVar0) == 0x118) ? 1 : -1];
 typedef char AnmVmPositionAt148[(offsetof(AnmVm, position) == 0x148) ? 1 : -1];
 typedef char AnmVmMatrix1At160[(offsetof(AnmVm, matrix1) == 0x160) ? 1 : -1];
 typedef char AnmVmColor1At220[(offsetof(AnmVm, color1) == 0x220) ? 1 : -1];
-typedef char AnmVmFlagsAt228[(offsetof(AnmVm, flagsWord) == 0x228) ? 1 : -1];
+typedef char AnmVmFlagsAt228[(offsetof(AnmVm, initialFlags) == 0x228) ? 1 : -1];
 typedef char AnmVmAnmFileAt230[(offsetof(AnmVm, anmFile) == 0x230) ? 1 : -1];
 typedef char AnmVmCurrentInstructionAt240[(offsetof(AnmVm, currentInstruction) == 0x240) ? 1 : -1];
 typedef char AnmVmLoadedSpriteAt244[(offsetof(AnmVm, loadedSprite) == 0x244) ? 1 : -1];

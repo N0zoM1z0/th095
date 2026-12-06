@@ -24952,3 +24952,29 @@ VC7.1 links and Clang retain their mapped non-resource bytes.
 All four images pass twelve entry cases, four group transitions,
 and both dismissal paths. The native rebuild retains the same ELF.
 Evidence: `.analysis/scene-chrome-anm/`.
+
+### SEM-715 — Use VM flag fields in Background and ResultScreen
+
+Three clients no longer need a second 32-bit view of the ANM VM flags at
+`+0x228`. Background opcode 14 clears only `visible` for a negative script
+index; its photo-area setup uses the same bit to decide whether to initialize
+all three mask VMs. ResultScreen sets `bypassPhotoGameSuppression` on the
+numbered capture VMs only if the best shot falls below the current photo limit.
+The ANM update and draw traversals independently consume that bit.
+
+The low-half initialization store remains. `AnmVm::Initialize` clears the
+record and sets the low word to 7 (visible, draw enabled, and rotation dirty).
+Assigning the three underlying fields individually expanded its VC7.1 body
+from 280 to 331 bytes. The layout tests now sample the physical word through
+its object representation instead of relying on the removed member.
+
+Across 59 consumers, 507 strict comparisons pass (293,193 bytes and 9,643
+relocations); 785 generated labels changed spelling with identical offsets
+and destinations. Both VC7.1 link orders retain all mapped non-resource bytes.
+Clang emits a clear of bit 28 before setting it, changing linked addresses.
+Retail, both VC7.1 links, and Clang agree on all 30 stage-VM, five photo-area,
+and 16 best-shot cases. The Win32 alignment and blend fixtures also pass
+with direct byte inspection. The native ELF uses the same clear/set sequence
+as Clang Win32; both native builds pass the 51 cases with the SysV stack ABI
+and retain all fifteen audited storage extents. Evidence:
+`.analysis/anm-vm-flag-word/`.
