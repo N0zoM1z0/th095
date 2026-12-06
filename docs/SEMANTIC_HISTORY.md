@@ -24932,3 +24932,23 @@ Clang retain mapped non-resource bytes. Each of the four Win32 images
 exercised all twelve initial tints and locked/unlocked transitions.
 The native ELF exposes one `0x30`-byte palette and retains the audited
 runtime extents. Evidence: `.analysis/scene-group-palette/`.
+
+### SEM-714 — Name the Scene Select heading and navigation art
+
+Scene Select uses script 30 for its Mission Select title, 32 for LEVEL,
+33 for the special-edition heading (号外), and 34 for the large level
+number. Group 10 keeps LEVEL and shows Ex; group 11 switches to the
+special-edition heading and restarts its numbering. The arrow pair
+(35/36) hides at the group bounds. The Best Shot caption and controls
+hint use 68 and 70. These scripts dismiss with label 1. Script 29
+exists in the asset but no fixed publisher was observed.
+
+Both group directions retain the original deletion, creation and
+sprite-setting order. The source keeps the comparison against
+`SCENE_EXTRA_GROUP + 1`: the equivalent `> SCENE_EXTRA_GROUP` form
+changed the immediate and jump encoding at all three digit publishers.
+Eleven affected units match (21,612 bytes and 817 relocations); both
+VC7.1 links and Clang retain their mapped non-resource bytes.
+All four images pass twelve entry cases, four group transitions,
+and both dismissal paths. The native rebuild retains the same ELF.
+Evidence: `.analysis/scene-chrome-anm/`.

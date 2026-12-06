@@ -1,7 +1,8 @@
 # TH095 reconstruction handoff
 
 Continue on `semantic-th08`. The [Scene Select palette](SEMANTIC_HISTORY.md#sem-713--give-the-scene-palette-all-twelve-groups)
-owns all twelve groups. The [photo-score word](SEMANTIC_HISTORY.md#sem-712--give-the-photo-score-word-one-bitfield-owner)
+owns all twelve groups, and its [heading and navigation art](SEMANTIC_HISTORY.md#sem-714--name-the-scene-select-heading-and-navigation-art)
+are named. The [photo-score word](SEMANTIC_HISTORY.md#sem-712--give-the-photo-score-word-one-bitfield-owner)
 has one representation across the camera, HUD and score file.
 Recent submenu animation findings begin at [SEM-699](SEMANTIC_HISTORY.md#sem-699--name-the-three-title-row-animation-families).
 
@@ -20,8 +21,8 @@ Recent submenu animation findings begin at [SEM-699](SEMANTIC_HISTORY.md#sem-699
   for the equivalent command. Replay affected exact units and transitive
   consumers; do not start with a full cold replay.
 - The current VC7.1 normal PE/map pairs are in
-  `build/position-independence/scene-group-palette/{regular,reordered}/`.
-  `.analysis/scene-group-palette/verify.sh` uses the local object layers;
+  `build/position-independence/scene-chrome-anm/{regular,reordered}/`.
+  `.analysis/scene-chrome-anm/verify.sh` uses the local object layers;
   a bare `build-whole.py --link-only` does not assemble them. If caches are unavailable,
   build a fresh normal object set under the caps. The Clang PE/map is
   under `build/modern-win32/`. The [native preview](../platform/linux-i386/README.md)
@@ -38,12 +39,10 @@ the initializer nor naming the two live locals moved both homes to their
 target slots. Check the whole `UpdateCharge` body and real factory
 destination before retiring the alias.
 The main ECL, timeline and ANM dispatch domains have retail-table checks,
-including the ECL operand and STD object fallback paths. Use the decoded
-`title.anm` inventory in `.analysis/text-ascii-anm/` for the remaining
-submenu-specific scripts. Scene Select still needs the level heading,
-large level number, arrows, and controls hint. The asset crops are in
-`.analysis/scene-detail-anm/`. Keep the profile seams distinct from
-portable-runtime work.
+including the ECL operand and STD object fallback paths. For the next layout
+slice, check the remaining scalar overlays of the ANM VM flag word. The
+three raw production accesses are in Background and ResultScreen.
+Keep the profile seams distinct from portable-runtime work.
 For future live PI checks,
 `.analysis/bullet-control-word/trace-boundary.py` samples after the calc chain
 when asynchronous sampling catches a partial update.
