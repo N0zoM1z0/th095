@@ -71,7 +71,11 @@ consumers. Get live coverage from
   remain private; a supported native backend is still open. With the
   saved no-vsync option clear, the [windowed native startup probe](SEMANTIC_HISTORY.md#native-refresh-retry-before-the-sound-loader-starts)
   now reaches the title after calibration and device restart by handling
-  the unlaunched sound worker's null wait in the private backend.
+  the unlaunched sound worker's null wait in the private backend. One
+  [integrated native probe](SEMANTIC_HISTORY.md#native-refresh-restart-and-screenshots-in-one-run)
+  covers that restart and changing screenshot pixels on the same ELF.
+  Its SDL disk output also matches the archived menu cue and initial
+  title WAV stream; native BGM loops, transitions and MIDI remain open.
 
 ## Retained local inputs
 

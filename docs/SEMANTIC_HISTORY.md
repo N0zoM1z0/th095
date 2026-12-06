@@ -23881,3 +23881,26 @@ non-resource sections, Clang rebuilt the TU and the native relink was
 byte-identical. Retail, both VC7.1 layouts and Clang each passed four stop
 requests, 48 join cases, 32 worker runs, six initialization results and
 four waits for missing sound data. Evidence: `.analysis/sound-worker-stop/`.
+
+### Native refresh restart and screenshots in one run
+
+A private i386 link combined the D3D8 precision/readback changes, the
+null-wait adapter and the screenshot worker's publication gate. With the
+saved no-vsync option clear, it sampled, restarted the graphics device,
+and reached the menu. Home then wrote two complete 640×480 BMPs at cursor
+positions 0 and 1 with different pixels and a cleared worker token each
+time. This verifies the two paths on the same executable rather than
+reusing evidence from separately linked probes. Evidence:
+`.analysis/native-runtime-integration/live.log`.
+
+Two further runs of that same ELF enabled only SFX or only WAV music and
+recorded the borrowed SDL mix through its disk driver. The menu was silent
+with music disabled until Down moved the cursor. The 4,404-sample active
+span then matched archived `se_select00.wav` after stereo duplication,
+22,050-to-44,100 Hz sample repetition and the `-834` hundredths-of-a-dB
+gain produced by SFX volume 80. With SFX disabled and music enabled,
+143,360 consecutive stereo frames matched the raw title track's PCM in
+`thbgm.dat` using the offset from `thbgm.fmt`. This tests the menu cue and
+initial title stream, not BGM loops, transitions, MIDI or a hardware device.
+The live runs stayed below 113 MB of container memory. Evidence:
+`.analysis/native-runtime-integration/{audio-sfx,audio-bgm,cue-waveform,bgm-waveform}.log`.
