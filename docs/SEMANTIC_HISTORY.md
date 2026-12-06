@@ -23535,5 +23535,20 @@ no-vsync, and audio off. Its container peaked at 97,222,656 bytes.
 
 Evidence: `.analysis/native-charge-live/` and
 `build/probes/native-i386-compat/rotation-d3d8-fp/`. The device change is
-still private; demo1/2, loose playback and other native backends were not
-rerun with it. No shared gameplay math or exact-build input changed.
+still private. Only demo0 was repeated in this first batch. No shared
+gameplay math or exact-build input changed.
+
+### Native D3D8 precision through the full attract rotation
+
+The same private i386 ELF (`846b78f396c7891d…`) played all three archive
+demos in order and returned to title after each, wrapping the next demo
+index to zero. All ten sampled gameplay fields, including charge, matched
+the verified retail run at every input index (2,712 / 2,331 / 3,084).
+Final scores were 52,930 / 46,530 / 282,950, with six / five / eight photos.
+Aligned stage-clock differences remained at most one / four / one ticks.
+The run was windowed, no-vsync, and audio off; container peak memory was
+95,825,920 bytes. No compiler replay was needed.
+
+Evidence: `.analysis/native-charge-live/{rotation,compare-rotation}.log` and
+`build/probes/native-i386-compat/rotation-d3d8-full/`. Loose replay and a
+supported native backend remain separate work.
