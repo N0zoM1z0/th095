@@ -1,0 +1,17 @@
+#pragma once
+
+namespace th095
+{
+
+// Numbered saves appear in Result's slot picker and on page zero of Replay Browser.
+enum ReplaySlotCount
+{
+    REPLAY_NUMBERED_SLOT_COUNT = 20,
+    REPLAY_BROWSER_ROWS_PER_PAGE = REPLAY_NUMBERED_SLOT_COUNT,
+    REPLAY_BROWSER_NUMBERED_PAGE = 0,
+    REPLAY_BROWSER_PAGE_COUNT = 4,
+    REPLAY_BROWSER_FIRST_USER_SLOT = REPLAY_NUMBERED_SLOT_COUNT,
+    REPLAY_BROWSER_SLOT_COUNT = REPLAY_BROWSER_PAGE_COUNT * REPLAY_BROWSER_ROWS_PER_PAGE,
+};
+
+} // namespace th095

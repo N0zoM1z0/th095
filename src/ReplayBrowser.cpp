@@ -16,7 +16,7 @@ namespace th095
 {
 
 // Target 0x004BDECC remembers the browser cursor.
-DIFFABLE_STATIC(i32, g_ReplayBrowserSelection);
+i32 g_ReplayBrowserSelection;
 
 static __forceinline void ReplayBrowserCreateVmAt(FrontEndController *view, i32 index)
 {
@@ -64,7 +64,7 @@ ChainCallbackResult FrontEndController::UpdateReplayBrowser()
 
         g_Supervisor.EnterCriticalSectionWrapper(SUPERVISOR_LOCK_FRONT_END_DATA);
         g_Supervisor.criticalSectionLockCounts[SUPERVISOR_LOCK_FRONT_END_DATA]++;
-        for (i = 0; i < 80; i++)
+        for (i = 0; i < REPLAY_BROWSER_SLOT_COUNT; i++)
         {
             if (this->replays[i] != NULL)
             {
@@ -80,9 +80,9 @@ ChainCallbackResult FrontEndController::UpdateReplayBrowser()
 
         FrontEndResetTimer(&this->stateTimer);
         this->groupCursor.Push();
-        this->groupCursor.count = 4;
+        this->groupCursor.count = REPLAY_BROWSER_PAGE_COUNT;
         this->groupCursor.wraps = 1;
-        this->groupCursor.Set(g_ReplayBrowserSelection / 20);
+        this->groupCursor.Set(g_ReplayBrowserSelection / REPLAY_BROWSER_ROWS_PER_PAGE);
         this->state = REPLAY_BROWSER_STATE_BROWSE;
         // The browser clears the shared scene-selection field on entry.
         this->selectedScoreEntryIndex = 0;
@@ -96,9 +96,9 @@ ChainCallbackResult FrontEndController::UpdateReplayBrowser()
         ReplayBrowserCreateVmAt(this, 0x1f);
         ReplayBrowserCreateVmAt(this, 0x47);
 
-        this->secondaryCursor.count = 20;
+        this->secondaryCursor.count = REPLAY_BROWSER_ROWS_PER_PAGE;
         this->secondaryCursor.wraps = 1;
-        this->secondaryCursor.Set(g_ReplayBrowserSelection % 20);
+        this->secondaryCursor.Set(g_ReplayBrowserSelection % REPLAY_BROWSER_ROWS_PER_PAGE);
         g_ReplayBrowserSelection = 0;
 
     case REPLAY_BROWSER_STATE_BROWSE:
@@ -137,7 +137,7 @@ ChainCallbackResult FrontEndController::UpdateReplayBrowser()
 
         if (GetReplayBrowserPressedButtons(TH_BUTTON_MENU_CONFIRM) != 0)
         {
-            replayIndex = this->groupCursor.GetCurrent() * 20 +
+            replayIndex = this->groupCursor.GetCurrent() * REPLAY_BROWSER_ROWS_PER_PAGE +
                           this->secondaryCursor.GetCurrent();
             if (this->replays[replayIndex] == NULL ||
                 this->replays[replayIndex]->activeInputData == NULL)
@@ -213,7 +213,7 @@ void __fastcall LoadReplayBrowserEntries(void *)
     ReplayBrowserLoadLocals locals;
 
     locals.browser = g_ActiveMenuController;
-    for (locals.i = 0; locals.i < 20; locals.i++)
+    for (locals.i = 0; locals.i < REPLAY_NUMBERED_SLOT_COUNT; locals.i++)
     {
         if (locals.browser->requestedState != FRONT_END_REQUESTED_STATE_REPLAY_BROWSER)
         {
@@ -228,14 +228,14 @@ void __fastcall LoadReplayBrowserEntries(void *)
         locals.browser->LoadReplaySlot(locals.i, locals.path);
     }
 
-    locals.slot = 20;
+    locals.slot = REPLAY_BROWSER_FIRST_USER_SLOT;
     _mkdir("replay");
     _chdir("replay");
     locals.findHandle = FindFirstFileA(
         "th95_ud????.rpy", &locals.findData);
     if (locals.findHandle != INVALID_HANDLE_VALUE)
     {
-        while (locals.slot < 80)
+        while (locals.slot < REPLAY_BROWSER_SLOT_COUNT)
         {
             if (locals.browser->requestedState != FRONT_END_REQUESTED_STATE_REPLAY_BROWSER)
             {

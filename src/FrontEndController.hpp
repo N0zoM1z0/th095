@@ -5,6 +5,7 @@
 #include "ControllerButtonMapping.hpp"
 #include "FrontEndGlobals.hpp"
 #include "FrontEndPendingTextureData.hpp"
+#include "ReplaySlots.hpp"
 #include "ResultScreenReplayCursor.hpp"
 #include "SceneData.hpp"
 #include "SceneMenuVmIds.hpp"
@@ -45,7 +46,7 @@ struct FrontEndController
     i32 previewTimer;
     u8 optionsSavedWindowed;
     u8 unknown0ea5[3];
-    ReplayManager *replays[80];
+    ReplayManager *replays[REPLAY_BROWSER_SLOT_COUNT];
     ControllerButtonMapping optionsButtonMapping;
     u8 unknown0ffa[2];
     char *musicCommentFile;

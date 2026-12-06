@@ -23791,3 +23791,27 @@ not explain the opaque enemy-control bits or the trail operands those
 commands write. Leave those fields and selector `0x2752` unresolved.
 The scan covers serialized subroutines, not values computed at runtime.
 Evidence: `.analysis/ecl-selector-assets/audit-final.log`.
+
+### SEM-672 — Share the numbered save and replay-browser slot domain
+
+Result's save picker and Replay Browser's first page both enumerate
+`th95_01.rpy` through `th95_20.rpy`. Browser storage has four 20-row pages.
+The worker appends `th95_ud????.rpy` entries in enumeration order starting
+at slot 20 and stops at 80. Cancellation can interrupt either range. The
+finder-close and directory-change behavior, including the final `../`
+when entry to `replay` fails, is unchanged. Confirmation still uses
+`page * 20 + row` after the 30-tick gate; only a loaded replay publishes
+its path and makes that slot the next remembered selection.
+
+`ReplaySlots.hpp` supplies the shared numbered count and browser grid.
+The two owners still hold different arrays: Result has only numbered
+slots, while the front-end worker and drawing code address the whole grid.
+The result picker, draw loops, reset and destructor use the relevant bound.
+No replay bytes, filenames, cursor homes or worker transitions changed.
+
+The 15-source closure passed all 118 units (94,452 bytes, 4,002 relocations,
+78 destination-checked private labels). Both normal links preserve their
+mapped non-resource sections, and Clang rebuilt the closure. Each of the
+four PE images passed six scan cases, all 20 numbered loads, 80 drawn
+rows and eight gate/confirmation cases. The incremental native relink was
+byte-identical. Evidence: `.analysis/replay-slot-domain/`.

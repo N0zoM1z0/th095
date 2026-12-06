@@ -275,7 +275,7 @@ FrontEndController::~FrontEndController()
     i32 pendingIndex;
 
     g_ResultSaveData->WriteBestShotData();
-    for (replayIndex = 0; replayIndex < 80; replayIndex++)
+    for (replayIndex = 0; replayIndex < REPLAY_BROWSER_SLOT_COUNT; replayIndex++)
     {
         if (this->replays[replayIndex] != NULL)
         {

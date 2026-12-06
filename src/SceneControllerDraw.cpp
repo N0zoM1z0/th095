@@ -170,10 +170,11 @@ ChainCallbackResult FrontEndController::Draw()
 
         g_Supervisor.EnterCriticalSectionWrapper(SUPERVISOR_LOCK_FRONT_END_DATA);
         g_Supervisor.criticalSectionLockCounts[SUPERVISOR_LOCK_FRONT_END_DATA]++;
-        for (i32 replayIndex = FrontEndDrawSnapshot(this->groupCursor.current) * 20;
-             replayIndex < FrontEndDrawSnapshot(this->groupCursor.current) * 20 + 20; replayIndex++)
+        for (i32 replayIndex = FrontEndDrawSnapshot(this->groupCursor.current) * REPLAY_BROWSER_ROWS_PER_PAGE;
+             replayIndex < FrontEndDrawSnapshot(this->groupCursor.current) * REPLAY_BROWSER_ROWS_PER_PAGE + REPLAY_BROWSER_ROWS_PER_PAGE;
+             replayIndex++)
         {
-            if (FrontEndDrawSnapshot(this->secondaryCursor.current) == replayIndex % 20)
+            if (FrontEndDrawSnapshot(this->secondaryCursor.current) == replayIndex % REPLAY_BROWSER_ROWS_PER_PAGE)
             {
                 g_AsciiManager.color.color = 0xffffffff;
             }
@@ -182,7 +183,7 @@ ChainCallbackResult FrontEndController::Draw()
                 g_AsciiManager.color.color = 0xff404040;
             }
 
-            if (FrontEndDrawSnapshot(this->groupCursor.current) == 0)
+            if (FrontEndDrawSnapshot(this->groupCursor.current) == REPLAY_BROWSER_NUMBERED_PAGE)
             {
                 if (this->replays[replayIndex] == NULL || this->replays[replayIndex]->activeInputData == NULL)
                 {

@@ -5,6 +5,7 @@
 #include "Global.hpp"
 #include "AnmVmId.hpp"
 #include "ReplayManager.hpp"
+#include "ReplaySlots.hpp"
 #include "ResultScreenReplayCursor.hpp"
 #include "ScoreData.hpp"
 #include "FrontEndTimer.hpp"
@@ -39,7 +40,7 @@ struct ResultScreen
     ResultScreenSceneLabel sceneLabels[11][10];// +0x46e8
     i32 sceneCounts[11];                       // +0x6cb8
     i32 selectedGroup;                         // +0x6ce4
-    ReplayManager *replays[20];                // +0x6ce8
+    ReplayManager *replays[REPLAY_NUMBERED_SLOT_COUNT]; // +0x6ce8
     u8 unknown6d38[4];
     char replayName[9];                        // +0x6d3c
     u8 unknown6d45[3];

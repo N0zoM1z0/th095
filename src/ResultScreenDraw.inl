@@ -202,7 +202,7 @@ ChainCallbackResult ResultScreen::Draw()
         replayListPosition.x = 144.0f;
         replayListPosition.y = 64.0f;
         replayListPosition.z = 0.0f;
-        for (replayListIndex = 0; replayListIndex < 20; replayListIndex++)
+        for (replayListIndex = 0; replayListIndex < REPLAY_NUMBERED_SLOT_COUNT; replayListIndex++)
         {
             if (this->replayCursor.GetCurrent() == replayListIndex)
             {

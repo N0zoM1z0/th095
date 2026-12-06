@@ -134,7 +134,7 @@ ResultScreen::~ResultScreen()
     g_Chain.Cut(this->calcChain);
     g_Chain.Cut(this->drawChain);
 
-    for (i32 i = 0; i < 20; i++)
+    for (i32 i = 0; i < REPLAY_NUMBERED_SLOT_COUNT; i++)
     {
         if (this->replays[i] != NULL)
         {
@@ -294,7 +294,7 @@ ZunResult ResultScreen::LoadReplays()
 {
     char path[0x100];
 
-    for (i32 i = 0; i < 20; i++)
+    for (i32 i = 0; i < REPLAY_NUMBERED_SLOT_COUNT; i++)
     {
         if (this->replays[i] != NULL)
         {
@@ -959,7 +959,7 @@ ChainCallbackResult ResultScreen::Update()
                 break;
             case RESULT_DEATH_SAVE_REPLAY:
                 this->replayCursor.Push();
-                this->replayCursor.count = 20;
+                this->replayCursor.count = REPLAY_NUMBERED_SLOT_COUNT;
                 this->state = RESULT_SCREEN_REPLAY_SLOT_SELECT;
                 this->LoadReplays();
                 FrontEndResetTimer(&this->stateTimer);
@@ -1009,7 +1009,7 @@ ChainCallbackResult ResultScreen::Update()
             {
             case RESULT_PHOTO_SAVE_REPLAY:
                 this->replayCursor.Push();
-                this->replayCursor.count = 20;
+                this->replayCursor.count = REPLAY_NUMBERED_SLOT_COUNT;
                 this->state = RESULT_SCREEN_REPLAY_SLOT_SELECT;
                 this->LoadReplays();
                 FrontEndResetTimer(&this->stateTimer);
