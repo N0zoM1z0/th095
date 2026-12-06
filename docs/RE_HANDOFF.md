@@ -56,12 +56,14 @@ consumers. Get live coverage from
   work under Clang/Wine; the screenshot CRT callback still needs a typed
   native adapter. The [scratch native i386 link](SEMANTIC_HISTORY.md#scratch-native-i386-attract-mode-rotation)
   completed all three idle-triggered archive demos with the retail results.
-  The strict comparison still finds sub-micro-unit charge differences.
-  Private overlays supply the ANM return and screenshot launch conventions.
-  A [native-recorded tape](SEMANTIC_HISTORY.md#scratch-native-i386-recording-and-retail-playback)
-  also played through results on native and retail; strict camera X/Y
-  parity remains open. Retain the separate Win32 products; the private
-  native probe is not a production backend.
+  Its charge mismatch is now traced to the [D3D8 precision boundary](SEMANTIC_HISTORY.md#native-d3d8-device-precision-and-demo0):
+  the native device left x87 in extended precision. Applying the device's
+  single-precision default in a private adapter made all ten sampled
+  fields bitwise equal throughout demo0. Check demo1/2 and loose replay
+  before extending that result. The ANM result-slot and screenshot CRT
+  overlays remain private. A [native-recorded tape](SEMANTIC_HISTORY.md#scratch-native-i386-recording-and-retail-playback)
+  played through results in the earlier probe; strict camera X/Y parity
+  and a supported native backend remain open.
 
 ## Retained local inputs
 

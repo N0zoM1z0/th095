@@ -23508,3 +23508,32 @@ six initialization, 20 topology/UV and 40 submission checks per image
 with a shared trig fixture. The real RNG/trig path also produced identical
 full trail packets across retail and both VC7.1 links in 12 cases.
 Evidence: `.analysis/anm-radial-fan/`.
+
+### Native D3D8 device precision and demo0
+
+The scratch i386 image, rebuilt for SEM-664, was still byte-identical to
+the previous rotation probe. At demo0 index 119, a hardware breakpoint at
+`PhotoCameraState::UpdateCharge` and its return observed x87 control word
+`0x037F`, charge `0x3F2947AD` at focus 58, and result `0x3F2A68BD` at focus
+59. No game instructions were patched.
+
+The target `GameWindow::InitD3DRendering @ 0x00420E20` uses behavior flags
+`0x40` or `0x20` without `D3DCREATE_FPU_PRESERVE`. An independent D3D8/Wine
+probe created a device from x87 `0x037F` and `0x0F7F`: both became `0x007F`
+without preserve, while both were unchanged with preserve. The earlier
+retail CRT `_PC_53` initialization is a separate step.
+
+A private i386 adapter trial applied that default only on successful
+CreateDevice without preserve. It left startup at `0x037F` but the live
+charge call ran at `0x007F` and returned `0x3F2A68BC`, the retail result.
+An uninstrumented demo0 run then matched all ten sampled gameplay fields
+at all 2,712 indices, including the 535 charge values that previously
+differed. It returned to title with 52,930 points, six photos, and next
+demo index 1. Stage clocks start at retail 29 / native 30; the aligned
+clock difference is at most one tick. The native run was windowed,
+no-vsync, and audio off. Its container peaked at 97,222,656 bytes.
+
+Evidence: `.analysis/native-charge-live/` and
+`build/probes/native-i386-compat/rotation-d3d8-fp/`. The device change is
+still private; demo1/2, loose playback and other native backends were not
+rerun with it. No shared gameplay math or exact-build input changed.
