@@ -24296,6 +24296,13 @@ The build and rotation peaked at about 163 and 193 MiB respectively, each
 in a one-CPU, 20%-quota, no-swap container.
 Evidence: `.analysis/native-current/`.
 
+An incremental i386 link from `04f7ea8` rebuilt the 12 changed or dependent
+game sources and retained all 15 storage extents. It completed demo0
+and matched retail on all 2,712 sampled gameplay indices. Demo1's first
+2,196 indices also matched, but the 330-second per-demo deadline expired
+while the process was still running. This run does not extend the complete
+rotation result to the newer link. Evidence: `.analysis/native-current/front-labels-*.log`.
+
 ### SEM-690 — Name the fixed auxiliary scripts in bullet.anm
 
 The bullet and laser managers both acquire `bullet.anm` in preload slot 6.
