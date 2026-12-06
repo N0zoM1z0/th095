@@ -18,6 +18,7 @@ import tomllib
 
 
 ROOT = Path(__file__).resolve().parents[1]
+FACTORY_RUNTIME = (sys.executable, str(ROOT / "scripts" / "shared_runtime.py"))
 MANIFEST = ROOT / "config" / "match-units.toml"
 TARGET = ROOT / "config" / "target.toml"
 TOOLS_LOCK = ROOT / "config" / "tools.lock.toml"
@@ -227,7 +228,7 @@ def write_report(report: dict[str, object]) -> None:
 
 def wine_path(path: Path) -> str:
     return subprocess.run(
-        ["winepath", "-w", str(path.resolve())],
+        [*FACTORY_RUNTIME, "winepath", "--", "-w", str(path.resolve())],
         cwd=ROOT,
         check=True,
         stdout=subprocess.PIPE,
@@ -284,7 +285,7 @@ def attest_toolchain() -> tuple[Path, Path, dict[str, str]]:
     environment = os.environ.copy()
     environment["WINEDEBUG"] = "-all"
     compiler_banner = subprocess.run(
-        ["wine", str(compiler)],
+        [*FACTORY_RUNTIME, "wine", "--", str(compiler)],
         cwd=ROOT,
         env=environment,
         check=False,
@@ -293,7 +294,7 @@ def attest_toolchain() -> tuple[Path, Path, dict[str, str]]:
         text=True,
     ).stdout
     linker_banner = subprocess.run(
-        ["wine", str(linker)],
+        [*FACTORY_RUNTIME, "wine", "--", str(linker)],
         cwd=ROOT,
         env=environment,
         check=False,
@@ -340,7 +341,7 @@ def compile_all(
             flush=True,
         )
         command = [
-            "wine",
+            *FACTORY_RUNTIME, "wine", "--",
             str(compiler),
             "/nologo",
             "/c",
@@ -474,7 +475,7 @@ def link_all(
         if path.is_file():
             path.unlink()
     command = [
-        "wine",
+        *FACTORY_RUNTIME, "wine", "--",
         str(linker),
         "/NOLOGO",
         *LINK_FLAGS,
