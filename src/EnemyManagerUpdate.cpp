@@ -96,13 +96,7 @@ PhotoEnemy::PhotoEnemy()
     i32 unconsumedConstructorLocals[2];
 }
 
-#if defined(TH095_MATCH_EXACT) || defined(DIFFBUILD)
 #include "EnemyTimelineConstructorEmission.inl"
-#else
-PhotoEnemyTimeline::PhotoEnemyTimeline()
-{
-}
-#endif
 
 #pragma var_order(i, enemy, this)
 PhotoEnemyManager::PhotoEnemyManager()

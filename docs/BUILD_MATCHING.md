@@ -1741,8 +1741,8 @@ All 95 shallow EBP references were already exact.
 
 The closing source puts the compiler phase on the real timeline constructor
 frontend, not in the manager body. `EnemyTimelineConstructorEmission.inl`
-contains that existing VC7.1 phase; the normal constructor has an empty
-body. `PhotoEnemyTimeline` contains its real
+contains the existing VC7.1 phase and is now included in both builds.
+`PhotoEnemyTimeline` contains its real
 `ZunTimer` member, and stock VC7.1 shares one `compilerStorage[0x28]` allocation
 phase while generating the sixteen-member construction loop.  This moves only
 the seven deep homes to their target addresses and leaves the emitted operation

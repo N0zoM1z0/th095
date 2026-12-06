@@ -23,8 +23,8 @@ Recent submenu animation findings begin at [SEM-699](SEMANTIC_HISTORY.md#sem-699
   for the equivalent command. Replay affected exact units and transitive
   consumers; do not start with a full cold replay.
 - The current VC7.1 normal PE/map pairs are in
-  `build/position-independence/player-anm-scripts/{regular,reordered}/`.
-  `.analysis/player-anm-scripts/check.py` uses the local object layers;
+  `build/position-independence/enemy-timeline-shared/{regular,reordered}/`.
+  `.analysis/enemy-timeline-shared/check.py` uses the local object layers;
   a bare `build-whole.py --link-only` does not assemble them. If caches are unavailable,
   build a fresh normal object set under the caps. The Clang PE/map is
   under `build/modern-win32/`. The [native preview](../platform/linux-i386/README.md)
@@ -43,10 +43,10 @@ destination before retiring the alias.
 The main ECL, timeline and ANM dispatch domains have retail-table checks,
 including the ECL operand and STD object fallback paths. The photo mask,
 viewfinder and captured-photo preview labels now have separate names.
-Main uses one DirectInput axis callback. The remaining timeline constructor
-seam has a measured VC7.1 frame difference; consult the existing
-[constructor experiments](BUILD_MATCHING.md#enemy-manager-constructor-timeline-owned-0x28-construction-phase-2026-09-06)
-before trying a different initializer shape.
+The DirectInput axis and enemy timeline constructors no longer select
+bodies by profile. The timeline's [compiler phase](BUILD_MATCHING.md#enemy-manager-constructor-timeline-owned-0x28-construction-phase-2026-09-06)
+remains. The preload lock and CRT worker transport are the two remaining
+behavioral seams; their tests distinguish the exact path from the normal fix.
 For future live PI checks,
 `.analysis/bullet-control-word/trace-boundary.py` samples after the calc chain
 when asynchronous sampling catches a partial update.
@@ -54,9 +54,9 @@ when asynchronous sampling catches a partial update.
 ## Acceptance boundaries
 
 - The authored exact and COFF signature audits are complete; the
-  [semantic audit](SEMANTIC_RECONSTRUCTION.md) is not. The three remaining
-  [profile seams](SOURCE_MAP.md) include runtime fixes and proven emission
-  differences. Do not add selectors or widen `PhotoCameraBulletEmission.inl`.
+  [semantic audit](SEMANTIC_RECONSTRUCTION.md) is not. The two remaining
+  [profile seams](SOURCE_MAP.md) preserve normal runtime fixes separately from
+  retail matching. Do not add selectors or widen `PhotoCameraBulletEmission.inl`.
   Use TH08's closeout commits `0ae248c1` and `14ac8e72` as an audit method,
   not as evidence of TH095 layouts or field meanings.
 - Clang Win32 completed all three [archive demos](SEMANTIC_HISTORY.md#clang-win32-full-attract-mode-rotation).

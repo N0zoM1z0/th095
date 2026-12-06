@@ -25093,3 +25093,20 @@ both VC7.1 link orders and Clang agree on idle initialization, 72 movement
 transitions, 16 aim angles, nine post-capture poses and the six shipped
 scripts used by these clients. Mapped sections and the native ELF are
 unchanged. Evidence: `.analysis/player-anm-scripts/`.
+
+### SEM-722 — Share the enemy timeline constructor
+
+Both builds now include the existing `EnemyTimelineConstructorEmission.inl`.
+`PhotoEnemyManager::PhotoEnemyManager @ 0x00414B90` default-initializes all
+sixteen timeline timers before its body clears the allocation. Their
+instruction pointers are untouched until that clear. The adapter keeps
+the existing VC7.1 stack-allocation phase at the timeline constructor; it
+adds no fields or initialization writes. The empty, synthesized and
+value-initializing controls do not reproduce the retail frame.
+
+The exact and normal EnemyManagerUpdate objects both pass 22 strict units
+(8,215 bytes and 165 relocations). Retail, both rebuilt VC7.1 links, Clang,
+and the before/after native ELF agree before and after the clear: sixteen
+timer initializations, the same 0x26AE30-byte final image and the same
+global publication. The allocation guards and neighboring global remain
+untouched. Evidence: `.analysis/enemy-timeline-shared/`.
