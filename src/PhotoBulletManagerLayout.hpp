@@ -61,20 +61,22 @@ struct PhotoBulletExState
 typedef char PhotoBulletExStateSizeIs2C[
     (sizeof(PhotoBulletExState) == 0x2c) ? 1 : -1];
 
+struct PhotoBulletControlBits
+{
+    u32 unknownBit0 : 1;
+    u32 collidable : 1;
+    u32 unknownBit2 : 1;
+    u32 unknownBit3 : 1;
+    u32 captureDisabled : 1;
+    u32 unknownBits5To31 : 27;
+};
+
+typedef char PhotoBulletControlBitsSizeIs4[
+    (sizeof(PhotoBulletControlBits) == 4) ? 1 : -1];
+
 struct PhotoBullet
 {
-    union
-    {
-        u32 flags;                     // +0x000
-        struct
-        {
-            u32 unknownFlag0 : 1;
-            u32 collidable : 1;
-            u32 unknownFlags2 : 2;
-            u32 captureDisabled : 1;
-            u32 unknownFlags5 : 27;
-        };
-    };
+    PhotoBulletControlBits control;    // +0x000
     AnmVm vm;                          // +0x004
     Float3 position;        // +0x2d0
     Float3 velocity;        // +0x2dc
@@ -97,14 +99,13 @@ struct PhotoBullet
     u16 unknown356;
     PhotoBullet *nextInDrawBucket; // +0x358
     PhotoBullet *nextCaptured;     // +0x35c; temporary photo target list
-    i32 field360;
+    i32 unknown360;                    // Cleared on spawn.
     i32 transformSound;                // +0x364
     i32 transformIndex;                // +0x368
     i32 drawBucketIndex;               // +0x36c
     PhotoBulletTransformRecord transforms[18]; // +0x370
     PhotoBulletExState exStates[7];    // +0x520
-    i8 collisionDisabled;              // +0x654
-    u8 unknown655;
+    u8 unknown654[2];
     i16 bulletType;                    // +0x656
     i16 color;                         // +0x658
     u8 trailingAlignment65A[2];
@@ -127,6 +128,9 @@ struct PhotoBullet
 
 typedef char PhotoBulletSizeIs65C[
     (sizeof(PhotoBullet) == 0x65c) ? 1 : -1];
+typedef char PhotoBulletControlAt0[
+    (offsetof(PhotoBullet, control) == 0 &&
+     offsetof(PhotoBullet, vm) == 4) ? 1 : -1];
 typedef char PhotoBulletPositionAt2D0[
     (offsetof(PhotoBullet, position) == 0x2d0) ? 1 : -1];
 typedef char PhotoBulletCollisionAt30C[

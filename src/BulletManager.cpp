@@ -283,7 +283,7 @@ i32 PhotoBulletManager::SpawnSingleBullet(
     }
 
     locals.bullet->state = PHOTO_BULLET_STATE_ACTIVE;
-    locals.bullet->flags |= 1;
+    locals.bullet->control.unknownBit0 = 1;
     locals.bullet->stateTimer = 0;
     locals.bullet->activeTimer = 0;
     locals.bullet->speed = locals.speed;
@@ -294,11 +294,11 @@ i32 PhotoBulletManager::SpawnSingleBullet(
     locals.bullet->activeTransformFlags = descriptor->transformFlags;
     locals.bullet->color = descriptor->color;
     locals.bullet->bulletType = descriptor->bulletType;
-    locals.bullet->field360 = 0;
-    locals.bullet->flags &= ~0x00000008;
-    locals.bullet->flags &= ~0x00000004;
-    locals.bullet->collidable = 1;
-    locals.bullet->captureDisabled = 0;
+    locals.bullet->unknown360 = 0;
+    locals.bullet->control.unknownBit3 = 0;
+    locals.bullet->control.unknownBit2 = 0;
+    locals.bullet->control.collidable = 1;
+    locals.bullet->control.captureDisabled = 0;
 
     PhotoBulletSpawnVmSetupPhase(this, locals.bullet, descriptor);
     locals.bullet->drawBucketIndex =
@@ -912,7 +912,7 @@ PhotoBullet *PhotoBulletManager::CapturePhotoTargets(
         if (captureBullet->state == PHOTO_BULLET_STATE_INACTIVE ||
             captureBullet->state == PHOTO_BULLET_STATE_DESPAWN_TRANSITION)
             continue;
-        if (captureBullet->captureDisabled != 0)
+        if (captureBullet->control.captureDisabled != 0)
             continue;
 
         captureBulletMinimum =
@@ -983,7 +983,7 @@ i32 PhotoBulletManager::ClearCapturedBullets()
         if (bullet->state == PHOTO_BULLET_STATE_INACTIVE ||
             bullet->state == PHOTO_BULLET_STATE_DESPAWN_TRANSITION)
             continue;
-        if (bullet->captureDisabled != 0)
+        if (bullet->control.captureDisabled != 0)
             continue;
 
         bulletMinimum =
@@ -1255,7 +1255,7 @@ ChainCallbackResult PhotoBulletManager::Update()
             }
 
             bullet->position += bullet->velocity * g_AnmGameSpeed;
-            if (bullet->collidable != 0)
+            if (bullet->control.collidable != 0)
             {
                 if (g_PhotoPlayer->CheckBulletCollision(
                         &bullet->position, &bullet->collisionSize) != 0)

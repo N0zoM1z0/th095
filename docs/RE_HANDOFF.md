@@ -1,10 +1,10 @@
 # TH095 reconstruction handoff
 
-Continue on `semantic-readable`. The latest verified source checkpoint is
-`64adbac` ([SEM-679](SEMANTIC_HISTORY.md#sem-679--keep-the-projectile-capture-link-as-a-pointer)).
-Projectile `+0x35C` is a temporary capture-list pointer, not a TH08 zone
-cooldown. The previous batch gave the two compact enemy control words one
-representation each. Both batches replayed only their actual consumers.
+Continue on `semantic-readable`. [SEM-680](SEMANTIC_HISTORY.md#sem-680--separate-collision-from-capture-in-the-projectile-control-word)
+gives the projectile control word one declaration. Collision and capture use
+separate bits; projectile `+0x654` has no established collision role. The
+10 affected translation units retain their strict matches and both normal
+links retain the mapped non-resource sections.
 
 ## Starting point
 
@@ -20,25 +20,21 @@ representation each. Both batches replayed only their actual consumers.
   and no swap. See [resource limits](RE_WORKFLOW.md#host-resource-limits)
   for the equivalent command. Replay affected exact units and transitive
   consumers; do not start with a full cold replay.
-- Accepted local normal PE/map pairs are in
-  `build/position-independence/bullet-capture-link/{regular,reordered}/`.
-  `.analysis/bullet-capture-link/check.py` assembles the local object layers;
+- The current VC7.1 normal PE/map pairs are in
+  `build/position-independence/bullet-control-word/{regular,reordered}/`.
+  `.analysis/bullet-control-word/check.py` assembles the local object layers;
   a bare `build-whole.py --link-only` does not. If caches are unavailable,
-  build a fresh normal object set under the caps. The current Clang PE/map
-  is under `build/modern-win32/`. The latest private ELF is
+  build a fresh normal object set under the caps. The prior Clang PE/map
+  is under `build/modern-win32/`; the prior private ELF is
   `build/probes/native-i386-compat/bullet-capture-link/th095-probe`.
 
 ## Next slice
 
-Audit the projectile control word at `+0x000`. Spawn writes bits 0–4;
-collision checks consume bit 1 and photo/ECL checks consume bit 4. Try
-one typed owner for both, then replay the actual header fanout. Keep bits
-0, 2 and 3 unnamed by behavior unless another consumer proves it. The
-only direct `+0x654` hit in the current scan is in `Supervisor::OnUpdate`,
-not a projectile access; do not rely on the inherited `collisionDisabled`
-name for those bytes. `.analysis/bullet-control-word/` holds the scan and an
-**incomplete, unverified** trial patch (missing the ECL edits). The trial
-was reversed before handoff; do not apply it wholesale.
+Carry the TH08-style PI checks forward to the current normal VC7.1 pair.
+Reuse the cached objects and established library/initializer checks, then
+exercise a complete retail tape in both layouts with the current maps.
+Keep stage-timer startup offsets separate from the strict gameplay fields
+and investigate mismatches rather than widening tolerances.
 
 ## Acceptance boundaries
 

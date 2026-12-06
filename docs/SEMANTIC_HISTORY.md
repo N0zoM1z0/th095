@@ -24048,3 +24048,28 @@ Clang Win32 rebuilt the same 10 sources. Each of four images passed
 the cursor sentinel, and clearing when a link points outside the capture
 set. All score output bytes agree. The private i386 ELF is byte-identical
 across the change. Evidence: `.analysis/bullet-capture-link/`.
+
+### SEM-680 — Separate collision from capture in the projectile control word
+
+`PhotoBullet::control` at `+0x000` now has one four-byte representation,
+shared by spawn, update, capture and extended ECL. Spawn (`0x00405A30`)
+sets bit 0 first; it later clears bits 3 and 2, enables collision with bit
+1, and clears the capture veto in bit 4. Update (`0x00405120`) tests bit 1
+before calling the player collision check. The capture and clear scans
+(`0x00407820`, `0x00407C90`) reject bit 4 independently of bit 1. The ECL
+redirect and turn callbacks set the veto and disable collision; restore
+reverses both. The fade callback (`0x00413990`) tests bit 4 on live bullets
+with the matching owner tag. Bits 0, 2 and 3 have no established read role.
+The spawn store at `+0x360` stays an unknown field; the obsolete collision
+name at `+0x654` is removed because it has no established projectile client.
+
+All 142 canonical comparisons in the 10 consuming translation units passed
+(100,294 bytes and 2,717 relocations). The normal regular and reversed links
+kept their mapped non-resource sections unchanged from SEM-679. In the
+reversed link the ECL callback table moved from `0x004B4240` to `0x004B5690`
+and the bullet manager slot from `0x004CDF30` to `0x004DC3C4`. All 22 table
+entries reached their expected functions. Retail and both links passed 192
+fade/collision cases with dirty upper bits and mixed owner tags, and the ten
+existing capture/score/clear cases. The targeted fixture substitutes the
+player collision result and ANM execution; the linked code performs the
+actual bit tests. Evidence: `.analysis/bullet-control-word/`.

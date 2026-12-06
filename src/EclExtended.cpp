@@ -242,7 +242,7 @@ void __fastcall FadeOwnedCapturedBullets(
         if (locals.bullet->ownerTag ==
             enemy->activeEclContext->scriptState.extraIntVariables[2])
         {
-            if (locals.bullet->captureDisabled != 0)
+            if (locals.bullet->control.captureDisabled != 0)
             {
                 locals.interpolationMode = ANM_INTERP_LINEAR;
                 locals.vm = &locals.bullet->vm;
@@ -616,8 +616,8 @@ void __fastcall RedirectTaggedBullets(PhotoEnemy *enemy, EclRawInstruction *inst
             memcpy(&index->vm.rotation.z, &originalRotationBits, sizeof(originalRotationBits));
             index->velocity.FromAngleMagnitude(enemy->activeEclContext->scriptState.extraFloatVariables[2],
                 enemy->activeEclContext->scriptState.extraFloatVariables[3]);
-            index->collidable = 0;
-            index->captureDisabled = 1;
+            index->control.collidable = 0;
+            index->control.captureDisabled = 1;
         }
     }
 
@@ -641,8 +641,8 @@ void __fastcall RestoreBulletMotionAndCollision(PhotoEnemy *enemy, EclRawInstruc
         ReinitializeExtendedBullet(index, 0);
         index->vm.pendingInterrupt = PHOTO_BULLET_ANM_INTERRUPT_ACTIVATE;
         index->velocity.FromAngleMagnitude(index->angle, index->speed);
-        index->collidable = 1;
-        index->captureDisabled = 0;
+        index->control.collidable = 1;
+        index->control.captureDisabled = 0;
     }
 
     SetExtendedBackgroundVm0State3();
@@ -673,8 +673,8 @@ void __fastcall TurnTaggedBullets(PhotoEnemy *enemy, EclRawInstruction *instruct
                 enemy->activeEclContext->scriptState.extraFloatVariables[3] > -999.0f
                     ? enemy->activeEclContext->scriptState.extraFloatVariables[3]
                     : index->speed);
-            index->collidable = 0;
-            index->captureDisabled = 1;
+            index->control.collidable = 0;
+            index->control.captureDisabled = 1;
             AnmManager::ExecuteScript(&index->vm);
             FinalizeExtendedBulletAfterExecute(&index->vm, ANM_INTERP_LINEAR);
         }
