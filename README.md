@@ -170,6 +170,14 @@ run. [All three archive demos](docs/SEMANTIC_HISTORY.md#clang-win32-full-attract
 matched retail's sampled gameplay under Wine. This is a separate runtime
 check, not a replacement for VC7.1 exact replay or a native Linux port.
 
+### Experimental native Linux i386 preview
+
+The [native build guide](platform/linux-i386/README.md) shows how to export
+the pinned TH08 compatibility layer and build `build/native-i386/th095`
+from the shared game sources. This preview requires 32-bit SDL/OpenGL
+dependencies and user-supplied game data. It does not change the exact
+comparison path.
+
 ## Test-only no-death launcher
 
 For manual endurance testing of the archived 2026-09-10 reconstructed artifact

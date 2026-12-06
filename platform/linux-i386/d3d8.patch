@@ -1,0 +1,49 @@
+--- d3d8_compat.cpp
++++ d3d8_compat.cpp
+@@ -0,0 +1 @@
++#include <fpu_control.h>
+@@ -190 +190,0 @@
+-        if (backbuffer && (flags & D3DLOCK_READONLY)) ReadBackbuffer();
+@@ -193,0 +194,7 @@
++        if (backbuffer)
++        {
++            // A zero-flags lock may read existing pixels, as TakeScreenshot does.
++            FlushBackbuffer();
++            ReadBackbuffer();
++            if (!(flags & D3DLOCK_READONLY)) lockedPixels = pixels;
++        }
+@@ -197 +204,19 @@
+-    HRESULT UnlockRect() { dirty = true; return S_OK; }
++    HRESULT UnlockRect()
++    {
++        if (!backbuffer)
++        {
++            dirty = true;
++        }
++        else if (!lockedPixels.empty())
++        {
++            // Publish CPU writes before rendering resumes, but don't replay a
++            // frame just because the caller used a read/write-capable lock.
++            if (pixels != lockedPixels)
++            {
++                dirty = true;
++                FlushBackbuffer();
++            }
++            lockedPixels.clear();
++        }
++        return S_OK;
++    }
+@@ -255,0 +281 @@
++    std::vector<BYTE> lockedPixels;
+@@ -936 +962 @@
+-    HRESULT CreateDevice(UINT, D3DDEVTYPE, HWND window, DWORD, D3DPRESENT_PARAMETERS *parameters,
++    HRESULT CreateDevice(UINT, D3DDEVTYPE, HWND window, DWORD behaviorFlags, D3DPRESENT_PARAMETERS *parameters,
+@@ -942,0 +969,8 @@
++        // D3D8 defaults to single precision on the calling thread unless
++        // D3DCREATE_FPU_PRESERVE was requested. Match the Win32 API oracle.
++        const DWORD preserveFpu = 0x00000002;
++        if ((behaviorFlags & preserveFpu) == 0)
++        {
++            fpu_control_t d3dControlWord = _FPU_DEFAULT & ~_FPU_EXTENDED;
++            _FPU_SETCW(d3dControlWord);
++        }

@@ -24811,3 +24811,21 @@ demo-0 breakpoint at index 113 verified script `0x124`, the
 bullet ANM receiver, the player's position address, a nonzero returned
 VM, and x87 control word `0x007F`. Evidence:
 `.analysis/camera-factory-native/`.
+
+### Reproducible native Linux i386 preview
+
+`scripts/build-native-i386.sh` now builds the normal 88-TU game graph
+from the working tree. The platform bindings live outside the game TUs;
+the SDL/OpenGL compatibility source is exported from a pinned MIT-licensed
+TH08 commit and checked before extraction. The adapter patch supplies
+TH095's D3D8 precision and backbuffer lock/readback behavior. The build
+does not read or package game assets.
+
+Clang 18 built all 88 game objects under one CPU at 20% and the 256 MiB
+container limit (peak 125,894,656 bytes). The ELF is executable i386 and
+preserves the 15 audited storage extents. Rebuilding only PhotoCamera
+and relinking gives the same ELF SHA-256. A wrong archive and an
+unknown source argument are rejected. The linked preview writes two
+nonflat BMPs and clears the detached-worker token each time. Evidence:
+`.analysis/native-build-route/`. The full archive-demo rotation is a
+separate runtime check.

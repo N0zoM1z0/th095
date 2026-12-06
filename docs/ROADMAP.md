@@ -19,7 +19,7 @@ whole production graph builds.
 | Semantic reconstruction | **Active, incomplete** | Replace layout-shaped source with evidence-backed types, names, protocols, and canonical owners while preserving exactness and the tagged playable baseline. |
 | Portable runtime foundation | **Component checks and compiler bring-up** | The whole game builds under a modern compiler and passes representative runtime checks behind explicit platform interfaces. |
 | Windows x86-64 game port | **Planned after the portable boundary** | A native 64-bit Windows build meets the playable acceptance criteria below. |
-| Native Linux i386 preview | **Optional stepping stone** | Use the original pointer width only if it materially shortens platform-backend validation. |
+| Native Linux i386 preview | **Experimental build available** | Validate the shared runtime at the original pointer width while developing the maintained native backend. |
 | Linux x86-64 game port | **Planned after the portable boundary** | The maintained Linux product no longer depends on original x86 pointer width or fixed addresses. |
 | Web/WASM game port | **Planned after the portable boundary** | A browser build loads user-supplied game data and meets the applicable playable criteria without bundling copyrighted assets. |
 
@@ -97,7 +97,9 @@ Use the TH08 port as engineering precedent, then validate every behavior
 against TH095. The private i386 builds already exercise SDL2/OpenGL, the
 D3D8 precision boundary, screenshots, and the title WAV loop; the
 [handoff](RE_HANDOFF.md#acceptance-boundaries) points to the evidence.
-They are probes, not a maintained or distributable Linux product.
+The [i386 preview](../platform/linux-i386/README.md) now builds those
+platform bindings from the repository with a pinned external backend. It
+is not a packaged Linux product.
 
 - [ ] Choose and integrate a supported SDL window/input/timing boundary and
   OpenGL profile for the Direct3D 8 fixed-function behavior.

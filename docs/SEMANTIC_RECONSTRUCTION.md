@@ -309,11 +309,11 @@ port needs to separate the loaded pointers from those fields; native i386 does
 not require changing their representation.
 
 TH08 also linked a native i386 game and checked its layout. TH095 has a
-playable Clang Win32 link and a separate scratch i386 link with
-private platform adapters. The native link builds the repository's Main
-and camera bodies without source overlays. The [native rotation](SEMANTIC_HISTORY.md#scratch-native-i386-attract-mode-rotation)
+playable Clang Win32 build and a [reproducible native i386 preview](../platform/linux-i386/README.md).
+The preview builds the game bodies in the repository against a pinned
+external compatibility layer. The earlier [native rotation](SEMANTIC_HISTORY.md#scratch-native-i386-attract-mode-rotation)
 and [recording](SEMANTIC_HISTORY.md#scratch-native-i386-recording-and-retail-playback)
-probes exercise the latter, but it is not a supported native build.
+probes used the private predecessor of that build route.
 
 Append accepted work to `SEMANTIC_HISTORY.md` using:
 

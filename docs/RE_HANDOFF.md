@@ -29,9 +29,10 @@ in [SEM-699 onward](SEMANTIC_HISTORY.md#sem-699--name-the-three-title-row-animat
   `.analysis/camera-factory-native/verify.sh` uses the local object layers;
   a bare `build-whole.py --link-only` does not assemble them. If caches are unavailable,
   build a fresh normal object set under the caps. The Clang PE/map is
-  under `build/modern-win32/`. The latest native focus witness is
-  `build/probes/native-i386-compat/camera-factory-native/th095-probe`; the
-  prior full demo rotation used the `current-source/front-labels-retry` ELF.
+  under `build/modern-win32/`. The [native preview](../platform/linux-i386/README.md)
+  builds `build/native-i386/th095`; build, layout and screenshot logs
+  are in `.analysis/native-build-route/`. The earlier native focus witness
+  is in `.analysis/camera-factory-native/`.
 
 ## Next slice
 
@@ -72,11 +73,9 @@ when asynchronous sampling catches a partial update.
   matches sampled gameplay in all three demos through `04f7ea8`. The two
   native loose-replay windows match
   the sampled ECL 67 displacement and camera fields (clock phase apart).
-  The latest native link no longer replaces either game body. It
-  still uses private platform adapters. Public CI covers portable
-  components, not a whole-game native product.
-  A supported native backend,
-  native preload/track transitions and MIDI remain open; see [ROADMAP.md](ROADMAP.md).
+  The native preview now has a repository build route. Public CI covers
+  portable components, not the new ELF. Native preload/track transitions,
+  MIDI and native packaging remain open; see [ROADMAP.md](ROADMAP.md).
 
 ## Keep intact
 

@@ -13,6 +13,7 @@ authoritative for exact acceptance.
 | Which object/profile does an exact unit use? | `config/match-units.toml` and `scripts/build.py` |
 | Which comparisons are accepted? | `config/matches.csv` |
 | Which source enters the normal reconstructed product? | source profiles in `scripts/build-whole.py` |
+| Which source enters the native i386 preview? | the same game TU list, plus `platform/linux-i386/` bindings and an attested TH08 backend export; see `scripts/build-native-i386.sh` |
 | Which functions are source-present? | `config/implemented.csv` |
 | Which owner classification is accepted? | `config/function-origins.csv` |
 
