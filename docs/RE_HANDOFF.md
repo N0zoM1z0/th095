@@ -1,23 +1,11 @@
 # TH095 reconstruction handoff
 
-Continue on `semantic-th08` after merging PR #3 into `main`.
-[SEM-691](SEMANTIC_HISTORY.md#sem-691--keep-the-ecl-67-trig-result-wide-on-clang-i386)
-corrects the ECL 67 precision difference seen on Clang i386.
-[SEM-692](SEMANTIC_HISTORY.md#sem-692--name-the-photo-score-breakdown-labels)
-names the `photo.anm` score labels.
-[SEM-693](SEMANTIC_HISTORY.md#sem-693--name-frontanm-scripts-and-music-title-variants)
-names the `front.anm` script selections, including the five music title variants.
-[SEM-694](SEMANTIC_HISTORY.md#sem-694--separate-pause-anm-scripts-from-result-vm-slots)
-separates the `pause.anm` scripts from their result-screen VM slots.
-[SEM-695](SEMANTIC_HISTORY.md#sem-695--name-the-loading-animation-scripts-and-exits)
-names the three `nowloading.anm` scripts and the fade and delete paths.
-[SEM-696](SEMANTIC_HISTORY.md#sem-696--identify-the-title-version-badge)
-identifies the separate title version badge and its interrupt labels.
-[SEM-697](SEMANTIC_HISTORY.md#sem-697--name-the-writable-text-rows-and-card-animations)
-names the writable text rows and the card banner/caption scripts.
+Continue on `semantic-th08`.
 [SEM-698](SEMANTIC_HISTORY.md#sem-698--share-the-retail-title-load-dispatch)
-removes the separate normal title-load callback. Both normal layouts now
-use the retail Chain behavior while the title worker is active.
+retired the normal-only title load gate after cold, delayed-worker and
+replay checks. [SEM-699](SEMANTIC_HISTORY.md#sem-699--name-the-three-title-row-animation-families)
+names the three animation families for the six main-menu choices. Earlier
+asset and replay checkpoints are in [Semantic history](SEMANTIC_HISTORY.md).
 
 ## Starting point
 
@@ -34,9 +22,9 @@ use the retail Chain behavior while the title worker is active.
   for the equivalent command. Replay affected exact units and transitive
   consumers; do not start with a full cold replay.
 - The current VC7.1 normal PE/map pairs are in
-  `build/position-independence/title-load-gate-accepted/{regular,reordered}/`.
-  `.analysis/title-load-gate-accepted/verify.sh` uses the local object layers;
-  a bare `build-whole.py --link-only` does not assemble those layers. If caches are unavailable,
+  `build/position-independence/title-menu-rows/{regular,reordered}/`.
+  `.analysis/title-menu-rows/verify.sh` uses the local object layers;
+  a bare `build-whole.py --link-only` does not assemble them. If caches are unavailable,
   build a fresh normal object set under the caps. The Clang PE/map is
   under `build/modern-win32/`; the most recent replayed private ELF is
   `build/probes/native-i386-compat/current-source/front-labels-retry/th095-probe`.
@@ -51,9 +39,9 @@ target slots. Check the whole `UpdateCharge` body and real factory
 destination before retiring the alias.
 The main ECL, timeline and ANM dispatch domains have retail-table checks,
 including the ECL operand and STD object fallback paths. Use the decoded
-`title.anm` inventory in `.analysis/text-ascii-anm/` for the next menu
-resource slice. Keep the remaining profile seams distinct from
-portable-runtime work.
+`title.anm` inventory in `.analysis/text-ascii-anm/` for the shared
+title/logo and paired-background scripts. Keep the remaining profile
+seams distinct from portable-runtime work.
 For future live PI checks,
 `.analysis/bullet-control-word/trace-boundary.py` samples after the calc chain
 when asynchronous sampling catches a partial update.

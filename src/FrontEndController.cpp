@@ -1,6 +1,7 @@
 #include "AnmManager.hpp"
 #include "FrontEndController.hpp"
 #include "TitleVersionAnm.hpp"
+#include "TitleMenuAnm.hpp"
 #include "SceneSelect.hpp"
 #include "FrontEndGlobals.hpp"
 #include "ReplayPlayback.hpp"
@@ -413,66 +414,84 @@ ChainCallbackResult FrontEndController::Update()
 
 void FrontEndController::CloseMainMenu()
 {
-    this->vmIds.SetInterrupt(0, 1);
-    this->vmIds.SetInterrupt(1, 1);
-    this->vmIds.SetInterrupt(2, 1);
-    this->vmIds.SetInterrupt(3, 1);
-    this->vmIds.SetInterrupt(5, 1);
-    this->vmIds.SetInterrupt(6, 1);
-    this->vmIds.SetInterrupt(7, 1);
-    this->vmIds.SetInterrupt(8, 1);
-    this->vmIds.SetInterrupt(9, 1);
-    this->vmIds.SetInterrupt(11, 1);
-    this->vmIds.SetInterrupt(12, 1);
-    this->vmIds.SetInterrupt(13, 1);
-    this->vmIds.SetInterrupt(14, 1);
-    this->vmIds.SetInterrupt(15, 1);
-    this->vmIds.SetInterrupt(17, 1);
+    this->vmIds.SetInterrupt(TITLE_MENU_SCRIPT_START_STREAK, TITLE_MENU_ROW_DISMISS);
+    this->vmIds.SetInterrupt(TITLE_MENU_SCRIPT_REPLAY_STREAK, TITLE_MENU_ROW_DISMISS);
+    this->vmIds.SetInterrupt(TITLE_MENU_SCRIPT_MUSIC_ROOM_STREAK, TITLE_MENU_ROW_DISMISS);
+    this->vmIds.SetInterrupt(TITLE_MENU_SCRIPT_OPTIONS_STREAK, TITLE_MENU_ROW_DISMISS);
+    this->vmIds.SetInterrupt(TITLE_MENU_SCRIPT_QUIT_STREAK, TITLE_MENU_ROW_DISMISS);
+    this->vmIds.SetInterrupt(TITLE_MENU_SCRIPT_START_BRIGHT_TEXT, TITLE_MENU_ROW_DISMISS);
+    this->vmIds.SetInterrupt(TITLE_MENU_SCRIPT_REPLAY_BRIGHT_TEXT, TITLE_MENU_ROW_DISMISS);
+    this->vmIds.SetInterrupt(TITLE_MENU_SCRIPT_MUSIC_ROOM_BRIGHT_TEXT, TITLE_MENU_ROW_DISMISS);
+    this->vmIds.SetInterrupt(TITLE_MENU_SCRIPT_OPTIONS_BRIGHT_TEXT, TITLE_MENU_ROW_DISMISS);
+    this->vmIds.SetInterrupt(TITLE_MENU_SCRIPT_QUIT_BRIGHT_TEXT, TITLE_MENU_ROW_DISMISS);
+    this->vmIds.SetInterrupt(TITLE_MENU_SCRIPT_START_DIM_TEXT, TITLE_MENU_ROW_DISMISS);
+    this->vmIds.SetInterrupt(TITLE_MENU_SCRIPT_REPLAY_DIM_TEXT, TITLE_MENU_ROW_DISMISS);
+    this->vmIds.SetInterrupt(TITLE_MENU_SCRIPT_MUSIC_ROOM_DIM_TEXT, TITLE_MENU_ROW_DISMISS);
+    this->vmIds.SetInterrupt(TITLE_MENU_SCRIPT_OPTIONS_DIM_TEXT, TITLE_MENU_ROW_DISMISS);
+    this->vmIds.SetInterrupt(TITLE_MENU_SCRIPT_QUIT_DIM_TEXT, TITLE_MENU_ROW_DISMISS);
     this->vmIds.SetInterrupt(102, 1);
     this->vmIds.SetInterrupt(103, 1);
-    this->vmIds.SetInterrupt(4, 1);
-    this->vmIds.SetInterrupt(10, 1);
-    this->vmIds.SetInterrupt(16, 1);
+    this->vmIds.SetInterrupt(TITLE_MENU_SCRIPT_HELP_STREAK, TITLE_MENU_ROW_DISMISS);
+    this->vmIds.SetInterrupt(TITLE_MENU_SCRIPT_HELP_BRIGHT_TEXT, TITLE_MENU_ROW_DISMISS);
+    this->vmIds.SetInterrupt(TITLE_MENU_SCRIPT_HELP_DIM_TEXT, TITLE_MENU_ROW_DISMISS);
 }
 
 void FrontEndController::UpdateMainMenuSelection()
 {
     g_AnmManager->SetInterrupt(
-        this->vmIds.values[0], (this->GetSelectedGroup() != TITLE_MENU_SCENE_SELECT) + 2);
+        this->vmIds.values[TITLE_MENU_SCRIPT_START_STREAK],
+        (this->GetSelectedGroup() != TITLE_MENU_SCENE_SELECT) + static_cast<i32>(TITLE_MENU_ROW_SELECT));
     g_AnmManager->SetInterrupt(
-        this->vmIds.values[6], (this->GetSelectedGroup() != TITLE_MENU_SCENE_SELECT) + 2);
+        this->vmIds.values[TITLE_MENU_SCRIPT_START_BRIGHT_TEXT],
+        (this->GetSelectedGroup() != TITLE_MENU_SCENE_SELECT) + static_cast<i32>(TITLE_MENU_ROW_SELECT));
     g_AnmManager->SetInterrupt(
-        this->vmIds.values[1], (this->GetSelectedGroup() != TITLE_MENU_REPLAY) + 2);
+        this->vmIds.values[TITLE_MENU_SCRIPT_REPLAY_STREAK],
+        (this->GetSelectedGroup() != TITLE_MENU_REPLAY) + static_cast<i32>(TITLE_MENU_ROW_SELECT));
     g_AnmManager->SetInterrupt(
-        this->vmIds.values[7], (this->GetSelectedGroup() != TITLE_MENU_REPLAY) + 2);
+        this->vmIds.values[TITLE_MENU_SCRIPT_REPLAY_BRIGHT_TEXT],
+        (this->GetSelectedGroup() != TITLE_MENU_REPLAY) + static_cast<i32>(TITLE_MENU_ROW_SELECT));
     g_AnmManager->SetInterrupt(
-        this->vmIds.values[2], (this->GetSelectedGroup() != TITLE_MENU_MUSIC_ROOM) + 2);
+        this->vmIds.values[TITLE_MENU_SCRIPT_MUSIC_ROOM_STREAK],
+        (this->GetSelectedGroup() != TITLE_MENU_MUSIC_ROOM) + static_cast<i32>(TITLE_MENU_ROW_SELECT));
     g_AnmManager->SetInterrupt(
-        this->vmIds.values[8], (this->GetSelectedGroup() != TITLE_MENU_MUSIC_ROOM) + 2);
+        this->vmIds.values[TITLE_MENU_SCRIPT_MUSIC_ROOM_BRIGHT_TEXT],
+        (this->GetSelectedGroup() != TITLE_MENU_MUSIC_ROOM) + static_cast<i32>(TITLE_MENU_ROW_SELECT));
     g_AnmManager->SetInterrupt(
-        this->vmIds.values[3], (this->GetSelectedGroup() != TITLE_MENU_OPTIONS) + 2);
+        this->vmIds.values[TITLE_MENU_SCRIPT_OPTIONS_STREAK],
+        (this->GetSelectedGroup() != TITLE_MENU_OPTIONS) + static_cast<i32>(TITLE_MENU_ROW_SELECT));
     g_AnmManager->SetInterrupt(
-        this->vmIds.values[9], (this->GetSelectedGroup() != TITLE_MENU_OPTIONS) + 2);
+        this->vmIds.values[TITLE_MENU_SCRIPT_OPTIONS_BRIGHT_TEXT],
+        (this->GetSelectedGroup() != TITLE_MENU_OPTIONS) + static_cast<i32>(TITLE_MENU_ROW_SELECT));
     g_AnmManager->SetInterrupt(
-        this->vmIds.values[4], (this->GetSelectedGroup() != TITLE_MENU_HELP) + 2);
+        this->vmIds.values[TITLE_MENU_SCRIPT_HELP_STREAK],
+        (this->GetSelectedGroup() != TITLE_MENU_HELP) + static_cast<i32>(TITLE_MENU_ROW_SELECT));
     g_AnmManager->SetInterrupt(
-        this->vmIds.values[10], (this->GetSelectedGroup() != TITLE_MENU_HELP) + 2);
+        this->vmIds.values[TITLE_MENU_SCRIPT_HELP_BRIGHT_TEXT],
+        (this->GetSelectedGroup() != TITLE_MENU_HELP) + static_cast<i32>(TITLE_MENU_ROW_SELECT));
     g_AnmManager->SetInterrupt(
-        this->vmIds.values[5], (this->GetSelectedGroup() != TITLE_MENU_EXIT) + 2);
+        this->vmIds.values[TITLE_MENU_SCRIPT_QUIT_STREAK],
+        (this->GetSelectedGroup() != TITLE_MENU_EXIT) + static_cast<i32>(TITLE_MENU_ROW_SELECT));
     g_AnmManager->SetInterrupt(
-        this->vmIds.values[11], (this->GetSelectedGroup() != TITLE_MENU_EXIT) + 2);
+        this->vmIds.values[TITLE_MENU_SCRIPT_QUIT_BRIGHT_TEXT],
+        (this->GetSelectedGroup() != TITLE_MENU_EXIT) + static_cast<i32>(TITLE_MENU_ROW_SELECT));
     g_AnmManager->SetInterrupt(
-        this->vmIds.values[12], (this->GetSelectedGroup() != TITLE_MENU_SCENE_SELECT) + 2);
+        this->vmIds.values[TITLE_MENU_SCRIPT_START_DIM_TEXT],
+        (this->GetSelectedGroup() != TITLE_MENU_SCENE_SELECT) + static_cast<i32>(TITLE_MENU_ROW_SELECT));
     g_AnmManager->SetInterrupt(
-        this->vmIds.values[13], (this->GetSelectedGroup() != TITLE_MENU_REPLAY) + 2);
+        this->vmIds.values[TITLE_MENU_SCRIPT_REPLAY_DIM_TEXT],
+        (this->GetSelectedGroup() != TITLE_MENU_REPLAY) + static_cast<i32>(TITLE_MENU_ROW_SELECT));
     g_AnmManager->SetInterrupt(
-        this->vmIds.values[14], (this->GetSelectedGroup() != TITLE_MENU_MUSIC_ROOM) + 2);
+        this->vmIds.values[TITLE_MENU_SCRIPT_MUSIC_ROOM_DIM_TEXT],
+        (this->GetSelectedGroup() != TITLE_MENU_MUSIC_ROOM) + static_cast<i32>(TITLE_MENU_ROW_SELECT));
     g_AnmManager->SetInterrupt(
-        this->vmIds.values[15], (this->GetSelectedGroup() != TITLE_MENU_OPTIONS) + 2);
+        this->vmIds.values[TITLE_MENU_SCRIPT_OPTIONS_DIM_TEXT],
+        (this->GetSelectedGroup() != TITLE_MENU_OPTIONS) + static_cast<i32>(TITLE_MENU_ROW_SELECT));
     g_AnmManager->SetInterrupt(
-        this->vmIds.values[16], (this->GetSelectedGroup() != TITLE_MENU_HELP) + 2);
+        this->vmIds.values[TITLE_MENU_SCRIPT_HELP_DIM_TEXT],
+        (this->GetSelectedGroup() != TITLE_MENU_HELP) + static_cast<i32>(TITLE_MENU_ROW_SELECT));
     g_AnmManager->SetInterrupt(
-        this->vmIds.values[17], (this->GetSelectedGroup() != TITLE_MENU_EXIT) + 2);
+        this->vmIds.values[TITLE_MENU_SCRIPT_QUIT_DIM_TEXT],
+        (this->GetSelectedGroup() != TITLE_MENU_EXIT) + static_cast<i32>(TITLE_MENU_ROW_SELECT));
 }
 
 ChainCallbackResult FrontEndController::UpdateMainMenu()
@@ -493,24 +512,24 @@ ChainCallbackResult FrontEndController::UpdateMainMenu()
     positions.position.z = 0.0f;                                              \
     this->vmIds[index] =                                                      \
         this->sceneAnm->CreateVmAtScreen(index, &positions.position)
-        CREATE_MAIN_MENU_VM(position0, 0, 130.0f);
-        CREATE_MAIN_MENU_VM(position1, 1, 168.0f);
-        CREATE_MAIN_MENU_VM(position2, 2, 206.0f);
-        CREATE_MAIN_MENU_VM(position3, 3, 244.0f);
-        CREATE_MAIN_MENU_VM(position4, 4, 282.0f);
-        CREATE_MAIN_MENU_VM(position5, 5, 320.0f);
-        CREATE_MAIN_MENU_VM(position12, 12, 130.0f);
-        CREATE_MAIN_MENU_VM(position13, 13, 168.0f);
-        CREATE_MAIN_MENU_VM(position14, 14, 206.0f);
-        CREATE_MAIN_MENU_VM(position15, 15, 244.0f);
-        CREATE_MAIN_MENU_VM(position16, 16, 282.0f);
-        CREATE_MAIN_MENU_VM(position17, 17, 320.0f);
-        CREATE_MAIN_MENU_VM(position6, 6, 130.0f);
-        CREATE_MAIN_MENU_VM(position7, 7, 168.0f);
-        CREATE_MAIN_MENU_VM(position8, 8, 206.0f);
-        CREATE_MAIN_MENU_VM(position9, 9, 244.0f);
-        CREATE_MAIN_MENU_VM(position10, 10, 282.0f);
-        CREATE_MAIN_MENU_VM(position11, 11, 320.0f);
+        CREATE_MAIN_MENU_VM(position0, TITLE_MENU_SCRIPT_START_STREAK, 130.0f);
+        CREATE_MAIN_MENU_VM(position1, TITLE_MENU_SCRIPT_REPLAY_STREAK, 168.0f);
+        CREATE_MAIN_MENU_VM(position2, TITLE_MENU_SCRIPT_MUSIC_ROOM_STREAK, 206.0f);
+        CREATE_MAIN_MENU_VM(position3, TITLE_MENU_SCRIPT_OPTIONS_STREAK, 244.0f);
+        CREATE_MAIN_MENU_VM(position4, TITLE_MENU_SCRIPT_HELP_STREAK, 282.0f);
+        CREATE_MAIN_MENU_VM(position5, TITLE_MENU_SCRIPT_QUIT_STREAK, 320.0f);
+        CREATE_MAIN_MENU_VM(position12, TITLE_MENU_SCRIPT_START_DIM_TEXT, 130.0f);
+        CREATE_MAIN_MENU_VM(position13, TITLE_MENU_SCRIPT_REPLAY_DIM_TEXT, 168.0f);
+        CREATE_MAIN_MENU_VM(position14, TITLE_MENU_SCRIPT_MUSIC_ROOM_DIM_TEXT, 206.0f);
+        CREATE_MAIN_MENU_VM(position15, TITLE_MENU_SCRIPT_OPTIONS_DIM_TEXT, 244.0f);
+        CREATE_MAIN_MENU_VM(position16, TITLE_MENU_SCRIPT_HELP_DIM_TEXT, 282.0f);
+        CREATE_MAIN_MENU_VM(position17, TITLE_MENU_SCRIPT_QUIT_DIM_TEXT, 320.0f);
+        CREATE_MAIN_MENU_VM(position6, TITLE_MENU_SCRIPT_START_BRIGHT_TEXT, 130.0f);
+        CREATE_MAIN_MENU_VM(position7, TITLE_MENU_SCRIPT_REPLAY_BRIGHT_TEXT, 168.0f);
+        CREATE_MAIN_MENU_VM(position8, TITLE_MENU_SCRIPT_MUSIC_ROOM_BRIGHT_TEXT, 206.0f);
+        CREATE_MAIN_MENU_VM(position9, TITLE_MENU_SCRIPT_OPTIONS_BRIGHT_TEXT, 244.0f);
+        CREATE_MAIN_MENU_VM(position10, TITLE_MENU_SCRIPT_HELP_BRIGHT_TEXT, 282.0f);
+        CREATE_MAIN_MENU_VM(position11, TITLE_MENU_SCRIPT_QUIT_BRIGHT_TEXT, 320.0f);
 #undef CREATE_MAIN_MENU_VM
         FrontEndResetTimer(&this->stateTimer);
     }

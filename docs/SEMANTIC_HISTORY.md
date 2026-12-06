@@ -24585,3 +24585,26 @@ agree at all 3,179 indices. The clock starts one tick apart and differs
 by at most one aligned tick. Both normal links rebuilt from the tracked
 source preserve the mapped non-resource bytes of the tested trials.
 Evidence: `.analysis/title-load-gate-{shared,accepted}/`.
+
+### SEM-699 — Name the three title row animation families
+
+The first 18 scripts in `title.anm` form the six main-menu rows.
+Scripts 0–5 share streak sprite 12; 6–11 select the bright captions,
+and 12–17 select their dim counterparts. Label 2 pulses the streak
+and emphasizes the bright caption. Label 3 mutes the streak and shows
+the dim caption. Label 1 dismisses the row. All three families are
+drawn on layer 7.
+
+`UpdateMainMenu @ 0x00446A50` creates streaks, dim captions, then bright
+captions, with six positions repeated across those groups. The ANM
+script index also indexes the returned handle in the controller's table.
+It is not the six-way menu choice. `UpdateMainMenuSelection @ 0x004479E0`
+interleaves streak and bright text requests before updating dim text.
+`CloseMainMenu @ 0x00447750` still dismisses Help last, after two
+separate decoration requests.
+
+All four units in `FrontEndController.cpp` match (7,767 bytes, 245
+relocations and 18 destination-checked private labels). The two
+normal links and Clang retain mapped non-resource bytes. All four
+images pass 18 creation checks, eight selection cases and 20 ordered
+dismissal checks. Evidence: `.analysis/title-menu-rows/`.
