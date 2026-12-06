@@ -23985,3 +23985,15 @@ Clang Win32 rebuilt one TU. Retail, both normal layouts and Clang passed
 19 cases each: missing buffers, cursor boundaries, real disk and memory
 read/reset paths, repeated short loop refills, PCM silence, stop and
 wraparound bookkeeping. Evidence: `.analysis/bgm-refill/`.
+
+### Native title music through the loop splice
+
+The same private i386 ELF was left in the title menu until the disk
+stream wrapped. The `S` input reset the retail attract timer without
+choosing a menu item; directional keys do not reset that timer. The
+SDL disk capture matched all 4,251,648 stereo frames of `th095_00.wav`
+and the next 33,792 frames from its intro offset, with no silence or
+repeated frames inserted at the splice. The offset came from the
+archive's `thbgm.fmt`. The run used the existing 20% CPU quota and
+peaked at 111 MB of container memory. This covers the title's disk-backed
+loop. Evidence: `.analysis/bgm-stream-ring/{live-loop-long,loop-full-window}.log`.

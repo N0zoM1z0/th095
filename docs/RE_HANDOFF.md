@@ -74,14 +74,15 @@ consumers. Get live coverage from
   the unlaunched sound worker's null wait in the private backend. One
   [integrated native probe](SEMANTIC_HISTORY.md#native-refresh-restart-and-screenshots-in-one-run)
   covers that restart and changing screenshot pixels on the same ELF.
-  Its SDL disk output also matches the archived menu cue and initial
-  title WAV stream; native BGM loops, transitions and MIDI remain open.
+  Its SDL disk output matches the archived menu cue and a full title
+  WAV playback through the exact loop splice. Other track transitions,
+  preload playback on native, and MIDI remain open.
 
 ## Retained local inputs
 
 - Current normal PE/map pairs:
-  `build/position-independence/sound-worker-stop/{regular,reordered}/`.
-  `.analysis/sound-worker-stop/check.py` layers changed objects over
+  `build/position-independence/bgm-refill/{regular,reordered}/`.
+  `.analysis/bgm-refill/check.py` layers changed objects over
   the accepted checkpoints. A bare base `build-whole.py --link-only` does
   not apply those layers. If caches are absent, build a fresh normal object
   set under the caps. The current Clang PE/map is in `build/modern-win32/`.
