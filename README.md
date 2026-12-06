@@ -84,8 +84,9 @@ included.
 | Whole-program build | **Verified with VC7.1** | The tagged production graph cold-built into a runnable Windows PE32 executable. Later changes use affected comparisons and link checks. |
 | Windows i386 runtime | **Playable** | A full manual endurance pass and separate normal death, retry, menu, save, and replay tests completed successfully. |
 | Windows i386 link-time position independence | **Verified** | Regular and reversed links pass the [relocation, storage and replay checks](docs/POSITION_INDEPENDENCE.md). |
-| Semantic reconstruction | **Incomplete** | The experimental Clang Win32 build and Wine runtime checks are available. The [handoff](docs/RE_HANDOFF.md) tracks the remaining source and runtime validation. |
-| Windows x86-64, Linux, and Web/WASM game ports | **Planned after semantics** | Modern platform products remain separate from the exact VC7.1 build. |
+| Semantic reconstruction | **Incomplete** | The [handoff](docs/RE_HANDOFF.md) tracks the remaining source and runtime validation. |
+| Native Linux i386 | **Experimental preview** | The repository build runs all three archive demos with matching sampled gameplay. |
+| Windows x86-64, Linux x86-64, and Web/WASM | **Planned** | Modern products remain separate from the exact VC7.1 build. |
 | Whole-executable byte identity | **Not claimed** | Exactness remains governed by the reproducible function/object match ledger. |
 
 The endurance pass describes the tagged Windows i386 baseline. Later
@@ -98,8 +99,9 @@ The frozen playable baseline is tagged `v0.1.0-windows-i386`. The
 [current phase](docs/SEMANTIC_RECONSTRUCTION.md) is semantic reconstruction:
 turning raw offsets, anonymous fields, magic protocol values, and target-facing
 views into evidence-backed C++ while preserving exact bytes and playable
-behavior. It is the key prerequisite for the Windows x86-64, native Linux, and
-Web/WASM game ports tracked in the [roadmap](docs/ROADMAP.md).
+behavior. It supplies the shared source for the ports tracked in the
+[roadmap](docs/ROADMAP.md). The Linux i386 preview already builds at the
+original pointer width while that work continues.
 
 Generated `docs/PROGRESS.md` and `scripts/report-reconstruction-status.py`
 remain the canonical live totals. Mapping, origin, source presence,

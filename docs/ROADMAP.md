@@ -17,7 +17,7 @@ whole production graph builds.
 | VC7.1 Windows i386 reconstruction | **Playable** | Preserve the tagged cold-build, link, exact-unit, and exercised runtime baseline. |
 | Authored exact comparisons | **Complete** | Preserve canonical matches as shared source evolves. |
 | Semantic reconstruction | **Active, incomplete** | Replace layout-shaped source with evidence-backed types, names, protocols, and canonical owners while preserving exactness and the tagged playable baseline. |
-| Portable runtime foundation | **Component checks and compiler bring-up** | The whole game builds under a modern compiler and passes representative runtime checks behind explicit platform interfaces. |
+| Portable runtime foundation | **Proven on two 32-bit builds** | Maintain representative Win32 and Linux runtime checks behind explicit platform interfaces, then close the 64-bit boundary. |
 | Windows x86-64 game port | **Planned after the portable boundary** | A native 64-bit Windows build meets the playable acceptance criteria below. |
 | Native Linux i386 preview | **Experimental build available** | Validate the shared runtime at the original pointer width while developing the maintained native backend. |
 | Linux x86-64 game port | **Planned after the portable boundary** | The maintained Linux product no longer depends on original x86 pointer width or fixed addresses. |
@@ -67,14 +67,13 @@ VC7 comparison, and the playable Windows i386 behavior.
 
 ## Phase 2: portable build boundary
 
-The [semantic index](SEMANTIC_INDEX.md) tracks component checks for shared
-queues, cursor movement, worker handoffs, and ABI layouts. The native tests
-exercise real shared code, including pointers above 4 GB, but do not build or
-run the whole game. The experimental [Clang Win32 build](../README.md#experimental-clang-win32-build)
-links the entire game separately from VC7.1. It passed input and factory
-fixtures and completed all three archive demos under Wine with matching
-sampled gameplay. Public CI runs the native component checks with Clang 18;
-whole-game modern CI and the native platform interfaces remain open.
+The [semantic index](SEMANTIC_INDEX.md) tracks portable component checks for
+queues, cursor movement, worker handoffs, and ABI layouts, including pointers
+above 4 GB. Separately, the [Clang Win32 build](../README.md#experimental-clang-win32-build)
+and [Linux i386 preview](../platform/linux-i386/README.md) build the whole game
+and have completed all three archive demos with matching sampled gameplay.
+Public CI runs the portable component checks with Clang 18; it does not
+build or exercise either full game.
 
 - [x] Run the native component fixtures in a public modern compiler lane.
 - [ ] Add a whole-game modern CI build without changing the pinned VC7.1 comparison path.
@@ -93,16 +92,14 @@ whole-game modern CI and the native platform interfaces remain open.
 
 ## Phase 3: native Linux game port
 
-Use the TH08 port as engineering precedent, then validate every behavior
-against TH095. The private i386 builds already exercise SDL2/OpenGL, the
-D3D8 precision boundary, screenshots, and the title WAV loop; the
-[handoff](RE_HANDOFF.md#acceptance-boundaries) points to the evidence.
-The [i386 preview](../platform/linux-i386/README.md) now builds those
-platform bindings from the repository with a pinned external backend. It
-is not a packaged Linux product.
+Use the TH08 port as engineering precedent, then validate behavior against
+TH095. The [i386 preview](../platform/linux-i386/README.md) builds the shared
+game against SDL2/OpenGL through a pinned TH08 backend. The
+[handoff](RE_HANDOFF.md#runtime-evidence-to-reuse) points to replay and Music
+Room evidence. This is a preview, not a packaged product.
 
-- [ ] Choose and integrate a supported SDL window/input/timing boundary and
-  OpenGL profile for the Direct3D 8 fixed-function behavior.
+- [ ] Turn the preview's SDL window/input/timing bindings and OpenGL
+  fixed-function backend into a maintained platform interface.
 - [ ] Reproduce independent color/alpha texture-stage operations, viewport and
   projection behavior, fog, render-target/backbuffer persistence, texture
   uploads, and screenshot paths.
@@ -113,9 +110,7 @@ is not a packaged Linux product.
 - [ ] Map Win32 file enumeration, working-directory behavior, worker threads,
   critical sections, timers, and keyboard/controller input at the platform
   boundary.
-- [ ] If fixed-address and pointer-width dependencies dominate initial bring-up,
-  land a native Linux i386 preview first. It is a stepping stone, not the end
-  of the 64-bit work.
+- [x] Land a repository-built Linux i386 preview before changing pointer width.
 - [ ] Package only the executable, launcher, project-owned resources, runtime
   instructions, and checksums. CI artifacts must contain no original data.
 
