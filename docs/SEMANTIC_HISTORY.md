@@ -25315,3 +25315,23 @@ non-resource sections; native i386 retained its allocated sections and
 passed the layout check. Retail and all three Win32 builds agreed on slot
 initialization, digit updates, alpha gating, interrupts and draw order.
 Evidence: `.analysis/photo-front-timer-vms/`.
+
+### SEM-732 — Name the shared laser sample grid
+
+Both laser kinds sample at the centers of 12-world-unit segments, beginning
+at 6. A segment is visited only if its far edge is strictly before the
+beam end. The photo query and collision scan test those centers against
+inclusive rectangle bounds. Collision uses the same spacing to trim the
+original beam and build surviving straight fragments; despawn puts a
+removal particle at each visited center. The angle-local nearby query is
+separate.
+
+All 34 strict PhotoEffect units passed, with no net manifest changes.
+Named `const f32` variables grew straight-laser despawn from 309 to 311
+bytes; local macros preserve the float literals. Both VC7.1 links and
+Clang Win32 retained mapped non-resource sections, and the native i386
+ELF was byte-identical. Retail and all three Win32 builds agreed on the
+length boundaries, rotated query, cut placement and capture particles.
+The fixture clears stack scratch: retail only writes X and Y in
+`FromAngleMagnitude`, and despawn does not initialize the step's Z.
+Evidence: `.analysis/photo-laser-sample-grid/`.
