@@ -7,4 +7,3 @@
 1	src/EnemyManagerUpdate.cpp	#if defined(TH095_MATCH_EXACT) || defined(DIFFBUILD)
 1	src/Main.cpp	#ifdef TH095_MATCH_EXACT
 1	src/ReplayScanWorker.cpp	#ifdef TH095_MATCH_EXACT
-1	src/SceneControllerDraw.cpp	#ifdef TH095_MATCH_EXACT

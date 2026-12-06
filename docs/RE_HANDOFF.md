@@ -15,7 +15,9 @@ names the three `nowloading.anm` scripts and the fade and delete paths.
 identifies the separate title version badge and its interrupt labels.
 [SEM-697](SEMANTIC_HISTORY.md#sem-697--name-the-writable-text-rows-and-card-animations)
 names the writable text rows and the card banner/caption scripts.
-Affected exact units and mapped bytes in both VC7.1 normal links are preserved.
+[SEM-698](SEMANTIC_HISTORY.md#sem-698--share-the-retail-title-load-dispatch)
+removes the separate normal title-load callback. Both normal layouts now
+use the retail Chain behavior while the title worker is active.
 
 ## Starting point
 
@@ -32,10 +34,9 @@ Affected exact units and mapped bytes in both VC7.1 normal links are preserved.
   for the equivalent command. Replay affected exact units and transitive
   consumers; do not start with a full cold replay.
 - The current VC7.1 normal PE/map pairs are in
-  `build/position-independence/text-ascii-anm/{regular,reordered}/`.
-  `.analysis/text-ascii-anm/verify.sh` uses the local object layers
-  and routes VC7.1 through the repository's Factory Wine prefix;
-  a bare `build-whole.py --link-only` does not. If caches are unavailable,
+  `build/position-independence/title-load-gate-accepted/{regular,reordered}/`.
+  `.analysis/title-load-gate-accepted/verify.sh` uses the local object layers;
+  a bare `build-whole.py --link-only` does not assemble those layers. If caches are unavailable,
   build a fresh normal object set under the caps. The Clang PE/map is
   under `build/modern-win32/`; the most recent replayed private ELF is
   `build/probes/native-i386-compat/current-source/front-labels-retry/th095-probe`.
@@ -51,8 +52,8 @@ destination before retiring the alias.
 The main ECL, timeline and ANM dispatch domains have retail-table checks,
 including the ECL operand and STD object fallback paths. Use the decoded
 `title.anm` inventory in `.analysis/text-ascii-anm/` for the next menu
-resource slice. Keep the five profile seams distinct from portable-runtime
-work.
+resource slice. Keep the remaining profile seams distinct from
+portable-runtime work.
 For future live PI checks,
 `.analysis/bullet-control-word/trace-boundary.py` samples after the calc chain
 when asynchronous sampling catches a partial update.
@@ -60,7 +61,7 @@ when asynchronous sampling catches a partial update.
 ## Acceptance boundaries
 
 - The authored exact and COFF signature audits are complete; the
-  [semantic audit](SEMANTIC_RECONSTRUCTION.md) is not. The five remaining
+  [semantic audit](SEMANTIC_RECONSTRUCTION.md) is not. The four remaining
   [profile seams](SOURCE_MAP.md) include runtime fixes and proven emission
   differences. Do not add selectors or widen `PhotoCameraBulletEmission.inl`.
   Use TH08's closeout commits `0ae248c1` and `14ac8e72` as an audit method,

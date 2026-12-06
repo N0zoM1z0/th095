@@ -1,33 +1,15 @@
 #include "FrontEndController.hpp"
 #include "SupervisorLockSlot.hpp"
 
-#ifdef TH095_MATCH_EXACT
-// Retail forwards unconditionally. Update breaks the Chain while the worker
-// is active.
-// VC7.1 /Od still emits code for a conditional with a constant-false test.
-#define APPLY_TITLE_LOAD_GATE(controller)
-#else
-// RT-001: while loading is pending, keep the other Chain jobs running without
-// entering Update. A failed load leaves the pending bit set; forward it.
-#define APPLY_TITLE_LOAD_GATE(controller) \
-    if ((controller)->flagBits.titleLoadIncomplete && !(controller)->flagBits.titleLoadFailed) \
-    { \
-        return CHAIN_CALLBACK_RESULT_CONTINUE; \
-    }
-#endif
-
 namespace th095
 {
 
 ChainCallbackResult __fastcall FrontEndController::OnUpdate(void *argument)
 {
-    APPLY_TITLE_LOAD_GATE(static_cast<const FrontEndController *>(argument))
     return static_cast<FrontEndController *>(argument)->Update();
 }
 
 } // namespace th095
-
-#undef APPLY_TITLE_LOAD_GATE
 
 #include "AsciiManager.hpp"
 #include "FrontEndLocalTime.hpp"

@@ -24559,3 +24559,29 @@ Clang kept their mapped non-resource bytes. Each image passes five card
 initialize/finish pairs, 36 scene preview cases, all eight Music Room
 row sequences and 24 result initializer cases. Evidence:
 `.analysis/text-ascii-anm/`.
+
+### SEM-698 — Share the retail title load dispatch
+
+`FrontEndController::OnUpdate @ 0x00445E40` forwards the controller and
+returns its result in both profiles. The normal-only pending flag gate
+is gone. The worker launcher sets the active word before the CRT call;
+LoadThread clears it after publishing the title assets or their failure.
+`Update` forwards failure
+before checking active; while active, it breaks the remaining calc chain
+without dereferencing the title ANMs. Supervisor already services
+preloaded ANMs before the title callback, so the break does not stop that
+service.
+
+All three units in `SceneControllerDraw.cpp` match in both VC7.1 profiles
+(1,889 bytes and 80 relocations). A delayed-worker fixture parks the real
+title worker at its capture wait, runs six calc ticks, then resumes it.
+The retail and both normal layouts agree on the break, publication and
+failure paths, and initialize all three entry modes correctly. Both
+layouts and Clang reach Scene Select from cold startup.
+
+The regular normal trial also completed the retail-recorded scene 1-1
+tape and returned to Replay Browser. All 26 sampled gameplay/input fields
+agree at all 3,179 indices. The clock starts one tick apart and differs
+by at most one aligned tick. Both normal links rebuilt from the tracked
+source preserve the mapped non-resource bytes of the tested trials.
+Evidence: `.analysis/title-load-gate-{shared,accepted}/`.
