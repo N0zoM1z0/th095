@@ -24117,3 +24117,22 @@ Both normal links preserved their mapped bytes; Clang Win32 rebuilt the
 same 22 sources. Retail, both normal links and Clang agreed on 41 opcode-101
 and child-record cases, 36 sprite/capacity cases, and five jump targets.
 Evidence: `.analysis/bullet-transform-program/`.
+
+### SEM-683 — Borrow ECL subroutine location words rather than pointer objects
+
+`PhotoEclManager::Load` (`0x00408CE0`) adds the file base to the used
+32-bit location words at file `+0x08` and `+0x48`. Manager `+0x04` borrows
+the second table as words, rather than treating the file allocation as
+an array of C++ pointers. `InitializeContext` (`0x00408DE0`) converts the
+selected word to an instruction pointer; a negative ID does not write
+the context. The enemy update still seeds only empty timeline cursors.
+This remains an in-place Win32 rebase; the file owns the storage and
+the manager does not allocate a separate native-pointer table.
+
+All 38 exact units in the eight-source closure passed (47,156 bytes and
+1,299 relocations). Both normal links kept their mapped bytes and Clang
+Win32 rebuilt the same eight sources. Retail and both VC7.1 links agreed
+on 28 loader/lifetime cases, including reuse of already-seeded cursors.
+Clang passed success, invalid-version and missing-file cases and four
+signed entry selectors. The native C++03 UBSan wire-layout check passed.
+Evidence: `.analysis/ecl-relocated-locations/`.

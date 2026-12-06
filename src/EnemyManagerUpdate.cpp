@@ -61,11 +61,10 @@ ZunResult PhotoEclManager::Load(char *path)
             reinterpret_cast<u32>(this->eclFile);
     }
 
-    this->subroutineAddresses = reinterpret_cast<EclRawInstruction **>(
-        this->eclFile->subroutineLocations);
+    this->loadedSubroutineLocations = this->eclFile->subroutineLocations;
     for (index = 0; index < this->eclFile->subroutineCount; ++index)
     {
-        reinterpret_cast<u32 *>(this->subroutineAddresses)[index] +=
+        this->loadedSubroutineLocations[index] +=
             reinterpret_cast<u32>(this->eclFile);
     }
     return ZUN_SUCCESS;
@@ -79,7 +78,8 @@ ZunResult PhotoEclManager::InitializeContext(
         return ZUN_SUCCESS;
     }
 
-    context->currentInstr = this->subroutineAddresses[subroutineId];
+    context->currentInstr = reinterpret_cast<EclRawInstruction *>(
+        this->loadedSubroutineLocations[subroutineId]);
     context->time = 0;
     context->secondaryTime = 0;
     context->subId = subroutineId;
