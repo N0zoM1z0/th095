@@ -25242,3 +25242,18 @@ Retail and both normal VC7.1 links agreed on ten boundary cases covering
 both modes, timing, load failure, order, separate badge delivery, and
 actual title and badge script completion. Evidence:
 `.analysis/title-gameplay-dismiss/`.
+
+### SEM-728 — Name the player aim-effect layer and release
+
+`PhotoPlayer::UpdateMainState` (`0x0042F190`) creates `bullet.anm` script
+`0x11F` when aim first needs a handle, then updates its screen position
+while aim is held. The factory starts it on layer 6 and the script also
+sets that layer. On release, the player queues label 1 before clearing
+its handle. The VM itself shrinks for eight script ticks and deletes;
+the player does not take over ANM's node lifetime.
+
+All 22 `PhotoGame.cpp` strict comparisons passed. Both normal VC7.1 link
+orders and Clang Win32 retained their mapped non-resource sections, and
+the native ELF was byte-identical. Retail and both VC7.1 links agreed on
+creation, reuse, position, release and deletion with the shipped script.
+Evidence: `.analysis/player-aim-release/`.

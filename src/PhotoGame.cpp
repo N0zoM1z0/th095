@@ -21,6 +21,10 @@ namespace th095
 
 PhotoPlayer *g_PhotoPlayer; // Retail 0x004C4E70
 
+// The aim-effect script also selects this ANM draw layer when it starts.
+enum { PLAYER_AIM_EFFECT_DRAW_LAYER = 6 };
+enum { PLAYER_AIM_EFFECT_ANM_RELEASE = 1 };
+
 static __forceinline i32 PhotoGameFocusVmIsZero(const AnmVmIdStorage *vm)
 {
     return vm->value == PhotoAnmVmIdValue(0).value;
@@ -428,7 +432,7 @@ i32 PhotoPlayer::UpdateMainState()
         if (PhotoGameFocusVmIsZero(&this->focusVm))
         {
             this->focusVm = g_PhotoBulletManager->bulletAnm->CreateVm(
-                BULLET_ANM_SCRIPT_PLAYER_AIM_EFFECT, 6);
+                BULLET_ANM_SCRIPT_PLAYER_AIM_EFFECT, PLAYER_AIM_EFFECT_DRAW_LAYER);
         }
 
         switch (this->movementState)
@@ -476,7 +480,7 @@ i32 PhotoPlayer::UpdateMainState()
     {
         if (ReadStoredPhotoVmId(&this->focusVm) != 0)
         {
-            g_AnmManager->SetInterrupt(this->focusVm, 1);
+            g_AnmManager->SetInterrupt(this->focusVm, PLAYER_AIM_EFFECT_ANM_RELEASE);
             PhotoGameClearFocusVm(&this->focusVm);
         }
 
