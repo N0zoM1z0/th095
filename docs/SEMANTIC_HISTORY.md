@@ -24908,7 +24908,10 @@ changes, but all four images agree on 72 enemy/self/boss score packets,
 Three SC records round-trip the complete word in retail and both
 VC7.1 codecs. Native i386 rebuilds and retains all 15 audited storage
 extents. The C++03 layout checks on the host and i386 verify every named
-bit and preservation of the upper bits. Evidence:
+bit and preservation of the upper bits. Two native builds playing the
+same loose tape also agreed on the entire first capture packet at replay
+index 356: unnumbered slot 10, 1,440 points from a base of 1,200, and only
+bit 1 set (self photographed). Evidence:
 `.analysis/photo-score-word/canonical/`.
 
 ### SEM-713 — Give the scene palette all twelve groups
