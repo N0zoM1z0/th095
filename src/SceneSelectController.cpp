@@ -1,6 +1,7 @@
 #include "SceneSelect.hpp"
 #include "AnmManager.hpp"
 #include "FrontEndController.hpp"
+#include "TextAnmScript.hpp"
 #include "SupervisorLockSlot.hpp"
 
 namespace th095
@@ -210,21 +211,21 @@ void FrontEndController::BuildScenePreviewText()
 {
     if (this->previewTimer == 0)
     {
-        g_AnmManager->SetInterrupt(PREVIEW_TEXT_VM(0), 1);
-        g_AnmManager->SetInterrupt(PREVIEW_TEXT_VM(1), 1);
-        g_AnmManager->SetInterrupt(PREVIEW_TEXT_VM(2), 1);
+        g_AnmManager->SetInterrupt(PREVIEW_TEXT_VM(0), TEXT_ANM_SCENE_PREVIEW_FADE_OUT);
+        g_AnmManager->SetInterrupt(PREVIEW_TEXT_VM(1), TEXT_ANM_SCENE_PREVIEW_FADE_OUT);
+        g_AnmManager->SetInterrupt(PREVIEW_TEXT_VM(2), TEXT_ANM_SCENE_PREVIEW_FADE_OUT);
     }
     else if (this->previewTimer == 8)
     {
-        BUILD_SCENE_PREVIEW_LINE(0, 0x0b, 0);
+        BUILD_SCENE_PREVIEW_LINE(0, TEXT_ANM_SCRIPT_SCENE_PREVIEW_TOP, 0);
     }
     else if (this->previewTimer == 12)
     {
-        BUILD_SCENE_PREVIEW_LINE(1, 0x0c, 1);
+        BUILD_SCENE_PREVIEW_LINE(1, TEXT_ANM_SCRIPT_SCENE_PREVIEW_MIDDLE, 1);
     }
     else if (this->previewTimer == 16)
     {
-        BUILD_SCENE_PREVIEW_LINE(2, 0x0d, 2);
+        BUILD_SCENE_PREVIEW_LINE(2, TEXT_ANM_SCRIPT_SCENE_PREVIEW_BOTTOM, 2);
     }
 
     this->previewTimer++;

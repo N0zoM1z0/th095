@@ -4,6 +4,7 @@
 #include "Global.hpp"
 #include "FrontEndController.hpp"
 #include "TitleVersionAnm.hpp"
+#include "TextAnmScript.hpp"
 #include "SceneSelect.hpp"
 #include "SoundPlayer.hpp"
 
@@ -163,7 +164,8 @@ i32 FrontEndController::UpdateMusicRoom()
                 this->sceneAnm->CreateVm(trackVmIndex + 0x83, 7);
         for (i32 descriptionVmIndex = 0; descriptionVmIndex < 8; descriptionVmIndex++)
             this->musicVms.descriptions[descriptionVmIndex] =
-                g_Supervisor.textAnm->CreateVm(descriptionVmIndex + 1, 7);
+                g_Supervisor.textAnm->CreateVm(
+                    descriptionVmIndex + TEXT_ANM_SCRIPT_MUSIC_DESCRIPTION_FIRST, 7);
         this->musicTrackCount = musicComment.trackCount;
         this->groupCursor.count = musicComment.trackCount;
         this->groupCursor.Set(0);
@@ -210,7 +212,7 @@ i32 FrontEndController::UpdateMusicRoom()
                     SceneWriteText(
                         g_AnmManager, descriptionVm, 0x00dfdfff, 0,
                         this->musicTrackDescriptions[this->groupCursor.GetCurrent()][descriptionLine]);
-                    descriptionVm->pendingInterrupt = 2;
+                    descriptionVm->pendingInterrupt = TEXT_ANM_MUSIC_DESCRIPTION_REVEAL;
                 }
             }
         }
@@ -237,7 +239,7 @@ i32 FrontEndController::UpdateMusicRoom()
             {
                 AnmVm *descriptionVm =
                     this->musicVms.descriptions[descriptionIndex].GetVm();
-                descriptionVm->pendingInterrupt = 3;
+                descriptionVm->pendingInterrupt = TEXT_ANM_MUSIC_DESCRIPTION_HIDE;
             }
             FrontEndResetTimer(&this->stateTimer);
             g_Supervisor.LoadMusic(0, this->musicTrackPaths[this->groupCursor.GetCurrent()]);
@@ -255,7 +257,7 @@ i32 FrontEndController::UpdateMusicRoom()
             for (i32 trackIndex = 0; trackIndex < this->musicTrackCount; trackIndex++)
                 this->musicVms.tracks[trackIndex].SetInterrupt(1);
             for (i32 descriptionIndex = 0; descriptionIndex < 8; descriptionIndex++)
-                this->musicVms.descriptions[descriptionIndex].SetInterrupt(1);
+                this->musicVms.descriptions[descriptionIndex].SetInterrupt(TEXT_ANM_MUSIC_DESCRIPTION_FADE_OUT);
             g_SoundPlayer.PlaySoundByIdx(SOUND_BACK, 0);
             this->vmIds.SetInterrupt(0x68, 1);
             this->vmIds.SetInterrupt(0x69, 1);

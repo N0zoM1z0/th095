@@ -1,6 +1,7 @@
 #include "SceneSelect.hpp"
 #include "FrontEndController.hpp"
 #include "TitleVersionAnm.hpp"
+#include "TextAnmScript.hpp"
 #include "AnmManager.hpp"
 #include "ControllerInputSlot.hpp"
 #include "SupervisorLockSlot.hpp"
@@ -1116,9 +1117,9 @@ ChainCallbackResult FrontEndController::UpdateSceneSelect()
             this->vmIds.SetInterrupt(0x62, 1);
             this->vmIds.SetInterrupt(0x63, 1);
             this->vmIds.SetInterrupt(0x48, 1);
-            g_AnmManager->SetInterrupt(this->previewTextVmIds[0], 1);
-            g_AnmManager->SetInterrupt(this->previewTextVmIds[1], 1);
-            g_AnmManager->SetInterrupt(this->previewTextVmIds[2], 1);
+            g_AnmManager->SetInterrupt(this->previewTextVmIds[0], TEXT_ANM_SCENE_PREVIEW_FADE_OUT);
+            g_AnmManager->SetInterrupt(this->previewTextVmIds[1], TEXT_ANM_SCENE_PREVIEW_FADE_OUT);
+            g_AnmManager->SetInterrupt(this->previewTextVmIds[2], TEXT_ANM_SCENE_PREVIEW_FADE_OUT);
             this->vmIds.SetInterrupt(0x82, 1);
             SceneSelectClearPreviewVmPhase(this);
             return CHAIN_CALLBACK_RESULT_CONTINUE;

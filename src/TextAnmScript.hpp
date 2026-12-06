@@ -1,0 +1,27 @@
+#pragma once
+
+namespace th095
+{
+
+// Script indices in Supervisor's text.anm, not destination VM slots.
+enum TextAnmScript
+{
+    TEXT_ANM_SCRIPT_MUSIC_DESCRIPTION_FIRST = 1, // Eight consecutive rows.
+    TEXT_ANM_SCRIPT_REPLAY_LABEL_TOP = 9,
+    TEXT_ANM_SCRIPT_REPLAY_LABEL_BOTTOM = 10,
+    TEXT_ANM_SCRIPT_SCENE_PREVIEW_TOP = 11,
+    TEXT_ANM_SCRIPT_SCENE_PREVIEW_MIDDLE = 12,
+    TEXT_ANM_SCRIPT_SCENE_PREVIEW_BOTTOM = 13,
+    TEXT_ANM_SCRIPT_CARD_CAPTION = 30,
+};
+
+enum TextAnmInterrupt
+{
+    TEXT_ANM_CARD_CAPTION_FINISH = 1,
+    TEXT_ANM_SCENE_PREVIEW_FADE_OUT = 1,
+    TEXT_ANM_MUSIC_DESCRIPTION_FADE_OUT = 1,
+    TEXT_ANM_MUSIC_DESCRIPTION_REVEAL = 2,
+    TEXT_ANM_MUSIC_DESCRIPTION_HIDE = 3,
+};
+
+} // namespace th095

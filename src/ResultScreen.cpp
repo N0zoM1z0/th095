@@ -1,5 +1,6 @@
 #include "ResultScreen.hpp"
 #include "ResultScreenAnm.hpp"
+#include "TextAnmScript.hpp"
 #include "FileOpenSource.hpp"
 #include "AnmResourceSlot.hpp"
 #include "ResultScreenState.hpp"
@@ -418,8 +419,10 @@ static __forceinline void InitializeReplayExtraTailPhase(
     resultScreen->replayCursor.count = RESULT_NON_RECORD_CHOICE_COUNT;
     // Target 0x00428B1C/0x00428B36 read the same Supervisor::textAnm owner
     // used by the normal replay-label path below.
-    g_Supervisor.textAnm->InitializeVm(&resultScreen->auxiliaryVms[0], 9);
-    g_Supervisor.textAnm->InitializeVm(&resultScreen->auxiliaryVms[1], 10);
+    g_Supervisor.textAnm->InitializeVm(
+        &resultScreen->auxiliaryVms[0], TEXT_ANM_SCRIPT_REPLAY_LABEL_TOP);
+    g_Supervisor.textAnm->InitializeVm(
+        &resultScreen->auxiliaryVms[1], TEXT_ANM_SCRIPT_REPLAY_LABEL_BOTTOM);
     resultScreen->auxiliaryVms[0].glyphWidth = 0x12;
     resultScreen->auxiliaryVms[0].glyphHeight = 0x12;
     resultScreen->auxiliaryVms[1].glyphWidth = 0x12;
@@ -461,8 +464,10 @@ void __fastcall InitializeReplayResultScreen(ResultScreen *resultScreen)
         // Exact relocations at 0x00428DC0/0x00428DD9 read target
         // 0x004C4AAC, Supervisor::textAnm.  These two VMs render writable
         // replay labels and are not owned by the result-screen ANM.
-        g_Supervisor.textAnm->InitializeVm(&resultScreen->auxiliaryVms[0], 9);
-        g_Supervisor.textAnm->InitializeVm(&resultScreen->auxiliaryVms[1], 10);
+        g_Supervisor.textAnm->InitializeVm(
+            &resultScreen->auxiliaryVms[0], TEXT_ANM_SCRIPT_REPLAY_LABEL_TOP);
+        g_Supervisor.textAnm->InitializeVm(
+            &resultScreen->auxiliaryVms[1], TEXT_ANM_SCRIPT_REPLAY_LABEL_BOTTOM);
         resultScreen->auxiliaryVms[0].glyphWidth = 0x12;
         resultScreen->auxiliaryVms[0].glyphHeight = 0x12;
         resultScreen->auxiliaryVms[1].glyphWidth = 0x12;

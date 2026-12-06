@@ -1,5 +1,7 @@
 #include "AnmManager.hpp"
 #include "AsciiManager.hpp"
+#include "AsciiAnmScript.hpp"
+#include "TextAnmScript.hpp"
 #include "PhotoCardInfo.hpp"
 #include "PhotoStage.hpp"
 #include "PhotoGamePlayer.hpp"
@@ -21,7 +23,8 @@ static __forceinline void CreatePhotoCardBackgroundVm(
     position.x = 0.0f;
     position.y = 0.0f;
     position.z = 0.0f;
-    cardInfo->backgroundVmId = g_AsciiManager.asciiAnm->CreateVmAtWorld(1, &position);
+    cardInfo->backgroundVmId = g_AsciiManager.asciiAnm->CreateVmAtWorld(
+        ASCII_ANM_SCRIPT_CARD_BANNER, &position);
 }
 
 static __forceinline void CreatePhotoCardTextVm(
@@ -31,7 +34,8 @@ static __forceinline void CreatePhotoCardTextVm(
     position.x = 0.0f;
     position.y = 0.0f;
     position.z = 0.0f;
-    cardInfo->textVmId = g_Supervisor.textAnm->CreateVmAtWorld(0x1e, &position);
+    cardInfo->textVmId = g_Supervisor.textAnm->CreateVmAtWorld(
+        TEXT_ANM_SCRIPT_CARD_CAPTION, &position);
 }
 
 // FUNCTION: TH095 0x00408610.
@@ -74,8 +78,8 @@ PhotoCardInfo::~PhotoCardInfo()
 // FUNCTION: TH095 0x004087D0.
 i32 PhotoCardInfo::BeginFinishing()
 {
-    g_AnmManager->SetInterrupt(this->backgroundVmId, 1);
-    g_AnmManager->SetInterrupt(this->textVmId, 1);
+    g_AnmManager->SetInterrupt(this->backgroundVmId, ASCII_ANM_CARD_BANNER_FINISH);
+    g_AnmManager->SetInterrupt(this->textVmId, TEXT_ANM_CARD_CAPTION_FINISH);
     this->state = PHOTO_CARD_INFO_STATE_FINISHING;
     this->timer = 0;
     g_Supervisor.backbufferClearColor = this->savedScreenFadeColor;

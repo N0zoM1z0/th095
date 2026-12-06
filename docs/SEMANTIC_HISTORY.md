@@ -24537,3 +24537,25 @@ VC7.1 links and Clang retained their mapped non-resource bytes. Each image
 passed six initializer and 48 fade-publisher cases; a separate witness
 executed the shipped badge script through dim, restore and deletion.
 Evidence: `.analysis/title-transition-anm/`.
+
+### SEM-697 — Name the writable text rows and card animations
+
+`text.anm` scripts 1–8 put the Music Room descriptions on eight rows.
+Label 2 reveals a populated row, 3 hides it for the next track and 1 fades
+and deletes it on exit. Scripts 9–10 place the replay labels; 11–13 place
+the Scene Select preview rows, which retire on label 1. These script
+indices are independent of the destination VM slots.
+
+CardInf's banner uses `ascii.anm` runtime index 1 (its wire ID is −1).
+Its caption uses `text.anm` script 30. `Initialize @ 0x00408670` creates
+both at world zero, decodes the caption and draws it into the text VM.
+`BeginFinishing @ 0x004087D0` sends each asset its own label 1: the banner
+and caption slide right before deletion. Label 5 exists in both assets
+but no CardInf publisher for it was found.
+
+All 43 affected strict comparisons pass (41,740 bytes, 1,441 relocations
+and 29 destination-checked private labels). Both VC7.1 normal links and
+Clang kept their mapped non-resource bytes. Each image passes five card
+initialize/finish pairs, 36 scene preview cases, all eight Music Room
+row sequences and 24 result initializer cases. Evidence:
+`.analysis/text-ascii-anm/`.

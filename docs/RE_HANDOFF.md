@@ -12,7 +12,9 @@ separates the `pause.anm` scripts from their result-screen VM slots.
 [SEM-695](SEMANTIC_HISTORY.md#sem-695--name-the-loading-animation-scripts-and-exits)
 names the three `nowloading.anm` scripts and the fade and delete paths.
 [SEM-696](SEMANTIC_HISTORY.md#sem-696--identify-the-title-version-badge)
-identifies the separate title version badge and its three exits.
+identifies the separate title version badge and its interrupt labels.
+[SEM-697](SEMANTIC_HISTORY.md#sem-697--name-the-writable-text-rows-and-card-animations)
+names the writable text rows and the card banner/caption scripts.
 Affected exact units and mapped bytes in both VC7.1 normal links are preserved.
 
 ## Starting point
@@ -30,8 +32,8 @@ Affected exact units and mapped bytes in both VC7.1 normal links are preserved.
   for the equivalent command. Replay affected exact units and transitive
   consumers; do not start with a full cold replay.
 - The current VC7.1 normal PE/map pairs are in
-  `build/position-independence/title-transition-anm/{regular,reordered}/`.
-  `.analysis/title-transition-anm/verify.sh` uses the local object layers
+  `build/position-independence/text-ascii-anm/{regular,reordered}/`.
+  `.analysis/text-ascii-anm/verify.sh` uses the local object layers
   and routes VC7.1 through the repository's Factory Wine prefix;
   a bare `build-whole.py --link-only` does not. If caches are unavailable,
   build a fresh normal object set under the caps. The Clang PE/map is
@@ -47,9 +49,10 @@ the initializer nor naming the two live locals moved both homes to their
 target slots. Check the whole `UpdateCharge` body and real factory
 destination before retiring the alias.
 The main ECL, timeline and ANM dispatch domains have retail-table checks,
-including the ECL operand and STD object fallback paths. The next resource
-slice is the `text.anm` row scripts and the card's separate `ascii.anm`
-background. Keep the five profile seams distinct from portable-runtime work.
+including the ECL operand and STD object fallback paths. Use the decoded
+`title.anm` inventory in `.analysis/text-ascii-anm/` for the next menu
+resource slice. Keep the five profile seams distinct from portable-runtime
+work.
 For future live PI checks,
 `.analysis/bullet-control-word/trace-boundary.py` samples after the calc chain
 when asynchronous sampling catches a partial update.
