@@ -24273,7 +24273,7 @@ images agree on 36 preview cases (including unloaded previews), six
 result UV reads, both ordered glyph stores, and six mix-color updates.
 Evidence: `.analysis/anm-direct-fields/`.
 
-### Current-source native i386 link and first attract demo
+### Current-source native i386 link and attract rotation
 
 The native ELF32 game now has a fresh build of all 88 game objects from
 `07aca69`, rather than layers of older objects. The private gameplay
@@ -24283,11 +24283,15 @@ effect uses the ordinary ANM return value instead of the MSVC result-slot
 alias. The link uses the pinned TH08 compatibility source and the existing
 TH095 path, CRT, and D3D8 adaptations.
 
-The first archive demo completed naturally and returned to the title.
-All 2,712 input indices agree with the verified retail capture on the ten
-sampled gameplay fields, including position, RNG seed, camera charge,
-score, and photo counts. Both end with 52,930 points and six photos. The
-stage-clock comparison is reported separately; after aligning the first
-stage ticks its maximum difference is two ticks. The build peaked at
-171,089,920 bytes in its one-CPU, 20%-quota, no-swap container.
+All three archive demos completed naturally and returned to the title.
+The 8,127 captured input indices agree with the verified retail traces
+on the ten sampled gameplay fields, including position, RNG seed,
+camera charge, score, and photo counts. Final scores and photo counts
+are 52,930/6, 46,530/5, and 282,950/8. Aligned stage-clock differences
+peak at two, four, and one tick respectively and are reported separately.
+
+The ELF symbol table also confirms 15 runtime storage extents, including the
+Supervisor, GameWindow, Chain, input slots, worker and published pointers.
+The build and rotation peaked at about 163 and 193 MiB respectively, each
+in a one-CPU, 20%-quota, no-swap container.
 Evidence: `.analysis/native-current/`.
