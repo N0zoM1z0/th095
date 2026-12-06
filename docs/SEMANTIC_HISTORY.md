@@ -23778,3 +23778,16 @@ cold rebuild of the include graph. All 35 units passed (11,151 bytes and
 non-resource sections, and Clang rebuilt those four TUs. The linked
 initializer audit found no lost initializer among the 25 checked owners.
 The native relink was byte-identical. Evidence: `.analysis/storage-macro-profiles/`.
+
+### Unused ECL operands and commands in the shipped archive
+
+The verified `th095.dat` has 85 `.ecl` entries with 732 subroutines and
+8,594 ordinary instruction records. None of their aligned operand words
+contains `0x2752` as an integer or as a float that truncates to that selector.
+The same scan found other selectors in both representations, including
+256 flagged float operands for the RNG angle `0x2751`. The shipped
+subroutines also contain no opcode 120, 130, 131, 138 or 140, so they do
+not explain the opaque enemy-control bits or the trail operands those
+commands write. Leave those fields and selector `0x2752` unresolved.
+The scan covers serialized subroutines, not values computed at runtime.
+Evidence: `.analysis/ecl-selector-assets/audit-final.log`.
