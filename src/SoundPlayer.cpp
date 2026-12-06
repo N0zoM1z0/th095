@@ -359,6 +359,17 @@ SoundPlayerResult SoundPlayer::LoadSound(i32 idx, char *path)
 #undef wavData
 #undef fileSize
 
+// thbgm.fmt ends with a short sentinel, not another full track record.
+// The lookup only reads the name's leading byte at the record stride.
+C_ASSERT(sizeof(ThBgmFormat) == 0x34);
+C_ASSERT(offsetof(ThBgmFormat, name) == 0);
+C_ASSERT(offsetof(ThBgmFormat, startOffset) == 0x10);
+C_ASSERT(offsetof(ThBgmFormat, preloadAllocSize) == 0x14);
+C_ASSERT(offsetof(ThBgmFormat, introLength) == 0x18);
+C_ASSERT(offsetof(ThBgmFormat, totalLength) == 0x1C);
+C_ASSERT(offsetof(ThBgmFormat, format) == 0x20);
+static const i32 BGM_FALLBACK_TRACK_INDEX = 0;
+
 #define pos iLocal06
 #define i posLocal03
 #define buffer bufferLocal04
@@ -382,7 +393,7 @@ i32 SoundPlayer::GetFmtIndexByName(char *name)
     {
         strcpy(buffer, pos + 1);
     }
-    while (this->bgmFmtData[i].name[0] != '\0')
+    while (reinterpret_cast<const char *>(this->bgmFmtData)[i * sizeof(ThBgmFormat)] != '\0')
     {
         if (strcmp(this->bgmFmtData[i].name, buffer) == 0)
         {
@@ -390,9 +401,9 @@ i32 SoundPlayer::GetFmtIndexByName(char *name)
         }
         i++;
     }
-    if (this->bgmFmtData[i].name[0] == '\0')
+    if (reinterpret_cast<const char *>(this->bgmFmtData)[i * sizeof(ThBgmFormat)] == '\0')
     {
-        i = 0;
+        i = BGM_FALLBACK_TRACK_INDEX;
     }
     return i;
 }

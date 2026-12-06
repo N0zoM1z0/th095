@@ -23904,3 +23904,33 @@ gain produced by SFX volume 80. With SFX disabled and music enabled,
 initial title stream, not BGM loops, transitions, MIDI or a hardware device.
 The live runs stayed below 113 MB of container memory. Evidence:
 `.analysis/native-runtime-integration/{audio-sfx,audio-bgm,cue-waveform,bgm-waveform}.log`.
+
+### SEM-675 — Read the BGM format terminator as a byte
+
+The shipped `thbgm.fmt` is 329 bytes: six `0x34`-byte track rows and a
+17-byte zero tail. `SoundPlayer` owns the archive allocation; the
+preload slots and `CWaveFile` borrow pointers to complete track rows.
+`GetFmtIndexByName @ 0x00438000` probes just one byte at the row stride
+before comparing the basename. Both of its sentinel reads now index the
+byte buffer, not a nonexistent seventh `ThBgmFormat`. A missing,
+case-mismatched or empty name still returns row 0. If the path contains
+both kinds of separator, the last `/` wins even when a `\` follows it.
+
+The wire offset, preload read size, intro length and logical PCM length
+are distinct. All six real tracks store 44.1 kHz stereo PCM16, and the
+end of each of the first five tracks is the next track's start. The
+preload read size can exceed the logical PCM length. In
+`CWaveFile::ResetFile @ 0x00454B70`, looping disk reads add the intro
+length to the base plus track offset and subtract it from the remaining
+length. Memory reads move the cursor past the intro but retain the full
+logical end relative to the preloaded buffer's start.
+
+Only `SoundPlayer.cpp` changed. VC7.1 replayed its 27 strict units
+(9,720 bytes, 277 relocations, nine destination-checked private-label
+renames). Both normal link orders retained all mapped non-resource
+sections; the Clang Win32 build rebuilt one translation unit. Retail,
+both normal orders and Clang each passed 29 basename cases with only
+one sentinel byte before an unmapped page, and 24 disk/memory reset
+cases using the real rows. The rebuilt private i386 ELF differed, so its
+title WAV lane was tested again: 139,264 consecutive stereo frames
+matched the original PCM. Evidence: `.analysis/bgm-format-sentinel/`.
