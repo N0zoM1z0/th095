@@ -23815,3 +23815,28 @@ mapped non-resource sections, and Clang rebuilt the closure. Each of the
 four PE images passed six scan cases, all 20 numbered loads, 80 drawn
 rows and eight gate/confirmation cases. The incremental native relink was
 byte-identical. Evidence: `.analysis/replay-slot-domain/`.
+
+### SEM-673 — Name the startup refresh calibration limits and retry
+
+`Supervisor::CheckFps @ 0x00424050` presents the startup background until
+it has eight accepted samples or has presented 600 frames. A window at
+least 0.7 seconds is discarded; a window at least 0.5 but shorter than 0.7
+seconds supplies a sample only at 57 FPS or above. The 30-element scratch
+array is larger than the number of samples used. With fewer than two
+accepted samples it uses the 1,000 FPS fallback instead of an average.
+At 65 FPS or higher it sets the runtime no-vsync flag and returns `-2`;
+the saved no-vsync option skips this decision, not the sampling loop.
+
+`AddedCallback @ 0x00423E70` gates the sampler on the separate runtime flag
+and propagates the retry status through Chain to WinMain. WinMain converts
+the registration status into its own restart result before reinitializing
+the device. The new names leave both state domains and the target's
+release of surface 0 on this branch unchanged.
+
+All 48 units in `Main.cpp` match (17,081 bytes, 1,189 relocations, three
+verified private label changes). Both normal links preserve their mapped
+non-resource sections. Clang rebuilt one TU. The controlled clock/device
+fixture passed nine vectors each on retail, both VC7.1 layouts and Clang:
+frame and sample caps, the 65 FPS boundary, saved versus runtime flags,
+and recovery from failed Presents. The native relink was byte-identical.
+Evidence: `.analysis/startup-refresh-calibration/`.

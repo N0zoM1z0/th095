@@ -1,3 +1,9 @@
+// The registration callback passes this request through Chain to WinMain.
+enum SupervisorStartupRegistrationResult
+{
+    SUPERVISOR_STARTUP_RETRY_WITHOUT_VSYNC = -2,
+};
+
 // FUNCTION: TH095 0x00423E70.
 i32 __fastcall Supervisor::AddedCallback(void *argument)
 {
@@ -20,7 +26,7 @@ i32 __fastcall Supervisor::AddedCallback(void *argument)
     if (!g_Supervisor.disableVsync && Supervisor::CheckFps() != 0)
     {
         g_AnmManager->ReleaseSurface(0);
-        return -2;
+        return SUPERVISOR_STARTUP_RETRY_WITHOUT_VSYNC;
     }
 
     StartSoundLoadThread();

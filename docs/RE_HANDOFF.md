@@ -1,10 +1,10 @@
 # TH095 reconstruction handoff
 
 Continue on `semantic-readable`. The latest accepted source batch is
-[SEM-672](SEMANTIC_HISTORY.md#sem-672--share-the-numbered-save-and-replay-browser-slot-domain).
-Result's numbered saves and Replay Browser's four-page grid share one
-slot vocabulary. The affected units, both normal links and four-image
-worker, draw and confirmation checks passed.
+[SEM-673](SEMANTIC_HISTORY.md#sem-673--name-the-startup-refresh-calibration-limits-and-retry).
+The startup sampler names its limits and the registration retry status.
+The affected exact units, both normal links and four-image clock/device
+fixtures passed. The native relink is unchanged.
 
 Use only Japanese TH095 v1.02a at `resources/th095.exe`, pinned by
 `config/target.toml`, and [Factory's runtime](SHARED_TOOLS.md) with VC7.1
@@ -73,8 +73,8 @@ consumers. Get live coverage from
 ## Retained local inputs
 
 - Current normal PE/map pairs:
-  `build/position-independence/replay-slot-domain/{regular,reordered}/`.
-  `.analysis/replay-slot-domain/check.py` layers changed objects over
+  `build/position-independence/startup-refresh-calibration/{regular,reordered}/`.
+  `.analysis/startup-refresh-calibration/check.py` layers changed objects over
   the accepted checkpoints. A bare base `build-whole.py --link-only` does
   not apply those layers. If caches are absent, build a fresh normal object
   set under the caps. The current Clang PE/map is in `build/modern-win32/`.

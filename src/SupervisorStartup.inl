@@ -31,6 +31,17 @@ i32 Supervisor::LoadDat()
 }
 #undef fileSize
 
+enum SupervisorRefreshCalibration
+{
+    STARTUP_REFRESH_FRAME_LIMIT = 600,
+    STARTUP_REFRESH_SAMPLE_LIMIT = 8,
+    STARTUP_REFRESH_MIN_SAMPLE_COUNT = 2,
+    STARTUP_REFRESH_SAMPLE_STORAGE_COUNT = 30,
+    STARTUP_REFRESH_MIN_SAMPLE_FPS = 57,
+    STARTUP_REFRESH_RETRY_AT_FPS = 65,
+    STARTUP_REFRESH_NO_ESTIMATE_FPS = 1000,
+};
+
 // Stock VC7.1 allocates locals through identifier hash chains. These scoped
 // backing names reproduce the target order without adding inert locals.
 #define frameIndex restartCommandProcessingLocal05
@@ -51,7 +62,7 @@ i32 Supervisor::CheckFps()
     i32 frameIndex;
     i32 framesInWindow;
     f64 lastTime;
-    f32 samples[30];
+    f32 samples[STARTUP_REFRESH_SAMPLE_STORAGE_COUNT];
     i32 sampleCount;
     f64 currentTime;
     f64 deltaTime;
@@ -65,7 +76,7 @@ i32 Supervisor::CheckFps()
     sampleCount = 0;
     lastTime = g_GameWindow.GetTimestamp();
 
-    while (frameIndex < 600 && sampleCount < 8)
+    while (frameIndex < STARTUP_REFRESH_FRAME_LIMIT && sampleCount < STARTUP_REFRESH_SAMPLE_LIMIT)
     {
         g_Supervisor.d3dDevice->BeginScene();
         g_AnmManager->CopySurfaceToBackbuffer(SUPERVISOR_STARTUP_BACKGROUND_SURFACE, 0, 0, 0, 0);
@@ -79,6 +90,7 @@ i32 Supervisor::CheckFps()
         currentTime = g_GameWindow.GetTimestamp();
         framesInWindow++;
         deltaTime = currentTime - lastTime;
+        // Overlong windows are discarded before the half-second sample test.
         if (deltaTime >= 0.7)
         {
             lastTime = currentTime;
@@ -87,7 +99,7 @@ i32 Supervisor::CheckFps()
         else if (deltaTime >= 0.5)
         {
             fps = (f64)framesInWindow / deltaTime;
-            if (fps >= 57.0)
+            if (fps >= STARTUP_REFRESH_MIN_SAMPLE_FPS)
             {
                 samples[sampleCount] = (f32)fps;
                 sampleCount++;
@@ -100,7 +112,7 @@ i32 Supervisor::CheckFps()
     if (!g_Supervisor.config.options.disableVsync)
     {
         average = 0.0f;
-        if (sampleCount >= 2)
+        if (sampleCount >= STARTUP_REFRESH_MIN_SAMPLE_COUNT)
         {
             for (averageIndex = 0; averageIndex < sampleCount; averageIndex++)
             {
@@ -110,10 +122,10 @@ i32 Supervisor::CheckFps()
         }
         else
         {
-            average = 1000.0f;
+            average = STARTUP_REFRESH_NO_ESTIMATE_FPS;
         }
 
-        if (average >= 65.0f)
+        if (average >= STARTUP_REFRESH_RETRY_AT_FPS)
         {
             g_GameErrorContext.Log(
                 "\x90\x82\x92\xbc\x93\xaf\x8a\xfa\x82\xaa\x8e\xe6\x82\xea\x82\xc4\x82\xc8"
@@ -124,7 +136,7 @@ i32 Supervisor::CheckFps()
                 "\x8b\xad\x90\xa7\x82\x55\x82\x4f\x83\x74\x83\x8c\x81\x5b\x83\x80\x83\x82"
                 "\x81\x5b\x83\x68\x82\xc5\x93\xae\x8d\xec\x82\xb5\x82\xdc\x82\xb7\r\n");
             g_Supervisor.disableVsync = 1;
-            return -2;
+            return SUPERVISOR_STARTUP_RETRY_WITHOUT_VSYNC;
         }
     }
     return 0;
