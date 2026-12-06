@@ -1,31 +1,11 @@
 # TH095 reconstruction handoff
 
-Continue on `gpt-6.2-sol/semantic-th08`. The latest batches close
-[scene path borrowing](SEMANTIC_HISTORY.md#sem-730--borrow-scene-resource-names-as-read-only-strings),
-[FrontInf's timer slots](SEMANTIC_HISTORY.md#sem-731--name-the-six-embedded-timer-vm-slots),
-the [laser sample grid](SEMANTIC_HISTORY.md#sem-732--name-the-shared-laser-sample-grid),
-and the five [title-menu return substates](SEMANTIC_HISTORY.md#sem-733--use-the-destination-substate-on-return-to-title).
-[SEM-734](SEMANTIC_HISTORY.md#sem-734--bind-the-ordinary-loads-bit-8-write-to-the-task)
-uses the existing task flag without inventing a reader; [SEM-735](SEMANTIC_HISTORY.md#sem-735--name-the-background-objects-cull-result-by-its-polarity)
-corrects `IsCulled` to match the draw loop's skip condition.
-[SEM-736](SEMANTIC_HISTORY.md#sem-736--name-the-bgm-queues-per-command-steps)
-separates the BGM load and release schedules;
-[SEM-737](SEMANTIC_HISTORY.md#sem-737--separate-requested-anm-layers-from-script-assigned-layers)
-shows that ANM initialization clears the factory's requested layer before
-any script chooses its actual layer. [SEM-738](SEMANTIC_HISTORY.md#sem-738--name-the-d3dx-vector-views-at-api-calls)
-names the D3DX XYZ boundary and preserves DrawMode7's separate U-as-W view.
-[SEM-739](SEMANTIC_HISTORY.md#sem-739--separate-configuration-binding-positions-from-device-selectors)
-distinguishes the six serialized binding positions from device assignments.
-[SEM-740](SEMANTIC_HISTORY.md#sem-740--name-anm-upload-formats-and-the-embedded-source-argument)
-keeps texture conversion requests separate from wire formats and source kinds.
-[SEM-741](SEMANTIC_HISTORY.md#sem-741--name-the-score-breakdown-row-delay)
-identifies the score overlay's per-row animation wait; [SEM-742](SEMANTIC_HISTORY.md#sem-742--separate-midi-file-metadata-from-wire-status)
-separates the MIDI file meta-event prefix from device messages.
-The affected strict comparisons, both normal Win32 links, Clang Win32,
-native i386 layout, and scoped runtime cases passed.
-The authored exact and COFF signature audits are done; the
-[semantic audit](SEMANTIC_RECONSTRUCTION.md) is not. Use TH08 commits
-`0ae248c1` and `14ac8e72` for method, not layouts or names.
+The [TH08-method authored semantic and protocol audit](SEMANTIC_HISTORY.md#th08-method-authored-semantic-closeout)
+is complete on `gpt-6.2-sol/semantic-th08`. The last source checkpoints name
+[ANM upload formats](SEMANTIC_HISTORY.md#sem-740--name-anm-upload-formats-and-the-embedded-source-argument),
+[score row delays](SEMANTIC_HISTORY.md#sem-741--name-the-score-breakdown-row-delay),
+and [MIDI file metadata](SEMANTIC_HISTORY.md#sem-742--separate-midi-file-metadata-from-wire-status).
+Use `scripts/report-reconstruction-status.py --summary` for live coverage.
 
 ## Start here
 
@@ -47,13 +27,9 @@ The authored exact and COFF signature audits are done; the
   normal object set under the caps. Clang Win32 is under `build/modern-win32/`;
   the [native preview](../platform/linux-i386/README.md) is `build/native-i386/th095`.
 
-## Next bounded task
+## Retained compiler and runtime boundaries
 
-Verify the branch as a whole against the authored readability and protocol
-audit, using the retained exact objects and independent runtime evidence.
-
-Review the remaining ABI and frame-shape exceptions against their
-negative controls. The replay initializer's nearest scratch-free frame
+The replay initializer's nearest scratch-free frame
 matched 580 of 582 bytes but moved the live seed from `EBP-0x0E` to
 `EBP-0x10` (`.analysis/replay-init-frame/`). Keep the current layout unless
 a natural form preserves the actual stack homes.

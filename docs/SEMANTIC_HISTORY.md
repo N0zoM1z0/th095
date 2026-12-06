@@ -25522,3 +25522,40 @@ retained mapped non-resource sections; native i386 retained allocated
 sections and passed layout. Retail and all three Win32 images agreed on
 21 parser cases, including SysEx allocation ownership and running status.
 Evidence: `.analysis/midi-file-event-prefix/`.
+
+### TH08-method authored semantic closeout
+
+The pass on `gpt-6.2-sol/semantic-th08` follows TH08's authored-signature
+and secondary-protocol audits, using only TH095 evidence for names and
+values. All 698 authored entries join their COFF definitions by name and
+target address with no normalized signature discrepancies. The protocol
+checks and source review cover ANM dispatch and its four operand resolvers,
+147 ECL operations plus the explicit no-op, the 84-selector ECL union and
+its four read/write subsets, the eleven timeline commands, and all fifteen
+Background stage commands. Default holes remain holes. Background object
+records, ANM interrupt labels, interpolation modes, replay fields, and
+UI/resource selectors remain distinct domains. There are no numeric
+production `case` labels; counts and unresolved wire fields remain data.
+The [semantic index](SEMANTIC_INDEX.md) links the individual findings.
+
+At each checkpoint only affected sources and their consumers were rebuilt.
+The final audit reused the 88 retained COFF objects and passed all 700 strict
+comparisons, including owned extents and 11,037 relocations, without a cold
+recompile or a comparator change. Both normal VC7.1 link orders and Clang
+Win32 built independently. The final native i386 ELF passed the fifteen
+layout checks and is byte-identical to the ELF used for both demo probes.
+All three demos returned to title with the sampled gameplay fields equal
+to retail: demos 0 and 2 in the rotation, demo 1 in the scoped rerun. In the
+rotation, demo 1 returned early after starting one player update ahead.
+A scheduled gate fixture reproduced that one-tick window in [retail and
+all three Win32 builds](RUNTIME_ISSUES.md#replay-load-publication-can-split-a-calc-pass).
+
+The [profile seams](SOURCE_MAP.md#build-selectors) remain deliberate. Final
+linked fixtures reproduce the retail duplicate-postload window, show that
+the normal lock prevents it, and check that the normal typed replay worker
+forwards its argument and releases the launch context. They do not use
+exact-selected bytes as proof of the normal behavior. Existing compiler
+frame adaptations retain their failed natural controls; writer-only and
+reader-only fields have not acquired speculative names. Evidence:
+`.analysis/th08-readability-audit/closeout*.log` and
+`.analysis/native-demo1-publication/current-compare.log`.

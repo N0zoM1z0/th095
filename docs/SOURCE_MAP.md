@@ -21,9 +21,11 @@ authoritative for exact acceptance.
 normal source profiles without that define. A conditional or `*Exact.inl`
 include can therefore select a different function body. Exact replay validates
 the exact-selected body only; normal semantics require separate evidence and a
-normal build/oracle. This split-heavy graph is inherited TH095 debt, not the
-TH08 end state: new canonical owners should be profile-independent and any
-unavoidable emission adapter should be isolated and named.
+normal build or runtime oracle. The two remaining selectors do not select a
+different runtime layout. `AnmPreload.cpp` adds postload serialization and
+a failure check in normal builds. `ReplayScanWorker.cpp` selects the
+historical CRT calling convention or the typed worker transport. Both were
+rechecked at the [semantic closeout](SEMANTIC_HISTORY.md#th08-method-authored-semantic-closeout).
 
 Neither maintained profile enables `DIFFBUILD`. The remaining `DIFFABLE_*`
 spellings in `src/diffbuild.hpp` now expand unconditionally to ordinary C++

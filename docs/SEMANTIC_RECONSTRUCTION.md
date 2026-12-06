@@ -6,9 +6,11 @@
 > Older broad validation instructions apply only when their impact is relevant.
 
 
-**Status: active-incomplete.** This policy governs semantic acceptance for the
-original Japanese TH095 v1.02a target. Current subsystem navigation lives in
-[SEMANTIC_INDEX.md](SEMANTIC_INDEX.md), accepted batch narratives live in
+**Status: authored structural semantic and protocol-readability pass complete.**
+The [branch closeout](SEMANTIC_HISTORY.md#th08-method-authored-semantic-closeout)
+records the audit and its retained boundaries. This policy governs semantic
+acceptance for the original Japanese TH095 v1.02a target.
+[SEMANTIC_INDEX.md](SEMANTIC_INDEX.md) maps the subsystems; accepted batches live in
 [SEMANTIC_HISTORY.md](SEMANTIC_HISTORY.md), build ownership lives in
 [SOURCE_MAP.md](SOURCE_MAP.md), the current checkpoint and next bounded lane
 live in [RE_HANDOFF.md](RE_HANDOFF.md), and the reusable method is distilled
@@ -287,8 +289,10 @@ then review entire opcode, operand, flag and resource domains, including
 secondary streams and invalid/default paths. TH095's authored names,
 calling conventions and normalized C++ signatures agree with their canonical
 COFF symbols. `WinMain` uses its C-linkage declaration and `_WinMain@16`
-stack-byte decoration instead. The remaining profile splits and unresolved
-protocols stay separate from that result.
+stack-byte decoration instead. The closeout checks the interpreters and their
+secondary streams separately from the signature join. Unconsumed fields stay
+opaque, and the two deliberate profile differences retain independent
+normal-product evidence.
 
 The three in-place file-table rebases have defined i386 owners. ECL rebases
 used timeline and subroutine words in its owned file buffer; context and
