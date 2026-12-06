@@ -7,6 +7,9 @@ replay checks. [SEM-699](SEMANTIC_HISTORY.md#sem-699--name-the-three-title-row-a
 names the three animation families for the six main-menu choices.
 [SEM-700](SEMANTIC_HISTORY.md#sem-700--identify-the-shared-title-art-and-backdrop-pairs)
 names the shared title art, grain, streak and backdrop pairs.
+[SEM-701](SEMANTIC_HISTORY.md#sem-701--name-the-options-animation-and-digit-domains)
+names the 24 Options scripts and distinguishes their decimal sprites
+and display-mode interrupts.
 
 ## Starting point
 
@@ -23,8 +26,8 @@ names the shared title art, grain, streak and backdrop pairs.
   for the equivalent command. Replay affected exact units and transitive
   consumers; do not start with a full cold replay.
 - The current VC7.1 normal PE/map pairs are in
-  `build/position-independence/title-shared-art/{regular,reordered}/`.
-  `.analysis/title-shared-art/verify.sh` uses the local object layers;
+  `build/position-independence/options-anm-scripts/{regular,reordered}/`.
+  `.analysis/options-anm-scripts/verify.sh` uses the local object layers;
   a bare `build-whole.py --link-only` does not assemble them. If caches are unavailable,
   build a fresh normal object set under the caps. The Clang PE/map is
   under `build/modern-win32/`; the most recent replayed private ELF is
@@ -41,8 +44,8 @@ destination before retiring the alias.
 The main ECL, timeline and ANM dispatch domains have retail-table checks,
 including the ECL operand and STD object fallback paths. Use the decoded
 `title.anm` inventory in `.analysis/text-ascii-anm/` for the remaining
-Options and other submenu-specific scripts. Keep the remaining profile seams
-distinct from portable-runtime work.
+submenu-specific scripts. Keep the remaining profile seams distinct from
+portable-runtime work.
 For future live PI checks,
 `.analysis/bullet-control-word/trace-boundary.py` samples after the calc chain
 when asynchronous sampling catches a partial update.

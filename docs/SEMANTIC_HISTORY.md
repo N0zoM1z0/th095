@@ -24631,3 +24631,22 @@ retain mapped non-resource bytes. The four images agree on six entry
 cases and 32 paired-tile or streak cases each; all four also execute
 the shipped logo, grain and backdrop fade paths. Evidence:
 `.analysis/title-shared-art/`.
+
+### SEM-701 — Name the Options animation and digit domains
+
+The 24 Options scripts in `title.anm` run from the System Settings
+heading (106) through the SFX percent sign (129). The controller stores
+the handles by script index. Selecting a row sends label 2 to its caption
+and values; deselecting sends 3. The full-screen and windowed scripts
+independently receive labels 4 and 5 to interpolate alpha to 255 or 64,
+then return to the interrupted script. The heading and all row VMs use
+label 1 to dismiss. Decimal digits are sprites 102–111, a different
+domain from scripts with the same numbers.
+
+`UpdateOptionsMenu @ 0x0044E4B0` matches all 10,103 owned bytes and 372
+relocations. Both normal links and Clang preserve their mapped
+non-resource bytes. Each image passes 27 transition and value cases,
+all seven row highlight cases and the 24 ordered dismissals. A separate
+retail witness checks every script's dismissal, the 23 row tint pairs,
+and both display-mode alpha/return paths. Evidence:
+`.analysis/options-anm-scripts/`.
