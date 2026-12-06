@@ -14,16 +14,17 @@ enum
     SCENE_EXTRA_GROUP = 10,
 };
 
-// Static scene resources and the fields populated from mission.msg.
+// The catalog borrows read-only resource names. mission.msg populates the
+// separate score, title and face fields.
 struct SceneDefinition
 {
     i32 scoreEntryIndex;
     i32 group;
     i32 scene;
     const char *stageDataPath;
-    char *enemyAnmPath;
-    char *enemyEclPath;
-    char *musicPath;
+    const char *enemyAnmPath;
+    const char *enemyEclPath;
+    const char *musicPath;
     i32 frontScriptIndex;
     i8 groupPreviewAssetSelector;
     i8 scenePreviewAssetSelector;
@@ -41,6 +42,8 @@ typedef char SceneDefinitionGroupAndSceneAt04[
      offsetof(SceneDefinition, scene) == 0x08) ? 1 : -1];
 typedef char SceneDefinitionPathsAt0C[
     (offsetof(SceneDefinition, stageDataPath) == 0x0c &&
+     offsetof(SceneDefinition, enemyAnmPath) == 0x10 &&
+     offsetof(SceneDefinition, enemyEclPath) == 0x14 &&
      offsetof(SceneDefinition, musicPath) == 0x18) ? 1 : -1];
 typedef char SceneDefinitionPreviewSelectorsAt20[
     (offsetof(SceneDefinition, groupPreviewAssetSelector) == 0x20 &&

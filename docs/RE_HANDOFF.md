@@ -13,7 +13,9 @@ separates the title VM sweep from the badge fade at gameplay handoff;
 records how releasing aim retires the separate effect VM.
 [SEM-729](SEMANTIC_HISTORY.md#sem-729--remove-the-retired-anm-initializer-declaration-switch)
 removes an unused selector; pinned controls still require the initializer's
-existing eight-byte emission phase.
+existing eight-byte emission phase. [SEM-730](SEMANTIC_HISTORY.md#sem-730--borrow-scene-resource-names-as-read-only-strings)
+qualifies all four scene paths as read-only and propagates that contract
+through ECL and music loading.
 The authored exact and COFF signature audits are done; the
 [semantic audit](SEMANTIC_RECONSTRUCTION.md) is not. Use TH08 commits
 `0ae248c1` and `14ac8e72` for method, not layouts or names.
@@ -30,8 +32,8 @@ The authored exact and COFF signature audits are done; the
   [Equivalent command](RE_WORKFLOW.md#host-resource-limits). Replay affected
   exact units and transitive consumers rather than cold-replaying by default.
 - The current normal VC7.1 PE/map pairs are in
-  `build/position-independence/anm-loaded-frame/{regular,reordered}/`.
-  `.analysis/anm-loaded-frame/normal-objects.txt` records the layered
+  `build/position-independence/scene-readonly-paths/{regular,reordered}/`.
+  `.analysis/scene-readonly-paths/normal-objects.txt` records the layered
   link inputs; `.analysis/semantic-spell-background/normal.py` rebuilds only
   the changed sources before relinking. A bare `build-whole.py --link-only` does
   not assemble those layers. If they are unavailable, bootstrap a fresh
@@ -39,14 +41,6 @@ The authored exact and COFF signature audits are done; the
   the [native preview](../platform/linux-i386/README.md) is `build/native-i386/th095`.
 
 ## Next bounded task
-
-Audit the scene asset paths in `SceneDefinition` (`+0x0C..+0x18`). The
-static catalog is used by the Background, EnemyInf and music loaders;
-all 93 retail records point into `.rdata` for each path
-(`.analysis/scene-readonly-paths/retail-paths.log`). `mission.msg` writes
-distinct score/title/face fields. Trace the ECL and MIDI parameter consumers
-before qualifying the paths. `Background.hpp` also declares seven legacy
-resource arrays that currently have no definitions or callers.
 
 The [preload lock and replay scan-worker transport](SOURCE_MAP.md#build-selectors)
 are the two remaining profile seams. The normal postload lock prevents a

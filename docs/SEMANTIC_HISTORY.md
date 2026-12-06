@@ -25273,3 +25273,28 @@ the frame. The current phase is retained. All 38 strict comparisons in
 the three touched objects passed; both VC7.1 links and Clang Win32 kept
 their mapped non-resource bytes, and the native ELF was identical.
 Evidence: `.analysis/anm-loaded-frame/`.
+
+### SEM-730 — Borrow scene resource names as read-only strings
+
+All four path pointers in the 93 retail records at `0x004A4690` point
+into `.rdata`. The catalog stores the references, while `mission.msg`
+publishes separate score, title and face fields. Enemy ANM preload and
+Background loading already take read-only paths. `PhotoEclManager::Load`
+(`0x00408CE0`) now takes the same type: the rebased words belong to the
+buffer returned by `OpenFile`, not to the path.
+
+`Supervisor::LoadMusic` (`0x004251F0`) borrows the path as well. WAV
+preload rewrites the extension on its own `MAX_PATH` copy. MIDI uses the
+original string for the file open and diagnostic, without the former
+mutable cast. The Loader and Supervisor declarations are shared by both
+profiles. Only their reconstructed COFF decorations change, not the
+Win32 argument representation or target call destinations. The seven unused
+Background resource-array declarations are removed.
+
+All 612 strict units in the 70 affected translation units passed (324,191
+compared bytes and 10,592 relocations). Both VC7.1 links and Clang Win32
+preserved mapped non-resource sections. The native i386 link retained the
+same entry point and allocated sections except the build ID, and passed
+all 15 layout checks. Retail and all three Win32 builds agreed on every
+scene path, ECL success and failure, and WAV/MIDI handling of a read-only
+path. Evidence: `.analysis/scene-readonly-paths/`.

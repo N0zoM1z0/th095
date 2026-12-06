@@ -1348,7 +1348,7 @@ i32 Supervisor::LoadConfig(char *configFile)
 #undef bgmBuffer
 
 // FUNCTION: TH095 0x004251F0.
-i32 Supervisor::LoadMusic(i32 preloadSlot, char *path)
+i32 Supervisor::LoadMusic(i32 preloadSlot, const char *path)
 {
     struct LoadMusicLocals
     {

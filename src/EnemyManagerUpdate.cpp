@@ -27,7 +27,7 @@ EnemyEclContext::EnemyEclContext()
 {
 }
 
-ZunResult PhotoEclManager::Load(char *path)
+ZunResult PhotoEclManager::Load(const char *path)
 {
     i32 index;
 

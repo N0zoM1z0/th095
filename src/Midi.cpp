@@ -231,7 +231,7 @@ MidiResult MidiOutput::ReadFileData(int idx, LPCSTR path)
 
     ReleaseFileData(idx);
 
-    this->fileData[idx] = FileSystem::OpenFile((LPSTR)path, NULL, FileSystem::FILE_OPEN_ARCHIVE_ENTRY);
+    this->fileData[idx] = FileSystem::OpenFile(path, NULL, FileSystem::FILE_OPEN_ARCHIVE_ENTRY);
     if (this->fileData[idx] == NULL)
     {
         g_GameErrorContext.Log("error : MIDI File " "\x82\xaa\x93\xc7\x82\xdd\x8d\x9e\x82\xdf\x82\xc8\x82\xa2" " %s \r" "v\r\n", path);

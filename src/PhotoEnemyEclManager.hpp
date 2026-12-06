@@ -43,7 +43,7 @@ struct PhotoEclManager
         }
     }
 
-    ZunResult Load(char *path);
+    ZunResult Load(const char *path);
     ZunResult InitializeContext(
         EnemyEclContext *context, i16 subroutineId);
     ZunResult RunEcl(PhotoEnemy *enemy);

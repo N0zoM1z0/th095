@@ -116,13 +116,6 @@ typedef char BackgroundSizeIs201C[
     (sizeof(Background) == 0x201c) ? 1 : -1];
 
 DIFFABLE_EXTERN(Background *, g_Background);
-DIFFABLE_EXTERN_ARRAY(const char *, 9, g_StageEnemyAnms);
-DIFFABLE_EXTERN_ARRAY(const char *, 17, g_SpellEnemyAnms);
-DIFFABLE_EXTERN_ARRAY(const char *, 9, g_StageEclFiles);
-DIFFABLE_EXTERN_ARRAY(const char *, 9, g_StageSpellEclFiles);
-DIFFABLE_EXTERN_ARRAY(const char *, 17, g_SpellEclFiles);
-DIFFABLE_EXTERN_ARRAY(const char *, 9, g_GuiStageTextAnmPaths);
-DIFFABLE_EXTERN_ARRAY(const char *, 15, g_EffectAnms);
 extern u8 *g_OwnedBackgroundStageDataCache;
 
 } // namespace th095
