@@ -33,11 +33,11 @@ Affected exact units and the mapped bytes in both normal links are preserved.
 
 ## Next slice
 
-Probe the trig-return boundary in `StartTimedPolarDisplacement` with a
-single shared expression before altering movement code. Retail calls the
-wide-return x87 CRT intrinsic, while Clang currently rounds through the
-float wrapper. Keep a change only if it preserves strict VC7.1 matching
-and reduces the observed divergence in a live post-calc trace.
+The [ECL 67 precision probe](SEMANTIC_HISTORY.md#the-live-ecl-67-precision-boundary)
+did not find a shared expression that preserves VC7.1 matching and removes
+Clang's early rounding. Keep production math and the comparator unchanged.
+Next, finish the SC score flag word: capture sets bit 0, the menu toggles
+Best Shot lock at bit 1, and serialized copies retain the upper bits.
 For future live PI checks,
 `.analysis/bullet-control-word/trace-boundary.py` samples after the calc chain
 when asynchronous sampling catches a partial update.

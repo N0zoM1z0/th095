@@ -23032,6 +23032,16 @@ Rounding each subsequent multiply at x87 precision 24 recovers the
 respective live X deltas exactly. The breakpoint sample does not supply a
 full replay trace. Scripts and captures are in `.analysis/clang-eval-method/`.
 
+A source probe in `StartTimedPolarDisplacement` followed the wide result
+through both multiplications. Changing to `cos(double)` and `sin(double)`
+removed the two x87 `FST m32` stores from the pinned VC7.1 build, shortening
+the helper from 471 to 465 bytes. The target stores a float copy but keeps
+ST0 on the stack for the multiply. Explicitly narrowing each wide return
+matched all 471 bytes and eight relocations at VC7.1, but Clang then spilled
+to binary32 before multiplication, preserving the unwanted narrowing.
+Neither probe is suitable as shared source. Evidence:
+`.analysis/ecl-wide-trig/`.
+
 ### SEM-648 — name the shared enemy photo target filter bit
 
 The manager's capture scan and the camera's scoring scan both reject
