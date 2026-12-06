@@ -1753,12 +1753,12 @@ byte-identical negative control.  These controls bind the reservation to the
 generated timeline-construction frontier rather than licensing generic frame
 padding.
 
-Two natural constructor forms were checked separately: using the synthesized
-timeline constructor, and explicitly initializing its real `timer` member.
-Both preserve the 1,196-byte extent, but reserve `0x48` rather than the
-target's `0x70` bytes after the EH setup and match only 1,163 bytes. The
-existing emission adapter remains; neither control adds a field or writes
-an instruction pointer. See `.analysis/enemy-timeline-emission/natural-constructor.log`.
+Four natural forms give the same result: the synthesized timeline
+constructor, `timer()`, `timer(ZunTimer())`, and value-initializing the
+`timelines` array with an empty element constructor. They preserve the
+1,196-byte extent but reserve `0x48` rather than the target's `0x70` bytes
+after EH setup and match only 1,163 bytes. The emission adapter remains.
+See `.analysis/enemy-timeline-emission/{natural-constructor,value-init-trial}.log`.
 
 A cold rebuild of `EnemyManagerUpdate.obj` replays all 22 configured units
 exactly.  Adding the inline constructor renumbers only compiler-private labels
