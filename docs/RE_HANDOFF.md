@@ -36,18 +36,19 @@ Affected exact units and mapped bytes in both normal links are preserved.
   `.analysis/anm-direct-fields/check.py` assembles the local object layers;
   a bare `build-whole.py --link-only` does not. If caches are unavailable,
   build a fresh normal object set under the caps. The Clang PE/map is
-  under `build/modern-win32/`; the prior private ELF is
-  `build/probes/native-i386-compat/bullet-capture-link/th095-probe`.
+  under `build/modern-win32/`; the fresh private ELF is
+  `build/probes/native-i386-compat/current-source/th095-probe`.
 
 ## Next slice
 
 The [ECL 67 precision probe](SEMANTIC_HISTORY.md#the-live-ecl-67-precision-boundary)
 did not find a shared expression that preserves VC7.1 matching and removes
 Clang's early rounding. Keep production math and the comparator unchanged.
-A fresh native i386 baseline is staged in `.analysis/native-current/`,
-with only the screenshot worker and world-VM result-slot adaptations in
-the gameplay source snapshot. Compare the same archive demos before
-experimenting with the ECL 67 precision boundary on native code.
+The [fresh native i386 link](SEMANTIC_HISTORY.md#current-source-native-i386-link-and-first-attract-demo)
+rebuilt all 88 game objects and matched the first archive demo on the
+sampled gameplay fields. Finish the rotation before testing the ECL 67
+wide-return candidate on the loose replay. Both game-source adaptations
+remain private.
 The fixed auxiliary scripts in `bullet.anm` are the next resource
 namespace to close; the asset inventory is in `.analysis/bullet-auxiliary-scripts/`.
 For future live PI checks,
