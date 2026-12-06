@@ -6,7 +6,9 @@ corrects the ECL 67 precision difference seen on Clang i386.
 [SEM-692](SEMANTIC_HISTORY.md#sem-692--name-the-photo-score-breakdown-labels)
 names the `photo.anm` score labels.
 [SEM-693](SEMANTIC_HISTORY.md#sem-693--name-frontanm-scripts-and-music-title-variants)
-names all the `front.anm` script selections, including the five music title variants.
+names the `front.anm` script selections, including the five music title variants.
+[SEM-694](SEMANTIC_HISTORY.md#sem-694--separate-pause-anm-scripts-from-result-vm-slots)
+separates the `pause.anm` scripts from their result-screen VM slots.
 Affected exact units and mapped bytes in both VC7.1 normal links are preserved.
 
 ## Starting point
@@ -24,8 +26,8 @@ Affected exact units and mapped bytes in both VC7.1 normal links are preserved.
   for the equivalent command. Replay affected exact units and transitive
   consumers; do not start with a full cold replay.
 - The current VC7.1 normal PE/map pairs are in
-  `build/position-independence/front-anm-scripts/{regular,reordered}/`.
-  `.analysis/front-anm-scripts/check.py` assembles the local object layers;
+  `build/position-independence/pause-anm-scripts/{regular,reordered}/`.
+  `.analysis/pause-anm-scripts/check.py` assembles the local object layers;
   a bare `build-whole.py --link-only` does not. If caches are unavailable,
   build a fresh normal object set under the caps. The Clang PE/map is
   under `build/modern-win32/`; the fresh private ELF is
@@ -39,10 +41,10 @@ ramp timer at `ebp-0x10`; retail has those homes reversed. Neither scoping
 the initializer nor naming the two live locals moved both homes to their
 target slots. Check the whole `UpdateCharge` body and real factory
 destination before retiring the alias.
-The main ECL, timeline and ANM dispatch domains now have retail-table checks.
-The next resource namespace is `pause.anm`: the result screen uses matching
-numbers for several embedded VM slots and file-local scripts, but they are
-separate domains. Keep the five profile seams distinct from the portable-runtime work.
+The main ECL, timeline and ANM dispatch domains have retail-table checks,
+including the ECL operand and STD object fallback paths. The next resource
+namespace is `nowloading.anm`: check the three loading handles and both
+interrupt exits. Keep the five profile seams distinct from the portable-runtime work.
 For future live PI checks,
 `.analysis/bullet-control-word/trace-boundary.py` samples after the calc chain
 when asynchronous sampling catches a partial update.

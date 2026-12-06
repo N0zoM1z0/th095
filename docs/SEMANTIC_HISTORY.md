@@ -24470,3 +24470,28 @@ The protocol check now covers these paths. Negative controls and the
 normal protocol run passed. Game source is unchanged. Evidence:
 `.analysis/ecl-resolver-domains/retail.log` and
 `.analysis/secondary-protocol-paths/`.
+
+### SEM-694 — Separate pause ANM scripts from result VM slots
+
+Slot 10's `pause.anm` has 21 scripts. The first three show the captured
+playfield; the failure variant tints it red. The other scripts select
+caption sprites and place them in the pause, mission failure, mission
+success or replay menus. Several scripts reuse the same caption at
+different row positions. The file-local script index and embedded VM
+slot now have separate names, even where the initializer pairs equal
+numbers. The two writable replay labels still use `Supervisor::textAnm`,
+not `pause.anm`.
+
+The three initializers at `0x00428590`, `0x004288B0` and `0x00428E90`
+preserve their capture, title and choice order. Choice VMs brighten on
+label 2 and dim on label 3; exits send label 1. The cursor arithmetic adds
+an `i32` label to the comparison. A bare enum made VC7.1 emit `MOVZX`
+instead of the retail zero-before-`SETNE` forms, growing `UpdateCursor`
+from 455 to 458 bytes. Converting the named label to `i32` retains the
+retail instructions without a literal in cursor arithmetic.
+
+All 23 affected strict units passed (17,664 bytes, 580 relocations and
+29 destination-checked private labels). Both VC7.1 normal links and
+Clang Win32 retained their mapped non-resource bytes. The runtime witness
+checks 24 script-to-slot initializer cases and 15 cursor highlight cases
+per image. Evidence: `.analysis/pause-anm-scripts/`.
