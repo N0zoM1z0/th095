@@ -24878,3 +24878,15 @@ affected units match (21,612 bytes and 817 relocations); both normal
 links and Clang retain mapped non-resource bytes. Rebuilding the
 three native consumers produces the same ELF. Evidence:
 `.analysis/scene-detail-anm/`.
+
+### Native Music Room track changes
+
+The repository-built i386 preview played the title track, switched to
+the second and third entries in Music Room, and restored the title track
+on cancel. The scenario passed with preload disabled and enabled.
+The active wave used file streaming with preload off and memory playback
+from slot 0 with preload on. Captured SDL output matched at least
+61,440 consecutive stereo frames from the corresponding `thbgm.dat`
+track at each of the eight checkpoints. The two runs stayed under the
+native container limits; the higher peak was 133,865,472 bytes.
+Evidence: `.analysis/native-build-route/tracks-{0,1}.log`.

@@ -35,7 +35,8 @@ Put legally obtained `th095.dat` and `thbgm.dat` beside the executable, then
 start it from that directory. It needs an SDL2 display and a compatibility
 OpenGL context. The directory must be writable for configuration, scores,
 replays, best shots and screenshots. Do not add game data to Git or packages.
-WAV music is supported; the borrowed MIDI functions do not play music.
+WAV music was checked through [Music Room track changes](../../docs/SEMANTIC_HISTORY.md#native-music-room-track-changes)
+with and without preload. The borrowed MIDI functions do not play music.
 
 ## Backend ownership
 

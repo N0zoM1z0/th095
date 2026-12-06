@@ -78,9 +78,10 @@ when asynchronous sampling catches a partial update.
   also completed all three demos with matching gameplay samples. The two
   native loose-replay windows used its private predecessor and matched
   the sampled ECL 67 displacement and camera fields (clock phase apart).
-  Public CI covers portable components, not the new ELF. Native
-  preload/track transitions, MIDI and packaging remain open; see
-  [ROADMAP.md](ROADMAP.md).
+  [Native Music Room](SEMANTIC_HISTORY.md#native-music-room-track-changes)
+  switches tracks and restores title music with and without preload.
+  Public CI covers portable components, not the new ELF. Native MIDI and
+  packaging remain open; see [ROADMAP.md](ROADMAP.md).
 
 ## Keep intact
 
