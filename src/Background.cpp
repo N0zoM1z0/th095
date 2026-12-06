@@ -3,6 +3,7 @@
 #include "FileOpenSource.hpp"
 #include "AnmManager.hpp"
 #include "AnmResourceSlot.hpp"
+#include "PhotoAnmScript.hpp"
 #include "AnmVmId.hpp"
 #include "Background.hpp"
 #include "GameplayGlobals.hpp"
@@ -15,6 +16,13 @@
 
 namespace th095
 {
+
+enum BackgroundPhotoMaskVmSlot
+{
+    BACKGROUND_PHOTO_MASK_DARK_PLATE = 0,
+    BACKGROUND_PHOTO_MASK_SCROLL_GRAIN = 1,
+    BACKGROUND_PHOTO_MASK_MIRRORED_GRAIN = 2,
+};
 
 typedef i16 BackgroundStageOpcode;
 enum BackgroundStageOpcodeValue
@@ -363,11 +371,11 @@ ChainCallbackResult Background::Update()
         savedGameSpeed = g_AnmGameSpeed;
         g_AnmGameSpeed = 1.0f;
         AnmManager::ExecuteScript(
-            &this->photoAreaVms[0]);
+            &this->photoAreaVms[BACKGROUND_PHOTO_MASK_DARK_PLATE]);
         AnmManager::ExecuteScript(
-            &this->photoAreaVms[1]);
+            &this->photoAreaVms[BACKGROUND_PHOTO_MASK_SCROLL_GRAIN]);
         AnmManager::ExecuteScript(
-            &this->photoAreaVms[2]);
+            &this->photoAreaVms[BACKGROUND_PHOTO_MASK_MIRRORED_GRAIN]);
         g_AnmGameSpeed = savedGameSpeed;
     }
 
@@ -515,9 +523,9 @@ ChainCallbackResult Background::DrawLowPrio()
             D3DRS_ZWRITEENABLE, TRUE);
         g_Supervisor.SetRenderState(
             D3DRS_ZFUNC, D3DCMP_LESSEQUAL);
-        this->photoAreaVms[0].Draw();
-        this->photoAreaVms[1].Draw();
-        this->photoAreaVms[2].Draw();
+        this->photoAreaVms[BACKGROUND_PHOTO_MASK_DARK_PLATE].Draw();
+        this->photoAreaVms[BACKGROUND_PHOTO_MASK_SCROLL_GRAIN].Draw();
+        this->photoAreaVms[BACKGROUND_PHOTO_MASK_MIRRORED_GRAIN].Draw();
         g_AnmManager->FlushVertexBuffer();
     }
 
@@ -1327,17 +1335,17 @@ static __forceinline void BackgroundSetPhotoAreaPhase(
     view->photoAreaActive = 1;
     view->photoAreaPosition = *position;
     view->photoAreaSize = *size;
-    if (!view->photoAreaVms[0].visible)
+    if (!view->photoAreaVms[BACKGROUND_PHOTO_MASK_DARK_PLATE].visible)
     {
         g_PhotoStage->anm->InitializeVm(
-            &view->photoAreaVms[0],
-            0x25);
+            &view->photoAreaVms[BACKGROUND_PHOTO_MASK_DARK_PLATE],
+            PHOTO_ANM_SCRIPT_MASK_DARK_PLATE);
         g_PhotoStage->anm->InitializeVm(
-            &view->photoAreaVms[1],
-            0x26);
+            &view->photoAreaVms[BACKGROUND_PHOTO_MASK_SCROLL_GRAIN],
+            PHOTO_ANM_SCRIPT_MASK_SCROLL_GRAIN);
         g_PhotoStage->anm->InitializeVm(
-            &view->photoAreaVms[2],
-            0x27);
+            &view->photoAreaVms[BACKGROUND_PHOTO_MASK_MIRRORED_GRAIN],
+            PHOTO_ANM_SCRIPT_MASK_MIRRORED_GRAIN);
     }
 
 }

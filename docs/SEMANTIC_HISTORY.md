@@ -24978,3 +24978,24 @@ with direct byte inspection. The native ELF uses the same clear/set sequence
 as Clang Win32; both native builds pass the 51 cases with the SysV stack ABI
 and retain all fifteen audited storage extents. Evidence:
 `.analysis/anm-vm-flag-word/`.
+
+### SEM-716 — Name the three photo-mask layers
+
+`SetPhotoArea @ 0x00404950` initializes the dark plate and two grain VMs
+from `photo.anm` scripts 37–39. The plate uses sprite 51 and alpha 192.
+Both grain layers use sprite 52; the first starts at (128, 16) and
+scrolls U forward, and the second is Y-mirrored from (128, 464) and
+scrolls U backward. They stop on their script instruction while UV
+scrolling continues. The Background VM slots are separate from the
+asset's script indices.
+
+`Update @ 0x00402680` executes the three slots in order at unit speed
+when active, restores the previous speed, and clears the latch.
+`DrawLowPrio @ 0x00402990` clears depth to one and the clamped viewfinder
+rectangle to zero before drawing the layers, leaving the
+photo area clear. Retail, both VC7.1 links and Clang agree on the lazy
+initialization, active/inactive update and depth-clear order, and 105
+interpreter ticks of asset behavior per image. All 59 affected units
+match (47,822 bytes and 1,499 relocations). Normal/Clang mapped bytes
+and the rebuilt native ELF are unchanged.
+Evidence: `.analysis/photo-mask-anm/`.
