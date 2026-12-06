@@ -25219,3 +25219,26 @@ native ELF is identical. Retail and both VC7.1 links ran both initializers
 with five type/color pairs per initializer and actual `bullet.anm` scripts,
 including a label-less synthetic body and the label-less tails.
 Evidence: `.analysis/laser-anm-selection/`.
+
+### SEM-727 — Name the title VM dismissal at gameplay handoff
+
+Both gameplay handoffs in `FrontEndController::Update` (`0x00445E80`)
+queue label 1 on all 154 stored `title.anm` handles once the 40-tick gate
+has elapsed and loading is ready without failure. The two loops cover the
+same slots in order, including empty or stale IDs; the manager lookup
+ignores misses. The `title_v.anm` badge receives its own fade request
+after the sweep. The preview text VMs and the separate badge handle are
+not entries in the title table.
+
+In the shipped `title.anm`, 152 of the 154 scripts handle label 1 and
+end that section with deletion after a fade, slide, or both. The two
+transient streak scripts, 28 and 29, have no labels. The named broadcast
+expresses the handoff rather than imposing one visual effect on every VM.
+
+All four strict units in `FrontEndController.cpp` passed, including the
+owned dispatch extent. Both VC7.1 link orders and Clang Win32 kept their
+mapped non-resource sections, and the native ELF was byte-identical.
+Retail and both normal VC7.1 links agreed on ten boundary cases covering
+both modes, timing, load failure, order, separate badge delivery, and
+actual title and badge script completion. Evidence:
+`.analysis/title-gameplay-dismiss/`.

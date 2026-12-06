@@ -62,6 +62,10 @@ struct MainMenuVmPositions
 typedef char FrontEndUpdateLocalsSizeIs3C[
     (sizeof(FrontEndUpdateLocals) == 0x3c) ? 1 : -1];
 
+// This broadcast addresses only the script-indexed title.anm VM table.
+// The version badge has its own handle and interrupt domain.
+enum { TITLE_ANM_INTERRUPT_DISMISS_FOR_GAMEPLAY = 1 };
+
 // The group cursor holds these choices on the title, not mission group IDs.
 enum TitleMenuChoice
 {
@@ -311,7 +315,8 @@ ChainCallbackResult FrontEndController::Update()
                  locals.gameInterruptIndex++)
             {
                 g_AnmManager->SetInterrupt(
-                    this->vmIds[locals.gameInterruptIndex], 1);
+                    this->vmIds[locals.gameInterruptIndex],
+                    TITLE_ANM_INTERRUPT_DISMISS_FOR_GAMEPLAY);
             }
             this->versionBadgeVm.SetInterrupt(TITLE_VERSION_ANM_FADE_OUT);
             g_Supervisor.requestedSceneState = SUPERVISOR_STATE_PHOTO_GAME;
@@ -358,7 +363,8 @@ ChainCallbackResult FrontEndController::Update()
                  locals.replayInterruptIndex++)
             {
                 g_AnmManager->SetInterrupt(
-                    this->vmIds[locals.replayInterruptIndex], 1);
+                    this->vmIds[locals.replayInterruptIndex],
+                    TITLE_ANM_INTERRUPT_DISMISS_FOR_GAMEPLAY);
             }
             this->versionBadgeVm.SetInterrupt(TITLE_VERSION_ANM_FADE_OUT);
             g_Supervisor.requestedSceneState = SUPERVISOR_STATE_START_REPLAY;

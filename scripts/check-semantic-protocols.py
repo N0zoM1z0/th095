@@ -2538,6 +2538,14 @@ def check_front_end_requested_state_owner(
         if f"this->requestedState = FRONT_END_REQUESTED_STATE_{name};" not in controller:
             fail(f"FrontEnd coordinator lost named publication for {name}")
 
+    dismiss = "TITLE_ANM_INTERRUPT_DISMISS_FOR_GAMEPLAY"
+    publications = re.findall(
+        rf"SetInterrupt\(\s*this->vmIds\[locals\.(\w+)\],\s*{dismiss}\);", controller
+    )
+    if (not re.search(rf"\b{dismiss}\s*=\s*1\s*[,}}]", controller) or
+            publications != ["gameInterruptIndex", "replayInterruptIndex"]):
+        fail("both gameplay handoffs must dismiss the title VM table with label 1")
+
     scene_update = source_without_comments(
         scene_update_text if scene_update_text is not None
         else (SRC / "SceneSelectUpdate.cpp").read_text(encoding="utf-8")
