@@ -3,6 +3,7 @@
 #include <string.h>
 #include <windows.h>
 
+#include "BgmStreamRing.hpp"
 #include "Global.hpp"
 #include "FileOpenSource.hpp"
 #include "SoundPlayer.hpp"
@@ -555,14 +556,14 @@ SoundPlayerResult SoundPlayer::StartBGM(char *path)
     fmtData = this->bgmFmtData;
     blockAlign = fmtData->format.nBlockAlign;
     numSamplesPerSec = fmtData->format.nSamplesPerSec;
-    notifySize = numSamplesPerSec * 4 * blockAlign / BGM_WAV_BITS_PER_SAMPLE;
+    notifySize = numSamplesPerSec * BGM_STREAM_RING_SECONDS * blockAlign / BGM_STREAM_NOTIFICATION_COUNT;
     notifySize -= notifySize % blockAlign;
     this->bgmUpdateEvent = CreateEventA(NULL, FALSE, FALSE, NULL);
     this->bgmThreadHandle =
         CreateThread(NULL, 0, SoundPlayer::BGMPlayerThread, g_Supervisor.gameWindow, 0, &this->bgmThreadId);
     res = this->manager->CreateStreaming(&this->bgm, path,
-                                         DSBCAPS_GETCURRENTPOSITION2 | DSBCAPS_CTRLPOSITIONNOTIFY, GUID_NULL, 16,
-                                         notifySize, this->bgmUpdateEvent, fmtData);
+                                         DSBCAPS_GETCURRENTPOSITION2 | DSBCAPS_CTRLPOSITIONNOTIFY, GUID_NULL,
+                                         BGM_STREAM_NOTIFICATION_COUNT, notifySize, this->bgmUpdateEvent, fmtData);
     if (FAILED(res))
     {
         utils::DebugPrint(
@@ -688,14 +689,15 @@ SoundPlayerResult SoundPlayer::LoadBGM(i32 idx)
 
     blockAlign = this->bgmPreloadFmtData[idx]->format.nBlockAlign;
     numSamplesPerSec = this->bgmPreloadFmtData[idx]->format.nSamplesPerSec;
-    notifySize = numSamplesPerSec * 4 * blockAlign / BGM_WAV_BITS_PER_SAMPLE;
+    notifySize = numSamplesPerSec * BGM_STREAM_RING_SECONDS * blockAlign / BGM_STREAM_NOTIFICATION_COUNT;
     notifySize -= notifySize % blockAlign;
     this->bgmUpdateEvent = CreateEventA(NULL, FALSE, FALSE, NULL);
     this->bgmThreadHandle =
         CreateThread(NULL, 0, SoundPlayer::BGMPlayerThread, g_Supervisor.gameWindow, 0, &this->bgmThreadId);
     hr = this->manager->CreateStreamingFromMemory(
         &this->bgm, this->bgmPreloadData[idx], this->bgmPreloadAllocSizes[idx], this->bgmPreloadFmtData[idx],
-        DSBCAPS_GETCURRENTPOSITION2 | DSBCAPS_CTRLPOSITIONNOTIFY, GUID_NULL, 16, notifySize, this->bgmUpdateEvent);
+        DSBCAPS_GETCURRENTPOSITION2 | DSBCAPS_CTRLPOSITIONNOTIFY, GUID_NULL,
+        BGM_STREAM_NOTIFICATION_COUNT, notifySize, this->bgmUpdateEvent);
     if (FAILED(hr))
     {
         utils::DebugPrint(

@@ -3,6 +3,7 @@
 #include <stddef.h>
 #include <stdlib.h>
 
+#include "BgmStreamRing.hpp"
 #include "SoundPlayer.hpp"
 #include "dxutil.hpp"
 #include "utils.hpp"
@@ -367,18 +368,18 @@ HRESULT CStreamingSound::InitSoundBuffers()
                 IID_IDirectSoundNotify, (VOID **)&notify)))
             return E_FAIL;
 
-        notifications = new DSBPOSITIONNOTIFY[16];
+        notifications = new DSBPOSITIONNOTIFY[BGM_STREAM_NOTIFICATION_COUNT];
         if (notifications == NULL)
             return E_OUTOFMEMORY;
 
-        for (j = 0; j < 16; ++j)
+        for (j = 0; j < BGM_STREAM_NOTIFICATION_COUNT; ++j)
         {
             notifications[j].dwOffset =
                 m_dwNotifySize * j + m_dwNotifySize - 1;
             notifications[j].hEventNotify = m_hNotifyEvent;
         }
 
-        if (FAILED(notify->SetNotificationPositions(16, notifications)))
+        if (FAILED(notify->SetNotificationPositions(BGM_STREAM_NOTIFICATION_COUNT, notifications)))
         {
             SAFE_RELEASE(notify);
             SAFE_DELETE(notifications);

@@ -1,10 +1,10 @@
 # TH095 reconstruction handoff
 
 Continue on `semantic-readable`. The latest accepted source batch is
-[SEM-675](SEMANTIC_HISTORY.md#sem-675--read-the-bgm-format-terminator-as-a-byte).
-The BGM format lookup now reads the short sentinel as a byte and names its
-first-track fallback. The affected exact units, both normal links and
-four-image basename and stream-reset fixtures passed.
+[SEM-676](SEMANTIC_HISTORY.md#sem-676--share-the-bgm-notification-ring-geometry).
+Disk and memory BGM startup and buffer recreation now share the
+notification segment count, independent of PCM bit depth. The affected
+exact units, both normal links and four-image parameter fixtures passed.
 
 Use only Japanese TH095 v1.02a at `resources/th095.exe`, pinned by
 `config/target.toml`, and [Factory's runtime](SHARED_TOOLS.md) with VC7.1

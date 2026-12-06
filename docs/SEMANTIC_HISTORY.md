@@ -23934,3 +23934,26 @@ one sentinel byte before an unmapped page, and 24 disk/memory reset
 cases using the real rows. The rebuilt private i386 ELF differed, so its
 title WAV lane was tested again: 139,264 consecutive stereo frames
 matched the original PCM. Evidence: `.analysis/bgm-format-sentinel/`.
+
+### SEM-676 — Share the BGM notification ring geometry
+
+`src/BgmStreamRing.hpp` separates the ring's nominal duration (four
+seconds) and segment count (16) from the PCM bit depth. `StartBGM @
+0x00438660` and `LoadBGM @ 0x00438B10` keep the target's unsigned
+multiply/divide order, then round the segment length down to a whole
+PCM frame. For the shipped 44.1 kHz stereo PCM16 tracks, that is 44,100
+bytes per segment and 705,600 bytes in the ring. The DirectSound
+creation methods keep their passed count, and `InitSoundBuffers @
+0x004537F0` shares the game's fixed count when recreating buffers. Each
+notification is at the last byte of its segment, and all share the
+same event. The count is not the number of DirectSound buffers.
+
+The two changed translation units passed 49 strict unit comparisons
+(15,662 bytes, 369 relocations and nine destination-checked private-label
+renames). Both normal link orders retained all mapped non-resource
+sections. Retail, both VC7.1 links and Clang Win32 each passed 17 disk
+start and memory load cases, including alignment, unsigned overflow and
+failure, plus three DirectSound recreation cases checking all 16 offsets
+and the shared event on one or two buffers. The private i386 relink was
+byte-identical to the previous BGM probe. Evidence:
+`.analysis/bgm-stream-ring/`.
