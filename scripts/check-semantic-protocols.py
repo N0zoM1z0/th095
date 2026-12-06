@@ -2844,21 +2844,14 @@ def check_supervisor_axis_range(overrides: dict[str, str] | None = None) -> None
     changed = {} if overrides is None else overrides
     def source(name: str) -> str:
         return source_without_comments(changed.get(name, (SRC / name).read_text(encoding="utf-8")))
-    normal_route = source("Main.cpp")
-    normal = source("SupervisorControllerCallback.inl")
-    exact = source("SupervisorControllerCallbackEmission.inl")
+    main = source("Main.cpp")
+    callback = source("SupervisorControllerCallback.inl")
     core = source("SupervisorControllerAxisRange.inl")
-    include = '#include "SupervisorControllerAxisRange.inl"'
-    if (normal_route.count('#include SUPERVISOR_AXIS_CALLBACK_BODY') != 1
-        or '#define SUPERVISOR_AXIS_CALLBACK_BODY "SupervisorControllerCallback.inl"' not in normal_route
-        or '#define SUPERVISOR_AXIS_CALLBACK_BODY "SupervisorControllerCallbackEmission.inl"' not in normal_route
-        or "Supervisor::ControllerCallback(" in normal_route):
-        fail("Main lost its axis callback route")
-    if normal.count(include) != 1 or exact.count(include) != 1:
-        fail("axis callback wrappers lost the shared semantic core")
-    if "callbackContext" in normal or "(void)context;" not in normal:
-        fail("normal axis callback restored unused context storage")
-    if any(profile in normal + exact + core for profile in PROFILE_NAMES):
+    if (main.count('#include "SupervisorControllerCallback.inl"') != 1
+        or "Supervisor::ControllerCallback(" in main
+        or callback.count('#include "SupervisorControllerAxisRange.inl"') != 1):
+        fail("Main lost its shared axis callback route")
+    if any(profile in main + callback + core for profile in PROFILE_NAMES):
         fail("axis callback restored profile-selected semantics")
     expected = """
         if ((object->dwType & DIDFT_AXIS) != 0)

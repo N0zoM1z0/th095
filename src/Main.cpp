@@ -4,12 +4,6 @@
 #include "Midi.hpp"
 #include "SupervisorLockSlot.hpp"
 
-#ifdef TH095_MATCH_EXACT
-#define SUPERVISOR_AXIS_CALLBACK_BODY "SupervisorControllerCallbackEmission.inl"
-#else
-#define SUPERVISOR_AXIS_CALLBACK_BODY "SupervisorControllerCallback.inl"
-#endif
-
 #include "AnmManager.hpp"
 #include "AsciiManager.hpp"
 #include "Controller.hpp"
@@ -1011,8 +1005,7 @@ i32 Supervisor::RegisterChain()
 #include "SupervisorEnumGameControllers.inl"
 
 // FUNCTION: TH095 0x00423C70.
-#include SUPERVISOR_AXIS_CALLBACK_BODY
-#undef SUPERVISOR_AXIS_CALLBACK_BODY
+#include "SupervisorControllerCallback.inl"
 
 // FUNCTION: TH095 0x00423CE0.
 void Supervisor::StartInputWorker()

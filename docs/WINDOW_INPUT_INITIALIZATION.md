@@ -112,7 +112,7 @@ particular, disabling setup leaves existing pointers unchanged, so publication
 can still report them available. This is sequential publication, not proof of
 cross-thread synchronization or an OS join.
 
-## Axis range and callback wrapper debt
+## Axis range and shared callback
 
 ControllerCallback at 0x00423C70 tests object dwType against SDK DIDFT_AXIS (3).
 The non-axis path returns DIENUM_CONTINUE without accessing the global device.
@@ -131,19 +131,13 @@ Independent target GetControllerInput at 0x00419410 reads signed DIJOYSTATE2
 X/Y values and compares them against signed thresholds and their negations;
 this corroborates the axis client without proving real hardware calibration.
 
-The target also copies context into EBP-0x1C at 0x00423C76, then never reads that
-slot or passes it with the 24-byte range. `SupervisorControllerCallbackEmission.inl`
-retains that write. Normal `SupervisorControllerCallback.inl` discards the
-parameter without storing it. Both wrappers include the same axis core.
-A minimal pinned VC7.1 probe proves SDK naming preserves all 109 legacy bytes,
-while removing the copy emits 104 bytes, a four-byte smaller frame and different
-volatile-register allocation. The actual normal Main object reproduces that
-same change. An instruction/CFG oracle verifies the two functions after only
-that copy/frame removal and pre-call volatile-register permutation; branch
-successors, COM arguments, return ABI, relocation identities and addends agree.
-
-SEM-553 reduces Main's existing profile split to this wrapper. The normal
-104-byte body keeps its independent CFG and behavior checks.
+The target copies context into EBP-0x1C at 0x00423C76, then never reads
+that slot or passes it with the 24-byte range. Both builds now use
+`SupervisorControllerCallback.inl`, which retains the observed store.
+Removing it in the former normal wrapper shortened the VC7.1 callback
+from 109 to 104 bytes and changed the pre-call register allocation; the
+COM arguments, branch successors and return convention were already
+the same. See [SEM-720](SEMANTIC_HISTORY.md#sem-720--share-the-directinput-axis-callback).
 
 ## Ownership and build boundary
 
@@ -156,10 +150,8 @@ instance/GUID, object descriptor and callback contexts are borrowed arguments.
 The range packet is transient stack input to SetProperty; no ownership transfer
 or release is added. Both callbacks select the global controller, independently
 of the setup receiver; contexts remain unused.
-No canonical Supervisor layout, COM ownership model or real OS backend is newly
-accepted by fixture layouts. Exact and normal production use the same three
-bodies and one axis core. The axis wrapper is the only remaining Main body
-selected by profile.
+The callbacks use the same source in both profiles. The fixtures exercise
+the clients through explicit COM bindings, not a real input device.
 
 ## Independent oracles
 
@@ -170,14 +162,14 @@ selected by profile.
   initialization and device selection. SEM-342's minimal pinned getter probe
   emits the same 23 bytes/relocation for legacy and native SDK spellings on x86.
   Exact matching alone is not normal-body acceptance.
-- The exact axis wrapper preserves all 109 target bytes and both relocations.
-  It does not validate the different normal wrapper. The minimal and actual
-  normal instruction/CFG oracles above explain that 109-to-104-byte difference.
+- The shared axis callback preserves all 109 target bytes and both relocations
+  in the exact and normal VC7.1 objects. Retail, both VC7.1 link orders, Clang,
+  and before/after native i386 images pass the axis continuation and unrelated
+  context cases.
 - Independent normal Main graph comparison covers every emitted function and
   its referenced code/data/EH. Aggregate and whole-build results are recorded
   separately in the accepted batch history.
-- SupervisorSetupDInputSdkTest.cpp compiles the three shared bodies and the
-  actual normal axis wrapper/core with real
+- SupervisorSetupDInputSdkTest.cpp compiles the shared input clients with real
   Windows and DirectInput headers under VC7.1 x86 and MinGW x86/x64, also with
   the target's _WIN32_WINNT=0x0500 setting. Receiver/logger bindings are explicit
   fixtures, but the API types, COM methods and callback declarations are real

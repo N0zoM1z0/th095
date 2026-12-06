@@ -1,10 +1,11 @@
-// Canonical normal callback: context is unused and owns no storage/device.
-// VC7.1 emits 104 bytes without the target's unused context copy. The
-// emission wrapper keeps the 109-byte target shape with the same axis logic.
+// Retail 0x00423C76 copies the borrowed context to a stack slot but never
+// uses it. The range operation always selects the global controller.
 BOOL CALLBACK Supervisor::ControllerCallback(
     LPCDIDEVICEOBJECTINSTANCEA object, LPVOID context)
 {
     DIPROPRANGE range;
-    (void)context;
+    LPVOID callbackContext;
+    callbackContext = context;
+    (void)callbackContext;
 #include "SupervisorControllerAxisRange.inl"
 }

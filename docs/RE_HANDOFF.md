@@ -23,8 +23,8 @@ Recent submenu animation findings begin at [SEM-699](SEMANTIC_HISTORY.md#sem-699
   for the equivalent command. Replay affected exact units and transitive
   consumers; do not start with a full cold replay.
 - The current VC7.1 normal PE/map pairs are in
-  `build/position-independence/capture-preview-anm/{regular,reordered}/`.
-  `.analysis/capture-preview-anm/check.py` uses the local object layers;
+  `build/position-independence/axis-callback-shared/{regular,reordered}/`.
+  `.analysis/axis-callback-shared/check.py` uses the local object layers;
   a bare `build-whole.py --link-only` does not assemble them. If caches are unavailable,
   build a fresh normal object set under the caps. The Clang PE/map is
   under `build/modern-win32/`. The [native preview](../platform/linux-i386/README.md)
@@ -43,9 +43,10 @@ destination before retiring the alias.
 The main ECL, timeline and ANM dispatch domains have retail-table checks,
 including the ECL operand and STD object fallback paths. The photo mask,
 viewfinder and captured-photo preview labels now have separate names.
-Next, check whether Main's two DirectInput axis wrappers can use the same
-target-observed body. The device call and continuation must still be
-independent of the ignored callback context.
+Main uses one DirectInput axis callback. The remaining timeline constructor
+seam has a measured VC7.1 frame difference; consult the existing
+[constructor experiments](BUILD_MATCHING.md#enemy-manager-constructor-timeline-owned-0x28-construction-phase-2026-09-06)
+before trying a different initializer shape.
 For future live PI checks,
 `.analysis/bullet-control-word/trace-boundary.py` samples after the calc chain
 when asynchronous sampling catches a partial update.
@@ -53,7 +54,7 @@ when asynchronous sampling catches a partial update.
 ## Acceptance boundaries
 
 - The authored exact and COFF signature audits are complete; the
-  [semantic audit](SEMANTIC_RECONSTRUCTION.md) is not. The four remaining
+  [semantic audit](SEMANTIC_RECONSTRUCTION.md) is not. The three remaining
   [profile seams](SOURCE_MAP.md) include runtime fixes and proven emission
   differences. Do not add selectors or widen `PhotoCameraBulletEmission.inl`.
   Use TH08's closeout commits `0ae248c1` and `14ac8e72` as an audit method,

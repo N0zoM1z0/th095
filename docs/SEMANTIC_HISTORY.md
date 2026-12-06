@@ -25060,3 +25060,19 @@ Both normal link orders and Clang pass the retail comparison for 36
 best-shot/limit and 128 selection cases, 17 capture scenarios, and 72
 asset interpreter paths per image. The linked non-resource sections and
 rebuilt native ELF are unchanged. Evidence: `.analysis/capture-preview-anm/`.
+
+### SEM-720 — Share the DirectInput axis callback
+
+Main no longer selects an axis callback by reconstruction profile. The
+shared body keeps the original unused context store at `0x00423C76`;
+it does not dereference that pointer or select a device with it. On the
+axis path, the callback passes the full object type to the global device
+with range −1000 to +1000, and stops enumeration only on a negative result.
+
+The 48 Main units match in both VC7.1 objects (17,081 bytes and 1,189
+relocations). Both linked VC7.1 diffs stay within the callback's 109-byte
+extent. Retail, both VC7.1 links, Clang and both native i386 builds pass
+135 callback cases per image. The SysV fixture uses the Linux backend's
+own property ID and DIPH_BYID value. The shared x86-64 UBSan fixture passes
+694 cases, and the real SDK compiles with VC7.1 x86 and MinGW x86/x64.
+Evidence: `.analysis/axis-callback-shared/`.

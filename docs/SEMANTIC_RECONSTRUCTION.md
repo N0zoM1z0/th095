@@ -218,17 +218,12 @@ transitions](FPS_SAMPLING.md).
 A thirteenth executes shared DirectInput setup, global device selection and
 availability publication with named API/object fixtures. It verifies native
 module-pointer transport, client failure/release/log order, callback continuation,
-pointer-derived flag publication and signed axis-range configuration. Device and
-normal axis callbacks execute through fixture enumeration backends. The axis
-semantic statements are shared with the exact wrapper; its existing unused
-context copy remains emission debt and is absent from the normal callback.
-Real Windows/DirectInput SDK x86/x64 compiles validate the API and callback types
-independently; SEM-342's old-getter control rejects the x64 return-width mismatch.
-Normal-axis acceptance also uses the target and a pinned instruction/CFG oracle;
-exact replay alone validates only its distinct legacy wrapper.
-Neither component binds a complete native Supervisor, establishes flag
-synchronization or executes real window/COM enumeration. See
-[the client/platform boundary](WINDOW_INPUT_INITIALIZATION.md).
+pointer-derived flag publication and signed axis-range configuration. The
+device and axis callbacks execute through fixture enumeration backends.
+The shared axis callback retains retail's unused context copy in both
+VC7.1 products. Real SDK x86/x64 compiles check the API and callback types
+independently; SEM-342's old-getter control rejects the x64 return-width
+mismatch. See [the client and platform evidence](WINDOW_INPUT_INITIALIZATION.md).
 
 ## Completion and batch records
 

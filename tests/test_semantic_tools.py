@@ -998,10 +998,10 @@ class SemanticProtocolGuardTests(unittest.TestCase):
     def test_input_selection_guard_accepts_shared_global_callbacks(self) -> None:
         GUARD.check_supervisor_input_selection()
 
-    def test_axis_range_guard_accepts_shared_core_and_clean_normal_wrapper(self) -> None:
+    def test_axis_range_guard_accepts_shared_callback(self) -> None:
         GUARD.check_supervisor_axis_range()
 
-    def test_axis_range_guard_rejects_protocol_or_normal_storage_changes(self) -> None:
+    def test_axis_range_guard_rejects_protocol_or_route_changes(self) -> None:
         name = "SupervisorControllerAxisRange.inl"
         source = (ROOT / "src" / name).read_text(encoding="utf-8")
         for before, after in (
@@ -1017,11 +1017,13 @@ class SemanticProtocolGuardTests(unittest.TestCase):
             with contextlib.redirect_stderr(io.StringIO()):
                 with self.assertRaises(SystemExit):
                     GUARD.check_supervisor_axis_range({name: source.replace(before, after, 1)})
-        name = "SupervisorControllerCallback.inl"
+        name = "Main.cpp"
         source = (ROOT / "src" / name).read_text(encoding="utf-8")
+        include = '#include "SupervisorControllerCallback.inl"'
+        self.assertIn(include, source)
         with contextlib.redirect_stderr(io.StringIO()):
             with self.assertRaises(SystemExit):
-                GUARD.check_supervisor_axis_range({name: source.replace("(void)context;", "LPVOID callbackContext = context;")})
+                GUARD.check_supervisor_axis_range({name: source.replace(include, "#include SUPERVISOR_AXIS_CALLBACK_BODY")})
 
     def test_input_selection_guard_rejects_owner_or_transition_changes(self) -> None:
         for name, before, after in (
