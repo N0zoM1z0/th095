@@ -430,6 +430,20 @@ def check_background_protocol() -> None:
     )
     reject_numeric_cases(body, "Background stage interpreter")
 
+    # Object records are a separate stream: nonnegative records all get a VM,
+    # but RenderObjects only draws opcode 0. Negative records terminate traversal.
+    source = SRC / "Background.cpp"
+    opcodes = explicit_enum(source, "BackgroundStageObjectOpcode", "BACKGROUND_OBJECT_", [0])
+    render = source_without_comments(function_body(source, "i32 Background::RenderObjects("))
+    cases = re.findall(r"\bcase\s+(\w+)\s*:", render)
+    if cases != opcodes or not re.search(r"\bdefault\s*:\s*goto\s+nextInstruction\s*;", render):
+        fail("Background object rendering must draw only opcode 0 and skip other records")
+    for method, cursor in (("LoadStageDataInner", "instruction"), ("UpdateStageObjectVms", "instruction"),
+                           ("RenderObjects", "objectInstruction")):
+        body = source_without_comments(function_body(source, f"i32 Background::{method}("))
+        if not re.search(rf"\bwhile\s*\(\s*{cursor}->opcode\s*>=\s*0\s*\)", body):
+            fail(f"Background::{method} must stop at any negative object opcode")
+
 
 def check_background_owner() -> None:
     header = (SRC / "Background.hpp").read_text(encoding="utf-8")
@@ -4039,12 +4053,17 @@ def check_ecl_resolver_owner() -> None:
         ("EclOperandsFloatLValue.cpp", "PhotoEnemy *enemy, f32 *operand", float_writes),
         ("EclOperandsFloat.cpp", "PhotoEnemy::ResolveFloat(f32 operand", readable),
     ):
-        source = (SRC / filename).read_text(encoding="utf-8")
-        if signature not in source:
-            fail(f"{filename} must resolve operands on the compact enemy")
-        cases = re.findall(r"\bcase\s+(?:EclOperands::)?([^:\s]+)\s*:", source_without_comments(source))
+        body = source_without_comments(function_body(SRC / filename, signature))
+        cases = re.findall(r"\bcase\s+(?:EclOperands::)?([^:\s]+)\s*:", body)
         if len(cases) != len(expected) or {names.get(case) for case in cases} != expected:
             fail(f"{filename} must use the target-backed ECL selector subset")
+        if not re.search(r"\bdefault\s*:\s*return\s+operand\s*;", body):
+            fail(f"{filename} must return the unchanged inline operand for an unhandled selector")
+        if "LValue" in filename and not re.search(
+            r"\bif\s*\(\s*flagIndex\s*>=\s*0\s*&&\s*!\(flags\s*&\s*\(1\s*<<\s*flagIndex\)\)\s*\)\s*return\s+operand\s*;",
+            body,
+        ):
+            fail(f"{filename} must keep an unset flagged operand inline while resolving negative flag indices")
     for filename in ("EclRun.cpp", "EclRunHigh.inl"):
         source = (SRC / "ecl" / filename).read_text(encoding="utf-8")
         if "EnemyFloatOperandView" in source or "EnemyFloatOperandEclEmission" in source:

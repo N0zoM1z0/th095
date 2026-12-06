@@ -24444,3 +24444,22 @@ their mapped non-resource bytes. The independent oracle checked
 20 initialize combinations, 17 timer cases, 12 capture phase sequences
 and all 93 linked music paths and title selectors. Evidence:
 `.analysis/front-anm-scripts/`.
+
+### Guard the ECL operand and STD object fallback paths
+
+The verified ECL resolver tables handle 79 integer reads, 84 float reads,
+24 integer lvalues and 39 float lvalues. The two lvalue tables use a
+byte-to-handler map. All four return the original inline value or address
+on an unhandled selector; the lvalue resolvers also return the inline
+address when a nonnegative flag index selects an unset bit. A negative
+flag index bypasses the bit test. Selector `0x2752` remains a read-only
+access to the unresolved signed word at `PhotoEnemy +0x2C50`.
+
+The separate STD object stream has one drawing opcode, 0. Load and
+update still assign or execute a VM for every nonnegative record;
+rendering skips the other nonnegative opcodes and advances by their
+stored stride. All three stop on any negative opcode, not only −1.
+The protocol check now covers these paths. Negative controls and the
+normal protocol run passed. Game source is unchanged. Evidence:
+`.analysis/ecl-resolver-domains/retail.log` and
+`.analysis/secondary-protocol-paths/`.
