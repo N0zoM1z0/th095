@@ -24910,3 +24910,22 @@ VC7.1 codecs. Native i386 rebuilds and retains all 15 audited storage
 extents. The C++03 layout checks on the host and i386 verify every named
 bit and preservation of the upper bits. Evidence:
 `.analysis/photo-score-word/canonical/`.
+
+### SEM-713 — Give the scene palette all twelve groups
+
+The unlocked initial and transition paths index `0x004A5860` with
+the full group index. Group 11 reaches `0x004A588C`, the same tint
+word read directly by the locked transition path. The C++ array
+previously ended at index 10 and relied on an adjacent global for
+that read. It now owns all twelve words; the locked transition uses
+its last entry. The independent locked initial tint at `0x004A5890`
+still supplies white.
+
+The changed DIR32 field in `UpdateSceneSelect @ 0x00447D00 + 0x2A74`
+now resolves as the palette base plus `0x2C`, reproducing the original
+address. Ten TUs passed 33 exact units (51,488 bytes, 1,860 relocations,
+24 destination-checked private labels). Both normal VC7.1 links and
+Clang retain mapped non-resource bytes. Each of the four Win32 images
+exercised all twelve initial tints and locked/unlocked transitions.
+The native ELF exposes one `0x30`-byte palette and retains the audited
+runtime extents. Evidence: `.analysis/scene-group-palette/`.

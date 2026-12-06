@@ -25,8 +25,7 @@ inline void SceneAnmVmIdArray::SetInterrupt(i32 index, i32 interrupt)
 }
 
 extern u8 g_SceneTextBuffer[0x40];
-extern u32 g_SceneGroupColors[11];
-extern u32 g_SceneLockedTransitionColor;
+extern u32 g_SceneGroupColors[SCENE_GROUP_COUNT];
 extern u32 g_SceneLockedInitialColor;
 
 void __fastcall LoadSceneSelectionAssets(void *unused);

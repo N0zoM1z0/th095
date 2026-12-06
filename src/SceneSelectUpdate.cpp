@@ -16,13 +16,12 @@
 namespace th095
 {
 
-// Canonical scene-group palette at 0x004A5860 and locked-state colors at
-// 0x004A588C/0x004A5890.
-u32 g_SceneGroupColors[11] = {
+// The last group and a transition into any locked group share the word
+// at 0x004A588C. Initial entry into a locked group uses a separate tint.
+u32 g_SceneGroupColors[SCENE_GROUP_COUNT] = {
     0xffffc0c0, 0xffc0d0ff, 0xffbfffff, 0xffffffc0,
     0xffffc0c0, 0xffc0ffd0, 0xffffb0b0, 0xffe0c0ff,
-    0xffffc0e0, 0xffffb0ff, 0xff808080};
-u32 g_SceneLockedTransitionColor = 0xff8080ff;
+    0xffffc0e0, 0xffffb0ff, 0xff808080, 0xff8080ff};
 u32 g_SceneLockedInitialColor = 0xffffffff;
 
 /*
@@ -949,7 +948,7 @@ ChainCallbackResult FrontEndController::UpdateSceneSelect()
         {
             transitionGroupVm->SetColor1Interpolation(
                 60, ANM_INTERP_LINEAR, transitionGroupVm->color1.color,
-                g_SceneLockedTransitionColor);
+                g_SceneGroupColors[SCENE_GROUP_COUNT - 1]);
         }
     }
     else
