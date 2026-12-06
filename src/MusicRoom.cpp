@@ -108,7 +108,7 @@ i32 FrontEndController::UpdateMusicRoom()
         // writable text surface.  title.anm remains the owner of the music
         // room's static scripts and its separate dynamic entry 13.
         g_Supervisor.textAnm->textures[0].Clear();
-        this->sceneAnm->textures[13].Clear();
+        this->sceneAnm->textures[TITLE_ANM_TEXTURE_MENU_CONTENT].Clear();
 
         this->vmIds.SetInterrupt(TITLE_ANM_SCRIPT_JAPANESE_LOGO, TITLE_ANM_LOGO_ENTER_SUBMENU);
         this->vmIds.SetInterrupt(TITLE_ANM_SCRIPT_ENGLISH_SUBTITLE, TITLE_ANM_LOGO_ENTER_SUBMENU);

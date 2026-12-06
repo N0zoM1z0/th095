@@ -11,6 +11,8 @@ names the shared title art, grain, streak and backdrop pairs.
 names the 24 Options scripts and distinguishes their decimal sprites
 and display-mode interrupts. [SEM-702](SEMANTIC_HISTORY.md#sem-702--name-the-replay-browser-heading-and-controls-hint)
 identifies the Replay Browser's two dedicated title scripts.
+[SEM-703](SEMANTIC_HISTORY.md#sem-703--name-the-help-topics-and-shared-writable-texture)
+names the Help topics, page script and shared writable texture entry.
 
 ## Starting point
 
@@ -27,8 +29,8 @@ identifies the Replay Browser's two dedicated title scripts.
   for the equivalent command. Replay affected exact units and transitive
   consumers; do not start with a full cold replay.
 - The current VC7.1 normal PE/map pairs are in
-  `build/position-independence/replay-browser-anm/{regular,reordered}/`.
-  `.analysis/replay-browser-anm/verify.sh` uses the local object layers;
+  `build/position-independence/help-anm-scripts/{regular,reordered}/`.
+  `.analysis/help-anm-scripts/verify.sh` uses the local object layers;
   a bare `build-whole.py --link-only` does not assemble them. If caches are unavailable,
   build a fresh normal object set under the caps. The Clang PE/map is
   under `build/modern-win32/`; the most recent replayed private ELF is

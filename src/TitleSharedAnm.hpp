@@ -18,6 +18,11 @@ enum TitleSharedAnmScript
     TITLE_ANM_SCRIPT_SUBMENU_BACKGROUND_RIGHT = 0x69,
 };
 
+enum TitleSharedAnmTextureEntry
+{
+    TITLE_ANM_TEXTURE_MENU_CONTENT = 13, // Writable Help pages and Music Room track names.
+};
+
 enum TitleSharedAnmInterrupt
 {
     TITLE_ANM_BACKGROUND_FADE_OUT = 1,

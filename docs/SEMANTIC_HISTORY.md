@@ -24665,3 +24665,25 @@ preserve mapped non-resource bytes. Each of the four images passes
 11 entry, navigation, confirmation and cancel cases, including the
 script-indexed publications and both dismissals. Evidence:
 `.analysis/replay-browser-anm/`.
+
+### SEM-703 — Name the Help topics and shared writable texture
+
+Help uses script 24 for the heading, 144 for the displayed page, and
+145–153 for its nine topic captions. The separate file ordinal runs
+from 0 to 8. The archive has each named `help_00.anm` through
+`help_08.anm`; the sampled first, middle and last files each contain a
+512×512 format-5 texture.
+
+`LoadHelpAnm @ 0x004525D0` publishes the file buffer. The update at
+`0x00451C80` uploads it into `title.anm` texture entry 13, frees the
+file data, preloads the texture and creates the page VM. Entry 13 has
+no bundled texture payload. Music Room uses the same writable entry
+for its track names, so the name belongs to the shared title asset,
+not to the Help loader or the preload-slot enum.
+
+The six affected TUs pass all 14 strict comparisons (42,411 bytes,
+1,433 relocations and 24 destination-checked private labels). Both
+normal VC7.1 links and Clang retain mapped non-resource bytes. The
+four images agree on all nine filenames via both confirm buttons, the
+upload/free/preload order, topic highlights, navigation bounds and
+return to the selector. Evidence: `.analysis/help-anm-scripts/`.
