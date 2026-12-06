@@ -14,6 +14,8 @@ separates the BGM load and release schedules;
 shows that ANM initialization clears the factory's requested layer before
 any script chooses its actual layer. [SEM-738](SEMANTIC_HISTORY.md#sem-738--name-the-d3dx-vector-views-at-api-calls)
 names the D3DX XYZ boundary and preserves DrawMode7's separate U-as-W view.
+[SEM-739](SEMANTIC_HISTORY.md#sem-739--separate-configuration-binding-positions-from-device-selectors)
+distinguishes the six serialized binding positions from device assignments.
 The affected strict comparisons, both normal Win32 links, Clang Win32,
 native i386 layout, and scoped runtime cases passed.
 The authored exact and COFF signature audits are done; the
@@ -32,8 +34,8 @@ The authored exact and COFF signature audits are done; the
   [Equivalent command](RE_WORKFLOW.md#host-resource-limits). Replay affected
   exact units and transitive consumers rather than cold-replaying by default.
 - The current normal VC7.1 PE/map pairs are in
-  `build/position-independence/d3dx-vector-views/{regular,reordered}/`.
-  `.analysis/d3dx-vector-views/normal-objects.txt` records the layered
+  `build/position-independence/config-controller-bindings/{regular,reordered}/`.
+  `.analysis/config-controller-bindings/normal-objects.txt` records the layered
   link inputs; `.analysis/semantic-spell-background/normal.py` rebuilds only
   the changed sources before relinking. A bare `build-whole.py --link-only` does
   not assemble those layers. If they are unavailable, bootstrap a fresh
@@ -42,9 +44,11 @@ The authored exact and COFF signature audits are done; the
 
 ## Next bounded task
 
-Name the six on-disk controller binding positions, their separate device
-assignment selectors, and the configuration version and validity limits.
-The inputs and retail slices are in `.analysis/config-controller-bindings/`.
+Review the remaining ABI and frame-shape exceptions against their
+negative controls. The replay initializer's nearest scratch-free frame
+matched 580 of 582 bytes but moved the live seed from `EBP-0x0E` to
+`EBP-0x10` (`.analysis/replay-init-frame/`). Keep the current layout unless
+a natural form preserves the actual stack homes.
 
 The [preload lock and replay scan-worker transport](SOURCE_MAP.md#build-selectors)
 are the two remaining profile seams. The normal postload lock prevents a

@@ -4,6 +4,7 @@
 #include "AnmManager.hpp"
 #include "Controller.hpp"
 #include "FrontEndController.hpp"
+#include "GameConfigWireValues.hpp"
 #include "TitleVersionAnm.hpp"
 #include "TitleSharedAnm.hpp"
 #include "SceneSelect.hpp"
@@ -269,7 +270,8 @@ ChainCallbackResult FrontEndController::UpdateOptionsMenu()
 
         this->optionsSavedWindowed = g_Supervisor.config.windowed;
         this->UpdateWindowModeSprites();
-        this->optionsButtonMapping = g_Supervisor.config.controllerMapping.bindings[0];
+        this->optionsButtonMapping =
+            g_Supervisor.config.controllerMapping.bindings[GAME_CONFIG_BINDING_PRIMARY_JOYSTICK];
         this->UpdateAimButtonSprites();
         this->UpdatePhotoButtonSprites();
         this->UpdateMenuButtonSprites();
@@ -479,8 +481,10 @@ options_finish:
                 this->vmIds.SetInterrupt(shallow.teardownIndex + static_cast<i32>(OPTIONS_ANM_SCRIPT_PHOTO_LABEL), OPTIONS_ANM_DISMISS);
             }
             this->vmIds.SetInterrupt(OPTIONS_ANM_SCRIPT_HEADING, OPTIONS_ANM_DISMISS);
-            g_Supervisor.config.controllerMapping.bindings[0] = this->optionsButtonMapping;
-            g_ControllerInputSlots[0].joystickMapping = g_Supervisor.config.controllerMapping.bindings[0];
+            g_Supervisor.config.controllerMapping.bindings[GAME_CONFIG_BINDING_PRIMARY_JOYSTICK] =
+                this->optionsButtonMapping;
+            g_ControllerInputSlots[CONTROLLER_INPUT_SLOT_PRIMARY].joystickMapping =
+                g_Supervisor.config.controllerMapping.bindings[GAME_CONFIG_BINDING_PRIMARY_JOYSTICK];
             g_SoundPlayer.PlaySoundByIdx(SOUND_BACK, 0);
             if (this->optionsSavedWindowed != g_Supervisor.config.windowed)
             {

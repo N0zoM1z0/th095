@@ -25443,3 +25443,27 @@ relocation destinations. Both normal VC7.1 link orders and Clang Win32
 retained mapped non-resource sections. Native i386 retained allocated
 sections and passed layout. The quad guard rejects substituting a
 three-float transform or view. Evidence: `.analysis/d3dx-vector-views/`.
+
+### SEM-739 — Separate configuration binding positions from device selectors
+
+`GameConfiguration::Initialize` exports slot 0's joystick, virtual-key,
+and DirectInput scan-code maps, then slot 1's. `Supervisor::LoadConfig`
+imports those same six mappings only on the valid-file path. Options
+edits and republishes only the primary joystick mapping. The new names
+describe positions in the 0x6C serialized table, not hardware device IDs;
+keyboard polling still uses the fixed layouts.
+
+Assignment bytes at configuration `+0xB2..+0xB4` instead select which
+physical device a logical input slot polls: only 0 and 1 do so. A request
+for the combined slot visits the first two assignments in order and does
+not read its own. The config format version and the two independent
+exclusive bounds are named. Effect quality defaults to 2, but no
+rendering consumer establishes what the three accepted values do.
+
+All 57 exact units passed across Main, Controller, and OptionsMenu; 25
+private labels changed without moving destinations. Both VC7.1 link
+orders and Clang Win32 retained mapped non-resource sections. Native i386
+passed layout; its three differing code bytes are line numbers at
+`__assert_fail` sites in `GetInput`. Retail and all three Win32 builds
+agreed on 112 config loads, 48 device-routing cases, and the Options
+binding fixture. Evidence: `.analysis/config-controller-bindings/`.

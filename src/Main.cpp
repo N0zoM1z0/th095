@@ -8,6 +8,7 @@
 #include "AnmManager.hpp"
 #include "AsciiManager.hpp"
 #include "Controller.hpp"
+#include "GameConfigWireValues.hpp"
 #include "FrontEndController.hpp"
 #include "PhotoGameTask.hpp"
 #include "ResultScreen.hpp"
@@ -1200,25 +1201,31 @@ void GameConfiguration::Initialize()
 {
     memset(this, 0, sizeof(GameConfiguration));
     this->colorMode16bit = GAME_COLOR_MODE_32_BIT;
-    this->version = 0x95001;
+    this->version = GAME_CONFIG_VERSION;
     this->padXAxis = 600;
     this->padYAxis = 600;
     this->musicMode = GAME_MUSIC_MODE_WAV;
     this->playSounds = 1;
     this->windowed = 0;
     this->frameskipConfig = 0;
-    this->controllerMapping.bindings[0] = g_ControllerInputSlots[0].joystickMapping;
-    this->controllerMapping.bindings[1] = g_ControllerInputSlots[0].virtualKeyMapping;
-    this->controllerMapping.bindings[2] = g_ControllerInputSlots[0].directInputScanCodeMapping;
-    this->controllerMapping.bindings[3] = g_ControllerInputSlots[1].joystickMapping;
-    this->controllerMapping.bindings[4] = g_ControllerInputSlots[1].virtualKeyMapping;
-    this->controllerMapping.bindings[5] = g_ControllerInputSlots[1].directInputScanCodeMapping;
-    this->effectQuality = 2;
+    this->controllerMapping.bindings[GAME_CONFIG_BINDING_PRIMARY_JOYSTICK] =
+        g_ControllerInputSlots[CONTROLLER_INPUT_SLOT_PRIMARY].joystickMapping;
+    this->controllerMapping.bindings[GAME_CONFIG_BINDING_PRIMARY_VIRTUAL_KEY] =
+        g_ControllerInputSlots[CONTROLLER_INPUT_SLOT_PRIMARY].virtualKeyMapping;
+    this->controllerMapping.bindings[GAME_CONFIG_BINDING_PRIMARY_SCAN_CODE] =
+        g_ControllerInputSlots[CONTROLLER_INPUT_SLOT_PRIMARY].directInputScanCodeMapping;
+    this->controllerMapping.bindings[GAME_CONFIG_BINDING_SECONDARY_JOYSTICK] =
+        g_ControllerInputSlots[CONTROLLER_INPUT_SLOT_SECONDARY].joystickMapping;
+    this->controllerMapping.bindings[GAME_CONFIG_BINDING_SECONDARY_VIRTUAL_KEY] =
+        g_ControllerInputSlots[CONTROLLER_INPUT_SLOT_SECONDARY].virtualKeyMapping;
+    this->controllerMapping.bindings[GAME_CONFIG_BINDING_SECONDARY_SCAN_CODE] =
+        g_ControllerInputSlots[CONTROLLER_INPUT_SLOT_SECONDARY].directInputScanCodeMapping;
+    this->effectQuality = GAME_CONFIG_DEFAULT_EFFECT_QUALITY;
     this->musicVolume = 100;
     this->sfxVolume = 80;
-    this->controllerAssignments[0] = 0;
-    this->controllerAssignments[1] = 1;
-    this->controllerAssignments[2] = 2;
+    this->controllerAssignments[CONTROLLER_INPUT_SLOT_PRIMARY] = GAME_CONFIG_CONTROLLER_DEVICE_0;
+    this->controllerAssignments[CONTROLLER_INPUT_SLOT_SECONDARY] = GAME_CONFIG_CONTROLLER_DEVICE_1;
+    this->controllerAssignments[CONTROLLER_INPUT_SLOT_COMBINED] = GAME_CONFIG_CONTROLLER_NO_DEVICE;
 }
 
 #define fileSize restartCommandProcessingLocal05
@@ -1268,8 +1275,9 @@ i32 Supervisor::LoadConfig(char *configFile)
         free(configFileBuffer);
         if (g_Supervisor.config.colorMode16bit >= GAME_COLOR_MODE_COUNT || g_Supervisor.config.musicMode >= GAME_MUSIC_MODE_COUNT ||
             g_Supervisor.config.playSounds >= 2 || g_Supervisor.config.windowed >= 2 ||
-            g_Supervisor.config.frameskipConfig >= 3 || g_Supervisor.config.effectQuality >= 3 ||
-            g_Supervisor.config.version != 0x95001 || fileSize != sizeof(GameConfiguration))
+            g_Supervisor.config.frameskipConfig >= GAME_CONFIG_FRAME_SKIP_LIMIT ||
+            g_Supervisor.config.effectQuality >= GAME_CONFIG_EFFECT_QUALITY_LIMIT ||
+            g_Supervisor.config.version != GAME_CONFIG_VERSION || fileSize != sizeof(GameConfiguration))
         {
             g_GameErrorContext.Log(
                 "\x83\x52\x83\x93\x83\x74\x83\x42\x83\x4f\x83\x66\x81\x5b\x83\x5e\x82\xaa"
@@ -1277,12 +1285,18 @@ i32 Supervisor::LoadConfig(char *configFile)
                 "\x8a\xfa\x89\xbb\x82\xb5\x82\xdc\x82\xb5\x82\xbd\x0d\x0a");
             goto SET_DEFAULT;
         }
-        g_ControllerInputSlots[0].joystickMapping = g_Supervisor.config.controllerMapping.bindings[0];
-        g_ControllerInputSlots[0].virtualKeyMapping = g_Supervisor.config.controllerMapping.bindings[1];
-        g_ControllerInputSlots[0].directInputScanCodeMapping = g_Supervisor.config.controllerMapping.bindings[2];
-        g_ControllerInputSlots[1].joystickMapping = g_Supervisor.config.controllerMapping.bindings[3];
-        g_ControllerInputSlots[1].virtualKeyMapping = g_Supervisor.config.controllerMapping.bindings[4];
-        g_ControllerInputSlots[1].directInputScanCodeMapping = g_Supervisor.config.controllerMapping.bindings[5];
+        g_ControllerInputSlots[CONTROLLER_INPUT_SLOT_PRIMARY].joystickMapping =
+            g_Supervisor.config.controllerMapping.bindings[GAME_CONFIG_BINDING_PRIMARY_JOYSTICK];
+        g_ControllerInputSlots[CONTROLLER_INPUT_SLOT_PRIMARY].virtualKeyMapping =
+            g_Supervisor.config.controllerMapping.bindings[GAME_CONFIG_BINDING_PRIMARY_VIRTUAL_KEY];
+        g_ControllerInputSlots[CONTROLLER_INPUT_SLOT_PRIMARY].directInputScanCodeMapping =
+            g_Supervisor.config.controllerMapping.bindings[GAME_CONFIG_BINDING_PRIMARY_SCAN_CODE];
+        g_ControllerInputSlots[CONTROLLER_INPUT_SLOT_SECONDARY].joystickMapping =
+            g_Supervisor.config.controllerMapping.bindings[GAME_CONFIG_BINDING_SECONDARY_JOYSTICK];
+        g_ControllerInputSlots[CONTROLLER_INPUT_SLOT_SECONDARY].virtualKeyMapping =
+            g_Supervisor.config.controllerMapping.bindings[GAME_CONFIG_BINDING_SECONDARY_VIRTUAL_KEY];
+        g_ControllerInputSlots[CONTROLLER_INPUT_SLOT_SECONDARY].directInputScanCodeMapping =
+            g_Supervisor.config.controllerMapping.bindings[GAME_CONFIG_BINDING_SECONDARY_SCAN_CODE];
     }
 
     this->disableVsync = 0;

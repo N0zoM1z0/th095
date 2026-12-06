@@ -1338,7 +1338,7 @@ def check_game_configuration_owner(overrides: dict[str, str] | None = None) -> N
     changed = {} if overrides is None else overrides
     owner = changed.get("GameConfiguration.hpp", (SRC / "GameConfiguration.hpp").read_text(encoding="utf-8"))
     main_header = supervisor_header_source("Main.hpp")
-    main_body = (SRC / "Main.cpp").read_text(encoding="utf-8")
+    main_body = source_without_comments(changed.get("Main.cpp", (SRC / "Main.cpp").read_text(encoding="utf-8")))
     runtime_header = changed.get("SupervisorRuntime.hpp", (SRC / "SupervisorRuntime.hpp").read_text(encoding="utf-8"))
     lifecycle = supervisor_header_source("SupervisorLifecycle.cpp")
     manifest = (ROOT / "config" / "match-units.toml").read_text(
@@ -1440,9 +1440,23 @@ def check_game_configuration_owner(overrides: dict[str, str] | None = None) -> N
     for field in retired_fields:
         if field in source_corpus:
             fail(f"exact configuration logic restored a raw assignment field: {field}")
-    for index in range(3):
-        if f"this->controllerAssignments[{index}] = {index};" not in main_body:
-            fail("GameConfiguration::Initialize lost canonical controller assignments")
+    wire = SRC / "GameConfigWireValues.hpp"
+    bindings = explicit_enum(wire, "GameConfigBindingSlot", "GAME_CONFIG_BINDING_", list(range(6)))
+    slot_indices = explicit_enum(wire, "ControllerInputSlotIndex", "CONTROLLER_INPUT_SLOT_", [0, 1, 2])
+    assignments = explicit_enum(wire, "GameConfigControllerAssignment", "GAME_CONFIG_CONTROLLER_", [0, 1, 2])
+    init_signature = "void GameConfiguration::Initialize()"
+    for signature in (init_signature, "i32 Supervisor::LoadConfig("):
+        start = main_body.find(signature)
+        if start < 0:
+            fail(f"could not find {signature} in Main.cpp")
+        body = braced_body_after(main_body, start, signature)
+        actual = re.findall(r"controllerMapping\.bindings\s*\[\s*(\w+)\s*\]", body)
+        if actual != bindings:
+            fail("Configuration import/export must use all six named mapping slots in wire order")
+        if signature == init_signature:
+            defaults = re.findall(r"controllerAssignments\s*\[\s*(\w+)\s*\]\s*=\s*(\w+)\s*;", body)
+            if defaults != list(zip(slot_indices, assignments)):
+                fail("GameConfiguration::Initialize lost canonical controller assignments")
 
     if manifest.count("?Initialize@GameConfiguration@th095@@QAEXXZ") != 5:
         fail("match manifest lost the canonical GameConfiguration Initialize ABI")
