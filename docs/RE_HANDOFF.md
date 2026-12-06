@@ -53,8 +53,10 @@ consumers. Get live coverage from
   also execute the real ELF32 Controller and normal worker bodies. See
   `.analysis/native-i386-compat/NOTES.md` for the adapters and remaining APIs.
   Repeated [Win32 screenshots](SEMANTIC_HISTORY.md#win32-screenshot-worker-under-the-clang-crt)
-  work under Clang/Wine; the screenshot CRT callback still needs a typed
-  native adapter. The [scratch native i386 link](SEMANTIC_HISTORY.md#scratch-native-i386-attract-mode-rotation)
+  work under Clang/Wine. The [native screenshot probe](SEMANTIC_HISTORY.md#native-screenshot-readback-and-worker-publication)
+  also captures different menu frames and clears the worker token with
+  private D3D readback and publication fixes. The
+  [scratch native i386 link](SEMANTIC_HISTORY.md#scratch-native-i386-attract-mode-rotation)
   completed all three idle-triggered archive demos with the retail results.
   Its charge mismatch is now traced to the [D3D8 precision boundary](SEMANTIC_HISTORY.md#native-d3d8-device-precision-and-demo0):
   the native device left x87 in extended precision. Applying the device's

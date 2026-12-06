@@ -23735,3 +23735,27 @@ normal links keep their mapped non-resource sections; Clang rebuilt one
 TU; the native relink is byte-identical. The four PE images passed the
 constructor, both spawn copies, sound-table lookups, and spawn/transform
 cue gates. Evidence: `.analysis/enemy-default-shot-sounds/`.
+
+### Native screenshot readback and worker publication
+
+Two Home presses in the private i386 game wrote complete 640×480 BGR24
+BMPs, but moving the menu cursor from 0 to 1 left the same startup image
+in both. `TakeScreenshot @ 0x00424A00` reads existing pixels from
+`LockRect(..., 0)`; the borrowed D3D backend refreshed them only for a
+`D3DLOCK_READONLY` lock. Refreshing the backing pixels at lock time, without
+uploading an unchanged buffer at unlock, made the captures follow the menu.
+The comparison uses pixel data, not just BMP length or timestamps.
+
+Readback exposed a separate intermittent failure: a complete BMP could
+still leave a nonzero Supervisor worker token. The detached worker can
+finish and clear the slot before the launcher assigns `_beginthread`'s
+return value. Delaying the CRT bridge's return by 400 ms reproduced the
+stale token on the first BMP. A private typed callback now waits for the
+release/acquire publication of that token before running the unchanged
+write-and-free sequence. With the artificial delay and without it, two
+successive captures at different menu selections both wrote 921,654-byte
+BMPs with different payloads and cleared the token. The game source and
+Win32 products were unchanged. Evidence: `.analysis/native-screenshots/`,
+including `live-moved.log`, `repeat-b.log`, `forced-race-confirm.log` and
+`publication-gate-{confirm,unforced}.log`. The largest container peak for
+the scoped relinks and runs was 118,558,720 bytes.
