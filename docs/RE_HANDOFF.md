@@ -64,9 +64,10 @@ consumers. Get live coverage from
   The [same loose tape](SEMANTIC_HISTORY.md#native-d3d8-precision-on-the-recorded-loose-replay)
   still matches results and 24/26 fields; tracking-goal X/Y differ. A
   [bounded follow-up](SEMANTIC_HISTORY.md#upstream-source-of-the-native-loose-replay-camera-delta)
-  traced the observed goal and center delta to a one-ULP change in the
-  enemy's X position. The ANM result-slot and screenshot CRT overlays
-  remain private, and a supported native backend is still open.
+  reproduced the goal and center delta from a one-ULP enemy X change.
+  The earlier divergence is the timed displacement published by ECL 67
+  at input index 1,563. The ANM result-slot and screenshot CRT overlays
+  remain private; a supported native backend is still open.
 
 ## Retained local inputs
 

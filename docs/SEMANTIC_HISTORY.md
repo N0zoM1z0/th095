@@ -23625,3 +23625,14 @@ and polar routines in retail, both VC7.1 links and Clang reproduced both
 complete output states at x87 `0x007F`. The residual in this window enters
 through the enemy position, not a distinct camera update rule. Evidence:
 `.analysis/photo-tracking-goal/{compare-window,seeded-angle}.log`.
+
+An earlier window on the same tape found the boss displacement mismatch
+at index 1,563. At 1,562 both live cursors were on ECL opcode 67 in
+subroutine 3 at time 72. The new 60-frame movement used the same origin
+and timer, but retail published `(-98.0571289, 28.0856018)` while i386
+published `(-98.0571213, 28.0855999)`: one ULP in each component. The
+native helper uses `cosf`/`sinf` and stores binary32 before multiplying.
+An isolated test of the actual retail and Clang helpers at x87 `0x007F`
+reproduced both live vectors with speed `1.7`, duration 60 and a candidate
+angle `0x4037357E` inferred from the output. The live angle on this tape
+was not sampled. Evidence: `.analysis/native-ecl-polar-window/`.
