@@ -4,6 +4,7 @@
 #include "PhotoAnmComparisonEmission.hpp"
 #include "PhotoCardInfo.hpp"
 #include "PhotoFront.hpp"
+#include "PhotoFrontAnmScript.hpp"
 #include "PhotoEffectRuntime.hpp"
 #include "PhotoBulletManager.hpp"
 #include "SceneData.hpp"
@@ -66,7 +67,7 @@ static __forceinline void PhotoStageInterruptCurrentEntryPhase(
     u8 compilerStorage[8];
     entryIndex = g_PhotoPlayer->camera.GetPhotoIndex() - 1;
     g_AnmManager->SetInterrupt(
-        state->capture.entryVms[entryIndex], 1);
+        state->capture.entryVms[entryIndex], PHOTO_FRONT_STAR_FADE_OUT);
 }
 
 static inline SceneScoreRecord *GetPhotoStageScoreEntry(i32 index)
@@ -536,7 +537,8 @@ ChainCallbackResult PhotoStage::Update()
             entryPosition.y = 400.0f - (f32)(k % 5) * 80.0f;
             entryPosition.z = 0.0f;
             this->capture.entryVms[k] =
-                g_PhotoFrontManager->frontAnm->CreateVmAtScreen(12, &entryPosition);
+                g_PhotoFrontManager->frontAnm->CreateVmAtScreen(
+                    PHOTO_FRONT_SCRIPT_EMPTY_STAR, &entryPosition);
         }
     }
 
@@ -832,7 +834,7 @@ ChainCallbackResult PhotoStage::Update()
             {
                 entryIndex = g_PhotoPlayer->camera.GetPhotoIndex() - 1;
                 g_AnmManager->SetInterrupt(
-                    this->capture.entryVms[entryIndex], 1);
+                    this->capture.entryVms[entryIndex], PHOTO_FRONT_STAR_FADE_OUT);
 
                 finishedCaptureVm = g_AnmManager->GetVm(
                     this->capturedPhotoVms[this->capture.slot]);
@@ -842,9 +844,11 @@ ChainCallbackResult PhotoStage::Update()
                 Rotate(&finishedEntryPosition, &finishedEntryPosition, finishedCaptureVm->rotation.z);
                 finishedEntryPosition += finishedCaptureVm->position;
                 this->capture.entryVms[entryIndex] =
-                    g_PhotoFrontManager->frontAnm->CreateVmAtScreen(10, &finishedEntryPosition);
+                    g_PhotoFrontManager->frontAnm->CreateVmAtScreen(
+                        PHOTO_FRONT_SCRIPT_CAPTURED_STAR, &finishedEntryPosition);
                 finishedEntryPosition.y -= 6.0f;
-                g_PhotoFrontManager->frontAnm->CreateVmAtScreen(11, &finishedEntryPosition);
+                g_PhotoFrontManager->frontAnm->CreateVmAtScreen(
+                    PHOTO_FRONT_SCRIPT_CAPTURE_STAR_GLINT, &finishedEntryPosition);
             }
 
             ClearPhotoStageGlobalCapturedPhotoActive(

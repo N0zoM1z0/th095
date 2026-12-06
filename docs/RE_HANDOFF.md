@@ -1,26 +1,12 @@
 # TH095 reconstruction handoff
 
 Continue on `semantic-th08` after merging PR #3 into `main`.
-[SEM-683](SEMANTIC_HISTORY.md#sem-683--borrow-ecl-subroutine-location-words-rather-than-pointer-objects)
-keeps relocated subroutine entries as 32-bit words until lookup.
-[SEM-684](SEMANTIC_HISTORY.md#sem-684--name-only-the-established-ecl-timer-reset-storage)
-groups the two ECL timer-reset words without inventing a callback role.
-[SEM-685](SEMANTIC_HISTORY.md#sem-685--keep-background-object-locations-as-32-bit-table-words)
-keeps Background's rebased object table as 32-bit location words.
-[SEM-686](SEMANTIC_HISTORY.md#sem-686--give-the-scene-score-flag-word-one-declaration)
-removes the raw union view of the SC flag word.
-[SEM-687](SEMANTIC_HISTORY.md#sem-687--address-the-st-replay-label-cursors-as-bytes)
-keeps the ST label cursors and RNG fill in one aggregate.
-[SEM-688](SEMANTIC_HISTORY.md#sem-688--keep-each-scheduled-ecl-subroutine-as-one-word)
-narrows the scheduled call word only at dispatch.
-[SEM-689](SEMANTIC_HISTORY.md#sem-689--use-direct-anm-sprite-glyph-and-mix-color-fields)
-removes redundant views of the ANM vectors, glyph bytes and mix-color pair.
-[SEM-690](SEMANTIC_HISTORY.md#sem-690--name-the-fixed-auxiliary-scripts-in-bulletanm)
-names the fixed auxiliary scripts in `bullet.anm`.
 [SEM-691](SEMANTIC_HISTORY.md#sem-691--keep-the-ecl-67-trig-result-wide-on-clang-i386)
 corrects the ECL 67 precision difference seen on Clang i386.
 [SEM-692](SEMANTIC_HISTORY.md#sem-692--name-the-photo-score-breakdown-labels)
-names the score breakdown flags and their `photo.anm` sprite labels.
+names the `photo.anm` score labels.
+[SEM-693](SEMANTIC_HISTORY.md#sem-693--name-frontanm-scripts-and-music-title-variants)
+names all the `front.anm` script selections, including the five music title variants.
 Affected exact units and mapped bytes in both VC7.1 normal links are preserved.
 
 ## Starting point
@@ -38,8 +24,8 @@ Affected exact units and mapped bytes in both VC7.1 normal links are preserved.
   for the equivalent command. Replay affected exact units and transitive
   consumers; do not start with a full cold replay.
 - The current VC7.1 normal PE/map pairs are in
-  `build/position-independence/photo-score-labels/{regular,reordered}/`.
-  `.analysis/photo-score-labels/check.py` assembles the local object layers;
+  `build/position-independence/front-anm-scripts/{regular,reordered}/`.
+  `.analysis/front-anm-scripts/check.py` assembles the local object layers;
   a bare `build-whole.py --link-only` does not. If caches are unavailable,
   build a fresh normal object set under the caps. The Clang PE/map is
   under `build/modern-win32/`; the fresh private ELF is
@@ -54,8 +40,9 @@ the initializer nor naming the two live locals moved both homes to their
 target slots. Check the whole `UpdateCharge` body and real factory
 destination before retiring the alias.
 The main ECL, timeline and ANM dispatch domains now have retail-table checks.
-Continue with secondary operand and resource protocols, and keep the five
-known profile seams distinct from the portable-runtime work.
+The next resource namespace is `pause.anm`: the result screen uses matching
+numbers for several embedded VM slots and file-local scripts, but they are
+separate domains. Keep the five profile seams distinct from the portable-runtime work.
 For future live PI checks,
 `.analysis/bullet-control-word/trace-boundary.py` samples after the calc chain
 when asynchronous sampling catches a partial update.

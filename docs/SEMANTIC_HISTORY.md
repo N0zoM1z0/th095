@@ -24414,3 +24414,33 @@ witness runs `CalculatePhotoScore` with 35 real bullet lists and
 `PhotoStageSlot::Build` with 23 seeded flag words per image, checking
 the score and the ordered label, digits and position passed to the
 display VM. Evidence: `.analysis/photo-score-labels/`.
+
+A scalar-only score flag word is still unverified. The two direct
+mask-and-publish forms of `CalculatePhotoScore` produce extents `0x8A8`
+and `0x8A5`, not the target `0x8AB`. Retail extracts the camera bit and
+then clears and inserts each destination field. The shared score packet
+and comparator are unchanged by the probes in `.analysis/photo-score-word/`.
+
+### SEM-693 — Name front.anm scripts and music title variants
+
+Slot 5's `front.anm` has 19 scripts. `PhotoFrontManager::Initialize @
+0x004170F0` creates four border strips, then chooses a music title
+(script 13 plus the scene's variant). On restart it sends label 2 to
+the strips instead of starting the title; the script makes the strips
+white immediately. The five variants match the music paths in all
+93 retail scene records. Script 18 displays “DEMO PLAY” for an archive
+replay and bypasses photo suppression.
+
+The six embedded timer VMs use scripts 4–9. The decimal point uses
+sprite 14 inside its script; the five digits use the separately
+indexed sprite strip 4–13. All six scripts contain labels 7 and 8
+for the existing countdown thresholds. PhotoStage shows an empty
+star with 12 and replaces it at capture completion with the gold
+star and glint (10 and 11); label 1 fades the outgoing star.
+
+All 22 affected units passed strict comparison (17,992 bytes and
+605 relocations). Both normal VC7.1 links and Clang Win32 preserved
+their mapped non-resource bytes. The independent oracle checked
+20 initialize combinations, 17 timer cases, 12 capture phase sequences
+and all 93 linked music paths and title selectors. Evidence:
+`.analysis/front-anm-scripts/`.

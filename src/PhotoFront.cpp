@@ -4,6 +4,7 @@
 #include "SupervisorRuntime.hpp"
 #include "SceneData.hpp"
 #include "PhotoFront.hpp"
+#include "PhotoFrontAnmScript.hpp"
 #include "PhotoStage.hpp"
 #include "PhotoGamePlayer.hpp"
 #include "GameplayGlobals.hpp"
@@ -72,7 +73,7 @@ PhotoFrontManager::~PhotoFrontManager()
 static __forceinline void PhotoFrontInitializeFirstVmPhase(PhotoFrontManager *front)
 {
     u8 compilerStorage[0x108];
-    front->frontAnm->InitializeVm(&front->vms[0], 4);
+    front->frontAnm->InitializeVm(&front->vms[0], PHOTO_FRONT_SCRIPT_TIMER_HUNDREDS);
 }
 
 i32 PhotoFrontManager::Initialize()
@@ -93,35 +94,35 @@ i32 PhotoFrontManager::Initialize()
         return ZUN_ERROR;
     }
 
-    vmIds[0] = this->frontAnm->CreateVm(0, 7);
-    vmIds[1] = this->frontAnm->CreateVm(1, 7);
-    vmIds[2] = this->frontAnm->CreateVm(2, 7);
-    vmIds[3] = this->frontAnm->CreateVm(3, 7);
+    vmIds[0] = this->frontAnm->CreateVm(PHOTO_FRONT_SCRIPT_FRAME_LEFT, 7);
+    vmIds[1] = this->frontAnm->CreateVm(PHOTO_FRONT_SCRIPT_FRAME_RIGHT, 7);
+    vmIds[2] = this->frontAnm->CreateVm(PHOTO_FRONT_SCRIPT_FRAME_TOP, 7);
+    vmIds[3] = this->frontAnm->CreateVm(PHOTO_FRONT_SCRIPT_FRAME_BOTTOM, 7);
 
     if (g_Supervisor.flags.resultRestartActive != 0)
     {
-        vmIds[0].SetInterrupt(2);
-        vmIds[1].SetInterrupt(2);
-        vmIds[2].SetInterrupt(2);
-        vmIds[3].SetInterrupt(2);
+        vmIds[0].SetInterrupt(PHOTO_FRONT_FRAME_RESTART);
+        vmIds[1].SetInterrupt(PHOTO_FRONT_FRAME_RESTART);
+        vmIds[2].SetInterrupt(PHOTO_FRONT_FRAME_RESTART);
+        vmIds[3].SetInterrupt(PHOTO_FRONT_FRAME_RESTART);
     }
     else
     {
         this->frontAnm->CreateVm(
-            g_SelectedScene->frontScriptIndex + 0xd, 7);
+            g_SelectedScene->frontScriptIndex + PHOTO_FRONT_SCRIPT_MUSIC_TITLE_BASE, 7);
     }
 
     if (g_ReplayUsesArchive != REPLAY_PLAYBACK_SOURCE_LOOSE_FILE)
     {
-        this->frontAnm->CreateVm(0x12, 7);
+        this->frontAnm->CreateVm(PHOTO_FRONT_SCRIPT_DEMO_PLAY, 7);
     }
 
     PhotoFrontInitializeFirstVmPhase(this);
-    this->frontAnm->InitializeVm(&this->vms[1], 5);
-    this->frontAnm->InitializeVm(&this->vms[2], 6);
-    this->frontAnm->InitializeVm(&this->vms[3], 7);
-    this->frontAnm->InitializeVm(&this->vms[4], 8);
-    this->frontAnm->InitializeVm(&this->vms[5], 9);
+    this->frontAnm->InitializeVm(&this->vms[1], PHOTO_FRONT_SCRIPT_TIMER_TENS);
+    this->frontAnm->InitializeVm(&this->vms[2], PHOTO_FRONT_SCRIPT_TIMER_ONES);
+    this->frontAnm->InitializeVm(&this->vms[3], PHOTO_FRONT_SCRIPT_TIMER_POINT);
+    this->frontAnm->InitializeVm(&this->vms[4], PHOTO_FRONT_SCRIPT_TIMER_TENTHS);
+    this->frontAnm->InitializeVm(&this->vms[5], PHOTO_FRONT_SCRIPT_TIMER_HUNDREDTHS);
     return ZUN_SUCCESS;
 }
 
@@ -183,11 +184,11 @@ ChainCallbackResult PhotoFrontManager::Update()
         }
 
         this->frontAnm->SetSprite(
-            &this->vms[0], locals.displayedTime / 100 % 10 + 4);
+            &this->vms[0], locals.displayedTime / 100 % 10 + PHOTO_FRONT_SPRITE_TIMER_ZERO);
         this->frontAnm->SetSprite(
-            &this->vms[1], locals.displayedTime / 10 % 10 + 4);
+            &this->vms[1], locals.displayedTime / 10 % 10 + PHOTO_FRONT_SPRITE_TIMER_ZERO);
         this->frontAnm->SetSprite(
-            &this->vms[2], locals.displayedTime % 10 + 4);
+            &this->vms[2], locals.displayedTime % 10 + PHOTO_FRONT_SPRITE_TIMER_ZERO);
 
         if (locals.displayedTime >= 1000)
         {
@@ -202,9 +203,9 @@ ChainCallbackResult PhotoFrontManager::Update()
         }
 
         this->frontAnm->SetSprite(
-            &this->vms[4], locals.displayedTime / 10 % 10 + 4);
+            &this->vms[4], locals.displayedTime / 10 % 10 + PHOTO_FRONT_SPRITE_TIMER_ZERO);
         this->frontAnm->SetSprite(
-            &this->vms[5], locals.displayedTime % 10 + 4);
+            &this->vms[5], locals.displayedTime % 10 + PHOTO_FRONT_SPRITE_TIMER_ZERO);
 
         for (locals.vmIndex = 0; locals.vmIndex < 6; locals.vmIndex++)
         {
