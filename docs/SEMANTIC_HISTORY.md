@@ -25487,3 +25487,21 @@ mapped non-resource sections. Native i386 retains its allocated sections
 and passes layout. Retail and all three Win32 builds agree on 288 uploads,
 ten alpha/clear cases and the nine Help paths via both confirm buttons.
 Evidence: `.analysis/anm-texture-format-domain/`.
+
+### SEM-741 — Name the score-breakdown row delay
+
+`PhotoStageSlot::Build @ 0x0042C5C0` passes a wait, not a render mode,
+to the score VM initializer. Shipped `photo.anm` script `0x23` reads
+`intVar0` in opcode 75 at script tick 3. It waits before scaling and
+blinking. Rows start four ticks apart and every sprite in a row gets the
+same wait. The initializer also arms `counterVar1`; the update uses it to
+apply the player's proximity alpha until the script clears it at fadeout.
+
+`displayRowDelay` retains the retail stack homes. `rowDelay` and three
+other natural names moved live locals; the closest comparison among those
+candidates matched 8,402 of 8,560 bytes. No alias or new storage was needed.
+All six exact units pass. Both VC7.1 link orders and Clang Win32 retain
+mapped non-resource sections; the native ELF retains allocated sections
+and passes layout. Retail and all three Win32 images agree on the 23 HUD
+row masks and on six waits through the real script to the start of its
+final fade. Evidence: `.analysis/photo-score-row-delay/`.

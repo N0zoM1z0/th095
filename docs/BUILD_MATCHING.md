@@ -1249,7 +1249,8 @@ complete under stock VC7.1.  Its thirteen shallow dwords are all live semantics,
 and their target layout is fully recovered without padding: `displayVmCount @
 EBP-0x04`, `displayPosition.x/y/z @ -0x10/-0x0C/-0x08`, the three-float digit
 position @ `-0x1C/-0x18/-0x14`, `photoPositionCopy.x/y/z @
--0x28/-0x24/-0x20`, `renderMode @ -0x2C`, `digit @ -0x30`, and the live
+-0x28/-0x24/-0x20`, `displayRowDelay @ -0x2C` (then called `renderMode`),
+`digit @ -0x30`, and the live
 leading-digit state @ `-0x34`.  Reuse the calibrated stock-compiler hash buckets
 from exact `ResultScreen::Draw`: the semantic aliases `displayVmCount` and
 `digitPosition` are backed by `resultDrawBacking022` (bucket 0) and
@@ -1264,9 +1265,9 @@ implicit `Float3` copy assignment; this keeps the POD lifetime/order while
 emitting one destination base plus three scalar stores at all six sites.  The
 hundreds branch also writes the target-visible leading-digit state.  After the
 overlay digits, restore the full working position from `photoPositionCopy` and
-then add 16 to Y.  The first bonus row increments `renderMode` by four rather
-than assigning eight, the four hand-written final row tails use
-`renderMode += 4 -> X reset -> Y += 12`, and the final three boundary components
+then add 16 to Y.  The first bonus row increments the display delay by four
+rather than assigning eight, the four hand-written final row tails use
+`delay += 4 -> X reset -> Y += 12`, and the final three boundary components
 are copied as one contiguous `Float3`.  Keep the already-proven precomputed tens
 and ones.  Together these rules produce exactly 2,234 instructions, the target's
 complete mnemonic sequence.  After normalizing relocation targets, branch
