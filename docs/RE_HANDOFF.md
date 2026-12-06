@@ -1,11 +1,11 @@
 # TH095 reconstruction handoff
 
 Continue on `semantic-readable`. The latest accepted source batch is
-[SEM-665](SEMANTIC_HISTORY.md#sem-665--type-the-ecl-return-continuation).
-ECL return now distinguishes resuming a saved caller from retiring a
-child and scanning later slots. Affected exact units, both links, Clang,
-and four-image context checks passed. The native relink is byte-identical
-to the precision-corrected rotation probe.
+[SEM-666](SEMANTIC_HISTORY.md#sem-666--name-the-viewfinders-tracking-goal).
+The camera's tracking goal is now distinct from the displayed viewfinder
+center, with named radius and clamp thresholds. Affected exact units,
+both links, Clang and four-image checks passed. The precision-corrected
+native image is unchanged.
 
 Use only Japanese TH095 v1.02a at `resources/th095.exe`, pinned by
 `config/target.toml`, and [Factory's runtime](SHARED_TOOLS.md) with VC7.1
@@ -68,8 +68,8 @@ consumers. Get live coverage from
 ## Retained local inputs
 
 - Current normal PE/map pairs:
-  `build/position-independence/ecl-return-disposition/{regular,reordered}/`.
-  `.analysis/ecl-return-disposition/check.py` layers changed objects over
+  `build/position-independence/photo-tracking-goal/{regular,reordered}/`.
+  `.analysis/photo-tracking-goal/check.py` layers changed objects over
   the accepted checkpoints. A bare base `build-whole.py --link-only` does
   not apply those layers. If caches are absent, build a fresh normal object
   set under the caps. The current Clang PE/map is in `build/modern-win32/`.

@@ -64,7 +64,7 @@ void PhotoCameraState::Initialize()
     this->photoLimit = 0;
     this->chargeUiState = PHOTO_CAMERA_CHARGE_UI_INITIAL;
     this->captureRequested = 1;
-    this->trackingRadius = 56.0f;
+    this->trackingRadius = PHOTO_CAMERA_DEFAULT_TRACKING_RADIUS;
 
     PhotoCameraInitializeViewfinderPhase(&this->viewfinderVms[PHOTO_CAMERA_GLYPH_HUNDREDS]);
     PhotoCameraInitializeViewfinderPhase(&this->viewfinderVms[PHOTO_CAMERA_GLYPH_TENS]);

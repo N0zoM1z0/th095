@@ -950,6 +950,17 @@ static __forceinline void PhotoCameraClearVmId(AnmVmIdStorage *vm)
     *vm = clearedVm;
 }
 
+enum
+{
+    PHOTO_CAMERA_TARGET_RADIUS_LIMIT = 88,
+    PHOTO_CAMERA_RADIUS_STEP_IN_THRESHOLD = 48,
+    PHOTO_CAMERA_RADIUS_STEP_OUT_THRESHOLD = 44,
+    PHOTO_CAMERA_NO_TARGET_LEAD = 64,
+    PHOTO_CAMERA_VIEWFINDER_X_LIMIT = 176,
+    PHOTO_CAMERA_VIEWFINDER_MIN_Y = 16,
+    PHOTO_CAMERA_VIEWFINDER_MAX_Y = 432
+};
+
 void __fastcall UpdatePhotoCamera(PhotoCameraState *camera)
 {
     switch (camera->mode)
@@ -959,16 +970,16 @@ void __fastcall UpdatePhotoCamera(PhotoCameraState *camera)
         {
             if (g_PhotoEnemyManager->photoTargets[0] == NULL)
             {
-                camera->cameraOffset =
+                camera->trackingGoal =
                     g_PhotoPlayer->playerPosition;
-                camera->cameraOffset.y -= 64.0f;
+                camera->trackingGoal.y -= PHOTO_CAMERA_NO_TARGET_LEAD;
             }
             else
             {
                 if (g_PhotoPlayer->cameraTrackingMode ==
                     PHOTO_PLAYER_CAMERA_TRACKING_TARGET_SLOW)
                 {
-                    camera->trackingRadius = 56.0f;
+                    camera->trackingRadius = PHOTO_CAMERA_DEFAULT_TRACKING_RADIUS;
                 }
                 else if (g_PhotoPlayer->cameraTrackingMode ==
                          PHOTO_PLAYER_CAMERA_TRACKING_TARGET)
@@ -979,9 +990,9 @@ void __fastcall UpdatePhotoCamera(PhotoCameraState *camera)
                     f32 bossDistance = PhotoDistance2D(
                         &g_PhotoEnemyManager->photoTargets[0]->position,
                         &g_PhotoPlayer->playerPosition);
-                    if (playerDistance < 56.0f)
+                    if (playerDistance < PHOTO_CAMERA_DEFAULT_TRACKING_RADIUS)
                     {
-                        camera->trackingRadius = 56.0f;
+                        camera->trackingRadius = PHOTO_CAMERA_DEFAULT_TRACKING_RADIUS;
                     }
                     else if (playerDistance < bossDistance)
                     {
@@ -991,16 +1002,16 @@ void __fastcall UpdatePhotoCamera(PhotoCameraState *camera)
                     {
                         camera->trackingRadius = playerDistance - 2.0f;
                     }
-                    if (camera->trackingRadius >= 88.0f)
+                    if (camera->trackingRadius >= PHOTO_CAMERA_TARGET_RADIUS_LIMIT)
                     {
-                        camera->trackingRadius = 88.0f;
+                        camera->trackingRadius = PHOTO_CAMERA_TARGET_RADIUS_LIMIT;
                     }
                 }
-                else if (camera->trackingRadius >= 48.0f)
+                else if (camera->trackingRadius >= PHOTO_CAMERA_RADIUS_STEP_IN_THRESHOLD)
                 {
                     camera->trackingRadius -= 1.0f;
                 }
-                else if (camera->trackingRadius >= 44.0f)
+                else if (camera->trackingRadius >= PHOTO_CAMERA_RADIUS_STEP_OUT_THRESHOLD)
                 {
                     camera->trackingRadius += 1.0f;
                 }
@@ -1008,12 +1019,13 @@ void __fastcall UpdatePhotoCamera(PhotoCameraState *camera)
                 if (g_PhotoPlayer->cameraTrackingMode !=
                     PHOTO_PLAYER_CAMERA_TRACKING_FREE)
                 {
-                    camera->cameraOffset = PhotoCameraTrackingDifference(
+                    // Reuse the goal slot for the relative direction until the origin is added.
+                    camera->trackingGoal = PhotoCameraTrackingDifference(
                         g_PhotoEnemyManager->photoTargets[0]->position,
                         g_PhotoPlayer->playerPosition);
                     NormalizeAndScalePhotoOffset(
-                        camera->cameraOffset,
-                        &camera->cameraOffset,
+                        camera->trackingGoal,
+                        &camera->trackingGoal,
                         camera->trackingRadius);
                 }
                 else
@@ -1034,12 +1046,12 @@ void __fastcall UpdatePhotoCamera(PhotoCameraState *camera)
                     targetAngle = NormalizeAngle(
                         targetAngle - camera->trackingAngle);
                     camera->trackingAngle += targetAngle * 0.04f;
-                    camera->cameraOffset.FromAngleMagnitude(
+                    camera->trackingGoal.FromAngleMagnitude(
                         camera->trackingAngle, camera->trackingRadius);
                 }
-                camera->cameraOffset =
+                camera->trackingGoal =
                     g_PhotoPlayer->playerPosition +
-                    camera->cameraOffset;
+                    camera->trackingGoal;
                 camera->previousTrackingOrigin =
                     g_PhotoPlayer->playerPosition;
             }
@@ -1048,7 +1060,7 @@ void __fastcall UpdatePhotoCamera(PhotoCameraState *camera)
                 PHOTO_PLAYER_CAMERA_TRACKING_FREE)
             {
                 camera->viewfinderPosition =
-                    (camera->cameraOffset - camera->viewfinderPosition) *
+                    (camera->trackingGoal - camera->viewfinderPosition) *
                         0.4f +
                     camera->viewfinderPosition;
                 Float3 angleDelta =
@@ -1056,39 +1068,40 @@ void __fastcall UpdatePhotoCamera(PhotoCameraState *camera)
                     g_PhotoPlayer->playerPosition;
                 camera->trackingAngle = atan2f(angleDelta.y, angleDelta.x);
             }
+            // The target branches on movement in free mode, but both paths ease identically.
             else if (g_PhotoPlayer->movementState !=
                      PHOTO_PLAYER_DIRECTION_NONE)
             {
                 camera->viewfinderPosition =
-                    (camera->cameraOffset - camera->viewfinderPosition) *
+                    (camera->trackingGoal - camera->viewfinderPosition) *
                         0.4f +
                     camera->viewfinderPosition;
             }
             else
             {
                 camera->viewfinderPosition =
-                    (camera->cameraOffset - camera->viewfinderPosition) *
+                    (camera->trackingGoal - camera->viewfinderPosition) *
                         0.4f +
                     camera->viewfinderPosition;
             }
         }
         else
         {
-            camera->cameraOffset =
+            camera->trackingGoal =
                 g_PhotoPlayer->playerPosition;
             camera->viewfinderPosition =
-                (camera->cameraOffset - camera->viewfinderPosition) * 0.4f +
+                (camera->trackingGoal - camera->viewfinderPosition) * 0.4f +
                 camera->viewfinderPosition;
         }
 
-        if (camera->viewfinderPosition.x < -176.0f)
-            camera->viewfinderPosition.x = -176.0f;
-        else if (camera->viewfinderPosition.x > 176.0f)
-            camera->viewfinderPosition.x = 176.0f;
-        if (camera->viewfinderPosition.y < 16.0f)
-            camera->viewfinderPosition.y = 16.0f;
-        else if (camera->viewfinderPosition.y > 432.0f)
-            camera->viewfinderPosition.y = 432.0f;
+        if (camera->viewfinderPosition.x < -PHOTO_CAMERA_VIEWFINDER_X_LIMIT)
+            camera->viewfinderPosition.x = -PHOTO_CAMERA_VIEWFINDER_X_LIMIT;
+        else if (camera->viewfinderPosition.x > PHOTO_CAMERA_VIEWFINDER_X_LIMIT)
+            camera->viewfinderPosition.x = PHOTO_CAMERA_VIEWFINDER_X_LIMIT;
+        if (camera->viewfinderPosition.y < PHOTO_CAMERA_VIEWFINDER_MIN_Y)
+            camera->viewfinderPosition.y = PHOTO_CAMERA_VIEWFINDER_MIN_Y;
+        else if (camera->viewfinderPosition.y > PHOTO_CAMERA_VIEWFINDER_MAX_Y)
+            camera->viewfinderPosition.y = PHOTO_CAMERA_VIEWFINDER_MAX_Y;
 
 updateCharge:
         camera->UpdateCharge();

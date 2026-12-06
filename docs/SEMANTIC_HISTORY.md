@@ -23586,3 +23586,22 @@ sources. Retail, both links and Clang passed 36 direct pops, 12 caller
 restarts and 12 child retirements per image. The i386 relink was
 byte-identical to the precision-corrected rotation probe.
 Evidence: `.analysis/ecl-return-disposition/`.
+
+### SEM-666 — Name the viewfinder's tracking goal
+
+`UpdatePhotoCamera @ 0x00430AB0` eases the current viewfinder center toward
+`trackingGoal @ +0x004`. The goal slot briefly holds a relative direction
+before the player position is added. Without a target the goal is 64 units
+above the player; focus instead uses the player position. The current
+center eases by 0.4 and is then clamped to X ±176 and Y 16–432. Both free
+movement branches use the same easing. The initialized radius is 56;
+ordinary target tracking caps at 88, and the other radius path steps
+in at 48 and out from 44. These thresholds do not clamp the goal itself.
+
+All 282 affected units across 22 sources compared 159,333 bytes and
+4,715 relocations. The 528 private label changes preserved destinations.
+Both VC7.1 links retained their mapped non-resource sections and Clang
+rebuilt 22 sources. Each image passed 76 goal, radius, clamp and mode
+cases, with real distance reads and fixture geometry/ANM calls. The
+precision-corrected i386 relink was byte-identical. Evidence:
+`.analysis/photo-tracking-goal/`.

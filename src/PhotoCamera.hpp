@@ -47,10 +47,12 @@ enum PhotoCameraChargeGlyph
     PHOTO_CAMERA_GLYPH_COUNT = 4,
 };
 
+enum { PHOTO_CAMERA_DEFAULT_TRACKING_RADIUS = 56 };
+
 struct PhotoCameraState
 {
     PhotoCameraMode mode;             // +0x000
-    Float3 cameraOffset;              // +0x004
+    Float3 trackingGoal;              // +0x004; world-space goal after tracking setup.
     AnmVmIdStorage vmIds[PHOTO_CAMERA_VM_COUNT];  // +0x010
     AnmVm viewfinderVms[PHOTO_CAMERA_GLYPH_COUNT]; // +0x03c
     f32 trackingRadius;               // +0xb6c
@@ -104,8 +106,10 @@ struct PhotoCameraState
 
 typedef char PhotoCameraVmsAt03C[
     (offsetof(PhotoCameraState, viewfinderVms) == 0x03c) ? 1 : -1];
-typedef char PhotoCameraModeAt000[
-    (offsetof(PhotoCameraState, mode) == 0x000) ? 1 : -1];
+typedef char PhotoCameraTrackingOffsets[
+    (offsetof(PhotoCameraState, mode) == 0x000 &&
+     offsetof(PhotoCameraState, trackingGoal) == 0x004 &&
+     offsetof(PhotoCameraState, trackingRadius) == 0xb6c) ? 1 : -1];
 typedef char PhotoCameraChargeAtB80[
     (offsetof(PhotoCameraState, charge) == 0xb80) ? 1 : -1];
 typedef char PhotoCameraAgeAtB9C[
