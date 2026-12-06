@@ -1142,18 +1142,18 @@ update_preview_text:
             if (g_ResultSaveData->bestShotRecords[
                     this->selectedScoreEntryIndex].componentsLoaded != 0)
             {
-                previewVm->loadedSprite->uvEndX =
+                previewVm->loadedSprite->uvEnd.x =
                     (f32)g_ResultSaveData->bestShotRecords[
                         this->selectedScoreEntryIndex].width /
                     256.0f;
-                previewVm->loadedSprite->uvEndY =
+                previewVm->loadedSprite->uvEnd.y =
                     (f32)g_ResultSaveData->bestShotRecords[
                         this->selectedScoreEntryIndex].height /
                     256.0f;
-                previewVm->spriteWidth =
+                previewVm->spriteSize.x =
                     (f32)g_ResultSaveData->bestShotRecords[
                         this->selectedScoreEntryIndex].width;
-                previewVm->spriteHeight =
+                previewVm->spriteSize.y =
                     (f32)g_ResultSaveData->bestShotRecords[
                         this->selectedScoreEntryIndex].height;
                 previewVm->drawEnabled = 1;

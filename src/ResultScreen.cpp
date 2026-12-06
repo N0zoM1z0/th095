@@ -578,8 +578,8 @@ void ResultScreen::PrepareBestShot()
             &this->photoVm, bestShot * 2 + 1);
 
         AnmVm *vm = &this->photoVm;
-        vm->spriteSize.x = vm->loadedSprite->uvEndX * 256.0f;
-        vm->spriteSize.y = vm->loadedSprite->uvEndY * 256.0f;
+        vm->spriteSize.x = vm->loadedSprite->uvEnd.x * 256.0f;
+        vm->spriteSize.y = vm->loadedSprite->uvEnd.y * 256.0f;
 
         g_PhotoStage->capturedPhotoVms[bestShot].SetInterrupt(2);
         PrepareBestShotCursorSetPhase(&this->photoCursor, bestShot);
@@ -644,8 +644,8 @@ void __fastcall UpdatePhotoResultScreen(ResultScreen *resultScreen)
             resultScreen->photoVm.SetInterrupt((direction > 0) + 9);
 
             vm = &resultScreen->photoVm;
-            vm->spriteSize.x = vm->loadedSprite->uvEndX * 256.0f;
-            vm->spriteSize.y = vm->loadedSprite->uvEndY * 256.0f;
+            vm->spriteSize.x = vm->loadedSprite->uvEnd.x * 256.0f;
+            vm->spriteSize.y = vm->loadedSprite->uvEnd.y * 256.0f;
 
             ResultPhotoInterruptPreviousPhase(resultScreen);
             ResultPhotoInterruptCurrentPhase(photoIndex);

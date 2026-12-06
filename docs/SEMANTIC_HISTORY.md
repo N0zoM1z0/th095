@@ -24248,3 +24248,27 @@ on 48 opcode-115 writes and 20 resolver cases. Clang Win32 rebuilt the
 same 19 sources; it and the two normal links matched retail in 72
 due/early/inactive dispatch cases, including high-half noise and negative
 low halves. Evidence: `.analysis/ecl-schedule-word/`.
+
+### SEM-689 — Use direct ANM sprite, glyph and mix-color fields
+
+Scene Select reads the stored photo dimensions in
+`FrontEndController::UpdateSceneSelect` (`0x00447D00`). With preview
+components loaded, it publishes those dimensions to VM `spriteSize`
+at `+0x40` and the dimensions divided by 256 to the loaded sprite's
+`uvEnd` at `+0x28`. The result screen uses the same UV pair in the
+opposite direction to size its photo VM. Neither needs scalar aliases
+for the two vectors.
+
+`AnmLoaded::InitializeVm` (`0x00404B80`) writes glyph height then width
+at VM `+0x2C1/+0x2C0`. Background's `DrawHighPrio` (`0x00402750`)
+writes the mix enable at manager `+0x04` before the packed color at
+`+0x00`; draw code consumes the same pair. Both pairs can be declared
+directly. The neighboring glyph bytes remain unknown.
+
+The shared header's 59 source consumers pass all 507 affected strict
+comparisons (293,193 bytes, 9,643 relocations and 785 destination-checked
+private labels). Both normal links retain their mapped non-resource
+bytes. Clang rebuilt the same 59 sources. Retail and all three rebuilt
+images agree on 36 preview cases (including unloaded previews), six
+result UV reads, both ordered glyph stores, and six mix-color updates.
+Evidence: `.analysis/anm-direct-fields/`.
