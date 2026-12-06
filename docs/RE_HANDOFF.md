@@ -38,8 +38,8 @@ Affected exact units and mapped bytes in both VC7.1 normal links are preserved.
 ## Next slice
 
 The VC7.1 camera probe still has a frame-allocation difference: the closest
-natural world-VM result initializer puts the result at `ebp-4` and the live
-ramp timer at `ebp-0x10`; retail has those homes reversed. Neither scoping
+natural world-VM result initializer puts the result at `ebp-0x10` and the
+ramp's timer value at `ebp-4`; retail has those homes reversed. Neither scoping
 the initializer nor naming the two live locals moved both homes to their
 target slots. Check the whole `UpdateCharge` body and real factory
 destination before retiring the alias.
