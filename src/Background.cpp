@@ -1,4 +1,3 @@
-#define TH095_DECLARE_ANM_LOADED_INITIALIZE_VM
 #include "SupervisorRuntime.hpp"
 #include "FileOpenSource.hpp"
 #include "AnmManager.hpp"

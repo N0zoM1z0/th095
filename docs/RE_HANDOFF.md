@@ -11,6 +11,9 @@ then names the laser tail's color bank and shared activation request.
 separates the title VM sweep from the badge fade at gameplay handoff;
 [SEM-728](SEMANTIC_HISTORY.md#sem-728--name-the-player-aim-effect-layer-and-release)
 records how releasing aim retires the separate effect VM.
+[SEM-729](SEMANTIC_HISTORY.md#sem-729--remove-the-retired-anm-initializer-declaration-switch)
+removes an unused selector; pinned controls still require the initializer's
+existing eight-byte emission phase.
 The authored exact and COFF signature audits are done; the
 [semantic audit](SEMANTIC_RECONSTRUCTION.md) is not. Use TH08 commits
 `0ae248c1` and `14ac8e72` for method, not layouts or names.
@@ -27,8 +30,8 @@ The authored exact and COFF signature audits are done; the
   [Equivalent command](RE_WORKFLOW.md#host-resource-limits). Replay affected
   exact units and transitive consumers rather than cold-replaying by default.
 - The current normal VC7.1 PE/map pairs are in
-  `build/position-independence/player-aim-release/{regular,reordered}/`.
-  `.analysis/player-aim-release/normal-objects.txt` records the layered
+  `build/position-independence/anm-loaded-frame/{regular,reordered}/`.
+  `.analysis/anm-loaded-frame/normal-objects.txt` records the layered
   link inputs; `.analysis/semantic-spell-background/normal.py` rebuilds only
   the changed sources before relinking. A bare `build-whole.py --link-only` does
   not assemble those layers. If they are unavailable, bootstrap a fresh
@@ -37,12 +40,13 @@ The authored exact and COFF signature audits are done; the
 
 ## Next bounded task
 
-Revisit `AnmLoaded::InitializeVm` (`0x00404B80`) as a small compiler-shape
-lane. The target reads its script row and calls `SetAndExecuteScript` after
-three vector assignments. The current source reserves eight unused frame
-bytes before that final call. Test whether a natural indexed script frontend
-can reproduce the entire frame and call without that reservation. Do not
-change the shared ANM declaration until a pinned VC7.1 control passes.
+Audit the scene asset paths in `SceneDefinition` (`+0x0C..+0x18`). The
+static catalog is used by the Background, EnemyInf and music loaders;
+all 93 retail records point into `.rdata` for each path
+(`.analysis/scene-readonly-paths/retail-paths.log`). `mission.msg` writes
+distinct score/title/face fields. Trace the ECL and MIDI parameter consumers
+before qualifying the paths. `Background.hpp` also declares seven legacy
+resource arrays that currently have no definitions or callers.
 
 The [preload lock and replay scan-worker transport](SOURCE_MAP.md#build-selectors)
 are the two remaining profile seams. The normal postload lock prevents a

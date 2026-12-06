@@ -1042,6 +1042,15 @@ whole initializer moves every vector temporary and is explicitly wrong. Prefer
 the smallest semantic phase that owns the mismatched hidden receiver; never wrap
 a larger body merely because its total frame delta has the right size.
 
+A pinned VC7.1 follow-up on `InitializeVm` found that the direct call and
+an inline helper without the reservation both emit 218/222 matching bytes.
+Only the frame-size byte and three receiver displacements differ: both
+allocate `0x28` and home `this` at `EBP-0x28` instead of `EBP-0x30`.
+The two call relocations and all nine vector homes stay fixed. A named
+script pointer, an inline lookup, and a borrowed-script frontend each emit
+228 bytes instead of 222. These forms do not yet replace the eight-byte
+emission phase. Evidence: `.analysis/anm-loaded-frame/variants.log`.
+
 `ResultScreen::ResultScreen @ 0x004264B0` adds the member-construction variant.
 Do not distribute a target frame delta evenly across repeated members. The target
 keeps the earlier `ResultScreenTimer` receiver at `EBP-0x10`, then reserves one

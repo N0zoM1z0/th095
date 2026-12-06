@@ -25257,3 +25257,19 @@ orders and Clang Win32 retained their mapped non-resource sections, and
 the native ELF was byte-identical. Retail and both VC7.1 links agreed on
 creation, reuse, position, release and deletion with the shipped script.
 Evidence: `.analysis/player-aim-release/`.
+
+### SEM-729 — Remove the retired ANM initializer declaration switch
+
+`AnmLoaded::InitializeVm` already has one unconditional declaration.
+`AnmLoaded.cpp`, `AnmVmLifecycle.cpp`, and `Background.cpp` still defined
+an unused selector for it. Removing those definitions does not change
+which declaration or body either build sees.
+
+The accompanying [pinned compiler controls](BUILD_MATCHING.md#residual-compiler-context-negative-oracles)
+separate this cleanup from the unresolved eight-byte code-generation phase
+at `0x00404B80`: the clean direct call and inline wrapper preserve both
+relocations and the vector homes, but move the outer receiver and shrink
+the frame. The current phase is retained. All 38 strict comparisons in
+the three touched objects passed; both VC7.1 links and Clang Win32 kept
+their mapped non-resource bytes, and the native ELF was identical.
+Evidence: `.analysis/anm-loaded-frame/`.
