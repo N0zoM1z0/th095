@@ -3768,7 +3768,6 @@ def check_photo_camera_state_owner() -> None:
         "PHOTO_CAMERA_VM_COUNT = 11,",
         "AnmVm viewfinderVms[PHOTO_CAMERA_GLYPH_COUNT];",
         "PHOTO_CAMERA_GLYPH_COUNT = 4,",
-        "u32 flags;",
         "u32 scoringTargetPhotographed : 1;",
         "u32 focused : 1;",
         "u32 targetFrameActive : 1;",
@@ -3777,31 +3776,24 @@ def check_photo_camera_state_owner() -> None:
         "u32 targetSoundPlayed : 1;",
         "i32 focusChargeFrames;",
         "offsetof(PhotoCameraState, mode) == 0x000",
-        "offsetof(PhotoCameraState, flags) == 0xbb4",
+        "offsetof(PhotoCameraState, photoLimit) == 0xbb0",
         "offsetof(PhotoCameraState, focusChargeFrames) == 0xbb8",
         "sizeof(PhotoCameraState) == 0xbdc",
     )
     for fact in required_layout:
         if fact not in header:
             fail(f"canonical PhotoCameraState lost fact: {fact}")
-    for retired in ("i32 mode;", "i32 unknownbb8;"):
+    for retired in ("i32 mode;", "i32 unknownbb8;", "u32 flags;"):
         if retired in state_body:
-            fail(f"PhotoCameraState restored profile-specific storage: {retired}")
+            fail(f"PhotoCameraState restored redundant storage: {retired}")
 
     source = (SRC / "PhotoCamera.cpp").read_text(encoding="utf-8")
-    for retired in (
-        "TH095_PHOTO_FOCUS_CHARGE_FRAMES",
-        "camera->chargeUiState",
-    ):
-        if retired in source:
-            fail(f"PhotoCamera restored profile-selected field access: {retired}")
+    if re.search(r"\b(?:camera|this)\s*->\s*flags\b", source):
+        fail("PhotoCamera restored scalar flag-word access")
     required_source = (
-        "#define PHOTO_CAMERA_FOCUSED(flags) (((flags) >> 1) & 1)",
-        "#define PHOTO_CAMERA_TARGET_FRAME_ACTIVE(flags) (((flags) >> 2) & 1)",
-        "#define PHOTO_CAMERA_TARGET_SOUND_PLAYED(flags) (((flags) >> 6) & 1)",
         "this->focusChargeFrames",
-        "PHOTO_CAMERA_CHARGE_UI_FULL << 3",
-        "camera->flags &= ~PHOTO_FLAG_CHARGE_UI_MASK",
+        "camera->chargeUiState = PHOTO_CAMERA_CHARGE_UI_FULL",
+        "camera->chargeUiState = PHOTO_CAMERA_CHARGE_UI_BELOW_FULL",
     )
     for fact in required_source:
         if fact not in source:

@@ -3,7 +3,8 @@
 Continue on `semantic-th08`. The [Scene Select palette](SEMANTIC_HISTORY.md#sem-713--give-the-scene-palette-all-twelve-groups)
 owns all twelve groups, and its [heading and navigation art](SEMANTIC_HISTORY.md#sem-714--name-the-scene-select-heading-and-navigation-art)
 are named. Background and ResultScreen now use the [ANM VM flag fields](SEMANTIC_HISTORY.md#sem-715--use-vm-flag-fields-in-background-and-resultscreen)
-directly. The [photo-score word](SEMANTIC_HISTORY.md#sem-712--give-the-photo-score-word-one-bitfield-owner)
+directly. The camera also uses a [single flag representation](SEMANTIC_HISTORY.md#sem-717--use-one-camera-flag-representation).
+The [photo-score word](SEMANTIC_HISTORY.md#sem-712--give-the-photo-score-word-one-bitfield-owner)
 has one representation across the camera, HUD and score file.
 Recent submenu animation findings begin at [SEM-699](SEMANTIC_HISTORY.md#sem-699--name-the-three-title-row-animation-families).
 
@@ -22,8 +23,8 @@ Recent submenu animation findings begin at [SEM-699](SEMANTIC_HISTORY.md#sem-699
   for the equivalent command. Replay affected exact units and transitive
   consumers; do not start with a full cold replay.
 - The current VC7.1 normal PE/map pairs are in
-  `build/position-independence/photo-mask-anm/{regular,reordered}/`.
-  `.analysis/photo-mask-anm/check.py` uses the local object layers;
+  `build/position-independence/camera-flag-word/{regular,reordered}/`.
+  `.analysis/camera-flag-word/check.py` uses the local object layers;
   a bare `build-whole.py --link-only` does not assemble them. If caches are unavailable,
   build a fresh normal object set under the caps. The Clang PE/map is
   under `build/modern-win32/`. The [native preview](../platform/linux-i386/README.md)

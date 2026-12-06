@@ -1,3 +1,4 @@
+#include "PhotoCamera.hpp"
 #include "Background.hpp"
 #include "PhotoGamePlayer.hpp"
 #include "PhotoAnmScript.hpp"
@@ -32,23 +33,6 @@ static inline SoundPlayer *PhotoSoundPlayer()
 
 Float3 *__fastcall PhotoToScreen(Float3 *output, const Float3 *position);
 f32 NormalizeAngle(f32 angle);
-
-enum PhotoCameraFlags
-{
-    PHOTO_FLAG_SCORING_TARGET_PHOTOGRAPHED = 1 << 0,
-    PHOTO_FLAG_FOCUSED = 1 << 1,
-    PHOTO_FLAG_TARGET_FRAME_ACTIVE = 1 << 2,
-    PHOTO_FLAG_CHARGE_UI_MASK = 3 << 3,
-    PHOTO_FLAG_CHARGE_EFFECT_ACTIVE = 1 << 5,
-    PHOTO_FLAG_TARGET_SOUND_PLAYED = 1 << 6,
-};
-
-// Keep one shared target-facing read shape. A pinned VC7.1 experiment using
-// the equivalent named-mask form for the focused read grew UpdateCharge from
-// 982 to 986 bytes; this named-shift family avoids a profile split.
-#define PHOTO_CAMERA_FOCUSED(flags) (((flags) >> 1) & 1)
-#define PHOTO_CAMERA_TARGET_FRAME_ACTIVE(flags) (((flags) >> 2) & 1)
-#define PHOTO_CAMERA_TARGET_SOUND_PLAYED(flags) (((flags) >> 6) & 1)
 
 enum PhotoViewfinderDirection
 {
@@ -143,7 +127,7 @@ void PhotoCameraState::BeginCapture()
     }
     this->mode = PHOTO_CAMERA_CHARGING;
     this->modeTimer = 0;
-    this->flags &= ~PHOTO_FLAG_TARGET_SOUND_PLAYED;
+    this->targetSoundPlayed = 0;
     this->vmIds[PHOTO_CAMERA_VM_BOTTOM_LEFT] =
         g_PhotoStage->anm->CreateVm(PHOTO_ANM_SCRIPT_BOTTOM_LEFT_CORNER, 0);
     this->vmIds[PHOTO_CAMERA_VM_TOP_LEFT] =
@@ -346,7 +330,7 @@ u32 PhotoCameraState::TakePhoto()
         g_PhotoEffectManager->CountPhotoTargets(
             &this->viewfinderPosition, &this->viewfinderSize));
 
-    if ((this->flags & PHOTO_FLAG_SCORING_TARGET_PHOTOGRAPHED) != 0)
+    if (this->scoringTargetPhotographed != 0)
     {
         g_PhotoStage->SavePhoto(
             this->photoIndex, &this->viewfinderPosition,
@@ -387,7 +371,7 @@ u32 PhotoCameraState::TakePhoto()
     {
         PhotoSoundPlayer()->PlaySoundByIdx(SOUND_TAKE_PHOTO, 0);
     }
-    return this->flags & PHOTO_FLAG_SCORING_TARGET_PHOTOGRAPHED;
+    return this->scoringTargetPhotographed;
 }
 
 void PhotoCameraState::CancelCapture()
@@ -405,7 +389,7 @@ void PhotoCameraState::CancelCapture()
     this->charge = 0.5f;
     g_AnmGameSpeed = 1.0f;
     this->modeTimer = 0;
-    this->flags &= ~PHOTO_FLAG_SCORING_TARGET_PHOTOGRAPHED;
+    this->scoringTargetPhotographed = 0;
     this->mode = PHOTO_CAMERA_CAPTURED;
     g_AnmGameSpeed = 1.0f;
     this->modeTimer = 0;
@@ -766,7 +750,7 @@ void PhotoCameraState::UpdateCharge()
         AnmVmIdStorage effect;
     } locals;
 
-    if (PHOTO_CAMERA_FOCUSED(this->flags) == 0)
+    if (this->focused == 0)
     {
         if (this->charge < 1.0f)
         {
@@ -776,7 +760,7 @@ void PhotoCameraState::UpdateCharge()
                 this->focusChargeFrames++;
                 if (this->focusChargeFrames >= 5)
                 {
-                    this->flags |= PHOTO_FLAG_FOCUSED;
+                    this->focused = 1;
                     if (g_ActivePhotoGameTask->photoSoundSuppressed == 0)
                     {
                         PhotoSoundPlayer()->PlaySoundByIdx(
@@ -798,7 +782,7 @@ void PhotoCameraState::UpdateCharge()
         if (PhotoInputMask(g_ControllerInputSlots[0].replayHistory.current, TH_BUTTON_AIM) == 0)
         {
             this->aimReleasedFrames++;
-            this->flags &= ~PHOTO_FLAG_CHARGE_EFFECT_ACTIVE;
+            this->chargeEffectActive = 0;
         }
         else
         {
@@ -835,12 +819,12 @@ normalCharge:
                 BULLET_ANM_SCRIPT_FOCUS_CHARGE_PARTICLE, &g_PhotoPlayer->playerPosition);
         }
         this->focusChargeFrames++;
-        this->flags |= PHOTO_FLAG_CHARGE_EFFECT_ACTIVE;
+        this->chargeEffectActive = 1;
         this->aimReleasedFrames = 0;
         if (PhotoInputMask(g_ControllerInputSlots[0].replayHistory.current, TH_BUTTON_PHOTO) == 0 ||
             PhotoInputMask(g_ControllerInputSlots[0].replayHistory.current, TH_BUTTON_AIM) == 0)
         {
-            this->flags &= ~PHOTO_FLAG_FOCUSED;
+            this->focused = 0;
             this->focusChargeFrames = 0;
             PhotoSoundPlayer()->StopSoundByIdx(SOUND_FOCUS_CHARGE);
             goto normalCharge;
@@ -856,7 +840,7 @@ focusedCharge:
             if (this->charge > 1.0f)
             {
                 this->charge = 1.0f;
-                this->flags &= ~PHOTO_FLAG_FOCUSED;
+                this->focused = 0;
                 this->focusChargeFrames = 0;
                 PhotoSoundPlayer()->StopSoundByIdx(SOUND_FOCUS_CHARGE);
                 goto normalCharge;
@@ -973,7 +957,7 @@ void __fastcall UpdatePhotoCamera(PhotoCameraState *camera)
     switch (camera->mode)
     {
     case PHOTO_CAMERA_TRACKING:
-        if (PHOTO_CAMERA_FOCUSED(camera->flags) == 0)
+        if (camera->focused == 0)
         {
             if (g_PhotoEnemyManager->photoTargets[0] == NULL)
             {
@@ -1116,7 +1100,7 @@ updateCharge:
         {
             if (camera->charge >= 1.0f)
             {
-                if (((camera->flags >> 3) & 3) !=
+                if (camera->chargeUiState !=
                     PHOTO_CAMERA_CHARGE_UI_FULL)
                 {
                     if (g_ActivePhotoGameTask->photoSoundSuppressed == 0)
@@ -1136,9 +1120,7 @@ updateCharge:
                     }
                     camera->vmIds[PHOTO_CAMERA_VM_TRACKING_FRAME].SetInterrupt(2);
                     camera->vmIds[PHOTO_CAMERA_VM_TRACKING_COMPANION].SetInterrupt(2);
-                    camera->flags =
-                        (camera->flags & ~PHOTO_FLAG_CHARGE_UI_MASK) |
-                        (PHOTO_CAMERA_CHARGE_UI_FULL << 3);
+                    camera->chargeUiState = PHOTO_CAMERA_CHARGE_UI_FULL;
                     camera->viewfinderVms[PHOTO_CAMERA_GLYPH_HUNDREDS].pendingInterrupt = 2;
                     camera->viewfinderVms[PHOTO_CAMERA_GLYPH_TENS].pendingInterrupt = 2;
                     camera->viewfinderVms[PHOTO_CAMERA_GLYPH_ONES].pendingInterrupt = 2;
@@ -1160,7 +1142,7 @@ updateCharge:
             }
             else
             {
-                if (((camera->flags >> 3) & 3) !=
+                if (camera->chargeUiState !=
                     PHOTO_CAMERA_CHARGE_UI_BELOW_FULL)
                 {
                     if (ReadStoredPhotoVmId(&camera->vmIds[PHOTO_CAMERA_VM_FULL_CHARGE]))
@@ -1175,7 +1157,7 @@ updateCharge:
                     }
                     g_AnmManager->SetInterrupt(camera->vmIds[PHOTO_CAMERA_VM_TRACKING_FRAME], 3);
                     g_AnmManager->SetInterrupt(camera->vmIds[PHOTO_CAMERA_VM_TRACKING_COMPANION], 3);
-                    camera->flags &= ~PHOTO_FLAG_CHARGE_UI_MASK;
+                    camera->chargeUiState = PHOTO_CAMERA_CHARGE_UI_BELOW_FULL;
                     camera->viewfinderVms[PHOTO_CAMERA_GLYPH_HUNDREDS].pendingInterrupt = 3;
                     camera->viewfinderVms[PHOTO_CAMERA_GLYPH_TENS].pendingInterrupt = 3;
                     camera->viewfinderVms[PHOTO_CAMERA_GLYPH_ONES].pendingInterrupt = 3;
@@ -1194,7 +1176,7 @@ updateCharge:
                  PhotoInputMask(g_ControllerInputSlots[0].replayHistory.current, TH_BUTTON_PHOTO) != 0)
             camera->captureRequested = 1;
 
-        if (PHOTO_CAMERA_FOCUSED(camera->flags) == 0 &&
+        if (camera->focused == 0 &&
             camera->charge >= 1.0f &&
             PhotoInputMask(g_ControllerInputSlots[0].replayHistory.current, TH_BUTTON_PHOTO) != 0 &&
             PhotoInputMask(g_ControllerInputSlots[0].replayHistory.current, TH_BUTTON_AIM) == 0 &&
@@ -1203,7 +1185,7 @@ updateCharge:
              PhotoInputMask(g_ControllerInputSlots[0].replayHistory.pressed, TH_BUTTON_PHOTO) != 0))
         {
             camera->BeginCapture();
-            camera->flags |= PHOTO_FLAG_TARGET_FRAME_ACTIVE;
+            camera->targetFrameActive = 1;
             goto cameraActive;
         }
         goto finish;
@@ -1246,14 +1228,14 @@ cameraActive:
 
             if (camera->CountPhotoTargets(NULL, NULL) != 0)
             {
-                if (PHOTO_CAMERA_TARGET_SOUND_PLAYED(camera->flags) == 0)
+                if (camera->targetSoundPlayed == 0)
                 {
                     if (g_ActivePhotoGameTask->photoSoundSuppressed == 0)
                         PhotoSoundPlayer()->PlaySoundByIdx(
                             SOUND_TARGET_ACQUIRED, 0);
-                    camera->flags |= PHOTO_FLAG_TARGET_SOUND_PLAYED;
+                    camera->targetSoundPlayed = 1;
                 }
-                if (PHOTO_CAMERA_TARGET_FRAME_ACTIVE(camera->flags) == 0)
+                if (camera->targetFrameActive == 0)
                 {
                     AnmVm *frameVm = camera->vmIds[PHOTO_CAMERA_VM_TRACKING_FRAME].GetVm();
                     SetPhotoVmColor(frameVm, 0xff, 0x20, 0x20);
@@ -1262,13 +1244,13 @@ cameraActive:
                     g_AnmManager->SetInterrupt(camera->vmIds[PHOTO_CAMERA_VM_TOP_RIGHT], 2);
                     g_AnmManager->SetInterrupt(camera->vmIds[PHOTO_CAMERA_VM_BOTTOM_RIGHT], 2);
                     g_AnmManager->SetInterrupt(camera->vmIds[PHOTO_CAMERA_VM_CENTER], 2);
-                    camera->flags |= PHOTO_FLAG_TARGET_FRAME_ACTIVE;
+                    camera->targetFrameActive = 1;
                 }
             }
             else
             {
-                camera->flags &= ~PHOTO_FLAG_TARGET_SOUND_PLAYED;
-                if (PHOTO_CAMERA_TARGET_FRAME_ACTIVE(camera->flags) != 0)
+                camera->targetSoundPlayed = 0;
+                if (camera->targetFrameActive != 0)
                 {
                     AnmVm *frameVm = camera->vmIds[PHOTO_CAMERA_VM_TRACKING_FRAME].GetVm();
                     SetPhotoVmColor(frameVm, 0xff, 0xff, 0xff);
@@ -1277,7 +1259,7 @@ cameraActive:
                     g_AnmManager->SetInterrupt(camera->vmIds[PHOTO_CAMERA_VM_TOP_RIGHT], 3);
                     g_AnmManager->SetInterrupt(camera->vmIds[PHOTO_CAMERA_VM_BOTTOM_RIGHT], 3);
                     g_AnmManager->SetInterrupt(camera->vmIds[PHOTO_CAMERA_VM_CENTER], 3);
-                    camera->flags &= ~PHOTO_FLAG_TARGET_FRAME_ACTIVE;
+                    camera->targetFrameActive = 0;
                 }
             }
 
@@ -1317,7 +1299,7 @@ cameraActive:
                     &g_PhotoPlayer->effectVm,
                     0);
             }
-            if ((camera->flags & PHOTO_FLAG_SCORING_TARGET_PHOTOGRAPHED) != 0)
+            if (camera->scoringTargetPhotographed != 0)
             {
                 if (g_ActivePhotoGameTask->photoSoundSuppressed == 0)
                 {

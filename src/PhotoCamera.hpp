@@ -65,20 +65,13 @@ struct PhotoCameraState
     i32 photoIndex;                   // +0xba8
     i32 photosTaken;                  // +0xbac
     i32 photoLimit;                   // +0xbb0
-    union
-    {
-        u32 flags;                    // +0xbb4
-        struct
-        {
-            u32 scoringTargetPhotographed : 1;
-            u32 focused : 1;
-            u32 targetFrameActive : 1;
-            u32 chargeUiState : 2;
-            u32 chargeEffectActive : 1;
-            u32 targetSoundPlayed : 1;
-            u32 unknownFlags7_31 : 25;
-        };
-    };
+    u32 scoringTargetPhotographed : 1; // flag word at +0xbb4
+    u32 focused : 1;
+    u32 targetFrameActive : 1;
+    u32 chargeUiState : 2;
+    u32 chargeEffectActive : 1;
+    u32 targetSoundPlayed : 1;
+    u32 unknownFlags7_31 : 25;
     i32 focusChargeFrames;            // +0xbb8
     i32 aimReleasedFrames;              // +0xbbc
     i32 captureRequested;             // +0xbc0
@@ -118,8 +111,6 @@ typedef char PhotoCameraCounterOffsets[
     (offsetof(PhotoCameraState, photoIndex) == 0xba8 &&
      offsetof(PhotoCameraState, photosTaken) == 0xbac &&
      offsetof(PhotoCameraState, photoLimit) == 0xbb0) ? 1 : -1];
-typedef char PhotoCameraFlagsAtBB4[
-    (offsetof(PhotoCameraState, flags) == 0xbb4) ? 1 : -1];
 typedef char PhotoCameraFocusChargeFramesAtBB8[
     (offsetof(PhotoCameraState, focusChargeFrames) == 0xbb8) ? 1 : -1];
 typedef char PhotoCameraPositionAtBC4[

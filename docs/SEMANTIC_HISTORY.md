@@ -24999,3 +24999,24 @@ interpreter ticks of asset behavior per image. All 59 affected units
 match (47,822 bytes and 1,499 relocations). Normal/Clang mapped bytes
 and the rebuilt native ELF are unchanged.
 Evidence: `.analysis/photo-mask-anm/`.
+
+### SEM-717 — Use one camera flag representation
+
+The camera's word at `+0xBB4` now has only the bitfields used by its
+initialization and photo-scoring paths. Charge updates, capture start and
+cancellation, target acquisition and the charge markers now use those same
+fields. The two-bit charge UI state remains separate from the focus,
+target-frame and target-sound latches. Unknown bits 7–31 remain intact
+through every field transition.
+
+The direct bitfield read reproduced the target's shift and mask in
+`UpdateCharge @ 0x00433D10`, where the earlier named-mask trial grew the
+body. All 282 affected units match across 22 TUs (159,333 bytes and 4,715
+relocations); 528 generated labels retained their destinations. Both VC7.1
+links retain mapped bytes. Clang inserts extra clear or OR-zero instructions
+in the read/modify/write sequences. Retail, both VC7.1 links, and Clang pass
+41 initialization/viewfinder/charge-marker/result cases, 32 target-latch
+cases, and 20 focus transitions per image. The native before/after focus
+fixtures agree on the complete sampled timer, charge and flag values, and
+the rebuilt image retains all fifteen audited storage extents.
+Evidence: `.analysis/camera-flag-word/`.
