@@ -178,7 +178,7 @@ static __forceinline void SceneSelectInitialSceneVmPhase(FrontEndController *vie
 
 static __forceinline void SceneSelectInitialVmCreatePhase(FrontEndController *view, i32 initialVmIndex)
 {
-    SceneSelectCreateIndexedVm(view, 0x4c + initialVmIndex);
+    SceneSelectCreateIndexedVm(view, SCENE_DETAIL_MONTH_TENS + initialVmIndex);
 }
 
 static __forceinline void SceneSelectNewGroupSceneVmPhase(FrontEndController *view, i32 newGroupIndex, i32 groupDirection)
@@ -673,7 +673,7 @@ ChainCallbackResult FrontEndController::UpdateSceneSelect()
             this->groupCursor.GetCurrent() != this->groupCursor.GetCount() - 1);
 
         SceneSelectCreateVmAt(this, 0x44);
-        SceneSelectCreateVmAt(this, 0x48);
+        SceneSelectCreateVmAt(this, SCENE_DETAIL_SCORE_CAPTION);
         SceneSelectCreateVmAt(this, SCENE_SELECT_ANM_SCRIPT_PORTRAIT);
         SceneSelectCreateVmAt(this, SCENE_SELECT_ANM_SCRIPT_PORTRAIT_LOWER);
         SceneSelectCreateVmAt(this, SCENE_SELECT_ANM_SCRIPT_DETAILS_BACKDROP);
@@ -704,32 +704,32 @@ ChainCallbackResult FrontEndController::UpdateSceneSelect()
         SceneSelectCreateVmAt(this, SCENE_SELECT_ANM_SCRIPT_BEST_SHOT_IMAGE);
         this->flagBits.previewPending = 1;
         SceneSelectCreateVmAt(this, SCENE_SELECT_ANM_SCRIPT_MISSION_CARD);
-        SceneSelectCreateVmAt(this, 0x49);
-        SceneSelectCreateVmAt(this, 0x4a);
-        SceneSelectCreateVmAt(this, 0x4b);
+        SceneSelectCreateVmAt(this, SCENE_DETAIL_LEVEL_NUMBER);
+        SceneSelectCreateVmAt(this, SCENE_DETAIL_LEVEL_SCENE_DASH);
+        SceneSelectCreateVmAt(this, SCENE_DETAIL_SCENE_NUMBER);
 
         this->sceneAnm->SetSprite(
-            SCENE_MENU_VM(this->vmIds[0x49]),
+            SCENE_MENU_VM(this->vmIds[SCENE_DETAIL_LEVEL_NUMBER]),
             (this->groupCursor.GetCurrent() >= 11
                  ? this->groupCursor.GetCurrent() - 11
                  : this->groupCursor.GetCurrent()) +
-                0x28);
+                SCENE_DETAIL_ORANGE_ONE);
         this->sceneAnm->SetSprite(
-            SCENE_MENU_VM(this->vmIds[0x4b]),
-            this->sceneCursors[this->groupCursor.GetCurrent()].GetCurrent() + 0x28);
+            SCENE_MENU_VM(this->vmIds[SCENE_DETAIL_SCENE_NUMBER]),
+            this->sceneCursors[this->groupCursor.GetCurrent()].GetCurrent() + SCENE_DETAIL_ORANGE_ONE);
 
-        for (initialVmIndex = 0; initialVmIndex < 16; initialVmIndex++)
+        for (initialVmIndex = 0; initialVmIndex < SCENE_DETAIL_CAPTURE_STRIP_COUNT; initialVmIndex++)
         {
             SceneSelectInitialVmCreatePhase(this, initialVmIndex);
         }
-        SceneSelectCreateVmAt(this, 0x5c);
-        SceneSelectCreateVmAt(this, 0x5d);
-        SceneSelectCreateVmAt(this, 0x5e);
-        SceneSelectCreateVmAt(this, 0x5f);
-        SceneSelectCreateVmAt(this, 0x60);
-        SceneSelectCreateVmAt(this, 0x61);
-        SceneSelectCreateVmAt(this, 0x62);
-        SceneSelectCreateVmAt(this, 0x63);
+        SceneSelectCreateVmAt(this, SCENE_DETAIL_ATTEMPTS_CAPTION);
+        SceneSelectCreateVmAt(this, SCENE_DETAIL_ATTEMPTS_UNIT);
+        SceneSelectCreateVmAt(this, SCENE_DETAIL_ATTEMPTS_100000);
+        SceneSelectCreateVmAt(this, SCENE_DETAIL_ATTEMPTS_10000);
+        SceneSelectCreateVmAt(this, SCENE_DETAIL_ATTEMPTS_1000);
+        SceneSelectCreateVmAt(this, SCENE_DETAIL_ATTEMPTS_100);
+        SceneSelectCreateVmAt(this, SCENE_DETAIL_ATTEMPTS_10);
+        SceneSelectCreateVmAt(this, SCENE_DETAIL_ATTEMPTS_1);
 
         initialGroupVm =
             this->vmIds.values[TITLE_ANM_SCRIPT_SUBMENU_BACKGROUND_LEFT].GetVm();
@@ -913,17 +913,17 @@ ChainCallbackResult FrontEndController::UpdateSceneSelect()
         this->vmIds.SetInterrupt(SCENE_SELECT_ANM_SCRIPT_MISSION_CARD, SCENE_SELECT_ANM_HIDE_STALE_ASSET);
         this->stateTimer.Set(20);
         this->sceneAnm->SetSprite(
-            SCENE_MENU_VM(this->vmIds[0x49]),
+            SCENE_MENU_VM(this->vmIds[SCENE_DETAIL_LEVEL_NUMBER]),
             (this->groupCursor.GetCurrent() >= 11
                  ? this->groupCursor.GetCurrent() - 11
                  : this->groupCursor.GetCurrent()) +
-                0x28);
+                SCENE_DETAIL_ORANGE_ONE);
         this->sceneAnm->SetSprite(
-            SCENE_MENU_VM(this->vmIds[0x4b]),
-            activeSceneCursor.GetCurrent() + 0x28);
-        this->vmIds.SetInterrupt(0x49, 2);
-        this->vmIds.SetInterrupt(0x4a, 2);
-        this->vmIds.SetInterrupt(0x4b, 2);
+            SCENE_MENU_VM(this->vmIds[SCENE_DETAIL_SCENE_NUMBER]),
+            activeSceneCursor.GetCurrent() + SCENE_DETAIL_ORANGE_ONE);
+        this->vmIds.SetInterrupt(SCENE_DETAIL_LEVEL_NUMBER, SCENE_DETAIL_REVEAL_SELECTION_NUMBER);
+        this->vmIds.SetInterrupt(SCENE_DETAIL_LEVEL_SCENE_DASH, SCENE_DETAIL_REVEAL_SELECTION_NUMBER);
+        this->vmIds.SetInterrupt(SCENE_DETAIL_SCENE_NUMBER, SCENE_DETAIL_REVEAL_SELECTION_NUMBER);
         this->UpdateSelectedSceneDetails();
         g_ResultSaveData->profile.lastSelectedGroup =
             (i16)this->groupCursor.GetCurrent();
@@ -1007,17 +1007,17 @@ ChainCallbackResult FrontEndController::UpdateSceneSelect()
                                          SCENE_SELECT_BEST_SHOT_RESET_TINT);
                 this->vmIds.SetInterrupt(SCENE_SELECT_ANM_SCRIPT_MISSION_CARD, SCENE_SELECT_ANM_HIDE_STALE_ASSET);
                 this->sceneAnm->SetSprite(
-                    SCENE_MENU_VM(this->vmIds[0x49]),
+                    SCENE_MENU_VM(this->vmIds[SCENE_DETAIL_LEVEL_NUMBER]),
                     (this->groupCursor.GetCurrent() >= 11
                          ? this->groupCursor.GetCurrent() - 11
                          : this->groupCursor.GetCurrent()) +
-                        0x28);
+                        SCENE_DETAIL_ORANGE_ONE);
                 this->sceneAnm->SetSprite(
-                    SCENE_MENU_VM(this->vmIds[0x4b]),
-                    activeSceneCursor.GetCurrent() + 0x28);
-                this->vmIds.SetInterrupt(0x49, 2);
-                this->vmIds.SetInterrupt(0x4a, 2);
-                this->vmIds.SetInterrupt(0x4b, 2);
+                    SCENE_MENU_VM(this->vmIds[SCENE_DETAIL_SCENE_NUMBER]),
+                    activeSceneCursor.GetCurrent() + SCENE_DETAIL_ORANGE_ONE);
+                this->vmIds.SetInterrupt(SCENE_DETAIL_LEVEL_NUMBER, SCENE_DETAIL_REVEAL_SELECTION_NUMBER);
+                this->vmIds.SetInterrupt(SCENE_DETAIL_LEVEL_SCENE_DASH, SCENE_DETAIL_REVEAL_SELECTION_NUMBER);
+                this->vmIds.SetInterrupt(SCENE_DETAIL_SCENE_NUMBER, SCENE_DETAIL_REVEAL_SELECTION_NUMBER);
                 this->UpdateSelectedSceneDetails();
                 g_ResultSaveData->profile.lastSelectedScene =
                     (i16)activeSceneCursor.GetCurrent();
@@ -1062,23 +1062,23 @@ ChainCallbackResult FrontEndController::UpdateSceneSelect()
                 this->vmIds.SetInterrupt(SCENE_SELECT_ANM_SCRIPT_BEST_SHOT_IMAGE,
                                          SCENE_SELECT_ANM_DISMISS_BEST_SHOT_IMAGE);
                 this->vmIds.SetInterrupt(SCENE_SELECT_ANM_SCRIPT_MISSION_CARD, SCENE_SELECT_ANM_DISMISS_DETAIL);
-                this->vmIds.SetInterrupt(0x49, 1);
-                this->vmIds.SetInterrupt(0x4a, 1);
-                this->vmIds.SetInterrupt(0x4b, 1);
-                for (gameExitVmIndex = 0; gameExitVmIndex < 16;
+                this->vmIds.SetInterrupt(SCENE_DETAIL_LEVEL_NUMBER, SCENE_DETAIL_DISMISS);
+                this->vmIds.SetInterrupt(SCENE_DETAIL_LEVEL_SCENE_DASH, SCENE_DETAIL_DISMISS);
+                this->vmIds.SetInterrupt(SCENE_DETAIL_SCENE_NUMBER, SCENE_DETAIL_DISMISS);
+                for (gameExitVmIndex = 0; gameExitVmIndex < SCENE_DETAIL_CAPTURE_STRIP_COUNT;
                      gameExitVmIndex++)
                 {
-                    this->vmIds.SetInterrupt(0x4c + gameExitVmIndex, 1);
+                    this->vmIds.SetInterrupt(SCENE_DETAIL_MONTH_TENS + gameExitVmIndex, SCENE_DETAIL_DISMISS);
                 }
-                this->vmIds.SetInterrupt(0x5c, 1);
-                this->vmIds.SetInterrupt(0x5d, 1);
-                this->vmIds.SetInterrupt(0x5e, 1);
-                this->vmIds.SetInterrupt(0x5f, 1);
-                this->vmIds.SetInterrupt(0x60, 1);
-                this->vmIds.SetInterrupt(0x61, 1);
-                this->vmIds.SetInterrupt(0x62, 1);
-                this->vmIds.SetInterrupt(0x63, 1);
-                this->vmIds.SetInterrupt(0x48, 1);
+                this->vmIds.SetInterrupt(SCENE_DETAIL_ATTEMPTS_CAPTION, SCENE_DETAIL_DISMISS);
+                this->vmIds.SetInterrupt(SCENE_DETAIL_ATTEMPTS_UNIT, SCENE_DETAIL_DISMISS);
+                this->vmIds.SetInterrupt(SCENE_DETAIL_ATTEMPTS_100000, SCENE_DETAIL_DISMISS);
+                this->vmIds.SetInterrupt(SCENE_DETAIL_ATTEMPTS_10000, SCENE_DETAIL_DISMISS);
+                this->vmIds.SetInterrupt(SCENE_DETAIL_ATTEMPTS_1000, SCENE_DETAIL_DISMISS);
+                this->vmIds.SetInterrupt(SCENE_DETAIL_ATTEMPTS_100, SCENE_DETAIL_DISMISS);
+                this->vmIds.SetInterrupt(SCENE_DETAIL_ATTEMPTS_10, SCENE_DETAIL_DISMISS);
+                this->vmIds.SetInterrupt(SCENE_DETAIL_ATTEMPTS_1, SCENE_DETAIL_DISMISS);
+                this->vmIds.SetInterrupt(SCENE_DETAIL_SCORE_CAPTION, SCENE_DETAIL_DISMISS);
                 this->vmIds.SetInterrupt(SCENE_SELECT_ANM_SCRIPT_BEST_SHOT_COMMENT,
                                          SCENE_SELECT_ANM_DISMISS_BEST_SHOT_COMMENT);
                 SceneSelectClearPreviewVmPhase(this);
@@ -1131,23 +1131,23 @@ ChainCallbackResult FrontEndController::UpdateSceneSelect()
             this->vmIds.SetInterrupt(SCENE_SELECT_ANM_SCRIPT_BEST_SHOT_IMAGE,
                                      SCENE_SELECT_ANM_DISMISS_BEST_SHOT_IMAGE);
             this->vmIds.SetInterrupt(SCENE_SELECT_ANM_SCRIPT_MISSION_CARD, SCENE_SELECT_ANM_DISMISS_DETAIL);
-            this->vmIds.SetInterrupt(0x49, 1);
-            this->vmIds.SetInterrupt(0x4a, 1);
-            this->vmIds.SetInterrupt(0x4b, 1);
-            for (menuExitVmIndex = 0; menuExitVmIndex < 16;
+            this->vmIds.SetInterrupt(SCENE_DETAIL_LEVEL_NUMBER, SCENE_DETAIL_DISMISS);
+            this->vmIds.SetInterrupt(SCENE_DETAIL_LEVEL_SCENE_DASH, SCENE_DETAIL_DISMISS);
+            this->vmIds.SetInterrupt(SCENE_DETAIL_SCENE_NUMBER, SCENE_DETAIL_DISMISS);
+            for (menuExitVmIndex = 0; menuExitVmIndex < SCENE_DETAIL_CAPTURE_STRIP_COUNT;
                  menuExitVmIndex++)
             {
-                this->vmIds.SetInterrupt(0x4c + menuExitVmIndex, 1);
+                this->vmIds.SetInterrupt(SCENE_DETAIL_MONTH_TENS + menuExitVmIndex, SCENE_DETAIL_DISMISS);
             }
-            this->vmIds.SetInterrupt(0x5c, 1);
-            this->vmIds.SetInterrupt(0x5d, 1);
-            this->vmIds.SetInterrupt(0x5e, 1);
-            this->vmIds.SetInterrupt(0x5f, 1);
-            this->vmIds.SetInterrupt(0x60, 1);
-            this->vmIds.SetInterrupt(0x61, 1);
-            this->vmIds.SetInterrupt(0x62, 1);
-            this->vmIds.SetInterrupt(0x63, 1);
-            this->vmIds.SetInterrupt(0x48, 1);
+            this->vmIds.SetInterrupt(SCENE_DETAIL_ATTEMPTS_CAPTION, SCENE_DETAIL_DISMISS);
+            this->vmIds.SetInterrupt(SCENE_DETAIL_ATTEMPTS_UNIT, SCENE_DETAIL_DISMISS);
+            this->vmIds.SetInterrupt(SCENE_DETAIL_ATTEMPTS_100000, SCENE_DETAIL_DISMISS);
+            this->vmIds.SetInterrupt(SCENE_DETAIL_ATTEMPTS_10000, SCENE_DETAIL_DISMISS);
+            this->vmIds.SetInterrupt(SCENE_DETAIL_ATTEMPTS_1000, SCENE_DETAIL_DISMISS);
+            this->vmIds.SetInterrupt(SCENE_DETAIL_ATTEMPTS_100, SCENE_DETAIL_DISMISS);
+            this->vmIds.SetInterrupt(SCENE_DETAIL_ATTEMPTS_10, SCENE_DETAIL_DISMISS);
+            this->vmIds.SetInterrupt(SCENE_DETAIL_ATTEMPTS_1, SCENE_DETAIL_DISMISS);
+            this->vmIds.SetInterrupt(SCENE_DETAIL_SCORE_CAPTION, SCENE_DETAIL_DISMISS);
             g_AnmManager->SetInterrupt(this->previewTextVmIds[0], TEXT_ANM_SCENE_PREVIEW_FADE_OUT);
             g_AnmManager->SetInterrupt(this->previewTextVmIds[1], TEXT_ANM_SCENE_PREVIEW_FADE_OUT);
             g_AnmManager->SetInterrupt(this->previewTextVmIds[2], TEXT_ANM_SCENE_PREVIEW_FADE_OUT);

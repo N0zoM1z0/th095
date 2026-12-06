@@ -24856,3 +24856,25 @@ passed group changes with locked and unlocked scores, row highlight,
 game confirmation and menu exit. The asset inventory covers all 27
 scripts; both end rows ran through each used script path in all four
 interpreters. Evidence: `.analysis/scene-row-anm/`.
+
+### SEM-711 — Identify the Scene Select date, score and attempt digits
+
+`title.anm` scripts 73–75 are the level/scene number pair and its
+dash. Scripts 76–91 are the orange capture date/time and six-digit
+score, including the slash and colon. A record without a capture
+timestamp uses the orange dash glyph in the digit slots but leaves
+the separators alone. Scripts 92–99 supply the attempts caption,
+counter unit and six green digit slots. The units digit is always
+shown; the five higher places are hidden until needed. The record's
+counter is incremented for nonblank captures in record mode.
+
+`SceneDetail.cpp` names the script slots and the two digit alphabets.
+`SceneSelectUpdate.cpp` retains their VM creation, selection-number
+reveal, and dismissal order. The asset check covers all 28 scripts
+from the score caption (72) through the attempts units digit (99).
+Each of the four Win32 images passed 144 digit cases, including no
+timestamp, leading zeros, and every attempt-digit width. All eleven
+affected units match (21,612 bytes and 817 relocations); both normal
+links and Clang retain mapped non-resource bytes. Rebuilding the
+three native consumers produces the same ELF. Evidence:
+`.analysis/scene-detail-anm/`.

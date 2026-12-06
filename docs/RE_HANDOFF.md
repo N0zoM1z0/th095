@@ -5,6 +5,8 @@ the [best-shot comment](SEMANTIC_HISTORY.md#sem-706--identify-the-best-shot-comm
 and its separate [image and shade protocol](SEMANTIC_HISTORY.md#sem-707--name-the-best-shot-image-and-slide-protocol),
 as well as the [mission card and portrait layers](SEMANTIC_HISTORY.md#sem-708--name-the-scene-select-mission-card-and-portrait-layers)
 and [scene rows](SEMANTIC_HISTORY.md#sem-710--name-the-scene-select-row-animations).
+The [capture date, score and attempt digits](SEMANTIC_HISTORY.md#sem-711--identify-the-scene-select-date-score-and-attempt-digits)
+now have separate script and sprite names.
 Native i386 now uses the repository's
 [camera](SEMANTIC_HISTORY.md#sem-709--call-the-canonical-camera-vm-factory-on-native-i386)
 and [screenshot worker](SEMANTIC_HISTORY.md#sem-704--bind-the-screenshot-worker-to-the-platform-crt).
@@ -26,8 +28,8 @@ in [SEM-699 onward](SEMANTIC_HISTORY.md#sem-699--name-the-three-title-row-animat
   for the equivalent command. Replay affected exact units and transitive
   consumers; do not start with a full cold replay.
 - The current VC7.1 normal PE/map pairs are in
-  `build/position-independence/scene-row-anm/{regular,reordered}/`.
-  `.analysis/scene-row-anm/verify.sh` uses the local object layers;
+  `build/position-independence/scene-detail-anm/{regular,reordered}/`.
+  `.analysis/scene-detail-anm/verify.sh` uses the local object layers;
   a bare `build-whole.py --link-only` does not assemble them. If caches are unavailable,
   build a fresh normal object set under the caps. The Clang PE/map is
   under `build/modern-win32/`. The [native preview](../platform/linux-i386/README.md)
@@ -46,10 +48,10 @@ destination before retiring the alias.
 The main ECL, timeline and ANM dispatch domains have retail-table checks,
 including the ECL operand and STD object fallback paths. Use the decoded
 `title.anm` inventory in `.analysis/text-ascii-anm/` for the remaining
-submenu-specific scripts. For Scene Select, the next inputs are the
-capture date, score and attempts strip in `src/SceneDetail.cpp` and the
-asset crops in `.analysis/scene-detail-anm/`. Keep the profile seams
-distinct from portable-runtime work.
+submenu-specific scripts. Scene Select still needs the level heading,
+large level number, arrows, and controls hint. The asset crops are in
+`.analysis/scene-detail-anm/`. Keep the profile seams distinct from
+portable-runtime work.
 For future live PI checks,
 `.analysis/bullet-control-word/trace-boundary.py` samples after the calc chain
 when asynchronous sampling catches a partial update.
