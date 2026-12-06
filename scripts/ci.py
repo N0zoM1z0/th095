@@ -40,8 +40,10 @@ def run(label: str, command: list[str]) -> None:
 
 
 def profile_selector_additions(revision: str) -> list[str]:
+    # Match unchanged, unique #if lines before matching surrounding code.
+    # Otherwise a dependency moved within its file can look newly added.
     output = subprocess.run(
-        ["git", "diff", "--unified=0", revision, "--", "src"],
+        ["git", "diff", "--anchored=#if", "--unified=0", revision, "--", "src"],
         cwd=ROOT,
         check=True,
         stdout=subprocess.PIPE,
