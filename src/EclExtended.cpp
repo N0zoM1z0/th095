@@ -129,10 +129,10 @@ void __fastcall SendSpellBackgroundInterrupt2(
     AnmVm *secondVm;
     AnmVm *firstVm;
     firstVm = g_AnmManager->GetVm(
-        g_Background->spellBackgroundVmIds[0]);
+        g_Background->spellBackgroundBaseVmId);
     firstVm->pendingInterrupt = 2;
     secondVm = g_AnmManager->GetVm(
-        g_Background->spellBackgroundVmIds[1]);
+        g_Background->spellBackgroundOverlayVmId);
     secondVm->pendingInterrupt = 2;
 }
 
@@ -143,10 +143,10 @@ void __fastcall SendSpellBackgroundInterrupt3AndResetSpeed(
     AnmVm *secondVm;
     AnmVm *firstVm;
     firstVm = g_AnmManager->GetVm(
-        g_Background->spellBackgroundVmIds[0]);
+        g_Background->spellBackgroundBaseVmId);
     firstVm->pendingInterrupt = 3;
     secondVm = g_AnmManager->GetVm(
-        g_Background->spellBackgroundVmIds[1]);
+        g_Background->spellBackgroundOverlayVmId);
     secondVm->pendingInterrupt = 3;
     g_AnmGameSpeed = 1.0f;
 }
@@ -173,11 +173,11 @@ void __fastcall EnablePhotoTransition(
     AnmVm *firstVm;
     g_ActivePhotoGameTask->photoTransitionActive = 1;
     firstVm = g_AnmManager->GetVm(
-        g_Background->spellBackgroundVmIds[0]);
+        g_Background->spellBackgroundBaseVmId);
     firstVm->pendingInterrupt = 2;
     AnmManager::ExecuteScript(firstVm);
     secondVm = g_AnmManager->GetVm(
-        g_Background->spellBackgroundVmIds[1]);
+        g_Background->spellBackgroundOverlayVmId);
     secondVm->pendingInterrupt = 2;
     AnmManager::ExecuteScript(secondVm);
     ::th095::g_SoundPlayer.PlaySoundByIdx(SOUND_PHOTO_TRANSITION_START, 0);
@@ -192,11 +192,11 @@ void __fastcall DisablePhotoTransition(
     AnmVm *firstVm;
     g_ActivePhotoGameTask->photoTransitionActive = 0;
     firstVm = g_AnmManager->GetVm(
-        g_Background->spellBackgroundVmIds[0]);
+        g_Background->spellBackgroundBaseVmId);
     firstVm->pendingInterrupt = 3;
     AnmManager::ExecuteScript(firstVm);
     secondVm = g_AnmManager->GetVm(
-        g_Background->spellBackgroundVmIds[1]);
+        g_Background->spellBackgroundOverlayVmId);
     secondVm->pendingInterrupt = 3;
     AnmManager::ExecuteScript(secondVm);
     ::th095::g_SoundPlayer.PlaySoundByIdx(SOUND_PHOTO_CAPTURE_TRANSITION, 0);
@@ -341,11 +341,11 @@ void __fastcall RunPhotoTransition(
         {
             g_ActivePhotoGameTask->photoTransitionActive = 0;
             locals.firstEndVm = g_AnmManager->GetVm(
-                g_Background->spellBackgroundVmIds[0]);
+                g_Background->spellBackgroundBaseVmId);
             locals.firstEndVm->pendingInterrupt = 3;
             AnmManager::ExecuteScript(locals.firstEndVm);
             locals.secondEndVm = g_AnmManager->GetVm(
-                g_Background->spellBackgroundVmIds[1]);
+                g_Background->spellBackgroundOverlayVmId);
             locals.secondEndVm->pendingInterrupt = 3;
             AnmManager::ExecuteScript(locals.secondEndVm);
             ::th095::g_SoundPlayer.PlaySoundByIdx(SOUND_PHOTO_CAPTURE_TRANSITION, 0);
@@ -360,11 +360,11 @@ void __fastcall RunPhotoTransition(
     {
         g_ActivePhotoGameTask->photoTransitionActive = 1;
         locals.firstStartVm = g_AnmManager->GetVm(
-            g_Background->spellBackgroundVmIds[0]);
+            g_Background->spellBackgroundBaseVmId);
         locals.firstStartVm->pendingInterrupt = 2;
         AnmManager::ExecuteScript(locals.firstStartVm);
         locals.secondStartVm = g_AnmManager->GetVm(
-            g_Background->spellBackgroundVmIds[1]);
+            g_Background->spellBackgroundOverlayVmId);
         locals.secondStartVm->pendingInterrupt = 2;
         AnmManager::ExecuteScript(locals.secondStartVm);
         ::th095::g_SoundPlayer.PlaySoundByIdx(SOUND_PHOTO_TRANSITION_START, 0);
@@ -553,7 +553,7 @@ static __forceinline void SetExtendedBackgroundVm0State2()
 {
     AnmVm *vm;
     vm = g_AnmManager->GetVm(
-        g_Background->spellBackgroundVmIds[0]);
+        g_Background->spellBackgroundBaseVmId);
     vm->pendingInterrupt = 2;
 }
 
@@ -561,7 +561,7 @@ static __forceinline void SetExtendedBackgroundVm1State2()
 {
     AnmVm *vm;
     vm = g_AnmManager->GetVm(
-        g_Background->spellBackgroundVmIds[1]);
+        g_Background->spellBackgroundOverlayVmId);
     vm->pendingInterrupt = 2;
 }
 
@@ -569,7 +569,7 @@ static __forceinline void SetExtendedBackgroundVm0State3()
 {
     AnmVm *vm;
     vm = g_AnmManager->GetVm(
-        g_Background->spellBackgroundVmIds[0]);
+        g_Background->spellBackgroundBaseVmId);
     vm->pendingInterrupt = 3;
 }
 
@@ -577,7 +577,7 @@ static __forceinline void SetExtendedBackgroundVm1State3()
 {
     AnmVm *vm;
     vm = g_AnmManager->GetVm(
-        g_Background->spellBackgroundVmIds[1]);
+        g_Background->spellBackgroundOverlayVmId);
     vm->pendingInterrupt = 3;
 }
 

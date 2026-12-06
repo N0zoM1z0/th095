@@ -25137,3 +25137,30 @@ selectors in all four resolvers, including signed boundary values for
 `0x2752`. The rebuilt native i386 ELF is byte-identical to its predecessor
 and retains all 15 checked storage extents. Evidence:
 `.analysis/ecl-opaque-selector/`.
+
+### SEM-724 — Separate spell-background scripts from retained VM handles
+
+`Background::StartSpellBackground` (`0x00404A30`) starts the counter at
+`+0x175C` and runs enemy ANM scripts 0 and 1 at the world origin. The
+shipped ANM directory supplies those two indices in all 25 scene resource
+owners. The first layer draws below the second: the VMs start on the
+same draw layer, `AddVm` appends them, and `UpdateVms` preserves list
+order when building that layer's draw list. They need not use different
+sprites (`enm15.anm` starts both with sprite 0).
+
+Background retains the factory results in `spellBackgroundBaseVmId`
+and `spellBackgroundOverlayVmId`, two four-byte handles at
+`+0x1FE4/+0x1FE8`. Both builds use the same fields in Background and all
+ECL consumers. `StopSpellBackground` (`0x00404AC0`) resets the counter
+and marks both VMs for deletion without clearing those handles; ANM
+owns and removes the actual nodes. The two calls from RunEcl belong to
+photo-card session open and finish, not the separate photo-area mask.
+
+All 85 strict comparisons across the seven consumers passed (72,949 bytes
+and 2,241 relocations). The compiler renumbered 209 private labels without
+moving their destinations. Both normal VC7.1 links and Clang Win32 kept
+their mapped non-resource sections; the native i386 ELF was unchanged.
+Retail and both VC7.1 links agreed on handle publication, queued and
+immediate requests for both handles, and deferred deletion. See the archive
+inventory in `.analysis/spell-background-anm/` and the xrefs, scoped
+runtime fixture, and build records in `.analysis/semantic-spell-background/`.

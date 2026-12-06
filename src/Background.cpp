@@ -24,6 +24,13 @@ enum BackgroundPhotoMaskVmSlot
     BACKGROUND_PHOTO_MASK_MIRRORED_GRAIN = 2,
 };
 
+// Runtime script indices in the selected enemy ANM, not sprite or VM IDs.
+enum SpellBackgroundAnmScript
+{
+    SPELL_BACKGROUND_ANM_SCRIPT_BASE = 0,
+    SPELL_BACKGROUND_ANM_SCRIPT_OVERLAY = 1,
+};
+
 typedef i16 BackgroundStageOpcode;
 enum BackgroundStageOpcodeValue
 {
@@ -174,8 +181,6 @@ typedef char BackgroundPhotoAreaAt1764[
     (offsetof(Background, photoAreaActive) == 0x1764) ? 1 : -1];
 typedef char BackgroundPhotoVmsAt1780[
     (offsetof(Background, photoAreaVms) == 0x1780) ? 1 : -1];
-typedef char BackgroundSpellVmsAt1FE4[
-    (offsetof(Background, spellBackgroundVmIds) == 0x1fe4) ? 1 : -1];
 typedef char BackgroundPhotoBlendAt1FEC[
     (offsetof(Background, photoBlendCurrent) == 0x1fec) ? 1 : -1];
 typedef char BackgroundStateSizeIs201C[
@@ -1361,21 +1366,23 @@ void Background::StartSpellBackground()
     this->spellBackgroundFrameCounter = 1;
 
     // Each call reads its own temporary origin through PhotoToScreen.
-    this->spellBackgroundVmIds[0] =
+    this->spellBackgroundBaseVmId =
         g_PhotoEnemyManager->enemyAnm->CreateVmAtWorld(
-            0, &static_cast<const Float3 &>(Float3(0.0f, 0.0f, 0.0f)));
+            SPELL_BACKGROUND_ANM_SCRIPT_BASE,
+            &static_cast<const Float3 &>(Float3(0.0f, 0.0f, 0.0f)));
 
-    this->spellBackgroundVmIds[1] =
+    this->spellBackgroundOverlayVmId =
         g_PhotoEnemyManager->enemyAnm->CreateVmAtWorld(
-            1, &static_cast<const Float3 &>(Float3(0.0f, 0.0f, 0.0f)));
+            SPELL_BACKGROUND_ANM_SCRIPT_OVERLAY,
+            &static_cast<const Float3 &>(Float3(0.0f, 0.0f, 0.0f)));
 }
 
 // FUNCTION: TH095 0x00404AC0.
 void Background::StopSpellBackground()
 {
     this->spellBackgroundFrameCounter = 0;
-    g_AnmManager->MarkVmForDeletion(this->spellBackgroundVmIds[0]);
-    g_AnmManager->MarkVmForDeletion(this->spellBackgroundVmIds[1]);
+    g_AnmManager->MarkVmForDeletion(this->spellBackgroundBaseVmId);
+    g_AnmManager->MarkVmForDeletion(this->spellBackgroundOverlayVmId);
 }
 
 } // namespace th095

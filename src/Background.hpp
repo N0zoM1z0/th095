@@ -80,7 +80,8 @@ struct Background
     Float3 photoAreaPosition;                           // +0x1768
     Float3 photoAreaSize;                               // +0x1774
     AnmVm photoAreaVms[3];                              // +0x1780
-    AnmVmIdStorage spellBackgroundVmIds[2];            // +0x1fe4
+    AnmVmIdStorage spellBackgroundBaseVmId;             // +0x1fe4
+    AnmVmIdStorage spellBackgroundOverlayVmId;          // +0x1fe8
     BackgroundPhotoBlend photoBlendCurrent;             // +0x1fec
     BackgroundPhotoBlend photoBlendInitial;             // +0x1ff8
     BackgroundPhotoBlend photoBlendFinal;               // +0x2004
@@ -103,8 +104,10 @@ typedef char BackgroundCullingDistanceAt1758[
     (offsetof(Background, cullingDistanceSq) == 0x1758) ? 1 : -1];
 typedef char BackgroundPhotoAreaVmsAt1780[
     (offsetof(Background, photoAreaVms) == 0x1780) ? 1 : -1];
-typedef char BackgroundSpellVmIdsAt1FE4[
-    (offsetof(Background, spellBackgroundVmIds) == 0x1fe4) ? 1 : -1];
+typedef char BackgroundSpellBaseVmIdAt1FE4[
+    (offsetof(Background, spellBackgroundBaseVmId) == 0x1fe4) ? 1 : -1];
+typedef char BackgroundSpellOverlayVmIdAt1FE8[
+    (offsetof(Background, spellBackgroundOverlayVmId) == 0x1fe8) ? 1 : -1];
 typedef char BackgroundPhotoBlendAt1FEC[
     (offsetof(Background, photoBlendCurrent) == 0x1fec) ? 1 : -1];
 typedef char BackgroundCalcChainAt2010[

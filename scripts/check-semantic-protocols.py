@@ -453,8 +453,9 @@ def check_background_owner() -> None:
         fail("Background.hpp must define exactly one canonical Background owner")
     if "sizeof(Background) == 0x201c" not in header:
         fail("Background.hpp must pin the canonical 0x201C allocation size")
-    if "offsetof(Background, spellBackgroundVmIds) == 0x1fe4" not in header:
-        fail("Background.hpp must pin the spell VM handles at +0x1FE4")
+    for handle, offset in (("spellBackgroundBaseVmId", 0x1fe4), ("spellBackgroundOverlayVmId", 0x1fe8)):
+        if f"offsetof(Background, {handle}) == {offset:#x}" not in header:
+            fail(f"Background.hpp must pin {handle} at +{offset:#x}")
     if "offsetof(Background, calcChain) == 0x2010" not in header:
         fail("Background.hpp must pin the Chain roots at +0x2010")
 
@@ -483,9 +484,15 @@ def check_background_owner() -> None:
     extended = (SRC / "EclExtended.cpp").read_text(encoding="utf-8")
     if any(name in extended for name in ("ExtendedBackgroundView", "EclExactBackgroundHandleEmission")):
         fail("EclExtended restored a retired Background projection")
-    for index in (0, 1):
-        if f"g_Background->spellBackgroundVmIds[{index}]" not in extended:
-            fail(f"EclExtended must read spell VM handle {index} from canonical Background")
+    for handle in ("spellBackgroundBaseVmId", "spellBackgroundOverlayVmId"):
+        if f"g_Background->{handle}" not in extended:
+            fail(f"EclExtended must read {handle} from canonical Background")
+
+    source = SRC / "Background.cpp"
+    scripts = explicit_enum(source, "SpellBackgroundAnmScript", "SPELL_BACKGROUND_ANM_SCRIPT_", [0, 1])
+    start = function_body(source, "void Background::StartSpellBackground()")
+    if re.findall(r"\bCreateVmAtWorld\(\s*(\w+)\s*,", start) != scripts:
+        fail("spell Background must create the named base and overlay scripts in order")
 
     ecl_run = (SRC / "ecl" / "EclRun.cpp").read_text(encoding="utf-8")
     if '#include "../Background.hpp"' not in ecl_run:
