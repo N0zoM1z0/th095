@@ -23759,3 +23759,22 @@ Win32 products were unchanged. Evidence: `.analysis/native-screenshots/`,
 including `live-moved.log`, `repeat-b.log`, `forced-race-confirm.log` and
 `publication-gate-{confirm,unforced}.log`. The largest container peak for
 the scoped relinks and runs was 118,558,720 bytes.
+
+### SEM-671 — Retire the unused global storage build branch
+
+The maintained recipes do not define `DIFFBUILD`. Remove its four
+conditional directives from `src/diffbuild.hpp`: the six live macro
+expansions are identical under both profiles. `Global.cpp` and
+`SupervisorLifecycle.cpp` now declare their storage directly, keeping
+the same constructors, initializers and lifetime-wrapper owners. The
+existing guard checks those definitions, not the old macro spelling.
+
+The pinned preprocessor and Clang expanded all six macros identically
+before and after the edit, with and without `TH095_MATCH_EXACT`. Because
+other consumers receive the same input, replay covered the two changed
+owner TUs and the Controller and TextRenderer initializer cases, not a
+cold rebuild of the include graph. All 35 units passed (11,151 bytes and
+307 relocations, no ledger changes); both VC7.1 links kept mapped
+non-resource sections, and Clang rebuilt those four TUs. The linked
+initializer audit found no lost initializer among the 25 checked owners.
+The native relink was byte-identical. Evidence: `.analysis/storage-macro-profiles/`.

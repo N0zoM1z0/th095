@@ -366,7 +366,7 @@ class SemanticProtocolGuardTests(unittest.TestCase):
         for changed in (
             lifecycle.replace('#include "SupervisorRuntime.hpp"', '#include "Supervisor.hpp"', 1),
             lifecycle + "\nnamespace th095 { struct Supervisor { unsigned char opaque[0x7bc]; }; }\n",
-            lifecycle.replace("DIFFABLE_STATIC(Supervisor, g_Supervisor);", "extern Supervisor g_Supervisor;", 1),
+            lifecycle.replace("\nSupervisor g_Supervisor;", "\nextern Supervisor g_Supervisor;", 1),
         ):
             with contextlib.redirect_stderr(io.StringIO()):
                 with self.assertRaises(SystemExit):

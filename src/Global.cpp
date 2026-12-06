@@ -6,20 +6,19 @@ namespace th095
 {
 
 // TH095's static initializer/destructor wrappers at 0x00493F30/0x00494210
-// construct and destroy the object at 0x004BE3C8. TH08 corroborates the same
-// Global.cpp ownership. DIFFABLE_STATIC preserves that real production
-// storage while leaving address-bound comparison builds free to externalize it.
-DIFFABLE_STATIC(Chain, g_Chain);
+// construct and destroy the object at 0x004BE3C8. This TU owns the storage
+// and emits both lifetime wrappers.
+Chain g_Chain;
 
 // The target keeps the two eight-byte RNG states consecutively at
 // 0x004BE208/0x004BE210.  They are process-lifetime objects owned by the same
 // global translation unit as their implementations and static initialization.
-DIFFABLE_STATIC(Rng, g_Rng);
-DIFFABLE_STATIC(Rng, g_AnmAlternateRng);
+Rng g_Rng;
+Rng g_AnmAlternateRng;
 
 // The log buffer begins at 0x004C2420; its cursor and message-box flag are
 // members at the end of that same object, not independent proxy globals.
-DIFFABLE_STATIC(GameErrorContext, g_GameErrorContext);
+GameErrorContext g_GameErrorContext;
 
 ChainElem::ChainElem()
 {

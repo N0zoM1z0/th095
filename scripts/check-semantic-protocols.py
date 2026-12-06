@@ -892,7 +892,11 @@ def check_game_error_context_owner() -> None:
         fail("Main.hpp lost the canonical GameErrorContext")
     if re.search(r"\b(?:struct|class)\s+GameErrorContext\b|g_GameErrorContextCursor", main_header):
         fail("Main.hpp restored a separate GameErrorContext declaration")
-    if "DIFFABLE_STATIC(GameErrorContext, g_GameErrorContext);" not in global_source:
+    context_definitions = re.findall(
+        r"(?m)^\s*GameErrorContext\s+g_GameErrorContext\s*;",
+        source_without_comments(global_source),
+    )
+    if len(context_definitions) != 1:
         fail("Global.cpp lost canonical GameErrorContext storage ownership")
     for path in sorted(SRC.rglob("*")):
         if path.suffix not in (".cpp", ".hpp", ".inl"):
@@ -995,12 +999,10 @@ def check_rng_owner() -> None:
         fail("Rng.hpp must contain exactly one canonical class declaration")
     if re.search(r"\bstruct\s+Rng\b", header):
         fail("Rng.hpp restored the selected struct declaration")
-    for definition in (
-        "DIFFABLE_STATIC(Rng, g_Rng);",
-        "DIFFABLE_STATIC(Rng, g_AnmAlternateRng);",
-    ):
-        if global_cpp.count(definition) != 1:
-            fail(f"Global.cpp must define RNG storage once: {definition}")
+    definitions = source_without_comments(global_cpp)
+    for name in ("g_Rng", "g_AnmAlternateRng"):
+        if len(re.findall(rf"(?m)^\s*Rng\s+{name}\s*;", definitions)) != 1:
+            fail(f"Global.cpp must define RNG storage once: {name}")
 
     for path in sorted(SRC.rglob("*")):
         if path.suffix not in (".cpp", ".hpp", ".inl"):
@@ -1116,8 +1118,8 @@ def check_supervisor_declaration_owner(overrides: dict[str, str] | None = None) 
     main = changed.get("Main.cpp", (SRC / "Main.cpp").read_text(encoding="utf-8"))
     if "loadingVmsHaveBeenSetup" in owner + main:
         fail("primary Supervisor restored the old loading-state spelling")
-    lifecycle = changed.get("SupervisorLifecycle.cpp", (SRC / "SupervisorLifecycle.cpp").read_text(encoding="utf-8"))
-    if lifecycle.count("DIFFABLE_STATIC(Supervisor, g_Supervisor);") != 1:
+    lifecycle = source_without_comments(changed.get("SupervisorLifecycle.cpp", (SRC / "SupervisorLifecycle.cpp").read_text(encoding="utf-8")))
+    if len(re.findall(r"(?m)^\s*Supervisor\s+g_Supervisor\s*;", lifecycle)) != 1:
         fail("Supervisor lost its lifecycle-owned global definition")
 
 

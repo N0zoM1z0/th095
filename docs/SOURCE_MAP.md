@@ -24,6 +24,12 @@ normal build/oracle. This split-heavy graph is inherited TH095 debt, not the
 TH08 end state: new canonical owners should be profile-independent and any
 unavoidable emission adapter should be isolated and named.
 
+Neither maintained profile enables `DIFFBUILD`. The remaining `DIFFABLE_*`
+spellings in `src/diffbuild.hpp` now expand unconditionally to ordinary C++
+declarations and definitions. New code uses ordinary declarations directly;
+the two `DIFFBUILD` mentions in legacy `.cpp` selectors do not define another
+supported product.
+
 ## Current source families
 
 | Subsystem | Normal semantic owner | Exact/emission boundary | Current ownership debt / validation |

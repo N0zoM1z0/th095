@@ -1,10 +1,10 @@
 # TH095 reconstruction handoff
 
 Continue on `semantic-readable`. The latest accepted source batch is
-[SEM-670](SEMANTIC_HISTORY.md#sem-670--name-the-inherited-projectile-sound-defaults).
-The enemy spawn template uses named spawn and transform sounds without
-arming the spawn cue. The exact units, both normal links and cue gates
-passed; the precision-corrected native image is unchanged.
+[SEM-671](SEMANTIC_HISTORY.md#sem-671--retire-the-unused-global-storage-build-branch).
+Global storage no longer has a dormant `DIFFBUILD` declaration path.
+Both profiles retain the same macro expansions; the changed owners and
+representative initializer users passed exact replay and both links.
 
 Use only Japanese TH095 v1.02a at `resources/th095.exe`, pinned by
 `config/target.toml`, and [Factory's runtime](SHARED_TOOLS.md) with VC7.1
@@ -73,8 +73,8 @@ consumers. Get live coverage from
 ## Retained local inputs
 
 - Current normal PE/map pairs:
-  `build/position-independence/enemy-default-shot-sounds/{regular,reordered}/`.
-  `.analysis/enemy-default-shot-sounds/check.py` layers changed objects over
+  `build/position-independence/storage-macro-profiles/{regular,reordered}/`.
+  `.analysis/storage-macro-profiles/check.py` layers changed objects over
   the accepted checkpoints. A bare base `build-whole.py --link-only` does
   not apply those layers. If caches are absent, build a fresh normal object
   set under the caps. The current Clang PE/map is in `build/modern-win32/`.
