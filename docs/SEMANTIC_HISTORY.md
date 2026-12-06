@@ -25298,3 +25298,20 @@ same entry point and allocated sections except the build ID, and passed
 all 15 layout checks. Retail and all three Win32 builds agreed on every
 scene path, ECL success and failure, and WAV/MIDI handling of a read-only
 path. Evidence: `.analysis/scene-readonly-paths/`.
+
+### SEM-731 — Name the six embedded timer VM slots
+
+FrontInf embeds six timer VMs in display order: hundreds, tens, ones,
+point, tenths and hundredths. These storage indices are separate from
+`front.anm` scripts 4–9. Initialize binds those scripts to the slots;
+Update replaces the five digit sprites but never the point sprite. The
+hundreds VM's alpha interpolation gates the tint of all six, and both
+countdown interrupts include the point. Draw visits the same six slots
+unless PhotoInf is in its first capture frame.
+
+All 27 strict units in the three affected sources passed with no private
+label changes. Both VC7.1 links and Clang Win32 retained their mapped
+non-resource sections; native i386 retained its allocated sections and
+passed the layout check. Retail and all three Win32 builds agreed on slot
+initialization, digit updates, alpha gating, interrupts and draw order.
+Evidence: `.analysis/photo-front-timer-vms/`.
