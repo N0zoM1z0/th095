@@ -352,9 +352,10 @@ fixture checks the idle threshold, input and title-entry resets, and the
 A second demo0 sample compared startup after SEM-376. Retail, regular and
 reordered links first advance the stage timer at replay indices 27, 26 and
 28 respectively. Each advances on the index where the active menu clears,
-then advances once per index through the end of the sample at 100. The
-stage callback at retail 0x00418194 returns early while that menu remains
-active. The gameplay-loading bit was clear throughout the sampled window.
+then advances once per index through the end of the sample at 100.
+`PhotoGameTask::Update` tests the active-menu slot at retail `0x00418194`
+and returns before advancing the timer while the menu remains active. The
+gameplay-loading bit was clear throughout the sampled window.
 The ten gameplay fields still agree at every index. The local recipe and
 traces are `.analysis/pi/demo-startup-menu.py` and
 `build/position-independence/demo-startup-menu-{retail,regular,reordered}/trace.json`.
@@ -428,6 +429,20 @@ both sides of the allocation, and leaves the independently relocated
 effect-manager pointer untouched. Both this fixture and the ten replay
 snapshot cases also pass on the SEM-680 normal links. See
 `.analysis/bullet-control-word/{check-enemy-reset,check-replay-snapshot}.log`.
+
+The scene group table moves from `0x004B5488` to `0x004B5550`. All twelve
+pointers retain their catalog offsets; the 93 records, including paths
+followed to their strings, match retail before runtime initialization. Both
+links also agree with retail on five `mission.msg` publications and six
+save states covering counts, attempts and unlock progression.
+
+A bounded `PhotoGameTask::Update` fixture in the same pair varies the update
+on which the active-menu slot clears. In all three images the loader gate
+sets the FPS-reset flag without advancing the timer, the menu gate publishes
+transition readiness without advancing it, and the timer advances from the
+first ungated update. The fixture substitutes worker shutdown but executes
+the linked timer and gate; it checks 325 steps per image. See
+`.analysis/bullet-control-word/{check-scene-catalog,check-stage-start}.log`.
 
 ## ANM preload and replay startup
 
