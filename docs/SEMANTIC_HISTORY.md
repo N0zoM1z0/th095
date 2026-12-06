@@ -23997,3 +23997,31 @@ repeated frames inserted at the splice. The offset came from the
 archive's `thbgm.fmt`. The run used the existing 20% CPU quota and
 peaked at 111 MB of container memory. This covers the title's disk-backed
 loop. Evidence: `.analysis/bgm-stream-ring/{live-loop-long,loop-full-window}.log`.
+
+### SEM-678 — Give the enemy control words one representation
+
+`PhotoEnemy` now embeds `PhotoEnemyControlBits` and
+`PhotoEnemySecondaryControlBits` directly, at `+0x2BF4` and `+0x2BF8`.
+The secondary integer alias had no consumers. The constructor's remaining
+raw writes now use the primary bitfields. Its store at `0x00414F36`
+clears bits 18–20 but not bit 21, so the declaration keeps the three-bit
+group separate without assigning it a gameplay meaning.
+`UpdateMovement @ 0x00412970` returns from timed orbit, polar and
+interpolated motion to velocity mode by clearing bits 10–11 only.
+
+The 19 affected translation units passed 167 strict comparisons
+(104,943 bytes, 2,994 relocations, 516 destination-checked private-label
+renames across the pilot and fanout). Both VC7.1 links retained their
+mapped non-resource sections; Clang Win32 rebuilt the same 19 sources.
+Each of retail, both normal links and Clang passed 108 movement cases and
+792 ECL opcode 79–81 mask cases with dirty neighboring bits, plus the
+existing spawn inheritance checks. The full 2,534,960-byte initialized
+EnemyInf matches across all four images. The layout guard rejects either
+control word moved to the other's offset.
+
+The private i386 relink changed, so its checks executed the affected ELF
+methods with their SysV stack ABI instead of reusing an older runtime
+receipt. The two ELFs agree on the complete initialized EnemyInf and pass
+the same movement and ECL vectors. These fixtures invoke the game methods
+directly; they do not replay a full game. Evidence:
+`.analysis/enemy-control-words/`.

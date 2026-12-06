@@ -132,16 +132,8 @@ struct PhotoEnemy
     u8 photoTargetSlot;                    // +0x2be5
     u8 unknown2be6[2];
     ZunTimer auxiliaryTimer;               // +0x2be8
-    union
-    {
-        u32 flags1;                        // +0x2bf4
-        PhotoEnemyControlBits control;
-    };
-    union
-    {
-        u32 flags2;                        // +0x2bf8
-        PhotoEnemySecondaryControlBits secondaryControl;
-    };
+    PhotoEnemyControlBits control;                       // +0x2bf4
+    PhotoEnemySecondaryControlBits secondaryControl;     // +0x2bf8
     ZunTimer photoMarkerPulseTimer;        // +0x2bfc
     u8 unknown2c08[2];
     u8 anmDirection;                       // +0x2c0a
@@ -263,9 +255,9 @@ typedef char PhotoEnemyEclScheduleAt2C54[
      sizeof(PhotoEnemyEclSchedule) == 0x50) ? 1 : -1];
 typedef char PhotoEnemyUnknownAt2C50[
     (offsetof(PhotoEnemy, unknown2c50) == 0x2c50) ? 1 : -1];
-typedef char PhotoEnemyFlagsAt2BF4[
-    (offsetof(PhotoEnemy, flags1) == 0x2bf4 &&
-     offsetof(PhotoEnemy, flags2) == 0x2bf8) ? 1 : -1];
+typedef char PhotoEnemyControlWordsAt2BF4[
+    (offsetof(PhotoEnemy, control) == 0x2bf4 &&
+     offsetof(PhotoEnemy, secondaryControl) == 0x2bf8) ? 1 : -1];
 typedef char PhotoEnemyPhotoMarkerAt2BFC[
     (offsetof(PhotoEnemy, photoMarkerPulseTimer) == 0x2bfc) ? 1 : -1];
 typedef char PhotoEnemyAnmDirectionAt2C0A[

@@ -1,10 +1,10 @@
 # TH095 reconstruction handoff
 
 Continue on `semantic-readable`. The latest accepted source batch is
-[SEM-677](SEMANTIC_HISTORY.md#sem-677--name-bgm-refill-skip-and-pcm-silence).
-BGM refill now names the retail skip result and PCM silence without
-changing the unsigned cursor test. The affected exact units, both normal
-links and four-image disk/memory refill fixtures passed.
+[SEM-678](SEMANTIC_HISTORY.md#sem-678--give-the-enemy-control-words-one-representation).
+The enemy's two control words now have one representation each. Both
+normal links and the Clang Win32 and private i386 images passed the
+scoped template, movement and interaction-mask checks.
 
 Use only Japanese TH095 v1.02a at `resources/th095.exe`, pinned by
 `config/target.toml`, and [Factory's runtime](SHARED_TOOLS.md) with VC7.1
@@ -81,8 +81,8 @@ consumers. Get live coverage from
 ## Retained local inputs
 
 - Current normal PE/map pairs:
-  `build/position-independence/bgm-refill/{regular,reordered}/`.
-  `.analysis/bgm-refill/check.py` layers changed objects over
+  `build/position-independence/enemy-control-words/{regular,reordered}/`.
+  `.analysis/enemy-control-words/check.py --full` layers changed objects over
   the accepted checkpoints. A bare base `build-whole.py --link-only` does
   not apply those layers. If caches are absent, build a fresh normal object
   set under the caps. The current Clang PE/map is in `build/modern-win32/`.

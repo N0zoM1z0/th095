@@ -52,8 +52,7 @@ void PhotoEnemy::UpdateMovement()
         {
             this->movementTimer--;
             if (this->movementTimer <= 0)
-                this->flags1 &=
-                    ~PHOTO_ENEMY_MOVEMENT_MODE_MASK;
+                this->control.movementMode = PHOTO_ENEMY_MOVEMENT_VELOCITY;
         }
         break;
     }
@@ -75,8 +74,7 @@ void PhotoEnemy::UpdateMovement()
         {
             this->movementTimer--;
             if (this->movementTimer <= 0)
-                this->flags1 &=
-                    ~PHOTO_ENEMY_MOVEMENT_MODE_MASK;
+                this->control.movementMode = PHOTO_ENEMY_MOVEMENT_VELOCITY;
         }
         break;
 
@@ -125,8 +123,7 @@ void PhotoEnemy::UpdateMovement()
             this->velocity.x);
         if (this->movementTimer <= 0)
         {
-            this->flags1 &=
-                ~PHOTO_ENEMY_MOVEMENT_MODE_MASK;
+            this->control.movementMode = PHOTO_ENEMY_MOVEMENT_VELOCITY;
             this->position =
                 this->movementInterpolationOrigin +
                 this->movementInterpolationDelta;

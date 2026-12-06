@@ -148,12 +148,12 @@ PhotoEnemyManager::PhotoEnemyManager()
     enemy->anmScripts.moveRight = -1;
     enemy->anmScripts.idleInitial = -1;
     enemy->control.collidable = 0;
-    enemy->flags1 |= 0x00000008;
+    enemy->control.unknown003 = 1;
     enemy->control.hiddenFromDrawGroups = 0;
-    enemy->flags1 |= 0x00000040;
-    enemy->flags1 &= ~0x00000080;
+    enemy->control.unknown006 = 1;
+    enemy->control.unknown007 = 0;
     enemy->control.skipOffscreenCheck = 1;
-    enemy->flags1 &= ~0x001c0000;
+    enemy->control.unknown018 = 0;
     enemy->photoCaptureEclSubroutineId = -1;
     enemy->control.clampToMovementBounds = 0;
     enemy->pendingEclSubroutineIndex = -1;
@@ -163,7 +163,7 @@ PhotoEnemyManager::PhotoEnemyManager()
     }
     enemy->pendingCallbackFrame = -1;
     enemy->unknown2be6[0] = 0;
-    enemy->flags1 &= ~0x00800000;
+    enemy->control.unknown023 = 0;
     // The spawn cue remains off until a pattern enables PLAY_SPAWN_SOUND.
     enemy->bulletSpawnDescriptor.spawnSound = SOUND_TAN_WAVE_0_SOFT;
     enemy->bulletSpawnDescriptor.transformSound = SOUND_KIRA_WAVE_0;

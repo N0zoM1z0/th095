@@ -29,7 +29,6 @@ enum PhotoEnemyMovementControlMask
     PHOTO_ENEMY_MOVEMENT_MODE_SHIFT = 10,
     PHOTO_ENEMY_MOVEMENT_EASING_SHIFT = 12,
     PHOTO_ENEMY_MIRROR_MOVEMENT_X_SHIFT = 16,
-    PHOTO_ENEMY_MOVEMENT_MODE_MASK = 0x00000c00,
 };
 
 enum PhotoEnemyAnmBankControl
@@ -72,7 +71,8 @@ struct PhotoEnemyControlBits
     u32 deferShotInstruction : 1;
     u32 mirrorMovementX : 1;
     u32 clampToMovementBounds : 1;
-    u32 unknown018 : 4;
+    u32 unknown018 : 3;
+    u32 unknown021 : 1;
     u32 hasEnteredPlayfield : 1;
     u32 unknown023 : 1;
     u32 suppressEclCallStack : 1;
