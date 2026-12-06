@@ -533,6 +533,16 @@ void MidiOutput::OnTimerElapsed()
 #define messageType midiProcessMiddleBacking123.mMessageType
 #define channel midiProcessMiddleBacking123.mChannel
 #define adjustedChannelVolume midiProcessMiddleBacking123.mAdjustedChannelVolume
+
+// Partition a status byte without treating every F-group value as SysEx.
+enum
+{
+    MIDI_STATUS_TYPE_MASK = 0xf0,
+    MIDI_STATUS_CHANNEL_MASK = 0x0f,
+    MIDI_STATUS_SYSTEM_GROUP = 0xf0,
+    MIDI_FILE_META_EVENT_PREFIX = 0xff,
+};
+
 void MidiOutput::ProcessMsg(MidiTrack *track)
 {
     struct MidiProcessMiddleState
@@ -562,12 +572,12 @@ void MidiOutput::ProcessMsg(MidiTrack *track)
     {
         track->cursor += 1;
     }
-    messageType = statusByte & 0xf0;
-    channel = statusByte & 0x0f;
+    messageType = statusByte & MIDI_STATUS_TYPE_MASK;
+    channel = statusByte & MIDI_STATUS_CHANNEL_MASK;
 
     switch (messageType)
     {
-    case MIDI_OPCODE_SYSTEM_EXCLUSIVE:
+    case MIDI_STATUS_SYSTEM_GROUP:
         if (statusByte == MIDI_OPCODE_SYSTEM_EXCLUSIVE)
         {
             if (this->pendingLongMessageHeaders[this->pendingLongMessageHeaderCursor] != NULL)
@@ -599,12 +609,10 @@ void MidiOutput::ProcessMsg(MidiTrack *track)
             this->pendingLongMessageHeaderCursor += 1;
             this->pendingLongMessageHeaderCursor = this->pendingLongMessageHeaderCursor % 32;
         }
-        else if (statusByte == MIDI_OPCODE_SYSTEM_RESET)
+        else if (statusByte == MIDI_FILE_META_EVENT_PREFIX)
         {
-            // Meta-Event. In a MIDI file, SYSTEM_RESET gets reused as a
-            // sort of escape code to introducde its own meta-events system,
-            // which are events that make sense in the context of a MIDI
-            // file, but not in the context of the MIDI protocol itself.
+            // In a standard MIDI file, 0xff introduces a meta-event.
+            // It is not a system reset to send to the MIDI device.
             metaEventType = *track->cursor;
             track->cursor += 1;
             eventDataLength = MidiOutput::SkipVariableLength(&track->cursor);
@@ -729,7 +737,7 @@ void MidiOutput::ProcessMsg(MidiTrack *track)
         }
         break;
     }
-    if (statusByte < MIDI_OPCODE_SYSTEM_EXCLUSIVE)
+    if (statusByte < MIDI_STATUS_SYSTEM_GROUP)
     {
         this->outputDevice.SendShortMsg(statusByte, eventData1, eventData2);
     }

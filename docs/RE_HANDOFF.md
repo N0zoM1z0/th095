@@ -19,7 +19,8 @@ distinguishes the six serialized binding positions from device assignments.
 [SEM-740](SEMANTIC_HISTORY.md#sem-740--name-anm-upload-formats-and-the-embedded-source-argument)
 keeps texture conversion requests separate from wire formats and source kinds.
 [SEM-741](SEMANTIC_HISTORY.md#sem-741--name-the-score-breakdown-row-delay)
-identifies the score overlay's per-row animation wait.
+identifies the score overlay's per-row animation wait; [SEM-742](SEMANTIC_HISTORY.md#sem-742--separate-midi-file-metadata-from-wire-status)
+separates the MIDI file meta-event prefix from device messages.
 The affected strict comparisons, both normal Win32 links, Clang Win32,
 native i386 layout, and scoped runtime cases passed.
 The authored exact and COFF signature audits are done; the
@@ -38,8 +39,8 @@ The authored exact and COFF signature audits are done; the
   [Equivalent command](RE_WORKFLOW.md#host-resource-limits). Replay affected
   exact units and transitive consumers rather than cold-replaying by default.
 - The current normal VC7.1 PE/map pairs are in
-  `build/position-independence/photo-score-row-delay/{regular,reordered}/`.
-  `.analysis/photo-score-row-delay/normal-objects.txt` records the layered
+  `build/position-independence/midi-file-event-prefix/{regular,reordered}/`.
+  `.analysis/midi-file-event-prefix/normal-objects.txt` records the layered
   link inputs; `.analysis/semantic-spell-background/normal.py` rebuilds only
   the changed sources before relinking. A bare `build-whole.py --link-only` does
   not assemble those layers. If they are unavailable, bootstrap a fresh
@@ -48,8 +49,8 @@ The authored exact and COFF signature audits are done; the
 
 ## Next bounded task
 
-Separate the MIDI file meta-event prefix from the MIDI wire system-reset
-message. The baseline parser fixture is in `.analysis/midi-file-event-prefix/`.
+Verify the branch as a whole against the authored readability and protocol
+audit, using the retained exact objects and independent runtime evidence.
 
 Review the remaining ABI and frame-shape exceptions against their
 negative controls. The replay initializer's nearest scratch-free frame

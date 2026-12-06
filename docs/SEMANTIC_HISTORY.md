@@ -25505,3 +25505,20 @@ mapped non-resource sections; the native ELF retains allocated sections
 and passes layout. Retail and all three Win32 images agree on the 23 HUD
 row masks and on six waits through the real script to the start of its
 final fade. Evidence: `.analysis/photo-score-row-delay/`.
+
+### SEM-742 — Separate MIDI file metadata from wire status
+
+`MidiOutput::ProcessMsg @ 0x00422A70` decodes the F-group of status bytes
+without sending that group to the short-message device API. Raw F0
+submits a SysEx buffer; raw FF introduces a file meta-event, not a
+MIDI system reset. The F1–FE path still falls through to the delta reader
+without a send. End-of-track still returns early. The tempo accumulator
+retains its retail multiply-by-257 step rather than being normalized to
+a standard big-endian reader.
+
+All 28 `Midi.cpp` exact units passed, with 23 private labels checked at
+their original destinations. Both VC7.1 link orders and Clang Win32
+retained mapped non-resource sections; native i386 retained allocated
+sections and passed layout. Retail and all three Win32 images agreed on
+21 parser cases, including SysEx allocation ownership and running status.
+Evidence: `.analysis/midi-file-event-prefix/`.
