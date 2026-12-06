@@ -24346,3 +24346,32 @@ The protocol check covers these subsets and fallbacks. Negative controls
 rejected a dropped opcode, a newly handled marker, a changed opcode default,
 a moved lvalue selector, and a changed operand fallback. Game source is
 unchanged. Evidence: `.analysis/anm-dispatch-coverage/`.
+
+### SEM-691 — Keep the ECL 67 trig result wide on Clang i386
+
+Timed polar displacement multiplies the trigonometric result by speed and
+duration before publishing a float component. Retail's `__CIcos` and
+`__CIsin` leave a wide value in ST(0); its two `FST m32` stores do not
+pop or round that register. With D3D8's control word `0x007F`, a float
+return in Clang rounds too early and changes the first multiply. The
+shared expression keeps the wider result on Clang. Both VC7.1 modes use
+the float cast that emits the observed stores; omitting it would shorten
+the exact helper by six bytes. Operand resolution order, timer reads and
+the final float storage are unchanged.
+
+The ten affected units passed strict comparison (4,214 bytes and
+110 relocations). Thirteen private labels in the neighboring comparison
+helper were checked by destination. Both VC7.1 normal link orders
+preserved mapped non-resource bytes. The rebuilt Clang Win32 link had the
+same mapped non-resource bytes as the wide trial; that trial's 561
+sampled indices match retail on gameplay, camera, boss position and boss
+motion.
+
+The scratch native i386 object also equals the replay-tested object.
+On the native-recorded tape the baseline first differed in displacement
+and boss position at 1563, then in viewfinder and tracking goal at 1630.
+The wide build agreed with retail on those fields throughout the two
+witness windows (1554–1571 and 1590–1655) and on two seeded displacements.
+Stage-clock phase is separate and still differs on both platforms.
+These windows isolate the precision fault, not the rest of either replay.
+Evidence: `.analysis/ecl-polar-precision/` and `.analysis/native-current/`.

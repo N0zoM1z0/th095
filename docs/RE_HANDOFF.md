@@ -17,7 +17,9 @@ narrows the scheduled call word only at dispatch.
 removes redundant views of the ANM vectors, glyph bytes and mix-color pair.
 [SEM-690](SEMANTIC_HISTORY.md#sem-690--name-the-fixed-auxiliary-scripts-in-bulletanm)
 names the fixed auxiliary scripts in `bullet.anm`.
-Affected exact units and mapped bytes in both normal links are preserved.
+[SEM-691](SEMANTIC_HISTORY.md#sem-691--keep-the-ecl-67-trig-result-wide-on-clang-i386)
+corrects the ECL 67 precision difference seen on Clang i386.
+Affected exact units and mapped bytes in both VC7.1 normal links are preserved.
 
 ## Starting point
 
@@ -34,8 +36,8 @@ Affected exact units and mapped bytes in both normal links are preserved.
   for the equivalent command. Replay affected exact units and transitive
   consumers; do not start with a full cold replay.
 - The current VC7.1 normal PE/map pairs are in
-  `build/position-independence/bullet-auxiliary-scripts/{regular,reordered}/`.
-  `.analysis/bullet-auxiliary-scripts/check.py` assembles the local object layers;
+  `build/position-independence/ecl-polar-precision/{regular,reordered}/`.
+  `.analysis/ecl-polar-precision/check.py` assembles the local object layers;
   a bare `build-whole.py --link-only` does not. If caches are unavailable,
   build a fresh normal object set under the caps. The Clang PE/map is
   under `build/modern-win32/`; the fresh private ELF is
@@ -43,17 +45,13 @@ Affected exact units and mapped bytes in both normal links are preserved.
 
 ## Next slice
 
-The [ECL 67 precision probe](SEMANTIC_HISTORY.md#the-live-ecl-67-precision-boundary)
-did not find a shared expression that preserves VC7.1 matching and removes
-Clang's early rounding. Keep production math and the comparator unchanged.
-The [fresh native i386 link](SEMANTIC_HISTORY.md#current-source-native-i386-link-and-attract-rotation)
-rebuilt all 88 game objects and matched all three archive demos on the
-sampled gameplay fields. The ECL 67 wide-return candidate will relink
-one object and compare the loose replay's displacement and tracking
-windows. The two game-source adaptations remain private.
-The current VC7.1 camera probe tests whether initializing the real
-world-VM result in a local can replace its emission alias. Check the
-whole `UpdateCharge` body and the factory destination, not just extent.
+The VC7.1 camera probe still has a frame-allocation difference: initializing
+the real world-VM result in a local puts it at `ebp-4` and moves the live ramp
+timer to `ebp-0x10`; retail has those two homes reversed. Check the whole
+`UpdateCharge` body and factory destination before retiring the alias.
+The main ECL, timeline and ANM dispatch domains now have retail-table checks.
+Continue with secondary operand and resource protocols, and keep the five
+known profile seams distinct from the portable-runtime work.
 For future live PI checks,
 `.analysis/bullet-control-word/trace-boundary.py` samples after the calc chain
 when asynchronous sampling catches a partial update.
@@ -68,17 +66,18 @@ when asynchronous sampling catches a partial update.
   not as evidence of TH095 layouts or field meanings.
 - Clang Win32 completed all three [archive demos](SEMANTIC_HISTORY.md#clang-win32-full-attract-mode-rotation).
   Retail-created and Clang-created loose tapes finish and return to the
-  browser. The [strict comparison](SEMANTIC_HISTORY.md#the-live-ecl-67-precision-boundary)
-  still detects camera tracking differences that begin in upstream ECL 67
-  movement. Keep the comparator and shared math unchanged absent stronger evidence.
+  browser. The [ECL 67 witness](SEMANTIC_HISTORY.md#sem-691--keep-the-ecl-67-trig-result-wide-on-clang-i386)
+  now matches retail in the observed loose-replay window. Re-run the full
+  loose tape before claiming parity outside that window.
 - [Private native i386 probes](SEMANTIC_HISTORY.md#native-refresh-restart-and-screenshots-in-one-run)
   exercised refresh restart and screenshots; the
   [title WAV loop](SEMANTIC_HISTORY.md#native-title-music-through-the-loop-splice)
   also matches the source PCM through the splice. The
-  [archive demo rotation](SEMANTIC_HISTORY.md#native-d3d8-precision-through-the-full-attract-rotation)
-  matches sampled gameplay after applying the D3D8 x87 precision default.
-  Native loose-replay tracking still differs. Public CI covers portable
-  components, not a whole-game native product. A supported native backend,
+  [archive demo rotation](SEMANTIC_HISTORY.md#current-source-native-i386-link-and-attract-rotation)
+  matches sampled gameplay. The two native loose-replay windows now match
+  the sampled ECL 67 displacement and camera fields (clock phase apart).
+  Public CI covers portable components, not a whole-game native product.
+  A supported native backend,
   native preload/track transitions and MIDI remain open; see [ROADMAP.md](ROADMAP.md).
 
 ## Keep intact
