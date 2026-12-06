@@ -6,6 +6,7 @@
 #include <climits>
 #include "inttypes.hpp"
 #include "SupervisorFpsState.hpp"
+#include "SupervisorLockSlot.hpp"
 
 #define CHECK(condition) do { if (!(condition)) { \
     std::fprintf(stderr, "FPS check failed at line %d: %s\n", __LINE__, #condition); \
@@ -14,6 +15,10 @@
 
 namespace th095
 {
+// The x86 Chain layout is not part of this test; bind the one result used
+// by FinalizeFrame's shared implementation.
+enum ChainCallbackResult { CHAIN_CALLBACK_RESULT_CONTINUE = 1 };
+
 struct FpsTaskFixture
 {
     u32 captureActive : 1;
@@ -52,7 +57,7 @@ struct FpsSupervisorFixture
     u8 criticalSectionLockCounts[7];
     i32 lockDepth;
     void CalculateFps();
-    static i32 __fastcall FinalizeFrame(FpsSupervisorFixture *s);
+    static ChainCallbackResult __fastcall FinalizeFrame(void *argument);
     void EnterCriticalSectionWrapper(i32 id)
     {
         CHECK(id == 5 && lockDepth == 0);
@@ -75,7 +80,7 @@ struct FpsAnmFixture
 
 FpsSupervisorFixture g_Supervisor;
 FpsWindowFixture g_GameWindow;
-FpsTaskFixture *g_SupervisorGameTask;
+FpsTaskFixture *g_ActivePhotoGameTask;
 FpsAnmFixture anm;
 FpsAnmFixture *g_AnmManager = &anm;
 i32 g_FpsClockAnomalyCount;
@@ -97,7 +102,7 @@ static void Reset(f64 previous, f64 now, u32 frames)
     std::memset(&g_Supervisor, 0, sizeof(g_Supervisor));
     std::memset(&g_GameWindow, 0, sizeof(g_GameWindow));
     std::memset(&task, 0, sizeof(task));
-    g_SupervisorGameTask = &task;
+    g_ActivePhotoGameTask = &task;
     g_Supervisor.fpsFrameCount = frames;
     g_Supervisor.currentFps = -9.0f;
     g_Supervisor.lagNumerator = 2.0;
@@ -174,7 +179,7 @@ static void TestTaskGateAndLagThreshold()
         CHECK(g_Supervisor.lagNumerator == 2.0 + (frames > 57 ? 60.0 : frames));
         CHECK(g_FpsClockAnomalyCount == 0 && g_GameWindow.nextTime == 1);
     }
-    Reset(0.0, 1.0, 60); g_SupervisorGameTask = NULL;
+    Reset(0.0, 1.0, 60); g_ActivePhotoGameTask = NULL;
     g_Supervisor.CalculateFps(); ++cases;
     CHECK(g_Supervisor.lagNumerator == 2.0 && g_Supervisor.lagDenominator == 3.0);
     CHECK(g_Supervisor.fpsFrameCount == 0 && g_LastFpsTimestamp == 1.0);

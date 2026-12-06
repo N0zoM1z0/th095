@@ -1,4 +1,4 @@
-f32 PhotoGameUpdateView::AngleFromPoint(Float3 *position)
+f32 PhotoPlayer::AngleFromPoint(Float3 *position)
 {
     f32 xDelta = this->playerPosition.x - position->x;
     f32 yDelta = this->playerPosition.y - position->y;
@@ -10,7 +10,7 @@ f32 PhotoGameUpdateView::AngleFromPoint(Float3 *position)
     return atan2f(yDelta, xDelta);
 }
 
-i32 PhotoGameUpdateView::CheckBulletCollision(Float3 *position, Float3 *size)
+i32 PhotoPlayer::CheckBulletCollision(Float3 *position, Float3 *size)
 {
     Float3 boundsMin;
     Float3 boundsMax;
@@ -39,7 +39,7 @@ i32 PhotoGameUpdateView::CheckBulletCollision(Float3 *position, Float3 *size)
     return 1;
 }
 
-u32 PhotoGameUpdateView::CalcLaserHitbox(
+u32 PhotoPlayer::CalcLaserHitbox(
     Float3 *origin, f32 angle, f32 width, f32 length)
 {
     Float3 incomingMin;

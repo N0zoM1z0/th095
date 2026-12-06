@@ -19,17 +19,17 @@ struct PhotoRotatingLaserParameters : PhotoRotatingLaserSpawnArgs
     }
 };
 
-struct PhotoRotatingLaserView : PhotoEffectBaseView
+struct PhotoRotatingLaser : PhotoEffect
 {
     PhotoRotatingLaserParameters spawn;     // +0x050
     AnmVm bodyVm;                            // +0x098
     AnmVm tailVm;                            // +0x364
 
-    PhotoRotatingLaserView();
+    PhotoRotatingLaser();
     i32 Initialize(void *args);
     i32 Update();
     i32 Draw();
-    i32 DrawSecondary();
+    i32 DespawnWithParticles();
     i32 CountPhotoTargets(
         Float3 *position, Float3 *size, i32 capture);
     i32 CheckCollision(Float3 *position, Float3 *size, i32 capture);
@@ -37,12 +37,12 @@ struct PhotoRotatingLaserView : PhotoEffectBaseView
 };
 
 typedef char PhotoRotatingLaserSizeIs630[
-    (sizeof(PhotoRotatingLaserView) == 0x630) ? 1 : -1];
+    (sizeof(PhotoRotatingLaser) == 0x630) ? 1 : -1];
 typedef char PhotoRotatingLaserSpawnAt50[
-    (offsetof(PhotoRotatingLaserView, spawn) == 0x50) ? 1 : -1];
+    (offsetof(PhotoRotatingLaser, spawn) == 0x50) ? 1 : -1];
 typedef char PhotoRotatingLaserBodyVmAt98[
-    (offsetof(PhotoRotatingLaserView, bodyVm) == 0x98) ? 1 : -1];
+    (offsetof(PhotoRotatingLaser, bodyVm) == 0x98) ? 1 : -1];
 typedef char PhotoRotatingLaserTailVmAt364[
-    (offsetof(PhotoRotatingLaserView, tailVm) == 0x364) ? 1 : -1];
+    (offsetof(PhotoRotatingLaser, tailVm) == 0x364) ? 1 : -1];
 
 } // namespace th095

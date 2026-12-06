@@ -24,30 +24,37 @@ project. Do not substitute a localized, earlier, Steam, or patched executable.
 
 ## Host resource limits
 
-Run heavy work serially. Pin it to CPU 1 at nice 19 and use a cgroup quota of
-50% of one CPU, memory.high 768 MiB and memory.max 1 GiB. These limits apply to
-the build/headless process tree; they are not a limit on the editor or other
-workspaces. Do not overlap VC7.1, Ghidra, or index reconciliation jobs.
+Run heavy work serially. Pin it to one logical CPU at nice 19 and use a
+cgroup quota of 20% of one CPU, `memory.high=256 MiB`, `memory.max=384 MiB`,
+and no swap. These limits are for the build or analysis process tree, not
+other workspaces. Do not overlap VC7.1, Ghidra, native runtime probes, or
+index reconciliation jobs.
 
-On this Linux/systemd-user host the bounded build invocation is:
+Use the local `bash .analysis/controller-get-input/bounded.sh <command>`
+wrapper if present. On a Linux host with a systemd user session, the
+fallback is:
 
 ```bash
 systemd-run --user --scope --quiet \
-  -p CPUQuota=50% -p MemoryHigh=768M -p MemoryMax=1G -- \
+  -p CPUQuota=20% -p MemoryHigh=256M -p MemoryMax=384M -p MemorySwapMax=0 -- \
   taskset -c 1 nice -n 19 python3 -B scripts/replay-exact-units.py \
   --source src/YourFile.cpp
 ```
 
-Ghidra's shipped analyzeHeadless supports dedicated heap/JVM environment
-settings. Keep its heap at 512 MiB and its JVM processor count at one:
+Use a CPU from the host's allowed affinity set if CPU 1 is unavailable.
+For bounded Ghidra queries, choose a heap below the cgroup cap to leave
+room for JVM native allocations, and limit the JVM to one processor.
+For example, run this command inside the same scope:
 
 ```bash
-systemd-run --user --scope --quiet \
-  -p CPUQuota=50% -p MemoryHigh=768M -p MemoryMax=1G -- \
-  env GHIDRA_HEADLESS_MAXMEM=512M \
-  GHIDRA_HEADLESS_JAVA_OPTIONS='-Xms64m -Xmx512m -XX:ActiveProcessorCount=1 -XX:ParallelGCThreads=1 -XX:CICompilerCount=2' \
-  taskset -c 1 nice -n 19 python3 -B scripts/ghidra.py check
+env GHIDRA_HEADLESS_MAXMEM=256M \
+  GHIDRA_HEADLESS_JAVA_OPTIONS='-Xms64m -Xmx256m -XX:ActiveProcessorCount=1 -XX:ParallelGCThreads=1 -XX:CICompilerCount=2' \
+  python3 -B scripts/ghidra.py check
 ```
+
+Container jobs need their own caps; the host scope around the Docker
+client does not cap the daemon's containers. Local i386 probes use
+`--cpus=.20 --memory=256m --memory-swap=256m` and one allowed CPU.
 
 Inspect live jobs before starting another. Verify the applied cpu.max and
 memory.high/memory.max controls, and preserve peak-memory, CPU-usage and OOM

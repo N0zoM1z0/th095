@@ -1,6 +1,8 @@
 #pragma once
 
-#include "PhotoAnmVmId.hpp"
+#include "AnmManager.hpp"
+#include "Chain.hpp"
+#include "AnmVmId.hpp"
 #include "PhotoScoreBreakdown.hpp"
 
 #include <stddef.h>
@@ -8,11 +10,17 @@
 namespace th095
 {
 
-class ChainElem;
+// Numbered captures use 0–9. The last slot shows an unnumbered or
+// cancelled capture without creating a numbered entry VM.
+enum PhotoStageCaptureSlot
+{
+    PHOTO_STAGE_UNNUMBERED_CAPTURE_SLOT = 10,
+    PHOTO_STAGE_CAPTURE_SLOT_COUNT = PHOTO_STAGE_UNNUMBERED_CAPTURE_SLOT + 1
+};
 
 struct PhotoStageCapture
 {
-    PhotoAnmVmId entryVms[11];
+    AnmVmIdStorage entryVms[PHOTO_STAGE_CAPTURE_SLOT_COUNT];
     Float3 position;
     i32 width;
     i32 height;
@@ -23,7 +31,7 @@ struct PhotoStageSlot
 {
     AnmVm primaryVms[6];
     AnmVm overlayVms[6];
-    PhotoScoreBreakdownView scoreBreakdown;
+    PhotoScoreBreakdown scoreBreakdown;
     i32 score;
 
     i32 timestamp;
@@ -37,7 +45,7 @@ struct PhotoStageSlot
 
     void Build(
         i32 score, Float3 *photoPosition, Float3 *entryPosition,
-        const PhotoScoreBreakdownView *scoreData);
+        const PhotoScoreBreakdown *scoreData);
 };
 
 typedef char PhotoStageCaptureSizeIs44[
@@ -72,11 +80,11 @@ typedef char PhotoStageSlotCommentAt21C4[
     (offsetof(PhotoStageSlot, comment) == 0x21c4) ? 1 : -1];
 
 // Canonical 0x25730 PhotoInf/stage owner.
-struct PhotoStageStateView
+struct PhotoStage
 {
     PhotoStageCapture capture;
-    PhotoStageSlot slots[11];
-    PhotoAnmVmId capturedPhotoVms[11];
+    PhotoStageSlot slots[PHOTO_STAGE_CAPTURE_SLOT_COUNT];
+    AnmVmIdStorage capturedPhotoVms[PHOTO_STAGE_CAPTURE_SLOT_COUNT];
     AnmVm displayVms[80];
     Float3 displayBoundary;
     f32 scoreMultiplier;
@@ -87,7 +95,7 @@ struct PhotoStageStateView
         struct
         {
             u32 capturing : 1;
-            u32 waitingForTexture : 1;
+            u32 blankCapture : 1; // The request had no positive image width.
             u32 firstCaptureFrame : 1;
             u32 playerPassed : 1;
             u32 unknownFlags04 : 28;
@@ -97,63 +105,44 @@ struct PhotoStageStateView
     ChainElem *calcChain;
     ChainElem *drawChain;
 
-    PhotoStageStateView();
-    ~PhotoStageStateView();
+    PhotoStage();
+    ~PhotoStage();
 
-    static PhotoStageStateView *Create();
+    static PhotoStage *Create();
     void Destroy();
-    i32 Initialize();
-    i32 Draw();
-
-    i32 Update();
+    ZunResult Initialize();
+    ChainCallbackResult Draw();
+    ChainCallbackResult Update();
+    static ChainCallbackResult __fastcall OnUpdate(void *argument);
+    static ChainCallbackResult __fastcall OnDraw(void *argument);
     i32 SavePhoto(
         i32 slot, const Float3 *position, i32 width, i32 height,
-        i32 score, const PhotoScoreBreakdownView *scoreData);
+        i32 score, const PhotoScoreBreakdown *scoreData);
     i32 CapturePhotoPixels(i32 photoIndex);
     i32 FindBestShot();
-
-    Float3 *GetCapturePosition()
-    {
-        return &this->capture.position;
-    }
-
-    i32 &GetCaptureWidth()
-    {
-        return this->capture.width;
-    }
-
-    i32 &GetCaptureHeight()
-    {
-        return this->capture.height;
-    }
-
-    i32 &GetCaptureSlot()
-    {
-        return this->capture.slot;
-    }
 };
 
 typedef char PhotoStageStateSizeIs25730[
-    (sizeof(PhotoStageStateView) == 0x25730) ? 1 : -1];
+    (sizeof(PhotoStage) == 0x25730) ? 1 : -1];
 typedef char PhotoStageSlotsAt44[
-    (offsetof(PhotoStageStateView, slots) == 0x44) ? 1 : -1];
+    (offsetof(PhotoStage, slots) == 0x44) ? 1 : -1];
 typedef char PhotoStageCapturedVmsAt17720[
-    (offsetof(PhotoStageStateView, capturedPhotoVms) == 0x17720) ? 1 : -1];
+    (offsetof(PhotoStage, capturedPhotoVms) == 0x17720) ? 1 : -1];
 typedef char PhotoStageDisplayVmsAt1774C[
-    (offsetof(PhotoStageStateView, displayVms) == 0x1774c) ? 1 : -1];
+    (offsetof(PhotoStage, displayVms) == 0x1774c) ? 1 : -1];
 typedef char PhotoStageDisplayBoundaryAt2570C[
-    (offsetof(PhotoStageStateView, displayBoundary) == 0x2570c) ? 1 : -1];
+    (offsetof(PhotoStage, displayBoundary) == 0x2570c) ? 1 : -1];
 typedef char PhotoStageFlagsAt25720[
-    (offsetof(PhotoStageStateView, flags) == 0x25720) ? 1 : -1];
+    (offsetof(PhotoStage, flags) == 0x25720) ? 1 : -1];
 typedef char PhotoStageCaptureFrameAt25724[
-    (offsetof(PhotoStageStateView, captureFrame) == 0x25724) ? 1 : -1];
+    (offsetof(PhotoStage, captureFrame) == 0x25724) ? 1 : -1];
 typedef char PhotoStageScoreMultiplierAt25718[
-    (offsetof(PhotoStageStateView, scoreMultiplier) == 0x25718) ? 1 : -1];
+    (offsetof(PhotoStage, scoreMultiplier) == 0x25718) ? 1 : -1];
 typedef char PhotoStageAnmAt2571C[
-    (offsetof(PhotoStageStateView, anm) == 0x2571c) ? 1 : -1];
+    (offsetof(PhotoStage, anm) == 0x2571c) ? 1 : -1];
 typedef char PhotoStageCalcChainAt25728[
-    (offsetof(PhotoStageStateView, calcChain) == 0x25728) ? 1 : -1];
+    (offsetof(PhotoStage, calcChain) == 0x25728) ? 1 : -1];
 typedef char PhotoStageDrawChainAt2572C[
-    (offsetof(PhotoStageStateView, drawChain) == 0x2572c) ? 1 : -1];
+    (offsetof(PhotoStage, drawChain) == 0x2572c) ? 1 : -1];
 
 } // namespace th095

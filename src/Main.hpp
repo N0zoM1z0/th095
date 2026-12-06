@@ -16,7 +16,6 @@
 #include "FileSystemApi.hpp"
 #include "GameErrorContext.hpp"
 #include "GameConfiguration.hpp"
-#include "MidiOutputApi.hpp"
 #include "ReplayScanWorker.hpp"
 #include "ScreenEffect.hpp"
 #include "ScreenshotBitmapFileHeader.hpp"
@@ -37,8 +36,8 @@ struct AnmVm;
 struct AnmManager;
 struct AnmLoaded;
 struct Float3;
-struct FrontEndControllerView;
-struct PhotoGameTaskView;
+struct FrontEndController;
+struct PhotoGameTask;
 struct DummyMidiTimer;
 
 // Supervisor storage/API is declared once in SupervisorRuntime.hpp.

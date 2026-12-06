@@ -12,20 +12,135 @@
 namespace th095
 {
 
-struct PhotoEnemyView;
+struct PhotoEnemy;
 
 namespace EclHelpers
 {
 void __fastcall ConfigurePolarMotion(
-    PhotoEnemyView *enemy, EclRawInstruction *instruction);
+    PhotoEnemy *enemy, EclRawInstruction *instruction);
 void __fastcall ConfigureRelativeMotion(
-    PhotoEnemyView *enemy, EclRawInstruction *instruction);
+    PhotoEnemy *enemy, EclRawInstruction *instruction);
 }
 
 namespace EclRunLow
 {
 
-// Opcodes 79-81 use these bits in their first operand.
+// Values stored in the signed 16-bit instruction opcode field.
+enum EclControlFlowOpcode
+{
+    ECL_OPCODE_TERMINATE = 1,
+    ECL_OPCODE_SET_SECONDARY_TIME = 2,
+    ECL_OPCODE_NOP = 3,
+    ECL_OPCODE_JUMP = 4,
+    ECL_OPCODE_DECREMENT_AND_JUMP_IF_POSITIVE = 5,
+    ECL_OPCODE_CALL = 52,
+    ECL_OPCODE_RETURN = 53,
+};
+
+// These are script values, not new storage for the signed 16-bit wire opcode.
+// Compound operations read operand 0; three-operand operations read 1 and 2.
+enum EclArithmeticOpcode
+{
+    ECL_OPCODE_SET_INT = 6,
+    ECL_OPCODE_SET_FLOAT = 7,
+    ECL_OPCODE_SET_INT_RANDOM_SIGN = 8,
+    ECL_OPCODE_SET_FLOAT_RANDOM_SIGN = 9,
+    ECL_OPCODE_INT_ADD_ASSIGN = 10,
+    ECL_OPCODE_INT_SUBTRACT_ASSIGN = 11,
+    ECL_OPCODE_INT_MULTIPLY_ASSIGN = 12,
+    ECL_OPCODE_INT_DIVIDE_ASSIGN = 13,
+    ECL_OPCODE_INT_REMAINDER_ASSIGN = 14,
+    ECL_OPCODE_FLOAT_ADD_ASSIGN = 15,
+    ECL_OPCODE_FLOAT_SUBTRACT_ASSIGN = 16,
+    ECL_OPCODE_FLOAT_MULTIPLY_ASSIGN = 17,
+    ECL_OPCODE_FLOAT_DIVIDE_ASSIGN = 18,
+    ECL_OPCODE_FLOAT_REMAINDER_ASSIGN = 19,
+    ECL_OPCODE_INT_ADD = 20,
+    ECL_OPCODE_INT_SUBTRACT = 21,
+    ECL_OPCODE_INT_MULTIPLY = 22,
+    ECL_OPCODE_INT_DIVIDE = 23,
+    ECL_OPCODE_INT_REMAINDER = 24,
+    ECL_OPCODE_FLOAT_ADD = 25,
+    ECL_OPCODE_FLOAT_SUBTRACT = 26,
+    ECL_OPCODE_FLOAT_MULTIPLY = 27,
+    ECL_OPCODE_FLOAT_DIVIDE = 28,
+    ECL_OPCODE_FLOAT_REMAINDER = 29,
+    ECL_OPCODE_INT_INCREMENT = 30,
+    ECL_OPCODE_INT_DECREMENT = 31,
+    ECL_OPCODE_FLOAT_SINE = 32,
+    ECL_OPCODE_FLOAT_COSINE = 33,
+    ECL_OPCODE_POINT_ANGLE = 34,
+    ECL_OPCODE_NORMALIZE_ANGLE = 37,
+    ECL_OPCODE_POLAR_TO_CARTESIAN = 38,
+    ECL_OPCODE_POINT_DISTANCE = 39,
+    ECL_OPCODE_POLAR_TO_CARTESIAN_Y_THEN_X = 136,
+    ECL_OPCODE_RANDOM_ANGLE_BY_HORIZONTAL_REGION = 137,
+};
+
+enum EclInterpolationOpcode
+{
+    ECL_OPCODE_INTERPOLATE_VALUE = 35,
+    ECL_OPCODE_INSTALL_INTERPOLATION = 36,
+};
+
+// ECL interpolation slots store a full signed word. Values other than 1–6
+// leave progress unmodified; this is not the compact enemy movement field.
+enum EclInterpolationEasing
+{
+    ECL_INTERPOLATION_LINEAR = 0,
+    ECL_INTERPOLATION_IN_QUADRATIC = 1,
+    ECL_INTERPOLATION_IN_CUBIC = 2,
+    ECL_INTERPOLATION_IN_QUARTIC = 3,
+    ECL_INTERPOLATION_OUT_QUADRATIC = 4,
+    ECL_INTERPOLATION_OUT_CUBIC = 5,
+    ECL_INTERPOLATION_OUT_QUARTIC = 6,
+};
+
+// Both banks use the same six enemy script slots. Only the resource
+// selected by alternateAnmBank differs.
+enum EclEnemyAnmOpcode
+{
+    ECL_OPCODE_PLAY_PRIMARY_ANM = 54,
+    ECL_OPCODE_SET_PRIMARY_ANM_SEQUENCE = 55,
+    ECL_OPCODE_SET_PRIMARY_ANM_SCRIPTS = 56,
+    ECL_OPCODE_PLAY_ALTERNATE_ANM = 58,
+    ECL_OPCODE_SET_ALTERNATE_ANM_SEQUENCE = 59,
+    ECL_OPCODE_SET_ALTERNATE_ANM_SCRIPTS = 60,
+    ECL_OPCODE_PLAY_SPECIAL_ANM = 62,
+};
+
+// These commands publish the compact enemy's movement state. The per-frame
+// movement update consumes the selected mode separately from the clamp flag.
+enum EclEnemyMovementOpcode
+{
+    ECL_OPCODE_SET_POSITION = 63,
+    ECL_OPCODE_INTERPOLATE_TO_WORLD_POINT = 64,
+    ECL_OPCODE_SET_POLAR_MOTION = 65,
+    ECL_OPCODE_MOVE_IN_DIRECTION = 66,
+    ECL_OPCODE_MOVE_WITH_BOUNDARY_BIASED_ANGLE = 67,
+    ECL_OPCODE_SET_AIMED_ANGLE_AND_SPEED = 68,
+    ECL_OPCODE_MOVE_IN_DIRECTION_AIM_IF_UNTIMED = 69,
+    ECL_OPCODE_SET_ANGULAR_VELOCITY = 70,
+    ECL_OPCODE_SET_ACCELERATION = 71,
+    ECL_OPCODE_ORBIT_AROUND_POINT = 72,
+    ECL_OPCODE_ORBIT_AROUND_CURRENT_POSITION = 73,
+    ECL_OPCODE_UPDATE_ORBIT_VELOCITIES = 74,
+    ECL_OPCODE_SET_MOVEMENT_BOUNDS = 75,
+    ECL_OPCODE_DISABLE_MOVEMENT_BOUNDS = 76,
+};
+
+enum EclEnemyInteractionOpcode
+{
+    ECL_OPCODE_SET_HITBOX_XY = 77,
+    ECL_OPCODE_SET_SECONDARY_XY_SIZE = 78,
+    ECL_OPCODE_SET_INTERACTION_FLAGS = 79,
+    ECL_OPCODE_APPLY_INTERACTION_MASK = 80,
+    ECL_OPCODE_CLEAR_INTERACTION_MASK = 81,
+    ECL_OPCODE_SET_MINIMUM_SHOT_DISTANCE = 82,
+};
+
+// Opcodes 79–81 use the same operand mask. An asserted bit can either set
+// or clear its destination field, depending on the field's polarity.
 enum EclEnemyControlOperand
 {
     ECL_ENEMY_CONTROL_BIT_0 = 1,
@@ -37,25 +152,21 @@ enum EclEnemyControlOperand
 };
 
 void __fastcall ApplyInterpolationOperation(
-    PhotoEnemyView *enemy, EclRawInstruction *instruction);
+    PhotoEnemy *enemy, EclRawInstruction *instruction);
 void __fastcall InstallInterpolationSlot(
-    PhotoEnemyView *enemy, EclRawInstruction *instruction);
-void __fastcall CallSubOnEnemy(PhotoEnemyView *enemy,
-                               EclRawInstruction *instruction, i32 rawSubId);
-i32 __fastcall PopEclContext(PhotoEnemyView *enemy,
-                             EclRawInstruction *instruction);
-void __fastcall SetPrimaryAnmScripts(
-    PhotoEnemyView *enemy, EclRawInstruction *instruction,
-    i32 script0, i32 script1, i32 script2, i32 script3, i32 script4,
-    i32 script5);
+    PhotoEnemy *enemy, EclRawInstruction *instruction);
+void __fastcall SetEnemyAnmScripts(
+    PhotoEnemy *enemy, EclRawInstruction *instruction,
+    i32 idleInitial, i32 moveLeft, i32 moveRight, i32 idleFromLeft,
+    i32 idleFromRight, i32 special);
 
 // The target helper at 0x00412200 receives the enemy in ECX and
 // the current instruction in EDX.
 void __fastcall BeginBoundaryAwareMove(
-    PhotoEnemyView *enemy, EclRawInstruction *instruction);
+    PhotoEnemy *enemy, EclRawInstruction *instruction);
 
 EclRawInstruction *__fastcall CompareOperands(
-    PhotoEnemyView *enemy, EclRawInstruction *instruction);
+    PhotoEnemy *enemy, EclRawInstruction *instruction);
 
 } // namespace EclRunLow
 } // namespace th095
@@ -65,7 +176,7 @@ EclRawInstruction *__fastcall CompareOperands(
 #if !defined(TH095_ECL_RUN_DECLARATIONS_ONLY)
 
 #if !defined(TH095_ECL_RUN_LOW_BODY) || !defined(TH095_ECL_RUN_SHARED_SWITCH)
-#error EclRunLow.inl opcode body must be included inside PhotoEnemyEclManagerView::RunEcl
+#error EclRunLow.inl opcode body must be included inside PhotoEclManager::RunEcl
 #endif
 
 #define RawInt(insn, index) \
@@ -91,102 +202,149 @@ EclRawInstruction *__fastcall CompareOperands(
     f32 lhsFloat;
     f32 rhsFloat;
 
-    case 1:
+    case ECL_OPCODE_TERMINATE:
         return ZUN_ERROR;
 
-    case 2:
+    case ECL_OPCODE_SET_SECONDARY_TIME:
         context->secondaryTime = ReadInt(enemy, instruction, 0);
         break;
 
-    case 3:
+    case ECL_OPCODE_NOP:
         break; // dispatch-table entry is the ordinary advance path
 
-    case 5:
+    case ECL_OPCODE_DECREMENT_AND_JUMP_IF_POSITIVE:
         --*WriteInt(enemy, instruction, 2);
         if (ReadInt(enemy, instruction, 2) <= 0)
             goto low_advance_instruction;
+        // A positive counter takes the same raw time and byte displacement as JUMP.
 
-    case 4:
-        context->time = RawInt(instruction, 0);
+    case ECL_OPCODE_JUMP:
+        context->time =
+            reinterpret_cast<const EclJumpInstruction *>(instruction)->target.time;
         instruction = reinterpret_cast<EclRawInstruction *>(
-            reinterpret_cast<u8 *>(instruction) + RawInt(instruction, 1));
+            reinterpret_cast<u8 *>(instruction) +
+            reinterpret_cast<const EclJumpInstruction *>(instruction)->target.byteOffset);
         goto low_redispatch_instruction;
 
-    case 6:
+    case ECL_OPCODE_SET_INT:
         *WriteInt(enemy, instruction, 0) = ReadInt(enemy, instruction, 1);
         break;
-    case 7:
+    case ECL_OPCODE_SET_FLOAT:
         *WriteFloat(enemy, instruction, 0) = ReadFloat(1);
         break;
-    case 8:
+    case ECL_OPCODE_SET_INT_RANDOM_SIGN:
         *WriteInt(enemy, instruction, 0) =
             (g_Rng.GetRandomU16() & 1U ? 1 : -1) * ReadInt(enemy, instruction, 1);
         break;
-    case 9:
+    case ECL_OPCODE_SET_FLOAT_RANDOM_SIGN:
         *WriteFloat(enemy, instruction, 0) =
             (g_Rng.GetRandomU16() & 1U ? 1.0f : -1.0f) *
             ReadFloat(1);
         break;
 
-    case 10: *WriteInt(enemy, instruction, 0) += ReadInt(enemy, instruction, 1); break;
-    case 15: *WriteFloat(enemy, instruction, 0) += ReadFloat(1); break;
-    case 11: *WriteInt(enemy, instruction, 0) -= ReadInt(enemy, instruction, 1); break;
-    case 16: *WriteFloat(enemy, instruction, 0) -= ReadFloat(1); break;
-    case 12: *WriteInt(enemy, instruction, 0) *= ReadInt(enemy, instruction, 1); break;
-    case 17: *WriteFloat(enemy, instruction, 0) *= ReadFloat(1); break;
-    case 13: *WriteInt(enemy, instruction, 0) /= ReadInt(enemy, instruction, 1); break;
-    case 18: *WriteFloat(enemy, instruction, 0) /= ReadFloat(1); break;
-    case 14: *WriteInt(enemy, instruction, 0) %= ReadInt(enemy, instruction, 1); break;
-    case 19:
+    case ECL_OPCODE_INT_ADD_ASSIGN:
+        *WriteInt(enemy, instruction, 0) += ReadInt(enemy, instruction, 1);
+        break;
+    case ECL_OPCODE_FLOAT_ADD_ASSIGN:
+        *WriteFloat(enemy, instruction, 0) += ReadFloat(1);
+        break;
+    case ECL_OPCODE_INT_SUBTRACT_ASSIGN:
+        *WriteInt(enemy, instruction, 0) -= ReadInt(enemy, instruction, 1);
+        break;
+    case ECL_OPCODE_FLOAT_SUBTRACT_ASSIGN:
+        *WriteFloat(enemy, instruction, 0) -= ReadFloat(1);
+        break;
+    case ECL_OPCODE_INT_MULTIPLY_ASSIGN:
+        *WriteInt(enemy, instruction, 0) *= ReadInt(enemy, instruction, 1);
+        break;
+    case ECL_OPCODE_FLOAT_MULTIPLY_ASSIGN:
+        *WriteFloat(enemy, instruction, 0) *= ReadFloat(1);
+        break;
+    case ECL_OPCODE_INT_DIVIDE_ASSIGN:
+        *WriteInt(enemy, instruction, 0) /= ReadInt(enemy, instruction, 1);
+        break;
+    case ECL_OPCODE_FLOAT_DIVIDE_ASSIGN:
+        *WriteFloat(enemy, instruction, 0) /= ReadFloat(1);
+        break;
+    case ECL_OPCODE_INT_REMAINDER_ASSIGN:
+        *WriteInt(enemy, instruction, 0) %= ReadInt(enemy, instruction, 1);
+        break;
+    case ECL_OPCODE_FLOAT_REMAINDER_ASSIGN:
         *WriteFloat(enemy, instruction, 0) =
             fmodf(ReadFloat(0),
                   ReadFloat(1));
         break;
 
-    case 20: *WriteInt(enemy, instruction, 0) = ReadInt(enemy, instruction, 1) + ReadInt(enemy, instruction, 2); break;
-    case 25: *WriteFloat(enemy, instruction, 0) = ReadFloat(1) + ReadFloat(2); break;
-    case 21: *WriteInt(enemy, instruction, 0) = ReadInt(enemy, instruction, 1) - ReadInt(enemy, instruction, 2); break;
-    case 26: *WriteFloat(enemy, instruction, 0) = ReadFloat(1) - ReadFloat(2); break;
-    case 22: *WriteInt(enemy, instruction, 0) = ReadInt(enemy, instruction, 1) * ReadInt(enemy, instruction, 2); break;
-    case 27: *WriteFloat(enemy, instruction, 0) = ReadFloat(1) * ReadFloat(2); break;
-    case 23: *WriteInt(enemy, instruction, 0) = ReadInt(enemy, instruction, 1) / ReadInt(enemy, instruction, 2); break;
-    case 28: *WriteFloat(enemy, instruction, 0) = ReadFloat(1) / ReadFloat(2); break;
-    case 24: *WriteInt(enemy, instruction, 0) = ReadInt(enemy, instruction, 1) % ReadInt(enemy, instruction, 2); break;
-    case 29:
+    case ECL_OPCODE_INT_ADD:
+        *WriteInt(enemy, instruction, 0) = ReadInt(enemy, instruction, 1) + ReadInt(enemy, instruction, 2);
+        break;
+    case ECL_OPCODE_FLOAT_ADD:
+        *WriteFloat(enemy, instruction, 0) = ReadFloat(1) + ReadFloat(2);
+        break;
+    case ECL_OPCODE_INT_SUBTRACT:
+        *WriteInt(enemy, instruction, 0) = ReadInt(enemy, instruction, 1) - ReadInt(enemy, instruction, 2);
+        break;
+    case ECL_OPCODE_FLOAT_SUBTRACT:
+        *WriteFloat(enemy, instruction, 0) = ReadFloat(1) - ReadFloat(2);
+        break;
+    case ECL_OPCODE_INT_MULTIPLY:
+        *WriteInt(enemy, instruction, 0) = ReadInt(enemy, instruction, 1) * ReadInt(enemy, instruction, 2);
+        break;
+    case ECL_OPCODE_FLOAT_MULTIPLY:
+        *WriteFloat(enemy, instruction, 0) = ReadFloat(1) * ReadFloat(2);
+        break;
+    case ECL_OPCODE_INT_DIVIDE:
+        *WriteInt(enemy, instruction, 0) = ReadInt(enemy, instruction, 1) / ReadInt(enemy, instruction, 2);
+        break;
+    case ECL_OPCODE_FLOAT_DIVIDE:
+        *WriteFloat(enemy, instruction, 0) = ReadFloat(1) / ReadFloat(2);
+        break;
+    case ECL_OPCODE_INT_REMAINDER:
+        *WriteInt(enemy, instruction, 0) = ReadInt(enemy, instruction, 1) % ReadInt(enemy, instruction, 2);
+        break;
+    case ECL_OPCODE_FLOAT_REMAINDER:
         *WriteFloat(enemy, instruction, 0) =
             fmodf(ReadFloat(1),
                   ReadFloat(2));
         break;
-    case 30: ++*WriteInt(enemy, instruction, 0); break;
-    case 31: --*WriteInt(enemy, instruction, 0); break;
-    case 32: *WriteFloat(enemy, instruction, 0) = sinf(ReadFloat(1)); break;
-    case 33: *WriteFloat(enemy, instruction, 0) = cosf(ReadFloat(1)); break;
-    case 34:
+    case ECL_OPCODE_INT_INCREMENT:
+        ++*WriteInt(enemy, instruction, 0);
+        break;
+    case ECL_OPCODE_INT_DECREMENT:
+        --*WriteInt(enemy, instruction, 0);
+        break;
+    case ECL_OPCODE_FLOAT_SINE:
+        *WriteFloat(enemy, instruction, 0) = sinf(ReadFloat(1));
+        break;
+    case ECL_OPCODE_FLOAT_COSINE:
+        *WriteFloat(enemy, instruction, 0) = cosf(ReadFloat(1));
+        break;
+    case ECL_OPCODE_POINT_ANGLE:
         *WriteFloat(enemy, instruction, 0) = atan2f(ReadFloat(4) - ReadFloat(2),
                   ReadFloat(3) - ReadFloat(1));
         break;
 
-    case 37:
+    case ECL_OPCODE_NORMALIZE_ANGLE:
         *WriteFloat(enemy, instruction, 0) =
             AddNormalizeAngle(ReadFloat(0), 0.0f);
         break;
 
-    case 35:
+    case ECL_OPCODE_INTERPOLATE_VALUE:
         ApplyInterpolationOperation(enemy, instruction);
         break;
 
-    case 36:
+    case ECL_OPCODE_INSTALL_INTERPOLATION:
         InstallInterpolationSlot(enemy, instruction);
         break;
 
-    case 38:
+    case ECL_OPCODE_POLAR_TO_CARTESIAN:
         rhsFloat = AddNormalizeAngle(ReadFloat(2), 0.0f);
         magnitude = ReadFloat(3);
         *WriteFloat(enemy, instruction, 0) = cosf(rhsFloat) * magnitude;
         *WriteFloat(enemy, instruction, 1) = sinf(rhsFloat) * magnitude;
         break;
 
-    case 39:
+    case ECL_OPCODE_POINT_DISTANCE:
         angle = ReadFloat(1) - ReadFloat(3);
         lhsFloat = ReadFloat(2) - ReadFloat(4);
         *WriteFloat(enemy, instruction, 0) =
@@ -219,63 +377,59 @@ EclRawInstruction *__fastcall CompareOperands(
         break;
     }
 
-    case 52:
+    case ECL_OPCODE_CALL:
         CallSubOnEnemy(enemy, instruction, RawInt(instruction, 0));
         goto restart_context;
 
-    case 53:
-        if (!PopEclContext(enemy, instruction))
+    case ECL_OPCODE_RETURN:
+        if (PopEclContext(enemy, instruction) == ECL_RETURN_RESTORED_CALLER)
             goto restart_context;
+        // An exhausted child stack is retired instead of restoring a caller.
         goto low_select_next_context;
 
-    case 54:
-        g_PhotoEnemyManager->enemyAnm
-            ->SetAndExecuteScriptIdx(
-            &enemy->vm,
-            ReadInt(enemy, instruction, 0));
+    case ECL_OPCODE_PLAY_PRIMARY_ANM:
+        g_PhotoEnemyManager->enemyAnm->SetAndExecuteScriptIdx(
+            &enemy->vm, ReadInt(enemy, instruction, 0));
         enemy->control.alternateAnmBank = 0;
         break;
-    case 55:
+    case ECL_OPCODE_SET_PRIMARY_ANM_SEQUENCE:
         lhsInt = ReadInt(enemy, instruction, 0);
-        SetPrimaryAnmScripts(enemy, instruction, lhsInt, lhsInt + 1,
-                             lhsInt + 2, lhsInt + 3, lhsInt + 4,
-                             lhsInt + 5);
+        SetEnemyAnmScripts(enemy, instruction, lhsInt, lhsInt + 1,
+                           lhsInt + 2, lhsInt + 3, lhsInt + 4, lhsInt + 5);
         enemy->control.alternateAnmBank = 0;
         break;
-    case 56:
-        SetPrimaryAnmScripts(enemy, instruction,
-                             ReadInt(enemy, instruction, 0),
-                             ReadInt(enemy, instruction, 1),
-                             ReadInt(enemy, instruction, 2),
-                             ReadInt(enemy, instruction, 3),
-                             ReadInt(enemy, instruction, 4),
-                             ReadInt(enemy, instruction, 5));
+    case ECL_OPCODE_SET_PRIMARY_ANM_SCRIPTS:
+        SetEnemyAnmScripts(enemy, instruction,
+                           ReadInt(enemy, instruction, 0),
+                           ReadInt(enemy, instruction, 1),
+                           ReadInt(enemy, instruction, 2),
+                           ReadInt(enemy, instruction, 3),
+                           ReadInt(enemy, instruction, 4),
+                           ReadInt(enemy, instruction, 5));
         enemy->control.alternateAnmBank = 0;
         break;
-    case 58:
-        g_PhotoEnemyManager->unknown4dfc
-            ->SetAndExecuteScriptIdx(
-            &enemy->vm,
-            ReadInt(enemy, instruction, 0));
+    case ECL_OPCODE_PLAY_ALTERNATE_ANM:
+        g_PhotoEnemyManager->unknown4dfc->SetAndExecuteScriptIdx(
+            &enemy->vm, ReadInt(enemy, instruction, 0));
         enemy->control.alternateAnmBank = 1;
         break;
-    case 59:
+    case ECL_OPCODE_SET_ALTERNATE_ANM_SEQUENCE:
         lhsInt = ReadInt(enemy, instruction, 0);
-        SetPrimaryAnmScripts(enemy, instruction, lhsInt, lhsInt + 1, lhsInt + 2,
-                             lhsInt + 3, lhsInt + 4, lhsInt + 5);
+        SetEnemyAnmScripts(enemy, instruction, lhsInt, lhsInt + 1,
+                           lhsInt + 2, lhsInt + 3, lhsInt + 4, lhsInt + 5);
         enemy->control.alternateAnmBank = 1;
         break;
-    case 60:
-        SetPrimaryAnmScripts(enemy, instruction,
-                             ReadInt(enemy, instruction, 0),
-                             ReadInt(enemy, instruction, 1),
-                             ReadInt(enemy, instruction, 2),
-                             ReadInt(enemy, instruction, 3),
-                             ReadInt(enemy, instruction, 4),
-                             ReadInt(enemy, instruction, 5));
+    case ECL_OPCODE_SET_ALTERNATE_ANM_SCRIPTS:
+        SetEnemyAnmScripts(enemy, instruction,
+                           ReadInt(enemy, instruction, 0),
+                           ReadInt(enemy, instruction, 1),
+                           ReadInt(enemy, instruction, 2),
+                           ReadInt(enemy, instruction, 3),
+                           ReadInt(enemy, instruction, 4),
+                           ReadInt(enemy, instruction, 5));
         enemy->control.alternateAnmBank = 1;
         break;
-    case 62:
+    case ECL_OPCODE_PLAY_SPECIAL_ANM:
         if (!enemy->control.alternateAnmBank)
         {
             g_PhotoEnemyManager->enemyAnm
@@ -292,23 +446,23 @@ EclRawInstruction *__fastcall CompareOperands(
         }
         break;
 
-    case 63:
+    case ECL_OPCODE_SET_POSITION:
         enemy->position.x = ReadFloat(0);
         enemy->position.y = ReadFloat(1);
         enemy->position.z = 0.0f;
         enemy->ClampPosition();
         break;
-    case 64:
+    case ECL_OPCODE_INTERPOLATE_TO_WORLD_POINT:
         EclHelpers::ConfigureRelativeMotion(enemy, instruction);
         break;
-    case 65:
+    case ECL_OPCODE_SET_POLAR_MOTION:
         enemy->movementAngle = AddNormalizeAngle(ReadFloat(0), 0.0f);
         enemy->speed = ReadFloat(1);
         enemy->control.movementMode = PHOTO_ENEMY_MOVEMENT_POLAR;
         enemy->movementDuration = 0;
         enemy->movementTimer = 0;
         break;
-    case 66:
+    case ECL_OPCODE_MOVE_IN_DIRECTION:
         if (ReadInt(enemy, instruction, 0) <= 0)
         {
             enemy->movementAngle = AddNormalizeAngle(ReadFloat(2), 0.0f);
@@ -317,30 +471,35 @@ EclRawInstruction *__fastcall CompareOperands(
             enemy->movementDuration = 0;
             enemy->movementTimer = 0;
         }
-        else EclHelpers::ConfigurePolarMotion(enemy, instruction);
+        else
+        {
+            EclHelpers::ConfigurePolarMotion(enemy, instruction);
+        }
         break;
-    case 67:
+    case ECL_OPCODE_MOVE_WITH_BOUNDARY_BIASED_ANGLE:
         BeginBoundaryAwareMove(enemy, instruction);
         break;
-    case 68:
+    case ECL_OPCODE_SET_AIMED_ANGLE_AND_SPEED:
+        // Change the aim without restarting the active movement mode.
         enemy->movementAngle =
             AddNormalizeAngle(
                 ReadFloat(0),
-                g_RuntimePlayerOwner->AngleFromPoint(
+                g_PhotoPlayer->AngleFromPoint(
                     &enemy->position));
         enemy->speed = ReadFloat(1);
         break;
-    case 69:
+    case ECL_OPCODE_MOVE_IN_DIRECTION_AIM_IF_UNTIMED:
         if (ReadInt(enemy, instruction, 0) <= 0)
         {
             enemy->movementAngle =
                 AddNormalizeAngle(
                     ReadFloat(2),
-                    g_RuntimePlayerOwner->AngleFromPoint(
+                    g_PhotoPlayer->AngleFromPoint(
                         &enemy->position));
             enemy->speed = ReadFloat(3);
             enemy->control.movementMode = PHOTO_ENEMY_MOVEMENT_POLAR;
-            // The target resolves operand 0 again before timer assignment.
+            // Only this untimed path aims at the player; it also resolves the
+            // duration again rather than reusing the value from the branch.
             enemy->movementTimer =
                 (enemy->movementDuration = ReadInt(enemy, instruction, 0));
         }
@@ -350,15 +509,15 @@ EclRawInstruction *__fastcall CompareOperands(
         }
         break;
 
-    case 70:
+    case ECL_OPCODE_SET_ANGULAR_VELOCITY:
         enemy->angularVelocity = ReadFloat(0);
         enemy->control.movementMode = PHOTO_ENEMY_MOVEMENT_POLAR;
         break;
-    case 71:
+    case ECL_OPCODE_SET_ACCELERATION:
         enemy->acceleration = ReadFloat(0);
         enemy->control.movementMode = PHOTO_ENEMY_MOVEMENT_POLAR;
         break;
-    case 72:
+    case ECL_OPCODE_ORBIT_AROUND_POINT:
         enemy->movementTimer =
             (enemy->movementDuration = ReadInt(enemy, instruction, 0));
         enemy->movementInterpolationOrigin.x = ReadFloat(1);
@@ -369,7 +528,7 @@ EclRawInstruction *__fastcall CompareOperands(
         enemy->radialVelocity = ReadFloat(6);
         enemy->control.movementMode = PHOTO_ENEMY_MOVEMENT_ORBIT;
         break;
-    case 73:
+    case ECL_OPCODE_ORBIT_AROUND_CURRENT_POSITION:
         enemy->movementTimer =
             (enemy->movementDuration = ReadInt(enemy, instruction, 0));
         enemy->movementInterpolationOrigin = enemy->position;
@@ -379,33 +538,33 @@ EclRawInstruction *__fastcall CompareOperands(
         enemy->radialVelocity = ReadFloat(3);
         enemy->control.movementMode = PHOTO_ENEMY_MOVEMENT_ORBIT;
         break;
-    case 74:
+    case ECL_OPCODE_UPDATE_ORBIT_VELOCITIES:
         enemy->movementTimer =
             (enemy->movementDuration = ReadInt(enemy, instruction, 0));
         enemy->orbitAngularVelocity = ReadFloat(1);
         enemy->radialVelocity = ReadFloat(2);
         enemy->control.movementMode = PHOTO_ENEMY_MOVEMENT_ORBIT;
         break;
-    case 75:
+    case ECL_OPCODE_SET_MOVEMENT_BOUNDS:
         enemy->movementBounds.lower.x = ReadFloat(0);
         enemy->movementBounds.lower.y = ReadFloat(1);
         enemy->movementBounds.upper.x = ReadFloat(2);
         enemy->movementBounds.upper.y = ReadFloat(3);
         enemy->control.clampToMovementBounds = 1;
         break;
-    case 76:
+    case ECL_OPCODE_DISABLE_MOVEMENT_BOUNDS:
         enemy->control.clampToMovementBounds = 0;
         break;
-    case 77:
+    case ECL_OPCODE_SET_HITBOX_XY:
         enemy->collisionSize.x = ReadFloat(0);
         enemy->collisionSize.y = ReadFloat(1);
         break;
-    case 78:
+    case ECL_OPCODE_SET_SECONDARY_XY_SIZE:
         enemy->secondaryHitboxDimensions.x = ReadFloat(0);
         enemy->secondaryHitboxDimensions.y = ReadFloat(1);
         break;
 
-    case 79:
+    case ECL_OPCODE_SET_INTERACTION_FLAGS:
         lhsInt = ReadInt(enemy, instruction, 0);
         enemy->control.unknown006 = (lhsInt & ECL_ENEMY_CONTROL_BIT_0) == 0;
         enemy->control.collidable =
@@ -419,7 +578,7 @@ EclRawInstruction *__fastcall CompareOperands(
             (lhsInt & ECL_ENEMY_CONTROL_BIT_5) != 0;
         break;
 
-    case 80:
+    case ECL_OPCODE_APPLY_INTERACTION_MASK:
         lhsInt = ReadInt(enemy, instruction, 0);
         if (lhsInt & ECL_ENEMY_CONTROL_BIT_0)
             enemy->control.unknown006 = 0;
@@ -435,7 +594,7 @@ EclRawInstruction *__fastcall CompareOperands(
             enemy->secondaryControl.unknown003 = 1;
         break;
 
-    case 81:
+    case ECL_OPCODE_CLEAR_INTERACTION_MASK:
         lhsInt = ReadInt(enemy, instruction, 0);
         if (lhsInt & ECL_ENEMY_CONTROL_BIT_0)
             enemy->control.unknown006 = 1;

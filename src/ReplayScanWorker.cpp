@@ -1,6 +1,7 @@
 #include "ReplayScanWorker.hpp"
 #include "Global.hpp"
 #include "Main.hpp"
+#include "SupervisorLockSlot.hpp"
 
 #ifdef TH095_MATCH_EXACT
 #include "ReplayScanWorkerWin32Emission.hpp"
@@ -17,11 +18,11 @@ i32 Supervisor::StartReplayScan(
     void (__fastcall *callback)(void *), void *argument)
 {
     utils::DebugPrint("StartSubThread\n");
-    this->EnterCriticalSectionWrapper(6);
-    this->criticalSectionLockCounts[6]++;
+    this->EnterCriticalSectionWrapper(SUPERVISOR_LOCK_RESOURCE_WORKER);
+    this->criticalSectionLockCounts[SUPERVISOR_LOCK_RESOURCE_WORKER]++;
     this->replayScanWorker.Start(callback, argument);
-    this->LeaveCriticalSectionWrapper(6);
-    this->criticalSectionLockCounts[6]--;
+    this->LeaveCriticalSectionWrapper(SUPERVISOR_LOCK_RESOURCE_WORKER);
+    this->criticalSectionLockCounts[SUPERVISOR_LOCK_RESOURCE_WORKER]--;
     return ZUN_SUCCESS;
 }
 

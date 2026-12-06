@@ -1,72 +1,63 @@
 #include "AnmManager.hpp"
+#include "FileOpenSource.hpp"
+#include "AnmResourceSlot.hpp"
+#include "AnmTextureFormat.hpp"
 #include "AnmWireFormat.hpp"
+#include "SupervisorLockSlot.hpp"
 
 #include <stdlib.h>
 
 namespace th095
 {
 
-struct AnmRawSpriteView
+// These call sites materialize the array sizes and buffer pointers before
+// calling the CRT. The inline parameter homes reproduce that sequence on VC7.1
+// without implying an allocator object: the target references only malloc/free.
+static inline void *AllocateAnmArray(i32 bytes)
 {
-    u32 id;
-    f32 x;
-    f32 y;
-    f32 width;
-    f32 height;
-};
+    return malloc(bytes);
+}
 
-class AnmPreloadMemoryView
+static inline void FreeAnmBuffer(void *buffer)
 {
-  public:
-    void *Alloc(i32 size)
-    {
-        return malloc(size);
-    }
+    free(buffer);
+}
 
-    void Free(void *ptr)
-    {
-        free(ptr);
-    }
-};
-
-extern AnmPreloadMemoryView g_AnmPreloadMemory;
 const D3DFORMAT g_TextureFormatD3D8Mapping[6] = {
     D3DFMT_UNKNOWN, D3DFMT_A8R8G8B8, D3DFMT_A1R5G5B5,
     D3DFMT_R5G6B5, D3DFMT_R8G8B8, D3DFMT_A4R4G4B4};
 const u32 g_TextureFormatBytesPerPixel[6] = {4, 4, 2, 2, 3, 2};
 
 #if !defined(DIFFBUILD) && !defined(TH095_MATCH_EXACT)
-// Runnable builds use Supervisor critical section 6 as the startup-worker
-// serialization domain.  A Wine/GDB trace caught StartupThread and the main
-// thread entering PostloadAnmEntry for the same ascii.anm slot and entry: the
-// synchronous LoadAnm loop publishes postloadEntryNumber, which is also
-// the main thread's asynchronous ServicePreloadedAnims work signal.  The two
-// consumers then created and alpha-processed the same texture concurrently;
-// one reached SetPriority after the other had replaced/released its texture.
-//
-// The original function bodies remain untouched in DIFFBUILD and
-// TH095_MATCH_EXACT.  Production reuses critical section 6 because it already
-// owns replay/startup-worker launch and close.  Only postload consumption is
-// serialized: PreloadAnm's worker wait is deliberately outside this lock, or
-// it would deadlock while waiting for the main thread to service its entry.
+// RT-007: LoadAnm and ServicePreloadedAnims can both postload the same
+// entry. Serialize the consumers with Supervisor lock 6. PreloadAnm's wait
+// must remain outside this lock so the main thread can complete the entry.
 static __forceinline void EnterAnmPostloadCriticalSection()
 {
-    g_Supervisor.EnterCriticalSectionWrapper(6);
+    g_Supervisor.EnterCriticalSectionWrapper(SUPERVISOR_LOCK_RESOURCE_WORKER);
 }
 
 static __forceinline void LeaveAnmPostloadCriticalSection()
 {
-    g_Supervisor.LeaveCriticalSectionWrapper(6);
+    g_Supervisor.LeaveCriticalSectionWrapper(SUPERVISOR_LOCK_RESOURCE_WORKER);
 }
-#endif
 
+// PostloadAnmEntry can return NULL if texture creation fails.
+#define ANM_POSTLOAD_PENDING(anm) ((anm) != NULL && (anm)->postloadEntryNumber != 0)
+#else
+// Retail neither locks the consumers nor rechecks the pointer in this loop.
+static __forceinline void EnterAnmPostloadCriticalSection() {}
+static __forceinline void LeaveAnmPostloadCriticalSection() {}
+#define ANM_POSTLOAD_PENDING(anm) ((anm)->postloadEntryNumber != 0)
+#endif
 // FUNCTION: TH095 0x00442E10.
 i32 AnmManager::CreateTextureFromFile(
-    AnmTextureEntryView *entry, i32 format, i32 colorKey)
+    AnmTextureEntry *entry, i32 format, i32 colorKey)
 {
     format = GetAnmFormat(format);
     if (D3DXCreateTextureFromFileInMemoryEx(
-            g_Supervisor.d3dDevice, entry->rawData, entry->size, 0, 0, 0, 0,
+            g_Supervisor.d3dDevice, entry->rawData, entry->sourceByteCount,
+            0, 0, 0, 0,
             g_TextureFormatD3D8Mapping[format], D3DPOOL_MANAGED,
             D3DX_FILTER_LINEAR, static_cast<DWORD>(-1), colorKey, NULL, NULL,
             &entry->texture) != D3D_OK)
@@ -81,15 +72,15 @@ i32 AnmManager::CreateTextureFromFile(
 
 // FUNCTION: TH095 0x00442E90.
 i32 AnmManager::CreateTextureFromAnm(
-    AnmTextureEntryView *entry, void *textureData, i32 format)
+    AnmTextureEntry *entry, void *textureData, i32 format)
 {
     IDirect3DSurface8 *textureSurfaceLevel;
     RECT sourceRect;
-    AnmTextureHeaderView *header;
+    AnmTextureHeader *header;
 
     textureSurfaceLevel = NULL;
     format = GetAnmFormat(format);
-    header = reinterpret_cast<AnmTextureHeaderView *>(textureData);
+    header = reinterpret_cast<AnmTextureHeader *>(textureData);
     sourceRect.left = 0;
     sourceRect.top = 0;
     sourceRect.right = header->width;
@@ -106,7 +97,7 @@ i32 AnmManager::CreateTextureFromAnm(
     entry->texture->GetSurfaceLevel(0, &textureSurfaceLevel);
     D3DXLoadSurfaceFromMemory(
         textureSurfaceLevel, NULL, NULL,
-        reinterpret_cast<u8 *>(textureData) + sizeof(AnmTextureHeaderView),
+        reinterpret_cast<u8 *>(textureData) + sizeof(AnmTextureHeader),
         g_TextureFormatD3D8Mapping[header->format],
         g_TextureFormatBytesPerPixel[header->format] * header->width, NULL,
         &sourceRect, D3DX_FILTER_NONE, 0);
@@ -130,7 +121,7 @@ error:
 
 // FUNCTION: TH095 0x00442FC0.
 i32 AnmManager::CreateEmptyTexture(
-    AnmTextureEntryView *entry, i32 width, i32 height, i32 format)
+    AnmTextureEntry *entry, i32 width, i32 height, i32 format)
 {
     D3DXCreateTexture(
         g_Supervisor.d3dDevice, width, height, 1, 0,
@@ -144,26 +135,19 @@ AnmLoaded *AnmManager::LoadAnm(i32 anmIdx, const char *filename)
 {
     utils::DebugPrint("::loadAnim : %s\n", filename);
     AnmLoaded *anm = this->ReadAnmEntries(anmIdx, filename);
-#if !defined(DIFFBUILD) && !defined(TH095_MATCH_EXACT)
     EnterAnmPostloadCriticalSection();
-#endif
     if (anm != NULL)
     {
         anm->postloadEntryNumber = 1;
-#if defined(DIFFBUILD) || defined(TH095_MATCH_EXACT)
-        while (anm->postloadEntryNumber != 0)
-#else
-        while (anm != NULL && anm->postloadEntryNumber != 0)
-#endif
+        while (ANM_POSTLOAD_PENDING(anm))
         {
             anm = this->PostloadAnmEntry(anm);
         }
     }
-#if !defined(DIFFBUILD) && !defined(TH095_MATCH_EXACT)
     LeaveAnmPostloadCriticalSection();
-#endif
     return anm;
 }
+#undef ANM_POSTLOAD_PENDING
 
 // FUNCTION: TH095 0x00443070.
 AnmLoaded *AnmManager::ReadAnmEntries(
@@ -172,10 +156,10 @@ AnmLoaded *AnmManager::ReadAnmEntries(
     struct ReadAnmState
     {
         i32 stopRequested;
-        AnmRawEntryView *currentEntry;
+        AnmFileEntryV4 *currentEntry;
         i32 totalScripts;
         i32 result;
-        AnmRawEntryView *entry;
+        AnmFileEntryV4 *entry;
         AnmPreloadSlot *slot;
         i32 totalEntries;
         i32 totalSprites;
@@ -204,8 +188,8 @@ AnmLoaded *AnmManager::ReadAnmEntries(
         }
     }
 
-    state.entry = reinterpret_cast<AnmRawEntryView *>(
-        FileSystem::OpenFile(const_cast<char *>(filename), NULL, FALSE));
+    state.entry = reinterpret_cast<AnmFileEntryV4 *>(
+        FileSystem::OpenFile(const_cast<char *>(filename), NULL, FileSystem::FILE_OPEN_ARCHIVE_ENTRY));
     state.totalEntries = 0;
     state.totalScripts = 0;
     state.totalSprites = 0;
@@ -225,22 +209,20 @@ AnmLoaded *AnmManager::ReadAnmEntries(
         state.totalSprites += state.currentEntry->numSprites;
         if (state.currentEntry->nextOffset == 0)
             break;
-        state.currentEntry = reinterpret_cast<AnmRawEntryView *>(
+        state.currentEntry = reinterpret_cast<AnmFileEntryV4 *>(
             reinterpret_cast<u8 *>(state.currentEntry) +
             state.currentEntry->nextOffset);
     }
 
     state.slot->loaded.totalEntries = state.totalEntries;
-    state.slot->loaded.textures = reinterpret_cast<AnmTextureEntryView *>(
-        malloc(state.totalEntries * sizeof(AnmTextureEntryView)));
+    state.slot->loaded.textures = reinterpret_cast<AnmTextureEntry *>(
+        malloc(state.totalEntries * sizeof(AnmTextureEntry)));
     memset(state.slot->loaded.textures, 0,
-           state.totalEntries * sizeof(AnmTextureEntryView));
+           state.totalEntries * sizeof(AnmTextureEntry));
     state.slot->loaded.sprites = reinterpret_cast<AnmLoadedSprite *>(
-        g_AnmPreloadMemory.Alloc(
-            state.totalSprites * sizeof(AnmLoadedSprite)));
+        AllocateAnmArray(state.totalSprites * sizeof(AnmLoadedSprite)));
     state.slot->loaded.scripts = reinterpret_cast<AnmRawInstr **>(
-        g_AnmPreloadMemory.Alloc(
-            state.totalScripts * sizeof(AnmRawInstr *)));
+        AllocateAnmArray(state.totalScripts * sizeof(AnmRawInstr *)));
 
     state.currentEntry = state.entry;
     state.totalEntries = 0;
@@ -257,7 +239,7 @@ AnmLoaded *AnmManager::ReadAnmEntries(
         state.currentEntryNumber++;
         if (state.currentEntry->nextOffset == 0)
             break;
-        state.currentEntry = reinterpret_cast<AnmRawEntryView *>(
+        state.currentEntry = reinterpret_cast<AnmFileEntryV4 *>(
             reinterpret_cast<u8 *>(state.currentEntry) +
             state.currentEntry->nextOffset);
     }
@@ -297,17 +279,34 @@ AnmLoaded *AnmManager::PreloadAnm(
     return state.finalStopRequested ? NULL : state.anm;
 }
 
+enum
+{
+    ANM_ENTRY_VERSION = 4,
+    ANM_EMPTY_TEXTURE_PREFIX = '@'
+};
+
+// The script directory follows the single-word sprite offsets. Each
+// instruction stream is addressed relative to this entry's header.
+struct AnmV4ScriptDirectoryEntry
+{
+    u32 unconsumedWord;
+    u32 instructionOffset;
+};
+typedef char AnmV4ScriptDirectoryEntryLayout[
+    (sizeof(AnmV4ScriptDirectoryEntry) == 8 &&
+     offsetof(AnmV4ScriptDirectoryEntry, instructionOffset) == 4) ? 1 : -1];
+
 // FUNCTION: TH095 0x004433A0.
 i32 AnmManager::LoadExternalTextureData(
     AnmLoaded *anm, i32 entryNumber, i32 *, i32 *,
-    AnmRawEntryView *rawEntry)
+    AnmFileEntryV4 *rawEntry)
 {
     struct ExternalTextureState
     {
         u8 *fileData;
         i32 fileSize;
         const char *path;
-        AnmRawEntryView *startOfEntry;
+        AnmFileEntryV4 *startOfEntry;
         i32 result;
     } state;
 
@@ -324,7 +323,7 @@ i32 AnmManager::LoadExternalTextureData(
     }
 
     state.startOfEntry = rawEntry;
-    if (state.startOfEntry->version != 4)
+    if (state.startOfEntry->version != ANM_ENTRY_VERSION)
     {
         g_GameErrorContext.Fatal(
             "\x83\x41\x83\x6a\x83\x81\x82\xcc\x83\x6f\x81\x5b\x83\x57"
@@ -338,10 +337,10 @@ i32 AnmManager::LoadExternalTextureData(
         state.path = reinterpret_cast<const char *>(
             reinterpret_cast<u8 *>(state.startOfEntry) +
             state.startOfEntry->nameOffset);
-        if (state.path[0] != '@')
+        if (state.path[0] != ANM_EMPTY_TEXTURE_PREFIX)
         {
             state.fileData = FileSystem::OpenFile(
-                const_cast<char *>(state.path), &state.fileSize, TRUE);
+                const_cast<char *>(state.path), &state.fileSize, FileSystem::FILE_OPEN_DISK_PATH);
             if (state.fileData == NULL)
             {
                 g_GameErrorContext.Fatal(
@@ -354,7 +353,7 @@ i32 AnmManager::LoadExternalTextureData(
                     state.path);
                 return ZUN_ERROR;
             }
-            anm->textures[entryNumber].size =
+            anm->textures[entryNumber].sourceByteCount =
                 state.fileSize;
             anm->textures[entryNumber].rawData =
                 state.fileData;
@@ -367,18 +366,18 @@ i32 AnmManager::LoadExternalTextureData(
 // FUNCTION: TH095 0x004435A0.
 i32 AnmManager::LoadTextureData(
     AnmLoaded *anm, i32 entryNumber, i32 currentSpriteNumber,
-    i32 currentScriptNumber, AnmRawEntryView *rawEntry)
+    i32 currentScriptNumber, AnmFileEntryV4 *rawEntry)
 {
     struct LoadTextureState
     {
         AnmLoadedSprite loadedSprite;
         u32 loadedSpriteAlignment;
-        u32 *currentOffset;
+        const u8 *directoryCursor;
         i32 i;
-        AnmRawSpriteView *rawSprite;
+        const AnmRawSprite *rawSprite;
         const char *path;
         D3DSURFACE_DESC surfaceDesc;
-        AnmRawEntryView *startOfEntry;
+        AnmFileEntryV4 *startOfEntry;
         i32 result;
     } state;
 
@@ -396,7 +395,7 @@ i32 AnmManager::LoadTextureData(
     }
 
     state.startOfEntry = rawEntry;
-    if (state.startOfEntry->version != 4)
+    if (state.startOfEntry->version != ANM_ENTRY_VERSION)
     {
         g_GameErrorContext.Fatal(
             "\x83\x41\x83\x6a\x83\x81\x82\xcc\x83\x6f\x81\x5b\x83\x57"
@@ -410,7 +409,7 @@ i32 AnmManager::LoadTextureData(
         state.path = reinterpret_cast<const char *>(
             reinterpret_cast<u8 *>(state.startOfEntry) + state.startOfEntry->nameOffset);
 
-        if (state.path[0] == '@')
+        if (state.path[0] == ANM_EMPTY_TEXTURE_PREFIX)
         {
             this->CreateEmptyTexture(
                 &anm->textures[entryNumber],
@@ -453,13 +452,13 @@ i32 AnmManager::LoadTextureData(
     anm->textures[entryNumber].texture->GetLevelDesc(
         0, &state.surfaceDesc);
 
-    state.currentOffset = reinterpret_cast<u32 *>(
-        reinterpret_cast<u8 *>(state.startOfEntry) + sizeof(AnmRawEntryView));
+    state.directoryCursor = reinterpret_cast<const u8 *>(state.startOfEntry) + sizeof(AnmFileEntryV4);
     for (state.i = 0; state.i < state.startOfEntry->numSprites;
-         state.i++, state.currentOffset++)
+         state.i++, state.directoryCursor += sizeof(u32))
     {
-        state.rawSprite = reinterpret_cast<AnmRawSpriteView *>(
-            reinterpret_cast<u8 *>(state.startOfEntry) + *state.currentOffset);
+        state.rawSprite = reinterpret_cast<const AnmRawSprite *>(
+            reinterpret_cast<const u8 *>(state.startOfEntry) +
+            *reinterpret_cast<const u32 *>(state.directoryCursor));
 
         state.loadedSprite.anmIdx = anm->anmIdx;
         state.loadedSprite.texture =
@@ -486,10 +485,11 @@ i32 AnmManager::LoadTextureData(
     }
 
     for (state.i = 0; state.i < state.startOfEntry->numScripts;
-         state.i++, state.currentOffset += 2)
+         state.i++, state.directoryCursor += sizeof(AnmV4ScriptDirectoryEntry))
     {
         anm->scripts[currentScriptNumber] = reinterpret_cast<AnmRawInstr *>(
-            reinterpret_cast<u8 *>(state.startOfEntry) + state.currentOffset[1]);
+            reinterpret_cast<u8 *>(state.startOfEntry) +
+            reinterpret_cast<const AnmV4ScriptDirectoryEntry *>(state.directoryCursor)->instructionOffset);
         currentScriptNumber++;
     }
 
@@ -501,10 +501,10 @@ AnmLoaded *AnmManager::PostloadAnmEntry(AnmLoaded *anm)
 {
     struct PostloadState
     {
-        AnmRawEntryView *rawEntry;
+        AnmFileEntryV4 *rawEntry;
         i32 currentNumScripts;
         i32 result;
-        AnmRawEntryView *rawData;
+        AnmFileEntryV4 *rawData;
         i32 entryLoadNumber;
         i32 currentNumSprites;
         i32 currentEntryNumber;
@@ -513,7 +513,7 @@ AnmLoaded *AnmManager::PostloadAnmEntry(AnmLoaded *anm)
     utils::DebugPrint("::postloadAnim : %d, %d\n", anm->anmIdx,
                       anm->postloadEntryNumber);
 
-    state.rawData = reinterpret_cast<AnmRawEntryView *>(anm->rawData);
+    state.rawData = reinterpret_cast<AnmFileEntryV4 *>(anm->rawData);
     state.entryLoadNumber = 0;
     state.currentNumScripts = 0;
     state.currentNumSprites = 0;
@@ -538,7 +538,7 @@ AnmLoaded *AnmManager::PostloadAnmEntry(AnmLoaded *anm)
         if (state.rawEntry->nextOffset == 0)
             break;
 
-        state.rawEntry = reinterpret_cast<AnmRawEntryView *>(
+        state.rawEntry = reinterpret_cast<AnmFileEntryV4 *>(
             reinterpret_cast<u8 *>(state.rawEntry) + state.rawEntry->nextOffset);
         state.entryLoadNumber++;
         if (state.entryLoadNumber == anm->postloadEntryNumber)
@@ -552,15 +552,16 @@ AnmLoaded *AnmManager::PostloadAnmEntry(AnmLoaded *anm)
     return anm;
 }
 
+typedef char AnmResourceSlotCountMatchesStorage[
+    (sizeof(((AnmManager *)0)->slots) / sizeof(AnmPreloadSlot) == ANM_RESOURCE_SLOT_COUNT) ? 1 : -1];
+
 // FUNCTION: TH095 0x004438E0.
 ZunResult AnmManager::ServicePreloadedAnims()
 {
     u32 i;
 
-#if !defined(DIFFBUILD) && !defined(TH095_MATCH_EXACT)
     EnterAnmPostloadCriticalSection();
-#endif
-    for (i = 0; i < 13; i++)
+    for (i = 0; i < ANM_RESOURCE_SLOT_COUNT; i++)
     {
         if (this->slots[i].releasePending != 0)
         {
@@ -570,16 +571,12 @@ ZunResult AnmManager::ServicePreloadedAnims()
         else if (this->slots[i].loaded.postloadEntryNumber != 0 &&
                  this->PostloadAnmEntry(&this->slots[i].loaded) == NULL)
         {
-#if !defined(DIFFBUILD) && !defined(TH095_MATCH_EXACT)
             LeaveAnmPostloadCriticalSection();
-#endif
             return ZUN_ERROR;
         }
     }
 
-#if !defined(DIFFBUILD) && !defined(TH095_MATCH_EXACT)
     LeaveAnmPostloadCriticalSection();
-#endif
     return ZUN_SUCCESS;
 }
 
@@ -599,16 +596,16 @@ void AnmManager::ReleaseAnm(i32 anmIdx)
             this->ReleaseAnmEntry(&this->slots[anmIdx].loaded.textures[i]);
         }
 
-        g_AnmPreloadMemory.Free(this->slots[anmIdx].loaded.textures);
-        g_AnmPreloadMemory.Free(this->slots[anmIdx].loaded.sprites);
-        g_AnmPreloadMemory.Free(this->slots[anmIdx].loaded.scripts);
-        g_AnmPreloadMemory.Free(this->slots[anmIdx].loaded.rawData);
+        FreeAnmBuffer(this->slots[anmIdx].loaded.textures);
+        FreeAnmBuffer(this->slots[anmIdx].loaded.sprites);
+        FreeAnmBuffer(this->slots[anmIdx].loaded.scripts);
+        FreeAnmBuffer(this->slots[anmIdx].loaded.rawData);
         memset(&this->slots[anmIdx], 0, sizeof(AnmPreloadSlot));
     }
 }
 
 // FUNCTION: TH095 0x00443AC0.
-void AnmManager::ReleaseAnmEntry(AnmTextureEntryView *entry)
+void AnmManager::ReleaseAnmEntry(AnmTextureEntry *entry)
 {
     if (entry->texture != NULL)
     {
@@ -617,7 +614,7 @@ void AnmManager::ReleaseAnmEntry(AnmTextureEntryView *entry)
     }
     if (entry->rawData != NULL)
     {
-        g_AnmPreloadMemory.Free(entry->rawData);
+        FreeAnmBuffer(entry->rawData);
     }
 }
 

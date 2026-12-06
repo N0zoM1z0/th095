@@ -137,9 +137,10 @@ the listed source.
 | Behavior, lifetime, persistence, callback, or rendering interpretation | Compare every touched target function. | Smallest relevant runtime/state-transition check when available. |
 | Compiler-shape exception | Minimal pinned-VC7.1 oracle and exact comparison. | Keep the semantic body readable and independently compiled. |
 
-The whole-game normal oracle is still weaker than TH08's modern portable
-build: TH095 has pinned-VC7.1 normal compile/link closure but no maintained
-modern game product yet. SEM-327..339 add bounded native x86-64 cursor,
+In addition to the pinned VC7.1 build, the experimental Clang Win32 product
+runs the shared game under Wine. It has passed scoped runtime fixtures and
+[all three archive demos](SEMANTIC_HISTORY.md#clang-win32-full-attract-mode-rotation).
+It still uses the Win32 i386 ABI. SEM-327..339 add bounded native x86-64 cursor,
 pending-texture-data, raw queue, preview-address, and worker-lifecycle oracles
 (`scripts/check-portable-front-end.py`) that compile and execute the actual
 shared declarations and behavior with UBSan. Pending-data tests use real
@@ -231,15 +232,12 @@ synchronization or executes real window/COM enumeration. See
 
 ## Completion and batch records
 
-The primary Supervisor declaration is shared by both Main headers, runtime
-clients and lifecycle through SupervisorRuntime.hpp. Its actual-header Win32 layout oracle
-uses pinned VC7.1 and a bounded Clang type-only path; the existing math branch
-selected for Clang accepts no helper behavior or portable product. Lifecycle's
-partial parent and viewport adapter are retired; the shared fieldless configuration
-construction policy is still required. The actual Win32/Wine lifetime checker
-executes both real embedded workers independently of the native component fixtures.
-Bounded emission projections and native layout work remain open. See
-[the declaration and oracle boundary](SUPERVISOR_DECLARATION.md).
+The shared `Main.hpp`, runtime clients and lifecycle use the one Win32
+`SupervisorRuntime.hpp` declaration. The fieldless configuration construction
+adapter preserves the target's initialization phase. Pinned VC7.1 and a
+Clang type-only probe verify the layout; a Win32/Wine lifetime checker runs
+both real embedded workers. The later Clang Win32 game still uses that
+Win32 Supervisor layout. See [the declaration and oracle boundary](SUPERVISOR_DECLARATION.md).
 
 The gameplay viewport initializer, selector and Apply now share the canonical
 parent/elements and typed scalar shake publication. Its old normal aggregate
@@ -248,11 +246,11 @@ through normal-object comparisons and actual Win32 owner/D3DX execution with
 typed SDK API bindings. This does not accept a graphics driver or native parent;
 see [the ownership and oracle boundary](GAMEPLAY_VIEWPORT.md).
 
-Background camera publication and viewport methods also share that parent and
+Background camera publication and viewport methods share that parent and
 element in both profiles. Independent normal-target comparisons cover both
-changed methods, and actual stage streams feed the canonical fields into D3DX.
-The stage interpreter's normal extent and other selected bodies remain open;
-see [the camera and profile boundary](BACKGROUND_VIEWPORT.md).
+methods and all 5,229 bytes and 117 relocations of the stage interpreter.
+Actual stage streams feed the canonical fields into D3DX. See
+[the camera and stage evidence](BACKGROUND_VIEWPORT.md#actual-normal-win32-oracle).
 
 AnmDrawCore also consumes the canonical active configuration and fixed camera
 in both products. Its eighteen exact/normal comparisons and unchanged normal
@@ -286,6 +284,21 @@ A bounded family is closed only when its representation, consumers,
 transitions, ownership axes, unknowns, and applicable oracles are explicit.
 Repository-wide semantic completion requires all of those closures plus a
 portable compiler/runtime oracle; a zero heuristic debt count is insufficient.
+
+TH08's [authored audit](https://github.com/N0zoM1z0/th08/commit/0ae248c10e02415d351d3f71a7e10123554ee1d7)
+and [protocol closeout](https://github.com/N0zoM1z0/th08/commit/14ac8e72c9e2d8adb3ac94433bf2ba8def40fe36)
+provide the reference: check authored signatures and receivers against COFF,
+then review entire opcode, operand, flag and resource domains, including
+secondary streams and invalid/default paths. TH095's authored names,
+calling conventions and normalized C++ signatures agree with their canonical
+COFF symbols. `WinMain` uses its C-linkage declaration and `_WinMain@16`
+stack-byte decoration instead. The remaining profile
+splits, unresolved protocols, and 32-bit file-table rebases remain separate
+from that result. TH08 also linked a native i386 game and checked its layout.
+TH095 has a playable Clang Win32 link and a separate scratch i386 link with
+private compatibility overlays. The [native rotation](SEMANTIC_HISTORY.md#scratch-native-i386-attract-mode-rotation)
+and [recording](SEMANTIC_HISTORY.md#scratch-native-i386-recording-and-retail-playback)
+probes exercise the latter, but it is not a supported native build.
 
 Append accepted work to `SEMANTIC_HISTORY.md` using:
 

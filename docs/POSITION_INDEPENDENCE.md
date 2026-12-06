@@ -24,24 +24,26 @@ exact units separately.
 
 ## Current Windows i386 link audit
 
-The last full audit was on the SEM-525 normal build. It uses the same 88 game
-objects and 270 archive members in both links. The second link reverses the game objects
-and preserves the library order. The section comparison checks all 919
-game code sections, 843 initialized sections, and the table that
-registers 15 game initializers and the CRT cookie initializer. Its
-11,470 code references and 639 initialized-data references resolve in
-both links.
+The SEM-680 audit uses the same 88 game objects and 270 archive members in
+both links. The second link reverses the game objects and preserves library
+order. The comparison checks all 908 game code sections, 843 initialized
+sections, and the table that registers 15 game initializers and the CRT cookie
+initializer. All 11,405 code references and 639 initialized-data references
+resolve in both links; all 639 initialized-data destinations move.
 
 The archive audit checks 1,649 code and 1,953 initialized sections,
 including 7,748 code and 1,007 initialized-data references. Four D3DX
 vector constructors are superseded by a game COMDAT in both links, and
 both PNG warning symbols lead to the same one-byte return stub. Swapping
-the recovered private D3DX addresses produces 16 mismatches. The 270
-extracted archive members match the previous audit inputs byte for byte.
+the recovered private D3DX addresses produces 16 mismatches. The audit reuses
+the 270 archived COFF members from SEM-525 after checking the current map
+member lists, and regenerates the diagnostic links against the current objects.
 
 All 172 imports retain their DLL and symbol or ordinal, and 127 IAT
-slots move. The game object scan finds six in-range immediates, all
-uses of the mask `0x00400000`.
+slots move. The game object scan finds six in-range immediates, all uses of the
+mask `0x00400000`. The current PE/map pairs are in
+`build/position-independence/bullet-control-word/{regular,reordered}/` and the
+checks are under `.analysis/bullet-control-word/`.
 
 The earlier `d330ef8` layouts completed the three built-in replays in Wine.
 At all 8,127 input indices in each layout, the sampled score, position, RNG and
@@ -350,9 +352,10 @@ fixture checks the idle threshold, input and title-entry resets, and the
 A second demo0 sample compared startup after SEM-376. Retail, regular and
 reordered links first advance the stage timer at replay indices 27, 26 and
 28 respectively. Each advances on the index where the active menu clears,
-then advances once per index through the end of the sample at 100. The
-stage callback at retail 0x00418194 returns early while that menu remains
-active. The gameplay-loading bit was clear throughout the sampled window.
+then advances once per index through the end of the sample at 100.
+`PhotoGameTask::Update` tests the active-menu slot at retail `0x00418194`
+and returns before advancing the timer while the menu remains active. The
+gameplay-loading bit was clear throughout the sampled window.
 The ten gameplay fields still agree at every index. The local recipe and
 traces are `.analysis/pi/demo-startup-menu.py` and
 `build/position-independence/demo-startup-menu-{retail,regular,reordered}/trace.json`.
@@ -383,6 +386,31 @@ and the reversed link, and index 29 in the regular link. It has a few
 isolated one-sample differences in addition to that start phase. The PE/map
 pairs and live traces are under `build/position-independence/loose-replay/`.
 
+### Replay on the current links
+
+Retail and both SEM-680 links played the same scene 3-6 file through the
+Replay Browser in Wine. All 26 gameplay and input fields matched at all
+2,712 indices, including the raw float bits. All three reached 52,930 points
+and six photos, released the playback manager and returned to the browser.
+The separately sampled stage timer first advanced at indices 20, 24 and 19
+in retail, regular and reversed order. Once both timers were running, the
+regular link stayed four ticks behind retail and the reversed link stayed
+one tick ahead.
+
+A first asynchronous sample in the reversed link saw capture counter 2 at
+index 1643, after the score rose to 37,530. The same in-flight state is
+observable inside `PhotoStage::Update`: the score is published before the
+counter is incremented. A repeat on the same reversed PE used a hardware
+execution breakpoint after the calc-chain return to sample finished
+updates, without patching the executable or relaxing the field comparison.
+At index 1643 it read 37,530 and counter 3, matching both other images.
+
+The trace comparison is `.analysis/bullet-control-word/compare-boundary.py`;
+the PE/map pairs and traces are under `build/position-independence/bullet-control-word/`.
+The runs used one draw per three calculations, a 20% quota on one pinned
+CPU, and a 384 MiB memory limit. The replay used the normal VC7.1 Win32
+product; the experimental native runtime has separate evidence.
+
 ### Fresh recording and save
 
 SEM-526 records a new scene 1-1 run through the unmodified retail menus.
@@ -402,11 +430,11 @@ and photo count, and returns to the browser.
 
 ### Shared storage and reset boundaries
 
-The ANM manager slot is the only writable base address with two symbol
-names in the exact relocation ledger. Its comparison-only Scene Select
-name is absent from the normal PE maps. All 360 ANM manager operands in the
-13 affected normal clients follow the one slot in `AnmManager.obj`, from
-`0x004BDFE0` to `0x004F4248` under reversal.
+SEM-526 found that all 360 checked ANM manager operands in the 13 normal
+clients followed the single slot in `AnmManager.obj`. The old comparison-only
+`g_SceneAnmManager` alias is now absent from the exact ledger as well as both
+normal maps. In the current links `g_AnmManager` is at `0x004B9FE0` and
+`0x004F0248`, respectively.
 
 `ReplayManager::Initialize` copies exactly `0xC8` configuration bytes
 between the decoded replay input header at `+0x18` and the active photo task
@@ -423,8 +451,23 @@ linked owners in both layouts.
 The EnemyInf constructor runs at different addresses in the two links.
 It initializes the same `0x26AE30` bytes as retail, preserves canaries on
 both sides of the allocation, and leaves the independently relocated
-effect-manager pointer untouched. See
-`.analysis/pi/result-playback-state/check-enemy-reset.py`.
+effect-manager pointer untouched. Both this fixture and the ten replay
+snapshot cases also pass on the SEM-680 normal links. See
+`.analysis/bullet-control-word/{check-enemy-reset,check-replay-snapshot}.log`.
+
+The scene group table moves from `0x004B5488` to `0x004B5550`. All twelve
+pointers retain their catalog offsets; the 93 records, including paths
+followed to their strings, match retail before runtime initialization. Both
+links also agree with retail on five `mission.msg` publications and six
+save states covering counts, attempts and unlock progression.
+
+A bounded `PhotoGameTask::Update` fixture in the same pair varies the update
+on which the active-menu slot clears. In all three images the loader gate
+sets the FPS-reset flag without advancing the timer, the menu gate publishes
+transition readiness without advancing it, and the timer advances from the
+first ungated update. The fixture substitutes worker shutdown but executes
+the linked timer and gate; it checks 325 steps per image. See
+`.analysis/bullet-control-word/{check-scene-catalog,check-stage-start}.log`.
 
 ## ANM preload and replay startup
 
@@ -446,7 +489,7 @@ timer starts one tick later than retail in all four runs. The two current
 reversed runs use byte-identical executables.
 
 The replay callback runs at priority 7 and the player at priority 11.
-Both check the gameplay-loading bit at `PhotoGameTaskView + 0xFC`. A
+Both check the gameplay-loading bit at `PhotoGameTask + 0xFC`. A
 linked-code fixture clears the bit before, between and after those
 callbacks. When it clears between them, the player updates while the
 replay cursor stays put. Retail and the pre-change and current links

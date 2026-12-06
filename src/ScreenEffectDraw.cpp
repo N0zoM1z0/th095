@@ -67,7 +67,7 @@ void ScreenEffect::DrawSquare(ScreenEffectRect *rect, unsigned int color)
         sizeof(ScreenEffectQuadVertex));
 
     g_AnmManager->InvalidateDrawPath();
-    g_AnmManager->ClearSprite();
+    g_AnmManager->InvalidateSpriteTextureTransform();
     g_AnmManager->ClearTexture();
     g_AnmManager->ClearColorOp();
     g_AnmManager->InvalidateBlendMode();

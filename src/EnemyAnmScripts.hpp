@@ -7,6 +7,16 @@
 namespace th095
 {
 
+// The cached byte records the selected animation direction after mirroring,
+// not the sign of the enemy's world velocity.
+enum EnemyAnmDirection
+{
+    ENEMY_ANM_DIRECTION_IDLE = 0,
+    ENEMY_ANM_DIRECTION_LEFT = 1,
+    ENEMY_ANM_DIRECTION_RIGHT = 2,
+    ENEMY_ANM_DIRECTION_UNSET = 0xff,
+};
+
 struct EnemyAnmScripts
 {
     i16 idleInitial;

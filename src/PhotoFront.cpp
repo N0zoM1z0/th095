@@ -1,4 +1,5 @@
 #include "AnmManager.hpp"
+#include "AnmResourceSlot.hpp"
 #include "ReplayPlayback.hpp"
 #include "SupervisorRuntime.hpp"
 #include "SceneData.hpp"
@@ -13,6 +14,12 @@
 namespace th095
 {
 
+enum PhotoFrontTimerInterrupt
+{
+    PHOTO_FRONT_TIMER_TEN_SECOND_INTERRUPT = 7,
+    PHOTO_FRONT_TIMER_FIVE_SECOND_INTERRUPT = 8,
+};
+
 struct PhotoFrontUpdateLocals
 {
     i32 nextSecond;
@@ -21,11 +28,11 @@ struct PhotoFrontUpdateLocals
     i32 alpha;
 };
 
-PhotoFrontManagerView *g_PhotoFrontManager; // Retail 0x004BDDC4
+PhotoFrontManager *g_PhotoFrontManager; // Retail 0x004BDDC4
 
 i32 LoadPhotoFrontAnm()
 {
-    if (g_AnmManager->PreloadAnm(5, "front.anm") == NULL)
+    if (g_AnmManager->PreloadAnm(ANM_RESOURCE_SLOT_PHOTO_FRONT, "front.anm") == NULL)
     {
         g_GameErrorContext.Log(
             "\x89\xe6\x96\xca\x8d\x5c\x90\xac"
@@ -42,18 +49,18 @@ i32 LoadPhotoFrontAnm()
 
 i32 ReleasePhotoFrontAnm()
 {
-    g_AnmManager->ReleaseAnm(5);
+    g_AnmManager->ReleaseAnm(ANM_RESOURCE_SLOT_PHOTO_FRONT);
     return ZUN_SUCCESS;
 }
 
-PhotoFrontManagerView::PhotoFrontManagerView()
+PhotoFrontManager::PhotoFrontManager()
 {
     utils::DebugPrint("initialize FrontInf\n");
-    memset(this, 0, sizeof(PhotoFrontManagerView));
+    memset(this, 0, sizeof(PhotoFrontManager));
     g_PhotoFrontManager = this;
 }
 
-PhotoFrontManagerView::~PhotoFrontManagerView()
+PhotoFrontManager::~PhotoFrontManager()
 {
     utils::DebugPrint("shitdown FrontInf\n");
     g_Chain.Cut(this->calcChain);
@@ -62,17 +69,17 @@ PhotoFrontManagerView::~PhotoFrontManagerView()
     g_PhotoFrontManager = NULL;
 }
 
-static __forceinline void PhotoFrontInitializeFirstVmPhase(PhotoFrontManagerView *front)
+static __forceinline void PhotoFrontInitializeFirstVmPhase(PhotoFrontManager *front)
 {
     u8 compilerStorage[0x108];
     front->frontAnm->InitializeVm(&front->vms[0], 4);
 }
 
-i32 PhotoFrontManagerView::Initialize()
+i32 PhotoFrontManager::Initialize()
 {
-    PhotoAnmVmId vmIds[4];
+    AnmVmIdStorage vmIds[4];
 
-    this->frontAnm = g_AnmManager->PreloadAnm(5, "front.anm");
+    this->frontAnm = g_AnmManager->PreloadAnm(ANM_RESOURCE_SLOT_PHOTO_FRONT, "front.anm");
     if (this->frontAnm == NULL)
     {
         g_GameErrorContext.Log(
@@ -86,17 +93,17 @@ i32 PhotoFrontManagerView::Initialize()
         return ZUN_ERROR;
     }
 
-    *reinterpret_cast<AnmVmId *>(&vmIds[0]) = this->frontAnm->CreateVm(0, 7);
-    *reinterpret_cast<AnmVmId *>(&vmIds[1]) = this->frontAnm->CreateVm(1, 7);
-    *reinterpret_cast<AnmVmId *>(&vmIds[2]) = this->frontAnm->CreateVm(2, 7);
-    *reinterpret_cast<AnmVmId *>(&vmIds[3]) = this->frontAnm->CreateVm(3, 7);
+    vmIds[0] = this->frontAnm->CreateVm(0, 7);
+    vmIds[1] = this->frontAnm->CreateVm(1, 7);
+    vmIds[2] = this->frontAnm->CreateVm(2, 7);
+    vmIds[3] = this->frontAnm->CreateVm(3, 7);
 
     if (g_Supervisor.flags.resultRestartActive != 0)
     {
-        reinterpret_cast<AnmVmId *>(&vmIds[0])->SetInterrupt(2);
-        reinterpret_cast<AnmVmId *>(&vmIds[1])->SetInterrupt(2);
-        reinterpret_cast<AnmVmId *>(&vmIds[2])->SetInterrupt(2);
-        reinterpret_cast<AnmVmId *>(&vmIds[3])->SetInterrupt(2);
+        vmIds[0].SetInterrupt(2);
+        vmIds[1].SetInterrupt(2);
+        vmIds[2].SetInterrupt(2);
+        vmIds[3].SetInterrupt(2);
     }
     else
     {
@@ -118,50 +125,43 @@ i32 PhotoFrontManagerView::Initialize()
     return ZUN_SUCCESS;
 }
 
-PhotoFrontManagerView *PhotoFrontManagerView::Create()
+PhotoFrontManager *PhotoFrontManager::Create()
 {
     struct
     {
-        PhotoFrontManagerView *front;
+        PhotoFrontManager *front;
         ChainElem *elem;
     } locals;
 
-#define front locals.front
-#define elem locals.elem
-
-    front = new PhotoFrontManagerView();
-    if (front->Initialize() != ZUN_SUCCESS)
+    locals.front = new PhotoFrontManager();
+    if (locals.front->Initialize() != ZUN_SUCCESS)
     {
         goto failure;
     }
 
-    elem = g_Chain.CreateElem(
-        reinterpret_cast<ChainCallback>(PhotoFrontManagerView::OnUpdate));
-    elem->arg = front;
-    g_Chain.AddToCalcChain(elem, 0x11);
-    front->calcChain = elem;
+    locals.elem = g_Chain.CreateElem(PhotoFrontManager::OnUpdate);
+    locals.elem->arg = locals.front;
+    g_Chain.AddToCalcChain(locals.elem, CHAIN_CALC_PHOTO_FRONT);
+    locals.front->calcChain = locals.elem;
 
-    elem = g_Chain.CreateElem(
-        reinterpret_cast<ChainCallback>(PhotoFrontManagerView::OnDraw));
-    elem->arg = front;
-    g_Chain.AddToDrawChain(elem, 0x14);
-    front->drawChain = elem;
-    return front;
+    locals.elem = g_Chain.CreateElem(PhotoFrontManager::OnDraw);
+    locals.elem->arg = locals.front;
+    g_Chain.AddToDrawChain(locals.elem, CHAIN_DRAW_PHOTO_FRONT);
+    locals.front->drawChain = locals.elem;
+    return locals.front;
 
 failure:
-    if (front != NULL)
+    if (locals.front != NULL)
     {
-        delete front;
-        front = NULL;
+        delete locals.front;
+        locals.front = NULL;
     }
-#undef elem
-#undef front
     return NULL;
 }
 
-void PhotoFrontManagerView::Destroy()
+void PhotoFrontManager::Destroy()
 {
-    PhotoFrontManagerView *front = this;
+    PhotoFrontManager *front = this;
     if (front != NULL)
     {
         delete front;
@@ -169,14 +169,14 @@ void PhotoFrontManagerView::Destroy()
     }
 }
 
-i32 PhotoFrontManagerView::Update()
+ChainCallbackResult PhotoFrontManager::Update()
 {
     PhotoFrontUpdateLocals locals;
 
-    if (g_RuntimeGlobalStateOwner->completion.completionActive != 0)
+    if (g_ActivePhotoGameTask->completion.hudEnabled != 0)
     {
         locals.displayedTime =
-            static_cast<i32>(g_RuntimeGlobalStateOwner->completion.timer) / 60;
+            static_cast<i32>(g_ActivePhotoGameTask->completion.timer) / 60;
         if (locals.displayedTime >= 1000)
         {
             locals.displayedTime = 999;
@@ -196,7 +196,7 @@ i32 PhotoFrontManagerView::Update()
         else
         {
             locals.displayedTime = static_cast<i32>(
-                (static_cast<f32>(g_RuntimeGlobalStateOwner->completion.timer) -
+                (static_cast<f32>(g_ActivePhotoGameTask->completion.timer) -
                  locals.displayedTime * 60.0f) *
                 100.0f / 60.0f);
         }
@@ -212,14 +212,14 @@ i32 PhotoFrontManagerView::Update()
         }
 
         locals.alpha = 0xff;
-        if (g_RuntimePlayerOwner->playerPosition.y < 64.0f)
+        if (g_PhotoPlayer->playerPosition.y < 64.0f)
         {
             locals.alpha = 0x40;
         }
-        else if (g_RuntimePlayerOwner->playerPosition.y < 128.0f)
+        else if (g_PhotoPlayer->playerPosition.y < 128.0f)
         {
             locals.alpha =
-                (static_cast<u32>(g_RuntimePlayerOwner->playerPosition.y - 64.0f) *
+                (static_cast<u32>(g_PhotoPlayer->playerPosition.y - 64.0f) *
                  0xbf >> 6) +
                 0x40;
         }
@@ -234,70 +234,70 @@ i32 PhotoFrontManagerView::Update()
             this->vms[5].color1.a = (u8)locals.alpha;
         }
 
-        if (g_RuntimeGlobalStateOwner->completion.timer > 0)
+        if (g_ActivePhotoGameTask->completion.timer > 0)
         {
             locals.nextSecond =
-                (static_cast<i32>(g_RuntimeGlobalStateOwner->completion.timer) + 1) /
+                (static_cast<i32>(g_ActivePhotoGameTask->completion.timer) + 1) /
                 60;
-            if (static_cast<i32>(g_RuntimeGlobalStateOwner->completion.timer) / 60 <
+            if (static_cast<i32>(g_ActivePhotoGameTask->completion.timer) / 60 <
                     10 &&
                 locals.nextSecond >= 10)
             {
-                this->vms[0].pendingInterrupt = 7;
-                this->vms[1].pendingInterrupt = 7;
-                this->vms[2].pendingInterrupt = 7;
-                this->vms[3].pendingInterrupt = 7;
-                this->vms[4].pendingInterrupt = 7;
-                this->vms[5].pendingInterrupt = 7;
+                this->vms[0].pendingInterrupt = PHOTO_FRONT_TIMER_TEN_SECOND_INTERRUPT;
+                this->vms[1].pendingInterrupt = PHOTO_FRONT_TIMER_TEN_SECOND_INTERRUPT;
+                this->vms[2].pendingInterrupt = PHOTO_FRONT_TIMER_TEN_SECOND_INTERRUPT;
+                this->vms[3].pendingInterrupt = PHOTO_FRONT_TIMER_TEN_SECOND_INTERRUPT;
+                this->vms[4].pendingInterrupt = PHOTO_FRONT_TIMER_TEN_SECOND_INTERRUPT;
+                this->vms[5].pendingInterrupt = PHOTO_FRONT_TIMER_TEN_SECOND_INTERRUPT;
             }
             else if (
-                static_cast<i32>(g_RuntimeGlobalStateOwner->completion.timer) / 60 <
+                static_cast<i32>(g_ActivePhotoGameTask->completion.timer) / 60 <
                     5 &&
                 locals.nextSecond >= 5)
             {
-                this->vms[0].pendingInterrupt = 8;
-                this->vms[1].pendingInterrupt = 8;
-                this->vms[2].pendingInterrupt = 8;
-                this->vms[3].pendingInterrupt = 8;
-                this->vms[4].pendingInterrupt = 8;
-                this->vms[5].pendingInterrupt = 8;
+                this->vms[0].pendingInterrupt = PHOTO_FRONT_TIMER_FIVE_SECOND_INTERRUPT;
+                this->vms[1].pendingInterrupt = PHOTO_FRONT_TIMER_FIVE_SECOND_INTERRUPT;
+                this->vms[2].pendingInterrupt = PHOTO_FRONT_TIMER_FIVE_SECOND_INTERRUPT;
+                this->vms[3].pendingInterrupt = PHOTO_FRONT_TIMER_FIVE_SECOND_INTERRUPT;
+                this->vms[4].pendingInterrupt = PHOTO_FRONT_TIMER_FIVE_SECOND_INTERRUPT;
+                this->vms[5].pendingInterrupt = PHOTO_FRONT_TIMER_FIVE_SECOND_INTERRUPT;
             }
         }
     }
 
-    return 1;
+    return CHAIN_CALLBACK_RESULT_CONTINUE;
 }
 
-i32 PhotoFrontManagerView::Draw()
+ChainCallbackResult PhotoFrontManager::Draw()
 {
     u32 vmIndex;
 
-    if (g_PhotoStageState->firstCaptureFrame == 0)
+    if (g_PhotoStage->firstCaptureFrame == 0)
     {
         for (vmIndex = 0; vmIndex < 6; vmIndex++)
         {
             this->vms[vmIndex].Draw();
         }
     }
-    return 1;
+    return CHAIN_CALLBACK_RESULT_CONTINUE;
 }
 
-i32 __fastcall PhotoFrontManagerView::OnUpdate(PhotoFrontManagerView *front)
+ChainCallbackResult __fastcall PhotoFrontManager::OnUpdate(void *argument)
 {
-    if (g_RuntimeGlobalStateOwner->gameplayLoadActive != 0)
+    if (g_ActivePhotoGameTask->gameplayLoadActive != 0)
     {
-        return 1;
+        return CHAIN_CALLBACK_RESULT_CONTINUE;
     }
-    return front->Update();
+    return static_cast<PhotoFrontManager *>(argument)->Update();
 }
 
-i32 __fastcall PhotoFrontManagerView::OnDraw(PhotoFrontManagerView *front)
+ChainCallbackResult __fastcall PhotoFrontManager::OnDraw(void *argument)
 {
-    if (g_RuntimeGlobalStateOwner->gameplayLoadActive != 0)
+    if (g_ActivePhotoGameTask->gameplayLoadActive != 0)
     {
-        return 1;
+        return CHAIN_CALLBACK_RESULT_CONTINUE;
     }
-    return front->Draw();
+    return static_cast<PhotoFrontManager *>(argument)->Draw();
 }
 
 } // namespace th095

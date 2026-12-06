@@ -1,14 +1,14 @@
 // TH095 target-order high opcode body.  This file is included lexically
-// inside PhotoEnemyEclManagerView::RunEcl so VC7 owns one shared frame and jump table.
-    case 86:
-    case 87:
-    case 88:
-    case 89:
-    case 90:
-    case 91:
-    case 92:
-    case 93:
-    case 94:
+// inside PhotoEclManager::RunEcl so VC7 owns one shared frame and jump table.
+    case ECL_OPCODE_SHOOT_FAN_AIMED:
+    case ECL_OPCODE_SHOOT_FAN:
+    case ECL_OPCODE_SHOOT_CIRCLE_AIMED:
+    case ECL_OPCODE_SHOOT_CIRCLE:
+    case ECL_OPCODE_SHOOT_OFFSET_CIRCLE_AIMED:
+    case ECL_OPCODE_SHOOT_OFFSET_CIRCLE:
+    case ECL_OPCODE_SHOOT_RANDOM_ANGLE:
+    case ECL_OPCODE_SHOOT_RANDOM_SPEED:
+    case ECL_OPCODE_SHOOT_RANDOM:
         if (enemy->life <= 0)
             break;
         if (enemy->control.deferShotInstruction)
@@ -21,7 +21,7 @@
             enemy, reinterpret_cast<EclShotInstruction *>(instruction));
         break;
 
-    case 101:
+    case ECL_OPCODE_SET_BULLET_TRANSFORM:
     {
         PhotoBulletTransformRecord *slot =
             &enemy->bulletSpawnDescriptor.transforms[ECL_READ_INT(0)];
@@ -40,13 +40,13 @@
         break;
     }
 
-    case 95:
+    case ECL_OPCODE_SET_SHOT_INTERVAL:
         enemy->shootIntervalFrames = ECL_READ_INT(0);
         if (enemy->shootIntervalFrames != 0)
             InitializeEclTargetTimer(&enemy->shootIntervalTimer);
         break;
 
-    case 96:
+    case ECL_OPCODE_SET_SHOT_INTERVAL_RANDOM_PHASE:
         enemy->shootIntervalFrames = ECL_READ_INT(0);
         if (enemy->shootIntervalFrames != 0)
             enemy->shootIntervalTimer =
@@ -54,21 +54,22 @@
                     enemy->shootIntervalFrames);
         break;
 
-    case 97:
+    case ECL_OPCODE_ENABLE_SHOT_DEFERRAL:
         enemy->control.deferShotInstruction = 1;
         break;
-    case 98:
+    case ECL_OPCODE_DISABLE_SHOT_DEFERRAL:
         enemy->control.deferShotInstruction = 0;
         break;
 
-    case 99:
+    case ECL_OPCODE_SPAWN_PREPARED_BULLET_PATTERN:
+        // This path uses local position and keeps the prepared descriptor.
         AssignEclShotPosition(enemy->bulletSpawnDescriptor.position,
                               enemy->position + enemy->shootOffset);
         g_PhotoBulletManager->SpawnBulletPattern(
             &enemy->bulletSpawnDescriptor);
         break;
 
-    case 100:
+    case ECL_OPCODE_SET_SHOT_OFFSET_XY:
         enemy->shootOffset.x =
             (instruction->operandFlags & 1U)
                 ? TH095_ECL_RESOLVE_FLOAT(enemy, instruction->operands[0])
@@ -80,7 +81,7 @@
         enemy->shootOffset.z = 0.0f;
         break;
 
-    case 109:
+    case ECL_OPCODE_SET_PHOTO_TARGET_SLOT:
         if (ECL_READ_INT(0) >= 0)
         {
             g_PhotoEnemyManager->photoTargets[ECL_READ_INT(0)] =
@@ -96,33 +97,33 @@
         }
         break;
 
-    case 132:
+    case ECL_OPCODE_SET_ENEMY_DRAW_GROUP:
         enemy->drawGroup =
             static_cast<u8>(ECL_READ_INT(0));
         break;
 
-    case 106:
+    case ECL_OPCODE_PLAY_POSITIONED_SOUND:
         g_SoundPlayer.PlaySoundPositionedByIdx(
             static_cast<SoundIdx>(ECL_READ_INT(0)),
             enemy->position.x);
         break;
 
-    case 112:
+    case ECL_OPCODE_SET_CAPTURE_SUBROUTINE:
         enemy->photoCaptureEclSubroutineId =
             instruction->operands[0].lowWord;
         break;
 
-    case 108:
+    case ECL_OPCODE_SET_SUBROUTINE_SLOT:
         enemy->eclSubroutineIds[ECL_READ_INT(1)] =
             static_cast<i16>(ECL_READ_INT(0));
         break;
 
-    case 107:
+    case ECL_OPCODE_CALL_REGISTERED_SUBROUTINE:
         enemy->pendingEclSubroutineIndex =
             static_cast<i16>(ECL_READ_INT(0));
-        goto enter_subroutine;
+        goto enter_registered_subroutine;
 
-enter_subroutine:
+enter_registered_subroutine:
         enemy->activeEclContext->currentInstr =
             reinterpret_cast<EclRawInstruction *>(
                 reinterpret_cast<u8 *>(instruction) + instruction->nextOffset);
@@ -140,30 +141,31 @@ enter_subroutine:
         enemy->pendingEclSubroutineIndex = -1;
         goto restart_context;
 
-    case 113:
+    case ECL_OPCODE_SET_ALL_LIFE_VALUES:
         enemy->phaseStartingLife =
             enemy->life =
                 enemy->maximumLife =
                     ECL_READ_INT(0);
         break;
 
-    case 114:
+    case ECL_OPCODE_SET_COMPLETION_COUNTDOWN:
     {
-        g_RuntimeGlobalStateOwner->completion.timer =
-            g_RuntimeGlobalStateOwner->completion.completionActive =
+        g_ActivePhotoGameTask->completion.timer =
+            g_ActivePhotoGameTask->completion.hudEnabled =
                 ECL_READ_INT(0);
         break;
     }
 
-    case 115:
+    case ECL_OPCODE_SCHEDULE_CALL_AT_PHOTO_INDEX:
         enemy->eclSchedule.photoIndices[ECL_READ_INT(0)] =
             ECL_READ_INT(1);
         enemy->eclSchedule.calls[ECL_READ_INT(0)].rawValue =
             ECL_READ_INT(2);
         break;
 
-    case 116:
+    case ECL_OPCODE_STORE_PAIR_AND_RESET_ECL_TIMER:
     {
+        // No reader of the two stored words has been established in TH095.
         enemy->pendingCallbackFrame = ECL_READ_INT(0);
         enemy->unknown2ca8 =
             ECL_READ_INT(1);
@@ -171,11 +173,11 @@ enter_subroutine:
         break;
     }
 
-    case 117:
+    case ECL_OPCODE_REPLACE_CHILD_CONTEXT:
     {
         lhsInt = ECL_READ_INT(0);
         if (enemy->childEclBlocks[lhsInt])
-            g_ZunMemory.Free(
+            ZunMemory::Free(
                 enemy->childEclBlocks[lhsInt]);
         enemy->childEclBlocks[lhsInt] = 0;
         if (ECL_READ_INT(1) >= 0)
@@ -200,16 +202,16 @@ enter_subroutine:
         break;
     }
 
-    case 120:
+    case ECL_OPCODE_SET_ENEMY_CONTROL_BIT_23:
         enemy->control.unknown023 =
             instruction->operands[0].lowByte;
         break;
 
-    case 118:
+    case ECL_OPCODE_CALL_EXTENDED_CALLBACK:
         g_EclExtendedCallbacks[ECL_READ_INT(0)](enemy, instruction);
         break;
 
-    case 119:
+    case ECL_OPCODE_SET_PER_FRAME_CALLBACK:
         if (ECL_READ_INT(0) >= 0)
         {
             enemy->activeEclContext->perFrameCallback =
@@ -222,12 +224,12 @@ enter_subroutine:
         }
         break;
 
-    case 121:
+    case ECL_OPCODE_ADD_SCRIPT_TIME:
         AddTimerValue(&enemy->activeEclContext->time,
                       ECL_READ_INT(0));
         break;
 
-    case 83:
+    case ECL_OPCODE_SPAWN_ENEMY_AT_SELF:
         if (enemy->life > 0)
         {
             g_PhotoEnemyManager->SpawnWithContext(
@@ -238,43 +240,43 @@ enter_subroutine:
         }
         break;
 
-    case 84:
+    case ECL_OPCODE_SPAWN_ENEMY_AT_OFFSET:
         if (enemy->life > 0)
         {
-            SpawnPacketSmall packet;
-            PhotoEnemyView *spawned;
+            SpawnAtOffsetOperands packet;
+            PhotoEnemy *spawned;
             {
                 Float3 position;
                 memcpy(&packet, instruction->operands, sizeof(packet));
                 position.x = (instruction->operandFlags & (1U << 1))
-                    ? enemy->ResolveFloat(packet.position.x)
-                    : packet.position.x;
+                    ? enemy->ResolveFloat(packet.offset.x)
+                    : packet.offset.x;
                 position.y = (instruction->operandFlags & (1U << 2))
-                    ? enemy->ResolveFloat(packet.position.y)
-                    : packet.position.y;
+                    ? enemy->ResolveFloat(packet.offset.y)
+                    : packet.offset.y;
                 position.z = (instruction->operandFlags & (1U << 3))
-                    ? enemy->ResolveFloat(packet.position.z)
-                    : packet.position.z;
+                    ? enemy->ResolveFloat(packet.offset.z)
+                    : packet.offset.z;
                 position += enemy->position;
                 spawned =
-                g_PhotoEnemyManager->SpawnWithContext(
-                    packet.eclSubroutineId, &position, 10, 0, 0,
-                    &enemy->activeEclContext->scriptState);
+                    g_PhotoEnemyManager->SpawnWithContext(
+                        packet.subroutineId, &position, 10, 0, 0,
+                        &enemy->activeEclContext->scriptState);
             }
             (void)spawned;
         }
         break;
 
-    case 85:
-        PhotoEnemyManagerView::ResetNonPhotoTargets(g_PhotoEnemyManager);
+    case ECL_OPCODE_RESET_NON_PHOTO_TARGETS:
+        PhotoEnemyManager::ResetNonPhotoTargets(g_PhotoEnemyManager);
         break;
 
-    case 124:
+    case ECL_OPCODE_QUEUE_ENEMY_VM_INTERRUPT:
         enemy->vm.pendingInterrupt =
             static_cast<i16>(ECL_READ_INT(0));
         break;
 
-    case 103:
+    case ECL_OPCODE_SET_BULLET_PATTERN_SOUNDS:
         if (ECL_READ_INT(0) >= 0)
         {
             enemy->bulletSpawnDescriptor.spawnSound = ECL_READ_INT(0);
@@ -290,12 +292,12 @@ enter_subroutine:
             ECL_READ_INT(1);
         break;
 
-    case 126:
+    case ECL_OPCODE_SET_CALL_STACK_SUPPRESSION:
         enemy->control.suppressEclCallStack =
             instruction->operands[0].lowByte;
         break;
 
-    case 128:
+    case ECL_OPCODE_COPY_CAPTURE_ID_AND_RESET_ECL_TIMER:
     {
         enemy->unknown2ca8 =
             enemy->photoCaptureEclSubroutineId;
@@ -303,13 +305,13 @@ enter_subroutine:
         break;
     }
 
-    case 130:
+    case ECL_OPCODE_SET_DRAW_GROUP_2_AND_CONTROL_BIT_7:
         enemy->control.unknown007 =
             instruction->operands[0].lowByte;
         enemy->drawGroup = 2;
         break;
 
-    case 131:
+    case ECL_OPCODE_CONFIGURE_ENEMY_TRAIL:
     {
         enemy->trailConfig.flags =
             static_cast<u8>(ECL_RAW_INT(0));
@@ -331,21 +333,21 @@ enter_subroutine:
         break;
     }
 
-    case 133:
+    case ECL_OPCODE_SET_ENEMY_TIMER_4CAC:
     {
         enemy->timer4cac =
             ECL_READ_INT(0);
         break;
     }
 
-    case 135:
+    case ECL_OPCODE_SET_ENEMY_VM_ROTATION_Z:
         enemy->vm.rotation.z =
             (instruction->operandFlags & 1U)
                 ? TH095_ECL_RESOLVE_FLOAT(enemy, instruction->operands[0])
                 : instruction->operands[0].asFloat;
         break;
 
-    case 136:
+    case ECL_OPCODE_POLAR_TO_CARTESIAN_Y_THEN_X:
         *ECL_WRITE_FLOAT(1) =
             sinf(ECL_READ_FLOAT_BITS(2)) *
                 ECL_READ_FLOAT_BITS(3);
@@ -354,8 +356,8 @@ enter_subroutine:
                 ECL_READ_FLOAT_BITS(3);
         break;
 
-    case 137:
-        if (((g_RuntimePlayerOwner->playerPosition.x <
+    case ECL_OPCODE_RANDOM_ANGLE_BY_HORIZONTAL_REGION:
+        if (((g_PhotoPlayer->playerPosition.x <
               enemy->position.x) &&
              (enemy->position.x > 96.0f)) ||
             (enemy->position.x > 288.0f))
@@ -373,38 +375,38 @@ enter_subroutine:
         }
         break;
 
-    case 138:
+    case ECL_OPCODE_SET_ENEMY_CONTROL_BIT_28:
         enemy->control.unknown028 =
             ECL_READ_INT(0);
         break;
 
-    case 82:
+    case ECL_OPCODE_SET_MINIMUM_SHOT_DISTANCE:
         enemy->minimumPlayerDistanceSquared =
             ECL_READ_FLOAT_BITS(0);
         enemy->minimumPlayerDistanceSquared *=
             enemy->minimumPlayerDistanceSquared;
         break;
 
-    case 139:
+    case ECL_OPCODE_SET_PHASE_STARTING_LIFE:
         enemy->phaseStartingLife = ECL_READ_INT(0);
         break;
 
-    case 140:
+    case ECL_OPCODE_SET_SECONDARY_CONTROL_BIT_5:
         enemy->secondaryControl.unknown005 =
             ECL_READ_INT(0);
         break;
 
-    case 141:
+    case ECL_OPCODE_SET_PHOTO_LIMIT:
         AssignPhotoCameraLimit(
-            &g_RuntimePlayerOwner->camera,
+            &g_PhotoPlayer->camera,
             ECL_READ_INT(0));
         break;
 
-    case 142:
-        g_RuntimeGlobalStateOwner->playerDeathTransitionComplete = 1;
+    case ECL_OPCODE_SIGNAL_PLAYER_DEATH_TRANSITION_COMPLETE:
+        g_ActivePhotoGameTask->playerDeathTransitionComplete = 1;
         break;
 
-    case 143:
+    case ECL_OPCODE_SET_PHOTO_MARKER_PULSE:
     {
         enemy->secondaryControl.showPhotoMarker =
             ECL_READ_INT(0);
@@ -413,56 +415,54 @@ enter_subroutine:
         break;
     }
 
-    case 102:
+    case ECL_OPCODE_DESPAWN_BULLETS_AND_LASERS:
         g_PhotoBulletManager->DespawnAllBullets();
-        PhotoEffectManagerView::DrawSecondary(g_PhotoEffectManager);
+        PhotoEffectManager::DespawnAllLasers(g_PhotoEffectManager);
         break;
 
-    case 104:
+    case ECL_OPCODE_BEGIN_PHOTO_CARD_SESSION:
     {
         if (g_PhotoEnemyManager->eclPhotoCardSession)
             g_PhotoEnemyManager->eclPhotoCardSession->Destroy();
-        g_PhotoEnemyManager->eclPhotoCardSession = PhotoCardInfoView::Create(
+        g_PhotoEnemyManager->eclPhotoCardSession = PhotoCardInfo::Create(
             reinterpret_cast<char *>(instruction->operands));
         if (!g_PhotoEnemyManager->eclPhotoCardSession)
             return ZUN_ERROR;
         g_Background->StartSpellBackground();
-        g_SoundPlayer.PlaySoundByIdx(static_cast<SoundIdx>(0xe), 0);
+        g_SoundPlayer.PlaySoundByIdx(SOUND_PHOTO_CARD_START, 0);
 
         enemy->attachedVmId =
-            TH095_ECL_ANM_SPAWN_WORLD(
-                g_PhotoBulletManager->bulletAnm, 0xd2,
+            g_PhotoBulletManager->bulletAnm->CreateVmAtWorld(0xd2,
                 &enemy->position);
-        TH095_ECL_ANM_GET_VM(
-            enemy->attachedVmId.value)
-            ->counterVar0 = Th095PreserveI32(g_RuntimeGlobalStateOwner->completion.timer.current);
+        g_AnmManager->GetVm(
+            enemy->attachedVmId)
+            ->counterVar0 = Th095PreserveI32(g_ActivePhotoGameTask->completion.timer.current);
         break;
     }
 
-    case 105:
+    case ECL_OPCODE_FINISH_PHOTO_CARD_SESSION:
     {
         if (g_PhotoEnemyManager->eclPhotoCardSession)
         {
-            g_PhotoEnemyManager->eclPhotoCardSession->Show();
+            g_PhotoEnemyManager->eclPhotoCardSession->BeginFinishing();
             g_PhotoEnemyManager->eclPhotoCardSession = 0;
             g_Background->StopSpellBackground();
-            TH095_ECL_ANM_MARK_DELETE(
-                enemy->attachedVmId.value);
+            g_AnmManager->MarkVmForDeletion(
+                enemy->attachedVmId);
             enemy->attachedVmId.value =
                 Th095PreserveI32(0);
         }
         break;
     }
 
-    case 144:
+    case ECL_OPCODE_SPAWN_PHOTO_PULSE:
     {
         enemy->photoPulseTimer =
             ECL_READ_INT(0);
         enemy->photoPulseDurationTimer =
             ECL_READ_INT(0);
         enemy->photoPulseVmId =
-            TH095_ECL_ANM_SPAWN_WORLD(
-                g_PhotoBulletManager->bulletAnm, 0x125,
+            g_PhotoBulletManager->bulletAnm->CreateVmAtWorld(0x125,
                 &enemy->position);
         g_SoundPlayer.PlaySoundByIdx(SOUND_PHOTO_PULSE, 0);
         break;

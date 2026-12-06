@@ -1,4 +1,5 @@
 #include "ReplayManager.hpp"
+#include "FileOpenSource.hpp"
 #include "FrontEndLocalTime.hpp"
 #include "PhotoGameTask.hpp"
 #include "AsciiManager.hpp"
@@ -10,6 +11,7 @@
 #include "Rng.hpp"
 #include "SceneData.hpp"
 #include "SupervisorRuntime.hpp"
+#include "ZunColor.hpp"
 #include "ZunMath.hpp"
 
 #include <stdlib.h>
@@ -33,16 +35,29 @@ void *Read(u32 size);
 
 u8 *__fastcall CompressData(u8 *input, i32 inputSize, i32 *outputSize);
 
-struct ReplayUserDataHeader
+// The replay writer wraps the LZSS payload with the inner transform first;
+// the loader removes the outer transform first. Neither pass covers the header.
+enum
 {
-    u32 magic;
-    i32 size;
-    u8 type;
-    u8 padding[3];
+    REPLAY_PAYLOAD_INNER_XOR_INITIAL = 0x3d,
+    REPLAY_PAYLOAD_INNER_XOR_STEP = 0x7a,
+    REPLAY_PAYLOAD_INNER_CHUNK_SIZE = 0x80,
+    REPLAY_PAYLOAD_OUTER_XOR_INITIAL = 0xaa,
+    REPLAY_PAYLOAD_OUTER_XOR_STEP = 0xe1,
+    REPLAY_PAYLOAD_OUTER_CHUNK_SIZE = 0x400
 };
 
-typedef char ReplayUserDataHeaderSizeIs0C[
-    (sizeof(ReplayUserDataHeader) == 0x0c) ? 1 : -1];
+enum
+{
+    REPLAY_RECORDING_FPS_ALLOCATION_SIZE = 0x11940,
+    REPLAY_FPS_SAMPLE_INTERVAL = 30,
+    REPLAY_FPS_SAMPLE_MAX = 0xff,
+    REPLAY_FPS_DISPLAY_LOW_CUTOFF = 30,
+    REPLAY_FPS_DISPLAY_NORMAL_CUTOFF = 50
+};
+
+static const D3DCOLOR REPLAY_FPS_DISPLAY_LOW_COLOR = 0xff5050ff;
+static const D3DCOLOR REPLAY_FPS_DISPLAY_MID_COLOR = 0xffa0a0ff;
 
 struct ReplayInitializeScratch
 {
@@ -99,29 +114,29 @@ ZunResult ReplayManager::Initialize(i32 mode, char *path)
         this->ownedFileHeader = (ReplayFileHeader *)malloc(scratch.headerSize);
         scratch.inputSize = REPLAY_RECORDING_INPUT_ALLOCATION_SIZE;
         this->ownedInputData = (ReplayInputData *)malloc(scratch.inputSize);
-        scratch.fpsSize = 0x11940;
+        scratch.fpsSize = REPLAY_RECORDING_FPS_ALLOCATION_SIZE;
         this->fpsStreamBase = (u8 *)malloc(scratch.fpsSize);
 
         memset(this->ownedFileHeader, 0, sizeof(ReplayFileHeader));
         memset(this->ownedInputData, 0, REPLAY_RECORDING_INPUT_ALLOCATION_SIZE);
-        memset(this->fpsStreamBase, 0, 0x11940);
+        memset(this->fpsStreamBase, 0, REPLAY_RECORDING_FPS_ALLOCATION_SIZE);
 
-        this->ownedFileHeader->magic = 0x72353974;
-        this->ownedFileHeader->version = 1;
-        this->ownedFileHeader->gameVersion = 0x102;
+        this->ownedFileHeader->magic = REPLAY_FILE_MAGIC;
+        this->ownedFileHeader->version = REPLAY_FILE_FORMAT_VERSION;
+        this->ownedFileHeader->gameVersion = REPLAY_FILE_GAME_VERSION_102A;
 
         this->activeInputData = this->ownedInputData;
-        this->inputCursor =
-            (u8 *)this->activeInputData + sizeof(ReplayInputData);
+        this->inputCursor = reinterpret_cast<ReplayInputFrame *>(
+            this->activeInputData + 1);
         this->fpsCursor = this->fpsStreamBase;
 
-        this->activeInputData->playerConfigId = static_cast<u16>(g_SelectedScene->scoreEntryIndex);
-        this->activeInputData->level = static_cast<i8>(g_SelectedScene->group);
-        this->activeInputData->scene =
+        this->activeInputData->scoreEntryIndex = static_cast<u16>(g_SelectedScene->scoreEntryIndex);
+        this->activeInputData->sceneGroup = static_cast<i8>(g_SelectedScene->group);
+        this->activeInputData->sceneIndex =
             static_cast<i8>(g_SelectedScene->scene);
-        memcpy(this->activeInputData->globalStateSnapshot,
-               &g_RuntimeGlobalStateOwner->runtimeConfig,
-               sizeof(this->activeInputData->globalStateSnapshot));
+        memcpy(&this->activeInputData->recordedConfiguration,
+               &g_ActivePhotoGameTask->runtimeConfig,
+               sizeof(this->activeInputData->recordedConfiguration));
         this->activeInputData->rngSeed = g_Rng.seed;
     }
     else if (this->mode == REPLAY_MANAGER_PLAYBACK)
@@ -133,17 +148,17 @@ ZunResult ReplayManager::Initialize(i32 mode, char *path)
         }
 
         this->activeInputData = this->ownedInputData;
-        this->inputCursor =
-            (u8 *)this->activeInputData + sizeof(ReplayInputData);
+        this->inputCursor = reinterpret_cast<ReplayInputFrame *>(
+            this->activeInputData + 1);
         this->fpsCursor = this->fpsStreamBase;
         scratch.rngSeed = this->activeInputData->rngSeed;
         g_Rng.seed = scratch.rngSeed;
         g_SelectedScene =
-            g_SceneGroups[this->activeInputData->level] +
-            this->activeInputData->scene;
-        memcpy(&g_RuntimeGlobalStateOwner->runtimeConfig,
-               this->activeInputData->globalStateSnapshot,
-               sizeof(this->activeInputData->globalStateSnapshot));
+            g_SceneGroups[this->activeInputData->sceneGroup] +
+            this->activeInputData->sceneIndex;
+        memcpy(&g_ActivePhotoGameTask->runtimeConfig,
+               &this->activeInputData->recordedConfiguration,
+               sizeof(this->activeInputData->recordedConfiguration));
     }
     else if (this->mode == REPLAY_MANAGER_LOAD_ONLY)
     {
@@ -183,18 +198,18 @@ ZunResult ReplayManager::LoadReplay(char *path)
     else
     {
         this->ownedFileHeader = (ReplayFileHeader *)FileSystem::OpenFile(
-            path, &locals.fileSize, FALSE);
+            path, &locals.fileSize, FileSystem::FILE_OPEN_ARCHIVE_ENTRY);
         locals.compressedData = (u8 *)this->ownedFileHeader + sizeof(ReplayFileHeader);
     }
 
     locals.allocationSize = this->ownedFileHeader->decompressedPayloadSize;
     this->ownedInputData = (ReplayInputData *)malloc(locals.allocationSize);
     FileSystem::Decrypt(locals.compressedData, this->ownedFileHeader->compressedPayloadSize,
-                        0xaa, 0xe1, 0x400,
-                        this->ownedFileHeader->compressedPayloadSize);
+                        REPLAY_PAYLOAD_OUTER_XOR_INITIAL, REPLAY_PAYLOAD_OUTER_XOR_STEP,
+                        REPLAY_PAYLOAD_OUTER_CHUNK_SIZE, this->ownedFileHeader->compressedPayloadSize);
     FileSystem::Decrypt(locals.compressedData, this->ownedFileHeader->compressedPayloadSize,
-                        0x3d, 0x7a, 0x80,
-                        this->ownedFileHeader->compressedPayloadSize);
+                        REPLAY_PAYLOAD_INNER_XOR_INITIAL, REPLAY_PAYLOAD_INNER_XOR_STEP,
+                        REPLAY_PAYLOAD_INNER_CHUNK_SIZE, this->ownedFileHeader->compressedPayloadSize);
     DecompressData(locals.compressedData, this->ownedFileHeader->compressedPayloadSize,
                        (u8 *)this->ownedInputData,
                        this->ownedFileHeader->decompressedPayloadSize);
@@ -225,7 +240,8 @@ ZunResult ReplayManager::WriteReplay(char *path, char *replayName)
     }
 
     locals.inputData->inputStreamSize =
-        this->inputCursor - ((u8 *)locals.inputData + sizeof(ReplayInputData));
+        reinterpret_cast<u8 *>(this->inputCursor) -
+        reinterpret_cast<u8 *>(locals.inputData + 1);
     locals.inputData->fpsStreamSize = this->fpsCursor - this->fpsStreamBase;
     locals.inputData->slowRate =
         100.0f - (f32)(g_Supervisor.lagNumerator / g_Supervisor.lagDenominator) * 100.0f;
@@ -250,10 +266,12 @@ ZunResult ReplayManager::WriteReplay(char *path, char *replayName)
         &locals.compressedSize);
     free(locals.uncompressedData);
 
-    FileSystem::Encrypt(locals.compressedData, locals.compressedSize, 0x3d,
-                        0x7a, 0x80, locals.compressedSize);
-    FileSystem::Encrypt(locals.compressedData, locals.compressedSize, 0xaa,
-                        0xe1, 0x400, locals.compressedSize);
+    FileSystem::Encrypt(locals.compressedData, locals.compressedSize,
+                        REPLAY_PAYLOAD_INNER_XOR_INITIAL, REPLAY_PAYLOAD_INNER_XOR_STEP,
+                        REPLAY_PAYLOAD_INNER_CHUNK_SIZE, locals.compressedSize);
+    FileSystem::Encrypt(locals.compressedData, locals.compressedSize,
+                        REPLAY_PAYLOAD_OUTER_XOR_INITIAL, REPLAY_PAYLOAD_OUTER_XOR_STEP,
+                        REPLAY_PAYLOAD_OUTER_CHUNK_SIZE, locals.compressedSize);
 
     this->ownedFileHeader->decompressedPayloadSize =
         sizeof(ReplayInputData) + locals.inputData->inputStreamSize +
@@ -271,8 +289,8 @@ ZunResult ReplayManager::WriteReplay(char *path, char *replayName)
     locals.userData = (u8 *)malloc(userDataAllocationSize);
     memset(locals.userData, 0, 0xffff);
     locals.userDataHeader = (ReplayUserDataHeader *)locals.userData;
-    locals.userDataHeader->magic = 0x52455355;
-    locals.userDataHeader->type = 0;
+    locals.userDataHeader->magic = REPLAY_USER_DATA_MAGIC;
+    locals.userDataHeader->kind = REPLAY_USER_DATA_SUMMARY;
     locals.userDataCursor = (char *)(locals.userDataHeader + 1);
     locals.userDataCursor += sprintf(
         locals.userDataCursor,
@@ -283,7 +301,7 @@ ZunResult ReplayManager::WriteReplay(char *path, char *replayName)
         sprintf(locals.userDataCursor, "Version %s\r\n", "1.02a");
     locals.userDataCursor += sprintf(locals.userDataCursor, "Name %s\r\n",
                                      locals.inputData->replayName);
-    if (locals.inputData->level == 10)
+    if (locals.inputData->sceneGroup == SCENE_EXTRA_GROUP)
     {
         locals.userDataCursor +=
             sprintf(locals.userDataCursor, "Level EX\r\n");
@@ -292,10 +310,10 @@ ZunResult ReplayManager::WriteReplay(char *path, char *replayName)
     {
         locals.userDataCursor += sprintf(locals.userDataCursor,
                                          "Level %d\r\n",
-                                         locals.inputData->level + 1);
+                                         locals.inputData->sceneGroup + 1);
     }
     locals.userDataCursor += sprintf(locals.userDataCursor, "Scene %d\r\n",
-                                     locals.inputData->scene + 1);
+                                     locals.inputData->sceneIndex + 1);
     locals.localTime = LocalTimeFromStoredTimestamp(&locals.inputData->timestamp);
     locals.userDataCursor += sprintf(
         locals.userDataCursor, "Date %.2d/%.2d/%.2d %.2d:%.2d\r\n",
@@ -313,15 +331,15 @@ ZunResult ReplayManager::WriteReplay(char *path, char *replayName)
         locals.userDataCursor +=
             4 - (locals.userDataCursor - (char *)locals.userData) % 4;
     }
-    locals.userDataHeader->size =
+    locals.userDataHeader->chunkSize =
         locals.userDataCursor - (char *)locals.userData;
     FileSystem::WriteToOpenFile(locals.userData,
                       locals.userDataCursor - (char *)locals.userData);
 
     memset(locals.userData, 0, 0xffff);
     locals.userDataHeader = (ReplayUserDataHeader *)locals.userData;
-    locals.userDataHeader->magic = 0x52455355;
-    locals.userDataHeader->type = 1;
+    locals.userDataHeader->magic = REPLAY_USER_DATA_MAGIC;
+    locals.userDataHeader->kind = REPLAY_USER_DATA_COMMENT;
     locals.userDataCursor = (char *)(locals.userDataHeader + 1);
     locals.userDataCursor += sprintf(
         locals.userDataCursor,
@@ -333,7 +351,7 @@ ZunResult ReplayManager::WriteReplay(char *path, char *replayName)
         locals.userDataCursor +=
             4 - (locals.userDataCursor - (char *)locals.userData) % 4;
     }
-    locals.userDataHeader->size =
+    locals.userDataHeader->chunkSize =
         locals.userDataCursor - (char *)locals.userData;
     FileSystem::WriteToOpenFile(locals.userData,
                       locals.userDataCursor - (char *)locals.userData);
@@ -386,14 +404,14 @@ ReplayManager *ReplayManager::Create(i32 mode, char *path)
         goto failure;
     }
 
-    elem = g_Chain.CreateElem((ChainCallback)ReplayManager::OnUpdate);
+    elem = g_Chain.CreateElem(ReplayManager::OnUpdate);
     elem->arg = replayManager;
-    g_Chain.AddToCalcChain(elem, 7);
+    g_Chain.AddToCalcChain(elem, CHAIN_CALC_REPLAY);
     replayManager->calcChain = elem;
 
-    elem = g_Chain.CreateElem((ChainCallback)ReplayManager::OnDraw);
+    elem = g_Chain.CreateElem(ReplayManager::OnDraw);
     elem->arg = replayManager;
-    g_Chain.AddToDrawChain(elem, 3);
+    g_Chain.AddToDrawChain(elem, CHAIN_DRAW_REPLAY);
     replayManager->drawChain = elem;
     return replayManager;
 
@@ -438,14 +456,16 @@ ChainCallbackResult ReplayManager::DrawFps()
     if (this->mode == REPLAY_MANAGER_PLAYBACK)
     {
         g_AsciiManager.SetColor(
-            (f32)this->replayFps < 30.0f
-                ? 0xff5050ff
-                : ((f32)this->replayFps < 50.0f ? 0xffa0a0ff : 0xffffffff));
+            (f32)this->replayFps < REPLAY_FPS_DISPLAY_LOW_CUTOFF
+                ? REPLAY_FPS_DISPLAY_LOW_COLOR
+                : ((f32)this->replayFps < REPLAY_FPS_DISPLAY_NORMAL_CUTOFF
+                       ? REPLAY_FPS_DISPLAY_MID_COLOR
+                       : COLOR_WHITE));
         position.x = 485.0f;
         position.y = 452.0f;
         position.z = 0.0f;
         g_AsciiManager.AddFormatText(&position, "%3d", this->replayFps);
-        g_AsciiManager.SetColor(0xffffffff);
+        g_AsciiManager.SetColor(COLOR_WHITE);
     }
     return CHAIN_CALLBACK_RESULT_CONTINUE;
 }
@@ -459,16 +479,6 @@ struct ReplayFrameScratch
     }
 };
 
-struct ReplayInputFrameView
-{
-    u16 currentInput;
-    u16 pressedInput;
-    u16 releasedInput;
-};
-
-typedef char ReplayInputFrameSizeIs6[
-    (sizeof(ReplayInputFrameView) == 6) ? 1 : -1];
-
 ChainCallbackResult ReplayManager::ProcessFrame()
 {
     ReplayFrameScratch conversionScratch;
@@ -481,24 +491,26 @@ ChainCallbackResult ReplayManager::ProcessFrame()
         g_ControllerInputSlots[0].UpdateReplayHistory();
         g_ControllerInputSlots[0].replayHistory.pressed = g_ControllerInputSlots[0].pressed;
 
-        if ((u32)(this->inputCursor - (u8 *)this->ownedInputData) >=
+        if ((u32)(reinterpret_cast<u8 *>(this->inputCursor) -
+                  reinterpret_cast<u8 *>(this->ownedInputData)) >=
             REPLAY_RECORDING_INPUT_ALLOCATION_SIZE)
         {
             utils::DebugPrint("error : replay byffer over\n");
             return CHAIN_CALLBACK_RESULT_CONTINUE;
         }
 
-        reinterpret_cast<ReplayInputFrameView *>(this->inputCursor)->currentInput =
+        this->inputCursor->currentInput =
             g_ControllerInputSlots[0].replayHistory.current;
-        reinterpret_cast<ReplayInputFrameView *>(this->inputCursor)->pressedInput =
+        this->inputCursor->pressedInput =
             g_ControllerInputSlots[0].replayHistory.pressed;
-        reinterpret_cast<ReplayInputFrameView *>(this->inputCursor)->releasedInput =
+        this->inputCursor->releasedInput =
             g_ControllerInputSlots[0].replayHistory.released;
 
-        if (this->frameCounter % 30 == 0)
+        if (this->frameCounter % REPLAY_FPS_SAMPLE_INTERVAL == 0)
         {
-            *this->fpsCursor = 256.0f <= g_Supervisor.currentFps + 0.5f
-                                   ? 0xff
+            // Round by adding 0.5 before truncation; saturate the upper end.
+            *this->fpsCursor = REPLAY_FPS_SAMPLE_MAX + 1 <= g_Supervisor.currentFps + 0.5f
+                                   ? REPLAY_FPS_SAMPLE_MAX
                                    : (u8)(g_Supervisor.currentFps + 0.5f);
             this->fpsCursor++;
         }
@@ -508,40 +520,40 @@ ChainCallbackResult ReplayManager::ProcessFrame()
         g_ControllerInputSlots[0].replayHistory.previous =
             g_ControllerInputSlots[0].replayHistory.current;
         g_ControllerInputSlots[0].replayHistory.current =
-            reinterpret_cast<ReplayInputFrameView *>(this->inputCursor)->currentInput;
+            this->inputCursor->currentInput;
         g_ControllerInputSlots[0].replayHistory.pressed =
-            reinterpret_cast<ReplayInputFrameView *>(this->inputCursor)->pressedInput;
+            this->inputCursor->pressedInput;
         g_ControllerInputSlots[0].replayHistory.released =
-            reinterpret_cast<ReplayInputFrameView *>(this->inputCursor)->releasedInput;
+            this->inputCursor->releasedInput;
 
-        if (this->frameCounter % 30 == 0)
+        if (this->frameCounter % REPLAY_FPS_SAMPLE_INTERVAL == 0)
         {
             this->replayFps = *this->fpsCursor;
             this->fpsCursor++;
         }
     }
 
-    this->inputCursor += sizeof(ReplayInputFrameView);
+    ++this->inputCursor;
     this->frameCounter++;
     return CHAIN_CALLBACK_RESULT_CONTINUE;
 }
 
-ChainCallbackResult ReplayManager::OnUpdate(ReplayManager *replayManager)
+ChainCallbackResult __fastcall ReplayManager::OnUpdate(void *argument)
 {
-    if (g_RuntimeGlobalStateOwner->gameplayLoadActive)
+    if (g_ActivePhotoGameTask->gameplayLoadActive)
     {
         return CHAIN_CALLBACK_RESULT_CONTINUE;
     }
-    return replayManager->ProcessFrame();
+    return static_cast<ReplayManager *>(argument)->ProcessFrame();
 }
 
-ChainCallbackResult ReplayManager::OnDraw(ReplayManager *replayManager)
+ChainCallbackResult __fastcall ReplayManager::OnDraw(void *argument)
 {
-    if (g_RuntimeGlobalStateOwner->gameplayLoadActive)
+    if (g_ActivePhotoGameTask->gameplayLoadActive)
     {
         return CHAIN_CALLBACK_RESULT_CONTINUE;
     }
-    return replayManager->DrawFps();
+    return static_cast<ReplayManager *>(argument)->DrawFps();
 }
 
 } // namespace th095

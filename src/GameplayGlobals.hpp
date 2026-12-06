@@ -6,13 +6,13 @@
 namespace th095
 {
 
-struct PhotoStageStateView;
-struct PhotoGameUpdateView;
+struct PhotoStage;
+struct PhotoPlayer;
 
 // Each subsystem publishes its active instance in its constructor and clears
 // the pointer during teardown.
-extern PhotoStageStateView *g_PhotoStageState;
-extern PhotoGameUpdateView *g_RuntimePlayerOwner;
+extern PhotoStage *g_PhotoStage;
+extern PhotoPlayer *g_PhotoPlayer;
 
 } // namespace th095
 

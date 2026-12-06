@@ -1,4 +1,5 @@
 #include "AnmManager.hpp"
+#include "AnmWireFormat.hpp"
 #include "diffbuild.hpp"
 
 namespace th095
@@ -218,7 +219,7 @@ void AnmLoaded::SetAndExecuteScript(AnmVm *vm, AnmRawInstr *beginningOfScript)
 #undef timerScratch
 #undef anmManager
 
-i32 AnmManager::ExecuteScript(AnmVm *vm)
+AnmScriptResult __fastcall AnmManager::ExecuteScript(AnmVm *vm)
 {
     f32 interp;
     i32 interpolationIndex;
@@ -227,12 +228,12 @@ i32 AnmManager::ExecuteScript(AnmVm *vm)
 
     if (vm->currentInstruction == NULL)
     {
-        return true;
+        return ANM_SCRIPT_FINISHED;
     }
 
     if (vm->scriptDisabled)
     {
-        return false;
+        return ANM_SCRIPT_INCOMPLETE;
     }
 
     f32 savedGameSpeed = g_AnmGameSpeed;
@@ -268,7 +269,7 @@ i32 AnmManager::ExecuteScript(AnmVm *vm)
         case ANM_OP_STATIC:
             vm->currentInstruction = NULL;
             g_AnmGameSpeed = savedGameSpeed;
-            return true;
+            return ANM_SCRIPT_FINISHED;
         case ANM_OP_UNIT_SPEED:
             vm->useUnitSpeed = GET_INT_VAR(0);
             break;
@@ -622,7 +623,7 @@ i32 AnmManager::ExecuteScript(AnmVm *vm)
         case ANM_OP_NORMALIZE_ANGLE:
             *GET_FLOAT_VAR_PTR(0) = AddNormalizeAngle(GET_FLOAT_VAR(0), 0.0f);
             break;
-        case ANM_OP_FLAG28:
+        case ANM_OP_BYPASS_PHOTO_GAME_SUPPRESSION:
             vm->bypassPhotoGameSuppression = currentInstr->byteArgs[0];
             break;
         case ANM_OP_DRAW_LAYER:
@@ -631,7 +632,7 @@ i32 AnmManager::ExecuteScript(AnmVm *vm)
         case ANM_OP_USE_SECONDARY_COLOR:
             vm->useSecondaryColor = currentInstr->byteArgs[0];
             break;
-        case ANM_OP_FLAG27:
+        case ANM_OP_ROTATE_WITH_BULLET_ANGLE:
             vm->rotateWithBulletAngle = currentInstr->byteArgs[0];
             break;
         case ANM_OP_ALTERNATE_RNG:
@@ -887,7 +888,7 @@ stop:
 
     vm->currentTimeInScript++;
     g_AnmGameSpeed = savedGameSpeed;
-    return false;
+    return ANM_SCRIPT_INCOMPLETE;
 }
 
 void AnmManager::ClearVertexBuffer()
@@ -950,45 +951,45 @@ AnmManager::AnmManager()
     this->captureAnmIdx = -1;
     this->captureSurfaceIdx = -1;
 
-    elem = g_Chain.CreateElem((ChainCallback)AnmManager::OnUpdate);
+    elem = g_Chain.CreateElem(AnmManager::OnUpdate);
     elem->arg = this;
-    g_Chain.AddToCalcChain(elem, 9);
+    g_Chain.AddToCalcChain(elem, CHAIN_CALC_ANM);
 
-    elem = g_Chain.CreateElem((ChainCallback)AnmManager::DrawLayer0);
+    elem = g_Chain.CreateElem(AnmManager::DrawLayer0);
     elem->arg = this;
-    g_Chain.AddToDrawChain(elem, 5);
+    g_Chain.AddToDrawChain(elem, CHAIN_DRAW_ANM_LAYER_0);
 
-    elem = g_Chain.CreateElem((ChainCallback)AnmManager::DrawLayer1);
+    elem = g_Chain.CreateElem(AnmManager::DrawLayer1);
     elem->arg = this;
-    g_Chain.AddToDrawChain(elem, 7);
+    g_Chain.AddToDrawChain(elem, CHAIN_DRAW_ANM_LAYER_1);
 
-    elem = g_Chain.CreateElem((ChainCallback)AnmManager::DrawLayer2);
+    elem = g_Chain.CreateElem(AnmManager::DrawLayer2);
     elem->arg = this;
-    g_Chain.AddToDrawChain(elem, 8);
+    g_Chain.AddToDrawChain(elem, CHAIN_DRAW_ANM_LAYER_2);
 
-    elem = g_Chain.CreateElem((ChainCallback)AnmManager::DrawLayer3);
+    elem = g_Chain.CreateElem(AnmManager::DrawLayer3);
     elem->arg = this;
-    g_Chain.AddToDrawChain(elem, 9);
+    g_Chain.AddToDrawChain(elem, CHAIN_DRAW_ANM_LAYER_3);
 
-    elem = g_Chain.CreateElem((ChainCallback)AnmManager::DrawLayer4);
+    elem = g_Chain.CreateElem(AnmManager::DrawLayer4);
     elem->arg = this;
-    g_Chain.AddToDrawChain(elem, 0xc);
+    g_Chain.AddToDrawChain(elem, CHAIN_DRAW_ANM_LAYER_4);
 
-    elem = g_Chain.CreateElem((ChainCallback)AnmManager::DrawLayer5);
+    elem = g_Chain.CreateElem(AnmManager::DrawLayer5);
     elem->arg = this;
-    g_Chain.AddToDrawChain(elem, 0xf);
+    g_Chain.AddToDrawChain(elem, CHAIN_DRAW_ANM_LAYER_5);
 
-    elem = g_Chain.CreateElem((ChainCallback)AnmManager::DrawLayer6);
+    elem = g_Chain.CreateElem(AnmManager::DrawLayer6);
     elem->arg = this;
-    g_Chain.AddToDrawChain(elem, 0x11);
+    g_Chain.AddToDrawChain(elem, CHAIN_DRAW_ANM_LAYER_6);
 
-    elem = g_Chain.CreateElem((ChainCallback)AnmManager::DrawLayer7);
+    elem = g_Chain.CreateElem(AnmManager::DrawLayer7);
     elem->arg = this;
-    g_Chain.AddToDrawChain(elem, 0x18);
+    g_Chain.AddToDrawChain(elem, CHAIN_DRAW_ANM_LAYER_7);
 
-    elem = g_Chain.CreateElem((ChainCallback)AnmManager::DrawLayer8);
+    elem = g_Chain.CreateElem(AnmManager::DrawLayer8);
     elem->arg = this;
-    g_Chain.AddToDrawChain(elem, 0x19);
+    g_Chain.AddToDrawChain(elem, CHAIN_DRAW_ANM_LAYER_8);
 }
 
 AnmManager::~AnmManager()
@@ -1004,9 +1005,6 @@ AnmManager::~AnmManager()
         node = next;
     }
 }
-
-// PhotoBulletVector has the same three-float layout and shares this x/y writer.
-#pragma comment(linker, "/alternatename:?FromAngleMagnitude@PhotoBulletVector@th095@@QAEXMM@Z=?FromAngleMagnitude@Float3@th095@@QAEXMM@Z")
 
 // This pinned x86 reconstruction deliberately uses the target's single x87
 // FSINCOS sequence.  Equivalent C/C++ calls make VC7.1 emit separate CRT

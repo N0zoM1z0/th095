@@ -27,7 +27,7 @@ struct ScenePreviewLocals
 typedef char ScenePreviewLocalsSizeIs30[
     (sizeof(ScenePreviewLocals) == 0x30) ? 1 : -1];
 
-ZunResult ResultSaveDataView::LoadScenePreviewTexture(
+ZunResult ResultSaveData::LoadScenePreviewTexture(
     AnmLoaded *anm, i32 textureIndex, i32 sceneIndex)
 {
     ScenePreviewLocals locals;
@@ -46,11 +46,12 @@ ZunResult ResultSaveDataView::LoadScenePreviewTexture(
         D3DXLoadSurfaceFromMemory(
             locals.surface, NULL, &locals.sourceRect,
             g_ResultSaveData->bestShotRecords[sceneIndex].pixelData,
-            this->bestShotRecords[sceneIndex].componentCount == 3
+            this->bestShotRecords[sceneIndex].bytesPerPixel ==
+                    RESULT_BEST_SHOT_BGR24_BYTES
                 ? D3DFMT_R8G8B8
                 : D3DFMT_A4R4G4B4,
             this->bestShotRecords[sceneIndex].width *
-                this->bestShotRecords[sceneIndex].componentCount,
+                this->bestShotRecords[sceneIndex].bytesPerPixel,
             NULL, &locals.sourceRect, D3DX_FILTER_POINT, 0);
 
         locals.surface->LockRect(&locals.lockedRect, NULL, 0);

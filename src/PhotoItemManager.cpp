@@ -8,31 +8,37 @@
 namespace th095
 {
 
-PhotoItemManagerView *g_PhotoItemManager; // Retail 0x004C45DC
+PhotoItemManager *g_PhotoItemManager; // Retail 0x004C45DC
 
 Float3 *__fastcall PhotoToScreen(Float3 *output, const Float3 *position);
+
+enum PhotoItemTiming
+{
+    PHOTO_ITEM_LAUNCH_DELAY_FRAMES = 4,
+    PHOTO_ITEM_HOMING_START_FRAME = 20,
+};
 
 static inline i32 ItemEitherFlag(i32 first, i32 second)
 {
     return first | second;
 }
 
-PhotoItemView::PhotoItemView()
+PhotoChargeItem::PhotoChargeItem()
 {
 }
 
-PhotoItemView::~PhotoItemView()
+PhotoChargeItem::~PhotoChargeItem()
 {
 }
 
-PhotoItemManagerView::PhotoItemManagerView()
+PhotoItemManager::PhotoItemManager()
 {
     utils::DebugPrint("initialize ItemInf\n");
     memset(this, 0, sizeof(*this));
     g_PhotoItemManager = this;
 }
 
-PhotoItemManagerView::~PhotoItemManagerView()
+PhotoItemManager::~PhotoItemManager()
 {
     utils::DebugPrint("shutdown ItemInf\n");
     g_Chain.Cut(this->calcChain);
@@ -40,55 +46,48 @@ PhotoItemManagerView::~PhotoItemManagerView()
     g_PhotoItemManager = NULL;
 }
 
-i32 PhotoItemManagerView::Initialize()
+ZunResult PhotoItemManager::Initialize()
 {
-    return 0;
+    return ZUN_SUCCESS;
 }
 
-PhotoItemManagerView *PhotoItemManagerView::Create()
+PhotoItemManager *PhotoItemManager::Create()
 {
     struct
     {
-        PhotoItemManagerView *manager;
+        PhotoItemManager *manager;
         ChainElem *elem;
     } locals;
 
-#define manager locals.manager
-#define elem locals.elem
-
-    manager = new PhotoItemManagerView();
-    if (manager->Initialize() != 0)
+    locals.manager = new PhotoItemManager();
+    if (locals.manager->Initialize() != ZUN_SUCCESS)
     {
         goto failure;
     }
 
-    elem = g_Chain.CreateElem(
-        reinterpret_cast<ChainCallback>(PhotoItemManagerView::OnUpdate));
-    elem->arg = manager;
-    g_Chain.AddToCalcChain(elem, 0xf);
-    manager->calcChain = elem;
+    locals.elem = g_Chain.CreateElem(PhotoItemManager::OnUpdate);
+    locals.elem->arg = locals.manager;
+    g_Chain.AddToCalcChain(locals.elem, CHAIN_CALC_ITEM);
+    locals.manager->calcChain = locals.elem;
 
-    elem = g_Chain.CreateElem(
-        reinterpret_cast<ChainCallback>(PhotoItemManagerView::OnDraw));
-    elem->arg = manager;
-    g_Chain.AddToDrawChain(elem, 0x10);
-    manager->drawChain = elem;
-    return manager;
+    locals.elem = g_Chain.CreateElem(PhotoItemManager::OnDraw);
+    locals.elem->arg = locals.manager;
+    g_Chain.AddToDrawChain(locals.elem, CHAIN_DRAW_ITEM);
+    locals.manager->drawChain = locals.elem;
+    return locals.manager;
 
 failure:
-    if (manager != NULL)
+    if (locals.manager != NULL)
     {
-        delete manager;
-        manager = NULL;
+        delete locals.manager;
+        locals.manager = NULL;
     }
-#undef elem
-#undef manager
     return NULL;
 }
 
-void PhotoItemManagerView::Destroy()
+void PhotoItemManager::Destroy()
 {
-    PhotoItemManagerView *manager = this;
+    PhotoItemManager *manager = this;
     if (manager != NULL)
     {
         delete manager;
@@ -102,37 +101,37 @@ static __forceinline Float3 ScaleItemVector(f32 scalar, const Float3 &value)
 }
 
 static __forceinline void NormalizeAndScaleItemVelocity(
-    const Float3 &direction, Float3 *velocity, f32 acceleration)
+    const Float3 &direction, Float3 *velocity, f32 homingSpeed)
 {
     D3DXVec3Normalize(
         reinterpret_cast<D3DXVECTOR3 *>(velocity),
         reinterpret_cast<const D3DXVECTOR3 *>(&direction));
-    *velocity *= acceleration;
+    *velocity *= homingSpeed;
 }
 
 static __forceinline void AddIndexedItemCameraCharge(
-    PhotoGameUpdateView *game, i32 photoIndex)
+    PhotoPlayer *game, i32 photoIndex)
 {
     game->camera.charge += static_cast<f32>(photoIndex) * 0.0002f + 0.0016f;
     if (game->camera.charge > 1.0f)
         game->camera.charge = 1.0f;
 }
 
-static __forceinline void AddFixedItemCameraCharge(PhotoGameUpdateView *game)
+static __forceinline void AddFixedItemCameraCharge(PhotoPlayer *game)
 {
     game->camera.charge += 0.004f;
     if (game->camera.charge > 1.0f)
         game->camera.charge = 1.0f;
 }
 
-i32 PhotoItemManagerView::Update()
+ChainCallbackResult PhotoItemManager::Update()
 {
     struct UpdateLocals
     {
         Float3 boundsMin;
         Float3 boundsMax;
         i32 index;
-        PhotoItemView *item;
+        PhotoChargeItem *item;
         Float3 direction;
     } locals;
     locals.item = &this->items[0];
@@ -142,28 +141,30 @@ i32 PhotoItemManagerView::Update()
         {
             continue;
         }
-        if (locals.item->timer < 4)
+        if (locals.item->timer < PHOTO_ITEM_LAUNCH_DELAY_FRAMES)
         {
             goto tick;
         }
 
-        if (locals.item->timer < 20)
+        if (locals.item->timer < PHOTO_ITEM_HOMING_START_FRAME)
         {
             locals.item->position +=
                 ScaleItemVector(
-                    20.0f - static_cast<f32>(locals.item->timer),
-                    locals.item->velocity) / 20.0f;
+                    static_cast<f32>(PHOTO_ITEM_HOMING_START_FRAME) -
+                        static_cast<f32>(locals.item->timer),
+                    locals.item->velocity) /
+                static_cast<f32>(PHOTO_ITEM_HOMING_START_FRAME);
         }
         else
         {
-            locals.direction = g_RuntimePlayerOwner->playerPosition - locals.item->position;
+            locals.direction = g_PhotoPlayer->playerPosition - locals.item->position;
             NormalizeAndScaleItemVelocity(
                 locals.direction, &locals.item->velocity,
-                locals.item->acceleration);
+                locals.item->homingSpeed);
             locals.item->position += locals.item->velocity;
-            if (locals.item->acceleration < 8.0f)
+            if (locals.item->homingSpeed < 8.0f)
             {
-                locals.item->acceleration += 0.1f;
+                locals.item->homingSpeed += 0.1f;
             }
         }
 
@@ -171,22 +172,22 @@ i32 PhotoItemManagerView::Update()
         locals.boundsMin.y = locals.item->position.y - 0.0f;
         locals.boundsMax.x = locals.item->position.x + 0.0f;
         locals.boundsMax.y = locals.item->position.y + 0.0f;
-        if (!(g_RuntimePlayerOwner->photoTargetBoundsMin.x > locals.boundsMax.x ||
-              g_RuntimePlayerOwner->photoTargetBoundsMin.y > locals.boundsMax.y ||
-              g_RuntimePlayerOwner->photoTargetBoundsMax.x < locals.boundsMin.x ||
-              g_RuntimePlayerOwner->photoTargetBoundsMax.y < locals.boundsMin.y))
+        if (!(g_PhotoPlayer->photoTargetBoundsMin.x > locals.boundsMax.x ||
+              g_PhotoPlayer->photoTargetBoundsMin.y > locals.boundsMax.y ||
+              g_PhotoPlayer->photoTargetBoundsMax.x < locals.boundsMin.x ||
+              g_PhotoPlayer->photoTargetBoundsMax.y < locals.boundsMin.y))
         {
             locals.item->active = 0;
-            if (g_RuntimePlayerOwner->camera.alternateCapture != 0)
+            if (g_PhotoPlayer->camera.scoringTargetPhotographed != 0)
             {
                 AddIndexedItemCameraCharge(
-                    g_RuntimePlayerOwner, g_RuntimePlayerOwner->camera.photoIndex);
+                    g_PhotoPlayer, g_PhotoPlayer->camera.photoIndex);
             }
             else
             {
-                AddFixedItemCameraCharge(g_RuntimePlayerOwner);
+                AddFixedItemCameraCharge(g_PhotoPlayer);
             }
-            if (g_RuntimeGlobalStateOwner->photoSoundSuppressed == 0)
+            if (g_ActivePhotoGameTask->photoSoundSuppressed == 0)
             {
                 g_SoundPlayer.PlaySoundPositionedByIdx(
                     SOUND_ITEM, locals.item->position.x);
@@ -198,89 +199,92 @@ i32 PhotoItemManagerView::Update()
 tick:
         locals.item->timer.Tick();
     }
-    return 1;
+    return CHAIN_CALLBACK_RESULT_CONTINUE;
 }
 
-i32 PhotoItemManagerView::Draw()
+ChainCallbackResult PhotoItemManager::Draw()
 {
-    PhotoItemView *item = &this->items[0];
+    PhotoChargeItem *item = &this->items[0];
     for (i32 index = 0; index < 150; index++, item++)
     {
         if (item->active == 0)
         {
             continue;
         }
-        if (item->timer < 4)
+        if (item->timer < PHOTO_ITEM_LAUNCH_DELAY_FRAMES)
         {
             continue;
         }
         PhotoToScreen(&item->vm.positionOffset, &item->position);
         item->vm.Draw();
     }
-    return 1;
+    return CHAIN_CALLBACK_RESULT_CONTINUE;
 }
 
-i32 __fastcall PhotoItemManagerView::OnUpdate(PhotoItemManagerView *manager)
+ChainCallbackResult __fastcall PhotoItemManager::OnUpdate(void *argument)
 {
     if (ItemEitherFlag(
-            g_RuntimeGlobalStateOwner->captureActive,
-            g_RuntimeGlobalStateOwner->gameplayLoadActive) != 0)
+            g_ActivePhotoGameTask->captureActive,
+            g_ActivePhotoGameTask->gameplayLoadActive) != 0)
     {
-        return 1;
+        return CHAIN_CALLBACK_RESULT_CONTINUE;
     }
-    if (g_RuntimeGlobalStateOwner->photoTransitionActive != 0)
+    if (g_ActivePhotoGameTask->photoTransitionActive != 0)
     {
-        return 1;
+        return CHAIN_CALLBACK_RESULT_CONTINUE;
     }
-    return manager->Update();
+    return static_cast<PhotoItemManager *>(argument)->Update();
 }
 
-i32 __fastcall PhotoItemManagerView::OnDraw(PhotoItemManagerView *manager)
+ChainCallbackResult __fastcall PhotoItemManager::OnDraw(void *argument)
 {
-    if (g_RuntimeGlobalStateOwner->gameplayLoadActive != 0)
+    if (g_ActivePhotoGameTask->gameplayLoadActive != 0)
     {
-        return 1;
+        return CHAIN_CALLBACK_RESULT_CONTINUE;
     }
-    return manager->Draw();
+    return static_cast<PhotoItemManager *>(argument)->Draw();
 }
 
-static __forceinline void PhotoItemSpawnVmSetupPhase(PhotoItemView *item, u32 color)
+static __forceinline void PhotoItemSpawnVmSetupPhase(PhotoChargeItem *item, u32 color)
 {
     u8 compilerStorage[0x2c];
     g_PhotoBulletManager->bulletAnm->InitializeVm(&item->vm, 0x120);
     item->vm.color1.color = color;
 }
 
-#define item averagedPanLocal12
-i32 PhotoItemManagerView::Spawn(i32 type, Float3 *position, u32 color)
+i32 PhotoItemManager::Spawn(i32 /*unused*/, Float3 *position, u32 color)
 {
-    PhotoItemView *item = &this->items[0];
-    i32 index = 0;
+    struct
+    {
+        i32 index;
+        PhotoChargeItem *item;
+    } locals;
+    locals.item = &this->items[0];
+    locals.index = 0;
 
     goto checkSlot;
 nextSlot:
-    index++;
-    item++;
+    locals.index++;
+    locals.item++;
 checkSlot:
-    if (index < 150)
+    if (locals.index < 150)
     {
-        if (item->active != 0)
+        if (locals.item->active != 0)
         {
             goto nextSlot;
         }
 
-        item->active = 1;
-        item->position = *position;
-        item->velocity.x = g_Rng.GetRandomF32Signed() * 1.0f;
-        item->velocity.y = g_Rng.GetRandomF32() * 2.0f + 2.0f;
-        item->velocity.z = 0.0f;
-        item->timer = 0;
-        item->acceleration = 0.0f;
-        PhotoItemSpawnVmSetupPhase(item, color);
+        locals.item->active = 1;
+        locals.item->position = *position;
+        locals.item->velocity.x = g_Rng.GetRandomF32Signed() * 1.0f;
+        locals.item->velocity.y = g_Rng.GetRandomF32() * 2.0f + 2.0f;
+        locals.item->velocity.z = 0.0f;
+        locals.item->timer = 0;
+        locals.item->homingSpeed = 0.0f;
+        PhotoItemSpawnVmSetupPhase(locals.item, color);
     }
 finished:
     return 0;
 }
-#undef item
 
 } // namespace th095

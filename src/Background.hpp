@@ -26,14 +26,6 @@ struct BackgroundPhotoBlend
     ZunColor color;
 };
 
-// The target Background constructor does not run AnmVmId default constructors
-// for these two slots, while StartSpellBackground copies AnmVmId return values
-// into them.  This storage wrapper preserves both observed facts.
-struct BackgroundVmId
-{
-    i32 value;
-};
-
 // Canonical TH095 Background allocation.  Create allocates exactly 0x201C
 // bytes at 0x004024A0; the constructor at 0x004020C0 clears that same extent.
 struct Background
@@ -43,11 +35,11 @@ struct Background
     static void __fastcall Destroy(Background *background);
 
     i32 Initialize();
-    i32 Update();
+    ChainCallbackResult Update();
     i32 UpdateStageObjectVms();
     i32 RunStageScript();
-    i32 DrawHighPrio();
-    i32 DrawLowPrio();
+    ChainCallbackResult DrawHighPrio();
+    ChainCallbackResult DrawLowPrio();
     i32 RenderObjects(i32 mode);
     i32 LoadStageData(const char *path);
     i32 LoadStageDataInner(const char *path);
@@ -55,9 +47,9 @@ struct Background
     void StartSpellBackground();
     void StopSpellBackground();
 
-    static i32 __fastcall OnUpdate(Background *background);
-    static i32 __fastcall OnDrawHighPrio(Background *background);
-    static i32 __fastcall OnDrawLowPrio(Background *background);
+    static ChainCallbackResult __fastcall OnUpdate(void *argument);
+    static ChainCallbackResult __fastcall OnDrawHighPrio(void *argument);
+    static ChainCallbackResult __fastcall OnDrawLowPrio(void *argument);
     static Background *Create();
 
     BackgroundStageHeader *stageData;                   // +0x0000
@@ -89,7 +81,7 @@ struct Background
     Float3 photoAreaPosition;                           // +0x1768
     Float3 photoAreaSize;                               // +0x1774
     AnmVm photoAreaVms[3];                              // +0x1780
-    BackgroundVmId spellBackgroundVmIds[2];            // +0x1fe4
+    AnmVmIdStorage spellBackgroundVmIds[2];            // +0x1fe4
     BackgroundPhotoBlend photoBlendCurrent;             // +0x1fec
     BackgroundPhotoBlend photoBlendInitial;             // +0x1ff8
     BackgroundPhotoBlend photoBlendFinal;               // +0x2004

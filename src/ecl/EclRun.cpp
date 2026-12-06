@@ -3,6 +3,8 @@
 #include "../Background.hpp"
 #include "../Global.hpp"
 #include "../PhotoBulletManagerLayout.hpp"
+#include "EclBranchInstruction.hpp"
+#include "EclContextControl.hpp"
 #include "EclOperands.hpp"
 
 #include <string.h>
@@ -21,17 +23,9 @@
 #include "../PhotoEnemyManagerLayout.hpp"
 #include "../PhotoStageLayout.hpp"
 #include "../PhotoGamePlayer.hpp"
-#include "EclAnmHandleEmission.inl"
-#include "EclWorldVmSpawnEmission.inl"
 
 #define TH095_ECL_RESOLVE_FLOAT(enemy, operand) \
     (enemy)->ResolveFloat((operand).asFloat)
-
-// RunEcl and CallEclSub return the target's global ::ZunResult enum in both
-// production and exact builds. The numeric values match th095::ZunResult, but
-// the enum identity is part of the VC7.1 decorated symbol.
-#define ZUN_SUCCESS TH095_LEGACY_ZUN_SUCCESS
-#define ZUN_ERROR TH095_LEGACY_ZUN_ERROR
 
 namespace th095
 {
@@ -40,7 +34,7 @@ namespace th095
 // RunEcl's target handler order, shared labels, locals, and stack frame.
 
 static __forceinline void AssignEclShotPosition(
-    PhotoBulletVector &destination, const Float3 &position)
+    Float3 &destination, const Float3 &position)
 {
     memcpy(&destination, &position, sizeof(destination));
 }
@@ -53,7 +47,7 @@ static __forceinline void InitializeEclTargetTimer(ZunTimer *timer)
 }
 
 // FUNCTION: TH095 0x00408E70; TH08 0x004184B0 is the adjacent source oracle.
-::ZunResult PhotoEnemyEclManagerView::RunEcl(PhotoEnemyView *enemy)
+ZunResult PhotoEclManager::RunEcl(PhotoEnemy *enemy)
 {
     using namespace EclRunLow;
     using namespace EclRunHigh;
@@ -72,7 +66,7 @@ restart_context:
     for (;;)
     {
         if (enemy->pendingEclSubroutineIndex >= 0)
-            goto enter_subroutine;
+            goto enter_registered_subroutine;
 
 low_redispatch_instruction:
         enemy->worldPosition = enemy->position + enemy->positionOffset;
@@ -145,20 +139,26 @@ low_advance_instruction:
                 progress = static_cast<f32>(entry->timer) / entry->duration;
                 switch (entry->easing)
                 {
-                case 1: progress = progress * progress; break;
-                case 2: progress = progress * progress * progress; break;
-                case 3: progress = progress * progress * progress * progress; break;
-                case 4:
+                case ECL_INTERPOLATION_IN_QUADRATIC:
+                    progress = progress * progress;
+                    break;
+                case ECL_INTERPOLATION_IN_CUBIC:
+                    progress = progress * progress * progress;
+                    break;
+                case ECL_INTERPOLATION_IN_QUARTIC:
+                    progress = progress * progress * progress * progress;
+                    break;
+                case ECL_INTERPOLATION_OUT_QUADRATIC:
                     progress = 1.0f - progress;
                     progress = progress * progress;
                     progress = 1.0f - progress;
                     break;
-                case 5:
+                case ECL_INTERPOLATION_OUT_CUBIC:
                     progress = 1.0f - progress;
                     progress = progress * progress * progress;
                     progress = 1.0f - progress;
                     break;
-                case 6:
+                case ECL_INTERPOLATION_OUT_QUARTIC:
                     progress = 1.0f - progress;
                     progress = progress * progress * progress * progress;
                     progress = 1.0f - progress;
@@ -169,9 +169,9 @@ low_advance_instruction:
                 if (entry->timer >= entry->duration)
                     entry->callback = 0;
 
-                if (entry->affectedVariable == 10026.0f ||
-                    entry->affectedVariable == 10027.0f ||
-                    entry->affectedVariable == 10028.0f)
+                if (entry->affectedVariable == static_cast<f32>(EclOperands::ECL_ENEMY_POSITION_X) ||
+                    entry->affectedVariable == static_cast<f32>(EclOperands::ECL_ENEMY_POSITION_Y) ||
+                    entry->affectedVariable == static_cast<f32>(EclOperands::ECL_ENEMY_POSITION_Z))
                     restorePosition = 1;
             }
         }

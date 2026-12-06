@@ -51,12 +51,12 @@ struct AsciiManager
 {
     AsciiManager();
     ~AsciiManager();
-    static i32 OnUpdate(AsciiManager *mgr);
-    static i32 OnDrawLowPrio(AsciiManager *mgr);
-    static i32 OnDrawHighPrio(AsciiManager *mgr);
+    static ChainCallbackResult __fastcall OnUpdate(void *argument);
+    static ChainCallbackResult __fastcall OnDrawLowPrio(void *argument);
+    static ChainCallbackResult __fastcall OnDrawHighPrio(void *argument);
     static ZunResult RegisterChain();
-    static ZunResult AddedCallback(AsciiManager *mgr);
-    static ZunResult DeletedCallback(AsciiManager *mgr);
+    static i32 __fastcall AddedCallback(void *argument);
+    static i32 __fastcall DeletedCallback(void *argument);
     static void CutChain();
     void AddString(Float3 *position, const char *string);
     void AddGuiString(Float3 *position, const char *string);

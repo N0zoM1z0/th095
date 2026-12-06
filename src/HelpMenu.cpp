@@ -1,4 +1,5 @@
 #include "AnmManager.hpp"
+#include "FileOpenSource.hpp"
 #include "ControllerInputSlot.hpp"
 #include "Global.hpp"
 #include "FrontEndController.hpp"
@@ -11,13 +12,13 @@
 namespace th095
 {
 
-static __forceinline void HelpMenuCreateVmAt(FrontEndControllerView *view, i32 scriptIndex)
+static __forceinline void HelpMenuCreateVmAt(FrontEndController *view, i32 scriptIndex)
 {
     view->vmIds[scriptIndex] =
-        reinterpret_cast<SceneAnmLoadedView *>(view->sceneAnm)->CreateVm(scriptIndex, 7);
+        view->sceneAnm->CreateVm(scriptIndex, 7);
 }
 
-static __forceinline void HelpMenuFreeAnmData(FrontEndControllerView *view)
+static __forceinline void HelpMenuFreeAnmData(FrontEndController *view)
 {
     u8 *data = view->helpAnmData;
     free(data);
@@ -37,17 +38,16 @@ static __forceinline u16 IsHelpMenuInputPressed(u16 buttons)
 
 void __fastcall LoadHelpAnm(void *unused)
 {
-    FrontEndControllerView *helpMenu =
-        static_cast<FrontEndControllerView *>(g_ActiveMenuController);
+    FrontEndController *helpMenu = g_ActiveMenuController;
 
     helpMenu->helpAnmData = FileSystem::OpenFile(
-        helpMenu->helpAnmPath, &helpMenu->helpAnmSize, FALSE);
+        helpMenu->helpAnmPath, &helpMenu->helpAnmSize, FileSystem::FILE_OPEN_ARCHIVE_ENTRY);
     helpMenu->state = HELP_MENU_PAGE_DATA_READY;
     WriteWorkerSignal(g_Supervisor.replayScanWorker.active, 0);
     WriteWorkerSignal(g_Supervisor.replayScanWorker.exitSignal, 1);
 }
 
-i32 FrontEndControllerView::UpdateHelpMenu()
+i32 FrontEndController::UpdateHelpMenu()
 {
     switch (this->state)
     {
@@ -113,7 +113,7 @@ i32 FrontEndControllerView::UpdateHelpMenu()
             }
         }
 
-        if (GetHelpPressedButtons(TH_BUTTON_ENTER | TH_BUTTON_BOMB) != 0)
+        if (GetHelpPressedButtons(TH_BUTTON_MENU_CONFIRM) != 0)
         {
         load_page:
             g_SoundPlayer.PlaySoundByIdx(SOUND_SELECT, 0);
@@ -129,7 +129,7 @@ i32 FrontEndControllerView::UpdateHelpMenu()
             break;
         }
 
-        if (GetHelpPressedButtons(TH_BUTTON_MENU | TH_BUTTON_SHOOT) != 0)
+        if (GetHelpPressedButtons(TH_BUTTON_MENU_CANCEL) != 0)
         {
             this->groupCursor.Pop();
             g_SoundPlayer.PlaySoundByIdx(SOUND_BACK, 0);
@@ -190,8 +190,8 @@ i32 FrontEndControllerView::UpdateHelpMenu()
             goto load_page;
         }
 
-        if (GetHelpPressedButtons(TH_BUTTON_ENTER | TH_BUTTON_BOMB) != 0 ||
-            GetHelpPressedButtons(TH_BUTTON_MENU | TH_BUTTON_SHOOT) != 0)
+        if (GetHelpPressedButtons(TH_BUTTON_MENU_CONFIRM) != 0 ||
+            GetHelpPressedButtons(TH_BUTTON_MENU_CANCEL) != 0)
         {
             g_SoundPlayer.PlaySoundByIdx(SOUND_BACK, 0);
             this->state = HELP_MENU_PAGE_SELECT;

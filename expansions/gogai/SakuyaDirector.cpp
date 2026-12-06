@@ -9,7 +9,7 @@
 #include "PhotoEnemy.hpp"
 #include "PhotoEnemyManager.hpp"
 #include "PhotoGameTask.hpp"
-#include "PhotoPlayerRuntime.hpp"
+#include "PhotoGamePlayer.hpp"
 #include "SceneData.hpp"
 
 #include <string.h>
@@ -29,7 +29,7 @@ GogaiSakuyaTelemetry g_GogaiSakuyaTelemetry;
 namespace
 {
 gogai::SakuyaChoreography choreography;
-PhotoEnemyView *subject = NULL;
+PhotoEnemy *subject = NULL;
 bool ownsFreeze = false;
 float accumulatedTime = 0.0f;
 int nextGhost = 0;
@@ -40,10 +40,10 @@ float targetLean = 0.0f;
 unsigned spawnSerial = 0;
 struct FrozenKnife
 {
-    PhotoBulletView *bullet;
+    PhotoBullet *bullet;
     int tag, side;
     float originalAngle, middleAngle, targetAngle, speed;
-    PhotoBulletVector position;
+    Float3 position;
 };
 FrozenKnife frozenKnives[512];
 int frozenKnifeCount = 0;
@@ -88,10 +88,10 @@ void UpdateGhosts(float elapsed)
     g_GogaiSakuyaTelemetry.activeGhosts = count;
 }
 
-void LeaveAfterimage(PhotoEnemyView *actor, gogai::Point oldPosition)
+void LeaveAfterimage(PhotoEnemy *actor, gogai::Point oldPosition)
 {
-    PhotoEnemyManagerView *manager = TH095_RUNTIME_GLOBAL_PTR(
-        PhotoEnemyManagerView, g_RuntimeEnemyManagerOwner);
+    PhotoEnemyManager *manager = TH095_RUNTIME_GLOBAL_PTR(
+        PhotoEnemyManager, g_RuntimeEnemyManagerOwner);
     if (manager == NULL || manager->enemyAnm == NULL) return;
     Ghost &ghost = ghosts[nextGhost];
     ClearGhost(ghost);
@@ -128,11 +128,11 @@ void ClearChargeKnives()
     g_GogaiSakuyaTelemetry.chargeVms=0;
 }
 
-void UpdateChargeKnives(PhotoEnemyView *actor)
+void UpdateChargeKnives(PhotoEnemy *actor)
 {
     if(!g_GogaiSakuyaTelemetry.chargeActive)
     { ClearChargeKnives(); return; }
-    PhotoBulletManagerView *manager=TH095_RUNTIME_GLOBAL_PTR(PhotoBulletManagerView,g_RuntimeBulletManagerOwner);
+    PhotoBulletManager *manager=TH095_RUNTIME_GLOBAL_PTR(PhotoBulletManager,g_RuntimeBulletManagerOwner);
     if(manager==NULL || manager->bulletAnm==NULL) return;
     float progress=g_GogaiSakuyaTelemetry.chargeProgress;
     float time=g_GogaiSakuyaTelemetry.ticks+accumulatedTime;
@@ -172,9 +172,9 @@ void UpdateChargeKnives(PhotoEnemyView *actor)
     g_GogaiSakuyaTelemetry.chargeVms=count;
 }
 
-void SetPose(PhotoEnemyView *actor,const gogai::Frame &frame)
+void SetPose(PhotoEnemy *actor,const gogai::Frame &frame)
 {
-    PhotoEnemyManagerView *manager=TH095_RUNTIME_GLOBAL_PTR(PhotoEnemyManagerView,g_RuntimeEnemyManagerOwner);
+    PhotoEnemyManager *manager=TH095_RUNTIME_GLOBAL_PTR(PhotoEnemyManager,g_RuntimeEnemyManagerOwner);
     if(manager==NULL || manager->enemyAnm==NULL) return;
     int pose=frame.pose, facing=frame.facing;
     bool gesture=frame.handSprite>=6;
@@ -230,8 +230,8 @@ u32 WriteFlight(PhotoBulletTransformRecord *records,const gogai::KnifeBatch &bat
 
 void SpawnKnives(const gogai::KnifeBatch &batch)
 {
-    PhotoBulletManagerView *manager = TH095_RUNTIME_GLOBAL_PTR(
-        PhotoBulletManagerView, g_RuntimeBulletManagerOwner);
+    PhotoBulletManager *manager = TH095_RUNTIME_GLOBAL_PTR(
+        PhotoBulletManager, g_RuntimeBulletManagerOwner);
     if (manager == NULL) return;
     PhotoBulletSpawnDescriptor shot;
     shot.bulletType = static_cast<i16>(batch.type);
@@ -243,7 +243,7 @@ void SpawnKnives(const gogai::KnifeBatch &batch)
     {
         if (!batch.HasBlade(blade)) continue;
         gogai::Point point = batch.BladePosition(blade);
-        shot.position = PhotoBulletVector(point.x, point.y, 0.0f);
+        shot.position = Float3(point.x, point.y, 0.0f);
         shot.angle = batch.BladeAngle(blade);
         int tag = 0x53000000 | (batch.role << 20) | (serial << 8) |
             (batch.side < 0 ? 0x80 : 0) | blade;
@@ -255,7 +255,7 @@ void SpawnKnives(const gogai::KnifeBatch &batch)
         // The native single-shot producer leaves the cursor after its new
         // slot, wrapping at the sentinel. Check the tag before touching it:
         // an exhausted pool must not resize an unrelated existing bullet.
-        PhotoBulletView *created = manager->bulletCursor == &manager->bullets[0]
+        PhotoBullet *created = manager->bulletCursor == &manager->bullets[0]
             ? &manager->bullets[0x63f] : manager->bulletCursor-1;
         if (created->state != PHOTO_BULLET_STATE_ACTIVE || created->ownerTag != tag) continue;
         // Full-size native handled knives retain their native eight-unit hitbox.
@@ -271,12 +271,12 @@ void SpawnKnives(const gogai::KnifeBatch &batch)
 void BeginRewrite(int role)
 {
     frozenKnifeCount = 0;
-    PhotoBulletManagerView *manager = TH095_RUNTIME_GLOBAL_PTR(
-        PhotoBulletManagerView, g_RuntimeBulletManagerOwner);
+    PhotoBulletManager *manager = TH095_RUNTIME_GLOBAL_PTR(
+        PhotoBulletManager, g_RuntimeBulletManagerOwner);
     if (manager == NULL) return;
     for (int i = 0; i < 0x640 && frozenKnifeCount < 512; ++i)
     {
-        PhotoBulletView *bullet = &manager->bullets[i];
+        PhotoBullet *bullet = &manager->bullets[i];
         unsigned tag = static_cast<unsigned>(bullet->ownerTag);
         if (bullet->state != PHOTO_BULLET_STATE_ACTIVE ||
             (tag & 0xff000000) != 0x53000000 || ((tag >> 20) & 15) != static_cast<unsigned>(role)) continue;
@@ -314,14 +314,14 @@ void RewriteKnives(float progress)
     for (int i = 0; i < frozenKnifeCount; ++i)
     {
         FrozenKnife &knife = frozenKnives[i];
-        PhotoBulletView *bullet = knife.bullet;
+        PhotoBullet *bullet = knife.bullet;
         if (bullet->state != PHOTO_BULLET_STATE_ACTIVE || bullet->ownerTag != knife.tag) continue;
         float from=progress<0.48f?knife.originalAngle:knife.middleAngle;
         float to=progress<0.48f?knife.middleAngle:knife.targetAngle;
         float blend=gogai::SakuyaChoreography::Ease(progress<0.48f?progress/0.48f:(progress-0.48f)/0.52f);
         float angle=from+gogai::SakuyaChoreography::Normalize(to-from)*blend;
         bullet->angle = angle;
-        bullet->velocity = PhotoBulletVector(cosf(angle)*knife.speed,sinf(angle)*knife.speed,0);
+        bullet->velocity = Float3(cosf(angle)*knife.speed,sinf(angle)*knife.speed,0);
         // Positions stay entirely under the native freeze. Only orientation
         // and its consistent velocity vector are rewritten in this phase.
     }
@@ -334,7 +334,7 @@ void ReleaseKnives(int role)
     for (int i = 0; i < frozenKnifeCount; ++i)
     {
         FrozenKnife &knife = frozenKnives[i];
-        PhotoBulletView *bullet = knife.bullet;
+        PhotoBullet *bullet = knife.bullet;
         if (bullet->state != PHOTO_BULLET_STATE_ACTIVE || bullet->ownerTag != knife.tag) continue;
         gogai::KnifeBatch flight;
         int ordinal=knife.tag&0x7f, tier=ordinal%3;
@@ -348,14 +348,14 @@ void ReleaseKnives(int role)
         bullet->transformFlags=WriteFlight(bullet->transforms,flight,knife.tag);
         bullet->activeTransformFlags = 0; bullet->transformIndex = 0;
         bullet->speed = flight.launchSpeed;
-        bullet->velocity = PhotoBulletVector(cosf(bullet->angle)*flight.launchSpeed,sinf(bullet->angle)*flight.launchSpeed,0);
+        bullet->velocity = Float3(cosf(bullet->angle)*flight.launchSpeed,sinf(bullet->angle)*flight.launchSpeed,0);
         bullet->AdvanceTransformProgram();
     }
     frozenKnifeCount = 0;
     g_GogaiSakuyaTelemetry.activeRedirects = 0;
 }
 
-void ApplyFrame(Enemy *opaque, PhotoEnemyView *actor, const gogai::Frame &frame)
+void ApplyFrame(Enemy *opaque, PhotoEnemy *actor, const gogai::Frame &frame)
 {
     if (frame.freezeBegin)
     {
@@ -406,7 +406,7 @@ void ApplyFrame(Enemy *opaque, PhotoEnemyView *actor, const gogai::Frame &frame)
 
 void __fastcall GogaiSakuyaReset(Enemy *, EclRawInstruction *)
 {
-    if (ownsFreeze && g_RuntimeGlobalStateOwner != NULL && g_Background != NULL)
+    if (ownsFreeze && g_ActivePhotoGameTask != NULL && g_Background != NULL)
         EclExtended::DisablePhotoTransition(NULL, NULL);
     ownsFreeze = false;
     choreography.Reset(gogai::SakuyaChoreography::PERIODIC, gogai::Point());
@@ -428,9 +428,9 @@ void __fastcall GogaiSakuyaTick(Enemy *opaque, EclRawInstruction *)
     if (g_SelectedScene == NULL || g_SelectedScene->group != 11 ||
         g_SelectedScene->scene < 0 || g_SelectedScene->scene > 7)
         return;
-    PhotoEnemyView *actor = reinterpret_cast<PhotoEnemyView *>(opaque);
-    PhotoPlayerRuntimeView *player = TH095_RUNTIME_GLOBAL_PTR(
-        PhotoPlayerRuntimeView, g_RuntimePlayerOwner);
+    PhotoEnemy *actor = reinterpret_cast<PhotoEnemy *>(opaque);
+    PhotoPlayer *player = TH095_RUNTIME_GLOBAL_PTR(
+        PhotoPlayer, g_PhotoPlayer);
     if (player == NULL || actor == NULL) return;
     if (subject != actor)
     {

@@ -13,6 +13,11 @@ namespace th095
 
 class ChainElem;
 
+enum PhotoBulletPoolDimensions
+{
+    PHOTO_BULLET_POOL_CAPACITY = 0x640,
+    PHOTO_BULLET_DRAW_BUCKET_COUNT = 6,
+};
 
 struct PhotoBulletExState
 {
@@ -32,7 +37,7 @@ struct PhotoBulletExState
         f32 angleDelta;
         f32 directionChangeAngle;
     };
-    PhotoBulletVector vector;
+    Float3 vector;
     union
     {
         i32 int0;
@@ -56,29 +61,31 @@ struct PhotoBulletExState
 typedef char PhotoBulletExStateSizeIs2C[
     (sizeof(PhotoBulletExState) == 0x2c) ? 1 : -1];
 
-struct PhotoBulletView
+struct PhotoBulletControlBits
 {
-    union
-    {
-        u32 flags;                     // +0x000
-        struct
-        {
-            u32 unknownFlag0 : 1;
-            u32 collidable : 1;
-            u32 unknownFlags2 : 2;
-            u32 captureDisabled : 1;
-            u32 unknownFlags5 : 27;
-        };
-    };
+    u32 unknownBit0 : 1;
+    u32 collidable : 1;
+    u32 unknownBit2 : 1;
+    u32 unknownBit3 : 1;
+    u32 captureDisabled : 1;
+    u32 unknownBits5To31 : 27;
+};
+
+typedef char PhotoBulletControlBitsSizeIs4[
+    (sizeof(PhotoBulletControlBits) == 4) ? 1 : -1];
+
+struct PhotoBullet
+{
+    PhotoBulletControlBits control;    // +0x000
     AnmVm vm;                          // +0x004
-    PhotoBulletVector position;        // +0x2d0
-    PhotoBulletVector velocity;        // +0x2dc
-    PhotoBulletVector acceleration;    // +0x2e8
+    Float3 position;        // +0x2d0
+    Float3 velocity;        // +0x2dc
+    Float3 acceleration;    // +0x2e8
     f32 speed;                         // +0x2f4
     u32 unknown2f8[2];
     f32 angle;                         // +0x300
     u32 unknown304[2];
-    PhotoBulletVector collisionSize;   // +0x30c
+    Float3 collisionSize;   // +0x30c
     ZunTimer stateTimer;               // +0x318
     ZunTimer activeTimer;              // +0x324
     i32 ownerTag;                      // +0x330
@@ -90,26 +97,21 @@ struct PhotoBulletView
     PhotoBulletState state;            // +0x352
     u16 offscreenFrames;
     u16 unknown356;
-    PhotoBulletView *nextInDrawBucket; // +0x358
-    union
-    {
-        i32 zoneTransitionCooldownFrames;
-        PhotoBulletView *nextCaptured; // +0x35c
-    };
-    i32 field360;
+    PhotoBullet *nextInDrawBucket; // +0x358
+    PhotoBullet *nextCaptured;     // +0x35c; temporary photo target list
+    i32 unknown360;                    // Cleared on spawn.
     i32 transformSound;                // +0x364
     i32 transformIndex;                // +0x368
     i32 drawBucketIndex;               // +0x36c
     PhotoBulletTransformRecord transforms[18]; // +0x370
     PhotoBulletExState exStates[7];    // +0x520
-    i8 collisionDisabled;              // +0x654
-    u8 unknown655;
+    u8 unknown654[2];
     i16 bulletType;                    // +0x656
     i16 color;                         // +0x658
     u8 trailingAlignment65A[2];
 
-    PhotoBulletView();
-    ~PhotoBulletView();
+    PhotoBullet();
+    ~PhotoBullet();
     void Deactivate();
     void AdvanceTransformProgram();
     i32 BeginDespawn();
@@ -125,63 +127,69 @@ struct PhotoBulletView
 };
 
 typedef char PhotoBulletSizeIs65C[
-    (sizeof(PhotoBulletView) == 0x65c) ? 1 : -1];
+    (sizeof(PhotoBullet) == 0x65c) ? 1 : -1];
+typedef char PhotoBulletControlAt0[
+    (offsetof(PhotoBullet, control) == 0 &&
+     offsetof(PhotoBullet, vm) == 4) ? 1 : -1];
 typedef char PhotoBulletPositionAt2D0[
-    (offsetof(PhotoBulletView, position) == 0x2d0) ? 1 : -1];
+    (offsetof(PhotoBullet, position) == 0x2d0) ? 1 : -1];
 typedef char PhotoBulletCollisionAt30C[
-    (offsetof(PhotoBulletView, collisionSize) == 0x30c) ? 1 : -1];
+    (offsetof(PhotoBullet, collisionSize) == 0x30c) ? 1 : -1];
 typedef char PhotoBulletStateAt352[
-    (offsetof(PhotoBulletView, state) == 0x352) ? 1 : -1];
+    (offsetof(PhotoBullet, state) == 0x352) ? 1 : -1];
+typedef char PhotoBulletCaptureLinkAt35C[
+    (offsetof(PhotoBullet, nextCaptured) == 0x35c) ? 1 : -1];
 typedef char PhotoBulletTransformsAt370[
-    (offsetof(PhotoBulletView, transforms) == 0x370) ? 1 : -1];
+    (offsetof(PhotoBullet, transforms) == 0x370) ? 1 : -1];
 typedef char PhotoBulletExStatesAt520[
-    (offsetof(PhotoBulletView, exStates) == 0x520) ? 1 : -1];
+    (offsetof(PhotoBullet, exStates) == 0x520) ? 1 : -1];
 
-struct PhotoBulletManagerView
+struct PhotoBulletManager
 {
-    PhotoBulletView *bulletCursor;       // +0x000000
-    PhotoBulletView *drawBucketHeads[6]; // +0x000004
-    PhotoBulletView *drawBucketTails[6]; // +0x00001c
-    PhotoBulletVector capturePosition;   // +0x000034
-    PhotoBulletVector captureSize;       // +0x000040
-    PhotoBulletView bullets[0x641];      // +0x00004c
+    PhotoBullet *bulletCursor;       // +0x000000
+    PhotoBullet *drawBucketHeads[PHOTO_BULLET_DRAW_BUCKET_COUNT]; // +0x000004
+    PhotoBullet *drawBucketTails[PHOTO_BULLET_DRAW_BUCKET_COUNT]; // +0x00001c
+    Float3 capturePosition;   // +0x000034
+    Float3 captureSize;       // +0x000040
+    // The final element is a constructed cursor sentinel, not a usable slot.
+    PhotoBullet bullets[PHOTO_BULLET_POOL_CAPACITY + 1]; // +0x00004c
     ChainElem *calcChain;                // +0x27c5a8
     ChainElem *drawChain;                // +0x27c5ac
     AnmLoaded *bulletAnm;                // +0x27c5b0
     i32 activeBulletCount;               // +0x27c5b4
 
-    PhotoBulletManagerView();
-    ~PhotoBulletManagerView();
-    i32 Initialize();
-    static PhotoBulletManagerView *__fastcall Create();
+    PhotoBulletManager();
+    ~PhotoBulletManager();
+    ZunResult Initialize();
+    static PhotoBulletManager *__fastcall Create();
     void Destroy();
-    i32 Update();
-    i32 Draw();
+    ChainCallbackResult Update();
+    ChainCallbackResult Draw();
     i32 DrawBucket(i32 bucketIndex);
-    static i32 __fastcall OnUpdate(PhotoBulletManagerView *bulletManager);
-    static i32 __fastcall OnDraw(PhotoBulletManagerView *bulletManager);
+    static ChainCallbackResult __fastcall OnUpdate(void *argument);
+    static ChainCallbackResult __fastcall OnDraw(void *argument);
     i32 SpawnSingleBullet(PhotoBulletSpawnDescriptor *descriptor,
                           i32 index1, i32 index2, f32 angleToPlayer);
     i32 SpawnBulletPattern(PhotoBulletSpawnDescriptor *descriptor);
-    PhotoBulletView *CapturePhotoTargets(
-        PhotoBulletVector *position, PhotoBulletVector *size);
+    PhotoBullet *CapturePhotoTargets(
+        Float3 *position, Float3 *size);
     i32 ClearCapturedBullets();
     void DespawnAllBullets();
-    i32 CountNearbyTargets(PhotoBulletVector *position, f32 radius);
+    i32 CountNearbyTargets(Float3 *position, f32 radius);
 };
 
 typedef char PhotoBulletManagerBulletsAt4C[
-    (offsetof(PhotoBulletManagerView, bullets) == 0x4c) ? 1 : -1];
+    (offsetof(PhotoBulletManager, bullets) == 0x4c) ? 1 : -1];
 typedef char PhotoBulletManagerSizeIs27C5B8[
-    (sizeof(PhotoBulletManagerView) == 0x27c5b8) ? 1 : -1];
+    (sizeof(PhotoBulletManager) == 0x27c5b8) ? 1 : -1];
 typedef char PhotoBulletManagerChainsAt27C5A8[
-    (offsetof(PhotoBulletManagerView, calcChain) == 0x27c5a8 &&
-     offsetof(PhotoBulletManagerView, drawChain) == 0x27c5ac) ? 1 : -1];
+    (offsetof(PhotoBulletManager, calcChain) == 0x27c5a8 &&
+     offsetof(PhotoBulletManager, drawChain) == 0x27c5ac) ? 1 : -1];
 typedef char PhotoBulletManagerAnmAt27C5B0[
-    (offsetof(PhotoBulletManagerView, bulletAnm) == 0x27c5b0) ? 1 : -1];
+    (offsetof(PhotoBulletManager, bulletAnm) == 0x27c5b0) ? 1 : -1];
 typedef char PhotoBulletManagerCountAt27C5B4[
-    (offsetof(PhotoBulletManagerView, activeBulletCount) == 0x27c5b4) ? 1 : -1];
+    (offsetof(PhotoBulletManager, activeBulletCount) == 0x27c5b4) ? 1 : -1];
 
-extern PhotoBulletManagerView *g_PhotoBulletManager;
+extern PhotoBulletManager *g_PhotoBulletManager;
 
 } // namespace th095

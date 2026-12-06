@@ -1,5 +1,9 @@
 #include "ControllerInputSlot.hpp"
+#include "FileOpenSource.hpp"
+#include "AnmResourceSlot.hpp"
+#include "PhotoAnmScript.hpp"
 #include "PhotoGamePlayer.hpp"
+#include "PhotoAnmComparisonEmission.hpp"
 #include "Global.hpp"
 #include "PhotoStage.hpp"
 #include "PhotoBulletManager.hpp"
@@ -13,27 +17,16 @@
 namespace th095
 {
 
-PhotoGameUpdateView *g_RuntimePlayerOwner;
+PhotoPlayer *g_PhotoPlayer; // Retail 0x004C4E70
 
-struct PhotoAnmVmIdValue
-{
-    i32 value;
-
-    PhotoAnmVmIdValue(i32 value)
-    {
-        this->value = value;
-    }
-};
-
-static __forceinline i32 PhotoGameFocusVmIsZero(const PhotoAnmVmId *vm)
+static __forceinline i32 PhotoGameFocusVmIsZero(const AnmVmIdStorage *vm)
 {
     return vm->value == PhotoAnmVmIdValue(0).value;
 }
 
-static __forceinline void PhotoGameClearFocusVm(PhotoAnmVmId *vm)
+static __forceinline void PhotoGameClearFocusVm(AnmVmIdStorage *vm)
 {
-    PhotoAnmVmId clearedVm;
-    clearedVm = 0;
+    AnmVmIdStorage clearedVm = { 0 };
     *vm = clearedVm;
 }
 
@@ -54,68 +47,67 @@ static __forceinline void PhotoCameraInitializeViewfinderPhase(AnmVm *vm)
     // 0x2C VC7.1 allocation phase.  A single live VM pointer is essential:
     // extra explicit parameters add a non-target dword to each inline phase.
     u8 compilerStorage[0x2c];
-    g_PhotoStageState->anm->InitializeVm(vm, 0x24);
+    g_PhotoStage->anm->InitializeVm(vm, PHOTO_ANM_SCRIPT_CHARGE_GLYPH);
 }
 
 void PhotoCameraState::Initialize()
 {
     memset(this, 0, sizeof(*this));
-    this->vmIds[0] = TH095_PHOTO_ANM_CREATE_VM(
-        g_PhotoStageState->anm, 0x16, 0);
-    this->vmIds[1] = TH095_PHOTO_ANM_CREATE_VM(
-        g_PhotoStageState->anm, 0x17, 0);
-    this->viewfinderPosition = g_RuntimePlayerOwner->playerPosition;
+    this->vmIds[PHOTO_CAMERA_VM_TRACKING_FRAME] =
+        g_PhotoStage->anm->CreateVm(PHOTO_ANM_SCRIPT_TRACKING_FRAME, 0);
+    this->vmIds[PHOTO_CAMERA_VM_TRACKING_COMPANION] =
+        g_PhotoStage->anm->CreateVm(PHOTO_ANM_SCRIPT_TRACKING_COMPANION, 0);
+    this->viewfinderPosition = g_PhotoPlayer->playerPosition;
     this->viewfinderPosition.x = 0.0f;
     this->viewfinderPosition.y = 400.0f;
     this->charge = 0.5f;
     this->photoLimit = 0;
     this->chargeUiState = PHOTO_CAMERA_CHARGE_UI_INITIAL;
     this->captureRequested = 1;
-    this->trackingRadius = 56.0f;
+    this->trackingRadius = PHOTO_CAMERA_DEFAULT_TRACKING_RADIUS;
 
-    PhotoCameraInitializeViewfinderPhase(&this->viewfinderVms[0]);
-    PhotoCameraInitializeViewfinderPhase(&this->viewfinderVms[1]);
-    PhotoCameraInitializeViewfinderPhase(&this->viewfinderVms[2]);
-    PhotoCameraInitializeViewfinderPhase(&this->viewfinderVms[3]);
-    g_PhotoStageState->anm->SetSprite(&this->viewfinderVms[0], 0x10);
-    g_PhotoStageState->anm->SetSprite(&this->viewfinderVms[1], 0xf);
-    g_PhotoStageState->anm->SetSprite(&this->viewfinderVms[2], 0xf);
-    g_PhotoStageState->anm->SetSprite(&this->viewfinderVms[3], 0x19);
+    PhotoCameraInitializeViewfinderPhase(&this->viewfinderVms[PHOTO_CAMERA_GLYPH_HUNDREDS]);
+    PhotoCameraInitializeViewfinderPhase(&this->viewfinderVms[PHOTO_CAMERA_GLYPH_TENS]);
+    PhotoCameraInitializeViewfinderPhase(&this->viewfinderVms[PHOTO_CAMERA_GLYPH_ONES]);
+    PhotoCameraInitializeViewfinderPhase(&this->viewfinderVms[PHOTO_CAMERA_GLYPH_SUFFIX]);
+    g_PhotoStage->anm->SetSprite(&this->viewfinderVms[PHOTO_CAMERA_GLYPH_HUNDREDS], PHOTO_ANM_SPRITE_DIGIT_ZERO + 1);
+    g_PhotoStage->anm->SetSprite(&this->viewfinderVms[PHOTO_CAMERA_GLYPH_TENS], PHOTO_ANM_SPRITE_DIGIT_ZERO);
+    g_PhotoStage->anm->SetSprite(&this->viewfinderVms[PHOTO_CAMERA_GLYPH_ONES], PHOTO_ANM_SPRITE_DIGIT_ZERO);
+    g_PhotoStage->anm->SetSprite(&this->viewfinderVms[PHOTO_CAMERA_GLYPH_SUFFIX], PHOTO_ANM_SPRITE_CHARGE_SUFFIX);
 
-    this->viewfinderVms[0].position = Float3(-36.0f, -12.0f, 0.0f);
-    this->viewfinderVms[1].position = Float3(-27.0f, -12.0f, 0.0f);
-    this->viewfinderVms[2].position = Float3(-18.0f, -12.0f, 0.0f);
-    this->viewfinderVms[3].position = Float3(-9.0f, -12.0f, 0.0f);
+    this->viewfinderVms[PHOTO_CAMERA_GLYPH_HUNDREDS].position = Float3(-36.0f, -12.0f, 0.0f);
+    this->viewfinderVms[PHOTO_CAMERA_GLYPH_TENS].position = Float3(-27.0f, -12.0f, 0.0f);
+    this->viewfinderVms[PHOTO_CAMERA_GLYPH_ONES].position = Float3(-18.0f, -12.0f, 0.0f);
+    this->viewfinderVms[PHOTO_CAMERA_GLYPH_SUFFIX].position = Float3(-9.0f, -12.0f, 0.0f);
     this->trackingAngle = -1.5707964f;
 }
 
 static __forceinline void PhotoGameConstructorBodyPhase(
-    PhotoGameUpdateView *view)
+    PhotoPlayer *view)
 {
     u8 compilerStorage[0x0c];
     utils::DebugPrint("initialize PlayerInf\n");
     memset(view, 0, sizeof(*view));
-    g_RuntimePlayerOwner = view;
+    g_PhotoPlayer = view;
 }
 
-PhotoGameUpdateView::PhotoGameUpdateView()
+PhotoPlayer::PhotoPlayer()
 {
     PhotoGameConstructorBodyPhase(this);
 }
 
-PhotoGameUpdateView::~PhotoGameUpdateView()
+PhotoPlayer::~PhotoPlayer()
 {
     utils::DebugPrint("shutdown PlayerInf\n");
     g_Chain.Cut(this->calcChain);
     g_Chain.Cut(this->drawPlayerChain);
     g_Chain.Cut(this->drawCameraChain);
-    g_RuntimePlayerOwner = NULL;
-    g_AnmManager->MarkVmsForDeletion(
-        reinterpret_cast<AnmLoaded *>(this->effectAnm));
-    if (this->movementConfig != NULL)
+    g_PhotoPlayer = NULL;
+    g_AnmManager->MarkVmsForDeletion(this->effectAnm);
+    if (this->shotFile != NULL)
     {
-        PhotoPlayerMovementConfigView *movementConfig = this->movementConfig;
-        free(movementConfig);
+        PhotoShtFile *shotFile = this->shotFile;
+        free(shotFile);
     }
 }
 
@@ -125,10 +117,9 @@ static __forceinline void PhotoGameSetStateTimerPhase(ZunTimer *timer)
     *timer = -1;
 }
 
-i32 PhotoGameUpdateView::Initialize()
+ZunResult PhotoPlayer::Initialize()
 {
-    this->effectAnm = reinterpret_cast<PhotoAnmLoadedView *>(
-        g_AnmManager->PreloadAnm(7, "player.anm"));
+    this->effectAnm = g_AnmManager->PreloadAnm(ANM_RESOURCE_SLOT_PLAYER, "player.anm");
     if (this->effectAnm == NULL)
     {
         g_GameErrorContext.Log(
@@ -157,21 +148,21 @@ i32 PhotoGameUpdateView::Initialize()
     this->playerPosition.y = 400.0f;
     PhotoGameSetStateTimerPhase(&this->stateTimer);
     this->hurtboxHalfSize.x =
-        this->hurtboxHalfSize.y = this->movementConfig->hurtboxSize / 2.0f;
+        this->hurtboxHalfSize.y = this->shotFile->hurtboxSize / 2.0f;
     this->hurtboxHalfSize.z = 5.0f;
     this->grazeHalfSize.x =
-        this->grazeHalfSize.y = this->movementConfig->grazeSize / 2.0f;
+        this->grazeHalfSize.y = this->shotFile->grazeSize / 2.0f;
     this->grazeHalfSize.z = 5.0f;
     this->photoTargetHalfSize.x =
         this->photoTargetHalfSize.y =
-            this->movementConfig->photoTargetSize / 2.0f;
+            this->shotFile->photoTargetSize / 2.0f;
     this->photoTargetHalfSize.z = 5.0f;
     return ZUN_SUCCESS;
 }
 
 i32 LoadPhotoPlayerAnm()
 {
-    if (g_AnmManager->PreloadAnm(7, "player.anm") == NULL)
+    if (g_AnmManager->PreloadAnm(ANM_RESOURCE_SLOT_PLAYER, "player.anm") == NULL)
     {
         g_GameErrorContext.Log(
             "\x8e\xa9\x8b\x40\x83\x66\x81\x5b\x83\x5e\x82\xaa"
@@ -186,60 +177,52 @@ i32 LoadPhotoPlayerAnm()
 
 i32 ReleasePhotoPlayerAnm()
 {
-    g_AnmManager->ReleaseAnm(7);
+    g_AnmManager->ReleaseAnm(ANM_RESOURCE_SLOT_PLAYER);
     return ZUN_SUCCESS;
 }
 
-PhotoGameUpdateView *PhotoGameUpdateView::Create()
+PhotoPlayer *PhotoPlayer::Create()
 {
     struct
     {
-        PhotoGameUpdateView *player;
+        PhotoPlayer *player;
         ChainElem *elem;
     } locals;
 
-#define player locals.player
-#define elem locals.elem
-
-    player = new PhotoGameUpdateView();
-    if (player->Initialize() != ZUN_SUCCESS)
+    locals.player = new PhotoPlayer();
+    if (locals.player->Initialize() != ZUN_SUCCESS)
     {
         goto failure;
     }
 
-    elem = g_Chain.CreateElem(
-        reinterpret_cast<ChainCallback>(PhotoGameUpdateView::OnUpdate));
-    elem->arg = player;
-    g_Chain.AddToCalcChain(elem, 0xb);
-    player->calcChain = elem;
+    locals.elem = g_Chain.CreateElem(PhotoPlayer::OnUpdate);
+    locals.elem->arg = locals.player;
+    g_Chain.AddToCalcChain(locals.elem, CHAIN_CALC_PLAYER);
+    locals.player->calcChain = locals.elem;
 
-    elem = g_Chain.CreateElem(
-        reinterpret_cast<ChainCallback>(PhotoGameUpdateView::OnDrawPlayer));
-    elem->arg = player;
-    g_Chain.AddToDrawChain(elem, 0xb);
-    player->drawPlayerChain = elem;
+    locals.elem = g_Chain.CreateElem(PhotoPlayer::OnDrawPlayer);
+    locals.elem->arg = locals.player;
+    g_Chain.AddToDrawChain(locals.elem, CHAIN_DRAW_PLAYER);
+    locals.player->drawPlayerChain = locals.elem;
 
-    elem = g_Chain.CreateElem(
-        reinterpret_cast<ChainCallback>(PhotoGameUpdateView::OnDrawCamera));
-    elem->arg = player;
-    g_Chain.AddToDrawChain(elem, 0x12);
-    player->drawCameraChain = elem;
-    return player;
+    locals.elem = g_Chain.CreateElem(PhotoPlayer::OnDrawCamera);
+    locals.elem->arg = locals.player;
+    g_Chain.AddToDrawChain(locals.elem, CHAIN_DRAW_CAMERA);
+    locals.player->drawCameraChain = locals.elem;
+    return locals.player;
 
 failure:
-    if (player != NULL)
+    if (locals.player != NULL)
     {
-        delete player;
-        player = NULL;
+        delete locals.player;
+        locals.player = NULL;
     }
-#undef elem
-#undef player
     return NULL;
 }
 
-void PhotoGameUpdateView::Destroy()
+void PhotoPlayer::Destroy()
 {
-    PhotoGameUpdateView *player = this;
+    PhotoPlayer *player = this;
     if (player != NULL)
     {
         delete player;
@@ -247,62 +230,50 @@ void PhotoGameUpdateView::Destroy()
     }
 }
 
-typedef char PhotoPlayerShotPowerLevelsLayout[
-    (offsetof(PhotoPlayerMovementConfigView, shotPowerLevels) == 0x24 &&
-     sizeof(PhotoPlayerMovementConfigView::ShotPowerLevel) == 0x8) ? 1 : -1];
-
-i32 PhotoGameUpdateView::LoadSht(char *path)
+ZunResult PhotoPlayer::LoadSht(char *path)
 {
     struct
     {
         f32 focusedDiagonalFactor;
         f32 normalDiagonalFactor;
-        PhotoPlayerShotDescriptorView *descriptor;
+        const u8 *descriptorCursor;
         i32 powerLevelIndex;
     } locals;
 
-#define focusedDiagonalFactor locals.focusedDiagonalFactor
-#define normalDiagonalFactor locals.normalDiagonalFactor
-#define descriptor locals.descriptor
-#define powerLevelIndex locals.powerLevelIndex
-
-    this->movementConfig = reinterpret_cast<PhotoPlayerMovementConfigView *>(
-        FileSystem::OpenFile(path, NULL, 0));
-    if (this->movementConfig == NULL)
+    this->shotFile = reinterpret_cast<PhotoShtFile *>(
+        FileSystem::OpenFile(path, NULL, FileSystem::FILE_OPEN_ARCHIVE_ENTRY));
+    if (this->shotFile == NULL)
     {
         return ZUN_ERROR;
     }
 
-    normalDiagonalFactor = static_cast<f32>(cos(0.7853982f));
-    this->movementConfig->normalDiagonalSpeed = normalDiagonalFactor *
-                                                this->movementConfig->normalAxisSpeed;
-    focusedDiagonalFactor = static_cast<f32>(cos(0.7853982f));
-    this->movementConfig->focusedDiagonalSpeed = focusedDiagonalFactor *
-                                                 this->movementConfig->focusedAxisSpeed;
+    locals.normalDiagonalFactor = static_cast<f32>(cos(0.7853982f));
+    this->shotFile->normalDiagonalSpeed =
+        locals.normalDiagonalFactor * this->shotFile->normalAxisSpeed;
+    locals.focusedDiagonalFactor = static_cast<f32>(cos(0.7853982f));
+    this->shotFile->focusedDiagonalSpeed =
+        locals.focusedDiagonalFactor * this->shotFile->focusedAxisSpeed;
 
-    for (powerLevelIndex = 0;
-         powerLevelIndex < this->movementConfig->shotPowerLevelCount;
-         ++powerLevelIndex)
+    for (locals.powerLevelIndex = 0;
+         locals.powerLevelIndex < this->shotFile->shotPowerLevelCount;
+         ++locals.powerLevelIndex)
     {
-        this->movementConfig->shotPowerLevels[powerLevelIndex].descriptorLocation +=
-            reinterpret_cast<u32>(this->movementConfig);
-        descriptor = reinterpret_cast<PhotoPlayerShotDescriptorView *>(
-            this->movementConfig->shotPowerLevels[powerLevelIndex].descriptorLocation);
-        while (descriptor->fireInterval >= 0)
+        this->shotFile->shotPowerLevels[locals.powerLevelIndex].descriptorLocation +=
+            reinterpret_cast<u32>(this->shotFile);
+        locals.descriptorCursor = reinterpret_cast<const u8 *>(
+            this->shotFile->shotPowerLevels[locals.powerLevelIndex].descriptorLocation);
+        while (reinterpret_cast<const PhotoShtDescriptorPrefix *>(
+                   locals.descriptorCursor)->intervalOrTerminator >= 0)
         {
-            ++descriptor;
+            locals.descriptorCursor += PHOTO_SHT_DESCRIPTOR_STRIDE;
         }
     }
-#undef powerLevelIndex
-#undef descriptor
-#undef normalDiagonalFactor
-#undef focusedDiagonalFactor
     return ZUN_SUCCESS;
 }
 
 #include "PhotoGamePlayerCollision.inl"
 
-void PhotoGameUpdateView::Die()
+void PhotoPlayer::Die()
 {
     Float3 screenPosition;
 
@@ -318,29 +289,29 @@ void PhotoGameUpdateView::Die()
             &screenPosition);
     }
     this->completionTimer = 0;
-    if (g_RuntimeGlobalStateOwner->photoSoundSuppressed == 0)
+    if (g_ActivePhotoGameTask->photoSoundSuppressed == 0)
     {
         g_SoundPlayer.PlaySoundByIdx(SOUND_PICHUN, 0);
     }
     g_AnmGameSpeed = 0.5f;
 }
 
-i32 PhotoGameUpdateView::DrawPlayer()
+ChainCallbackResult PhotoPlayer::DrawPlayer()
 {
     if (this->mode == PHOTO_PLAYER_MODE_DEATH_TRANSITION)
     {
-        return 1;
+        return CHAIN_CALLBACK_RESULT_CONTINUE;
     }
 
     PhotoToScreen(&this->effectVm.positionOffset, &this->playerPosition);
     g_AnmManager->Draw(&this->effectVm);
-    return 1;
+    return CHAIN_CALLBACK_RESULT_CONTINUE;
 }
 
-i32 PhotoGameUpdateView::DrawCamera()
+ChainCallbackResult PhotoPlayer::DrawCamera()
 {
     this->camera.Draw();
-    return 1;
+    return CHAIN_CALLBACK_RESULT_CONTINUE;
 }
 
 static __forceinline i32 PhotoGameEitherFlag(i32 first, i32 second)
@@ -348,41 +319,41 @@ static __forceinline i32 PhotoGameEitherFlag(i32 first, i32 second)
     return first | second;
 }
 
-i32 __fastcall PhotoGameUpdateView::OnUpdate(PhotoGameUpdateView *player)
+ChainCallbackResult __fastcall PhotoPlayer::OnUpdate(void *argument)
 {
-    if (PhotoGameEitherFlag(g_RuntimeGlobalStateOwner->captureActive,
-                            g_RuntimeGlobalStateOwner->gameplayLoadActive) != 0 ||
-        g_RuntimeGlobalStateOwner->capturedPhotoActive != 0)
+    if (PhotoGameEitherFlag(g_ActivePhotoGameTask->captureActive,
+                            g_ActivePhotoGameTask->gameplayLoadActive) != 0 ||
+        g_ActivePhotoGameTask->capturedPhotoActive != 0)
     {
-        return 1;
+        return CHAIN_CALLBACK_RESULT_CONTINUE;
     }
 
-    if (g_RuntimeGlobalStateOwner->photoTransitionActive != 0)
+    if (g_ActivePhotoGameTask->photoTransitionActive != 0)
     {
-        if (PhotoGameInputMask(g_ControllerInputSlots[0].replayHistory.pressed, 2) != 0)
+        if (PhotoGameInputMask(g_ControllerInputSlots[0].replayHistory.pressed, TH_BUTTON_PHOTO) != 0)
         {
-            player->camera.captureRequested = 1;
+            static_cast<PhotoPlayer *>(argument)->camera.captureRequested = 1;
         }
-        return 1;
+        return CHAIN_CALLBACK_RESULT_CONTINUE;
     }
-    return player->Update();
+    return static_cast<PhotoPlayer *>(argument)->Update();
 }
 
-i32 __fastcall PhotoGameUpdateView::OnDrawPlayer(PhotoGameUpdateView *player)
+ChainCallbackResult __fastcall PhotoPlayer::OnDrawPlayer(void *argument)
 {
-    if (g_RuntimeGlobalStateOwner->gameplayLoadActive != 0)
+    if (g_ActivePhotoGameTask->gameplayLoadActive != 0)
     {
-        return 1;
+        return CHAIN_CALLBACK_RESULT_CONTINUE;
     }
-    return player->DrawPlayer();
+    return static_cast<PhotoPlayer *>(argument)->DrawPlayer();
 }
 
-i32 __fastcall PhotoGameUpdateView::OnDrawCamera(PhotoGameUpdateView *player)
+ChainCallbackResult __fastcall PhotoPlayer::OnDrawCamera(void *argument)
 {
-    return player->DrawCamera();
+    return static_cast<PhotoPlayer *>(argument)->DrawCamera();
 }
 
-i32 PhotoGameUpdateView::UpdateMainState()
+i32 PhotoPlayer::UpdateMainState()
 {
     struct
     {
@@ -448,52 +419,50 @@ i32 PhotoGameUpdateView::UpdateMainState()
     }
 
     this->cameraTrackingMode = static_cast<PhotoPlayerCameraTrackingMode>(
-        PhotoGameInputMask(g_ControllerInputSlots[0].replayHistory.current, TH_BUTTON_SHOOT) != 0);
+        PhotoGameInputMask(g_ControllerInputSlots[0].replayHistory.current, TH_BUTTON_AIM) != 0);
 
     if (this->cameraTrackingMode != PHOTO_PLAYER_CAMERA_TRACKING_FREE)
     {
         if (PhotoGameFocusVmIsZero(&this->focusVm))
         {
-            this->focusVm = TH095_PHOTO_ANM_CREATE_VM(
-                g_PhotoBulletManager->bulletAnm,
-                0x11f, 6);
+            this->focusVm = g_PhotoBulletManager->bulletAnm->CreateVm(0x11f, 6);
         }
 
         switch (this->movementState)
         {
         case PHOTO_PLAYER_DIRECTION_RIGHT:
-            horizontalSpeed = this->movementConfig->focusedAxisSpeed;
+            horizontalSpeed = this->shotFile->focusedAxisSpeed;
             break;
         case PHOTO_PLAYER_DIRECTION_LEFT:
-            horizontalSpeed = -this->movementConfig->focusedAxisSpeed;
+            horizontalSpeed = -this->shotFile->focusedAxisSpeed;
             break;
         case PHOTO_PLAYER_DIRECTION_UP:
-            verticalSpeed = -this->movementConfig->focusedAxisSpeed;
+            verticalSpeed = -this->shotFile->focusedAxisSpeed;
             break;
         case PHOTO_PLAYER_DIRECTION_DOWN:
-            verticalSpeed = this->movementConfig->focusedAxisSpeed;
+            verticalSpeed = this->shotFile->focusedAxisSpeed;
             break;
         case PHOTO_PLAYER_DIRECTION_UP_LEFT:
-            horizontalSpeed = -this->movementConfig->focusedDiagonalSpeed;
+            horizontalSpeed = -this->shotFile->focusedDiagonalSpeed;
             verticalSpeed = horizontalSpeed;
             break;
         case PHOTO_PLAYER_DIRECTION_DOWN_LEFT:
-            verticalSpeed = this->movementConfig->focusedDiagonalSpeed;
+            verticalSpeed = this->shotFile->focusedDiagonalSpeed;
             horizontalSpeed = -verticalSpeed;
             break;
         case PHOTO_PLAYER_DIRECTION_UP_RIGHT:
-            horizontalSpeed = this->movementConfig->focusedDiagonalSpeed;
+            horizontalSpeed = this->shotFile->focusedDiagonalSpeed;
             verticalSpeed = -horizontalSpeed;
             break;
         case PHOTO_PLAYER_DIRECTION_DOWN_RIGHT:
-            horizontalSpeed = this->movementConfig->focusedDiagonalSpeed;
+            horizontalSpeed = this->shotFile->focusedDiagonalSpeed;
             verticalSpeed = horizontalSpeed;
             break;
         default:
             break;
         }
 
-        if (PhotoGameInputMask(g_ControllerInputSlots[0].replayHistory.current, TH_BUTTON_BOMB) != 0)
+        if (PhotoGameInputMask(g_ControllerInputSlots[0].replayHistory.current, TH_BUTTON_PHOTO) != 0)
         {
             verticalSpeed *= 0.22f;
             horizontalSpeed *= 0.22f;
@@ -502,41 +471,40 @@ i32 PhotoGameUpdateView::UpdateMainState()
     }
     else
     {
-        if (this->focusVm != 0)
+        if (ReadStoredPhotoVmId(&this->focusVm) != 0)
         {
-            g_AnmManager->SetInterrupt(
-                *reinterpret_cast<AnmVmId *>(&this->focusVm), 1);
+            g_AnmManager->SetInterrupt(this->focusVm, 1);
             PhotoGameClearFocusVm(&this->focusVm);
         }
 
         switch (this->movementState)
         {
         case PHOTO_PLAYER_DIRECTION_RIGHT:
-            horizontalSpeed = this->movementConfig->normalAxisSpeed;
+            horizontalSpeed = this->shotFile->normalAxisSpeed;
             break;
         case PHOTO_PLAYER_DIRECTION_LEFT:
-            horizontalSpeed = -this->movementConfig->normalAxisSpeed;
+            horizontalSpeed = -this->shotFile->normalAxisSpeed;
             break;
         case PHOTO_PLAYER_DIRECTION_UP:
-            verticalSpeed = -this->movementConfig->normalAxisSpeed;
+            verticalSpeed = -this->shotFile->normalAxisSpeed;
             break;
         case PHOTO_PLAYER_DIRECTION_DOWN:
-            verticalSpeed = this->movementConfig->normalAxisSpeed;
+            verticalSpeed = this->shotFile->normalAxisSpeed;
             break;
         case PHOTO_PLAYER_DIRECTION_UP_LEFT:
-            horizontalSpeed = -this->movementConfig->normalDiagonalSpeed;
+            horizontalSpeed = -this->shotFile->normalDiagonalSpeed;
             verticalSpeed = horizontalSpeed;
             break;
         case PHOTO_PLAYER_DIRECTION_DOWN_LEFT:
-            verticalSpeed = this->movementConfig->normalDiagonalSpeed;
+            verticalSpeed = this->shotFile->normalDiagonalSpeed;
             horizontalSpeed = -verticalSpeed;
             break;
         case PHOTO_PLAYER_DIRECTION_UP_RIGHT:
-            horizontalSpeed = this->movementConfig->normalDiagonalSpeed;
+            horizontalSpeed = this->shotFile->normalDiagonalSpeed;
             verticalSpeed = -horizontalSpeed;
             break;
         case PHOTO_PLAYER_DIRECTION_DOWN_RIGHT:
-            horizontalSpeed = this->movementConfig->normalDiagonalSpeed;
+            horizontalSpeed = this->shotFile->normalDiagonalSpeed;
             verticalSpeed = horizontalSpeed;
             break;
         default:
@@ -591,11 +559,10 @@ i32 PhotoGameUpdateView::UpdateMainState()
     this->photoTargetBoundsMax =
         this->playerPosition + this->photoTargetHalfSize;
 
-    if (this->focusVm != 0)
+    if (ReadStoredPhotoVmId(&this->focusVm) != 0)
     {
         PhotoToScreen(&screenPosition, &this->playerPosition);
-        g_AnmManager->SetPosition(
-            *reinterpret_cast<AnmVmId *>(&this->focusVm), &screenPosition);
+        g_AnmManager->SetPosition(this->focusVm, &screenPosition);
     }
 
     if (verticalSpeed != 0.0f || horizontalSpeed != 0.0f)
@@ -615,7 +582,7 @@ i32 PhotoGameUpdateView::UpdateMainState()
     return 0;
 }
 
-i32 PhotoGameUpdateView::Update()
+ChainCallbackResult PhotoPlayer::Update()
 {
     switch (this->mode)
     {
@@ -641,7 +608,7 @@ i32 PhotoGameUpdateView::Update()
     case PHOTO_PLAYER_MODE_DEATH_TRANSITION:
         if (this->completionTimer >= 30)
         {
-            g_RuntimeGlobalStateOwner->playerDeathTransitionComplete = 1;
+            g_ActivePhotoGameTask->playerDeathTransitionComplete = 1;
             g_AnmGameSpeed = 1.0f;
         }
         break;
@@ -649,17 +616,17 @@ i32 PhotoGameUpdateView::Update()
     case PHOTO_PLAYER_MODE_PHOTO_LIMIT_TRANSITION:
         if (this->completionTimer == 4)
         {
-            PhotoEnemyManagerView::ResetNonPhotoTargetsAndPhotoTargetEcls(
+            PhotoEnemyManager::ResetNonPhotoTargetsAndPhotoTargetEcls(
                 g_PhotoEnemyManager);
         }
         else if (this->completionTimer == 15)
         {
             g_PhotoBulletManager->DespawnAllBullets();
-            PhotoEffectManagerView::DrawSecondary(g_PhotoEffectManager);
+            PhotoEffectManager::DespawnAllLasers(g_PhotoEffectManager);
         }
         else if (this->completionTimer == 30)
         {
-            g_RuntimeGlobalStateOwner->photoLimitTransitionComplete = 1;
+            g_ActivePhotoGameTask->photoLimitTransitionComplete = 1;
         }
         break;
     }
@@ -667,7 +634,7 @@ i32 PhotoGameUpdateView::Update()
     this->movementScale = 1.0f;
     AnmManager::ExecuteScript(&this->effectVm);
     this->completionTimer.Tick();
-    return 1;
+    return CHAIN_CALLBACK_RESULT_CONTINUE;
 }
 
 } // namespace th095

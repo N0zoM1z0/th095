@@ -207,9 +207,15 @@ class MidiOutput : MidiTimer
 };
 C_ASSERT(sizeof(MidiOutput) == 0x300);
 
-class DummyMidiTimer : public MidiTimer
+struct DummyMidiTimer : public MidiTimer
 {
-  public:
+    // Preserve the existing inlined construction phase in StartupThread
+    // (see the 0x004242B0 allocation oracle in BUILD_MATCHING.md).
+    __forceinline DummyMidiTimer(i32)
+    {
+        u8 compilerStorage[8];
+    }
+
     void OnTimerElapsed();
 
   private:

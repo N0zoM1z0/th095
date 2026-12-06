@@ -14,10 +14,9 @@ static __forceinline f32 MovementFrameRateMultiplier()
     return g_AnmGameSpeed;
 }
 
-void PhotoEnemyView::UpdateMovement()
+void PhotoEnemy::UpdateMovement()
 {
-    switch ((this->flags1 >>
-                PHOTO_ENEMY_MOVEMENT_MODE_SHIFT) & 3)
+    switch (this->control.movementMode)
     {
     case PHOTO_ENEMY_MOVEMENT_ORBIT:
     {
@@ -53,8 +52,7 @@ void PhotoEnemyView::UpdateMovement()
         {
             this->movementTimer--;
             if (this->movementTimer <= 0)
-                this->flags1 &=
-                    ~PHOTO_ENEMY_MOVEMENT_MODE_MASK;
+                this->control.movementMode = PHOTO_ENEMY_MOVEMENT_VELOCITY;
         }
         break;
     }
@@ -76,8 +74,7 @@ void PhotoEnemyView::UpdateMovement()
         {
             this->movementTimer--;
             if (this->movementTimer <= 0)
-                this->flags1 &=
-                    ~PHOTO_ENEMY_MOVEMENT_MODE_MASK;
+                this->control.movementMode = PHOTO_ENEMY_MOVEMENT_VELOCITY;
         }
         break;
 
@@ -91,8 +88,8 @@ void PhotoEnemyView::UpdateMovement()
                 this->movementDuration;
         if (progress < 0.0f)
             progress = 0.0f;
-        switch ((this->flags1 >>
-                    PHOTO_ENEMY_MOVEMENT_EASING_SHIFT) & 7)
+        // Both linear (0) and the unhandled value 7 leave progress unchanged.
+        switch (this->control.movementEasing)
         {
         case PHOTO_ENEMY_EASING_IN_QUADRATIC: progress *= progress; break;
         case PHOTO_ENEMY_EASING_IN_CUBIC: progress = progress * progress * progress; break;
@@ -118,8 +115,7 @@ void PhotoEnemyView::UpdateMovement()
             this->movementInterpolationOrigin +
             this->movementInterpolationDelta * progress -
             this->position;
-        if (((this->flags1 >>
-                  PHOTO_ENEMY_MIRROR_MOVEMENT_X_SHIFT) & 1) != 0)
+        if (this->control.mirrorMovementX != 0)
             this->velocity.x =
                 -this->velocity.x;
         this->movementAngle = atan2f(
@@ -127,8 +123,7 @@ void PhotoEnemyView::UpdateMovement()
             this->velocity.x);
         if (this->movementTimer <= 0)
         {
-            this->flags1 &=
-                ~PHOTO_ENEMY_MOVEMENT_MODE_MASK;
+            this->control.movementMode = PHOTO_ENEMY_MOVEMENT_VELOCITY;
             this->position =
                 this->movementInterpolationOrigin +
                 this->movementInterpolationDelta;

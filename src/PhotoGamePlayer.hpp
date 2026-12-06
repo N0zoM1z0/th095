@@ -2,6 +2,7 @@
 #define TH095_PHOTO_GAME_PLAYER_HPP
 
 #include "PhotoCamera.hpp"
+#include "PhotoShtFile.hpp"
 
 namespace th095
 {
@@ -40,53 +41,17 @@ enum PhotoPlayerCameraTrackingMode
 typedef char PhotoPlayerCameraTrackingModeSizeIs4[
     (sizeof(PhotoPlayerCameraTrackingMode) == 4) ? 1 : -1];
 
-struct PhotoPlayerMovementConfigView
-{
-    u16 unknown000;
-    u16 shotPowerLevelCount;
-    f32 hurtboxSize;
-    f32 grazeSize;
-    f32 unknown00c;
-    f32 photoTargetSize;
-    f32 normalAxisSpeed;
-    f32 focusedAxisSpeed;
-    f32 normalDiagonalSpeed;
-    f32 focusedDiagonalSpeed;
-    struct ShotPowerLevel
-    {
-        u32 descriptorLocation; // File offset before LoadSht rebases it in place.
-        i32 unknown004;
-    } shotPowerLevels[1];
-};
-
-struct PhotoPlayerShotDescriptorView
-{
-    i16 fireInterval;
-    u8 unknown002[0x38 - 2];
-};
-
-typedef char PhotoPlayerShotDescriptorSizeIs38[
-    (sizeof(PhotoPlayerShotDescriptorView) == 0x38) ? 1 : -1];
-
-typedef char PhotoPlayerNormalAxisSpeedAt14[
-    (offsetof(PhotoPlayerMovementConfigView, normalAxisSpeed) == 0x14) ? 1 : -1];
-typedef char PhotoPlayerFocusedDiagonalSpeedAt20[
-    (offsetof(PhotoPlayerMovementConfigView, focusedDiagonalSpeed) == 0x20) ? 1 : -1];
-
-struct PhotoPlayerFrameStateView
-{
-    ZunTimer timer;
-    u8 unknown00c[0x34 - 0x0c];
-};
-
-typedef char PhotoPlayerFrameStateSizeIs34[
-    (sizeof(PhotoPlayerFrameStateView) == 0x34) ? 1 : -1];
-
 // Allocation at the PlayerInf lifecycle boundary.
-struct PhotoGameUpdateView
+struct PhotoPlayer
 {
+    struct TimerSlot
+    {
+        ZunTimer timer;
+        u8 unknown00c[0x28];
+    };
+
     PhotoPlayerMode mode;
-    PhotoAnmLoadedView *effectAnm;
+    AnmLoaded *effectAnm;
     AnmVm effectVm;
     PhotoPlayerMovementDirection movementState;
     PhotoPlayerCameraTrackingMode cameraTrackingMode;
@@ -102,11 +67,11 @@ struct PhotoGameUpdateView
     Float3 velocity;
     f32 currentHorizontalSpeed;
     f32 currentVerticalSpeed;
-    PhotoPlayerMovementConfigView *movementConfig;
+    PhotoShtFile *shotFile; // Owned file buffer; descriptors borrow from it.
     ZunTimer stateTimer;
     ZunTimer completionTimer;
-    PhotoPlayerFrameStateView frameStates[128];
-    PhotoAnmVmId focusVm;
+    TimerSlot timerSlots[128]; // Constructed before the player-wide clear.
+    AnmVmIdStorage focusVm;
     Float3 playerPosition;
     PhotoCameraState camera;
     f32 movementScale;
@@ -116,62 +81,64 @@ struct PhotoGameUpdateView
     Float3 photoTargetBoundsMin;
     Float3 photoTargetBoundsMax;
 
-    PhotoGameUpdateView();
-    ~PhotoGameUpdateView();
-    i32 Initialize();
-    i32 LoadSht(char *path);
+    PhotoPlayer();
+    ~PhotoPlayer();
+    ZunResult Initialize();
+    ZunResult LoadSht(char *path);
     f32 AngleToPoint(const Float3 *point);
     f32 AngleFromPoint(Float3 *position);
     i32 CheckBulletCollision(Float3 *position, Float3 *size);
     u32 CalcLaserHitbox(Float3 *origin, f32 angle, f32 width, f32 length);
     void Die();
     i32 UpdateMainState();
-    i32 Update();
-    i32 DrawPlayer();
-    i32 DrawCamera();
+    ChainCallbackResult Update();
+    ChainCallbackResult DrawPlayer();
+    ChainCallbackResult DrawCamera();
 
-    static PhotoGameUpdateView *__fastcall Create();
+    static PhotoPlayer *__fastcall Create();
     void Destroy();
-    static i32 __fastcall OnUpdate(PhotoGameUpdateView *player);
-    static i32 __fastcall OnDrawPlayer(PhotoGameUpdateView *player);
-    static i32 __fastcall OnDrawCamera(PhotoGameUpdateView *player);
+    static ChainCallbackResult __fastcall OnUpdate(void *argument);
+    static ChainCallbackResult __fastcall OnDrawPlayer(void *argument);
+    static ChainCallbackResult __fastcall OnDrawCamera(void *argument);
 };
 
 typedef char PhotoGameUpdateEffectOffsets[
-    (offsetof(PhotoGameUpdateView, effectAnm) == 0x0004 &&
-     offsetof(PhotoGameUpdateView, effectVm) == 0x0008) ? 1 : -1];
+    (offsetof(PhotoPlayer, effectAnm) == 0x0004 &&
+     offsetof(PhotoPlayer, effectVm) == 0x0008) ? 1 : -1];
 typedef char PhotoGameUpdateInputOffsets[
-    (offsetof(PhotoGameUpdateView, movementState) == 0x02d4 &&
-     offsetof(PhotoGameUpdateView, cameraTrackingMode) == 0x02d8) ? 1 : -1];
+    (offsetof(PhotoPlayer, movementState) == 0x02d4 &&
+     offsetof(PhotoPlayer, cameraTrackingMode) == 0x02d8) ? 1 : -1];
 typedef char PhotoGameUpdateCompletionAt420[
-    (offsetof(PhotoGameUpdateView, completionTimer) == 0x0420) ? 1 : -1];
+    (offsetof(PhotoPlayer, completionTimer) == 0x0420) ? 1 : -1];
 typedef char PhotoGameUpdateBoundsEnds[
-    (offsetof(PhotoGameUpdateView, hurtboxBoundsMax) == 0x03b4 &&
-     offsetof(PhotoGameUpdateView, photoTargetBoundsMax) == 0x2a34) ? 1 : -1];
+    (offsetof(PhotoPlayer, hurtboxBoundsMax) == 0x03b4 &&
+     offsetof(PhotoPlayer, photoTargetBoundsMax) == 0x2a34) ? 1 : -1];
 typedef char PhotoGameUpdateHistoryAt2E8[
-    (offsetof(PhotoGameUpdateView, positionHistory) == 0x02e8) ? 1 : -1];
+    (offsetof(PhotoPlayer, positionHistory) == 0x02e8) ? 1 : -1];
 typedef char PhotoGameUpdateBoundsAt3A8[
-    (offsetof(PhotoGameUpdateView, hurtboxBoundsMin) == 0x03a8) ? 1 : -1];
+    (offsetof(PhotoPlayer, hurtboxBoundsMin) == 0x03a8) ? 1 : -1];
 typedef char PhotoGameUpdateVelocityAt3FC[
-    (offsetof(PhotoGameUpdateView, velocity) == 0x03fc) ? 1 : -1];
-typedef char PhotoGameUpdateMovementConfigAt410[
-    (offsetof(PhotoGameUpdateView, movementConfig) == 0x0410) ? 1 : -1];
+    (offsetof(PhotoPlayer, velocity) == 0x03fc) ? 1 : -1];
+typedef char PhotoPlayerShotFileAt410[
+    (offsetof(PhotoPlayer, shotFile) == 0x0410) ? 1 : -1];
 typedef char PhotoGameUpdateStateTimerAt414[
-    (offsetof(PhotoGameUpdateView, stateTimer) == 0x0414) ? 1 : -1];
-typedef char PhotoGameUpdateFrameStatesAt42C[
-    (offsetof(PhotoGameUpdateView, frameStates) == 0x042c) ? 1 : -1];
+    (offsetof(PhotoPlayer, stateTimer) == 0x0414) ? 1 : -1];
+typedef char PhotoPlayerTimerSlotsLayout[
+    (offsetof(PhotoPlayer, timerSlots) == 0x042c &&
+     offsetof(PhotoPlayer::TimerSlot, timer) == 0 &&
+     sizeof(PhotoPlayer::TimerSlot) == 0x34) ? 1 : -1];
 typedef char PhotoGameUpdateFocusVmAt1E2C[
-    (offsetof(PhotoGameUpdateView, focusVm) == 0x1e2c) ? 1 : -1];
+    (offsetof(PhotoPlayer, focusVm) == 0x1e2c) ? 1 : -1];
 typedef char PhotoGameUpdatePositionAt1E30[
-    (offsetof(PhotoGameUpdateView, playerPosition) == 0x1e30) ? 1 : -1];
+    (offsetof(PhotoPlayer, playerPosition) == 0x1e30) ? 1 : -1];
 typedef char PhotoGameUpdateCameraAt1E3C[
-    (offsetof(PhotoGameUpdateView, camera) == 0x1e3c) ? 1 : -1];
+    (offsetof(PhotoPlayer, camera) == 0x1e3c) ? 1 : -1];
 typedef char PhotoGameUpdateScaleAt2A18[
-    (offsetof(PhotoGameUpdateView, movementScale) == 0x2a18) ? 1 : -1];
+    (offsetof(PhotoPlayer, movementScale) == 0x2a18) ? 1 : -1];
 typedef char PhotoGameUpdatePhotoBoundsAt2A28[
-    (offsetof(PhotoGameUpdateView, photoTargetBoundsMin) == 0x2a28) ? 1 : -1];
+    (offsetof(PhotoPlayer, photoTargetBoundsMin) == 0x2a28) ? 1 : -1];
 typedef char PhotoGameUpdateSizeIs2A40[
-    (sizeof(PhotoGameUpdateView) == 0x2a40) ? 1 : -1];
+    (sizeof(PhotoPlayer) == 0x2a40) ? 1 : -1];
 
 } // namespace th095
 

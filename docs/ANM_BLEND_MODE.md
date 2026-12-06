@@ -18,8 +18,8 @@ leading to 0x0043AFFC..0x0043B029: load +8, AND 3, shift left four, clear mask
 0x30 in the +0x228 word and OR/store the result. No variable resolver is called.
 
 SetBlendModeAdditive writes selector 1, preserving other flag bits. Two body/
-tail sites each in PhotoStraightLaserView::Initialize @ 0x0041E0C0 and
-PhotoRotatingLaserView::Initialize @ 0x0041F380 independently use clear-0x30 /
+tail sites each in PhotoStraightLaser::Initialize @ 0x0041E0C0 and
+PhotoRotatingLaser::Initialize @ 0x0041F380 independently use clear-0x30 /
 OR-0x10 sequences. Bulk VM initialization/copies do not create another domain.
 
 ## Cache misses and dispatch

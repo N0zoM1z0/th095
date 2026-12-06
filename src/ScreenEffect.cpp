@@ -5,6 +5,7 @@
 #include "Rng.hpp"
 #include "PhotoGameTask.hpp"
 #include "ScreenEffect.hpp"
+#include "ZunColor.hpp"
 #include "ZunTimer.hpp"
 
 #include <windows.h>
@@ -15,6 +16,15 @@ namespace th095
 {
 
 DIFFABLE_STATIC(int, g_ScreenEffectCounter);
+
+enum ScreenShakeOffsetChoice
+{
+    SCREEN_SHAKE_OFFSET_ZERO = 0,
+    SCREEN_SHAKE_OFFSET_AS_IS = 1,
+    SCREEN_SHAKE_OFFSET_NEGATED = 2,
+};
+
+static const u32 SCREEN_SHAKE_OFFSET_CHOICE_COUNT = 3;
 
 static __forceinline int ScreenEffectEitherFlag(int first, int second)
 {
@@ -47,8 +57,11 @@ void ScreenEffect::SetViewport(unsigned int clearColor)
     ScreenEffect::Clear(clearColor);
 }
 
+// Cast at the callback boundary without introducing a second receiver home.
+#define screenEffect (static_cast<ScreenEffect *>(argument))
+
 // FUNCTION: TH095 0x004368A0; TH08 0x0045B160 is the source-shape oracle.
-int ScreenEffect::CalcFadeIn(ScreenEffect *screenEffect)
+ChainCallbackResult __fastcall ScreenEffect::CalcFadeIn(void *argument)
 {
     if (screenEffect->duration != 0)
     {
@@ -59,13 +72,13 @@ int ScreenEffect::CalcFadeIn(ScreenEffect *screenEffect)
             screenEffect->overlayAlpha = 0;
     }
     if (screenEffect->timer >= screenEffect->duration)
-        return 0;
+        return CHAIN_CALLBACK_RESULT_CONTINUE_AND_REMOVE_JOB;
     screenEffect->timer++;
-    return 1;
+    return CHAIN_CALLBACK_RESULT_CONTINUE;
 }
 
 // FUNCTION: TH095 0x00436D20; TH08 0x0045B800 is the source-shape oracle.
-int ScreenEffect::CalcFadeHold(ScreenEffect *screenEffect)
+ChainCallbackResult __fastcall ScreenEffect::CalcFadeHold(void *argument)
 {
     if (screenEffect->fadeReleaseRequested == 0)
     {
@@ -79,14 +92,14 @@ int ScreenEffect::CalcFadeHold(ScreenEffect *screenEffect)
             screenEffect->overlayAlpha =
                 128 - (int)(((float)screenEffect->timer * 128.0f) / 8.0f);
         else
-            return 0;
+            return CHAIN_CALLBACK_RESULT_CONTINUE_AND_REMOVE_JOB;
     }
     screenEffect->timer++;
-    return 1;
+    return CHAIN_CALLBACK_RESULT_CONTINUE;
 }
 
 // FUNCTION: TH095 0x00437050; TH08 0x0045BB50 is the source-shape oracle.
-int ScreenEffect::DrawFullFade(ScreenEffect *screenEffect)
+ChainCallbackResult __fastcall ScreenEffect::DrawFullFade(void *argument)
 {
     ScreenEffectRect rect = {0.0f, 0.0f, 640.0f, 480.0f};
     g_AnmManager->FlushVertexBuffer();
@@ -95,44 +108,49 @@ int ScreenEffect::DrawFullFade(ScreenEffect *screenEffect)
     g_Supervisor.viewport.Width = 640;
     g_Supervisor.viewport.Height = 480;
     g_Supervisor.d3dDevice->SetViewport(&g_Supervisor.viewport);
-    ScreenEffect::DrawSquare(&rect, (screenEffect->overlayAlpha << 24) | screenEffect->rawParameter0);
-    return 1;
+    // Fade draws OR in the alpha; they do not clear the caller's top byte.
+    ScreenEffect::DrawSquare(
+        &rect, (static_cast<u32>(screenEffect->overlayAlpha) << 24) | screenEffect->rawParameter0);
+    return CHAIN_CALLBACK_RESULT_CONTINUE;
 }
 
 // FUNCTION: TH095 0x004370F0; TH08 0x0045BBF0 is the source-shape oracle.
-int ScreenEffect::DrawPartialFade(ScreenEffect *screenEffect)
+ChainCallbackResult __fastcall ScreenEffect::DrawPartialFade(void *argument)
 {
     ScreenEffectRect rect = {0.0f, 0.0f, 640.0f, 480.0f};
-    ScreenEffect::DrawSquare(&rect, (screenEffect->overlayAlpha << 24) | screenEffect->rawParameter0);
-    return 1;
+    ScreenEffect::DrawSquare(
+        &rect, (static_cast<u32>(screenEffect->overlayAlpha) << 24) | screenEffect->rawParameter0);
+    return CHAIN_CALLBACK_RESULT_CONTINUE;
 }
 
 // FUNCTION: TH095 0x00437140; TH08 0x0045BC40 is the source-shape oracle.
-int ScreenEffect::DrawArcadeFade(ScreenEffect *screenEffect)
+ChainCallbackResult __fastcall ScreenEffect::DrawArcadeFade(void *argument)
 {
     ScreenEffectRect rect = {32.0f, 16.0f, 416.0f, 464.0f};
-    ScreenEffect::DrawSquare(&rect, (screenEffect->overlayAlpha << 24) | screenEffect->rawParameter0);
-    return 1;
+    ScreenEffect::DrawSquare(
+        &rect, (static_cast<u32>(screenEffect->overlayAlpha) << 24) | screenEffect->rawParameter0);
+    return CHAIN_CALLBACK_RESULT_CONTINUE;
 }
 
 // FUNCTION: TH095 0x00437280; TH08 0x0045BD70 is the source-shape oracle.
-int ScreenEffect::DrawArcadePulse(ScreenEffect *screenEffect)
+ChainCallbackResult __fastcall ScreenEffect::DrawArcadePulse(void *argument)
 {
     // TH095 deliberately shifts this rectangle right relative to TH08.
     ScreenEffectRect rect = {128.0f, 16.0f, 512.0f, 464.0f};
+    // Unlike the fade draws, the pulse replaces the color's stored alpha.
     ScreenEffect::DrawSquare(
-        &rect, (screenEffect->overlayAlpha << 24) |
-                   (screenEffect->arcadePulseColor & 0x00ffffff));
-    return 1;
+        &rect, COLOR_SET_ALPHA(screenEffect->arcadePulseColor,
+                               static_cast<u32>(screenEffect->overlayAlpha)));
+    return CHAIN_CALLBACK_RESULT_CONTINUE;
 }
 
 
 // FUNCTION: TH095 0x00436CA0. TH095 removes TH08's menu/retry gate and
 // leaves timer advancement to the owner; this callback only computes alpha.
-int ScreenEffect::CalcFadeOut(ScreenEffect *screenEffect)
+ChainCallbackResult __fastcall ScreenEffect::CalcFadeOut(void *argument)
 {
     if (g_ScreenEffectCounter != 0)
-        return 0;
+        return CHAIN_CALLBACK_RESULT_CONTINUE_AND_REMOVE_JOB;
 
     if (screenEffect->duration != 0)
     {
@@ -144,18 +162,18 @@ int ScreenEffect::CalcFadeOut(ScreenEffect *screenEffect)
     }
 
     if (screenEffect->timer >= screenEffect->duration)
-        return 0;
-    return 1;
+        return CHAIN_CALLBACK_RESULT_CONTINUE_AND_REMOVE_JOB;
+    return CHAIN_CALLBACK_RESULT_CONTINUE;
 }
 
 // FUNCTION: TH095 0x00437190.
-int ScreenEffect::CalcArcadePulse(ScreenEffect *screenEffect)
+ChainCallbackResult __fastcall ScreenEffect::CalcArcadePulse(void *argument)
 {
     unsigned int alpha =
         (screenEffect->arcadePulseColor >> 24) & 0xff;
 
     if (g_ScreenEffectCounter != 0)
-        return 0;
+        return CHAIN_CALLBACK_RESULT_CONTINUE_AND_REMOVE_JOB;
 
     if (screenEffect->timer < screenEffect->arcadePulseFadeFrames)
     {
@@ -170,40 +188,40 @@ int ScreenEffect::CalcArcadePulse(ScreenEffect *screenEffect)
         screenEffect->overlayAlpha = 0;
         screenEffect->arcadePulseRepeatCount--;
         if (screenEffect->arcadePulseRepeatCount <= 0)
-            return 0;
+            return CHAIN_CALLBACK_RESULT_CONTINUE_AND_REMOVE_JOB;
         screenEffect->timer = 0;
     }
 
     screenEffect->timer++;
-    return 1;
+    return CHAIN_CALLBACK_RESULT_CONTINUE;
 }
 
 // FUNCTION: TH095 0x004372D0.
-int ScreenEffect::CalcShake(ScreenEffect *screenEffect)
+ChainCallbackResult __fastcall ScreenEffect::CalcShake(void *argument)
 {
     float shakeAmount;
 
     if (g_ScreenEffectCounter != 0)
-        return 0;
+        return CHAIN_CALLBACK_RESULT_CONTINUE_AND_REMOVE_JOB;
 
-    if (g_RuntimeGlobalStateOwner != NULL)
+    if (g_ActivePhotoGameTask != NULL)
     {
-        if (ScreenEffectEitherFlag(g_RuntimeGlobalStateOwner->captureActive,
-                                   g_RuntimeGlobalStateOwner->gameplayLoadActive) != 0 ||
-            g_RuntimeGlobalStateOwner->capturedPhotoActive != 0 ||
-            g_RuntimeGlobalStateOwner->resultScreenActive != 0 ||
-            g_RuntimeGlobalStateOwner->playerDeathTransitionComplete != 0 ||
-            g_RuntimeGlobalStateOwner->photoLimitTransitionComplete != 0)
-            return 1;
+        if (ScreenEffectEitherFlag(g_ActivePhotoGameTask->captureActive,
+                                   g_ActivePhotoGameTask->gameplayLoadActive) != 0 ||
+            g_ActivePhotoGameTask->capturedPhotoActive != 0 ||
+            g_ActivePhotoGameTask->resultScreenActive != 0 ||
+            g_ActivePhotoGameTask->playerDeathTransitionComplete != 0 ||
+            g_ActivePhotoGameTask->photoLimitTransitionComplete != 0)
+            return CHAIN_CALLBACK_RESULT_CONTINUE;
     }
     else
     {
-        return 1;
+        return CHAIN_CALLBACK_RESULT_CONTINUE;
     }
 
     screenEffect->timer++;
     if (screenEffect->timer >= screenEffect->duration)
-        return 0;
+        return CHAIN_CALLBACK_RESULT_CONTINUE_AND_REMOVE_JOB;
 
     shakeAmount =
         (float)(screenEffect->rawParameter1 - screenEffect->rawParameter0) *
@@ -211,55 +229,55 @@ int ScreenEffect::CalcShake(ScreenEffect *screenEffect)
     shakeAmount = shakeAmount / screenEffect->duration;
     shakeAmount = (float)screenEffect->rawParameter0 + shakeAmount;
 
-    switch (g_Rng.GetRandomU32InRange(3))
+    switch (g_Rng.GetRandomU32InRange(SCREEN_SHAKE_OFFSET_CHOICE_COUNT))
     {
-    case 0:
+    case SCREEN_SHAKE_OFFSET_ZERO:
         g_Supervisor.viewportConfigurations[TH095_SUPERVISOR_VIEWPORT_PLAYFIELD].screenShakeOffset.x = 0.0f;
         break;
-    case 1:
+    case SCREEN_SHAKE_OFFSET_AS_IS:
         g_Supervisor.viewportConfigurations[TH095_SUPERVISOR_VIEWPORT_PLAYFIELD].screenShakeOffset.x = shakeAmount;
         break;
-    case 2:
+    case SCREEN_SHAKE_OFFSET_NEGATED:
         g_Supervisor.viewportConfigurations[TH095_SUPERVISOR_VIEWPORT_PLAYFIELD].screenShakeOffset.x = -shakeAmount;
         break;
     }
 
-    switch (g_Rng.GetRandomU32InRange(3))
+    switch (g_Rng.GetRandomU32InRange(SCREEN_SHAKE_OFFSET_CHOICE_COUNT))
     {
-    case 0:
+    case SCREEN_SHAKE_OFFSET_ZERO:
         g_Supervisor.viewportConfigurations[TH095_SUPERVISOR_VIEWPORT_PLAYFIELD].screenShakeOffset.y = 0.0f;
         break;
-    case 1:
+    case SCREEN_SHAKE_OFFSET_AS_IS:
         g_Supervisor.viewportConfigurations[TH095_SUPERVISOR_VIEWPORT_PLAYFIELD].screenShakeOffset.y = shakeAmount;
         break;
-    case 2:
+    case SCREEN_SHAKE_OFFSET_NEGATED:
         g_Supervisor.viewportConfigurations[TH095_SUPERVISOR_VIEWPORT_PLAYFIELD].screenShakeOffset.y = -shakeAmount;
         break;
     }
-    return 1;
+    return CHAIN_CALLBACK_RESULT_CONTINUE;
 }
 
 // FUNCTION: TH095 0x004374B0.
-int ScreenEffect::CalcShakeEnvelope(ScreenEffect *screenEffect)
+ChainCallbackResult __fastcall ScreenEffect::CalcShakeEnvelope(void *argument)
 {
     float shakeAmount;
 
     if (g_ScreenEffectCounter != 0)
-        return 0;
+        return CHAIN_CALLBACK_RESULT_CONTINUE_AND_REMOVE_JOB;
 
-    if (g_RuntimeGlobalStateOwner != NULL)
+    if (g_ActivePhotoGameTask != NULL)
     {
-        if (ScreenEffectEitherFlag(g_RuntimeGlobalStateOwner->captureActive,
-                                   g_RuntimeGlobalStateOwner->gameplayLoadActive) != 0 ||
-            g_RuntimeGlobalStateOwner->capturedPhotoActive != 0 ||
-            g_RuntimeGlobalStateOwner->resultScreenActive != 0 ||
-            g_RuntimeGlobalStateOwner->playerDeathTransitionComplete != 0 ||
-            g_RuntimeGlobalStateOwner->photoLimitTransitionComplete != 0)
-            return 1;
+        if (ScreenEffectEitherFlag(g_ActivePhotoGameTask->captureActive,
+                                   g_ActivePhotoGameTask->gameplayLoadActive) != 0 ||
+            g_ActivePhotoGameTask->capturedPhotoActive != 0 ||
+            g_ActivePhotoGameTask->resultScreenActive != 0 ||
+            g_ActivePhotoGameTask->playerDeathTransitionComplete != 0 ||
+            g_ActivePhotoGameTask->photoLimitTransitionComplete != 0)
+            return CHAIN_CALLBACK_RESULT_CONTINUE;
     }
     else
     {
-        return 1;
+        return CHAIN_CALLBACK_RESULT_CONTINUE;
     }
 
     screenEffect->timer++;
@@ -288,44 +306,46 @@ int ScreenEffect::CalcShakeEnvelope(ScreenEffect *screenEffect)
         }
         else
         {
-            return 0;
+            return CHAIN_CALLBACK_RESULT_CONTINUE_AND_REMOVE_JOB;
         }
     }
 
     shakeAmount = (float)screenEffect->shakeEnvelopeAmplitude * shakeAmount;
 
-    switch (g_Rng.GetRandomU32InRange(3))
+    switch (g_Rng.GetRandomU32InRange(SCREEN_SHAKE_OFFSET_CHOICE_COUNT))
     {
-    case 0:
+    case SCREEN_SHAKE_OFFSET_ZERO:
         g_Supervisor.viewportConfigurations[TH095_SUPERVISOR_VIEWPORT_PLAYFIELD].screenShakeOffset.x = 0.0f;
         break;
-    case 1:
+    case SCREEN_SHAKE_OFFSET_AS_IS:
         g_Supervisor.viewportConfigurations[TH095_SUPERVISOR_VIEWPORT_PLAYFIELD].screenShakeOffset.x = shakeAmount;
         break;
-    case 2:
+    case SCREEN_SHAKE_OFFSET_NEGATED:
         g_Supervisor.viewportConfigurations[TH095_SUPERVISOR_VIEWPORT_PLAYFIELD].screenShakeOffset.x = -shakeAmount;
         break;
     }
 
-    switch (g_Rng.GetRandomU32InRange(3))
+    switch (g_Rng.GetRandomU32InRange(SCREEN_SHAKE_OFFSET_CHOICE_COUNT))
     {
-    case 0:
+    case SCREEN_SHAKE_OFFSET_ZERO:
         g_Supervisor.viewportConfigurations[TH095_SUPERVISOR_VIEWPORT_PLAYFIELD].screenShakeOffset.y = 0.0f;
         break;
-    case 1:
+    case SCREEN_SHAKE_OFFSET_AS_IS:
         g_Supervisor.viewportConfigurations[TH095_SUPERVISOR_VIEWPORT_PLAYFIELD].screenShakeOffset.y = shakeAmount;
         break;
-    case 2:
+    case SCREEN_SHAKE_OFFSET_NEGATED:
         g_Supervisor.viewportConfigurations[TH095_SUPERVISOR_VIEWPORT_PLAYFIELD].screenShakeOffset.y = -shakeAmount;
         break;
     }
-    return 1;
+    return CHAIN_CALLBACK_RESULT_CONTINUE;
 }
 
+#undef screenEffect
+
 // FUNCTION: TH095 0x00437700.
-int ScreenEffect::InitializeTimer(ScreenEffect *screenEffect)
+int __fastcall ScreenEffect::InitializeTimer(void *argument)
 {
-    ZunTimer *timer = &screenEffect->timer;
+    ZunTimer *timer = &static_cast<ScreenEffect *>(argument)->timer;
     timer->current = 0;
     timer->subFrame = 0.0f;
     timer->previous = -999999;
@@ -333,13 +353,13 @@ int ScreenEffect::InitializeTimer(ScreenEffect *screenEffect)
 }
 
 // FUNCTION: TH095 0x00437740.
-int ScreenEffect::DeleteScreenEffect(ScreenEffect *screenEffect)
+int __fastcall ScreenEffect::DeleteScreenEffect(void *argument)
 {
-    screenEffect->calcChainElement->deletedCallback = NULL;
-    g_Chain.Cut(screenEffect->drawChainElement);
-    screenEffect->drawChainElement = NULL;
-    delete screenEffect;
-    screenEffect = NULL;
+    static_cast<ScreenEffect *>(argument)->calcChainElement->deletedCallback = NULL;
+    g_Chain.Cut(static_cast<ScreenEffect *>(argument)->drawChainElement);
+    static_cast<ScreenEffect *>(argument)->drawChainElement = NULL;
+    delete static_cast<ScreenEffect *>(argument);
+    argument = NULL;
     return 0;
 }
 

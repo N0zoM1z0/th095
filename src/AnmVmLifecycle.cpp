@@ -15,69 +15,69 @@ static __forceinline i32 AnmUpdateEitherFlag(i32 first, i32 second)
 }
 
 // FUNCTION: TH095 0x00444980.
-void __fastcall AnmManager::OnUpdate(void *arg)
+ChainCallbackResult __fastcall AnmManager::OnUpdate(void *arg)
 {
-    static_cast<AnmManager *>(arg)->UpdateVms();
+    return static_cast<ChainCallbackResult>(static_cast<AnmManager *>(arg)->UpdateVms());
 }
 
 // FUNCTION: TH095 0x004449A0.
-void __fastcall AnmManager::DrawLayer0(void *arg)
+ChainCallbackResult __fastcall AnmManager::DrawLayer0(void *arg)
 {
-    static_cast<AnmManager *>(arg)->DrawLayer(0);
+    return static_cast<ChainCallbackResult>(static_cast<AnmManager *>(arg)->DrawLayer(0));
 }
 
 // FUNCTION: TH095 0x004449C0.
-void __fastcall AnmManager::DrawLayer1(void *arg)
+ChainCallbackResult __fastcall AnmManager::DrawLayer1(void *arg)
 {
-    static_cast<AnmManager *>(arg)->DrawLayer(1);
+    return static_cast<ChainCallbackResult>(static_cast<AnmManager *>(arg)->DrawLayer(1));
 }
 
 // FUNCTION: TH095 0x004449E0.
-void __fastcall AnmManager::DrawLayer2(void *arg)
+ChainCallbackResult __fastcall AnmManager::DrawLayer2(void *arg)
 {
-    static_cast<AnmManager *>(arg)->DrawLayer(2);
+    return static_cast<ChainCallbackResult>(static_cast<AnmManager *>(arg)->DrawLayer(2));
 }
 
 // FUNCTION: TH095 0x00444A00.
-void __fastcall AnmManager::DrawLayer3(void *arg)
+ChainCallbackResult __fastcall AnmManager::DrawLayer3(void *arg)
 {
-    static_cast<AnmManager *>(arg)->DrawLayer(3);
+    return static_cast<ChainCallbackResult>(static_cast<AnmManager *>(arg)->DrawLayer(3));
 }
 
 // FUNCTION: TH095 0x00444A20.
-void __fastcall AnmManager::DrawLayer4(void *arg)
+ChainCallbackResult __fastcall AnmManager::DrawLayer4(void *arg)
 {
-    static_cast<AnmManager *>(arg)->DrawLayer(4);
+    return static_cast<ChainCallbackResult>(static_cast<AnmManager *>(arg)->DrawLayer(4));
 }
 
 // FUNCTION: TH095 0x00444A40.
-void __fastcall AnmManager::DrawLayer5(void *arg)
+ChainCallbackResult __fastcall AnmManager::DrawLayer5(void *arg)
 {
-    static_cast<AnmManager *>(arg)->DrawLayer(5);
+    return static_cast<ChainCallbackResult>(static_cast<AnmManager *>(arg)->DrawLayer(5));
 }
 
 // FUNCTION: TH095 0x00444A60.
-void __fastcall AnmManager::DrawLayer6(void *arg)
+ChainCallbackResult __fastcall AnmManager::DrawLayer6(void *arg)
 {
     g_Supervisor.viewportConfigurations[TH095_SUPERVISOR_VIEWPORT_PLAYFIELD].screenShakeOffset.x = 0.0f;
     g_Supervisor.viewportConfigurations[TH095_SUPERVISOR_VIEWPORT_PLAYFIELD].screenShakeOffset.y = 0.0f;
     g_AnmManager->screenShakeOffset.x = 0.0f;
     g_AnmManager->screenShakeOffset.y = 0.0f;
-    static_cast<AnmManager *>(arg)->DrawLayer(6);
+    return static_cast<ChainCallbackResult>(static_cast<AnmManager *>(arg)->DrawLayer(6));
 }
 
 // FUNCTION: TH095 0x00444AB0.
-void __fastcall AnmManager::DrawLayer7(void *arg)
+ChainCallbackResult __fastcall AnmManager::DrawLayer7(void *arg)
 {
     g_Supervisor.ConfigureGameplayViewport(TH095_SUPERVISOR_VIEWPORT_FULL_WINDOW);
-    static_cast<AnmManager *>(arg)->DrawLayer(7);
+    return static_cast<ChainCallbackResult>(static_cast<AnmManager *>(arg)->DrawLayer(7));
 }
 
 // FUNCTION: TH095 0x00444AE0.
-void __fastcall AnmManager::DrawLayer8(void *arg)
+ChainCallbackResult __fastcall AnmManager::DrawLayer8(void *arg)
 {
     g_Supervisor.ConfigureGameplayViewport(TH095_SUPERVISOR_VIEWPORT_FULL_WINDOW);
-    static_cast<AnmManager *>(arg)->DrawLayer(8);
+    return static_cast<ChainCallbackResult>(static_cast<AnmManager *>(arg)->DrawLayer(8));
 }
 
 // FUNCTION: TH095 0x00444B10.
@@ -99,11 +99,11 @@ i32 AnmManager::UpdateVms()
     while (vm != NULL)
     {
         next = vm->next;
-        if (g_RuntimeGlobalStateOwner != NULL && !vm->bypassPhotoGameSuppression &&
-            (AnmUpdateEitherFlag((i32)g_RuntimeGlobalStateOwner->captureActive,
-                                 g_RuntimeGlobalStateOwner->gameplayLoadActive) != 0 ||
-             g_RuntimeGlobalStateOwner->capturedPhotoActive != 0 ||
-             g_RuntimeGlobalStateOwner->photoTransitionActive != 0))
+        if (g_ActivePhotoGameTask != NULL && !vm->bypassPhotoGameSuppression &&
+            (AnmUpdateEitherFlag((i32)g_ActivePhotoGameTask->captureActive,
+                                 g_ActivePhotoGameTask->gameplayLoadActive) != 0 ||
+             g_ActivePhotoGameTask->capturedPhotoActive != 0 ||
+             g_ActivePhotoGameTask->photoTransitionActive != 0))
         {
             goto addToDrawLayer;
         }
@@ -113,7 +113,7 @@ i32 AnmManager::UpdateVms()
                 this->RemoveVm(vm);
                 goto vmDone;
             }
-            if (AnmManager::ExecuteScript(vm))
+            if (AnmManager::ExecuteScript(vm) != ANM_SCRIPT_INCOMPLETE)
             {
                 this->RemoveVm(vm);
                 goto vmDone;
@@ -139,9 +139,9 @@ i32 AnmManager::DrawLayer(i32 layer)
     vm = this->drawLayerHeads[layer].nextInDrawLayer;
     while (vm != NULL)
     {
-        if (g_RuntimeGlobalStateOwner != NULL &&
+        if (g_ActivePhotoGameTask != NULL &&
             vm->bypassPhotoGameSuppression == 0 &&
-            g_RuntimeGlobalStateOwner->gameplayLoadActive != 0)
+            g_ActivePhotoGameTask->gameplayLoadActive != 0)
         {
         }
         else if (!vm->pendingDeletion)
@@ -154,7 +154,7 @@ i32 AnmManager::DrawLayer(i32 layer)
 }
 
 // FUNCTION: TH095 0x00444D10.
-AnmVmId AnmManager::AddVm(AnmVm *vm)
+AnmVmIdStorage AnmManager::AddVm(AnmVm *vm)
 {
     vm->next = NULL;
 
@@ -173,14 +173,12 @@ AnmVmId AnmManager::AddVm(AnmVm *vm)
 
     AnmVmIdStorage *incrementReceiver = &this->nextVmId;
     (*incrementReceiver)++;
-    if (this->nextVmId == AnmVmId())
+    if (this->nextVmId == static_cast<const AnmVmIdStorage &>(AnmVmId()))
     {
         this->nextVmId++;
     }
     vm->id = this->nextVmId;
-    // Copy the stored four-byte handle directly into the ABI return slot.
-    // A value-taking constructor introduces a second copy on VC7.1.
-    return *reinterpret_cast<const AnmVmId *>(&this->nextVmId);
+    return this->nextVmId;
 }
 
 // FUNCTION: TH095 0x00444E00.
@@ -214,7 +212,7 @@ i32 AnmManager::RemoveVm(AnmVm *node)
 }
 
 // FUNCTION: TH095 0x00444EF0.
-AnmVmId AnmLoaded::CreateVm(i32 scriptIndex, i32 drawLayer)
+AnmVmIdStorage AnmLoaded::CreateVm(i32 scriptIndex, i32 drawLayer)
 {
     AnmVm *vm = new AnmVm;
     vm->drawLayer = drawLayer;
@@ -223,8 +221,8 @@ AnmVmId AnmLoaded::CreateVm(i32 scriptIndex, i32 drawLayer)
 }
 
 // FUNCTION: TH095 0x00444FA0.
-AnmVmId AnmLoaded::CreateVmAtScreen(
-    i32 scriptIndex, Float3 *position)
+AnmVmIdStorage AnmLoaded::CreateVmAtScreen(
+    i32 scriptIndex, const Float3 *position)
 {
     AnmVm *vm = new AnmVm;
     this->InitializeVm(vm, scriptIndex);
@@ -233,8 +231,8 @@ AnmVmId AnmLoaded::CreateVmAtScreen(
 }
 
 // FUNCTION: TH095 0x00445060.
-AnmVmId AnmLoaded::CreateVmAtWorld(
-    i32 scriptIndex, Float3 *position)
+AnmVmIdStorage AnmLoaded::CreateVmAtWorld(
+    i32 scriptIndex, const Float3 *position)
 {
     AnmVm *vm = new AnmVm;
     this->InitializeVm(vm, scriptIndex);

@@ -28,7 +28,7 @@
 namespace th095
 {
 
-PhotoGameTaskView *g_RuntimeGlobalStateOwner;
+PhotoGameTask *g_ActivePhotoGameTask; // Retail 0x004BDEC8
 
 struct PhotoGameTaskDrawHudLocals
 {
@@ -49,8 +49,8 @@ typedef char PhotoGameTaskDrawHudAlphaAt44[
 
 struct PhotoGameTaskUpdateLocals
 {
-    FrontEndControllerView *activeFrontEnd;
-    FrontEndControllerView *shutdownFrontEnd;
+    FrontEndController *activeFrontEnd;
+    FrontEndController *shutdownFrontEnd;
     i32 previousSecond;
     i32 j;
     i32 i;
@@ -64,20 +64,20 @@ typedef char PhotoGameTaskUpdateLoopIAt10[
 typedef char PhotoRuntimeConfigSizeIsC8[
     (sizeof(GameConfiguration) == 0xc8) ? 1 : -1];
 
-PhotoGameTaskView::PhotoGameTaskView()
+PhotoGameTask::PhotoGameTask()
 {
     utils::DebugPrint("initialize GameTaskInf\n");
-    memset(this, 0, sizeof(PhotoGameTaskView));
+    memset(this, 0, sizeof(PhotoGameTask));
 }
 
 // Preserve the target's 16-bit mask result before testing it.
 static __forceinline u16 ReadPhotoDemoInterrupt(
-    const ControllerInputSlotView *slot, u16 mask)
+    const ControllerInputSlot *slot, u16 mask)
 {
     return slot->current & mask;
 }
 
-i32 PhotoGameTaskView::Update()
+ChainCallbackResult PhotoGameTask::Update()
 {
     PhotoGameTaskUpdateLocals locals;
 
@@ -87,24 +87,24 @@ i32 PhotoGameTaskView::Update()
         g_Supervisor.requestedSceneState = SUPERVISOR_STATE_ERROR;
         if (g_ActiveMenuController != NULL)
         {
-            locals.shutdownFrontEnd = static_cast<FrontEndControllerView *>(g_ActiveMenuController);
+            locals.shutdownFrontEnd = g_ActiveMenuController;
             locals.shutdownFrontEnd->transitionReady = 1;
         }
-        return 1;
+        return CHAIN_CALLBACK_RESULT_CONTINUE;
     }
 
     if (this->gameplayLoadActive != 0)
     {
         this->resetFpsSample = 1;
-        return 1;
+        return CHAIN_CALLBACK_RESULT_CONTINUE;
     }
 
     g_Supervisor.StopReplayScan();
     if (g_ActiveMenuController != NULL)
     {
-        locals.activeFrontEnd = static_cast<FrontEndControllerView *>(g_ActiveMenuController);
+        locals.activeFrontEnd = g_ActiveMenuController;
         locals.activeFrontEnd->transitionReady = 1;
-        return 1;
+        return CHAIN_CALLBACK_RESULT_CONTINUE;
     }
 
     if (g_ReplayUsesArchive != REPLAY_PLAYBACK_SOURCE_LOOSE_FILE &&
@@ -122,36 +122,34 @@ i32 PhotoGameTaskView::Update()
         {
             i32 photoLimit;
             for (locals.i = 0;
-                 photoLimit = g_RuntimePlayerOwner->camera.photoLimit,
+                 photoLimit = g_PhotoPlayer->camera.photoLimit,
                  locals.i < photoLimit;
                  locals.i++)
             {
                 AnmManager::ExecuteScript(
-                    reinterpret_cast<AnmVmId *>(
-                        &g_PhotoStageState->capturedPhotoVms[locals.i])->GetVm());
+                    g_PhotoStage->capturedPhotoVms[locals.i].GetVm());
             }
         }
-        return 3;
+        return CHAIN_CALLBACK_RESULT_BREAK;
     }
 
     if (this->playerDeathTransitionComplete != 0)
     {
-        return 3;
+        return CHAIN_CALLBACK_RESULT_BREAK;
     }
 
     if (this->photoLimitTransitionComplete != 0)
     {
         i32 photoLimit;
         for (locals.j = 0;
-             photoLimit = g_RuntimePlayerOwner->camera.photoLimit,
+             photoLimit = g_PhotoPlayer->camera.photoLimit,
              locals.j < photoLimit;
              locals.j++)
         {
             AnmManager::ExecuteScript(
-                reinterpret_cast<AnmVmId *>(
-                    &g_PhotoStageState->capturedPhotoVms[locals.j])->GetVm());
+                g_PhotoStage->capturedPhotoVms[locals.j].GetVm());
         }
-        return 3;
+        return CHAIN_CALLBACK_RESULT_BREAK;
     }
 
     if (this->completion.timer > 0)
@@ -174,33 +172,33 @@ i32 PhotoGameTaskView::Update()
 
         if (this->completion.timer <= 0)
         {
-            PhotoEnemyManagerView::RestartPhotoTargetEcls(g_PhotoEnemyManager);
+            PhotoEnemyManager::RestartPhotoTargetEcls(g_PhotoEnemyManager);
         }
     }
 
     this->stageTimer++;
-    return 1;
+    return CHAIN_CALLBACK_RESULT_CONTINUE;
 }
 
-i32 PhotoGameTaskView::DrawHud()
+ChainCallbackResult PhotoGameTask::DrawHud()
 {
     PhotoGameTaskDrawHudLocals locals;
 
     if (this->gameplayLoadActive != 0)
     {
-        return 1;
+        return CHAIN_CALLBACK_RESULT_CONTINUE;
     }
-    if (g_PhotoStageState->firstCaptureFrame == 0)
+    if (g_PhotoStage->firstCaptureFrame == 0)
     {
         locals.alpha = 0xff;
-        if (g_RuntimePlayerOwner->playerPosition.y < 64.0f)
+        if (g_PhotoPlayer->playerPosition.y < 64.0f)
         {
             locals.alpha = 0x40;
         }
-        else if (g_RuntimePlayerOwner->playerPosition.y < 128.0f)
+        else if (g_PhotoPlayer->playerPosition.y < 128.0f)
         {
             locals.alpha =
-                ((u32)(g_RuntimePlayerOwner->playerPosition.y - 64.0f) * 0xbf >> 6) +
+                ((u32)(g_PhotoPlayer->playerPosition.y - 64.0f) * 0xbf >> 6) +
                 0x40;
         }
 
@@ -211,9 +209,9 @@ i32 PhotoGameTaskView::DrawHud()
              (locals.highScorePosition.z = 0.0f),
              &locals.highScorePosition),
             "HiScore %.7d",
-            g_ResultSaveData->scoreEntries[g_RuntimeGlobalStateOwner->bestShotIndex].score >
+            g_ResultSaveData->scoreEntries[g_ActivePhotoGameTask->bestShotIndex].score >
                     this->score
-                ? g_ResultSaveData->scoreEntries[g_RuntimeGlobalStateOwner->bestShotIndex].score
+                ? g_ResultSaveData->scoreEntries[g_ActivePhotoGameTask->bestShotIndex].score
                 : this->score);
         locals.scorePosition.x = 128.0f;
         locals.scorePosition.y = 32.0f;
@@ -225,9 +223,9 @@ i32 PhotoGameTaskView::DrawHud()
 
         g_AsciiManager.color.color = locals.alpha << 24 | 0xdfefff;
         locals.photoLimit =
-            g_RuntimePlayerOwner->camera.photoLimit;
+            g_PhotoPlayer->camera.photoLimit;
         locals.photoIndex =
-            g_RuntimePlayerOwner->camera.photoIndex;
+            g_PhotoPlayer->camera.photoIndex;
         locals.photoCountPosition.x = 409.0f;
         locals.photoCountPosition.y = 19.0f;
         locals.photoCountPosition.z = 0.0f;
@@ -237,7 +235,7 @@ i32 PhotoGameTaskView::DrawHud()
             locals.photoIndex,
             locals.photoLimit);
 
-        if (g_SelectedScene->group != 10)
+        if (g_SelectedScene->group != SCENE_EXTRA_GROUP)
         {
             locals.scenePosition.x = 472.0f;
             locals.scenePosition.y = 32.0f;
@@ -260,41 +258,39 @@ i32 PhotoGameTaskView::DrawHud()
         }
         g_AsciiManager.color.color = 0xffffffff;
     }
-    return 1;
+    return CHAIN_CALLBACK_RESULT_CONTINUE;
 }
 
-PhotoGameTaskView *PhotoGameTaskView::Create(i32 replayMode)
+PhotoGameTask *PhotoGameTask::Create(ReplayManagerMode replayMode)
 {
     struct
     {
-        PhotoGameTaskView *task;
+        PhotoGameTask *task;
         ChainElem *elem;
     } locals;
 
-    locals.task = new PhotoGameTaskView();
-    g_RuntimeGlobalStateOwner = locals.task;
-    locals.task->replayMode = static_cast<ReplayManagerMode>(replayMode);
+    locals.task = new PhotoGameTask();
+    g_ActivePhotoGameTask = locals.task;
+    locals.task->replayMode = replayMode;
     locals.task->gameplayLoadActive = 1;
 
-    locals.elem = g_Chain.CreateElem(
-        reinterpret_cast<ChainCallback>(PhotoGameTaskView::OnUpdate));
+    locals.elem = g_Chain.CreateElem(PhotoGameTask::OnUpdate);
     locals.elem->arg = locals.task;
-    g_Chain.AddToCalcChain(locals.elem, 6);
+    g_Chain.AddToCalcChain(locals.elem, CHAIN_CALC_PHOTO_GAME_TASK);
     locals.task->calcChain = locals.elem;
 
-    locals.elem = g_Chain.CreateElem(
-        reinterpret_cast<ChainCallback>(PhotoGameTaskView::OnDraw));
+    locals.elem = g_Chain.CreateElem(PhotoGameTask::OnDraw);
     locals.elem->arg = locals.task;
-    g_Chain.AddToDrawChain(locals.elem, 2);
+    g_Chain.AddToDrawChain(locals.elem, CHAIN_DRAW_PHOTO_GAME_TASK);
     locals.task->drawChain = locals.elem;
 
-    g_Supervisor.StartReplayScan(PhotoGameTaskView::Load, NULL);
+    g_Supervisor.StartReplayScan(PhotoGameTask::Load, NULL);
     return locals.task;
 }
 
-void PhotoGameTaskView::Destroy()
+void PhotoGameTask::Destroy()
 {
-    PhotoGameTaskView *task = this;
+    PhotoGameTask *task = this;
     if (task != NULL)
     {
         delete task;
@@ -302,9 +298,9 @@ void PhotoGameTaskView::Destroy()
     }
 }
 
-void __fastcall PhotoGameTaskView::Load(void *argument)
+void __fastcall PhotoGameTask::Load(void *argument)
 {
-    PhotoGameTaskView *task = g_RuntimeGlobalStateOwner;
+    PhotoGameTask *task = g_ActivePhotoGameTask;
     task->gameplayLoadActive = 1;
 
     while (g_AnmManager->captureSurfaceIdx >= 0 ||
@@ -354,17 +350,17 @@ failure:
     WriteWorkerSignal(g_Supervisor.replayScanWorker.exitSignal, 1);
 }
 
-i32 __fastcall PhotoGameTaskView::OnUpdate(PhotoGameTaskView *task)
+ChainCallbackResult __fastcall PhotoGameTask::OnUpdate(void *argument)
 {
-    return task->Update();
+    return static_cast<PhotoGameTask *>(argument)->Update();
 }
 
-i32 __fastcall PhotoGameTaskView::OnDraw(PhotoGameTaskView *task)
+ChainCallbackResult __fastcall PhotoGameTask::OnDraw(void *argument)
 {
-    return task->DrawHud();
+    return static_cast<PhotoGameTask *>(argument)->DrawHud();
 }
 
-i32 PhotoGameTaskView::InitializeSubsystems()
+i32 PhotoGameTask::InitializeSubsystems()
 {
     char bestShotPath[0x108];
 
@@ -382,7 +378,7 @@ i32 PhotoGameTaskView::InitializeSubsystems()
         g_SelectedScene->group + 1,
         g_SelectedScene->scene + 1);
 
-    if (g_SelectedScene->group != 10)
+    if (g_SelectedScene->group != SCENE_EXTRA_GROUP)
     {
         sprintf(
             bestShotPath,
@@ -401,7 +397,7 @@ i32 PhotoGameTaskView::InitializeSubsystems()
     if (!FileSystem::CheckIfFileAlreadyExists(bestShotPath))
     {
         g_ResultSaveData->scoreEntries[this->bestShotIndex].captureTime = 0;
-        g_ResultSaveData->scoreEntries[this->bestShotIndex].detailScore = 0;
+        g_ResultSaveData->scoreEntries[this->bestShotIndex].scoreBreakdown.finalScore = 0;
     }
 
     this->background = Background::Create();
@@ -409,32 +405,32 @@ i32 PhotoGameTaskView::InitializeSubsystems()
     {
         return ZUN_ERROR;
     }
-    this->front = PhotoFrontManagerView::Create();
+    this->front = PhotoFrontManager::Create();
     if (this->front == NULL)
     {
         return ZUN_ERROR;
     }
-    this->bullets = PhotoBulletManagerView::Create();
+    this->bullets = PhotoBulletManager::Create();
     if (this->bullets == NULL)
     {
         return ZUN_ERROR;
     }
-    this->photoOverlay = PhotoStageStateView::Create();
+    this->photoOverlay = PhotoStage::Create();
     if (this->photoOverlay == NULL)
     {
         return ZUN_ERROR;
     }
-    this->player = PhotoGameUpdateView::Create();
+    this->player = PhotoPlayer::Create();
     if (this->player == NULL)
     {
         return ZUN_ERROR;
     }
-    this->enemies = PhotoEnemyManagerView::Create();
+    this->enemies = PhotoEnemyManager::Create();
     if (this->enemies == NULL)
     {
         return ZUN_ERROR;
     }
-    this->items = PhotoItemManagerView::Create();
+    this->items = PhotoItemManager::Create();
     if (this->items == NULL)
     {
         return ZUN_ERROR;
@@ -444,7 +440,7 @@ i32 PhotoGameTaskView::InitializeSubsystems()
     {
         return ZUN_ERROR;
     }
-    this->lasers = PhotoEffectManagerView::Create();
+    this->lasers = PhotoEffectManager::Create();
     if (this->lasers == NULL)
     {
         return ZUN_ERROR;
@@ -460,7 +456,7 @@ i32 PhotoGameTaskView::InitializeSubsystems()
     return ZUN_SUCCESS;
 }
 
-PhotoGameTaskView::~PhotoGameTaskView()
+PhotoGameTask::~PhotoGameTask()
 {
     utils::DebugPrint("shitdown GameTaskInf\n");
     Background::Destroy(this->background);
@@ -479,7 +475,7 @@ PhotoGameTaskView::~PhotoGameTaskView()
     }
     g_Chain.Cut(this->calcChain);
     g_Chain.Cut(this->drawChain);
-    g_RuntimeGlobalStateOwner = NULL;
+    g_ActivePhotoGameTask = NULL;
 
     if (g_Supervisor.flags.resultRestartActive == 0 &&
         g_ReplayUsesArchive == REPLAY_PLAYBACK_SOURCE_LOOSE_FILE)

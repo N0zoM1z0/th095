@@ -11,7 +11,7 @@ DIFFABLE_STATIC(HFONT, g_TextFontWidth19);
 DIFFABLE_STATIC(HFONT, g_TextFontWidth20OrMore);
 DIFFABLE_STATIC(HFONT, g_TextFontWidth17OrLess);
 DIFFABLE_STATIC(HFONT, g_TextFontWidth18);
-DIFFABLE_STATIC(TextRenderBufferView, g_TextRenderBuffer);
+DIFFABLE_STATIC(TextRenderBuffer, g_TextRenderBuffer);
 
 DIFFABLE_STATIC_ARRAY_ASSIGN(TextRenderFormatInfo, 7,
                              g_TextRenderFormatInfoArray) = {
@@ -30,7 +30,7 @@ DIFFABLE_STATIC_ARRAY_ASSIGN(TextRenderFormatInfo, 7,
     {(D3DFORMAT)-1, 0, 0, 0, 0, 0},
 };
 
-TextRenderBufferView::TextRenderBufferView()
+TextRenderBuffer::TextRenderBuffer()
 {
     this->format = (D3DFORMAT)-1;
     this->width = 0;
@@ -41,12 +41,12 @@ TextRenderBufferView::TextRenderBufferView()
     this->bitmapBits = NULL;
 }
 
-TextRenderBufferView::~TextRenderBufferView()
+TextRenderBuffer::~TextRenderBuffer()
 {
     this->ReleaseBuffer();
 }
 
-bool TextRenderBufferView::ReleaseBuffer()
+bool TextRenderBuffer::ReleaseBuffer()
 {
     if (this->hdc)
     {
@@ -68,7 +68,7 @@ bool TextRenderBufferView::ReleaseBuffer()
     }
 }
 
-bool TextRenderBufferView::AllocateBufferWithFallback(
+bool TextRenderBuffer::AllocateBufferWithFallback(
     i32 width, i32 height, D3DFORMAT format)
 {
     if (this->TryAllocateBuffer(width, height, format))
@@ -90,15 +90,18 @@ bool TextRenderBufferView::AllocateBufferWithFallback(
 typedef char TextBitmapInfoSizeIs6C[
     (sizeof(BITMAPV4HEADER) == 0x6c) ? 1 : -1];
 
-bool TextRenderBufferView::TryAllocateBuffer(i32 width, i32 height,
-                                             D3DFORMAT format)
+// VC7.1 places the DC state at EBP-0x0C..-0x04 with this local spelling.
+// A direct dcState name shifts the other homes and emits 466 instead of 490 bytes.
+#define dcState averagedPanLocal12
+bool TextRenderBuffer::TryAllocateBuffer(i32 width, i32 height,
+                                         D3DFORMAT format)
 {
     struct TextRenderShallowLocals
     {
         HGDIOBJ originalBitmapObj;
         HDC deviceContext;
         i32 imageWidthInBytes;
-    } averagedPanLocal12;
+    } dcState;
     struct TextRenderDeepLocals
     {
         u8 *bitmapData;
@@ -106,65 +109,55 @@ bool TextRenderBufferView::TryAllocateBuffer(i32 width, i32 height,
         TextRenderFormatInfo *formatInfo;
     } deep;
     BITMAPV4HEADER bitmapInfo;
-#define bitmapData deep.bitmapData
-#define bitmapObj deep.bitmapObj
-#define formatInfo deep.formatInfo
-#define originalBitmapObj averagedPanLocal12.originalBitmapObj
-#define deviceContext averagedPanLocal12.deviceContext
-#define imageWidthInBytes averagedPanLocal12.imageWidthInBytes
 
     this->ReleaseBuffer();
     memset(&bitmapInfo, 0, sizeof(bitmapInfo));
-    formatInfo = this->GetFormatInfo(format);
-    if (formatInfo == NULL)
+    deep.formatInfo = this->GetFormatInfo(format);
+    if (deep.formatInfo == NULL)
     {
         return false;
     }
-    imageWidthInBytes =
-        ((((width * formatInfo->bitCount) / 8) + 3) / 4) * 4;
+    dcState.imageWidthInBytes =
+        ((((width * deep.formatInfo->bitCount) / 8) + 3) / 4) * 4;
     bitmapInfo.bV4Size = sizeof(bitmapInfo);
     bitmapInfo.bV4Width = width;
     bitmapInfo.bV4Height = -(height + 1);
     bitmapInfo.bV4Planes = 1;
-    bitmapInfo.bV4BitCount = formatInfo->bitCount;
-    bitmapInfo.bV4SizeImage = height * imageWidthInBytes;
+    bitmapInfo.bV4BitCount = deep.formatInfo->bitCount;
+    bitmapInfo.bV4SizeImage = height * dcState.imageWidthInBytes;
     if (format != D3DFMT_X1R5G5B5 && format != D3DFMT_X8R8G8B8)
     {
         bitmapInfo.bV4V4Compression = BI_BITFIELDS;
-        bitmapInfo.bV4RedMask = formatInfo->redMask;
-        bitmapInfo.bV4GreenMask = formatInfo->greenMask;
-        bitmapInfo.bV4BlueMask = formatInfo->blueMask;
-        bitmapInfo.bV4AlphaMask = formatInfo->alphaMask;
+        bitmapInfo.bV4RedMask = deep.formatInfo->redMask;
+        bitmapInfo.bV4GreenMask = deep.formatInfo->greenMask;
+        bitmapInfo.bV4BlueMask = deep.formatInfo->blueMask;
+        bitmapInfo.bV4AlphaMask = deep.formatInfo->alphaMask;
     }
-    bitmapObj = CreateDIBSection(NULL, reinterpret_cast<BITMAPINFO *>(&bitmapInfo),
-                              DIB_RGB_COLORS,
-                              reinterpret_cast<void **>(&bitmapData), NULL, 0);
-    if (bitmapObj == NULL)
+    deep.bitmapObj = CreateDIBSection(
+        NULL, reinterpret_cast<BITMAPINFO *>(&bitmapInfo), DIB_RGB_COLORS,
+        reinterpret_cast<void **>(&deep.bitmapData), NULL, 0);
+    if (deep.bitmapObj == NULL)
     {
         return false;
     }
-    memset(bitmapData, 0, bitmapInfo.bV4SizeImage);
-    deviceContext = CreateCompatibleDC(NULL);
-    originalBitmapObj = SelectObject(deviceContext, bitmapObj);
-#undef originalBitmapObj
-#undef deviceContext
-#undef imageWidthInBytes
-    this->hdc = averagedPanLocal12.deviceContext;
-    this->ownedBitmap = bitmapObj;
-    this->bitmapBits = bitmapData;
+    memset(deep.bitmapData, 0, bitmapInfo.bV4SizeImage);
+    dcState.deviceContext = CreateCompatibleDC(NULL);
+    dcState.originalBitmapObj =
+        SelectObject(dcState.deviceContext, deep.bitmapObj);
+    this->hdc = dcState.deviceContext;
+    this->ownedBitmap = deep.bitmapObj;
+    this->bitmapBits = deep.bitmapData;
     this->imageSizeInBytes = bitmapInfo.bV4SizeImage;
-    this->previousSelectedBitmap = averagedPanLocal12.originalBitmapObj;
+    this->previousSelectedBitmap = dcState.originalBitmapObj;
     this->width = width;
     this->height = height;
     this->format = format;
-    this->imageWidthInBytes = averagedPanLocal12.imageWidthInBytes;
-#undef bitmapData
-#undef bitmapObj
-#undef formatInfo
+    this->imageWidthInBytes = dcState.imageWidthInBytes;
     return true;
 }
+#undef dcState
 
-TextRenderFormatInfo *TextRenderBufferView::GetFormatInfo(D3DFORMAT format)
+TextRenderFormatInfo *TextRenderBuffer::GetFormatInfo(D3DFORMAT format)
 {
     i32 formatIndex;
 
@@ -181,7 +174,7 @@ TextRenderFormatInfo *TextRenderBufferView::GetFormatInfo(D3DFORMAT format)
     return &g_TextRenderFormatInfoArray[formatIndex];
 }
 
-void TextHelperView::CreateTextBuffer()
+void __fastcall TextRenderer::CreateTextBuffer()
 {
     u32 index;
 
@@ -189,7 +182,7 @@ void TextHelperView::CreateTextBuffer()
                                                    D3DFMT_A4R4G4B4);
     for (index = 0; index < 256; index++)
     {
-        g_TextRenderBuffer.unknown000[index] =
+        g_TextRenderBuffer.startupRandomSamples[index] =
             static_cast<u8>((g_Rng.GetRandomU16() >> 8) / 2);
     }
     g_TextFontWidth17OrLess = CreateFontA(
@@ -214,7 +207,7 @@ void TextHelperView::CreateTextBuffer()
         "\x82\x6c\x82\x72\x20\x83\x53\x83\x56\x83\x62\x83\x4e");
 }
 
-void TextHelperView::ReleaseTextBuffer()
+void __fastcall TextRenderer::ReleaseTextBuffer()
 {
     g_TextRenderBuffer.ReleaseBuffer();
     DeleteObject(g_TextFontWidth17OrLess);
@@ -223,7 +216,7 @@ void TextHelperView::ReleaseTextBuffer()
     DeleteObject(g_TextFontWidth20OrMore);
 }
 
-bool TextRenderBufferView::InvertAlpha(i32 rowCount, BOOL unused)
+bool TextRenderBuffer::InvertAlpha(i32 rowCount, BOOL unused)
 {
     struct
     {
@@ -326,12 +319,12 @@ typedef char TextAlphaCaseLocalsSizeIs38[
 #define bleedArgb8888LowerPitch argb4444LowerPitch
 #define bleedArgb4444UpperPitch textArgb4444UpperLocal005
 #define bleedArgb4444LowerPitch argb8888LowerPitch
-bool TextRenderBufferView::ApplyAlphaBleed(i32 rowCount)
+bool TextRenderBuffer::ApplyAlphaBleed(i32 rowCount)
 {
     i32 bleedImageWidth;
     i32 bleedRegionBytes;
     u8 *bleedBuffer;
-    TextRenderBufferView *self;
+    TextRenderBuffer *self;
     bool bleedUnusedFlag;
     i32 bleedArgb8888UpperPitch;
     i32 bleedArgb8888LowerPitch;
@@ -533,7 +526,7 @@ typedef char TextBoldUploadLocalsSizeIs30[(sizeof(TextBoldUploadLocals) == 0x30)
 typedef char TextBoldGdiLocalsSizeIs10[(sizeof(TextBoldGdiLocals) == 0x10) ? 1 : -1];
 typedef char TextBoldLocalsSizeIs40[(sizeof(TextBoldLocals) == 0x40) ? 1 : -1];
 
-void TextHelperView::RenderTextToTextureBold(
+void __fastcall TextRenderer::RenderTextToTextureBold(
     i32 x, i32 y, i32 width, i32 height, i32 glyphWidth,
     i32 glyphHeight, COLORREF textColor, COLORREF shadowColor,
     const char *text, IDirect3DTexture8 *texture)

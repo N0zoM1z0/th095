@@ -79,15 +79,19 @@ struct FrontEndControllerFlagBits
 typedef char FrontEndControllerFlagBitsSizeIs4[
     (sizeof(FrontEndControllerFlagBits) == 4) ? 1 : -1];
 
-struct SceneStateHistory
+enum { SCENE_FACE_NOT_QUEUED = -1 };
+
+// Signed indices for the fcNN.anm and fcNNb.anm asset pairs.
+struct SceneFaceAssetQueue
 {
-    i32 values[3];
+    i32 indices[3];
     i32 count;
 };
 
-// The target has one active front-end/pause controller pointer at 0x004CA2F4.
-// Its concrete view changes with the current menu, so keep the storage type
-// neutral and cast only at the owning call site.
-DIFFABLE_EXTERN(void *, g_ActiveMenuController)
+struct FrontEndController;
+
+// Published by the TitleTaskInf constructor and cleared during destruction.
+// The Supervisor owns the allocation; the worker and menus borrow it.
+DIFFABLE_EXTERN(FrontEndController *, g_ActiveMenuController)
 
 } // namespace th095

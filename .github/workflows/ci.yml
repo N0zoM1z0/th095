@@ -26,3 +26,16 @@ jobs:
         run: python3 -B scripts/ci.py
         env:
           TH095_CI_BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+
+  portable-components:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Clang native component tests
+        run: python3 -B scripts/check-portable-front-end.py
+        env:
+          CXX: clang++-18

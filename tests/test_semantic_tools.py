@@ -41,7 +41,7 @@ class SemanticDebtRouterTests(unittest.TestCase):
             "profile-divergence", self.categories("#if defined(TH095_MATCH_EXACT)")
         )
         self.assertIn(
-            "profile-divergence", self.categories('#include "MainExact.inl"')
+            "profile-divergence", self.categories('#include "ExampleExact.inl"')
         )
 
     def test_detects_layout_shaped_access_and_unknown_storage(self) -> None:
@@ -59,7 +59,7 @@ class SemanticDebtRouterTests(unittest.TestCase):
 class SemanticProtocolGuardTests(unittest.TestCase):
     def test_signed_enum_entries_are_parsed(self) -> None:
         entries = GUARD.enum_entries(
-            ROOT / "src" / "AnmManager.hpp", "AnmOpcode", "ANM_OP_"
+            ROOT / "src" / "AnmWireFormat.hpp", "AnmOpcode", "ANM_OP_"
         )
         self.assertEqual(-1, entries[0][1])
         self.assertEqual(87, entries[-1][1])
@@ -89,11 +89,11 @@ class SemanticProtocolGuardTests(unittest.TestCase):
         )
         self.assertNotIn("TH095_MATCH_EXACT", header)
         self.assertNotIn("DIFFBUILD", header)
-        self.assertIn("sizeof(PhotoBulletManagerView) == 0x27c5b8", header)
+        self.assertIn("sizeof(PhotoBulletManager) == 0x27c5b8", header)
         emission = (ROOT / "src" / "PhotoCameraBulletEmission.inl").read_text(
             encoding="utf-8"
         )
-        self.assertIn("struct PhotoAnmSpawnerView", emission)
+        self.assertIn("struct PhotoWorldVmEmissionAdapter", emission)
         self.assertIn("#define TH095_PHOTO_BULLET_SPAWN_WORLD", emission)
         self.assertIn("/alternatename:", emission)
         self.assertIn("0x00445060", emission)
@@ -106,7 +106,7 @@ class SemanticProtocolGuardTests(unittest.TestCase):
         self.assertNotIn("PhotoBulletManager.hpp", camera_header)
         self.assertNotIn("TH095_MATCH_EXACT", camera_header)
         self.assertNotIn("DIFFBUILD", camera_header)
-        self.assertIn("struct PhotoBulletView;", camera_header)
+        self.assertIn("struct PhotoBullet;", camera_header)
         self.assertNotIn("PhotoCapturedBulletView", camera_header)
         camera_source = (ROOT / "src" / "PhotoCamera.cpp").read_text(
             encoding="utf-8"
@@ -117,20 +117,20 @@ class SemanticProtocolGuardTests(unittest.TestCase):
 
     def test_photo_enemy_owner_guard_accepts_canonical_layout(self) -> None:
         GUARD.check_photo_enemy_owner()
-        header = (ROOT / "src" / "PhotoEnemyManager.hpp").read_text(
+        header = (ROOT / "src" / "PhotoEnemyManagerLayout.hpp").read_text(
             encoding="utf-8"
         )
         self.assertNotIn("TH095_MATCH_EXACT", header)
         self.assertNotIn("DIFFBUILD", header)
-        self.assertIn("sizeof(PhotoEnemyManagerView) == 0x26ae30", header)
-        self.assertIn("u8 unknown4dfc[4]", header)
+        self.assertIn("sizeof(PhotoEnemyManager) == 0x26ae30", header)
+        self.assertIn("AnmLoaded *unknown4dfc", header)
         self.assertNotIn("alternateEnemyAnm", header)
         extended = (ROOT / "src" / "EclExtended.cpp").read_text(
             encoding="utf-8"
         )
-        self.assertIn('#include "PhotoEnemyEclAccess.hpp"', extended)
+        self.assertIn('#include "PhotoEnemyManagerLayout.hpp"', extended)
         self.assertNotIn("EXT_MOVEMENT_FLAGS", extended)
-        self.assertIn("TH095_ECL_CONTROL_BITS(enemy).movementMode", extended)
+        self.assertIn("enemy->control.movementMode", extended)
         camera = (ROOT / "src" / "PhotoCamera.cpp").read_text(encoding="utf-8")
         runtime = (ROOT / "src" / "PhotoRuntime.cpp").read_text(encoding="utf-8")
         ledgers = {
@@ -149,83 +149,23 @@ class SemanticProtocolGuardTests(unittest.TestCase):
         self.assertNotIn("PhotoRuntimeView", runtime)
         for text in ledgers.values():
             self.assertNotIn("PhotoRuntimeView", text)
-        self.assertIn("extern PhotoEnemyManagerView *g_PhotoRuntime;", camera)
-        self.assertIn("g_PhotoRuntime->photoTargets", camera)
-        self.assertIn("int PhotoEnemyManagerView::CountPhotoTargets(", runtime)
+        self.assertIn("g_PhotoEnemyManager->photoTargets", camera)
+        self.assertIn("int PhotoEnemyManager::CountPhotoTargets(", runtime)
         self.assertIn("&this->enemyPool[0]", runtime)
+        self.assertIn("locals.i < PHOTO_ENEMY_POOL_CAPACITY", runtime)
         self.assertIn(
-            "?g_PhotoRuntime@th095@@3PAUPhotoEnemyManagerView@1@A", manifest
+            "?g_PhotoEnemyManager@th095@@3PAUPhotoEnemyManager@1@A", manifest
         )
         self.assertIn(
-            "?CountPhotoTargets@PhotoEnemyManagerView@th095@@QAEHPBUFloat3@2@0@Z",
+            "?CountPhotoTargets@PhotoEnemyManager@th095@@QAEHPBUFloat3@2@0@Z",
             manifest,
         )
 
     def test_game_error_context_guard_accepts_canonical_owner(self) -> None:
         GUARD.check_game_error_context_owner()
-        header = (ROOT / "src" / "GameErrorContext.hpp").read_text(
-            encoding="utf-8"
-        )
-        global_source = (ROOT / "src" / "Global.cpp").read_text(
-            encoding="utf-8"
-        )
-        manifest = (ROOT / "config" / "match-units.toml").read_text(
-            encoding="utf-8"
-        )
-        self.assertEqual(header.count("struct GameErrorContext\n"), 1)
-        self.assertNotIn("class GameErrorContext", header)
-        self.assertIn(
-            "DIFFABLE_STATIC(GameErrorContext, g_GameErrorContext);", global_source
-        )
-        for path in (ROOT / "src").rglob("*"):
-            if path.suffix in (".cpp", ".hpp", ".inl"):
-                self.assertNotIn(
-                    "TH095_MATCH_GAME_ERROR_CONTEXT_AS_CLASS",
-                    path.read_text(encoding="utf-8"),
-                )
-        self.assertNotIn(
-            "?g_GameErrorContext@th095@@3VGameErrorContext@1@A", manifest
-        )
-        self.assertEqual(
-            manifest.count("?g_GameErrorContext@th095@@3UGameErrorContext@1@A"),
-            89,
-        )
 
     def test_file_system_guard_accepts_canonical_namespace(self) -> None:
         GUARD.check_file_system_api_owner()
-        header = (ROOT / "src" / "Main.hpp").read_text(encoding="utf-8")
-        file_write = (ROOT / "src" / "FileWrite.cpp").read_text(
-            encoding="utf-8"
-        )
-        manifest = (ROOT / "config" / "match-units.toml").read_text(
-            encoding="utf-8"
-        )
-        self.assertIn("namespace FileSystem\n{", header)
-        self.assertNotIn("struct FileSystem", header)
-        self.assertIn(
-            "i32 FileSystem::WriteDataToFile(const char *path, void *data, size_t size)",
-            file_write,
-        )
-        for path in (ROOT / "src").rglob("*"):
-            if path.suffix in (".cpp", ".hpp", ".inl"):
-                self.assertNotIn(
-                    "TH095_MATCH_FILESYSTEM_AS_CLASS",
-                    path.read_text(encoding="utf-8"),
-                )
-        self.assertEqual(
-            manifest.count("?OpenFile@FileSystem@th095@@SIPAEPADPAHH@Z"), 2
-        )
-        self.assertEqual(
-            manifest.count("?OpenFile@FileSystem@th095@@YIPAEPBDPAHH@Z"), 22
-        )
-        self.assertEqual(
-            manifest.count("?WriteDataToFile@FileSystem@th095@@SIHPADPAXH@Z"),
-            2,
-        )
-        self.assertEqual(
-            manifest.count("?WriteDataToFile@FileSystem@th095@@YIHPBDPAXI@Z"),
-            2,
-        )
 
     def test_rng_guard_accepts_canonical_class_owner(self) -> None:
         GUARD.check_rng_owner()
@@ -241,19 +181,16 @@ class SemanticProtocolGuardTests(unittest.TestCase):
         self.assertEqual(manifest.count("?g_Rng@th095@@3VRng@1@A"), 45)
         self.assertEqual(manifest.count("?g_AnmAlternateRng@th095@@3VRng@1@A"), 6)
 
-    def test_midi_output_guard_accepts_owner_and_api_adapter(self) -> None:
+    def test_midi_output_guard_accepts_canonical_owner(self) -> None:
         GUARD.check_midi_output_owner()
         owner = (ROOT / "src" / "Midi.hpp").read_text(encoding="utf-8")
-        api = (ROOT / "src" / "MidiOutputApi.hpp").read_text(encoding="utf-8")
         manifest = (ROOT / "config" / "match-units.toml").read_text(
             encoding="utf-8"
         )
         self.assertIn("class MidiOutput : MidiTimer", owner)
         self.assertIn("C_ASSERT(sizeof(MidiOutput) == 0x300);", owner)
-        self.assertIn(
-            "::ZunResult ReadFileData(i32 slot, const char *path);", api
-        )
-        self.assertFalse((ROOT / "src" / "MidiRuntime.hpp").exists())
+        self.assertIn("typedef ::ZunResult MidiResult;", owner)
+        self.assertFalse((ROOT / "src" / "MidiOutputApi.hpp").exists())
         self.assertNotIn("?StopPlayback@MidiOutput@th095@@QAEXXZ", manifest)
         self.assertEqual(
             manifest.count(
@@ -300,86 +237,6 @@ class SemanticProtocolGuardTests(unittest.TestCase):
 
     def test_sound_player_consumer_guard_accepts_canonical_owner(self) -> None:
         GUARD.check_sound_player_consumer_owners()
-        bullet = (ROOT / "src" / "BulletManager.cpp").read_text(encoding="utf-8")
-        extended = (ROOT / "src" / "EclExtended.cpp").read_text(
-            encoding="utf-8"
-        )
-        manifest = (ROOT / "config" / "match-units.toml").read_text(
-            encoding="utf-8"
-        )
-        self.assertNotIn("PhotoBulletSoundPlayerView", bullet)
-        self.assertNotIn("g_PhotoBulletSoundPlayer", bullet)
-        self.assertEqual(bullet.count("g_SoundPlayer."), 9)
-        self.assertNotIn("struct SoundPlayerView", extended)
-        self.assertIn(
-            "#define TH095_ECL_EXT_SOUND_PLAYER ::th095::g_SoundPlayer",
-            extended,
-        )
-        self.assertEqual(
-            extended.count("TH095_ECL_EXT_SOUND_PLAYER.PlaySoundByIdx("), 5
-        )
-        self.assertNotIn("@PhotoBulletSoundPlayerView@th095@@", manifest)
-        self.assertNotIn("@SoundPlayerView@EclExtended@th095@@", manifest)
-        self.assertIn("?g_SoundPlayer@th095@@3VSoundPlayer@1@A", manifest)
-        header = (ROOT / "src" / "SoundPlayer.hpp").read_text(encoding="utf-8")
-        self.assertIn("class SoundPlayer\n", header)
-        self.assertNotIn("struct SoundPlayer\n", header)
-        self.assertNotIn("TH095_MATCH_EXACT", header)
-        self.assertNotIn("DIFFBUILD", header)
-        self.assertIn("typedef ZunResult SoundPlayerResult;", header)
-        self.assertNotIn("typedef ::ZunResult SoundPlayerResult;", header)
-        semantic_sound_tail = (
-            "SOUND_FOCUS_CHARGE",
-            "SOUND_CHARGE_FULL",
-            "SOUND_CAMERA_FOCUS",
-            "SOUND_PHOTO_PULSE",
-            "SOUND_TARGET_ACQUIRED",
-        )
-        for name in semantic_sound_tail:
-            self.assertEqual(header.count(f"    {name},"), 1)
-        for name in ("SOUND_2A", "SOUND_2B", "SOUND_2C", "SOUND_2D", "SOUND_2E"):
-            self.assertNotIn(name, header)
-        for path in (ROOT / "src").rglob("*"):
-            if path.suffix in (".cpp", ".hpp", ".inl"):
-                source = path.read_text(encoding="utf-8")
-                self.assertNotIn("TH095_MATCH_SOUNDPLAYER_AS_STRUCT", source)
-                for name in semantic_sound_tail:
-                    self.assertNotIn(f"TH095_{name}", source)
-        photo_camera = (ROOT / "src" / "PhotoCamera.cpp").read_text(
-            encoding="utf-8"
-        )
-        self.assertEqual(photo_camera.count("SOUND_FOCUS_CHARGE"), 4)
-        self.assertEqual(photo_camera.count("SOUND_CHARGE_FULL"), 1)
-        self.assertEqual(photo_camera.count("SOUND_CAMERA_FOCUS"), 4)
-        self.assertEqual(photo_camera.count("SOUND_TARGET_ACQUIRED"), 1)
-        ecl_target_high = (
-            ROOT / "src" / "ecl" / "EclRunTargetHigh.inl"
-        ).read_text(encoding="utf-8")
-        self.assertEqual(ecl_target_high.count("SOUND_PHOTO_PULSE"), 1)
-        implementation = (ROOT / "src" / "SoundPlayer.cpp").read_text(
-            encoding="utf-8"
-        )
-        lifecycle_fields = {
-            "initializationThreadHandle": ("HANDLE", "0x5218"),
-            "soundDataLoaderThreadHandle": ("HANDLE", "0x521c"),
-            "initializationThreadId": ("DWORD", "0x5220"),
-            "initializationWindow": ("HWND", "0x5228"),
-        }
-        for name, (field_type, offset) in lifecycle_fields.items():
-            self.assertIn(f"    {field_type} {name};", header)
-            self.assertIn(f"offsetof(SoundPlayer, {name}) == {offset}", header)
-        for retired in (
-            "workerThreadHandle",
-            "secondaryWorkerThreadHandle",
-            "workerThreadId",
-            "workerWindow",
-        ):
-            self.assertNotIn(retired, header)
-            self.assertNotIn(retired, implementation)
-        self.assertNotIn("TH095_LEGACY_ZUN_SUCCESS", implementation)
-        self.assertNotIn("TH095_LEGACY_ZUN_ERROR", implementation)
-        self.assertNotIn("SoundPlayer@th095@@QAE?AW4ZunResult@@", manifest)
-        self.assertIn("SoundPlayer@th095@@QAE?AW4ZunResult@2@", manifest)
 
     def test_photo_game_task_ecl_guard_accepts_shared_owner(self) -> None:
         GUARD.check_photo_game_task_ecl_owner()
@@ -388,13 +245,13 @@ class SemanticProtocolGuardTests(unittest.TestCase):
         )
         self.assertNotIn("TH095_MATCH_EXACT", state)
         self.assertNotIn("DIFFBUILD", state)
-        self.assertIn("offsetof(PhotoGameTaskView, flags) == 0xfc", state)
+        self.assertIn("offsetof(PhotoGameTask, flags) == 0xfc", state)
         extended = (ROOT / "src" / "EclExtended.cpp").read_text(
             encoding="utf-8"
         )
         self.assertNotIn("g_PhotoGlobalState->flags", extended)
         self.assertNotIn("TH095_PHOTO_GAME_TASK_FLAGS", extended)
-        self.assertIn("g_RuntimeGlobalStateOwner->photoTransitionActive", extended)
+        self.assertIn("g_ActivePhotoGameTask->photoTransitionActive", extended)
         camera = (ROOT / "src" / "PhotoCamera.cpp").read_text(encoding="utf-8")
         manifest = (ROOT / "config" / "match-units.toml").read_text(
             encoding="utf-8"
@@ -403,14 +260,14 @@ class SemanticProtocolGuardTests(unittest.TestCase):
         self.assertNotIn("struct PhotoGlobalStateView", camera)
         self.assertNotIn("unknownFlag0", camera)
         self.assertNotIn("unknownFlag2", camera)
-        self.assertIn("g_RuntimeGlobalStateOwner->captureActive", camera)
-        self.assertIn("g_RuntimeGlobalStateOwner->gameplayLoadActive", camera)
-        self.assertIn("g_RuntimeGlobalStateOwner->photoSoundSuppressed", camera)
+        self.assertIn("g_ActivePhotoGameTask->captureActive", camera)
+        self.assertIn("g_ActivePhotoGameTask->gameplayLoadActive", camera)
+        self.assertIn("g_ActivePhotoGameTask->photoSoundSuppressed", camera)
         self.assertNotIn(
             "?g_PhotoGlobalState@th095@@3PAUPhotoGlobalStateView@1@A", manifest
         )
         self.assertIn(
-            "?g_RuntimeGlobalStateOwner@th095@@3PAUPhotoGameTaskView@1@A", manifest
+            "?g_ActivePhotoGameTask@th095@@3PAUPhotoGameTask@1@A", manifest
         )
 
     def test_photo_card_info_owner_guard_accepts_canonical_layout(self) -> None:
@@ -418,7 +275,7 @@ class SemanticProtocolGuardTests(unittest.TestCase):
         header = (ROOT / "src" / "PhotoCardInfo.hpp").read_text(encoding="utf-8")
         self.assertNotIn("TH095_MATCH_EXACT", header)
         self.assertNotIn("DIFFBUILD", header)
-        self.assertIn("sizeof(PhotoCardInfoView) == 0x68", header)
+        self.assertIn("sizeof(PhotoCardInfo) == 0x68", header)
         self.assertIn("PHOTO_CARD_INFO_STATE_FINISHING = 1", header)
         stage = (ROOT / "src" / "PhotoStage.cpp").read_text(encoding="utf-8")
         self.assertNotIn("PhotoStageRuntimeView", stage)
@@ -426,106 +283,19 @@ class SemanticProtocolGuardTests(unittest.TestCase):
 
     def test_photo_camera_state_guard_accepts_shared_layout(self) -> None:
         GUARD.check_photo_camera_state_owner()
-        header = (ROOT / "src" / "PhotoCamera.hpp").read_text(encoding="utf-8")
-        state_start = header.index("struct PhotoCameraState")
-        state_body = GUARD.braced_body_after(header, state_start, "PhotoCameraState")
-        self.assertNotIn("TH095_MATCH_EXACT", state_body)
-        self.assertNotIn("DIFFBUILD", state_body)
-        self.assertIn("PhotoCameraMode mode;", state_body)
-        self.assertIn("i32 focusChargeFrames;", state_body)
-        handle_start = header.index("struct PhotoAnmVmId\n")
-        handle_body = GUARD.braced_body_after(header, handle_start, "PhotoAnmVmId")
-        self.assertNotIn("PhotoAnmVmId()", handle_body)
-        self.assertIn("operator AnmVmId() const", handle_body)
-        self.assertIn('reinterpret_cast<AnmVmId *>(this)->GetVm()', handle_body)
-        self.assertIn("typedef AnmLoaded PhotoAnmLoadedView;", header)
-        self.assertNotIn("struct PhotoAnmLoadedView", header)
-        self.assertIn('#include "PhotoAnmCreateVmEmission.hpp"', header)
-        emission = (
-            ROOT / "src" / "PhotoAnmCreateVmEmission.hpp"
-        ).read_text(encoding="utf-8")
-        self.assertIn("struct PhotoAnmCreateVmEmissionAdapter", emission)
-        self.assertIn("#define TH095_PHOTO_ANM_CREATE_VM", emission)
-        self.assertIn("/alternatename:", emission)
-        self.assertNotIn("TH095_MATCH_EXACT", emission)
-        self.assertNotIn("DIFFBUILD", emission)
-        manifest = (ROOT / "config" / "match-units.toml").read_text(
-            encoding="utf-8"
-        )
-        source = (ROOT / "src" / "PhotoCamera.cpp").read_text(encoding="utf-8")
-        self.assertNotIn("@PhotoAnmLoadedView@th095@@", manifest)
-        self.assertIn("?CreateVm@PhotoAnmCreateVmEmissionAdapter@th095@@", manifest)
-        self.assertNotIn("PhotoAnmManagerView", source)
-        self.assertNotIn("@PhotoAnmManagerView@th095@@", manifest)
-        self.assertIn(
-            "static __forceinline const AnmVmId &PhotoAnmId(const i32 &value)",
-            source,
-        )
-        self.assertIn("g_AnmManager->GetVm(PhotoAnmId(id))", source)
-        self.assertIn("g_AnmManager->SetInterrupt(PhotoAnmId(id)", source)
-        self.assertIn("g_AnmManager->MarkVmForDeletion(PhotoAnmId(id))", source)
-        self.assertIn("struct PhotoAnmCreatedPositionEmissionAdapter", source)
-        self.assertEqual(source.count("TH095_PHOTO_ANM_SET_CREATED_POSITION("), 3)
-        self.assertEqual(
-            manifest.count(
-                "?SetPosition@PhotoAnmCreatedPositionEmissionAdapter@th095@@"
-                "QAEXHPBUFloat3@2@@Z"
-            ),
-            2,
-        )
-        self.assertNotIn("PhotoSoundPlayerView", source)
-        self.assertNotIn("@PhotoSoundPlayerView@th095@@", manifest)
-        self.assertIn("static inline SoundPlayer *PhotoSoundPlayer()", source)
-        self.assertIn("return &g_SoundPlayer;", source)
-        self.assertEqual(source.count("PhotoSoundPlayer()->"), 13)
-        self.assertIn(
-            "?PlaySoundByIdx@SoundPlayer@th095@@QAEXW4SoundIdx@2@H@Z",
-            manifest,
-        )
-        self.assertIn(
-            "?PlaySoundPositionedByIdx@SoundPlayer@th095@@"
-            "QAEXW4SoundIdx@2@M@Z",
-            manifest,
-        )
-        self.assertIn(
-            "?StopSoundByIdx@SoundPlayer@th095@@QAEXW4SoundIdx@2@@Z",
-            manifest,
-        )
-        self.assertNotIn("PhotoStageControllerView", source)
-        self.assertNotIn("g_PhotoStageController", source)
-        self.assertIn('#include "PhotoEffectRuntime.hpp"', source)
-        self.assertIn("extern PhotoEffectManagerView *g_PhotoEffectManager;", source)
-        self.assertIn("g_PhotoEffectManager->CountNearbyTargets(", source)
-        self.assertIn("g_PhotoEffectManager->CountPhotoTargets(", source)
-        self.assertNotIn("?g_PhotoStageController@th095@@", manifest)
-        self.assertNotIn("@PhotoStageControllerView@th095@@", manifest)
-        self.assertIn(
-            "?g_PhotoEffectManager@th095@@3PAUPhotoEffectManagerView@1@A",
-            manifest,
-        )
 
     def test_ecl_photo_player_owner_guard_accepts_canonical_layout(self) -> None:
         GUARD.check_ecl_photo_player_owner()
         player = (ROOT / "src" / "PhotoGamePlayer.hpp").read_text(encoding="utf-8")
         camera = (ROOT / "src" / "PhotoCamera.hpp").read_text(encoding="utf-8")
-        self.assertIn("offsetof(PhotoGameUpdateView, camera) == 0x1e3c", player)
+        self.assertIn("offsetof(PhotoPlayer, camera) == 0x1e3c", player)
         self.assertIn("offsetof(PhotoCameraState, photoLimit) == 0xbb0", camera)
         high = (ROOT / "src" / "ecl" / "EclRunHigh.inl").read_text(encoding="utf-8")
         self.assertNotIn("PhotoCameraOpcodeState", high)
         self.assertNotIn("opcode141Value", high)
 
-    def test_ecl_float_resolver_guard_accepts_method_only_adapter(self) -> None:
-        GUARD.check_ecl_float_resolver_boundary()
-        high = (ROOT / "src" / "ecl" / "EclRunHigh.inl").read_text(
-            encoding="utf-8"
-        )
-        self.assertNotIn("struct EnemyFloatOperandView", high)
-        emission = (
-            ROOT / "src" / "ecl" / "EnemyFloatOperandEclEmission.hpp"
-        ).read_text(encoding="utf-8")
-        self.assertNotIn("TH095_MATCH_EXACT", emission)
-        self.assertNotIn("DIFFBUILD", emission)
-        self.assertIn("f32 ResolveFloat(EclRawOperand operand);", emission)
+    def test_ecl_resolver_guard_accepts_canonical_owner_and_selector_subsets(self) -> None:
+        GUARD.check_ecl_resolver_owner()
 
     def test_straight_laser_packet_guard_accepts_canonical_layout(self) -> None:
         GUARD.check_photo_straight_laser_packet()
@@ -596,7 +366,7 @@ class SemanticProtocolGuardTests(unittest.TestCase):
         for changed in (
             lifecycle.replace('#include "SupervisorRuntime.hpp"', '#include "Supervisor.hpp"', 1),
             lifecycle + "\nnamespace th095 { struct Supervisor { unsigned char opaque[0x7bc]; }; }\n",
-            lifecycle.replace("DIFFABLE_STATIC(Supervisor, g_Supervisor);", "extern Supervisor g_Supervisor;", 1),
+            lifecycle.replace("\nSupervisor g_Supervisor;", "\nextern Supervisor g_Supervisor;", 1),
         ):
             with contextlib.redirect_stderr(io.StringIO()):
                 with self.assertRaises(SystemExit):
@@ -656,10 +426,9 @@ class SemanticProtocolGuardTests(unittest.TestCase):
         self.assertIn("i32 savedPowerOffActive;", owner)
         self.assertNotIn("usesRelativePath", owner)
         self.assertNotIn("screenSaveActive", owner)
-        for name in ("Main.hpp", "MainExact.hpp"):
-            header = (ROOT / "src" / name).read_text(encoding="utf-8")
-            self.assertIn('#include "GameWindow.hpp"', header)
-            self.assertNotIn("struct GameWindow", header)
+        header = (ROOT / "src/Main.hpp").read_text(encoding="utf-8")
+        self.assertIn('#include "GameWindow.hpp"', header)
+        self.assertNotIn("struct GameWindow", header)
 
     def test_game_window_guard_rejects_handle_truncation_or_layout_drift(self) -> None:
         owner = (ROOT / "src/GameWindow.hpp").read_text(encoding="utf-8")
@@ -712,7 +481,7 @@ class SemanticProtocolGuardTests(unittest.TestCase):
         mutations = [
             ("AnmAlignment.hpp", "ANM_ALIGNMENT_UNHANDLED = 3", "ANM_ALIGNMENT_UNHANDLED = 4"),
             ("AnmManager.hpp", "u32 alignmentX : 2;", "u32 alignmentX : 3;"),
-            ("AnmManager.hpp", "ANM_OP_ALIGNMENT = 65", "ANM_OP_ALIGNMENT = 64"),
+            ("AnmWireFormat.hpp", "ANM_OP_ALIGNMENT = 65", "ANM_OP_ALIGNMENT = 64"),
             ("AnmManager.cpp", "vm->alignmentX = currentInstr->shortArgs[0];", "vm->alignmentX = GET_INT_VAR(0);"),
             ("AsciiManager.cpp", "alignmentX = ANM_ALIGNMENT_START;", "alignmentX = 1;"),
             ("PhotoEffect.cpp", "alignmentY = ANM_ALIGNMENT_END;", "alignmentY = ANM_ALIGNMENT_START;"),
@@ -1039,7 +808,7 @@ class SemanticProtocolGuardTests(unittest.TestCase):
         owner = (ROOT / "src" / "FrontEndController.hpp").read_text(encoding="utf-8")
         with self.assertRaises(SystemExit):
             GUARD.check_front_end_transition_vm_owner(
-                owner.replace("SceneAnmVmId transitionVm;", "u8 unknown6100[4];", 1)
+                owner.replace("AnmVmIdStorage transitionVm;", "u8 unknown6100[4];", 1)
             )
 
     def test_scene_best_shot_guard_rejects_raw_access(self) -> None:
@@ -1060,8 +829,9 @@ class SemanticProtocolGuardTests(unittest.TestCase):
         with self.assertRaises(SystemExit):
             GUARD.check_scene_select_color_interpolation_owner(
                 update.replace(
-                    "reinterpret_cast<AnmVmColorInterpolationView *>(",
-                    "reinterpret_cast<SceneSelectColorInterpolationView *>(",
+                    "initialGroupVm->SetColor1Interpolation(",
+                    "reinterpret_cast<AnmVmColorInterpolationView *>(initialGroupVm)"
+                    "->SetColor1Interpolation(",
                     1,
                 )
             )
@@ -1295,7 +1065,7 @@ class SemanticProtocolGuardTests(unittest.TestCase):
         for name, before, after in (
             ("Main.hpp", '#include "SupervisorRuntime.hpp"', 'struct Supervisor { int placeholder; };'),
             ("Main.hpp", '#include "SupervisorRuntime.hpp"', '#include "SupervisorRuntime.hpp"\nstruct Supervisor { int placeholder; };'),
-            ("MainExact.hpp", '#include "SupervisorRuntime.hpp"', '#include "Supervisor.hpp"'),
+            ("Main.hpp", '#include "SupervisorRuntime.hpp"', '#include "Supervisor.hpp"'),
             ("SupervisorRuntime.hpp", "i32 loadingScreenState;", "bool loadingScreenState;"),
             ("SupervisorRuntime.hpp", "    ~Supervisor();", ""),
         ):
@@ -1386,7 +1156,7 @@ class SemanticProtocolGuardTests(unittest.TestCase):
 
     def test_worker_signal_guard_rejects_raw_reads_and_weakened_order(self) -> None:
         for name, before, after in (
-            ("Main.cpp", "ReadWorkerSignal(locals.replayScanActive, supervisor->replayScanWorker.active);",
+            ("SupervisorOnUpdate.inl", "ReadWorkerSignal(locals.replayScanActive, supervisor->replayScanWorker.active);",
              "locals.replayScanActive = supervisor->replayScanWorker.active;"),
             ("AnmPreload.cpp", "ReadWorkerSignal(state.finalStopRequested, g_Supervisor.replayScanWorker.exitSignal);",
              "state.finalStopRequested = g_Supervisor.replayScanWorker.exitSignal;"),

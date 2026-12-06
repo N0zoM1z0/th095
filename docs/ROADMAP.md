@@ -17,7 +17,7 @@ whole production graph builds.
 | VC7.1 Windows i386 reconstruction | **Playable** | Preserve the tagged cold-build, link, exact-unit, and exercised runtime baseline. |
 | Authored exact comparisons | **Complete** | Preserve canonical matches as shared source evolves. |
 | Semantic reconstruction | **Active, incomplete** | Replace layout-shaped source with evidence-backed types, names, protocols, and canonical owners while preserving exactness and the tagged playable baseline. |
-| Portable runtime foundation | **Planned after semantics** | The reconstructed game sources build under a modern compiler behind explicit platform interfaces. |
+| Portable runtime foundation | **Component checks and compiler bring-up** | The whole game builds under a modern compiler and passes representative runtime checks behind explicit platform interfaces. |
 | Windows x86-64 game port | **Planned after the portable boundary** | A native 64-bit Windows build meets the playable acceptance criteria below. |
 | Native Linux i386 preview | **Optional stepping stone** | Use the original pointer width only if it materially shortens platform-backend validation. |
 | Linux x86-64 game port | **Planned after the portable boundary** | The maintained Linux product no longer depends on original x86 pointer width or fixed addresses. |
@@ -67,42 +67,18 @@ VC7 comparison, and the playable Windows i386 behavior.
 
 ## Phase 2: portable build boundary
 
-SEM-327..336 add bounded native x86-64 component oracles: the shared
-front-end cursor, pending texture-data owner, raw queue, preview-address
-channels, and worker lifecycle compile without Windows/D3D headers and execute
-their actual movement/history, pointer-shift,
-and word-copy code under UBSan in public CI (`python3 scripts/check-portable-front-end.py`). Pending
-file buffers retain actual allocated addresses above 4 GB while sizes/count
-stay four-byte values. The raw queue oracle preserves 32-bit words and checks
-the complete metadata transfer. The separate preview-address test preserves
-high pointers through production publication/Pop. Its worker cancellation,
-caller-count domain, and release ordering remain open lifetime work.
-The worker test runs the shared lifecycle against API fixtures with native
-handle/argument widths, including failure/timeout event ordering and requests
-that preserve native neighboring fields. It does not
-provide a portable thread backend or invoke the legacy CRT callback cast.
-A seventh oracle compiles the actual standard C++ SupervisorFlags owner and
-checks its complete physical-word representation and isolated field updates.
-The wait fixture also reads the real flags type; this does not establish the
-parent Supervisor ABI or cross-thread memory ordering.
-The sixth component oracle executes shared asset waits and final publication,
-including ordered cancellation and a nonempty backlog; whole-game count and
-release domains remain open.
-This supports semantic work; the modern whole-game
-build and the platform boundary below remain open.
-An eighth executes typed CRT launch transport on real native host threads, with
-fault-injected allocation/creation failures, CRT null-callback rejection and
-early/deferred callbacks. Both
-callback and argument retain native width; context release precedes user code.
-The exact legacy conversion is isolated in a named emission adapter. These
-transport tests do not exercise cross-thread worker flags or establish the
-Win32/portable OS wait/close backend or whole-game joins.
+The [semantic index](SEMANTIC_INDEX.md) tracks component checks for shared
+queues, cursor movement, worker handoffs, and ABI layouts. The native tests
+exercise real shared code, including pointers above 4 GB, but do not build or
+run the whole game. The experimental [Clang Win32 build](../README.md#experimental-clang-win32-build)
+links the entire game separately from VC7.1. It passed input and factory
+fixtures and completed all three archive demos under Wine with matching
+sampled gameplay. Public CI runs the native component checks with Clang 18;
+whole-game modern CI and the native platform interfaces remain open.
 
-- [ ] Add a separate modern build product and CI compile lane without changing the
-  pinned VC7.1 comparison path.
-- [ ] First prove a modern 32-bit Windows build when useful. This isolates compiler
-  and runtime-library differences before pointer width and operating system
-  change at the same time.
+- [x] Run the native component fixtures in a public modern compiler lane.
+- [ ] Add a whole-game modern CI build without changing the pinned VC7.1 comparison path.
+- [x] Prove a modern 32-bit Windows build before changing pointer width or platform.
 - [ ] Introduce narrow adapters for window/message-loop handling, input, clocks,
   threads and synchronization, files/directories, dynamic text, rendering, PCM
   audio, streamed BGM, and optional MIDI.
@@ -118,11 +94,13 @@ Win32/portable OS wait/close backend or whole-game joins.
 ## Phase 3: native Linux game port
 
 Use the TH08 port as engineering precedent, then validate every behavior
-against TH095 rather than copying assumptions blindly.
+against TH095. The private i386 builds already exercise SDL2/OpenGL, the
+D3D8 precision boundary, screenshots, and the title WAV loop; the
+[handoff](RE_HANDOFF.md#acceptance-boundaries) points to the evidence.
+They are probes, not a maintained or distributable Linux product.
 
-- [ ] Prototype an SDL-based window/input/timing boundary and an OpenGL renderer
-  for the Direct3D 8 fixed-function behavior. Decide SDL2 versus SDL3 and the
-  exact OpenGL profile from bounded prototypes.
+- [ ] Choose and integrate a supported SDL window/input/timing boundary and
+  OpenGL profile for the Direct3D 8 fixed-function behavior.
 - [ ] Reproduce independent color/alpha texture-stage operations, viewport and
   projection behavior, fog, render-target/backbuffer persistence, texture
   uploads, and screenshot paths.

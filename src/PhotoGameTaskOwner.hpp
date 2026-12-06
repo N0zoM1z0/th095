@@ -2,9 +2,9 @@
 
 namespace th095
 {
-struct PhotoGameTaskView;
+struct PhotoGameTask;
 
-// The factory publishes this slot, and task teardown clears it. Supervisor
-// holds a separate pointer for its scene changes.
-extern PhotoGameTaskView *g_RuntimeGlobalStateOwner;
+// GameTaskInf publishes itself here before starting asynchronous load.
+// Supervisor::photoGameTask is a separate scene-transition reference.
+extern PhotoGameTask *g_ActivePhotoGameTask;
 }

@@ -1,9 +1,9 @@
 # Primary Supervisor declaration boundary
 
-SupervisorRuntime.hpp is the single full Supervisor declaration used by
-Main.hpp, MainExact.hpp, runtime clients and SupervisorLifecycle.cpp. The two
-Main headers retain their separate surrounding APIs. MainExact's legacy
-SoundPlayer, logger, Controller and FileSystem declarations remain separate.
+`SupervisorRuntime.hpp` is the single full Supervisor declaration used by
+`Main.hpp`, runtime clients and `SupervisorLifecycle.cpp`. Both builds now
+enter through the same Main header and use the canonical sound, logging,
+controller and file APIs.
 
 The canonical owner keeps Win32 pack(4), the 0x7BC extent and all 29 distinct
 prior target assertions. The configuration member uses the existing fieldless
@@ -46,7 +46,7 @@ values from 2 onward as a completion/prompt counter, including thresholds
 ## Actual-header layout oracle
 
 [SupervisorLayoutTest.cpp](../tests/win32/SupervisorLayoutTest.cpp) includes the
-real SDK dependencies and canonical owner. It checks 65 field offsets, eight
+real SDK dependencies and canonical owner. It checks member offsets, eight
 subobject sizes, total Win32 size, caller pack restoration and uncast SDK
 bindings. The exported supervisorLayoutAbiReceipt is read independently from
 both i386 COFF objects. Changing only expected HWND offset 0x48 to 0x4C must
@@ -54,16 +54,13 @@ make both compilers reject the negative array bound.
 
 The primary compile uses pinned VC7.1 and Main's normal flags. The supporting
 Clang MSVC-ABI compile is **layout-only**. Its case-insensitive VFS maps the
-installed legacy CRT/SDK files without changing their bytes. It selects the
-existing TH08_MODERN_PORT math branch because Clang cannot parse the historical
-unqualified fstp operand. Only the two legacy offsetof constant-folding
-diagnostics are disabled. The normal product is compiled independently without
-that math selector; the Clang receipt accepts no math behavior or portable game.
+installed legacy CRT/SDK files without changing their bytes. Its original
+command used `TH08_MODERN_PORT` to bypass an unused inherited math helper that
+has since been removed. The two legacy `offsetof` constant-folding diagnostics
+are disabled.
 
-Plain MinGW's mixed D3D8/D3DX8 include graph produces duplicate declarations,
-and its normal ZunMath MS-assembly body is unsupported. These remain tool/header
-compatibility limits. Neither receipt establishes a Win64 Supervisor or Linux
-backend.
+Plain MinGW's mixed D3D8/D3DX8 include graph produced duplicate declarations.
+The layout probes cover the Win32 Supervisor, not a Win64 or Linux owner.
 
 ## Actual Win32 lifetime oracle
 
@@ -110,7 +107,8 @@ Supervisor declaration.
 The lifecycle partial parent and SupervisorViewportLifecycle are retired. The
 shared fieldless configuration construction policy remains necessary under the
 pinned compiler. SEM-523 retires the unused 0x364 declaration. The remaining
-work includes bounded emission projections, MainExact’s surrounding APIs
-and the native parent layout.
+work includes bounded emission projections and the native parent layout.
+SEM-553 shares the Main translation unit except for the DirectInput property
+callback's compiler-emission wrapper.
 
 SEM-345 records primary-header convergence; SEM-346 records lifetime convergence.

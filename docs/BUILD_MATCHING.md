@@ -248,12 +248,12 @@ recover authored C++.
 
 Additional stock-VC7.1 local-allocation oracles are now canonical:
 
-- `PhotoEnemyView::UpdateScheduledEclCalls @ 0x00416F30` proves that two
+- `PhotoEnemy::UpdateScheduledEclCalls @ 0x00416F30` proves that two
   ordinary scalar locals can be fixed solely by the established shallow
   identifier-hash buckets; do not rewrite the dispatch loop when only their
   homes are exchanged.
 - Non-trivial vector objects must not be bundled merely to force layout.
-  `PhotoStraightLaserView::CountNearbyTargets @ 0x0041F280` is exact with
+  `PhotoStraightLaser::CountNearbyTargets @ 0x0041F280` is exact with
   three independent `Float3` locals mapped through backing identifiers so the
   physical order is `difference -> delta -> local`. An aggregate of those
   `Float3`s makes VC7 emit constructor machinery and is a negative oracle.
@@ -265,7 +265,7 @@ Additional stock-VC7.1 local-allocation oracles are now canonical:
   aggregate changes codegen even when the storage is semantically equivalent.
 
 The straight-laser collision lane adds a larger var-order/x87 oracle. For
-`PhotoStraightLaserView::CheckCollision @ 0x0041E9C0`, keep the five long-lived
+`PhotoStraightLaser::CheckCollision @ 0x0041E9C0`, keep the five long-lived
 scan locals outside the inner `hits[256]` scope; mapping them through the
 established shallow identifier rank reproduces `sample/minimum/hitCount/
 sampleCount/step @ EBP-0x2C..-0x04`, while the inner hit array naturally begins
@@ -285,7 +285,7 @@ explicit float locals, cast-return helpers, assignment-expression locals, and
 extra vector intermediates are negative oracles. The fragment packet then writes
 the computed gap length to `initialLength` before copying it to `maximumLength`;
 the reverse assignment direction leaves exactly three displacement bytes.
-`PhotoRotatingLaserView::CheckCollision` now closes the same lane exactly for
+`PhotoRotatingLaser::CheckCollision` now closes the same lane exactly for
 all 1,767 authored bytes and seventeen relocations.  The former one-byte
 "branch-lowering barrier" was a source-CFG error, not an irreducible backend
 choice.  After the leading run of captured samples is skipped, the target's
@@ -403,15 +403,15 @@ residual can reflect a misplaced shared semantic tail, so compare branch
   decompiler reports a 132-byte local: target pseudocode may absorb allocator
   spacing into an array extent. Verify authored array size independently, then
   solve physical homes with a real local rather than inert bytes.
-- `PhotoCardInfoView::Initialize @ 0x00408670` distinguishes binary layout from
+- `PhotoCardInfo::Initialize @ 0x00408670` distinguishes binary layout from
   compiler-visible C++ member semantics. CardInf stores two four-byte POD VM
   handles, not the shared nontrivial `AnmVmId` type: using the latter would add
   member construction to the independently exact CardInf constructor. Dedicated
   inline creators make each zero `Float3` and four-byte VM-return sret belong to
   its call site, producing two consecutive 16-byte allocation blocks. Whole-POD
   assignment then gives the target result-before-LHS evaluation order naturally.
-- `PhotoEnemyManagerView::~PhotoEnemyManagerView @ 0x004154E0` combines two
-  destructor rules. Defining the real empty `PhotoEnemyView` destructor in the
+- `PhotoEnemyManager::~PhotoEnemyManager @ 0x004154E0` combines two
+  destructor rules. Defining the real empty `PhotoEnemy` destructor in the
   class lets VC7.1 both emit its callable COMDAT for vector destruction and
   inline the direct `spawnTemplate` member cleanup. Separately, an inline ECL
   argument-free helper must take the real enemy and argument index and perform
@@ -419,7 +419,7 @@ residual can reflect a misplaced shared semantic tail, so compare branch
   non-target copy; loading it inside the helper moves the one real ownership
   local behind the outer delete-expression homes and reproduces the 480-byte
   target without padding.
-- `PhotoGameUpdateView::UpdateMainState @ 0x0042F190` proves the
+- `PhotoPlayer::UpdateMainState @ 0x0042F190` proves the
   complementary allocation-phase rule. Build 3077 allocates anonymous return
   objects owned by the outer function before locals introduced by later inline
   expansions. The target therefore needs the `CreateVm` sret plus six `Float3`
@@ -513,7 +513,7 @@ configuration with an inline constructor that calls `Initialize`; flattening
 either member removes the target's temporary pointer home. The canonical
 `photo-game-task-constructor` unit enforces all 148 bytes and three relocations.
 
-`PhotoFrontManagerView::Initialize @ 0x004170F0` is the positive repeated-phase
+`PhotoFrontManager::Initialize @ 0x004170F0` is the positive repeated-phase
 exception for a large compiler-local reservation. Its target `0x134` frame has
 all shallow VM-id/CreateVm homes within `EBP-0x04..-0x28`, then no EBP/ESP
 references anywhere in `EBP-0x2C..-0x130` (`0x108` bytes), followed by hidden
@@ -604,7 +604,7 @@ the shared `PhotoStageSlot` declares its two arrays directly and owns the
 recorded constructor, destructor and Build.
 
 Second, logically equivalent cleanup control flow is codegen-visible under the
-pinned `/Od /Ob1` profile. `PhotoStageStateView::Create @ 0x0042ABC0` needs
+pinned `/Od /Ob1` profile. `PhotoStage::Create @ 0x0042ABC0` needs
 `if (Initialize() != 0) goto create_error;`: VC7.1 then keeps the target
 conditional jump followed by the two-byte jump to shared cleanup. A structured
 success-only `if` is two bytes short. The factory's `{manager, chain}` aggregate
@@ -619,7 +619,7 @@ Do not replace that alignment with explicit padding. Likewise, the exact result
 help parser must keep CR/LF tests as signed `i8` comparisons and Shift-JIS
 lead-byte range tests as unsigned `u8` comparisons.
 
-`PhotoStageStateView::Draw @ 0x0042C220` is now a positive no-hoist oracle. The target keeps six scalar locals and repeatedly materializes the full slot/VM indexed address independently in each color branch and once more for `Draw()`. Hoisting an `AnmVm*` creates a seventh local and shrinks the exact 434-byte target shape to 370 bytes. Keep the repeated indexed expressions. `PhotoRuntimeView::CountPhotoTargets @ 0x004168D0` is now the positive vector-lifetime companion: a gapless 0x3C aggregate owns `{i, enemy, captureMaximum, enemyMaximum, enemyMinimum, captureMinimum, count}` from deep to shallow; the TH08 `Float3::operator/` body is force-inlined at all three half-size sites; and the final capture maximum must be written as `captureMaximum = captureMaximum + *position`, not `+=`. The non-compound form preserves two anonymous 12-byte Float3 return/copy objects, expanding the all-live frame from 0xEC to the target 0x104 without padding.
+`PhotoStage::Draw @ 0x0042C220` is now a positive no-hoist oracle. The target keeps six scalar locals and repeatedly materializes the full slot/VM indexed address independently in each color branch and once more for `Draw()`. Hoisting an `AnmVm*` creates a seventh local and shrinks the exact 434-byte target shape to 370 bytes. Keep the repeated indexed expressions. `PhotoRuntimeView::CountPhotoTargets @ 0x004168D0` is now the positive vector-lifetime companion: a gapless 0x3C aggregate owns `{i, enemy, captureMaximum, enemyMaximum, enemyMinimum, captureMinimum, count}` from deep to shallow; the TH08 `Float3::operator/` body is force-inlined at all three half-size sites; and the final capture maximum must be written as `captureMaximum = captureMaximum + *position`, not `+=`. The non-compound form preserves two anonymous 12-byte Float3 return/copy objects, expanding the all-live frame from 0xEC to the target 0x104 without padding.
 
 ### Options initial-VM temporary chronology
 
@@ -725,8 +725,8 @@ argument evaluation) while the helper accumulates `first | second` into EAX.
 This exactly reproduces `or eax, ecx` in both shake callbacks and is a useful
 oracle for other one-byte bitfield-OR residuals. The same pattern is now
 independently canonical in `AsciiManager::OnUpdate @ 0x00401000`,
-`PhotoBulletManagerView::OnUpdate @ 0x004059C0`, and
-`PhotoGameUpdateView::OnUpdate @ 0x00430180`, so prefer it over swapping source
+`PhotoBulletManager::OnUpdate @ 0x004059C0`, and
+`PhotoPlayer::OnUpdate @ 0x00430180`, so prefer it over swapping source
 operands whenever the target load order is already proven. Do not generalize it
 unless the load order and target accumulator are independently proven.
 
@@ -822,7 +822,7 @@ independently target-proven live-local identifier buckets; VC7.1 then emits all
 208 target bytes and both relocations exactly. When a frame slot is disputed,
 an instruction reference outranks a sibling game's `#pragma var_order` name.
 
-`PhotoEnemyManagerView::OnUpdate @ 0x00415970` is now canonical exact for all
+`PhotoEnemyManager::OnUpdate @ 0x00415970` is now canonical exact for all
 1,853 authored bytes. Typed `AnmVmId` null/reset operations, overloaded
 `ZunTimer` comparisons, and the target-sensitive attached-VM smoothing spelling
 `(screen - attached) * 0.07f + attached` first restore every real shallow home
@@ -849,7 +849,7 @@ compiler-private timeline `$L` names whose solved destinations are unchanged.
 
 Keep the enemy's three embedded VM-id fields as four-byte POD storage. Making
 them non-trivial `AnmVmId` members adds constructor calls and expands the
-already-exact `PhotoEnemyView` constructor from 641 to 703 bytes. Likewise, do
+already-exact `PhotoEnemy` constructor from 641 to 703 bytes. Likewise, do
 not add otherwise-unused inline operations to the shared `AnmVmId.hpp`: VC7.1
 renumbers internal `$Lxxxxx` COFF symbols in unrelated translation units even
 when their machine bytes are unchanged, invalidating reproducible relocation
@@ -859,13 +859,13 @@ object lifetime and stable symbol provenance.
 
 ### PhotoItem vector-lifetime and shared-tail oracle
 
-`PhotoItemManagerView::Update @ 0x0041CE60` is exact only when the source preserves genuine vector lifetime. Reuse the exact `CheckBulletCollision` sibling shape: two real `Float3` bounds plus `{index, item, direction}` form one fully-live 44-byte aggregate; their unused z fields are not padding. Spell launch easing through `(f32)timer`, use scalar-first `ScaleItemVector(f32, const Float3&)`, keep `NormalizeAndScaleItemVelocity(direction, velocity, acceleration)` in that parameter order so VC7 right-to-left evaluation restores the acceleration and velocity-pointer homes, retain source-local indexed/fixed camera-charge helpers, and route timer<4 through the single shared `tick:` tail.
+`PhotoItemManager::Update @ 0x0041CE60` is exact only when the source preserves genuine vector lifetime. Reuse the exact `CheckBulletCollision` sibling shape: two real `Float3` bounds plus `{index, item, direction}` form one fully-live 44-byte aggregate; their unused z fields are not padding. Spell launch easing through `(f32)timer`, use scalar-first `ScaleItemVector(f32, const Float3&)`, keep `NormalizeAndScaleItemVelocity(direction, velocity, acceleration)` in that parameter order so VC7 right-to-left evaluation restores the acceleration and velocity-pointer homes, retain source-local indexed/fixed camera-charge helpers, and route timer<4 through the single shared `tick:` tail.
 
-`PhotoItemManagerView::Spawn @ 0x0041D460` adds three separate stock-VC7 oracles. First, keep the scan body inside the positive `if (index < 150)` arm with `finished:` as natural fallthrough. The semantically equivalent `if (index >= 150) goto finished` form emits `jl short + jmp near` and is one byte longer; the positive arm emits the target single near `jge`. Second, back the real `item` pointer with the established `averagedPanLocal12` identifier bucket so `item/index` occupy target `EBP-0x04/-0x08` while the real timer receiver remains `-0x0C`. Finally, the target repeats the exact laser/AdvanceTransformProgram `0x2C` shallow-to-hidden-`this` boundary: no EBP/ESP reference exists at `-0x10..-0x38`, then hidden `this` is `-0x3C`. Bind that reservation to one source-local helper containing the real late VM setup (`InitializeVm` plus color publication). This replays all 278 bytes and eight relocations. Putting the same phase on `item->timer = 0` leaves four comparable displacement bytes wrong (`242/246`); the VM initialization and adjacent color store individually lie in the same accepted late allocation phase. Do not move the reservation to function scope.
+`PhotoItemManager::Spawn @ 0x0041D460` adds three separate stock-VC7 oracles. First, keep the scan body inside the positive `if (index < 150)` arm with `finished:` as natural fallthrough. The semantically equivalent `if (index >= 150) goto finished` form emits `jl short + jmp near` and is one byte longer; the positive arm emits the target single near `jge`. Second, group the real scan index and item pointer as `{index, item}`. VC7.1 then places `item/index` at retail `EBP-0x04/-0x08` while leaving the timer receiver at `-0x0C`. Two ordinary locals with readable names swapped the homes; the aggregate replaces the historical `averagedPanLocal12` macro. Finally, the target repeats the exact laser/AdvanceTransformProgram `0x2C` shallow-to-hidden-`this` boundary: no EBP/ESP reference exists at `-0x10..-0x38`, then hidden `this` is `-0x3C`. Bind that reservation to one source-local helper containing the real late VM setup (`InitializeVm` plus color publication). This replays all 278 bytes and eight relocations. Putting the same phase on `item->timer = 0` leaves four comparable displacement bytes wrong (`242/246`); the VM initialization and adjacent color store individually lie in the same accepted late allocation phase. Do not move the reservation to function scope.
 
 ### Bullet-core phase ownership and exact spawn closure
 
-`PhotoBulletManagerView::SpawnSingleBullet @ 0x00405A30` is canonical exact.
+`PhotoBulletManager::SpawnSingleBullet @ 0x00405A30` is canonical exact.
 Keep the five genuine long-lived values in one gapless 20-byte aggregate
 `{transformFlags, angle, bullet, i, speed}` so stock VC7 lays out
 `speed/i/bullet/angle/transformFlags @ EBP-0x04..-0x14`.  Keep the count-2
@@ -875,7 +875,7 @@ shared conditional-expression join temporary.
 
 The former `0x2C` gap at `EBP-0x54..-0x7C` now has positive semantic
 provenance.  Do not infer it merely from the equal size of other reservations.
-The exact `PhotoItemManagerView::Spawn @ 0x0041D460` target independently binds
+The exact `PhotoItemManager::Spawn @ 0x0041D460` target independently binds
 a `0x2C` stock-VC7 phase to the real late `InitializeVm` frontend using the
 same underlying bullet ANM initializer.  Applying the same operation-owned
 source-local phase to SpawnSingleBullet changes the natural `0xB8` frame to the
@@ -893,14 +893,14 @@ replay exactly.  Adding the helper renumbers only compiler-private labels in
 `AdvanceTransformProgram`; a fresh 2,563-byte structural audit proves all
 destinations unchanged before manifest identity is refreshed.
 
-`PhotoBulletView::AdvanceTransformProgram @ 0x004062B0` remains the independent
+`PhotoBullet::AdvanceTransformProgram @ 0x004062B0` remains the independent
 positive companion. Its different `0x2C` boundary is before hidden `this` and
 is owned by the real final common `++transformIndex`; it should still not be
 used as a size-only excuse for other functions.  The useful general rule is
 **same operation + independently repeated target phase**, not same reservation
 size.
 
-`PhotoBulletView::UpdateBoundaryBounce @ 0x00407440` is now canonical exact for
+`PhotoBullet::UpdateBoundaryBounce @ 0x00407440` is now canonical exact for
 all 469 authored bytes and all seventeen relocations.  The formerly isolated
 seven-byte sequence at `0x004075AE..0x004075B4` is not modeled as a literal
 `magnitude = magnitude` source assignment.  TH08's exact ancestor at
@@ -991,8 +991,8 @@ intervals with neither direct references nor an EBP-base `lea`/escaped pointer
 remain compiler-reservation evidence; do not synthesize storage for them.
 
 Target-attested compiler storage has one narrower positive rule. The paired
-`PhotoStraightLaserView::Initialize @ 0x0041E0C0` and
-`PhotoRotatingLaserView::Initialize @ 0x0041F380` targets independently expose
+`PhotoStraightLaser::Initialize @ 0x0041E0C0` and
+`PhotoRotatingLaser::Initialize @ 0x0041F380` targets independently expose
 the same two `0x30` frontend phases: a `0x2C` instruction-unreferenced
 reservation followed by the hidden `AnmVm *this` home used by
 `SetBlendModeAdditive`. A source-local `__forceinline` phase containing exactly
@@ -1019,7 +1019,7 @@ contains two real, repeated `InitializeAndSetSprite` expansions. A shared
 source-local `__forceinline` phase with an eight-byte compiler reservation must
 wrap **both** call sites: wrapping only the second leaves the outer allocation
 phase eight bytes short, while wrapping both reproduces the target homes and all
-394 bytes. `PhotoGameUpdateView::Initialize @ 0x0042ECA0` instead has one real
+394 bytes. `PhotoPlayer::Initialize @ 0x0042ECA0` instead has one real
 `ZunTimer::operator=(-1)` expansion. Binding the target-observed `0x2C`
 reservation to that assignment phase moves only the hidden timer receiver and
 outer `this` to `EBP-0x30/-0x34`, preserving the original 392-byte instruction
@@ -1029,7 +1029,7 @@ to the semantic inline operation that owns the displaced hidden temporary, and
 a partial/wrong-phase variant is a required negative control.
 
 The same discipline applies at constructor and tail-call boundaries.
-`PhotoGameUpdateView::PhotoGameUpdateView @ 0x0042EA70` already has every member-
+`PhotoPlayer::PhotoPlayer @ 0x0042EA70` already has every member-
 construction temporary in the correct target home; only the authored constructor
 body receiver is twelve bytes too shallow. Put the real `DebugPrint`, full-object
 `memset`, and singleton publication in one source-local `__forceinline` body phase
@@ -1091,7 +1091,7 @@ Construction and ownership phases need the same precision. `Supervisor::StartupT
 @ 0x004242B0` uses a source-only tagged `DummyMidiTimer` constructor with eight
 bytes of construction storage; operator-new and post-construction temporaries stay
 in their original homes while only the constructor result and worker receiver move.
-`PhotoEffectManagerView::Spawn @ 0x0041DBD0` keeps both `new` expressions and
+`PhotoEffectManager::Spawn @ 0x0041DBD0` keeps both `new` expressions and
 virtual `Initialize` calls untouched; its two real inline `Append` operations own
 eight- and twelve-byte case-specific phases, placing both previous-tail locals and
 the later factory homes exactly. All four functions replay full bytes and
@@ -1270,7 +1270,7 @@ The target has no EBP/ESP references anywhere in `EBP-0x38..-0x13C`, a full
 `0x108` interval.  Its shallow semantic locals end at `-0x34`, outer `this` is
 at `-0x140`, and all 92 genuine per-emission `AnmVm *` homes occupy the deeper
 lane.  The current policy-clean source emits all 2,234 target mnemonics but is
-gapless at frame `0x1A8`.  `PhotoFrontManagerView::Initialize` independently
+gapless at frame `0x1A8`.  `PhotoFrontManager::Initialize` independently
 repeats this exact shallow-to-hidden-`this` `0x108` boundary and is now an exact
 positive oracle, so the reservation size/boundary is independently attested.
 However, Build still needs a correct semantic source placement: a plain phase on
@@ -1280,7 +1280,7 @@ AddDisplayVm/pointer/reference alternatives also regress.  Do not promote Build
 merely because the reservation is now corroborated; zero-byte replay and the
 correct operation-owned phase remain mandatory.
 
-For `PhotoStageStateView::Update @ 0x0042AD60`, the crop and opening
+For `PhotoStage::Update @ 0x0042AD60`, the crop and opening
 instruction topology is now closed without dead locals.  The target's two
 coordinate copy pairs are real value snapshots: compute `rawLeft/rawTop`, copy
 them to `left/top`, and reuse the raw values for `right/bottom`.  This truthful
@@ -1381,7 +1381,7 @@ frame-10/frame-35 `SetInterrupt` operations changes the body extent to
 This still does **not** satisfy the same-operation/repeated-target promotion
 rule.  Exact ECL integer/float operand resolvers independently read the same
 `camera.photoIndex @ +0x29E4` field with ordinary four-byte compiler result
-homes, while exact `PhotoGameTaskView::Update/DrawHud` read the same counter
+homes, while exact `PhotoGameTask::Update/DrawHud` read the same counter
 through ordinary field/aggregate copies; none repeats the eight-byte getter
 phase.  Treat frame-10 `GetPhotoIndex()` as the current unique zero-diff owner
 hypothesis, not accepted provenance.
@@ -1585,7 +1585,7 @@ and explain relocation of the compiler hole without disturbing the already
 correct deep lane; do not reintroduce a dummy dword.
 ### Bullet update: repeated Deactivate phases close the 16-byte interval (2026-09-06)
 
-`PhotoBulletManagerView::Update @ 0x00405120` is now exact for all 1,835
+`PhotoBulletManager::Update @ 0x00405120` is now exact for all 1,835
 authored bytes.  The old exact-sized source left a target-only 16-byte interval
 before the deepest receiver class.  Putting one 0x10 reservation in the
 `PhotoBulletIsOutsidePlayfield` helper improves 1,684/1,715 comparable bytes to
@@ -1596,8 +1596,8 @@ target wants those three at `EBP-0xB0/-0xB4/-0xB8`, then the unreferenced
 
 The accepted source uses one shared force-inlined Deactivate frontend at the two
 real post-playfield call sites.  Each call owns eight bytes.  This is not an
-arbitrary 8+8 split: exact `PhotoBulletManagerView::ClearCapturedBullets`
-independently proves the same `PhotoBulletView::Deactivate()` frontend owns an
+arbitrary 8+8 split: exact `PhotoBulletManager::ClearCapturedBullets`
+independently proves the same `PhotoBullet::Deactivate()` frontend owns an
 eight-byte allocation phase.  Reusing it twice in Update moves only the late
 compiler class and emits 1,715/1,715 comparable bytes.  The configured
 `photo-bullet-manager-update` unit replays all 30 relocations and all
@@ -1686,11 +1686,11 @@ return slot. The existing four-byte representation copy preserves all
 
 ### PhotoStage Update: current-entry interrupt phase closes the final allocation lane (2026-09-06)
 
-`PhotoStageStateView::Update @ 0x0042AD60` is canonical exact for all 5,309 authored bytes and all 130 relocations. The former zero-diff getter probe had the right allocation location but the wrong owner. The accepted source uses one real current-entry interrupt frontend: a source-local force-inlined helper takes `PhotoStageStateView *state` and `i32 &entryIndex`, computes `entryIndex = GetPhotoStageCamera()->GetPhotoIndex() - 1`, and immediately interrupts `state->slots[0].entryVms[entryIndex]`. The reference aliases the existing live outer index and introduces no replacement value.
+`PhotoStage::Update @ 0x0042AD60` is canonical exact for all 5,309 authored bytes and all 130 relocations. The former zero-diff getter probe had the right allocation location but the wrong owner. The accepted source uses one real current-entry interrupt frontend: a source-local force-inlined helper takes `PhotoStage *state` and `i32 &entryIndex`, computes `entryIndex = GetPhotoStageCamera()->GetPhotoIndex() - 1`, and immediately interrupts `state->slots[0].entryVms[entryIndex]`. The reference aliases the existing live outer index and introduces no replacement value.
 
-Two exact `UpdatePhotoResultScreen` frontends provide independent provenance. `ResultPhotoInterruptCurrentPhase` owns an eight-byte current-photo VM-interrupt phase, while `ResultPhotoInterruptPreviousPhase` proves that an owner pointer, cursor getter, indexed VM lookup, and interrupt can share one semantic allocation phase. PhotoStage controls locate the boundary precisely: an index-only helper using `g_PhotoStageState` is one byte short because its absolute global load is shorter than target `mov eax,[ebp-this]`; a state-plus-already-computed-index helper restores the 5,309-byte extent but leaves only the getter result temporary two bytes wrong at 4,787/4,789. Putting the assignment in the call argument is identical. VM-id member and nested-game-camera getter frontends regress the allocation lane to 4,576/4,789.
+Two exact `UpdatePhotoResultScreen` frontends provide independent provenance. `ResultPhotoInterruptCurrentPhase` owns an eight-byte current-photo VM-interrupt phase, while `ResultPhotoInterruptPreviousPhase` proves that an owner pointer, cursor getter, indexed VM lookup, and interrupt can share one semantic allocation phase. PhotoStage controls locate the boundary precisely: an index-only helper using `g_PhotoStage` is one byte short because its absolute global load is shorter than target `mov eax,[ebp-this]`; a state-plus-already-computed-index helper restores the 5,309-byte extent but leaves only the getter result temporary two bytes wrong at 4,787/4,789. Putting the assignment in the call argument is identical. VM-id member and nested-game-camera getter frontends regress the allocation lane to 4,576/4,789.
 
-Cold stock-VC7.1 build 3077 now replays 4,789/4,789 comparable bytes, all 413 paired EBP operands, and all 130 relocation destinations. `UpdatePhotoStage`, `SavePhoto`, `InitializePhotoStageDisplayVm`, and `CapturePhotoPixels` remain exact from the same rebuilt translation unit.
+Cold stock-VC7.1 build 3077 now replays 4,789/4,789 comparable bytes, all 413 paired EBP operands, and all 130 relocation destinations. `PhotoStage::OnUpdate`, `SavePhoto`, `InitializePhotoStageDisplayVm`, and `CapturePhotoPixels` remain exact from the same rebuilt translation unit.
 
 
 ### Hard-lane compiler-class boundaries: Camera, WinMain, Enemy ctor, CreateVm (2026-09-06)
@@ -1714,9 +1714,9 @@ The canonical unit replays 649/649 non-relocation bytes and all 21 relocations: 
 
 The earlier `PhotoStageDisplayView::Build @ 0x0042C5C0` hidden-receiver barrier is superseded. The semantic body was already complete, but the old source-local pointer producer named an `AnmVm *displayVm` at every inline call site. VC7.1 therefore allocated all 92 named pointer homes before hidden `this`: the pointer addresses themselves matched target, but `this` fell to `EBP-0x2B4` instead of target `-0x140`, leaving 7,245/7,288 comparable bytes. Direct pointer expressions removed the 92 homes entirely. Conditional pointer expressions proved the missing compiler class by turning the spills into `tv` values after `this`, but `/Od` retained both conditional arms and bloated the body; reference, identity, template, inline-policy, and member/free-owner controls do not preserve both topology and class.
 
-The closing source uses the real counter side effect directly in the indexed lvalue: `&g_PhotoStageState->displayVms[displayVmCount++]`. No extra pointer local is introduced. VC7.1 now emits the target `compute pointer -> spill -> reload -> call` sequence at every emission while classifying all 92 spill values as compiler `tv` homes. The resulting physical order is exactly `this @ EBP-0x140`, then the 92 pointer homes at `-0x144..-0x2B0`. The final hand-written emission must use the same postfix-index source shape; converting only the macro call sites leaves four comparable bytes wrong.
+The closing source uses the real counter side effect directly in the indexed lvalue: `&g_PhotoStage->displayVms[displayVmCount++]`. No extra pointer local is introduced. VC7.1 now emits the target `compute pointer -> spill -> reload -> call` sequence at every emission while classifying all 92 spill values as compiler `tv` homes. The resulting physical order is exactly `this @ EBP-0x140`, then the 92 pointer homes at `-0x144..-0x2B0`. The final hand-written emission must use the same postfix-index source shape; converting only the macro call sites leaves four comparable bytes wrong.
 
-The remaining `0x108` shallow-to-hidden-`this` interval is not licensed by Build alone. Exact `PhotoFrontManagerView::Initialize` independently repeats the same target boundary and already binds it to the first real direct `InitializeVm` frontend. Build adds an important VC7.1 allocation-class refinement: one monolithic `0x108` class, a `0x104` class, `0x100`, and `0xFC` controls all preserve the 8,560-byte extent but retain the wrong receiver/value ordering. Splitting the proven interval into `0x100` plus one four-byte class immediately before the first real display emission yields the exact target class ordering without changing emitted semantics. This is a compiler-phase reproduction backed by the independent FrontInf target, not a general license for frame padding.
+The remaining `0x108` shallow-to-hidden-`this` interval is not licensed by Build alone. Exact `PhotoFrontManager::Initialize` independently repeats the same target boundary and already binds it to the first real direct `InitializeVm` frontend. Build adds an important VC7.1 allocation-class refinement: one monolithic `0x108` class, a `0x104` class, `0x100`, and `0xFC` controls all preserve the 8,560-byte extent but retain the wrong receiver/value ordering. Splitting the proven interval into `0x100` plus one four-byte class immediately before the first real display emission yields the exact target class ordering without changing emitted semantics. This is a compiler-phase reproduction backed by the independent FrontInf target, not a general license for frame padding.
 
 The canonical `photo-stage-display-build` unit replays all 8,560 authored bytes, 7,288/7,288 non-relocation comparable bytes, all 2,234 target mnemonics, and all 318 relocations. A cold replay from the same rebuilt `PhotoStage.obj` keeps `photo-stage-update`, `photo-stage-update-callback`, `photo-stage-save-photo`, `photo-stage-display-vm`, and `photo-stage-capture-pixels` exact.
 
@@ -1730,17 +1730,19 @@ Rebuilding `Main.obj` leaves 46 pre-existing units directly exact. `main-update-
 
 ### Enemy manager constructor: timeline-owned 0x28 construction phase (2026-09-06)
 
-`PhotoEnemyManagerView::PhotoEnemyManagerView @ 0x00414B90` is now canonical
+`PhotoEnemyManager::PhotoEnemyManager @ 0x00414B90` is now canonical
 exact for all 1,196 authored bytes and all eleven relocations.  The previous
 natural source already had the exact 269-mnemonic topology and 1,119/1,152
 comparable bytes.  A source-labelled stack-home audit isolated all 32 residual
 EBP references to seven deep homes, each exactly `0x28` shallow: the generated
-sixteen-entry `PhotoEnemyTimelineView` construction-loop `(base,stride,count)`
+sixteen-entry `PhotoEnemyTimeline` construction-loop `(base,stride,count)`
 family, three later timer-assignment receiver temporaries, and outer `this`.
 All 95 shallow EBP references were already exact.
 
 The closing source puts the compiler phase on the real timeline constructor
-frontend, not in the manager body.  `PhotoEnemyTimelineView` contains its real
+frontend, not in the manager body. `EnemyTimelineConstructorEmission.inl`
+contains that existing VC7.1 phase; the normal constructor has an empty
+body. `PhotoEnemyTimeline` contains its real
 `ZunTimer` member, and stock VC7.1 shares one `compilerStorage[0x28]` allocation
 phase while generating the sixteen-member construction loop.  This moves only
 the seven deep homes to their target addresses and leaves the emitted operation
@@ -1753,7 +1755,7 @@ padding.
 
 A cold rebuild of `EnemyManagerUpdate.obj` replays all 22 configured units
 exactly.  Adding the inline constructor renumbers only compiler-private labels
-inside `PhotoEnemyTimelineView::Run`; its complete 882-byte body-plus-switch-
+inside `PhotoEnemyTimeline::Run`; its complete 882-byte body-plus-switch-
 table comparison remains 734/734 structurally exact and every relocation
 solves to the same target destination before the manifest-only label refresh.
 
@@ -1767,7 +1769,7 @@ replay exactly.
 
 The old 6,399/6,415 best had the correct semantics but the wrong allocation
 chronology. Its two `PhotoAnmVmIdValue(0)` equality RHS objects were allocated
-in a shallow class. Exact `PhotoGameUpdateView::UpdateMainState` provides the
+in a shallow class. Exact `PhotoPlayer::UpdateMainState` provides the
 positive sibling oracle: a pointer `IsZero` frontend can place that same
 by-value zero object into the deep class while leaving the following `CreateVm`
 structure-return home shallow. Applying that frontend to both camera branches
@@ -2775,7 +2777,7 @@ unsigned-conversion,conversion-assume-edge,postparameter-holes}.py` and
 
 An inline history increment returning `inputBitIndex++` keeps the old-index
 store even when the caller discards the result. Unlike the live postfix
-address argument in `PhotoStageStateView::Build`, returning an unused
+address argument in `PhotoStageSlot::Build`, returning an unused
 `&heldFrames[index++]` drops the pointer computation but retains the
 postfix spill. Advancing first and returning the previous element's
 address leaves `0x11C` again. See `c2-temps/{postfix-history,postfix-address-cursor}.py`.
@@ -2822,6 +2824,14 @@ match retail in the 1,312-case input fixture and the two-device pad checks.
 Local evidence is under `.analysis/controller-get-input/`: `production-codegen.log`,
 `controller-layout-canonical-get-input.json`, `production-artifact-audit.log`, and
 `controller-layout-production-normal.log`.
+
+Clang 18 targeting Windows i686 GNU emits the maintained Controller object
+with `-fms-extensions`; MinGW GCC rejects `__if_exists` and `__assume`.
+Two standard-template controls kept the original assumptions but replaced the
+layout test: an explicit specialization kept the 2,662-byte extent and all
+22 relocations but shrank the frame to `0x11C`, while an inlined `TryMerge`
+result grew the body to 2,812 bytes. Neither is an exact replacement. See
+`.analysis/controller-portable-merge/` for the compiler outputs.
 
 ### ANM x87 frontend exhaustion and exact closure (2026-09-08)
 

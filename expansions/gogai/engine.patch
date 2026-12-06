@@ -75,7 +75,7 @@
  #undef TH095_SCENE
 @@ -207,7 +207,7 @@
  
- i32 ResultSaveDataView::IsSceneGroupUnlocked(i32 group)
+ i32 ResultSaveData::IsSceneGroupUnlocked(i32 group)
  {
 -    if (group == 0)
 +    if (group == 0 || group == 11)
@@ -160,7 +160,7 @@
 --- a/src/EclExtended.cpp
 +++ b/src/EclExtended.cpp
 @@ -4,6 +4,7 @@
- #include "PhotoPlayerRuntime.hpp"
+ #include "PhotoGamePlayer.hpp"
  #include "PhotoEnemyControl.hpp"
  #include "PhotoEnemyEclAccess.hpp"
 +#include "SakuyaDirector.hpp"
@@ -199,7 +199,7 @@
  #ifndef DIFFBUILD
 @@ -643,6 +644,8 @@
  
- PhotoGameTaskView::~PhotoGameTaskView()
+ PhotoGameTask::~PhotoGameTask()
  {
 +    // Release fan-owned freeze state and ghosts before native subsystems.
 +    GogaiSakuyaReset(NULL, NULL);

@@ -1,7 +1,7 @@
 static __forceinline void DrawResultTotalScorePhase(Float3 *position)
 {
     i32 totalScore = 0;
-    for (u32 scoreIndex = 0; scoreIndex < 120; scoreIndex++)
+    for (u32 scoreIndex = 0; scoreIndex < RESULT_SAVE_SLOT_COUNT; scoreIndex++)
     {
         totalScore += g_ResultSaveData->scoreEntries[scoreIndex].score;
     }
@@ -17,7 +17,7 @@ static __forceinline i32 ResultFindBestShotPhase()
     // best-shot frontend. 0/4/8/16-byte controls and moving the same 12
     // bytes to the total-score or ordinary-shot phases do not replay exact.
     u8 compilerStorage[12];
-    return g_PhotoStageState->FindBestShot();
+    return g_PhotoStage->FindBestShot();
 }
 
 static __forceinline void DrawResultBestShotLinePhase(
@@ -29,7 +29,7 @@ static __forceinline void DrawResultBestShotLinePhase(
     position->z = 0.0f;
     g_AsciiManager.AddFormatText(
         position, "  Best Shot   %.6d",
-        g_PhotoStageState->slots[photoIndex].score);
+        g_PhotoStage->slots[photoIndex].score);
 }
 
 static __forceinline void DrawResultShotLinePhase(
@@ -41,7 +41,7 @@ static __forceinline void DrawResultShotLinePhase(
     position->z = 0.0f;
     g_AsciiManager.AddFormatText(
         position, "       Shot   %.6d",
-        g_PhotoStageState->slots[photoIndex].score);
+        g_PhotoStage->slots[photoIndex].score);
 }
 
 // TH08's patched #pragma var_order is used only as a local-order oracle here.
@@ -144,7 +144,7 @@ ChainCallbackResult ResultScreen::Draw()
         scorePosition.z = 0.0f;
         g_AsciiManager.AddFormatText(
             &scorePosition, "      Score  %.7d",
-            g_RuntimeGlobalStateOwner->score);
+            g_ActivePhotoGameTask->score);
 
         highScorePosition.x = 230.0f;
         highScorePosition.y = 54.0f;
@@ -152,7 +152,7 @@ ChainCallbackResult ResultScreen::Draw()
         g_AsciiManager.AddFormatText(
             &highScorePosition, " High Score  %.7d",
             g_ResultSaveData
-                ->scoreEntries[g_RuntimeGlobalStateOwner->bestShotIndex]
+                ->scoreEntries[g_ActivePhotoGameTask->bestShotIndex]
                 .score);
 
         DrawResultTotalScorePhase(&totalScorePosition);
@@ -173,7 +173,7 @@ ChainCallbackResult ResultScreen::Draw()
         g_AsciiManager.AddFormatText(
             &slowRatePosition, "  Slow Rate      %2.0f%%",
             g_ResultSaveData
-                ->scoreEntries[g_RuntimeGlobalStateOwner->bestShotIndex]
+                ->scoreEntries[g_ActivePhotoGameTask->bestShotIndex]
                 .highScoreSlowRate);
         g_AsciiManager.color.color = 0xffffffff;
 
@@ -202,7 +202,7 @@ ChainCallbackResult ResultScreen::Draw()
         replayListPosition.x = 144.0f;
         replayListPosition.y = 64.0f;
         replayListPosition.z = 0.0f;
-        for (replayListIndex = 0; replayListIndex < 20; replayListIndex++)
+        for (replayListIndex = 0; replayListIndex < REPLAY_NUMBERED_SLOT_COUNT; replayListIndex++)
         {
             if (this->replayCursor.GetCurrent() == replayListIndex)
             {
@@ -226,7 +226,7 @@ ChainCallbackResult ResultScreen::Draw()
                     &this->replays[replayListIndex]
                         ->activeInputData->timestamp);
 
-                if (this->replays[replayListIndex]->activeInputData->level == 10)
+                if (this->replays[replayListIndex]->activeInputData->sceneGroup == SCENE_EXTRA_GROUP)
                 {
                     strcpy(replayListLevelText, "EX");
                 }
@@ -234,11 +234,11 @@ ChainCallbackResult ResultScreen::Draw()
                 {
                     sprintf(replayListLevelText, "%2d",
                             this->replays[replayListIndex]
-                                    ->activeInputData->level +
+                                    ->activeInputData->sceneGroup +
                                 1);
                 }
                 sprintf(replayListSceneText, "%d",
-                        this->replays[replayListIndex]->activeInputData->scene + 1);
+                        this->replays[replayListIndex]->activeInputData->sceneIndex + 1);
                 g_AsciiManager.AddFormatText(
                     &replayListPosition,
                     "No.%.2d %s %s-%s %.2d/%.2d %.2d:%.2d %6d",
@@ -277,7 +277,7 @@ ChainCallbackResult ResultScreen::Draw()
         replayIndex = this->replayCursor.current;
         replayNameTimestamp = LocalTimeFromStoredTimestamp(
             &g_ReplayManager->activeInputData->timestamp);
-        if (g_SelectedScene->group == 10)
+        if (g_SelectedScene->group == SCENE_EXTRA_GROUP)
         {
             strcpy(replayNameLevelText, "EX");
         }
@@ -294,7 +294,7 @@ ChainCallbackResult ResultScreen::Draw()
             replayNameSceneText, replayNameTimestamp->tm_mon + 1,
             replayNameTimestamp->tm_mday, replayNameTimestamp->tm_hour,
             replayNameTimestamp->tm_min,
-            g_RuntimeGlobalStateOwner->score);
+            g_ActivePhotoGameTask->score);
 
         rowY = 320.0f;
         positionZ = 0.0f;

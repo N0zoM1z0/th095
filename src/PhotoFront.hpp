@@ -3,36 +3,36 @@
 #include <stddef.h>
 
 #include "AnmManager.hpp"
+#include "Chain.hpp"
 
 namespace th095
 {
 
-class ChainElem;
-
-struct PhotoFrontManagerView
+// FrontInf owns the timer VMs and their calc/draw Chain nodes.
+struct PhotoFrontManager
 {
     AnmVm vms[6];           // +0x0000
     AnmLoaded *frontAnm;    // +0x10c8
     ChainElem *calcChain;   // +0x10cc
     ChainElem *drawChain;   // +0x10d0
 
-    PhotoFrontManagerView();
-    ~PhotoFrontManagerView();
+    PhotoFrontManager();
+    ~PhotoFrontManager();
 
-    static PhotoFrontManagerView *Create();
+    static PhotoFrontManager *Create();
     void Destroy();
     i32 Initialize();
-    i32 Update();
-    i32 Draw();
-    static i32 __fastcall OnUpdate(PhotoFrontManagerView *front);
-    static i32 __fastcall OnDraw(PhotoFrontManagerView *front);
+    ChainCallbackResult Update();
+    ChainCallbackResult Draw();
+    static ChainCallbackResult __fastcall OnUpdate(void *argument);
+    static ChainCallbackResult __fastcall OnDraw(void *argument);
 };
 
 typedef char PhotoFrontManagerSizeIs10D4[
-    (sizeof(PhotoFrontManagerView) == 0x10d4) ? 1 : -1];
+    (sizeof(PhotoFrontManager) == 0x10d4) ? 1 : -1];
 typedef char PhotoFrontManagerAnmAt10C8[
-    (offsetof(PhotoFrontManagerView, frontAnm) == 0x10c8) ? 1 : -1];
+    (offsetof(PhotoFrontManager, frontAnm) == 0x10c8) ? 1 : -1];
 
-extern PhotoFrontManagerView *g_PhotoFrontManager;
+extern PhotoFrontManager *g_PhotoFrontManager;
 
 } // namespace th095

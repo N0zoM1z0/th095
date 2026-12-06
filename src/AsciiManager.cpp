@@ -1,4 +1,5 @@
 #include "AsciiManager.hpp"
+#include "AnmResourceSlot.hpp"
 #include "GameplayGlobals.hpp"
 #include "PhotoGameTask.hpp"
 #include "PhotoStage.hpp"
@@ -9,16 +10,6 @@
 
 namespace th095
 {
-
-struct AsciiAnmLoadedView : AnmLoaded
-{
-    void InitializeAndSetSprite(AnmVm *vm, i32 sprite)
-    {
-        vm->Initialize();
-        vm->anmFile = this;
-        this->SetSprite(vm, sprite);
-    }
-};
 
 DIFFABLE_STATIC(AsciiManager, g_AsciiManager);
 DIFFABLE_STATIC(ChainElem, g_AsciiManagerCalcChain);
@@ -31,40 +22,40 @@ static __forceinline i32 AsciiEitherFlag(i32 first, i32 second)
 }
 
 // FUNCTION: TH095 0x00401000.
-i32 AsciiManager::OnUpdate(AsciiManager *ascii)
+ChainCallbackResult __fastcall AsciiManager::OnUpdate(void *argument)
 {
-    if (g_RuntimeGlobalStateOwner != NULL &&
-        AsciiEitherFlag(g_RuntimeGlobalStateOwner->captureActive,
-                        g_RuntimeGlobalStateOwner->gameplayLoadActive) != 0 &&
-        g_RuntimeGlobalStateOwner->gameplayLoadActive == 0)
+    if (g_ActivePhotoGameTask != NULL &&
+        AsciiEitherFlag(g_ActivePhotoGameTask->captureActive,
+                        g_ActivePhotoGameTask->gameplayLoadActive) != 0 &&
+        g_ActivePhotoGameTask->gameplayLoadActive == 0)
     {
-        return 1;
+        return CHAIN_CALLBACK_RESULT_CONTINUE;
     }
 
-    ascii->numStrings = 0;
-    ascii->numGuiStrings = 0;
-    ascii->frameCounter++;
-    return 1;
+    static_cast<AsciiManager *>(argument)->numStrings = 0;
+    static_cast<AsciiManager *>(argument)->numGuiStrings = 0;
+    static_cast<AsciiManager *>(argument)->frameCounter++;
+    return CHAIN_CALLBACK_RESULT_CONTINUE;
 }
 
 // FUNCTION: TH095 0x00401090.
-i32 AsciiManager::OnDrawLowPrio(AsciiManager *ascii)
+ChainCallbackResult __fastcall AsciiManager::OnDrawLowPrio(void *argument)
 {
-    ascii->DrawStrings();
-    return 1;
+    static_cast<AsciiManager *>(argument)->DrawStrings();
+    return CHAIN_CALLBACK_RESULT_CONTINUE;
 }
 
 // FUNCTION: TH095 0x004010B0.
-i32 AsciiManager::OnDrawHighPrio(AsciiManager *ascii)
+ChainCallbackResult __fastcall AsciiManager::OnDrawHighPrio(void *argument)
 {
-    if (g_PhotoStageState != NULL &&
-        g_PhotoStageState->firstCaptureFrame != 0)
+    if (g_PhotoStage != NULL &&
+        g_PhotoStage->firstCaptureFrame != 0)
     {
-        return 1;
+        return CHAIN_CALLBACK_RESULT_CONTINUE;
     }
 
-    ascii->DrawGuiStrings();
-    return 1;
+    static_cast<AsciiManager *>(argument)->DrawGuiStrings();
+    return CHAIN_CALLBACK_RESULT_CONTINUE;
 }
 
 // FUNCTION: TH095 0x00401D30.
@@ -77,11 +68,15 @@ AsciiManager::~AsciiManager()
 {
 }
 
+// Both Reset call sites retain the same VC7.1 inline phase (ASCII Reset
+// oracle in BUILD_MATCHING.md); the receiver is the real loaded ANM.
 static __forceinline void AsciiInitializeAndSetSpritePhase(
-    AsciiAnmLoadedView *anm, AnmVm *vm, i32 spriteIndex)
+    AnmLoaded *anm, AnmVm *vm, i32 spriteIndex)
 {
     u8 compilerStorage[8];
-    anm->InitializeAndSetSprite(vm, spriteIndex);
+    vm->Initialize();
+    vm->anmFile = anm;
+    anm->SetSprite(vm, spriteIndex);
 }
 
 // FUNCTION: TH095 0x004010F0.
@@ -105,12 +100,8 @@ void AsciiManager::Reset()
     this->scaleX = 1.0f;
     this->scaleY = 1.0f;
 
-    AsciiInitializeAndSetSpritePhase(
-        reinterpret_cast<AsciiAnmLoadedView *>(this->asciiAnm),
-        &this->smallText, 0);
-    AsciiInitializeAndSetSpritePhase(
-        reinterpret_cast<AsciiAnmLoadedView *>(this->asciiAnm),
-        &this->largeText, 32);
+    AsciiInitializeAndSetSpritePhase(this->asciiAnm, &this->smallText, 0);
+    AsciiInitializeAndSetSpritePhase(this->asciiAnm, &this->largeText, 32);
     this->smallText.position.z = 0.1f;
     this->isSelected = 0;
     this->spaceWidth = 9;
@@ -121,62 +112,59 @@ ZunResult AsciiManager::RegisterChain()
 {
     AsciiManager *ascii = &g_AsciiManager;
 
-    g_AsciiManagerCalcChain.callback =
-        reinterpret_cast<ChainCallback>(AsciiManager::OnUpdate);
+    g_AsciiManagerCalcChain.callback = AsciiManager::OnUpdate;
     g_AsciiManagerCalcChain.addedCallback = NULL;
     g_AsciiManagerCalcChain.deletedCallback = NULL;
-    g_AsciiManagerCalcChain.addedCallback =
-        reinterpret_cast<ChainLifetimeCallback>(AsciiManager::AddedCallback);
-    g_AsciiManagerCalcChain.deletedCallback =
-        reinterpret_cast<ChainLifetimeCallback>(AsciiManager::DeletedCallback);
+    g_AsciiManagerCalcChain.addedCallback = AsciiManager::AddedCallback;
+    g_AsciiManagerCalcChain.deletedCallback = AsciiManager::DeletedCallback;
     g_AsciiManagerCalcChain.arg = ascii;
-    if (g_Chain.AddToCalcChain(&g_AsciiManagerCalcChain, 1) != ZUN_SUCCESS)
+    if (g_Chain.AddToCalcChain(&g_AsciiManagerCalcChain, CHAIN_CALC_ASCII) != ZUN_SUCCESS)
     {
         return ZUN_ERROR;
     }
 
-    g_AsciiManagerDrawChainLowPrio.callback =
-        reinterpret_cast<ChainCallback>(AsciiManager::OnDrawLowPrio);
+    g_AsciiManagerDrawChainLowPrio.callback = AsciiManager::OnDrawLowPrio;
     g_AsciiManagerDrawChainLowPrio.addedCallback = NULL;
     g_AsciiManagerDrawChainLowPrio.deletedCallback = NULL;
     g_AsciiManagerDrawChainLowPrio.arg = ascii;
-    g_Chain.AddToDrawChain(&g_AsciiManagerDrawChainLowPrio, 0x1c);
+    g_Chain.AddToDrawChain(&g_AsciiManagerDrawChainLowPrio, CHAIN_DRAW_ASCII_LOW);
 
-    g_AsciiManagerDrawChainHighPrio.callback =
-        reinterpret_cast<ChainCallback>(AsciiManager::OnDrawHighPrio);
+    g_AsciiManagerDrawChainHighPrio.callback = AsciiManager::OnDrawHighPrio;
     g_AsciiManagerDrawChainHighPrio.addedCallback = NULL;
     g_AsciiManagerDrawChainHighPrio.deletedCallback = NULL;
     g_AsciiManagerDrawChainHighPrio.arg = ascii;
-    g_Chain.AddToDrawChain(&g_AsciiManagerDrawChainHighPrio, 0x15);
+    g_Chain.AddToDrawChain(&g_AsciiManagerDrawChainHighPrio, CHAIN_DRAW_ASCII_HIGH);
     return ZUN_SUCCESS;
 }
 
 // FUNCTION: TH095 0x00401360.
-ZunResult AsciiManager::AddedCallback(AsciiManager *ascii)
+i32 __fastcall AsciiManager::AddedCallback(void *argument)
 {
-    memset(ascii, 0, sizeof(AsciiManager));
-    ascii->asciiAnm = g_AnmManager->PreloadAnm(1, "ascii.anm");
-    if (ascii->asciiAnm == NULL)
+    memset(argument, 0, sizeof(AsciiManager));
+    static_cast<AsciiManager *>(argument)->asciiAnm =
+        g_AnmManager->PreloadAnm(ANM_RESOURCE_SLOT_ASCII, "ascii.anm");
+    if (static_cast<AsciiManager *>(argument)->asciiAnm == NULL)
     {
         return ZUN_ERROR;
     }
 
-    ascii->captureAnm = g_AnmManager->PreloadAnm(3, "capture.anm");
-    if (ascii->captureAnm == NULL)
+    static_cast<AsciiManager *>(argument)->captureAnm =
+        g_AnmManager->PreloadAnm(ANM_RESOURCE_SLOT_ASCII_CAPTURE, "capture.anm");
+    if (static_cast<AsciiManager *>(argument)->captureAnm == NULL)
     {
         return ZUN_ERROR;
     }
 
-    ascii->Reset();
-    ascii->InitializeVms();
+    static_cast<AsciiManager *>(argument)->Reset();
+    static_cast<AsciiManager *>(argument)->InitializeVms();
     return ZUN_SUCCESS;
 }
 
 // FUNCTION: TH095 0x004013F0.
-ZunResult AsciiManager::DeletedCallback(AsciiManager *)
+i32 __fastcall AsciiManager::DeletedCallback(void *)
 {
-    g_AnmManager->ReleaseAnm(1);
-    g_AnmManager->ReleaseAnm(3);
+    g_AnmManager->ReleaseAnm(ANM_RESOURCE_SLOT_ASCII);
+    g_AnmManager->ReleaseAnm(ANM_RESOURCE_SLOT_ASCII_CAPTURE);
     return ZUN_SUCCESS;
 }
 

@@ -217,8 +217,8 @@ join guarantees for failed waits/closed handles.
 ## Individual signal access contract (SEM-337)
 
 WorkerSignalAccess.hpp supplies one profile-independent read/write API, used by
-all explicit authored exitSignal/active accesses in the common core, Main and
-MainExact, ANM preload, asset loading, replay browsing, Help, PhotoGameTask and
+all explicit authored exitSignal/active accesses in the common core, Main,
+ANM preload, asset loading, replay browsing, Help, PhotoGameTask and
 front-end controller/lifecycle bodies. That includes OnUpdate's indirect worker
 read and ThreadClose's separate inactive store. It does not recover hidden
 aliases in unreviewed target code or make bulk owner initialization concurrent.

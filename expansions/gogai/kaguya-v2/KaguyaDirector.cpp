@@ -8,7 +8,7 @@
 #include "PhotoEffectRuntime.hpp"
 #include "PhotoEnemy.hpp"
 #include "PhotoEnemyManager.hpp"
-#include "PhotoPlayerRuntime.hpp"
+#include "PhotoGamePlayer.hpp"
 #include "PhotoRotatingLaserArgs.hpp"
 #include "SceneData.hpp"
 #include <string.h>
@@ -19,7 +19,7 @@ GogaiKaguyaTelemetry g_GogaiKaguyaTelemetry;
 namespace {
 namespace kg=gogai::kaguya;
 kg::Choreography choreography;
-PhotoEnemyView *subject=NULL;
+PhotoEnemy *subject=NULL;
 AnmVmId ornaments[8];
 float accumulated=0,lean=0;
 int pose=-1,facing=-1;
@@ -41,21 +41,21 @@ void ClearOrnaments()
 void RetireBeams()
 {
     if(!ownsBeams) return;
-    PhotoEffectManagerView *manager=TH095_RUNTIME_GLOBAL_PTR(PhotoEffectManagerView,g_RuntimeEffectManagerOwner);
+    PhotoEffectManager *manager=TH095_RUNTIME_GLOBAL_PTR(PhotoEffectManager,g_RuntimeEffectManagerOwner);
     if(manager!=NULL)
     {
         // This isolated one-subject issue owns the laser population, including
         // native fragments produced by photography. Retire through the native
         // owner; never retain an effect pointer across a capture or free it here.
-        for(PhotoEffectBaseView *effect=manager->listRoot.next;effect!=NULL;effect=effect->next)
+        for(PhotoEffect *effect=manager->listRoot.next;effect!=NULL;effect=effect->next)
             effect->state=PHOTO_EFFECT_STATE_RETIRED;
     }
     ownsBeams=false;
 }
 
-void UpdateOrnaments(PhotoEnemyView *actor)
+void UpdateOrnaments(PhotoEnemy *actor)
 {
-    PhotoBulletManagerView *manager=TH095_RUNTIME_GLOBAL_PTR(PhotoBulletManagerView,g_RuntimeBulletManagerOwner);
+    PhotoBulletManager *manager=TH095_RUNTIME_GLOBAL_PTR(PhotoBulletManager,g_RuntimeBulletManagerOwner);
     if(manager==NULL || manager->bulletAnm==NULL) return;
     int active=0;
     const int palette[8]={6,5,2,4,6,3,2,7};
@@ -94,9 +94,9 @@ void UpdateOrnaments(PhotoEnemyView *actor)
     g_GogaiKaguyaTelemetry.chargeVms=active;
 }
 
-void SetPose(PhotoEnemyView *actor,const kg::Frame &frame,kg::Point player)
+void SetPose(PhotoEnemy *actor,const kg::Frame &frame,kg::Point player)
 {
-    PhotoEnemyManagerView *manager=TH095_RUNTIME_GLOBAL_PTR(PhotoEnemyManagerView,g_RuntimeEnemyManagerOwner);
+    PhotoEnemyManager *manager=TH095_RUNTIME_GLOBAL_PTR(PhotoEnemyManager,g_RuntimeEnemyManagerOwner);
     if(manager==NULL || manager->enemyAnm==NULL) return;
     int direction=player.x<frame.subject.x;
     if(frame.pose!=pose || direction!=facing)
@@ -150,7 +150,7 @@ u32 Flight(PhotoBulletTransformRecord *records,const kg::Batch &batch,int blade,
 
 void Spawn(const kg::Batch &batch)
 {
-    PhotoBulletManagerView *manager=TH095_RUNTIME_GLOBAL_PTR(PhotoBulletManagerView,g_RuntimeBulletManagerOwner);
+    PhotoBulletManager *manager=TH095_RUNTIME_GLOBAL_PTR(PhotoBulletManager,g_RuntimeBulletManagerOwner);
     if(manager==NULL) return;
     PhotoBulletSpawnDescriptor shot;
     shot.bulletType=static_cast<i16>(batch.kind);shot.color=static_cast<i16>(batch.color);
@@ -159,13 +159,13 @@ void Spawn(const kg::Batch &batch)
     for(int i=0;i<batch.count;++i)
     {
         if(!batch.Has(i)) continue;
-        kg::Point point=batch.Position(i);shot.position=PhotoBulletVector(point.x,point.y,0);
+        kg::Point point=batch.Position(i);shot.position=Float3(point.x,point.y,0);
         shot.angle=batch.Heading(i);
         shot.speed1=shot.speed2=batch.delay?0:batch.Speed(i)*(batch.bounces?1.0f:0.72f);
         int tag=0x4b000000|(choreography.mode<<20)|(cohort<<8)|i;
         shot.transformFlags=Flight(shot.transforms,batch,i,tag);
         manager->SpawnBulletPattern(&shot);
-        PhotoBulletView *bullet=manager->bulletCursor==manager->bullets?&manager->bullets[0x63f]:manager->bulletCursor-1;
+        PhotoBullet *bullet=manager->bulletCursor==manager->bullets?&manager->bullets[0x63f]:manager->bulletCursor-1;
         if(bullet->state!=PHOTO_BULLET_STATE_ACTIVE || bullet->ownerTag!=tag) continue;
         bullet->vm.scale.x=bullet->vm.scale.y=batch.kind==kg::SUN?0.85f:1.0f;
         bullet->vm.updateScale=1;
@@ -177,7 +177,7 @@ void Spawn(const kg::Batch &batch)
 
 void SpawnBeam(const kg::Beam &beam)
 {
-    PhotoEffectManagerView *manager=TH095_RUNTIME_GLOBAL_PTR(PhotoEffectManagerView,g_RuntimeEffectManagerOwner);
+    PhotoEffectManager *manager=TH095_RUNTIME_GLOBAL_PTR(PhotoEffectManager,g_RuntimeEffectManagerOwner);
     if(manager==NULL) return;
     PhotoRotatingLaserSpawnArgs args;memset(&args,0,sizeof(args));
     args.position=Float3(beam.origin.x,beam.origin.y,0);args.angle=beam.angle;
@@ -202,8 +202,8 @@ void __fastcall GogaiKaguyaReset(Enemy *,EclRawInstruction *)
 void __fastcall GogaiKaguyaTick(Enemy *opaque,EclRawInstruction *)
 {
     if(g_SelectedScene==NULL || g_SelectedScene->group!=11 || g_SelectedScene->scene<0 || g_SelectedScene->scene>7) return;
-    PhotoEnemyView *actor=reinterpret_cast<PhotoEnemyView *>(opaque);
-    PhotoPlayerRuntimeView *player=TH095_RUNTIME_GLOBAL_PTR(PhotoPlayerRuntimeView,g_RuntimePlayerOwner);
+    PhotoEnemy *actor=reinterpret_cast<PhotoEnemy *>(opaque);
+    PhotoPlayer *player=TH095_RUNTIME_GLOBAL_PTR(PhotoPlayer,g_PhotoPlayer);
     if(actor==NULL || player==NULL) return;
     if(subject!=actor)
     {
@@ -230,15 +230,15 @@ void __fastcall GogaiKaguyaTick(Enemy *opaque,EclRawInstruction *)
     lean+=(published.lean-lean)*elapsed*0.22f;
     actor->vm.rotation.z=lean;actor->vm.updateRotation=1;actor->vm.renderModeBits=ANM_VM_DRAW_MODE_2D;
     UpdateOrnaments(actor);
-    PhotoEffectManagerView *effects=TH095_RUNTIME_GLOBAL_PTR(PhotoEffectManagerView,g_RuntimeEffectManagerOwner);
+    PhotoEffectManager *effects=TH095_RUNTIME_GLOBAL_PTR(PhotoEffectManager,g_RuntimeEffectManagerOwner);
     int active=0;
-    if(effects!=NULL) for(PhotoEffectBaseView *p=effects->listRoot.next;p!=NULL;p=p->next)
+    if(effects!=NULL) for(PhotoEffect *p=effects->listRoot.next;p!=NULL;p=p->next)
         if(p->state!=PHOTO_EFFECT_STATE_RETIRED) ++active;
-    PhotoBulletManagerView *bullets=TH095_RUNTIME_GLOBAL_PTR(PhotoBulletManagerView,g_RuntimeBulletManagerOwner);
+    PhotoBulletManager *bullets=TH095_RUNTIME_GLOBAL_PTR(PhotoBulletManager,g_RuntimeBulletManagerOwner);
     int held=0;
     if(bullets!=NULL) for(int i=0;i<0x640;++i)
     {
-        PhotoBulletView &b=bullets->bullets[i];
+        PhotoBullet &b=bullets->bullets[i];
         if(b.state==PHOTO_BULLET_STATE_ACTIVE && (static_cast<unsigned>(b.ownerTag)>>24)==0x4b && b.speed==0) ++held;
     }
     g_GogaiKaguyaTelemetry.normalFrame=choreography.frame;g_GogaiKaguyaTelemetry.cycle=choreography.cycle;

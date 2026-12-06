@@ -6,7 +6,7 @@ static __forceinline void PhotoStagePublishCaptureRequestArgs(
     {
         return;
     }
-    anmManager->captureAnmIdx = 9;
+    anmManager->captureAnmIdx = ANM_RESOURCE_SLOT_PHOTO_OVERLAY;
     anmManager->captureSourceX = left;
     anmManager->captureSourceY = top;
     anmManager->captureSourceWidth = right - left;

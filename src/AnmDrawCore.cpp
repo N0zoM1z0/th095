@@ -228,28 +228,36 @@ ZunResult AnmManager::DrawInner(AnmVm *vm, i32 flags)
         // so this preserves source-family provenance rather than copying target
         // bytes. Do not generalize this exception beyond this function.
         // Non-MSVC/non-x86 builds use the equivalent C++ path below.
+        // Derive the same operands from the C++ layout: Clang's MASM parser
+        // cannot resolve nested fields on an indexed array symbol.
+        enum
+        {
+            AnmQuadVertexStride = sizeof(AnmVertex),
+            AnmQuadPositionX = offsetof(AnmVertex, position) + offsetof(Float3, x),
+            AnmQuadPositionY = offsetof(AnmVertex, position) + offsetof(Float3, y),
+        };
         __asm
         {
-            fld g_AnmTexturedVertices[0 * TYPE g_AnmTexturedVertices].position.x
+            fld dword ptr g_AnmTexturedVertices[0 * AnmQuadVertexStride + AnmQuadPositionX]
             frndint
             fsub g_AnmHalfPixel
-            fld g_AnmTexturedVertices[1 * TYPE g_AnmTexturedVertices].position.x
+            fld dword ptr g_AnmTexturedVertices[1 * AnmQuadVertexStride + AnmQuadPositionX]
             frndint
             fsub g_AnmHalfPixel
-            fld g_AnmTexturedVertices[0 * TYPE g_AnmTexturedVertices].position.y
+            fld dword ptr g_AnmTexturedVertices[0 * AnmQuadVertexStride + AnmQuadPositionY]
             frndint
             fsub g_AnmHalfPixel
-            fld g_AnmTexturedVertices[2 * TYPE g_AnmTexturedVertices].position.y
+            fld dword ptr g_AnmTexturedVertices[2 * AnmQuadVertexStride + AnmQuadPositionY]
             frndint
             fsub g_AnmHalfPixel
-            fst g_AnmTexturedVertices[2 * TYPE g_AnmTexturedVertices].position.y
-            fstp g_AnmTexturedVertices[3 * TYPE g_AnmTexturedVertices].position.y
-            fst g_AnmTexturedVertices[0 * TYPE g_AnmTexturedVertices].position.y
-            fstp g_AnmTexturedVertices[1 * TYPE g_AnmTexturedVertices].position.y
-            fst g_AnmTexturedVertices[1 * TYPE g_AnmTexturedVertices].position.x
-            fstp g_AnmTexturedVertices[3 * TYPE g_AnmTexturedVertices].position.x
-            fst g_AnmTexturedVertices[0 * TYPE g_AnmTexturedVertices].position.x
-            fstp g_AnmTexturedVertices[2 * TYPE g_AnmTexturedVertices].position.x
+            fst dword ptr g_AnmTexturedVertices[2 * AnmQuadVertexStride + AnmQuadPositionY]
+            fstp dword ptr g_AnmTexturedVertices[3 * AnmQuadVertexStride + AnmQuadPositionY]
+            fst dword ptr g_AnmTexturedVertices[0 * AnmQuadVertexStride + AnmQuadPositionY]
+            fstp dword ptr g_AnmTexturedVertices[1 * AnmQuadVertexStride + AnmQuadPositionY]
+            fst dword ptr g_AnmTexturedVertices[1 * AnmQuadVertexStride + AnmQuadPositionX]
+            fstp dword ptr g_AnmTexturedVertices[3 * AnmQuadVertexStride + AnmQuadPositionX]
+            fst dword ptr g_AnmTexturedVertices[0 * AnmQuadVertexStride + AnmQuadPositionX]
+            fstp dword ptr g_AnmTexturedVertices[2 * AnmQuadVertexStride + AnmQuadPositionX]
         }
 #else
         triangleX1 = RoundAnmCoordinateToNearestEven(
@@ -1106,10 +1114,12 @@ ZunResult AnmManager::Draw3D(AnmVm *vm)
     worldTransformMatrix._43 = vm->position.z + vm->positionOffset.z;
     g_Supervisor.d3dDevice->SetTransform(D3DTS_WORLD, &worldTransformMatrix);
 
-    if (this->currentSprite != vm->loadedSprite ||
+    // Retail tests the X scroll component twice. Y alone does not refresh
+    // the texture matrix if the sprite has not changed.
+    if (this->cachedTextureMatrixSprite != vm->loadedSprite ||
         vm->uvScrollPos.x != 0.0f || vm->uvScrollPos.x != 0.0f)
     {
-        this->currentSprite = vm->loadedSprite;
+        this->cachedTextureMatrixSprite = vm->loadedSprite;
         textureMatrix = vm->matrix3;
         textureMatrix._31 = vm->loadedSprite->uvStart.x + vm->uvScrollPos.x;
         textureMatrix._32 = vm->loadedSprite->uvStart.y + vm->uvScrollPos.y;

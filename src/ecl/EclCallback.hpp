@@ -3,11 +3,11 @@
 namespace th095
 {
 
-struct PhotoEnemyView;
+struct PhotoEnemy;
 struct EclRawInstruction;
 
 typedef void (__fastcall *EclExtendedCallback)(
-    PhotoEnemyView *enemy, EclRawInstruction *instruction);
+    PhotoEnemy *enemy, EclRawInstruction *instruction);
 
 extern EclExtendedCallback g_EclExtendedCallbacks[22];
 

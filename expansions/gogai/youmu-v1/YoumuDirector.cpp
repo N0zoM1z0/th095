@@ -7,7 +7,7 @@
 #include "PhotoEffectRuntime.hpp"
 #include "PhotoEnemy.hpp"
 #include "PhotoEnemyManager.hpp"
-#include "PhotoPlayerRuntime.hpp"
+#include "PhotoGamePlayer.hpp"
 #include "PhotoRotatingLaserArgs.hpp"
 #include "SceneData.hpp"
 #include <string.h>
@@ -17,7 +17,7 @@ GogaiYoumuTelemetry g_GogaiYoumuTelemetry;
 namespace {
 namespace ym=gogai::youmu;
 ym::Choreography choreography;ym::Frame published;
-PhotoEnemyView *subject=NULL;AnmVmId soul;
+PhotoEnemy *subject=NULL;AnmVmId soul;
 float accumulated=0,lean=0;int pose=-1,facing=-1,nextGhost=0,nextFlash=0;unsigned serial=0;bool ownsBeams=false;
 struct Visual {AnmVmId id;float life;Visual():life(0){} };
 Visual ghosts[16],flashes[16];
@@ -26,8 +26,8 @@ void ClearVisual(Visual &v)
 void RetireBeams()
 {
     if(!ownsBeams)return;
-    PhotoEffectManagerView *m=TH095_RUNTIME_GLOBAL_PTR(PhotoEffectManagerView,g_RuntimeEffectManagerOwner);
-    if(m!=NULL)for(PhotoEffectBaseView *p=m->listRoot.next;p!=NULL;p=p->next)p->state=PHOTO_EFFECT_STATE_RETIRED;
+    PhotoEffectManager *m=TH095_RUNTIME_GLOBAL_PTR(PhotoEffectManager,g_RuntimeEffectManagerOwner);
+    if(m!=NULL)for(PhotoEffect *p=m->listRoot.next;p!=NULL;p=p->next)p->state=PHOTO_EFFECT_STATE_RETIRED;
     ownsBeams=false;
 }
 void UpdateVisuals(float elapsed)
@@ -44,9 +44,9 @@ void UpdateVisuals(float elapsed)
     }
     g_GogaiYoumuTelemetry.activeGhosts=active;
 }
-void Afterimage(PhotoEnemyView *actor,ym::Point p)
+void Afterimage(PhotoEnemy *actor,ym::Point p)
 {
-    PhotoEnemyManagerView *m=TH095_RUNTIME_GLOBAL_PTR(PhotoEnemyManagerView,g_RuntimeEnemyManagerOwner);
+    PhotoEnemyManager *m=TH095_RUNTIME_GLOBAL_PTR(PhotoEnemyManager,g_RuntimeEnemyManagerOwner);
     if(m==NULL || m->enemyAnm==NULL)return;
     Visual &v=ghosts[nextGhost];ClearVisual(v);nextGhost=(nextGhost+1)%16;
     Float3 world(p.x,p.y,0);v.id=m->enemyAnm->CreateVmAtWorld(2,&world);v.life=20;
@@ -56,9 +56,9 @@ void Afterimage(PhotoEnemyView *actor,ym::Point p)
     vm->position=actor->vm.position;vm->rotation=actor->vm.rotation;vm->scale=actor->vm.scale;
     vm->renderModeBits=ANM_VM_DRAW_MODE_2D;vm->updateRotation=vm->updateScale=1;vm->color1.color=0x7090ffe0;
 }
-void SwordFlash(PhotoEnemyView *actor,const ym::Beam &line)
+void SwordFlash(PhotoEnemy *actor,const ym::Beam &line)
 {
-    PhotoEnemyManagerView *m=TH095_RUNTIME_GLOBAL_PTR(PhotoEnemyManagerView,g_RuntimeEnemyManagerOwner);
+    PhotoEnemyManager *m=TH095_RUNTIME_GLOBAL_PTR(PhotoEnemyManager,g_RuntimeEnemyManagerOwner);
     if(m==NULL || m->enemyAnm==NULL)return;
     Visual &v=flashes[nextFlash];ClearVisual(v);nextFlash=(nextFlash+1)%16;
     Float3 center(line.origin.x+cosf(line.angle)*line.length*.5f,line.origin.y+sinf(line.angle)*line.length*.5f,0);
@@ -73,11 +73,11 @@ void SwordFlash(PhotoEnemyView *actor,const ym::Beam &line)
     ++g_GogaiYoumuTelemetry.slashFlashes;
     (void)actor;
 }
-void UpdateSoul(PhotoEnemyView *actor)
+void UpdateSoul(PhotoEnemy *actor)
 {
     if(!published.satelliteCount)
     {if(soul.value && g_AnmManager!=NULL)g_AnmManager->MarkVmForDeletion(soul);soul=0;g_GogaiYoumuTelemetry.chargeVms=0;return;}
-    PhotoEnemyManagerView *m=TH095_RUNTIME_GLOBAL_PTR(PhotoEnemyManagerView,g_RuntimeEnemyManagerOwner);
+    PhotoEnemyManager *m=TH095_RUNTIME_GLOBAL_PTR(PhotoEnemyManager,g_RuntimeEnemyManagerOwner);
     if(m==NULL || m->enemyAnm==NULL)return;
     if(!soul.value)
     {Float3 p(actor->position.x,actor->position.y,0);soul=m->enemyAnm->CreateVmAtWorld(2,&p);}
@@ -91,9 +91,9 @@ void UpdateSoul(PhotoEnemyView *actor)
     vm->color1.color=(static_cast<unsigned>(published.nodeAlpha[0]*220)<<24)|0x00c0fff0;
     g_GogaiYoumuTelemetry.chargeVms=1;
 }
-void SetPose(PhotoEnemyView *actor,const ym::Frame &f)
+void SetPose(PhotoEnemy *actor,const ym::Frame &f)
 {
-    PhotoEnemyManagerView *m=TH095_RUNTIME_GLOBAL_PTR(PhotoEnemyManagerView,g_RuntimeEnemyManagerOwner);
+    PhotoEnemyManager *m=TH095_RUNTIME_GLOBAL_PTR(PhotoEnemyManager,g_RuntimeEnemyManagerOwner);
     if(m==NULL || m->enemyAnm==NULL)return;
     if(pose!=f.pose || facing!=f.facing)
     {int script=f.handSprite>=14?8:(f.pose==ym::LEFT?3:(f.pose==ym::RIGHT?4:2));m->enemyAnm->SetAndExecuteScriptIdx(&actor->vm,script);pose=f.pose;facing=f.facing;}
@@ -126,17 +126,17 @@ u32 Flight(PhotoBulletTransformRecord *r,const ym::Batch &b,int blade,int tag)
 }
 void Spawn(const ym::Batch &b)
 {
-    PhotoBulletManagerView *m=TH095_RUNTIME_GLOBAL_PTR(PhotoBulletManagerView,g_RuntimeBulletManagerOwner);if(m==NULL)return;
+    PhotoBulletManager *m=TH095_RUNTIME_GLOBAL_PTR(PhotoBulletManager,g_RuntimeBulletManagerOwner);if(m==NULL)return;
     PhotoBulletSpawnDescriptor shot;shot.bulletType=static_cast<i16>(b.kind);shot.color=static_cast<i16>(b.color);
     shot.count1=shot.count2=1;shot.aimMode=PHOTO_BULLET_AIM_FAN;
     unsigned cohort=(++serial)&0x7ff;
     for(int i=0;i<b.count;++i)
     {
-        ym::Point p=b.Position(i);shot.position=PhotoBulletVector(p.x,p.y,0);shot.angle=b.Heading(i);
+        ym::Point p=b.Position(i);shot.position=Float3(p.x,p.y,0);shot.angle=b.Heading(i);
         shot.speed1=shot.speed2=b.Speed(i)*(b.motion==ym::DELAY?b.initial:1.0f);
         int tag=0x59000000|(choreography.mode<<20)|(cohort<<8)|((b.source<0?0:b.source+1)<<5)|i;
         shot.transformFlags=Flight(shot.transforms,b,i,tag);m->SpawnBulletPattern(&shot);
-        PhotoBulletView *bullet=m->bulletCursor==m->bullets?&m->bullets[0x63f]:m->bulletCursor-1;
+        PhotoBullet *bullet=m->bulletCursor==m->bullets?&m->bullets[0x63f]:m->bulletCursor-1;
         if(bullet->state!=PHOTO_BULLET_STATE_ACTIVE || bullet->ownerTag!=tag)continue;
         ++g_GogaiYoumuTelemetry.bulletsCreated;g_GogaiYoumuTelemetry.motionMask|=1<<b.motion;
         g_GogaiYoumuTelemetry.sourceMask|=1<<(b.source<0?0:b.source+1);
@@ -147,7 +147,7 @@ void Spawn(const ym::Batch &b)
 }
 void SpawnBeam(const ym::Beam &b)
 {
-    PhotoEffectManagerView *m=TH095_RUNTIME_GLOBAL_PTR(PhotoEffectManagerView,g_RuntimeEffectManagerOwner);if(m==NULL)return;
+    PhotoEffectManager *m=TH095_RUNTIME_GLOBAL_PTR(PhotoEffectManager,g_RuntimeEffectManagerOwner);if(m==NULL)return;
     PhotoRotatingLaserSpawnArgs a;memset(&a,0,sizeof(a));a.position=Float3(b.origin.x,b.origin.y,0);
     a.angle=b.angle;a.maximumLength=b.length;a.maximumWidth=b.width;a.speed=b.growthSpeed;a.initialLength=0;
     a.startupDuration=b.startup;a.growthDuration=b.growth;a.sustainDuration=b.sustain;a.fadeDuration=b.fade;
@@ -165,8 +165,8 @@ void __fastcall GogaiYoumuReset(Enemy *,EclRawInstruction *)
 void __fastcall GogaiYoumuTick(Enemy *opaque,EclRawInstruction *)
 {
     if(g_SelectedScene==NULL || g_SelectedScene->group!=11 || g_SelectedScene->scene<0 || g_SelectedScene->scene>7)return;
-    PhotoEnemyView *actor=reinterpret_cast<PhotoEnemyView *>(opaque);
-    PhotoPlayerRuntimeView *player=TH095_RUNTIME_GLOBAL_PTR(PhotoPlayerRuntimeView,g_RuntimePlayerOwner);if(actor==NULL || player==NULL)return;
+    PhotoEnemy *actor=reinterpret_cast<PhotoEnemy *>(opaque);
+    PhotoPlayer *player=TH095_RUNTIME_GLOBAL_PTR(PhotoPlayer,g_PhotoPlayer);if(actor==NULL || player==NULL)return;
     if(subject!=actor){GogaiYoumuReset(NULL,NULL);subject=actor;choreography.Reset(g_SelectedScene->scene,ym::Point(actor->position.x,actor->position.y));}
     ym::Input in;in.player=ym::Point(player->playerPosition.x,player->playerPosition.y);
     float elapsed=ym::Choreography::Clamp(g_AnmGameSpeed,0,1);accumulated+=elapsed;UpdateVisuals(elapsed);
@@ -186,10 +186,10 @@ void __fastcall GogaiYoumuTick(Enemy *opaque,EclRawInstruction *)
     ym::Point p=choreography.Sample(accumulated);actor->position.x=actor->worldPosition.x=p.x;actor->position.y=actor->worldPosition.y=p.y;
     actor->position.z=actor->worldPosition.z=0;actor->collidable=1;lean+=(published.lean-lean)*elapsed*.3f;
     actor->vm.rotation.z=lean;actor->vm.updateRotation=1;actor->vm.renderModeBits=ANM_VM_DRAW_MODE_2D;UpdateSoul(actor);
-    PhotoEffectManagerView *effects=TH095_RUNTIME_GLOBAL_PTR(PhotoEffectManagerView,g_RuntimeEffectManagerOwner);int active=0;
-    if(effects!=NULL)for(PhotoEffectBaseView *e=effects->listRoot.next;e!=NULL;e=e->next)if(e->state!=PHOTO_EFFECT_STATE_RETIRED)++active;
-    PhotoBulletManagerView *bullets=TH095_RUNTIME_GLOBAL_PTR(PhotoBulletManagerView,g_RuntimeBulletManagerOwner);int held=0;
-    if(bullets!=NULL)for(int i=0;i<0x640;++i){PhotoBulletView &b=bullets->bullets[i];if(b.state==PHOTO_BULLET_STATE_ACTIVE && (static_cast<unsigned>(b.ownerTag)>>24)==0x59 && b.speed==0)++held;}
+    PhotoEffectManager *effects=TH095_RUNTIME_GLOBAL_PTR(PhotoEffectManager,g_RuntimeEffectManagerOwner);int active=0;
+    if(effects!=NULL)for(PhotoEffect *e=effects->listRoot.next;e!=NULL;e=e->next)if(e->state!=PHOTO_EFFECT_STATE_RETIRED)++active;
+    PhotoBulletManager *bullets=TH095_RUNTIME_GLOBAL_PTR(PhotoBulletManager,g_RuntimeBulletManagerOwner);int held=0;
+    if(bullets!=NULL)for(int i=0;i<0x640;++i){PhotoBullet &b=bullets->bullets[i];if(b.state==PHOTO_BULLET_STATE_ACTIVE && (static_cast<unsigned>(b.ownerTag)>>24)==0x59 && b.speed==0)++held;}
     GogaiYoumuTelemetry &t=g_GogaiYoumuTelemetry;t.normalFrame=choreography.frame;t.cycle=choreography.cycle;t.sceneId=choreography.mode;t.phase=published.phase;
     t.x=p.x;t.y=p.y;t.targetX=choreography.target.x;t.targetY=choreography.target.y;t.chargeProgress=published.gathering?published.charge:0;t.rotaryAngle=published.orbit;
     t.activeLasers=active;t.heldBlades=held;t.spawnSerial=serial;

@@ -1,3 +1,4 @@
+#include "AnmManager.hpp"
 #include "FrontEndController.hpp"
 #include "FrontEndLocalTime.hpp"
 #include "SceneSelect.hpp"
@@ -5,28 +6,32 @@
 namespace th095
 {
 
-inline void FrontEndControllerView::SetDetailDigitSpriteInline(
+static __forceinline AnmVm *FindDetailVm(FrontEndController *menu, i32 index)
+{
+    return g_AnmManager->GetVm(menu->vmIds.values[index]);
+}
+
+inline void FrontEndController::SetDetailDigitSpriteInline(
     i32 vmIndex, i32 spriteIndex)
 {
-    reinterpret_cast<SceneAnmLoadedView *>(this->sceneAnm)->SetSprite(
-        SCENE_DETAIL_MANAGER->GetVm(this->vmIds.values[vmIndex]), spriteIndex);
+    this->sceneAnm->SetSprite(FindDetailVm(this, vmIndex), spriteIndex);
 }
 
-inline void FrontEndControllerView::ShowDetailDigitInline(i32 vmIndex)
+inline void FrontEndController::ShowDetailDigitInline(i32 vmIndex)
 {
-    SCENE_DETAIL_SHOW(SCENE_DETAIL_MANAGER->GetVm(this->vmIds.values[vmIndex]));
+    FindDetailVm(this, vmIndex)->drawEnabled = 1;
 }
 
-inline void FrontEndControllerView::HideDetailDigitInline(i32 vmIndex)
+inline void FrontEndController::HideDetailDigitInline(i32 vmIndex)
 {
-    SCENE_DETAIL_HIDE(SCENE_DETAIL_MANAGER->GetVm(this->vmIds.values[vmIndex]));
+    FindDetailVm(this, vmIndex)->drawEnabled = 0;
 }
 
 
 #define SET_DETAIL_SPRITE(vmIndex, spriteIndex)                               \
     this->SetDetailDigitSpriteInline(vmIndex, spriteIndex)
 
-void FrontEndControllerView::UpdateSelectedSceneDetails()
+void FrontEndController::UpdateSelectedSceneDetails()
 {
     i32 value;
     tm *captureTime;
@@ -66,7 +71,7 @@ void FrontEndControllerView::UpdateSelectedSceneDetails()
 
         value = g_ResultSaveData
                     ->scoreEntries[this->selectedScoreEntryIndex]
-                    .detailScore;
+                    .scoreBreakdown.finalScore;
         SET_DETAIL_SPRITE(0x56, value / 100000 % 10 + 0x27);
         SET_DETAIL_SPRITE(0x57, value / 10000 % 10 + 0x27);
         SET_DETAIL_SPRITE(0x58, value / 1000 % 10 + 0x27);
@@ -133,17 +138,17 @@ void FrontEndControllerView::UpdateSelectedSceneDetails()
 #undef SET_DETAIL_SPRITE
 #undef LocalTimeFromStoredTimestamp
 
-void FrontEndControllerView::SetDetailDigitSprite(i32 vmIndex, i32 spriteIndex)
+void FrontEndController::SetDetailDigitSprite(i32 vmIndex, i32 spriteIndex)
 {
     this->SetDetailDigitSpriteInline(vmIndex, spriteIndex);
 }
 
-void FrontEndControllerView::ShowDetailDigit(i32 vmIndex)
+void FrontEndController::ShowDetailDigit(i32 vmIndex)
 {
     this->ShowDetailDigitInline(vmIndex);
 }
 
-void FrontEndControllerView::HideDetailDigit(i32 vmIndex)
+void FrontEndController::HideDetailDigit(i32 vmIndex)
 {
     this->HideDetailDigitInline(vmIndex);
 }

@@ -1,4 +1,5 @@
 #include "SceneSelect.hpp"
+#include "FileOpenSource.hpp"
 
 #include "Checksum.hpp"
 #include "Decompress.hpp"
@@ -40,7 +41,7 @@ static __forceinline u8 *SceneBestShotPixelAlloc(size_t size)
 #define recordIndex averagedPanLocal12
 #define fileSize restartCommandProcessingLocal05
 
-i32 ResultSaveDataView::LoadBestShotForScene(i32 group, i32 scene)
+ZunResult ResultSaveData::LoadBestShotForScene(i32 group, i32 scene)
 {
     SceneBestShotIoLocals io;
     i32 recordIndex;
@@ -49,12 +50,12 @@ i32 ResultSaveDataView::LoadBestShotForScene(i32 group, i32 scene)
 
     if (this->scoreEntries[recordIndex].captureTime == 0)
     {
-        return -1;
+        return ZUN_ERROR;
     }
 
-    this->UpdateBestShotRecord(recordIndex);
+    this->ResetBestShotRecord(recordIndex);
 
-    if (group != 10)
+    if (group != SCENE_EXTRA_GROUP)
     {
         sprintf(io.path, "bestshot/bs_%.2d_%d.dat", group + 1, scene + 1);
     }
@@ -65,13 +66,13 @@ i32 ResultSaveDataView::LoadBestShotForScene(i32 group, i32 scene)
 
     if (!FileSystem::CheckIfFileAlreadyExists(io.path))
     {
-        this->scoreEntries[recordIndex].detailScore = 0;
+        this->scoreEntries[recordIndex].scoreBreakdown.finalScore = 0;
         this->scoreEntries[recordIndex].captureTime = 0;
-        return -1;
+        return ZUN_ERROR;
     }
 
     this->bestShotRecords[recordIndex].rawFileData =
-        FileSystem::OpenFile(io.path, &fileSize, TRUE);
+        FileSystem::OpenFile(io.path, &fileSize, FileSystem::FILE_OPEN_DISK_PATH);
     if (this->bestShotRecords[recordIndex].rawFileData == NULL)
         goto load_failed;
     {
@@ -84,7 +85,7 @@ i32 ResultSaveDataView::LoadBestShotForScene(i32 group, i32 scene)
             SceneBestShotPixelAlloc(
                 this->bestShotRecords[recordIndex].width *
                 this->bestShotRecords[recordIndex].height *
-                this->bestShotRecords[recordIndex].componentCount);
+                this->bestShotRecords[recordIndex].bytesPerPixel);
 
         if (this->bestShotRecords[recordIndex].payloadFormat ==
             RESULT_BEST_SHOT_PAYLOAD_COMPRESSED_PIXELS)
@@ -94,7 +95,7 @@ i32 ResultSaveDataView::LoadBestShotForScene(i32 group, i32 scene)
                 this->bestShotRecords[recordIndex].pixelData,
                 this->bestShotRecords[recordIndex].width *
                     this->bestShotRecords[recordIndex].height *
-                    this->bestShotRecords[recordIndex].componentCount);
+                    this->bestShotRecords[recordIndex].bytesPerPixel);
             memset(this->bestShotRecords[recordIndex].comment, 0,
                    sizeof(this->bestShotRecords[recordIndex].comment));
         }
@@ -108,7 +109,7 @@ i32 ResultSaveDataView::LoadBestShotForScene(i32 group, i32 scene)
                 this->bestShotRecords[recordIndex].pixelData,
                 this->bestShotRecords[recordIndex].width *
                     this->bestShotRecords[recordIndex].height *
-                    this->bestShotRecords[recordIndex].componentCount);
+                    this->bestShotRecords[recordIndex].bytesPerPixel);
         }
 
         if (this->scoreEntries[recordIndex].bestShotChecksum !=
@@ -122,19 +123,19 @@ i32 ResultSaveDataView::LoadBestShotForScene(i32 group, i32 scene)
                 reinterpret_cast<i32 *>(this->bestShotRecords[recordIndex].pixelData),
                 this->bestShotRecords[recordIndex].width *
                     this->bestShotRecords[recordIndex].height *
-                    this->bestShotRecords[recordIndex].componentCount))
+                    this->bestShotRecords[recordIndex].bytesPerPixel))
         {
             utils::DebugPrint("Best Shot Sum Check Error\n");
         }
         else
         {
             this->bestShotRecords[recordIndex].componentsLoaded = 1;
-            return 0;
+            return ZUN_SUCCESS;
         }
     }
 load_failed:
     this->bestShotRecords[recordIndex].componentsLoaded = 0;
-    return -1;
+    return ZUN_ERROR;
 }
 #undef fileSize
 #undef recordIndex

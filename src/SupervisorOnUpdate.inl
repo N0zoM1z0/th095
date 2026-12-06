@@ -7,12 +7,12 @@ static __forceinline void ResetAnmFrameCounters(AnmManager *manager)
 }
 
 // FUNCTION: TH095 0x00423440.
-i32 __fastcall Supervisor::OnUpdate(void *arg)
+ChainCallbackResult __fastcall Supervisor::OnUpdate(void *arg)
 {
     struct OnUpdateLocals
     {
         i32 replayScanActive;
-        i32 result;
+        ChainCallbackResult result;
     } locals;
 
 #define supervisor reinterpret_cast<Supervisor *>(arg)
@@ -20,13 +20,13 @@ i32 __fastcall Supervisor::OnUpdate(void *arg)
     {
         ReadWorkerSignal(locals.replayScanActive, supervisor->replayScanWorker.active);
         if (locals.replayScanActive == 0)
-            return 4;
+            return CHAIN_CALLBACK_RESULT_EXIT_GAME_SUCCESS;
     }
 
     g_SoundPlayer.UpdateFades();
     Controller::GetInput(0);
 
-    g_AnmManager->ClearSprite();
+    g_AnmManager->InvalidateSpriteTextureTransform();
     g_AnmManager->ClearTexture();
     g_AnmManager->ClearColorOp();
     g_AnmManager->InvalidateBlendMode();
@@ -38,19 +38,19 @@ i32 __fastcall Supervisor::OnUpdate(void *arg)
         g_AnmManager->screenShakeOffset.y = 0.0f;
 
     if (g_AnmManager->ServicePreloadedAnims() != ZUN_SUCCESS)
-        return 4;
+        return CHAIN_CALLBACK_RESULT_EXIT_GAME_SUCCESS;
 
     g_AnmManager->InvalidateDrawPath();
     if (supervisor->startupThreadState != SUPERVISOR_STARTUP_PHASE_IDLE)
     {
         if (supervisor->startupThreadState == SUPERVISOR_STARTUP_PHASE_FAILED)
-            return 4;
-        return 1;
+            return CHAIN_CALLBACK_RESULT_EXIT_GAME_SUCCESS;
+        return CHAIN_CALLBACK_RESULT_CONTINUE;
     }
 
     locals.result = supervisor->UpdateSceneState();
-    if (locals.result != 1)
+    if (locals.result != CHAIN_CALLBACK_RESULT_CONTINUE)
         return locals.result;
-    return 1;
+    return CHAIN_CALLBACK_RESULT_CONTINUE;
 #undef supervisor
 }

@@ -1,4 +1,5 @@
 #include "AnmManager.hpp"
+#include "AnmTextureFormat.hpp"
 #include "AnmWireFormat.hpp"
 #include "PixelFormats.hpp"
 
@@ -9,8 +10,8 @@ namespace th095
 
 struct SceneTextureLoadLocals
 {
-    AnmRawEntryView *rawEntry;
-    AnmTextureHeaderView *header;
+    AnmFileEntryV4 *rawEntry;
+    AnmTextureHeader *header;
     RECT sourceRect;
     IDirect3DSurface8 *surface;
 };
@@ -122,7 +123,7 @@ typedef char SceneTextureAlphaBleedSurfaceAt7C[
     (offsetof(SceneTextureAlphaBleedLocals, surface) == 0x7c) ? 1 : -1];
 
 void AnmManager::ApplyTextureAlphaBleed(
-    AnmTextureEntryView *entry)
+    AnmTextureEntry *entry)
 {
     SceneTextureAlphaBleedLocals locals;
 
@@ -303,13 +304,13 @@ void AnmManager::ApplyTextureAlphaBleed(
     locals.surface->Release();
 }
 
-i32 AnmManager::LoadTexture(AnmTextureEntryView *entry, u8 *data,
+i32 AnmManager::LoadTexture(AnmTextureEntry *entry, u8 *data,
                             i32 size, i32 format, i32, i32 hasData)
 {
     SceneTextureLoadLocals locals;
 
     format = GetAnmFormat(format);
-    entry->size = size;
+    entry->sourceByteCount = size;
 
     locals.surface = NULL;
     entry->texture->GetSurfaceLevel(0, &locals.surface);
@@ -320,8 +321,8 @@ i32 AnmManager::LoadTexture(AnmTextureEntryView *entry, u8 *data,
     }
     else
     {
-        locals.rawEntry = reinterpret_cast<AnmRawEntryView *>(data);
-        locals.header = reinterpret_cast<AnmTextureHeaderView *>(
+        locals.rawEntry = reinterpret_cast<AnmFileEntryV4 *>(data);
+        locals.header = reinterpret_cast<AnmTextureHeader *>(
             reinterpret_cast<u8 *>(locals.rawEntry) +
             locals.rawEntry->textureOffset);
         locals.sourceRect.left = 0;
@@ -331,7 +332,7 @@ i32 AnmManager::LoadTexture(AnmTextureEntryView *entry, u8 *data,
         D3DXLoadSurfaceFromMemory(
             locals.surface, NULL, NULL,
             reinterpret_cast<u8 *>(locals.rawEntry) +
-                locals.rawEntry->textureOffset + sizeof(AnmTextureHeaderView),
+                locals.rawEntry->textureOffset + sizeof(AnmTextureHeader),
             g_TextureFormatD3D8Mapping[locals.header->format],
             g_TextureFormatBytesPerPixel[locals.header->format] *
                 locals.header->width,
@@ -353,7 +354,7 @@ i32 AnmManager::LoadTexture(AnmTextureEntryView *entry, u8 *data,
 #pragma var_order(regionSurface, regionFileDestinationRect, regionDescription, \
                   regionSourceRect, regionDataDestinationRect, regionHeader, \
                   regionRawEntry, this)
-i32 AnmManager::LoadTextureRegion(AnmTextureEntryView *entry,
+i32 AnmManager::LoadTextureRegion(AnmTextureEntry *entry,
                                   u8 *data, i32 size, i32 format,
                                   i32, i32 hasData, i32 top)
 {
@@ -362,11 +363,11 @@ i32 AnmManager::LoadTextureRegion(AnmTextureEntryView *entry,
     D3DSURFACE_DESC regionDescription;
     RECT regionSourceRect;
     RECT regionDataDestinationRect;
-    AnmTextureHeaderView *regionHeader;
-    AnmRawEntryView *regionRawEntry;
+    AnmTextureHeader *regionHeader;
+    AnmFileEntryV4 *regionRawEntry;
 
     format = GetAnmFormat(format);
-    entry->size = size;
+    entry->sourceByteCount = size;
 
     regionSurface = NULL;
     entry->texture->GetSurfaceLevel(0, &regionSurface);
@@ -383,8 +384,8 @@ i32 AnmManager::LoadTextureRegion(AnmTextureEntryView *entry,
     }
     else
     {
-        regionRawEntry = reinterpret_cast<AnmRawEntryView *>(data);
-        regionHeader = reinterpret_cast<AnmTextureHeaderView *>(
+        regionRawEntry = reinterpret_cast<AnmFileEntryV4 *>(data);
+        regionHeader = reinterpret_cast<AnmTextureHeader *>(
             reinterpret_cast<u8 *>(regionRawEntry) +
             regionRawEntry->textureOffset);
         regionSourceRect.left = 0;
@@ -398,7 +399,7 @@ i32 AnmManager::LoadTextureRegion(AnmTextureEntryView *entry,
         D3DXLoadSurfaceFromMemory(
             regionSurface, NULL, &regionDataDestinationRect,
             reinterpret_cast<u8 *>(regionRawEntry) +
-                regionRawEntry->textureOffset + sizeof(AnmTextureHeaderView),
+                regionRawEntry->textureOffset + sizeof(AnmTextureHeader),
             g_TextureFormatD3D8Mapping[regionHeader->format],
             g_TextureFormatBytesPerPixel[regionHeader->format] *
                 regionHeader->width,
@@ -428,7 +429,7 @@ struct SceneTextureClearLocals
 typedef char SceneTextureClearLocalsSizeIs2C[
     (sizeof(SceneTextureClearLocals) == 0x2c) ? 1 : -1];
 
-void AnmTextureEntryView::Clear()
+void AnmTextureEntry::Clear()
 {
     SceneTextureClearLocals locals;
 

@@ -12,39 +12,41 @@ namespace th095
 DIFFABLE_STATIC_ARRAY(u8, 128, g_ControllerButtons);
 DIFFABLE_STATIC_ARRAY(JOYCAPSA, 2, g_JoystickCaps);
 DIFFABLE_STATIC_ASSIGN(i32, g_ControllerInputEnabled) = 1;
-DIFFABLE_STATIC_ARRAY(ControllerInputSlotView, 3, g_ControllerInputSlots);
+DIFFABLE_STATIC_ARRAY(ControllerInputSlot, 3, g_ControllerInputSlots);
 
-ControllerInputSlotView::ControllerInputSlotView()
+ControllerInputSlot::ControllerInputSlot()
 {
-    this->mappings[0].shotButton = 1;
-    this->mappings[0].bombButton = 0;
-    this->mappings[0].focusButton = 9;
-    this->mappings[0].menuButton = 2;
-    this->mappings[0].upButton = -1;
-    this->mappings[0].downButton = -1;
-    this->mappings[0].leftButton = -1;
-    this->mappings[0].rightButton = -1;
-    this->mappings[0].skipButton = 1;
+    this->joystickMapping.aimButton = 1;
+    this->joystickMapping.photoButton = 0;
+    this->joystickMapping.focusButton = 9;
+    this->joystickMapping.menuButton = 2;
+    this->joystickMapping.upButton = -1;
+    this->joystickMapping.downButton = -1;
+    this->joystickMapping.leftButton = -1;
+    this->joystickMapping.rightButton = -1;
+    this->joystickMapping.skipButton = 1;
 
-    this->mappings[1].shotButton = 0x5a;
-    this->mappings[1].bombButton = 0x58;
-    this->mappings[1].focusButton = 0x10;
-    this->mappings[1].menuButton = 0x1b;
-    this->mappings[1].upButton = 0x26;
-    this->mappings[1].downButton = 0x28;
-    this->mappings[1].leftButton = 0x25;
-    this->mappings[1].rightButton = 0x27;
-    this->mappings[1].skipButton = 0x11;
+    // The saved defaults keep their original order. The actual keyboard
+    // pollers use the fixed X/aim and Z/photo layout instead.
+    this->virtualKeyMapping.aimButton = 'Z';
+    this->virtualKeyMapping.photoButton = 'X';
+    this->virtualKeyMapping.focusButton = VK_SHIFT;
+    this->virtualKeyMapping.menuButton = VK_ESCAPE;
+    this->virtualKeyMapping.upButton = VK_UP;
+    this->virtualKeyMapping.downButton = VK_DOWN;
+    this->virtualKeyMapping.leftButton = VK_LEFT;
+    this->virtualKeyMapping.rightButton = VK_RIGHT;
+    this->virtualKeyMapping.skipButton = VK_CONTROL;
 
-    this->mappings[2].shotButton = 0x2c;
-    this->mappings[2].bombButton = 0x2d;
-    this->mappings[2].focusButton = 0x2a;
-    this->mappings[2].menuButton = 1;
-    this->mappings[2].upButton = 0xc8;
-    this->mappings[2].downButton = 0xd0;
-    this->mappings[2].leftButton = 0xcb;
-    this->mappings[2].rightButton = 0xcd;
-    this->mappings[2].skipButton = 0x1d;
+    this->directInputScanCodeMapping.aimButton = DIK_Z;
+    this->directInputScanCodeMapping.photoButton = DIK_X;
+    this->directInputScanCodeMapping.focusButton = DIK_LSHIFT;
+    this->directInputScanCodeMapping.menuButton = DIK_ESCAPE;
+    this->directInputScanCodeMapping.upButton = DIK_UP;
+    this->directInputScanCodeMapping.downButton = DIK_DOWN;
+    this->directInputScanCodeMapping.leftButton = DIK_LEFT;
+    this->directInputScanCodeMapping.rightButton = DIK_RIGHT;
+    this->directInputScanCodeMapping.skipButton = DIK_LCONTROL;
 }
 
 struct ControllerStateLocals
@@ -68,20 +70,17 @@ typedef char ControllerStateJoystickInfoAt11C[
 struct ControllerInputLocals
 {
     DIJOYSTATE2 joystickState;
-    u32 joystickShootPressed;
+    u32 unconsumedJoystickWord; // The target does not read this frame word.
     HRESULT result;
-    u32 directInputShootPressed;
+    u32 directInputAimPressed;
     u32 axisDeadzone;
     JOYINFOEX joystickInfo;
-    ControllerInputSlotView *inputSlot;
+    ControllerInputSlot *inputSlot;
 };
 
-typedef char ControllerInputSlotSizeIs8E[
-    (sizeof(ControllerInputSlotView) == 0x8e) ? 1 : -1];
-typedef char ControllerInputSlotButtonsAt58[
-    (offsetof(ControllerInputSlotView, mappings) == 0x58 &&
-     offsetof(ControllerButtonMapping, shotButton) == 0x0 &&
-     offsetof(ControllerButtonMapping, bombButton) == 0x2 &&
+typedef char ControllerInputJoystickButtonOffsets[
+    (offsetof(ControllerButtonMapping, aimButton) == 0x0 &&
+     offsetof(ControllerButtonMapping, photoButton) == 0x2 &&
      offsetof(ControllerButtonMapping, menuButton) == 0x6) ? 1 : -1];
 typedef char ControllerInputLocalsSizeIs158[
     (sizeof(ControllerInputLocals) == 0x158) ? 1 : -1];
@@ -97,7 +96,7 @@ typedef char ControllerInputSlotAt154[
 namespace Controller
 {
 
-u16 GetJoystickCaps()
+u16 __fastcall GetJoystickCaps()
 {
     JOYINFOEX joystickInfo;
 
@@ -135,9 +134,9 @@ struct Win32KeyboardLayout
         *out |= KEYBOARD_KEY_PRESSED(TH_BUTTON_DOWN, VK_DOWN);
         *out |= KEYBOARD_KEY_PRESSED(TH_BUTTON_LEFT, VK_LEFT);
         *out |= KEYBOARD_KEY_PRESSED(TH_BUTTON_RIGHT, VK_RIGHT);
-        *out |= KEYBOARD_KEY_PRESSED(TH_BUTTON_BOMB, 'Z');
-        *out |= KEYBOARD_KEY_PRESSED(TH_BUTTON_SHOOT, 'X');
-        *out |= KEYBOARD_KEY_PRESSED(TH_BUTTON_SHOOT | TH_BUTTON_FOCUS, VK_SHIFT);
+        *out |= KEYBOARD_KEY_PRESSED(TH_BUTTON_PHOTO, 'Z');
+        *out |= KEYBOARD_KEY_PRESSED(TH_BUTTON_AIM, 'X');
+        *out |= KEYBOARD_KEY_PRESSED(TH_BUTTON_AIM | TH_BUTTON_SHIFT_MODIFIER, VK_SHIFT);
         *out |= KEYBOARD_KEY_PRESSED(TH_BUTTON_UP, VK_NUMPAD8);
         *out |= KEYBOARD_KEY_PRESSED(TH_BUTTON_DOWN, VK_NUMPAD2);
         *out |= KEYBOARD_KEY_PRESSED(TH_BUTTON_LEFT, VK_NUMPAD4);
@@ -167,9 +166,9 @@ struct DirectInputKeyboardLayout
         *out |= KEYBOARD_KEY_PRESSED(TH_BUTTON_DOWN, DIK_DOWN);
         *out |= KEYBOARD_KEY_PRESSED(TH_BUTTON_LEFT, DIK_LEFT);
         *out |= KEYBOARD_KEY_PRESSED(TH_BUTTON_RIGHT, DIK_RIGHT);
-        *out |= KEYBOARD_KEY_PRESSED(TH_BUTTON_BOMB, DIK_Z);
-        *out |= KEYBOARD_KEY_PRESSED(TH_BUTTON_SHOOT, DIK_X);
-        *out |= KEYBOARD_KEY_PRESSED(TH_BUTTON_SHOOT | TH_BUTTON_FOCUS, DIK_LSHIFT);
+        *out |= KEYBOARD_KEY_PRESSED(TH_BUTTON_PHOTO, DIK_Z);
+        *out |= KEYBOARD_KEY_PRESSED(TH_BUTTON_AIM, DIK_X);
+        *out |= KEYBOARD_KEY_PRESSED(TH_BUTTON_AIM | TH_BUTTON_SHIFT_MODIFIER, DIK_LSHIFT);
         *out |= KEYBOARD_KEY_PRESSED(TH_BUTTON_UP, DIK_NUMPAD8);
         *out |= KEYBOARD_KEY_PRESSED(TH_BUTTON_DOWN, DIK_NUMPAD2);
         *out |= KEYBOARD_KEY_PRESSED(TH_BUTTON_LEFT, DIK_NUMPAD4);
@@ -181,7 +180,7 @@ struct DirectInputKeyboardLayout
 
         // GetInput starts the keyboard mask at zero. The first group only
         // adds movement and attack bits; command bits begin at Left Control.
-        enum { GameplayButtons = TH_BUTTON_DIRECTION | TH_BUTTON_SHOOT | TH_BUTTON_BOMB | TH_BUTTON_FOCUS };
+        enum { GameplayButtons = TH_BUTTON_DIRECTION | TH_BUTTON_AIM | TH_BUTTON_PHOTO | TH_BUTTON_SHIFT_MODIFIER };
         if ((*out & GameplayButtons) != *out)
         {
             assert(false && "DirectInput commands must follow gameplay keys");
@@ -230,9 +229,9 @@ static __forceinline void MergeDigitalInput(u16 *out, const u8 *keys, i32 scan =
 
 } // namespace
 
-u32 SetButtonFromDirectInputJoystate(u16 *outButtons,
-                                     i16 controllerButtonToTest,
-                                     u16 touhouButton, u8 *inputButtons)
+u32 __fastcall SetButtonFromDirectInputJoystate(u16 *outButtons,
+                                                i16 controllerButtonToTest,
+                                                u16 touhouButton, u8 *inputButtons)
 {
     if (controllerButtonToTest < 0)
     {
@@ -243,9 +242,9 @@ u32 SetButtonFromDirectInputJoystate(u16 *outButtons,
     return KeyAction(inputButtons[controllerButtonToTest], touhouButton);
 }
 
-u32 SetButtonFromControllerInputs(u16 *outButtons,
-                                  i16 controllerButtonToTest,
-                                  u16 touhouButton, u32 inputButtons)
+u32 __fastcall SetButtonFromControllerInputs(u16 *outButtons,
+                                             i16 controllerButtonToTest,
+                                             u16 touhouButton, u32 inputButtons)
 {
     u32 mask;
 
@@ -259,7 +258,7 @@ u32 SetButtonFromControllerInputs(u16 *outButtons,
     return inputButtons & mask ? touhouButton : 0;
 }
 
-u16 GetControllerInput(i32 controllerIndex, i32 joystickIndex, u16 buttons)
+u16 __fastcall GetControllerInput(i32 controllerIndex, i32 joystickIndex, u16 buttons)
 {
     i32 acquireAttempts;
     ControllerInputLocals locals;
@@ -277,13 +276,13 @@ u16 GetControllerInput(i32 controllerIndex, i32 joystickIndex, u16 buttons)
         }
 
         SetButtonFromControllerInputs(
-            &buttons, locals.inputSlot->mappings[0].shotButton,
-            TH_BUTTON_SHOOT, locals.joystickInfo.dwButtons);
+            &buttons, locals.inputSlot->joystickMapping.aimButton,
+            TH_BUTTON_AIM, locals.joystickInfo.dwButtons);
         SetButtonFromControllerInputs(
-            &buttons, locals.inputSlot->mappings[0].bombButton,
-            TH_BUTTON_BOMB, locals.joystickInfo.dwButtons);
+            &buttons, locals.inputSlot->joystickMapping.photoButton,
+            TH_BUTTON_PHOTO, locals.joystickInfo.dwButtons);
         SetButtonFromControllerInputs(
-            &buttons, locals.inputSlot->mappings[0].menuButton,
+            &buttons, locals.inputSlot->joystickMapping.menuButton,
             TH_BUTTON_MENU, locals.joystickInfo.dwButtons);
 
         locals.axisDeadzone =
@@ -354,14 +353,14 @@ u16 GetControllerInput(i32 controllerIndex, i32 joystickIndex, u16 buttons)
         return buttons;
     }
 
-    locals.directInputShootPressed = SetButtonFromDirectInputJoystate(
-        &buttons, locals.inputSlot->mappings[0].shotButton,
-        TH_BUTTON_SHOOT, locals.joystickState.rgbButtons);
+    locals.directInputAimPressed = SetButtonFromDirectInputJoystate(
+        &buttons, locals.inputSlot->joystickMapping.aimButton,
+        TH_BUTTON_AIM, locals.joystickState.rgbButtons);
     SetButtonFromDirectInputJoystate(
-        &buttons, locals.inputSlot->mappings[0].bombButton,
-        TH_BUTTON_BOMB, locals.joystickState.rgbButtons);
+        &buttons, locals.inputSlot->joystickMapping.photoButton,
+        TH_BUTTON_PHOTO, locals.joystickState.rgbButtons);
     SetButtonFromDirectInputJoystate(
-        &buttons, locals.inputSlot->mappings[0].menuButton,
+        &buttons, locals.inputSlot->joystickMapping.menuButton,
         TH_BUTTON_MENU, locals.joystickState.rgbButtons);
 
     buttons |= locals.joystickState.lX > g_Supervisor.config.padXAxis
@@ -379,7 +378,7 @@ u16 GetControllerInput(i32 controllerIndex, i32 joystickIndex, u16 buttons)
     return buttons;
 }
 
-u8 *GetControllerState(i32 deviceIndex)
+u8 *__fastcall GetControllerState(i32 deviceIndex)
 {
     i32 acquireAttempts;
     ControllerStateLocals locals;
@@ -448,11 +447,11 @@ u8 *GetControllerState(i32 deviceIndex)
 #define inputBitIndex currentBits
 #define inputCurrentBits result
 #define inputRepeatMask inputSlot
-u16 GetInput(i32 inputIndex)
+u16 __fastcall GetInput(i32 inputIndex)
 {
     u8 keyboardState[256];
     u16 inputButtons;
-    ControllerInputSlotView *inputStateSlot;
+    ControllerInputSlot *inputStateSlot;
     HRESULT inputResult;
     i32 inputBitIndex;
     u16 inputCurrentBits;
@@ -545,7 +544,7 @@ u16 GetInput(i32 inputIndex)
 #undef inputStateSlot
 #undef inputButtons
 
-void ResetKeyboard()
+void __fastcall ResetKeyboard()
 {
     u8 keyboardState[256];
 

@@ -109,49 +109,15 @@ two switch-table private labels were corrected to their independently verified
 target destinations. The compression-family repair replayed 9/9 affected
 units.
 
-## Required verification
+## Applying this evidence to current work
 
-Before changing production ownership, lifecycle, ABI, or build state:
+This was the first playable whole-program checkpoint, not the semantic or
+portability finish line. Use the [current handoff](RE_HANDOFF.md) for what
+has been verified since. Its current normal images are separate from this
+historical output. Follow the [bounded workflow](RE_WORKFLOW.md) for changes:
+replay the affected exact units and transitive consumers, and verify the
+applicable normal link and runtime behavior. Do not repeat a cold build or
+all CI just because this checkpoint used them.
 
-```bash
-git status --short
-python3 scripts/verify-target.py
-python3 scripts/report-reconstruction-status.py --summary
-python3 scripts/validate-tracking.py --require-target
-python3 scripts/ghidra.py check
-```
-
-After a bounded change:
-
-```bash
-python3 scripts/replay-exact-units.py --source src/Affected.cpp
-python3 scripts/build-whole.py
-python3 scripts/validate-tracking.py --require-target
-python3 scripts/ci.py
-```
-
-Re-run every affected exact source after a shared-header change. Production
-link or runtime success never grants exact credit and never permits weakening
-a comparison.
-
-## Definition of done
-
-The requested production reconstruction goal is complete while all of the
-following remain true:
-
-- the target and Ghidra project pass fail-closed attestation;
-- origin/boundary review has zero pending rows;
-- the 88-object cold build links with zero unresolved symbols;
-- directly affected canonical units remain exact;
-- the reconstructed PE reaches title, Mission Select, and gameplay with the
-  canonical Japanese archives, retries a failed mission, returns from the
-  failure menu to Mission Select, and raises no exception.
-
-Additional menu, replay, audio/MIDI, clean-exit, and all-scene sampling are
-optional compatibility expansion, not known TODO blockers. Any future failure
-must become a new evidence-backed owner/lifecycle lane; do not hide it with a
-speculative guard, duplicate global, copied target bytes, or linker trick.
-
-RT-010 is closed by a paired pre/post runtime oracle. Previously generated
-all-`0x01` replay files remain invalid and should be quarantined before testing;
-the lost input cannot be reconstructed from such a stream.
+RT-010 was closed by a paired pre/post runtime oracle. Old generated
+all-`0x01` replay files remain invalid; the lost input cannot be recovered.

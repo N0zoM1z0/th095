@@ -3,7 +3,9 @@
 #include <string.h>
 #include <windows.h>
 
+#include "BgmStreamRing.hpp"
 #include "Global.hpp"
+#include "FileOpenSource.hpp"
 #include "SoundPlayer.hpp"
 #include "SupervisorRuntime.hpp"
 #include "dxutil.hpp"
@@ -71,10 +73,17 @@ char *g_SFXList[37] = {
 #define TH_ERR_NOT_A_WAV_FILE2                                                                                         \
     "\x57\x61\x76\x20\x83\x74\x83\x40\x83\x43\x83\x8B\x82\xB6\x82\xE1\x82\xC8\x82\xA2\x20\x25\x73\r\n"
 
+enum SoundWorkerStopRequest
+{
+    SOUND_WORKERS_KEEP_ALIVE = 0,
+    SOUND_WORKERS_STOP_AFTER_LOADING = 1,
+    SOUND_WORKERS_CANCEL_LOADING = 2,
+};
+
 void __fastcall SoundPlayerWorkerThread(SoundPlayer *soundPlayer)
 {
     g_SoundPlayer.InitializeDSound(g_SoundPlayer.initializationWindow);
-    while (g_SoundPlayer.workerStopRequest == 0)
+    while (g_SoundPlayer.workerStopRequest == SOUND_WORKERS_KEEP_ALIVE)
     {
         Sleep(1);
     }
@@ -115,7 +124,7 @@ SoundPlayerResult SoundPlayer::InitializeDSound(HWND gameWindow)
         return ZUN_ERROR;
     }
 
-    this->dsoundHdl = this->manager->GetDirectSound();
+    this->directSound = this->manager->GetDirectSound();
     this->bgmThreadHandle = NULL;
     ZeroMemory(&bufDesc, sizeof(DSBUFFERDESC));
     bufDesc.dwSize = sizeof(DSBUFFERDESC);
@@ -130,7 +139,7 @@ SoundPlayerResult SoundPlayer::InitializeDSound(HWND gameWindow)
     wavFormat.nBlockAlign = BGM_WAV_BLOCK_ALIGN;
     wavFormat.wBitsPerSample = BGM_WAV_BITS_PER_SAMPLE;
     bufDesc.lpwfxFormat = &wavFormat;
-    if (FAILED(this->dsoundHdl->CreateSoundBuffer(&bufDesc, &this->initSoundBuffer, NULL)))
+    if (FAILED(this->directSound->CreateSoundBuffer(&bufDesc, &this->initSoundBuffer, NULL)))
     {
         return ZUN_ERROR;
     }
@@ -150,7 +159,7 @@ SoundPlayerResult SoundPlayer::InitializeDSound(HWND gameWindow)
 
     for (i32 i = 0; i < ARRAY_SIZE_SIGNED(g_SFXList); i++)
     {
-        if (g_SoundPlayer.workerStopRequest == 2)
+        if (g_SoundPlayer.workerStopRequest == SOUND_WORKERS_CANCEL_LOADING)
             return ZUN_ERROR;
         if (g_SoundPlayer.LoadSound(i, g_SFXList[i]) != ZUN_SUCCESS)
         {
@@ -183,7 +192,7 @@ void __fastcall SoundDataLoaderThread(SoundPlayer *soundPlayer)
 
     for (i = 0; i < ARRAY_SIZE_SIGNED(g_SFXList); i++)
     {
-        if (g_SoundPlayer.workerStopRequest == 2)
+        if (g_SoundPlayer.workerStopRequest == SOUND_WORKERS_CANCEL_LOADING)
             return;
         if (g_SoundPlayer.LoadSoundData(i, g_SFXList[i]) != ZUN_SUCCESS)
         {
@@ -191,7 +200,7 @@ void __fastcall SoundDataLoaderThread(SoundPlayer *soundPlayer)
             return;
         }
     }
-    while (g_SoundPlayer.workerStopRequest == 0)
+    while (g_SoundPlayer.workerStopRequest == SOUND_WORKERS_KEEP_ALIVE)
     {
         Sleep(1);
     }
@@ -208,7 +217,7 @@ SoundPlayerResult SoundPlayer::Initialize(HWND window)
 
 SoundPlayerResult SoundPlayer::RequestThreadStop()
 {
-    this->workerStopRequest = 2;
+    this->workerStopRequest = SOUND_WORKERS_CANCEL_LOADING;
     return ZUN_SUCCESS;
 }
 
@@ -216,14 +225,16 @@ SoundPlayerResult SoundPlayer::JoinThread()
 {
     if (this->initializationThreadHandle != NULL)
     {
-        if (this->workerStopRequest == 0)
+        if (this->workerStopRequest == SOUND_WORKERS_KEEP_ALIVE)
         {
-            this->workerStopRequest = 1;
+            this->workerStopRequest = SOUND_WORKERS_STOP_AFTER_LOADING;
         }
         while (WaitForSingleObject(this->initializationThreadHandle, 100) == WAIT_TIMEOUT)
         {
             Sleep(1);
         }
+        // A startup retry can arrive before the loader has a handle.
+        // A failed wait ends this loop, just like any non-timeout result.
         while (WaitForSingleObject(this->soundDataLoaderThreadHandle, 100) == WAIT_TIMEOUT)
         {
             Sleep(1);
@@ -270,7 +281,7 @@ SoundPlayerResult SoundPlayer::LoadSound(i32 idx, char *path)
     while (this->ownedMusicMetadata[idx] == NULL)
     {
         Sleep(10);
-        if (g_SoundPlayer.workerStopRequest == 2)
+        if (g_SoundPlayer.workerStopRequest == SOUND_WORKERS_CANCEL_LOADING)
             return ZUN_SUCCESS;
     }
     soundFileData = (u8 *)this->ownedMusicMetadata[idx];
@@ -282,7 +293,7 @@ SoundPlayerResult SoundPlayer::LoadSound(i32 idx, char *path)
     if (strncmp((char *)sFDCursor, "RIFF", 4))
     {
         g_GameErrorContext.Log(TH_ERR_NOT_A_WAV_FILE2, path);
-        g_ZunMemory.Free(soundFileData);
+        ZunMemory::Free(soundFileData);
         return ZUN_ERROR;
     }
     sFDCursor += 4;
@@ -291,7 +302,7 @@ SoundPlayerResult SoundPlayer::LoadSound(i32 idx, char *path)
     if (strncmp((char *)sFDCursor, "WAVE", 4))
     {
         g_GameErrorContext.Log(TH_ERR_NOT_A_WAV_FILE, path);
-        g_ZunMemory.Free(soundFileData);
+        ZunMemory::Free(soundFileData);
         return ZUN_ERROR;
     }
     sFDCursor += 4;
@@ -299,7 +310,7 @@ SoundPlayerResult SoundPlayer::LoadSound(i32 idx, char *path)
     if (wavDataPtr == NULL)
     {
         g_GameErrorContext.Log(TH_ERR_NOT_A_WAV_FILE, path);
-        g_ZunMemory.Free(soundFileData);
+        ZunMemory::Free(soundFileData);
         return ZUN_ERROR;
     }
     wavData = *wavDataPtr;
@@ -308,7 +319,7 @@ SoundPlayerResult SoundPlayer::LoadSound(i32 idx, char *path)
     if (wavDataPtr == NULL)
     {
         g_GameErrorContext.Log(TH_ERR_NOT_A_WAV_FILE, path);
-        g_ZunMemory.Free(soundFileData);
+        ZunMemory::Free(soundFileData);
         return ZUN_ERROR;
     }
     ZeroMemory(&dsBuffer, sizeof(dsBuffer));
@@ -316,15 +327,15 @@ SoundPlayerResult SoundPlayer::LoadSound(i32 idx, char *path)
     dsBuffer.dwFlags = DSBCAPS_GLOBALFOCUS | DSBCAPS_CTRLVOLUME | DSBCAPS_CTRLPAN | DSBCAPS_LOCSOFTWARE;
     dsBuffer.dwBufferBytes = formatSize;
     dsBuffer.lpwfxFormat = &wavData;
-    if (FAILED(this->dsoundHdl->CreateSoundBuffer(&dsBuffer, &this->soundBuffers[idx], NULL)))
+    if (FAILED(this->directSound->CreateSoundBuffer(&dsBuffer, &this->soundBuffers[idx], NULL)))
     {
-        g_ZunMemory.Free(soundFileData);
+        ZunMemory::Free(soundFileData);
         return ZUN_ERROR;
     }
     if (FAILED(soundBuffers[idx]->Lock(0, formatSize, (LPVOID *)&audioPtr1, (LPDWORD)&audioSize1, (LPVOID *)&audioPtr2,
                                        (LPDWORD)&audioSize2, NULL)))
     {
-        g_ZunMemory.Free(soundFileData);
+        ZunMemory::Free(soundFileData);
         return ZUN_ERROR;
     }
     CopyMemory(audioPtr1, wavDataPtr, audioSize1);
@@ -333,7 +344,7 @@ SoundPlayerResult SoundPlayer::LoadSound(i32 idx, char *path)
         CopyMemory(audioPtr2, (i8 *)wavDataPtr + audioSize1, audioSize2);
     }
     soundBuffers[idx]->Unlock((LPVOID *)audioPtr1, audioSize1, (LPVOID *)audioPtr2, audioSize2);
-    g_ZunMemory.Free(soundFileData);
+    ZunMemory::Free(soundFileData);
     utils::DebugPrint("Create Sound Buffer %s\n", path);
     return ZUN_SUCCESS;
 }
@@ -348,6 +359,17 @@ SoundPlayerResult SoundPlayer::LoadSound(i32 idx, char *path)
 #undef soundFileData
 #undef wavData
 #undef fileSize
+
+// thbgm.fmt ends with a short sentinel, not another full track record.
+// The lookup only reads the name's leading byte at the record stride.
+C_ASSERT(sizeof(ThBgmFormat) == 0x34);
+C_ASSERT(offsetof(ThBgmFormat, name) == 0);
+C_ASSERT(offsetof(ThBgmFormat, startOffset) == 0x10);
+C_ASSERT(offsetof(ThBgmFormat, preloadAllocSize) == 0x14);
+C_ASSERT(offsetof(ThBgmFormat, introLength) == 0x18);
+C_ASSERT(offsetof(ThBgmFormat, totalLength) == 0x1C);
+C_ASSERT(offsetof(ThBgmFormat, format) == 0x20);
+static const i32 BGM_FALLBACK_TRACK_INDEX = 0;
 
 #define pos iLocal06
 #define i posLocal03
@@ -372,7 +394,7 @@ i32 SoundPlayer::GetFmtIndexByName(char *name)
     {
         strcpy(buffer, pos + 1);
     }
-    while (this->bgmFmtData[i].name[0] != '\0')
+    while (reinterpret_cast<const char *>(this->bgmFmtData)[i * sizeof(ThBgmFormat)] != '\0')
     {
         if (strcmp(this->bgmFmtData[i].name, buffer) == 0)
         {
@@ -380,9 +402,9 @@ i32 SoundPlayer::GetFmtIndexByName(char *name)
         }
         i++;
     }
-    if (this->bgmFmtData[i].name[0] == '\0')
+    if (reinterpret_cast<const char *>(this->bgmFmtData)[i * sizeof(ThBgmFormat)] == '\0')
     {
-        i = 0;
+        i = BGM_FALLBACK_TRACK_INDEX;
     }
     return i;
 }
@@ -494,7 +516,7 @@ WAVEFORMATEX *SoundPlayer::GetWavFormatData(u8 *soundData, char *formatString, i
 
 SoundPlayerResult SoundPlayer::LoadSoundData(i32 idx, char *path)
 {
-    this->ownedMusicMetadata[idx] = FileSystem::OpenFile(path, NULL, FALSE);
+    this->ownedMusicMetadata[idx] = FileSystem::OpenFile(path, NULL, FileSystem::FILE_OPEN_ARCHIVE_ENTRY);
     if (this->ownedMusicMetadata[idx] == NULL)
         return ZUN_ERROR;
     return ZUN_SUCCESS;
@@ -502,7 +524,7 @@ SoundPlayerResult SoundPlayer::LoadSoundData(i32 idx, char *path)
 
 SoundPlayerResult SoundPlayer::LoadFmt(char *path)
 {
-    this->bgmFmtData = (ThBgmFormat *)FileSystem::OpenFile(path, NULL, FALSE);
+    this->bgmFmtData = (ThBgmFormat *)FileSystem::OpenFile(path, NULL, FileSystem::FILE_OPEN_ARCHIVE_ENTRY);
     return this->bgmFmtData != NULL ? ZUN_SUCCESS : ZUN_ERROR;
 }
 
@@ -525,7 +547,7 @@ SoundPlayerResult SoundPlayer::StartBGM(char *path)
     if (this->manager == NULL)
         return ZUN_ERROR;
 
-    if (this->dsoundHdl == NULL)
+    if (this->directSound == NULL)
         return ZUN_ERROR;
 
     utils::DebugPrint("Streming BGM Start\r\n");
@@ -534,14 +556,14 @@ SoundPlayerResult SoundPlayer::StartBGM(char *path)
     fmtData = this->bgmFmtData;
     blockAlign = fmtData->format.nBlockAlign;
     numSamplesPerSec = fmtData->format.nSamplesPerSec;
-    notifySize = numSamplesPerSec * 4 * blockAlign / BGM_WAV_BITS_PER_SAMPLE;
+    notifySize = numSamplesPerSec * BGM_STREAM_RING_SECONDS * blockAlign / BGM_STREAM_NOTIFICATION_COUNT;
     notifySize -= notifySize % blockAlign;
     this->bgmUpdateEvent = CreateEventA(NULL, FALSE, FALSE, NULL);
     this->bgmThreadHandle =
         CreateThread(NULL, 0, SoundPlayer::BGMPlayerThread, g_Supervisor.gameWindow, 0, &this->bgmThreadId);
     res = this->manager->CreateStreaming(&this->bgm, path,
-                                         DSBCAPS_GETCURRENTPOSITION2 | DSBCAPS_CTRLPOSITIONNOTIFY, GUID_NULL, 16,
-                                         notifySize, this->bgmUpdateEvent, fmtData);
+                                         DSBCAPS_GETCURRENTPOSITION2 | DSBCAPS_CTRLPOSITIONNOTIFY, GUID_NULL,
+                                         BGM_STREAM_NOTIFICATION_COUNT, notifySize, this->bgmUpdateEvent, fmtData);
     if (FAILED(res))
     {
         utils::DebugPrint(
@@ -598,7 +620,7 @@ SoundPlayerResult SoundPlayer::PreloadBGM(i32 idx, char *path)
 
     if (this->bgmPreloadAllocations[idx] != NULL)
     {
-        g_ZunMemory.Free(this->bgmPreloadAllocations[idx]);
+        ZunMemory::Free(this->bgmPreloadAllocations[idx]);
         this->bgmPreloadAllocations[idx] = NULL;
     }
     utils::DebugPrint("Streming BGM PreLoad %d\r\n", idx);
@@ -614,7 +636,7 @@ SoundPlayerResult SoundPlayer::PreloadBGM(i32 idx, char *path)
     fmtIdx = this->GetFmtIndexByName(path);
     SetFilePointer(handle, this->bgmFmtData[fmtIdx].startOffset, 0, FILE_BEGIN);
 
-    bufferPtr = (u8 *)g_ZunMemory.Alloc(this->bgmFmtData[fmtIdx].preloadAllocSize);
+    bufferPtr = (u8 *)ZunMemory::Alloc(this->bgmFmtData[fmtIdx].preloadAllocSize);
     if (bufferPtr == NULL)
     {
         CloseHandle(handle);
@@ -654,7 +676,7 @@ SoundPlayerResult SoundPlayer::LoadBGM(i32 idx)
     if (g_Supervisor.config.musicMode == GAME_MUSIC_MODE_DISABLED)
         return ZUN_ERROR;
 
-    if (this->dsoundHdl == NULL)
+    if (this->directSound == NULL)
         return ZUN_ERROR;
 
     if (!g_Supervisor.config.options.preloadMusic)
@@ -667,14 +689,15 @@ SoundPlayerResult SoundPlayer::LoadBGM(i32 idx)
 
     blockAlign = this->bgmPreloadFmtData[idx]->format.nBlockAlign;
     numSamplesPerSec = this->bgmPreloadFmtData[idx]->format.nSamplesPerSec;
-    notifySize = numSamplesPerSec * 4 * blockAlign / BGM_WAV_BITS_PER_SAMPLE;
+    notifySize = numSamplesPerSec * BGM_STREAM_RING_SECONDS * blockAlign / BGM_STREAM_NOTIFICATION_COUNT;
     notifySize -= notifySize % blockAlign;
     this->bgmUpdateEvent = CreateEventA(NULL, FALSE, FALSE, NULL);
     this->bgmThreadHandle =
         CreateThread(NULL, 0, SoundPlayer::BGMPlayerThread, g_Supervisor.gameWindow, 0, &this->bgmThreadId);
     hr = this->manager->CreateStreamingFromMemory(
         &this->bgm, this->bgmPreloadData[idx], this->bgmPreloadAllocSizes[idx], this->bgmPreloadFmtData[idx],
-        DSBCAPS_GETCURRENTPOSITION2 | DSBCAPS_CTRLPOSITIONNOTIFY, GUID_NULL, 16, notifySize, this->bgmUpdateEvent);
+        DSBCAPS_GETCURRENTPOSITION2 | DSBCAPS_CTRLPOSITIONNOTIFY, GUID_NULL,
+        BGM_STREAM_NOTIFICATION_COUNT, notifySize, this->bgmUpdateEvent);
     if (FAILED(hr))
     {
         utils::DebugPrint(
@@ -741,13 +764,13 @@ SoundPlayerResult SoundPlayer::InitSoundBuffers()
     if (this->manager == NULL)
         return ZUN_ERROR;
 
-    if (this->dsoundHdl == NULL)
+    if (this->directSound == NULL)
         return ZUN_SUCCESS;
 
     for (i = 0; i < ARRAY_SIZE(g_SoundBufferIdxVol); i++)
     {
-        this->dsoundHdl->DuplicateSoundBuffer(this->soundBuffers[g_SoundBufferIdxVol[i].bufferIdx],
-                                              &this->duplicateSoundBuffers[i]);
+        this->directSound->DuplicateSoundBuffer(this->soundBuffers[g_SoundBufferIdxVol[i].bufferIdx],
+                                                &this->duplicateSoundBuffers[i]);
         this->duplicateSoundBuffers[i]->SetCurrentPosition(0);
         this->duplicateSoundBuffers[i]->SetVolume(g_SoundBufferIdxVol[i].volume);
     }
@@ -1065,14 +1088,14 @@ loop:
 #define msg restartCommandProcessingLocal05
 #define looped averagedPanLocal12
 #define lpThreadParameterCopy iLocal11
-#define waitObj commandCursorLocal02
+#define waitResult commandCursorLocal02
 #define res soundIndexLocal01
 #define stopped jLocal00
-#pragma var_order(msg, looped, lpThreadParameterCopy, waitObj, res, stopped)
+#pragma var_order(msg, looped, lpThreadParameterCopy, waitResult, res, stopped)
 DWORD WINAPI SoundPlayer::BGMPlayerThread(LPVOID lpThreadParameter)
 {
     HRESULT res;
-    DWORD waitObj;
+    DWORD waitResult;
     u32 looped;
     LPVOID lpThreadParameterCopy;
     u32 stopped;
@@ -1083,14 +1106,14 @@ DWORD WINAPI SoundPlayer::BGMPlayerThread(LPVOID lpThreadParameter)
     looped = true;
     while (!stopped)
     {
-        waitObj = MsgWaitForMultipleObjects(1, &g_SoundPlayer.bgmUpdateEvent, FALSE, INFINITE, QS_ALLEVENTS);
+        waitResult = MsgWaitForMultipleObjects(1, &g_SoundPlayer.bgmUpdateEvent, FALSE, INFINITE, QS_ALLEVENTS);
         if (g_SoundPlayer.bgm == NULL)
         {
             stopped = true;
         }
-        switch (waitObj)
+        switch (waitResult)
         {
-        case 0:
+        case WAIT_OBJECT_0:
             if (g_SoundPlayer.bgm != NULL && g_SoundPlayer.bgm->m_bIsPlaying)
             {
                 g_SoundPlayer.bgm->m_bIsLocked = TRUE;
@@ -1098,7 +1121,7 @@ DWORD WINAPI SoundPlayer::BGMPlayerThread(LPVOID lpThreadParameter)
                 g_SoundPlayer.bgm->m_bIsLocked = FALSE;
             }
             break;
-        case 1:
+        case WAIT_OBJECT_0 + 1: // Messages follow the single BGM event.
             while (PeekMessageA(&msg, NULL, 0, 0, PM_REMOVE) != 0)
             {
                 if (msg.message == WM_QUIT)
@@ -1115,7 +1138,7 @@ DWORD WINAPI SoundPlayer::BGMPlayerThread(LPVOID lpThreadParameter)
 #undef msg
 #undef looped
 #undef lpThreadParameterCopy
-#undef waitObj
+#undef waitResult
 #undef res
 #undef stopped
 
@@ -1145,7 +1168,7 @@ SoundPlayerResult SoundPlayer::Release()
 
     if (this->bgmFmtData != NULL)
     {
-        g_ZunMemory.Free(this->bgmFmtData);
+        ZunMemory::Free(this->bgmFmtData);
     }
     for (i = 0; i < NUM_SOUND_BUFFERS; i++)
     {
@@ -1164,7 +1187,7 @@ SoundPlayerResult SoundPlayer::Release()
     {
         if (this->ownedMusicMetadata[i] != NULL)
         {
-            g_ZunMemory.Free(this->ownedMusicMetadata[i]);
+            ZunMemory::Free(this->ownedMusicMetadata[i]);
             this->ownedMusicMetadata[i] = NULL;
         }
     }
@@ -1174,7 +1197,7 @@ SoundPlayerResult SoundPlayer::Release()
     }
     KillTimer(this->gameWindow, 1);
     this->StopBGM();
-    this->dsoundHdl = NULL;
+    this->directSound = NULL;
     this->initSoundBuffer->Stop();
     if (this->initSoundBuffer != NULL)
     {
@@ -1195,7 +1218,7 @@ SoundPlayerResult SoundPlayer::Release()
     {
         if (this->bgmPreloadAllocations[i] != NULL)
         {
-            g_ZunMemory.Free(this->bgmPreloadAllocations[i]);
+            ZunMemory::Free(this->bgmPreloadAllocations[i]);
             this->bgmPreloadAllocations[i] = NULL;
         }
     }

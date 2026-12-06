@@ -49,8 +49,9 @@ Target `CalcShake @ 0x004372D0` and `CalcShakeEnvelope @ 0x004374B0` preserve:
    subFrame/ramp-up, one, or the remaining fraction, then multiplies amplitude.
    The inherited unsigned conversions in release arithmetic are retained.
 5. Each active callback consumes two bounded primary-RNG results in x-then-y
-   order. Choices 0/1/2 publish positive zero, magnitude, or negated magnitude.
-   Negative zero is retained when negating a zero magnitude.
+   order. Both use `ScreenShakeOffsetChoice`: 0 publishes positive zero, 1
+   publishes the magnitude as is, and 2 negates it. Negating a zero magnitude
+   retains negative zero.
 
 The shared `ZunTimer` preserves previous/current/subFrame behavior and game-speed
 scaling. A zero game speed can leave time unchanged while an active shake still
@@ -70,8 +71,7 @@ execution, not just field offsets:
 - `GameWindow::Render @ 0x00420770` dispatches calc before an eligible draw. A
   skipped draw does not execute the layer-six reset.
 - Supervisor's priority-zero calc reset clears applied ANM shake. The shake
-  factory registers calc at priority 2; ANM update is priority 9. Inherited
-  Chain enum labels are not authority for these TH095 registrations.
+  factory uses `CHAIN_CALC_SCREEN_EFFECT` (2), before `CHAIN_CALC_ANM` (9).
 - Gameplay/background application copies the selected element's pair into the
   global ANM manager. Publication and consumption are separate operations.
 - `DrawInner @ 0x0043ECD0` adds applied x/y to all four vertices before its
@@ -84,9 +84,8 @@ execution, not just field offsets:
   imply that every subsequent applied offset stays zero.
 
 No synchronization, actual device/driver behavior or full Render execution is
-established by the component program. The opaque cancel gate, inherited Chain
-priority namespace, remaining ANM lifecycle views and separate ANM XYZ/UV carriers
-remain work.
+established by the component program. The opaque cancel gate, remaining ANM
+lifecycle views and separate ANM XYZ/UV carriers remain work.
 
 ## Validation and reproducibility
 

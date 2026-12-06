@@ -60,99 +60,6 @@ enum AnmVmDrawMode
 
 enum { ANM_VM_DRAW_LAYER_COUNT = 9 };
 
-enum AnmOpcode
-{
-    ANM_OP_END = -1,
-    ANM_OP_NOP = 0,
-    ANM_OP_DELETE = 1,
-    ANM_OP_STATIC = 2,
-    ANM_OP_SPRITE = 3,
-    ANM_OP_JUMP = 4,
-    ANM_OP_JUMP_DEC = 5,
-    ANM_OP_I_SET = 6,
-    ANM_OP_F_SET = 7,
-    ANM_OP_I_ADD = 8,
-    ANM_OP_F_ADD = 9,
-    ANM_OP_I_SUB = 10,
-    ANM_OP_F_SUB = 11,
-    ANM_OP_I_MUL = 12,
-    ANM_OP_F_MUL = 13,
-    ANM_OP_I_DIV = 14,
-    ANM_OP_F_DIV = 15,
-    ANM_OP_I_MOD = 16,
-    ANM_OP_F_MOD = 17,
-    ANM_OP_I_SET_ADD = 18,
-    ANM_OP_F_SET_ADD = 19,
-    ANM_OP_I_SET_SUB = 20,
-    ANM_OP_F_SET_SUB = 21,
-    ANM_OP_I_SET_MUL = 22,
-    ANM_OP_F_SET_MUL = 23,
-    ANM_OP_I_SET_DIV = 24,
-    ANM_OP_F_SET_DIV = 25,
-    ANM_OP_I_SET_MOD = 26,
-    ANM_OP_F_SET_MOD = 27,
-    ANM_OP_I_JUMP_EQ = 28,
-    ANM_OP_F_JUMP_EQ = 29,
-    ANM_OP_I_JUMP_NE = 30,
-    ANM_OP_F_JUMP_NE = 31,
-    ANM_OP_I_JUMP_LT = 32,
-    ANM_OP_F_JUMP_LT = 33,
-    ANM_OP_I_JUMP_LE = 34,
-    ANM_OP_F_JUMP_LE = 35,
-    ANM_OP_I_JUMP_GT = 36,
-    ANM_OP_F_JUMP_GT = 37,
-    ANM_OP_I_JUMP_GE = 38,
-    ANM_OP_F_JUMP_GE = 39,
-    ANM_OP_I_SET_RANDOM = 40,
-    ANM_OP_F_SET_RANDOM = 41,
-    ANM_OP_F_SIN = 42,
-    ANM_OP_F_COS = 43,
-    ANM_OP_F_TAN = 44,
-    ANM_OP_F_ACOS = 45,
-    ANM_OP_F_ATAN = 46,
-    ANM_OP_NORMALIZE_ANGLE = 47,
-    ANM_OP_POSITION = 48,
-    ANM_OP_ROTATION = 49,
-    ANM_OP_SCALE = 50,
-    ANM_OP_ALPHA1 = 51,
-    ANM_OP_COLOR1 = 52,
-    ANM_OP_ANGULAR_VELOCITY = 53,
-    ANM_OP_SCALE_GROWTH = 54,
-    ANM_OP_ALPHA1_TIME_LINEAR = 55,
-    ANM_OP_POSITION_TIME = 56,
-    ANM_OP_COLOR1_TIME = 57,
-    ANM_OP_ALPHA1_TIME = 58,
-    ANM_OP_ROTATION_TIME = 59,
-    ANM_OP_SCALE_TIME = 60,
-    ANM_OP_FLIP_X = 61,
-    ANM_OP_FLIP_Y = 62,
-    ANM_OP_STOP = 63,
-    ANM_OP_INTERRUPT_LABEL = 64,
-    ANM_OP_ALIGNMENT = 65,
-    ANM_OP_BLEND_MODE = 66,
-    ANM_OP_RENDER_MODE = 67,
-    ANM_OP_DRAW_LAYER = 68,
-    ANM_OP_STOP_HIDE = 69,
-    ANM_OP_U_SCROLL = 70,
-    ANM_OP_V_SCROLL = 71,
-    ANM_OP_VISIBLE = 72,
-    ANM_OP_Z_WRITE = 73,
-    ANM_OP_FLAG13 = 74,
-    ANM_OP_WAIT = 75,
-    ANM_OP_COLOR2 = 76,
-    ANM_OP_ALPHA2 = 77,
-    ANM_OP_COLOR2_TIME = 78,
-    ANM_OP_ALPHA2_TIME = 79,
-    ANM_OP_USE_SECONDARY_COLOR = 80,
-    ANM_OP_RETURN = 81,
-    ANM_OP_FLAG27 = 82,
-    ANM_OP_COMMIT_POSITION = 83,
-    ANM_OP_ALLOC_VERTICES = 84,
-    ANM_OP_FLAG28 = 85,
-    ANM_OP_UNIT_SPEED = 86,
-    ANM_OP_ALTERNATE_RNG = 87
-};
-
 struct PulsingRadialTrailData
 {
     AnmVertex vertices[33];
@@ -165,20 +72,7 @@ struct PulsingRadialTrailData
 typedef char PulsingRadialTrailDataSizeIs4B0[
     (sizeof(PulsingRadialTrailData) == 0x4b0) ? 1 : -1];
 
-struct AnmRawInstr
-{
-    i16 opcode;
-    u16 instructionSize;
-    i16 time;
-    u16 varMask;
-    union
-    {
-        i32 intArgs[10];
-        f32 floatArgs[10];
-        u16 shortArgs[20];
-        u8 byteArgs[40];
-    };
-};
+struct AnmRawInstr;
 
 struct AnmLoadedSprite
 {
@@ -206,7 +100,7 @@ struct AnmLoadedSprite
 
 typedef char AnmLoadedSpriteSizeIs44[(sizeof(AnmLoadedSprite) == 0x44) ? 1 : -1];
 
-struct AnmTextureEntryView;
+struct AnmTextureEntry;
 
 struct AnmLoaded
 {
@@ -215,41 +109,21 @@ struct AnmLoaded
     i32 totalEntries;
     AnmLoadedSprite *sprites;
     AnmRawInstr **scripts;
-    AnmTextureEntryView *textures;
+    AnmTextureEntry *textures;
     i32 postloadEntryNumber;
 
     void LoadSprite(i32 spriteIdx, AnmLoadedSprite *loadedSprite);
     ZunResult SetSprite(struct AnmVm *vm, i32 spriteIdx);
-    AnmVmId CreateVm(i32 scriptIndex, i32 drawLayer);
+    AnmVmIdStorage CreateVm(i32 scriptIndex, i32 drawLayer);
     void InitializeVm(struct AnmVm *vm, i32 scriptIndex);
-    AnmVmId CreateVmAtScreen(i32 scriptIndex, Float3 *position);
-    AnmVmId CreateVmAtWorld(i32 scriptIndex, Float3 *position);
+    AnmVmIdStorage CreateVmAtScreen(i32 scriptIndex, const Float3 *position);
+    AnmVmIdStorage CreateVmAtWorld(i32 scriptIndex, const Float3 *position);
     void SetAndExecuteScript(struct AnmVm *vm, AnmRawInstr *beginningOfScript);
 
     void SetAndExecuteScriptIdx(struct AnmVm *vm, i32 scriptIndex);
 };
 
 typedef char AnmLoadedSizeIs1C[(sizeof(AnmLoaded) == 0x1c) ? 1 : -1];
-
-enum AnmVariable
-{
-    ANM_VAR_I0 = 10000,
-    ANM_VAR_I1,
-    ANM_VAR_I2,
-    ANM_VAR_I3,
-    ANM_VAR_F0,
-    ANM_VAR_F1,
-    ANM_VAR_F2,
-    ANM_VAR_F3,
-    ANM_VAR_IC0,
-    ANM_VAR_IC1,
-    ANM_VAR_RANDOM_ANGLE,
-    ANM_VAR_RANDOM,
-    ANM_VAR_RANDOM_SIGNED,
-    ANM_VAR_POSITION_X,
-    ANM_VAR_POSITION_Y,
-    ANM_VAR_POSITION_Z
-};
 
 #pragma pack(push, 4)
 struct AnmVmBase
@@ -281,9 +155,9 @@ struct AnmVmBase
     Float2 uvScrollPos;             // +0x048
     ZunTimer currentTimeInScript;   // +0x050
     ZunTimer waitTimer;             // +0x05c
-    ZunTimer interpCurrentTimers[7];// +0x068
-    ZunTimer interpEndTimers[7];    // +0x0bc
-    u8 interpModes[7];              // +0x110
+    ZunTimer interpCurrentTimers[ANM_INTERP_COUNT]; // +0x068
+    ZunTimer interpEndTimers[ANM_INTERP_COUNT];     // +0x0bc
+    u8 interpModes[ANM_INTERP_COUNT];              // +0x110
     u8 unknown117;
     i32 intVar0;                    // +0x118
     i32 intVar1;                    // +0x11c
@@ -405,6 +279,8 @@ struct AnmVm : AnmVmBase
 
     void Initialize();
     void Draw();
+    // Configures the RGB channel; alpha has its own timer and endpoints.
+    void SetColor1Interpolation(i32 duration, u8 mode, u32 initial, u32 final);
     ZunResult InitializePulsingRadialTrail();
 
     void SetInterrupt(i32 interrupt)
@@ -427,6 +303,9 @@ typedef char AnmVmFlagsAt228[(offsetof(AnmVm, flagsWord) == 0x228) ? 1 : -1];
 typedef char AnmVmAnmFileAt230[(offsetof(AnmVm, anmFile) == 0x230) ? 1 : -1];
 typedef char AnmVmCurrentInstructionAt240[(offsetof(AnmVm, currentInstruction) == 0x240) ? 1 : -1];
 typedef char AnmVmLoadedSpriteAt244[(offsetof(AnmVm, loadedSprite) == 0x244) ? 1 : -1];
+typedef char AnmVmColor1InterpolationEndpoints[
+    (offsetof(AnmVm, color1Initial) == 0x298 &&
+     offsetof(AnmVm, color1Final) == 0x29c) ? 1 : -1];
 typedef char AnmVmSizeIs2CC[(sizeof(AnmVm) == 0x2cc) ? 1 : -1];
 typedef char AnmVmNextAt0[(offsetof(AnmVm, next) == 0x0) ? 1 : -1];
 typedef char AnmVmNextInDrawLayerAt4[
@@ -456,29 +335,23 @@ struct VertexTex1Xyzrhw
     f32 v;
 };
 
-struct AnmRawEntryView;
+struct AnmFileEntryV4;
 
-struct AnmTextureEntryView
+struct AnmTextureEntry
 {
     IDirect3DTexture8 *texture;
-    u8 *rawData;
-    union
-    {
-        i32 size;
-        i32 rawDataSize;
-    };
-    union
-    {
-        i32 unknown00c;
-        i32 bytesPerPixel;
-        i32 format;
-    };
+    u8 *rawData;         // Owned external-file buffer, if present.
+    i32 sourceByteCount; // Set by preload or upload; upload leaves rawData alone.
+    i32 bytesPerPixel;   // Stride of one pixel in the selected texture format.
 
     void Clear();
 };
 
-typedef char AnmTextureEntryViewSizeIs10[
-    (sizeof(AnmTextureEntryView) == 0x10) ? 1 : -1];
+typedef char AnmTextureEntryLayout[
+    (sizeof(AnmTextureEntry) == 0x10 &&
+     offsetof(AnmTextureEntry, rawData) == 0x04 &&
+     offsetof(AnmTextureEntry, sourceByteCount) == 0x08 &&
+     offsetof(AnmTextureEntry, bytesPerPixel) == 0x0c) ? 1 : -1];
 
 // The verified TH095 manager embeds thirteen preload slots beginning at
 // +0x2c.  Earlier exact units described this region through a TU-local view;
@@ -497,6 +370,12 @@ typedef char AnmPreloadSlotFields[
     (offsetof(AnmPreloadSlot, loaded) == 0 &&
      offsetof(AnmPreloadSlot, releasePending) == 0x1c &&
      offsetof(AnmPreloadSlot, path) == 0x20) ? 1 : -1];
+
+enum AnmScriptResult
+{
+    ANM_SCRIPT_INCOMPLETE = 0, // Includes scripts paused by scriptDisabled.
+    ANM_SCRIPT_FINISHED = 1,
+};
 
 struct AnmManager
 {
@@ -534,7 +413,7 @@ struct AnmManager
     u8 disableZWrite;                        // +0x001767
     u8 cameraMode;                           // +0x001768: legacy name; no consumer established.
     u8 unknown1769[3];
-    void *currentSprite;                     // +0x00176c
+    const AnmLoadedSprite *cachedTextureMatrixSprite; // +0x00176c: Draw3D texture-matrix key.
     IDirect3DVertexBuffer8 *quadVertexBuffer;// +0x001770
     AnmQuadVertex quadVertices[4];// +0x001774
     i32 spritesToDraw;                       // +0x0017c4
@@ -571,21 +450,21 @@ struct AnmManager
     AnmLoaded *PostloadAnmEntry(AnmLoaded *anm);
     i32 LoadExternalTextureData(AnmLoaded *anm, i32 entryNumber,
                                 i32 *sprites, i32 *scripts,
-                                AnmRawEntryView *rawEntry);
+                                AnmFileEntryV4 *rawEntry);
     i32 LoadTextureData(AnmLoaded *anm, i32 entryNumber, i32 spriteCount,
-                        i32 scriptCount, AnmRawEntryView *rawEntry);
-    i32 CreateTextureFromFile(AnmTextureEntryView *entry, i32 format,
+                        i32 scriptCount, AnmFileEntryV4 *rawEntry);
+    i32 CreateTextureFromFile(AnmTextureEntry *entry, i32 format,
                               i32 colorKey);
-    i32 CreateTextureFromAnm(AnmTextureEntryView *entry,
+    i32 CreateTextureFromAnm(AnmTextureEntry *entry,
                              void *textureData, i32 format);
-    i32 CreateEmptyTexture(AnmTextureEntryView *entry, i32 width,
+    i32 CreateEmptyTexture(AnmTextureEntry *entry, i32 width,
                            i32 height, i32 format);
-    void ApplyTextureAlphaBleed(AnmTextureEntryView *entry);
-    i32 LoadTexture(AnmTextureEntryView *entry, u8 *data, i32 size,
+    void ApplyTextureAlphaBleed(AnmTextureEntry *entry);
+    i32 LoadTexture(AnmTextureEntry *entry, u8 *data, i32 size,
                     i32 format, i32 unused, i32 hasData);
-    i32 LoadTextureRegion(AnmTextureEntryView *entry, u8 *data, i32 size,
+    i32 LoadTextureRegion(AnmTextureEntry *entry, u8 *data, i32 size,
                           i32 format, i32 unused, i32 hasData, i32 top);
-    void ReleaseAnmEntry(AnmTextureEntryView *entry);
+    void ReleaseAnmEntry(AnmTextureEntry *entry);
     ZunResult ServicePreloadedAnims();
     i32 LoadSurface(i32 surfaceIndex, const char *path);
     void SetupVertexBuffer();
@@ -614,15 +493,15 @@ struct AnmManager
                           i32 srcW, i32 srcH, i32 dstX, i32 dstY, i32 dstW, i32 dstH);
     void CaptureToSurface(i32 surfaceIndex, i32 srcX, i32 srcY, i32 srcW,
                           i32 srcH, i32 dstX, i32 dstY, i32 dstW, i32 dstH);
-    AnmVmId AddVm(AnmVm *vm);
+    AnmVmIdStorage AddVm(AnmVm *vm);
     i32 RemoveVm(AnmVm *vm);
-    AnmVm *GetVm(AnmVmId id);
-    void SetInterrupt(AnmVmId id, i32 interrupt);
-    void MarkVmForDeletion(AnmVmId id);
-    void SetPosition(AnmVmId id, Float3 *position);
-    Float3 *GetPosition(AnmVmId id);
+    AnmVm *GetVm(AnmVmIdStorage id);
+    void SetInterrupt(AnmVmIdStorage id, i32 interrupt);
+    void MarkVmForDeletion(AnmVmIdStorage id);
+    void SetPosition(AnmVmIdStorage id, const Float3 *position);
+    Float3 *GetPosition(AnmVmIdStorage id);
     void MarkVmsForDeletion(AnmLoaded *anmFile);
-    static i32 ExecuteScript(AnmVm *vm);
+    static AnmScriptResult __fastcall ExecuteScript(AnmVm *vm);
     ZunResult Draw(AnmVm *vm);
     ZunResult DrawNoRotation(AnmVm *vm);
     ZunResult DrawNoRotationNoRound(AnmVm *vm);
@@ -643,16 +522,16 @@ struct AnmManager
 
     i32 UpdateVms();
     i32 DrawLayer(i32 layer);
-    static void __fastcall OnUpdate(void *arg);
-    static void __fastcall DrawLayer0(void *arg);
-    static void __fastcall DrawLayer1(void *arg);
-    static void __fastcall DrawLayer2(void *arg);
-    static void __fastcall DrawLayer3(void *arg);
-    static void __fastcall DrawLayer4(void *arg);
-    static void __fastcall DrawLayer5(void *arg);
-    static void __fastcall DrawLayer6(void *arg);
-    static void __fastcall DrawLayer7(void *arg);
-    static void __fastcall DrawLayer8(void *arg);
+    static ChainCallbackResult __fastcall OnUpdate(void *arg);
+    static ChainCallbackResult __fastcall DrawLayer0(void *arg);
+    static ChainCallbackResult __fastcall DrawLayer1(void *arg);
+    static ChainCallbackResult __fastcall DrawLayer2(void *arg);
+    static ChainCallbackResult __fastcall DrawLayer3(void *arg);
+    static ChainCallbackResult __fastcall DrawLayer4(void *arg);
+    static ChainCallbackResult __fastcall DrawLayer5(void *arg);
+    static ChainCallbackResult __fastcall DrawLayer6(void *arg);
+    static ChainCallbackResult __fastcall DrawLayer7(void *arg);
+    static ChainCallbackResult __fastcall DrawLayer8(void *arg);
 
     void SetMixColorDefault()
     {
@@ -669,7 +548,7 @@ struct AnmManager
     void ClearColorOp() { this->currentColorOp = 0xff; }
     void InvalidateDrawPath() { this->cachedDrawPath = ANM_DRAW_PATH_INVALIDATED; }
     void ClearTexture() { this->currentTexture = NULL; }
-    void ClearSprite() { this->currentSprite = NULL; }
+    void InvalidateSpriteTextureTransform() { this->cachedTextureMatrixSprite = NULL; }
     void ClearZWrite() { this->disableZWrite = 0xff; }
     void ClearCameraSettings() { this->cameraMode = 0xff; }
 };
@@ -688,6 +567,8 @@ typedef char AnmManagerLegacyByteAt1768[
 typedef char AnmManagerDrawPathAt1766[
     (offsetof(AnmManager, cachedDrawPath) == 0x1766 &&
      sizeof(((AnmManager *)0)->cachedDrawPath) == 1) ? 1 : -1];
+typedef char AnmManagerTextureMatrixSpriteAt176C[
+    (offsetof(AnmManager, cachedTextureMatrixSprite) == 0x176c) ? 1 : -1];
 typedef char AnmManagerVerticesAt1774[(offsetof(AnmManager, quadVertices) == 0x1774) ? 1 : -1];
 typedef char AnmManagerShakeAt20[
     (offsetof(AnmManager, screenShakeOffset) == 0x20 && sizeof(Float2) == 8) ? 1 : -1];

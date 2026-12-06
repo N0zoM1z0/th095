@@ -2638,10 +2638,10 @@ Factory-accepted aggregate or whole-build receipt is claimed here.
 
 ### SEM-046 — unresolved bullet dword at +0x360
 
-**Scope.** Audit compact photo-bullet dword `+0x360`, immediately after the
-`+0x35C` captured-list / zone-transition-cooldown union and before
-`transformSound @ +0x364`. No source representation change is accepted in this
-batch because the TH095-local protocol does not expose a reader.
+**Scope.** Audit compact photo-bullet dword `+0x360`, immediately after
+`nextCaptured @ +0x35C` and before `transformSound @ +0x364`. No source
+representation change was made in this batch because the TH095-local
+protocol does not expose a reader.
 
 **Observed.** Canonical target-exact `PhotoBulletManagerView::SpawnSingleBullet
 @ 0x00405A30` writes zero to bullet `+0x360` during ordinary bullet
@@ -2653,10 +2653,11 @@ startup. The compact `PhotoBulletView` currently preserves that dword as
 **Corroborated.** Repository-wide TH095 source search finds no read or nonzero
 write of `field360`. The independent `ExtendedBulletView` reproduces the same
 layout position only as another opaque `field360` member and never consumes it.
-Neighboring fields have distinct proven protocols: `+0x35C` is reused as the
-captured-list link / zone-transition cooldown, `+0x364` is transform sound, and
-`+0x368` is the transform-program index. Their meanings therefore cannot be
-extended into `+0x360` by adjacency.
+Neighboring fields have distinct roles: `+0x35C` is the captured-list
+link, `+0x364` is transform sound, and `+0x368` is the transform-program
+index. [SEM-679](#sem-679--keep-the-projectile-capture-link-as-a-pointer)
+retired the unused TH08-style cooldown alias at `+0x35C`. None of these
+neighboring fields explains `+0x360`.
 
 **Inferred.** The spawn-time zero establishes only an initialization invariant.
 It does not distinguish a counter, latch, handle, index, pointer-sized cache, or
@@ -20830,3 +20831,3245 @@ in both links. The live check records and saves a new tape on retail,
 then plays it to completion in retail and both linked products. See
 [the replay evidence](POSITION_INDEPENDENCE.md#fresh-recording-and-save)
 and `.analysis/pi/result-playback-state/`.
+
+### SEM-527 — share Options digit VM access
+
+`UpdateOptionsMenu @ 0x0044E4B0` now writes `AnmVm::drawEnabled` for the
+optional volume digits and uses `AnmLoaded::SetSprite @ 0x00439E30` for
+both volume and joystick-binding digits in both builds. The real VM still
+belongs to ANM; Options stores only its handle. The Options-only selector
+and adapter are gone. One local lookup binds the existing Scene Select POD
+call to the canonical VM pointer; the VM-creation path still uses the
+existing comparison return declaration.
+
+Separate pinned probes preserve the target extent for the typed bitfield and
+for the canonical sprite call. Changing only the lookup to take the
+constructed `AnmVmId` grows the body from `0x2777` to `0x2C91`; changing
+only the creation return type gives `0x2813`. The final Options unit passes
+all 10,103 bytes and 372 relocations. Thirty sprite call relocations change
+to the canonical symbol at the same target and offsets.
+
+The normal object retains its reference symbols, types and addends, though
+inlining moves some call sites. Both cached-object relinks verify all 54
+lookup and 30 sprite destinations; both match retail on the 27 Options
+cases, including neighboring VM flags, digits, bindings, and exit. The
+serial probes, replay and normal checks are in `.analysis/options-vm-shared/`.
+
+### SEM-528 — use the real ANM VM in Scene Select update
+
+`UpdateSceneSelect @ 0x00447D00` now uses `AnmVm` for the draw gate,
+current color, and Best Shot preview dimensions and UVs, and calls
+`AnmLoaded::SetSprite` directly. The update-only selector and adapter are
+gone. The allocated controller still owns the handles, not the VMs;
+lookup, creation and deletion retain the existing Scene Select POD call
+boundary. The color interpolation call and stale-handle behavior are
+unchanged.
+
+The pinned compiler preserves the target `0x3EC2` extent with a lexical
+lookup expression, but an inline lookup function grows it to `0x3EE4`.
+The final strict replay covers all 16,066 bytes and 520 relocations. The
+ten sprite calls now name the canonical symbol without moving their
+operands or changing their target. The normal update's bytes and complete
+reference graph match the previous normal object. Cached-object relinks in
+both orders match retail on 36 preview, 54 visibility/stale-handle and eight
+pending texture cases. Evidence is in `.analysis/scene-select-vm-shared/`.
+
+### SEM-529 — use canonical ANM calls for scene detail digits
+
+Scene Detail uses `AnmLoaded::SetSprite` and `AnmVm::drawEnabled` in both
+builds. The controller still owns the handle slots, not the ANM resources.
+An inline lookup keeps the Scene Select POD call and returns the real VM.
+The last `SCENE_DETAIL_SHOW` and `SCENE_DETAIL_HIDE` definitions are gone.
+
+Direct call-site casts shortened `UpdateSelectedSceneDetails @ 0x0044C670`
+from 2,278 to 2,206 bytes. The inline lookup preserves all four Scene Detail
+units; 32 sprite relocations now name `AnmLoaded::SetSprite @ 0x00439E30` at
+the same offsets. All 33 exact units in the two changed headers' include
+closure pass. The separate normal build changes inlining in the main method
+and leaves the three helper bodies unchanged. Both normal link orders
+resolve all 38 lookups and 32 sprite calls and agree with retail on 48 cases
+covering blank and populated dates, score digits and attempt visibility.
+Evidence is in `.analysis/scene-detail-vm-shared/`.
+
+### SEM-530 — name ECL assignment, arithmetic and geometry opcodes
+
+`ecl/EclRunLow.inl` names the 32 target-proven opcodes at 6–34 and 37–39
+without changing the signed 16-bit instruction field. The names separate
+compound operations from three-operand forms, identify signed remainder
+rather than nonnegative modulo, and distinguish point angle, distance,
+and the two-output polar conversion. Opcodes 35/36 belong to interpolation
+and are outside this batch. TH08 corroborates the naming convention; TH095
+execution supplies the mapping and operand behavior.
+
+A retail fixture checks all 32 values for literal and resolved operands,
+neighboring writes, and the RNG step on each random-sign opcode. The same
+360 cases agree bit for bit across retail and both normal link orders.
+Exact replay of `RunEcl @ 0x00408E70` compares all 27,747 bytes and 647
+relocations, including both switch tables. It changes 166 private label
+names, not their offsets, types, or destinations. The independently compiled
+normal object matches the same complete target extent and relocation
+destinations. Evidence is in `.analysis/ecl-arithmetic-opcodes/`.
+
+### SEM-531 — name ECL control-flow opcodes
+
+The shared `RunEcl` switch names termination, the secondary-time write, the
+no-op, both jumps, call and return (1–5, 52–53). The decrement opcode tests the
+updated counter and falls through to the ordinary jump only while it is
+positive. The jump's time and signed byte displacement stay raw even when the
+operand flags are set. Call reads a raw subroutine index and switches to the
+callee's parameters; return restores the saved context, or releases the child
+if its stack is exhausted. The named comparison branches 40–51 are unchanged.
+
+Retail and both linked normal layouts agree on 41 control-flow cases,
+including forward/backward jumps, direct and resolved countdowns, caller
+parameter restoration, and child return at slots 0, 5 and 15. Exact and
+independently compiled normal `RunEcl` compare all 27,747 bytes and 647
+relocations, including both tables. Only 166 compiler-private relocation
+names changed. Evidence is in `.analysis/ecl-control-flow-opcodes/`.
+
+### SEM-532 — name ECL interpolation opcodes and easing
+
+Opcode 35 writes the interpolated value immediately; opcode 36 installs a
+callback in the first empty slot or the first matching destination, whichever
+comes first. A full bank with no match is unchanged. Callback indices 0–6 use
+the linear callback and index 7 uses Hermite, independently of the easing word.
+The VM now names both opcodes and its six easing curves; every other easing
+value leaves progress linear. It uses the existing coordinate selector names
+when restoring the saved position and publishing the XY velocity delta.
+
+Retail and both normal links pass 305 cases for literal and resolved operands,
+slot replacement, callback completion, easing (including unhandled values)
+and position restoration. Both exact and independently compiled normal RunEcl
+match all 27,747 bytes and 647 relocation destinations, including both tables.
+Only the 166 private label spellings changed. Evidence is in
+`.analysis/ecl-interpolation-opcodes/`.
+
+### SEM-533 — name the enemy animation opcodes and shared script setter
+
+Opcodes 54/58 start a script immediately and select the primary or alternate
+bank. Opcodes 55/59 install six consecutive script numbers; 56/60 resolve six
+separate operands. Both forms write the same compact enemy record and reset
+the cached direction. The helper at `0x00412190` is now `SetEnemyAnmScripts`,
+not a primary-only setter. Opcode 62 plays the special slot from the current
+bank without changing the selection. Values 57 and 61 leave these fields
+unchanged; the alternate resource's non-null publisher remains unknown.
+
+The eleven exact units in RunEcl and EclDependencies pass, including both
+RunEcl tables. Four relocations name the renamed setter at the same target and
+166 private labels are renumbered. The normal RunEcl object independently
+matches the full target extent and relocations; the ten normal dependencies
+retain their emitted bodies and references. Retail and both link orders pass
+118 cases for opcode dispatch, bank selection, and the independent direction
+update consumer. Evidence is in `.analysis/ecl-enemy-anm-opcodes/`.
+
+### SEM-534 — name enemy movement opcodes
+
+Low ECL opcodes 63–76 now name the movement state they publish. Opcode 64
+computes displacement from world position but stores local position as the
+interpolation origin. Opcode 68 changes aim and speed without restarting the
+mode or timer. Opcode 69 adds the player's angle only on the untimed path;
+positive durations use the same operand angle as opcode 66. Orbit setup,
+changing orbital velocities, and setting or disabling XY bounds stay
+separate commands.
+
+Retail and both normal link orders agree on 848 cases covering literal and
+resolved operands, mirrored motion, duration branches, player-side and clamp
+inputs, and the first real movement update for each orbit command. Exact and
+independent normal RunEcl comparisons preserve the full 27,747 bytes and 647
+relocation destinations; 166 compiler-private labels changed spelling.
+Evidence is in `.analysis/ecl-movement-opcodes/`.
+
+### SEM-535 — name ECL hitbox and interaction opcodes
+
+Opcodes 77 and 78 write the X/Y components of separate size records, leaving
+Z unchanged. Collision and photography consume the primary size; the second
+record's reader is not established. Opcodes 79–81 replace, apply, or clear
+the same interaction mask, including its mixed bit polarities. The unknown
+destination bits stay unnamed. Opcode 82 squares the configured distance;
+the shot dispatcher suppresses patterns strictly inside that radius.
+
+Retail and both normal links pass 16 size-write cases, 792 mask cases, and
+18 shot-distance cases, including the equality boundary. Exact and normal
+RunEcl match the full 27,747-byte extent and all 647 relocation destinations;
+166 private label spellings change. Evidence is in
+`.analysis/ecl-interaction-opcodes/`.
+
+### SEM-536 — name ECL enemy spawn and reset opcodes
+
+Opcode 83 spawns at the caller's local position; 84 adds three independently
+resolved offsets. Both require positive caller life, pass the raw subroutine
+ID regardless of operand flags, and pass the caller's script state to
+`SpawnWithContext`. The 16-byte opcode-84 payload now names its offset fields.
+Opcode 85 does not check caller life: it walks the manager pool and deactivates
+slots that are not photo targets, without restarting the photo targets' ECL.
+
+Retail and both normal links agree on 63 cases covering both spawn forms and
+the reset traversal. Exact and normal RunEcl comparisons preserve all 27,747
+bytes and 647 relocation destinations, with 166 private label spellings
+updated. Evidence is in `.analysis/ecl-spawn-reset-opcodes/`.
+
+### SEM-537 — share the ECL shot opcode vocabulary
+
+`EclShotOpcode.hpp` names 86–94 in BulletInf aim-mode order. The immediate
+and deferred dispatcher subtracts the same named first opcode to obtain the
+mode. Opcodes 95/96 select a shot interval and zero or randomize its phase
+only when nonzero. Opcodes 97/98 toggle deferral without altering the cached
+record or cadence. The script wire fields and `0x2C` cached extent are unchanged.
+
+Both affected exact units pass, including all of RunEcl's tables and
+relocations. The normal shot dispatcher emits the same code and references;
+normal RunEcl independently matches the complete target extent. Retail and
+both link orders agree on 276 cases covering all nine modes, literal and
+resolved operands, cached records, deferred operand resolution, and cadence
+at full and half speed. Evidence is in `.analysis/ecl-shot-opcodes/`.
+
+### SEM-538 — name prepared-shot and projectile cleanup opcodes
+
+Opcodes 99–103 now distinguish a prepared-pattern spawn, the XY shot offset,
+transform-table writes, projectile cleanup and pattern sounds. Prepared spawn
+changes only the descriptor position, using local position plus the offset;
+it bypasses the ordinary shot handler's life and proximity checks. Opcode 102
+first requests bullet despawn, then retires lasers through the existing
+secondary-effect path, which emits particles along the beam.
+
+The fixtures exercise the real bullet despawn loop and both laser retirement
+methods, including the reserved final bullet slot, already retired lasers,
+and the particle sample boundary. In the particle call the angle helper
+writes XY only; the fixture does not assign meaning to its untouched Z.
+Retail and both normal links agree on 82 cases. Exact and normal RunEcl
+preserve all 27,747 bytes and 647 relocation destinations; only the private
+labels change. Evidence is in `.analysis/ecl-projectile-opcodes/`.
+
+### SEM-539 — name the ECL photo-card session lifecycle
+
+Opcode 104 replaces the EnemyInf session handle and starts its background
+and attached VM only if the card factory succeeds. Opcode 105 starts
+finishing, clears the session handle, stops the background and releases the
+attached VM. It does not destroy CardInf or clear the published global.
+`PhotoCardInfoView::BeginFinishing` replaces the misleading `Show` name at
+`0x004087D0`; it sends both VM interrupts, sets the finishing state, resets
+the timer and restores the clear color. A second finish with no current
+session does nothing.
+
+All 27 exact units in the CardInf header closure pass. RunEcl's call at
+the same offset now names `BeginFinishing`; private labels are renumbered.
+The independent normal comparison covers the full RunEcl extent and all ten
+CardInf bodies. Retail and both normal links agree on 24 session cases,
+including a null factory result, repeated finish and the actual finishing
+method's state, VM interrupts and separate global lifetime. Evidence is in
+`.analysis/ecl-card-session-opcodes/`.
+
+### SEM-540 — name ECL positioned sound, slot calls and photo registration
+
+Opcode 106 sends the resolved sound command and the enemy's local X to the
+sound player. Opcode 108 writes a signed subroutine ID into an explicit slot,
+and 107 calls through that table. Pending requests from the enemy timeline
+enter the same path. Opcode 109 publishes a photo target or clears its
+remembered slot; clearing keeps the cached slot number. Opcode 112 writes the
+raw signed low halfword for the capture-triggered call, regardless of flags.
+TH095 advances past 110 and 111 without their adjacent-game behavior.
+
+The 179 cases exercise literal and resolved inputs, pending calls, stack
+suppression and saturation, target publication and removal, and the raw
+capture ID. Retail and both normal links agree. Exact and independently
+compiled normal RunEcl cover all 27,747 bytes and 647 relocations; 166 private
+labels changed spelling. Evidence is in `.analysis/ecl-target-dispatch-opcodes/`.
+
+### SEM-541 — name ECL life, countdown and timed state commands
+
+Opcode 113 writes current, maximum and phase-starting life; 139 changes
+only phase-starting life. Opcode 114 writes the signed value to both the
+active task's completion gate and countdown. Opcode 115 schedules on a
+photo index; the consumer retires the threshold, passes the signed low
+halfword to context initialization, and resets the child and shot state.
+The two slot-index expressions remain independently resolved.
+
+Opcodes 116 and 128 reset the same ECL timer, but only 128 copies the capture
+ID. The names describe the writes rather than claiming a callback action:
+no reader of the words at `+0x2CA4/+0x2CA8` has been established. Retail and
+both normal layouts agree on 237 cases, including thresholds below, equal to,
+and above the current photo index, signed call IDs, and the active-task gate.
+Exact and independently compiled normal RunEcl preserve all 27,747 bytes and
+647 relocation destinations. Evidence is in `.analysis/ecl-timed-state-opcodes/`.
+
+### SEM-542 — name ECL child-context, callback and time commands
+
+Opcode 117 frees the previous child before optionally allocating and
+initializing a replacement with a copy of the active script state. Opcode
+118 invokes the extension immediately. Opcode 119 stores both the callback
+and its instruction for the live-enemy frame tail, or clears just the
+callback for a negative index. Opcode 121 adds a signed, game-speed-scaled
+value to the context's script clock. Opcodes 120 and 126 write raw low-byte
+values into primary bits 23 and 24; bit 23's role remains unknown, whereas
+bit 24 suppresses saving callers.
+
+Retail and both normal links agree on 178 cases covering child allocation
+failure, replacement, immediate and retained callback execution, direct
+and indirect time operands and raw control bits. RunEcl preserves all
+27,747 bytes and 647 relocation destinations in exact and normal; the
+private labels are renumbered. Evidence is in `.analysis/ecl-context-callback-opcodes/`.
+
+### SEM-543 — name ECL enemy VM and draw-state commands
+
+Opcode 124 queues a signed halfword interrupt on the embedded VM; 135 writes
+only its Z rotation. Opcode 130 writes an unnamed control bit and selects
+draw group 2, while 132 writes the draw-group byte directly. Opcode 131 sets
+the trail configuration and initializes geometry only when the strip flag is
+set. The intermediate halfword and the timer written by opcode 133 still
+lack established readers, so their names describe storage only.
+
+Retail and both normal layouts agree on 258 cases covering signed narrowing,
+flagged operands, trail strip length, rotation bits, and unhandled opcodes
+122/123/125/127/129/134. Both profiles preserve the complete RunEcl extent
+and all 647 relocation destinations. Evidence is in `.analysis/ecl-enemy-visual-opcodes/`.
+
+### SEM-544 — name ECL angle operations and opaque bit writes
+
+Opcode 136 writes Y before X, unlike opcode 38, and does not normalize its
+angle. When both operands designate the same destination, the X value is
+left there. Opcode 137 samples a leftward or rightward sector from the
+enemy's local X, the player's X, and the 96/288 bounds. Opcodes 138 and 140
+store the low bit of a resolved integer in separate control words. Their
+names identify the written bits, not an unproved gameplay effect.
+
+Retail and both normal links agree on 188 cases: aliased and separate
+operands, thresholds on both sides of 96 and 288, RNG advancement, and
+isolated bit writes. Exact and normal RunEcl still compare all 27,747 bytes
+and 647 relocations. Evidence is in `.analysis/ecl-angle-bit-opcodes/`.
+
+### SEM-545 — name ECL photography progress commands
+
+Opcode 141 sets the camera limit; 142 signals that the player death
+transition is complete on the active task. Opcode 143 sets the enemy marker
+pulse flag and timer. Opcode 144 separately initializes the two photo-pulse
+timers and starts VM script `0x125` at the enemy's local position with its
+sound. Opcode 149 writes the PhotoInf multiplier consumed by camera scoring.
+
+Retail and both normal link orders agree on 117 cases. The marker test
+executes the real update that expires the pulse, and the score test executes
+the real camera scorer after the multiplier write. Both profiles preserve
+the complete RunEcl extent and 647 relocation destinations. Evidence is in
+`.analysis/ecl-photo-progress-opcodes/`.
+
+### SEM-546 — name straight and rotating ECL laser opcodes
+
+Opcodes 145/146 produce the straight packet. The rotating variants start at
+full length or at zero, optionally aim from the shot origin, and supply a
+velocity only for 155–157. Opcode 157 uses extension speed 5 rather than 2
+without changing the velocity operands. The follow-target flag comes from
+raw operand 10 even when its flag requests resolution.
+
+Retail and both normal links agree on 324 packet cases, including aim
+quadrants, coincident aim, literal/resolved inputs, and the raw follow bit.
+The test compares the complete straight and rotating spawn packets. Exact
+and normal RunEcl preserve all 27,747 bytes and 647 relocation destinations.
+Evidence is in `.analysis/ecl-laser-opcodes/`.
+
+### SEM-547 — complete the ECL dispatch names with world-VM commands
+
+Opcode 150 spawns a VM from the primary enemy ANM at world position plus
+shot offset and discards the handle. Opcode 151 saves the returned handle
+in one of the two indexed slots; 152 queues a signed halfword interrupt
+only if lookup succeeds. Opcode 158 freezes position following for the
+separate attached VM, not execution of the embedded enemy VM.
+
+Retail and both normal layouts agree on 104 cases, including failed spawn,
+zero and stale handles, and the real EnemyInf update's follow path. The full
+exact and normal RunEcl comparisons pass. A direct audit of the verified
+158-entry retail table finds 148 named cases, including explicit no-op 3;
+57, 61, 110, 111, 122, 123, 125, 127, 129 and 134 share the advance path.
+Evidence is in `.analysis/ecl-world-vm-opcodes/`.
+
+### SEM-548 — describe laser despawn instead of a secondary draw
+
+`PhotoEffectManagerView::DespawnAllLasers` replaces `DrawSecondary` in ECL
+projectile cleanup and in the player photo-limit transition. The traversal
+skips retired nodes and calls `DespawnWithParticles` in the same virtual
+slot. Both concrete laser methods emit script-`0x126` particles, copy the
+laser color and mark the node retired; neither draws another laser pass.
+
+All 106 exact units in the seven-source header closure pass. Only the two
+callers' relocation names change, keeping the same destinations. The normal
+PhotoEffect and PhotoGame bodies preserve code and references, and normal
+RunEcl independently matches retail. All eight slots keep their destinations
+in the base, straight and rotating vtables in both link orders. The actual
+cleanup and its photo-limit caller agree with retail on 48 ECL and nine
+transition cases. Evidence is in `.analysis/photo-laser-despawn/`.
+
+### SEM-549 — share title menu ANM call sites
+
+The title coordinator and menu now create VMs and send interrupts through
+one fieldless call boundary in `FrontEndAnmEmission.hpp`. `AnmLoaded` and
+`g_AnmManager` remain the resource and VM owners; the adapter only carries
+the controller's existing four-byte `SceneAnmVmId`. Screen-space creation
+names `CreateVmAtScreen @ 0x00444FA0` in both builds. This removes both
+selectors in `FrontEndController.cpp` without changing the title-load guard.
+
+Under VC7.1, routing the interrupt calls through the array member grew the
+selection extent from `0x313` to `0x3B2`. Using the constructed `AnmVmId`
+return directly grew the main-menu extent from `0xCFB` to `0xECF`. The
+shared adapter passes all four strict title units, including their owned
+extents and relocations. Normal selection and main-menu update also pass
+complete retail comparisons. Both normal link orders bind all 55 adapter
+calls to the canonical methods and pass 51 retail cases, including the
+18 screen-positioned creations and both 154-handle exit loops. The update
+coordinator's remaining handle lookups still use the existing Scene Select
+boundary. Evidence is in `.analysis/title-menu-anm-shared/`.
+
+### SEM-550 — use the canonical VM type at front-end lookup sites
+
+The POD-handle lookup declaration now returns `AnmVm *` directly. Options,
+Scene Select and Scene Detail no longer cast its result, and the exact
+header no longer declares any VM, sprite or loaded-ANM fields. The lookup
+still takes the controller's stored handle by value and targets the same
+`AnmManager::GetVm @ 0x00445110`.
+
+All 33 strict units in the ten-source include closure pass. The 128
+lookup relocations keep their target address. All 33 normal COFF bodies
+and reference sites are unchanged, as are the linked `.text` and writable
+data in both link orders. The images agree with retail on 27 Options, 48
+detail, 36 preview, 54 visibility and eight pending-texture cases.
+Evidence is in `.analysis/scene-canonical-vm/`.
+
+### SEM-551 — use one front-end ANM handle boundary
+
+Scene Select, title, Options, Help, Music Room and Replay Browser now use
+one `FrontEndAnmEmission.hpp` call surface in both profiles. The controller
+still stores `SceneAnmVmId` directly, including the three preview text VMs
+and transition VM. Creation returns that handle without casting its storage
+to `AnmVmId &`. The two handle member calls resolve to `AnmVmId::GetVm` and
+`SetInterrupt`: a failed lookup clears the stored word, while interrupting a
+missing VM does not. ANM owns both implementations and the manager slot.
+`SceneSelect.hpp` no longer selects an exact header.
+
+All 33 exact units across the ten-source include closure pass. Thirty-two
+normal units independently match the complete retail extents and relocation
+targets. The preview builder still sends decoded text through a fixed
+format in normal. Both link orders bind all 558 adapter calls and 450 ANM
+manager loads to their canonical destinations. Retail and both normal images
+agree on 282 focused title, scene, Options, Help, Music Room and replay
+browser cases. Evidence is in `.analysis/front-end-shared-handles/`.
+
+### SEM-552 — share Supervisor display and music configuration values
+
+D3D initialization, configuration defaults and validation, and the music
+routing methods now refer directly to `GameColorMode.hpp` and
+`GameMusicMode.hpp`. The old numeric `DIFFBUILD` aliases and the unused
+conditional `ReplayManager.hpp` include are gone. The byte fields at
+`GameConfiguration +0xAC/+0xAD` and their on-disk values are unchanged.
+
+All 48 Main exact units pass. The normal Main object preserves all 48
+instruction extents and relocation sites; both normal link orders preserve
+their prior executable code and writable data sections. Evidence is in
+`.analysis/main-config-modes/`. The two Main routes now use identical mode
+expressions; the DirectInput property callback and static declarations are
+the next differences to isolate.
+
+### SEM-553 — share Main across exact and normal builds
+
+`Main.cpp` and `Main.hpp` replace the parallel `MainExact` sources. Both
+builds now use the same window, startup, frame, configuration and audio
+bodies and the same typed globals. Main's existing selector is confined to
+the DirectInput property callback: its emission wrapper retains the
+unused context write at `0x00423C76`, while normal omits it. Both wrappers
+use the same range packet, device receiver and HRESULT handling.
+
+All 48 Main exact units pass. The 25 refreshed private label names retain
+their destinations. The normal object preserves all 48 code extents and
+relocation sites; both link orders preserve executable code and writable
+data. The native input fixture passes 694 cases. Protocol checks and 41
+focused guard tests pass after redirecting the single-source checks.
+Evidence is in `.analysis/main-shared-body/`.
+
+### SEM-554 — use the canonical vector for laser motion and capture bounds
+
+The laser position and velocity at `+0x1C/+0x28` and the manager's saved
+capture rectangle at `+0x5C/+0x68` now use `Float3`. This removes the
+parallel `PhotoEffectVector` and every cast between those representations.
+Movement and collision keep their existing arithmetic order. The target
+count caller still copies both input vectors; the later collision traversal
+reads the manager's copy.
+
+All 106 exact units in the seven-source include closure pass. All 106
+normal code extents and relocation sites are unchanged, as are executable
+code and writable data in both link orders. Retail and both links agree
+on 16 laser collision cases, six rotating spawn/capacity cases and eight
+stored-rectangle cases that overwrite the input vectors before collision.
+Evidence is in `.analysis/photo-effect-vector/`.
+
+### SEM-555 — name the owning photo-effect hierarchy
+
+`PhotoEffectManager` owns the list and publishes the `0x004C45E0` slot.
+`PhotoEffect` is both its inline sentinel and the base of the allocated
+`PhotoStraightLaser` and `PhotoRotatingLaser` nodes. These are the real
+allocations and virtual receivers, not overlays. The task and consumers use
+those names directly; the old `*View` spellings are retired from source and
+the matching ledgers.
+
+All 345 exact units in the 21-source include closure pass. The normal COFF
+comparison sees only the corresponding relocation symbol renames. Both
+normal links preserve executable code, writable data and all eight entries
+in each of the three vtables. Collision, spawn and saved-rectangle fixtures
+agree with retail. The four expansion sources take the new type names, but
+their shared overlay fails to apply at the same upstream hunks before and
+after the rename. Evidence is in `.analysis/photo-effect-owners/`.
+
+### SEM-556 — share the scene preview text call boundary
+
+Scene Select now uses the same `SceneWriteText` call sites in both builds,
+removing the alternate preview include. At all 15 sites in
+`BuildScenePreviewText @ 0x0044BEA0`, retail's direct
+`AnmManager::DrawTextLeft` call and the wrapper declaration pass the same
+five stack arguments. Exact replay keeps target `0x00443CE0` at every site.
+Normal routes through the literal `%s` wrapper already shared by Music Room.
+
+All six exact preview units pass. The normal bodies and wrapper are
+unchanged and both link orders preserve executable code and writable data.
+The linked check resolves all 17 preview/music call sites and the wrapper's
+renderer call, compares 36 preview and 14 Music Room cases with retail,
+and checks three decoded percentage labels in each normal link.
+Evidence is in `.analysis/scene-preview-literal/`.
+
+### SEM-557 — isolate ANM postload build policy
+
+One file-top branch now selects postload locking and the loop's null
+check. `LoadAnm` and `ServicePreloadedAnims` no longer contain profile
+conditionals. Normal still serializes both consumers under Supervisor
+lock 6 and stops when a postload fails. The asynchronous `PreloadAnm`
+wait stays outside the lock. The retail-shaped branch emits no lock and
+retains retail's original loop condition.
+
+All 13 exact units pass. Normal code, relocation sites and linked writable
+data are unchanged in both orders. The linked fixture compares 216 read,
+reuse, wait, cancellation and synchronous-load cases plus two service
+paths with retail. Two normal-only synchronous failure cases verify the
+NULL return and balanced lock operations. Evidence is in
+`.analysis/anm-postload-boundary/`.
+
+### SEM-558 — share title update dispatch after the load gate
+
+`OnUpdate` now has one forwarding body. The existing profile choice is
+limited to the pending-load check. When pending and active, retail reaches
+`Update`, returns `BREAK`, and skips the following calc job. Normal returns
+`CONTINUE` at the gate and allows that job to run. A failed load sets the
+failure bit without clearing the pending bit and is forwarded immediately.
+The fixture also stages a pending load with an inactive worker: normal
+still defers, so substituting the shared active word would change the gate.
+
+The three `SceneControllerDraw.cpp` exact units pass. VC7.1 `/Od` retains
+code for a constant-false guard (30 bytes rather than the 19-byte retail
+thunk), so the exact gate expands to no statement. Normal `OnUpdate`
+shrinks from 64 to 56 bytes and preserves its call destination. Both normal
+links pass the actual calc-chain check, worker publication and callback
+forwarding cases, and six ready initializations through the wrapper. The
+draw bodies are unchanged. Evidence is in `.analysis/title-load-gate/`.
+
+### SEM-559 — copy the canonical enemy spawn template
+
+`Spawn` and `SpawnWithContext` assign `spawnTemplate` to the first inactive
+pool element instead of reinterpreting the manager as an array of dwords.
+They assign the existing `Float3` position directly. The typed assignment
+emits the target's whole-element copy; `memcpy` emitted the same copy with
+a different register-setup order under VC7.1 `/Od`.
+
+All 22 exact units pass. Normal code and relocation sites are unchanged,
+as are executable code and writable data in both links. The actual spawn
+functions agree with retail on 32 cases covering the complete `0x4CC0`
+copy, slot selection, optional script state, life and score overrides,
+and interpreter success/failure dispatch. Evidence is in
+`.analysis/enemy-spawn-copy/`.
+
+### SEM-560 — isolate the enemy timeline constructor's emission phase
+
+`PhotoEnemyTimelineView` retains one declaration. Its normal constructor
+only constructs the timer member. The existing compiler-only storage for
+the sixteen-timeline construction loop now lives in
+`EnemyTimelineConstructorEmission.inl` under the remaining selector.
+Both constructor routes sit next to the enemy element constructor.
+
+All 22 exact units pass. The normal bodies, including the timeline
+constructor, retain their code and references. Placing the normal timeline
+constructor before the enemy element constructor changed the link layout;
+keeping their original relative order preserves executable code and
+writable data in both links. The linked constructor fixture agrees with
+retail on every byte of the `0x26AE30` allocation and the published manager
+pointer. Evidence is in `.analysis/enemy-timeline-emission/`.
+
+### SEM-561 — give CardInf its owning type and Chain callbacks
+
+`PhotoCardInfo` names the 0x68 allocation; EnemyInf's ECL session pointer
+still does not own it. The factory now registers the actual
+`ChainCallbackResult (void *)` callbacks without casts. The update names
+`CONTINUE_AND_REMOVE_JOB` at the finishing timeout and writes
+`AnmVm::drawEnabled` instead of masking the flags word.
+
+All 179 exact units in the 18-source include closure pass. Normal code and
+relocation destinations are unchanged except for symbol spelling; both
+links preserve executable code and writable data and register the two
+canonical callbacks. Retail and both links agree on the card lifecycle,
+192 presentation updates through `OnUpdate`, seven callback-gate checks,
+and 24 ECL session cases. Evidence is in `.analysis/photo-card-typed/`.
+
+### SEM-562 — type the HUD callbacks and their ANM handles
+
+FrontInf registers `OnUpdate` and `OnDraw` as real `ChainCallback` values.
+The timer's five- and ten-second transitions name their observed interrupts
+without assigning a meaning to either ANM animation. Initialization uses the
+existing POD-return `CreateVm` adapter for the four stored handles and calls
+`PhotoAnmVmId::SetInterrupt` for a restart. Assigning the constructed
+`AnmVmId` directly to the stored handle instead enlarged the initializer
+from 521 to 546 bytes under VC7.1.
+
+All 27 exact units across the three include consumers pass. Normal code
+and writable data remain unchanged in both links. The four new adapter
+relocations reach `AnmLoaded::CreateVm`, and the factory registers the two
+canonical callbacks. Both links match retail on 48 initialization, 56
+completion-timer and four draw-gate cases. Evidence is in
+`.analysis/photo-front-typed/`.
+
+### SEM-563 — use canonical ANM calls in the photo camera
+
+The camera calls `AnmManager` directly for lookup, interrupt, deletion and
+ordinary positioning. These manager calls pass a handle by value; unlike
+`AnmVmId::GetVm`, a lookup miss does not clear the camera's stored handle.
+The viewfinder uses `AnmVm::drawEnabled`, and PlayerInf stores a real
+`AnmLoaded *` rather than a view alias. Only the translation units that
+need the `CreateVm` emission adapter include it.
+
+The focus effect still uses a caller-provided slot for the world-VM
+return. Discarding a POD return placed it at `EBP-0x10` rather than the
+retail `EBP-4` and displaced three other locals. Assigning that return
+added a copy and grew `UpdateCharge` from 982 to 987 bytes. The renamed
+fieldless adapter still calls `AnmLoaded::CreateVmAtWorld`.
+
+All 282 exact units across 22 affected sources pass. Both normal links
+preserve executable code and writable data, and agree with retail on 384
+charge cases and 20 draw/lookup cases. The focus-effect call reaches the
+canonical callee with the retail return slot and the player's world
+position. Evidence is in `.analysis/photo-world-return/`.
+
+### SEM-564 — name the FrontInf owner
+
+`PhotoFrontManager::Create` allocates FrontInf's 0x10D4 bytes and registers
+its two Chain nodes. The constructor publishes the same object at
+`0x004BDDC4`; destruction cuts the nodes, marks its ANM VMs for deletion
+and clears that slot. GameTask owns the allocated object. PhotoStage
+borrows the loaded ANM through the published pointer. The canonical type
+now names that manager rather than a view. The factory reads its locals
+directly instead of hiding them behind macros.
+
+All 345 exact units across 21 affected sources pass without private
+label changes. Both normal links preserve executable code and writable
+data and agree with retail on six lifetime, 180 stage marker, and 108
+initialization, update and draw cases. The constructor, destructor and
+PhotoStage use the same relocated slot in each link. Evidence is in
+`.analysis/photo-front-owner/`.
+
+### SEM-565 — name GameTaskInf and type its Chain callbacks
+
+`PhotoGameTask` is the 0x124-byte owner of the gameplay subsystems. Its
+factory publishes `g_ActivePhotoGameTask` at `0x004BDEC8` before starting
+the loader; teardown clears that slot. `Supervisor::photoGameTask` at
+`0x004C4DF4` remains a separate scene-transition reference. The factory now
+accepts `ReplayManagerMode` directly and registers typed Chain callbacks.
+Ending the current calc run (`BREAK`) is distinct from continuing. The
+countdown's `hudEnabled` field retains the signed initial value written by
+ECL opcode 114; only the HUD tests it for nonzero.
+
+All 607 exact units in the 69-source include closure pass without private
+label changes. Both normal links preserve executable code and writable
+data, and all 229 active-task references reach the published slot. Retail
+and both links agree on factory/teardown and subsystem setup, 540 update
+and 80 draw cases, nine actual calc-chain runs, 22 countdown cases and 24
+ECL countdown writes. The Win32 shake client passed 171 checks. Evidence
+is in `.analysis/photo-game-task-owner/`.
+
+### SEM-566 — name the ItemInf pool and its homing phase
+
+`PhotoItemManager` owns 150 inline `PhotoChargeItem` objects. Both builds
+register real Chain callbacks and share the launch delay and homing
+threshold. The float at item `+0x2E4` is the homing speed: each frame it
+scales the unit vector toward the player, then grows toward eight. Spawn
+keeps its unused first argument. Grouping its scan index and item pointer
+preserves the retail frame without the identifier-bucket macro.
+
+All 346 exact units across 22 affected sources pass without private label
+changes. Both normal links preserve executable code and writable data.
+Retail and both links agree on four lifetime, 70 capture-to-spawn, 384
+pickup and 96 callback/draw cases. Both factories register the typed
+callbacks; all ten ItemInf references reach the published slot. Evidence
+is in `.analysis/photo-item-callbacks/`.
+
+### SEM-567 — give PhotoInf its owning type and typed callbacks
+
+`PhotoStage` owns the live capture header, eleven photo slots and eighty
+standalone display VMs. The constructor publishes `g_PhotoStage` at
+`0x004C4E6C`; GameTask owns the allocation and ECL, the camera, and the
+result screen use the published pointer. `SavePhoto` writes the capture
+header directly. The stage uses named bits for capture and display state,
+without changing the flag word. Its Chain callbacks preserve the original
+load gates, including viewport setup before the draw gate.
+
+All 385 exact units across 31 affected sources pass. The 261 private label
+updates preserved their offsets, addends and destinations. Both normal
+links preserve executable code and writable data. In both, the two factory
+callbacks and all 169 stage references follow their link. Retail and both
+links agree on 192 draw, 88 SavePhoto, 15 update-gate and 64 capture-frame
+cases. Evidence is in `.analysis/photo-stage-typed/`.
+
+### SEM-568 — give PlayerInf its owning type and three typed callbacks
+
+`PhotoPlayer` owns the 0x2A40-byte PlayerInf allocation, its embedded
+camera and three Chain nodes. The constructor publishes `g_PhotoPlayer`
+at `0x004C4E70`, and teardown clears it. Both builds use typed callbacks:
+when photo transition suppresses ordinary update, only the replay-history
+bomb **press** can request another capture. Player draw checks the gameplay
+load bit; camera draw still delegates to the camera. The SHOT loader keeps
+its file views and rebases descriptor offsets in place. The factory and
+loader no longer hide their locals behind macros.
+
+All 385 exact units across 31 affected sources pass, including the 23
+private label changes at unchanged relocation destinations. Both normal
+links preserve executable code and writable data. All 125 player
+references and the three factory callbacks reach their linked destinations.
+Retail and both links agree on publication and teardown, 228 callback
+calls, 20 SHOT loads, six camera starts, six player deaths and 108
+motion/focus cases. The five expansion directors use `PhotoPlayer`
+directly; the overlay still fails `git apply --check` with the same
+pre-existing diagnostics. Evidence is in `.analysis/photo-player-typed/`.
+
+### SEM-569 — name the BulletInf pool and its Chain callbacks
+
+`PhotoBulletManager` owns the inline `PhotoBullet` pool. Initialization
+loads `bullet.anm`, then sets the cursor and the last element's sentinel
+state. Spawn uses that state to wrap the cursor. Update, capture and ECL
+scan only the 1,600 usable slots; the constructed sentinel is not a
+projectile. The spawn descriptor remains separate. The factory registers
+typed calc/draw callbacks, and draw names `AnmVm::updateRotation`.
+
+All 382 exact units across 28 affected sources pass. Private-label
+updates leave their relocation sites and destinations unchanged. Both
+normal links preserve executable code and writable data; all 30 manager
+references and the two registered callbacks resolve correctly. Retail
+and both links agree on 183 lifetime, initialization, wrap/full-pool,
+draw, and ECL cases. The expansion overlay still fails to apply with
+the same diagnostics. Evidence is in `.analysis/bullet-pool-owner/`.
+
+### SEM-570 — name the EnemyInf pool and its Chain callbacks
+
+`PhotoEnemyManager` owns its spawn template, the 128-slot `PhotoEnemy`
+pool and the sixteen `PhotoEnemyTimeline` cursors. Factory registration
+uses typed update/draw callbacks; the draw callback still traverses the
+four groups in order. Capture and simulation use the same pool bound.
+The ECL records stay separate. The publisher for manager `+0x4DFC`
+remains unknown.
+
+Both spawn routines return a one-past pointer when the pool is full,
+not null. This is left unchanged and verified against retail along with
+the full template/context copy and first-run ECL result paths. All 387
+exact units in the 32-source closure pass; the private-label refresh
+preserves every relocation destination. Both normal links preserve
+executable code and writable data. They agree with retail on all
+`0x26AE30` constructed bytes, four lifecycle cases, 34 spawn cases,
+19 callback/gate cases and 26 typed operand cases. Both links resolve
+89 manager references and both registered callbacks correctly. Evidence
+is in `.analysis/enemy-pool-owner/`.
+
+### SEM-571 — separate the ECL manager from its file view
+
+`PhotoEclManager` is the 0x188-byte allocation owned by EnemyInf. It
+frees the loaded file buffer; the subroutine address table points into
+that same buffer. `PhotoEnemyEclFileView` remains a file view because its
+32-bit entries change from offsets to addresses in place after the
+version check. The contents at manager `+0x008` remain storage with no
+established runtime consumer.
+
+Load, context initialization and interpretation now use the same
+`th095::ZunResult`; the ECL-only success/error macros are gone. A typed
+subroutine getter moved the context initializer from 140 to 146 bytes
+under VC7.1, so the rebased-address conversion stays at the point of
+use. The complete 27,747-byte `RunEcl` comparison, both jump tables and
+647 relocations are unchanged in extent and destination.
+
+All 163 exact units in the 16-source closure pass. Both normal links
+preserve code and writable data and resolve all 13 typed ECL calls.
+Retail and both links agree on 28 loader/lifetime cases, including
+failure teardown, zero and populated tables, negative subroutine IDs
+and both interpreter results. Evidence is in `.analysis/ecl-script-owner/`.
+
+### SEM-572 — name TitleTaskInf and type its published pointer
+
+`FrontEndController` is the 0x6514-byte TitleTaskInf allocation retained by
+Supervisor at `+0x780`. The separate slot `g_ActiveMenuController` at
+`0x004CA2F4` is borrowed. Attested xrefs show that only the constructor
+publishes `this` and only the destructor clears it. The title worker, menu
+helpers and GameTask all borrow that same controller; none replaces it with a
+pause object. Those readers no longer cast a `void *`. The entry field at
+`+0x6124` and the factory now share `FrontEndEntryMode` for title, Scene Select
+and Replay Browser. The resource initializer returns `ZunResult`, not a Chain
+result. The callback results and the normal pending-load gate are unchanged.
+
+All 607 exact units in the 69-source include closure pass, with six
+private-label changes checked against their original destinations. The
+breadth comes from the forward declarations in `Main.hpp` and
+`SupervisorRuntime.hpp`; unrelated objects were reused. Both normal link
+orders preserve executable code and writable data. Each resolves all ten
+publication references and 61 owner call and callback operands. Retail and
+both links agree on all three factory modes, initializer success and all
+three early failures, Chain registration and forwarding, worker completion,
+and clearing the publication after both Chain elements have been cut.
+Evidence is in `.analysis/front-end-owner/`.
+
+### SEM-573 — separate score-save ownership from file records
+
+`ResultSaveData` is the 0x69A0 allocation published at `0x004C4E78`.
+It owns the raw score file, the decompressed stream, and two parallel arrays
+of 120 records. A `ResultBestShotRecord` serializes only its 0x18-byte header
+and, when present, its 0x50-byte comment. `ResetBestShotRecord @ 0x004299F0`
+frees both runtime buffers and clears the loaded and write-pending flags;
+it does not erase the serialized fields.
+
+The Best Shot loader returns `ZunResult`; the scene worker uses that result
+before publishing a successful preview. The score parser's return remains
+an untested zero, whether it loads records or recreates the default header.
+Its six local aliases are now ordinary member accesses. In the Best Shot
+loader, direct local names emitted 1,145 bytes instead of 1,034; another
+natural spelling emitted 1,043. The existing compiler-local aliases stay
+at that boundary. The serialized headers and profile overlay are unchanged.
+
+All 148 exact units in the 22-source include closure pass, with 78
+private-label changes verified against their previous destinations. Both
+normal links preserve executable code and writable data and resolve all
+133 save-slot references and 35 owner calls. Retail and both links agree
+on 12 score round trips, 24 header rejections, nine mixed record cases,
+240 Best Shot loads and 16 writer/loader round trips. The fixtures run the
+real checksum and codecs against synthetic save records; evidence is in
+`.analysis/result-save-owner/`.
+
+### SEM-574 — name the static GDI text owner
+
+`g_TextRenderBuffer @ 0x004C44B8` is a static 0x124-byte object, not a
+layout view. Its `HBITMAP` owns the DIB; the pixel address and previously
+selected bitmap are borrowed. Release restores the original selection,
+deletes the memory DC, then deletes the DIB. The separate four font handles
+are created and released by the `TextRenderer` namespace API. ANM and
+Supervisor call these same fastcall functions; there is no helper instance.
+
+The DIB setup uses ordinary aggregate members instead of six local macros.
+One alias for the DC local remains because the compiler puts it and the
+other objects in different homes with the plain name. The all-live
+single-aggregate experiment also shrank the target 490-byte body to 466
+bytes. The first 0x100 buffer bytes still have no established reader.
+
+All 63 exact units in the three affected sources pass, with 25 private
+labels checked against their original destinations. Both links preserve code
+and writable data and resolve twelve buffer references and fourteen renderer
+calls. Retail and both links agree on six DIB formats, six failure/fallback
+routes, font selection and cleanup, and 168 text placement and visibility
+cases. Evidence is in `.analysis/text-render-owner/`.
+
+### SEM-575 — type the ASCII Chain boundary
+
+The ASCII calc/draw callbacks now return `ChainCallbackResult`; their
+lifetime callbacks return `ZunResult`. All five accept the Chain's
+`void *` directly. The three job priorities and the text/capture ANM
+slots are named. OnUpdate preserves the string queues only during
+capture when gameplay isn't loading. Only the high-priority draw observes
+the PhotoStage first-capture-frame gate.
+
+Reset initializes the small and large glyph VMs on the canonical
+`AnmLoaded` receiver, setting sprites 0 and 32. The inherited
+`AsciiAnmLoadedView` and both casts are gone. The existing per-call
+compiler phase still keeps the complete 394-byte body exact. Hoisting a
+typed callback receiver into a local grew both OnUpdate and AddedCallback
+by eight bytes, so those callbacks cast the argument at use.
+
+All 123 exact units in the seven-source closure pass without label refresh.
+Both normal links preserve code and writable data. Retail and both links
+agree on two registration results and all five function operands, 48
+update/draw gates, three preload outcomes, both sprite bindings, and the
+release and cut ordering. Evidence is in `.analysis/ascii-callbacks/`.
+
+### SEM-576 — put Scene Select color interpolation on AnmVm
+
+`AnmVm::SetColor1Interpolation @ 0x00452D70` owns the RGB fade. It resets
+the two timers for `ANM_INTERP_COLOR1`, sets the mode, and writes only
+the RGB bytes of the endpoints at `+0x298/+0x29C`. Alpha and the other
+interpolation channels remain untouched. Scene Select's initial and
+transition branches pass their existing VM pointers directly and keep
+the 60-tick linear fade. The separate interpolation view and header
+are gone; emission remains in `AnmVmInterpolation.cpp`.
+
+All 507 exact units in the 59-source `AnmManager.hpp` include closure
+pass, with 785 compiler-private label names checked against their
+original destinations before refresh. Both normal links preserve
+executable code and writable data. Retail and both links agree on 70
+whole-VM setter cases and 44 Scene Select branch cases, including both
+locked colors and all four actual call destinations. Evidence is in
+`.analysis/anm-vm-color-owner/`.
+
+### SEM-577 — restore live layout assertions
+
+`Global.hpp` no longer replaces the SDK's `C_ASSERT` with a no-op. The
+suppression was introduced for inherited TH08 layouts but depended on
+include order and hid checks on real TH095 owners. The unreferenced
+`ZunGlobals` declaration and `Player.hpp` are gone; gameplay still uses
+`PhotoPlayer` and `PhotoGameTask`. No active layout changed.
+
+A pinned compiler probe accepted the audio, ASCII and laser assertions
+before the edit once the SDK macro was restored locally. The full MIDI
+layout and Main's fieldless MIDI declaration require separate probes;
+including both diagnoses the existing duplicate declaration. All 314
+exact units in the 37-source `Global.hpp` closure pass, with 329 compiler
+labels refreshed after checking their original destinations. Both normal
+links preserve executable code and writable data. A post-edit probe using
+the real headers accepts `sizeof(AsciiManager) == 0x13DAC` and rejects the
+one-byte-wrong control with VC7.1 error C2118. Evidence is in
+`.analysis/layout-assertions/`.
+
+### SEM-578 — share the complete MIDI declarations
+
+Main now imports `Midi.hpp` in its implementation. `SupervisorRuntime.hpp`
+needs only the pointers, and `MidiOutputApi.hpp` and Main's duplicate
+`MidiTimer`/`DummyMidiTimer` definitions are gone. The `MidiOutput` methods
+keep the legacy `::ZunResult` ABI. The existing eight-byte inline
+construction phase moves with the `DummyMidiTimer` constructor; no new
+storage or profile selection is involved.
+
+The header-owner pilot preserves all 48 Main comparison extents, including
+the three switch tables after `UpdateSceneState`. The final include closure
+passes all 578 exact units across 67 sources, with 823 private-label changes
+checked against their original destinations. Both normal links preserve code
+and writable data and resolve all 14 Main MIDI references. Retail and both
+links agree on ten startup outcomes, ten playback and window-message cases,
+and four cleanup paths. The timer constructor, vtable dispatch, stop and
+destructor execute against WinMM and clock stubs. The SDK compile-only
+Supervisor layout receipt also passes. Evidence
+is in `.analysis/midi-canonical-owner/`.
+
+### SEM-579 — remove the fake ANM allocation receivers
+
+The preload arrays and radial-trail storage use the CRT without a separate
+allocator object. `AnmPreload.cpp` replaces `AnmPreloadMemoryView` with
+inline functions that pass the real byte counts and buffer pointers.
+`AnmManagerTrail.cpp` removes its duplicate `ZunMemory` definition and
+uses qualified by-value parameters to preserve the size and old pointer
+stores at EBP-0x40 and EBP-0x3C. Direct CRT calls shortened the preload
+reader and both release bodies; using named locals alone in the trail
+initializer kept its size but did not reproduce the instructions.
+
+All 16 affected exact units pass without label changes. Both normal
+links preserve code and writable data. Retail and both links agree on
+12 trail initialization/replacement and update cases, four real
+texture-entry releases, 216 preload/load cases and both service paths.
+The normal synchronous failure case still drops lock 6. Evidence is in
+`.analysis/anm-allocation-owner/`.
+
+### SEM-580 — name the runtime ANM texture entry
+
+`AnmTextureEntry` is the 0x10-byte resident entry owned by `AnmLoaded`,
+not the serialized THTX header. It holds the D3D reference and, for an
+external file, the retained file buffer. `LoadExternalTextureData` sets
+that pointer together with the source byte count; `LoadTexture` and
+`LoadTextureRegion` replace the count without taking ownership of the
+upload buffer. The last dword holds the selected bytes per pixel, not
+an ANM or D3D format selector. Both unions of aliases are gone. The
+loader, capture, clear and release paths retain their original operations.
+
+All 507 exact units in the 59-source include closure pass. The 785
+private-label refreshes preserve their original destinations. Both normal
+links preserve executable code and writable data and resolve all 17
+texture-method calls. The fixtures compare external-file publication and
+creation, embedded and file uploads, alpha bleed, clear, empty preview
+stride, capture and release against retail. In upload cases the input buffer
+is distinct from the retained file pointer. Evidence is in
+`.analysis/anm-texture-entry/`.
+
+### SEM-581 — name the resident scene catalog
+
+`SceneDefinition` names the actual 0x30-byte scene record. `SceneSelect.cpp`
+owns all 93 records, its twelve group pointers, and the borrowed selection
+used by gameplay and replay. `FrontEndController::Initialize @ 0x004456F0`
+sets the score requirement, display state, and borrowed title pointer for
+an in-range `mission.msg` group. Other group tags address the controller's
+special-text and display arrays instead; the file entry remains a wire
+view. `SCENE_GROUP_COUNT` names the catalog and cursor bound, not the
+preview palette's extent. Group 10 alone uses the `bs_ex` Best Shot filename
+in the loader and writer.
+
+All 195 exact units in the 22-source closure passed, including 123 private
+labels checked against their previous destinations. Both normal links preserve
+code and writable data and resolve all 98 scene-operand references. Retail and
+both links agree on all 93 normalized records, five mission-publication cases,
+six save/progression cases, and the Best Shot loader and writer fixtures.
+Evidence: `.analysis/scene-catalog-owner/`.
+
+### SEM-582 — name the controller input slot and its three bindings
+
+`ControllerInputSlot` is the 0x8E-byte resident state, not a projection.
+Its joystick, Win32 virtual-key and DirectInput scan-code bindings start
+at `+0x58/+0x6A/+0x7C`. The constructor uses the SDK key constants for
+both keyboard domains. Configuration still copies six bindings in slot
+order, Options edits the first joystick binding, and the keyboard pollers
+still use fixed layouts. Slot-zero replay history is separate from live
+input; its repeat update still clears live repeat and sets history bit zero
+when any held counter triggers.
+
+All 149 exact units in the 14-source closure passed, with 116 private labels
+checked against their previous destinations. Both normal links preserve
+code and writable data and resolve all 202 slot and method operands. Both
+match retail on all 27 constructor defaults in each slot, eight configuration
+transfers each way, 1,312 input cases and two-device checks, 180 replay history
+cases, and 43 stream cases. Evidence: `.analysis/controller-input-owner/`.
+
+### SEM-583 — use one photo score packet from camera to save data
+
+`PhotoScoreBreakdown` is the 0x20-byte packet produced by Camera, copied
+into a photo slot, and copied into a saved scene record when an unlocked
+Best Shot improves. `scoreBreakdown.finalScore` replaces `detailScore`
+at all four readers and writers. It is not the scene high score or the
+photo slot's independent display score. The camera writes and reads its
+real `alternateCapture` bit at `+0xBB4`; no separate type projects it onto
+the camera's flag word.
+
+All 379 exact units in the 39-source closure passed, with 577 private
+labels checked against their prior destinations. The normal links preserve
+code and writable data and resolve all five decorated packet calls. Retail
+and both links agree on 432 score calculations, 54 packet copies and
+locked/equal/higher save decisions, 18 detail renders, 192 overlay cases,
+and the missing-file/task initialization and Best Shot codec fixtures.
+A native GNU C++03 UBSan probe checks the real packet layout and bit writes.
+Evidence: `.analysis/photo-score-owner/`.
+
+### SEM-584 — use Float3 for bullet vectors
+
+Bullet motion, transforms, spawn positions, collision bounds, and both
+camera queries now use `Float3`. The 0x65C bullet and 0x210 spawn
+packet keep their layouts. The camera, bullet manager and ECL no longer
+cast between duplicate vector types, and polar calls reach
+`Float3::FromAngleMagnitude @ 0x00441DA0` directly. The initial 35-unit
+compiler probe found no code change despite the different compound-operator
+return types. The expansion directors use the same vector type.
+
+All 234 affected exact units across 23 sources passed; the final cast
+cleanup replayed the 57 units in BulletManager and EclExtended again.
+Both normal links preserve executable code and writable data, with 32
+geometry and motion call destinations verified per link. Retail and both
+links agree on 108 motion/spawn cases, 51 ECL cases, and 48 capture and
+nearby-query cases. The query fixture distinguishes the capture-disable
+bit from the live-state exclusion, verifies inclusive bounds, and checks
+that the cursor sentinel and rejected links are untouched. Evidence:
+`.analysis/bullet-vector-owner/`.
+
+### SEM-585 — use Float3 for photo tally digit placement
+
+`PhotoStageSlot::Build @ 0x0042C5C0` now copies the entry position into a
+`Float3` and assigns it directly to each of the six overlay VMs. The nine-unit
+x advance and leading-zero rules are unchanged. The pinned VC7.1 probe that
+also removed the two existing local-name aliases retained the 8,560-byte
+extent but moved stack homes beginning at `+0x18`, so the aliases stay.
+
+All six PhotoStage exact units passed. Both normal links preserve code and
+writable data. Retail and both links agree on 124 display-builder cases,
+covering all twenty score flag bits individually, both entry modes, and
+all six digit positions. Evidence: `.analysis/photo-stage-digit-position/`.
+
+### SEM-586 — separate score records from the save owner
+
+`ScoreRecords.hpp` declares the pointer-free file header and the complete
+SC and ST records. `SceneScoreRecord` and `ScoreProfileRecord` embed the
+same 0x0C header at byte zero. `ResultSaveData` still owns the file and
+unpacked stream, and embeds the 0x60 scene records and 0x458 profile.
+The record copies, checksum extents and stream-size reads are unchanged.
+The ST label cursors for groups 8–10 share the first three bytes of the RNG
+fill; replay label selection reads both lines before advancing that byte.
+
+All 148 exact units in the 22-source closure passed, with 78 private labels
+checked at their previous destinations. Both normal links preserve code,
+writable data and the exact constructor call destination. The real codec
+round trips, header and mixed-record cases, Best Shot cases, 66 replay
+label cases and nine SC publications match retail. A native UBSan probe
+checks the record widths, trivial copies and the overlapping bytes.
+Evidence: `.analysis/score-records/`.
+
+### SEM-587 — use the Extra group identifier in replay and HUD paths
+
+The replay input header's `level` byte holds the catalog's group ID:
+recording copies it from `g_SelectedScene->group`, and playback uses it to
+index `g_SceneGroups`. The replay writer, title and result replay displays,
+HUD and Best Shot existence check now use `SCENE_EXTRA_GROUP` for group 10.
+Group 11 remains numeric. The catalog, replay-label and palette extents are
+independent of this identifier.
+
+All 48 exact units in the four affected objects passed. Both normal links
+preserve code and writable data; retail and both links agree on 20 replay
+writes, 40 title list renders, seven result renders, ten Best Shot lookups
+and 20 HUD draws. Evidence: `.analysis/extra-scene-group/`.
+
+### SEM-588 — pass enemy and laser positions directly
+
+Enemy update passes its actual `Float3` position to attached-VM following,
+pulse and marker placement, and player collision. The straight and rotating
+laser draw paths likewise pass the position on their `PhotoEffect` base.
+The eight same-type casts are gone. ANM handle storage and the marker's
+separate world-space spawn position are unchanged.
+
+All 56 exact units in both objects passed. Both normal links preserve code
+and writable data. Sixteen enemy cases and 36 laser draws per image exercise
+the real coordinate conversion and check argument addresses, visibility
+gates, tail draws and collision forwarding. Evidence:
+`.analysis/world-position-casts/`.
+
+### SEM-589 — read and reset the enemy's stored VM handles directly
+
+Enemy update's nonzero tests, marker null comparison, and pulse/marker
+resets now operate on `PhotoEnemyAnmVmIdStorage`, not on constructed
+`AnmVmId` objects cast onto the stored words. The pinned compiler shortened
+`OnUpdate @ 0x00415970` from 1,853 to 1,829 bytes with direct member tests.
+The typed reader and by-value null comparison keep the target argument
+homes. The calls into ANM still use their existing ABI forms.
+
+All 22 exact units in `EnemyManagerUpdate.cpp` passed. Both normal links
+preserve code and writable data. Thirty-six cases per image cover attached
+follow/freeze, pulse expiry, and marker spawn, movement and disposal.
+Evidence: `.analysis/enemy-handle-storage/`.
+
+### SEM-590 — pass enemy handle values to ANM without casting their storage
+
+Enemy update and teardown use the existing ECL handle boundary for
+lookup, positioning and deferred deletion. The calls pass one stored ID
+word and do not clear a handle on a manager lookup miss. Marker creation
+uses the existing POD return boundary: `CreateVmAtWorld` takes the
+caller-provided result pointer and returns it in EAX, then enemy update
+copies the returned word into its trivial slot. The constructed-argument
+probe grew update from 1,853 to 2,037 bytes; assigning only the canonical
+return's `value` grew it to 1,854. The shared emission calls own no state.
+
+All 45 affected exact units passed, including both ECL consumers. Both
+normal links preserve code and writable data and resolve the nine updated
+operands to canonical ANM methods. Retail and both links agree on 36
+enemy handle transitions, twelve teardowns and ten ECL world-VM cases.
+Evidence: `.analysis/enemy-handle-calls/`.
+
+### SEM-591 — share the photo VM comparison temporary
+
+Camera, player and PhotoStage now take the four-byte comparison temporary
+from `PhotoAnmComparisonEmission.hpp` instead of defining it three times.
+The runtime handle still has no constructor. Each comparison retains its
+own pointer or reference frontend so VC7.1 puts the zero operand in the
+same stack home before a conditional VM creation.
+
+All 39 affected exact units passed. Both normal links preserve executable
+code and writable data; twelve focus/charge and fifteen stage-entry cases
+per image agree on when to create a VM and on the result-slot, script and
+position arguments. Evidence: `.analysis/photo-null-temporary/`.
+
+### SEM-592 — share ANM storage for enemy and spell-background handles
+
+The enemy and spell-background slots now use `AnmVmIdStorage`, the same
+constructor-free word used by ANM. World-spawn callers copy that record
+from the callee's hidden result slot. Assigning only the returned scalar
+left `StartSpellBackground @ 0x00404A30` at 143 bytes but changed the
+register order at `+0x46`. The whole-record assignment preserves both
+creation sites. `StopSpellBackground @ 0x00404AC0` passes both values to
+ANM deletion without clearing either slot.
+
+All 188 exact units in the 21-source closure passed. Both normal links
+preserve code and writable data and resolve eight affected operands to
+the canonical world-spawn and deletion methods. Sixteen spell-background
+cases exercise both hidden result slots and real deletion lookup with
+zero, stale, live and high-bit IDs; the enemy and ECL cases also pass.
+Evidence: `.analysis/background-spell-handles/`.
+
+### SEM-593 — use stored ANM handle values in CardInf
+
+CardInf's background and text slots now use `AnmVmIdStorage` and take
+whole world-spawn results. `Initialize` and `Update` look up handles by
+value; a miss does not clear either slot. `BeginFinishing` passes both
+values to interrupt 1, and destruction still cuts both Chain jobs before
+queuing deletion. No call treats those slots as constructed `AnmVmId`s.
+
+All 91 exact units in the seven-source closure passed. Regular and reordered
+normal links preserved code and writable data and bound all nineteen changed
+operands to the four canonical ANM methods. Retail and both links agree on
+the lifecycle, the two spawn result slots, 192 update cases with independent
+VM presence, and seven callback gates. Evidence: `.analysis/card-anm-handles/`.
+
+### SEM-594 — separate the PlayerInf owner from its SHOT file format
+
+`PhotoPlayer::shotFile @ +0x410` owns the loaded `player.sht` allocation.
+`PhotoShtFile.hpp` declares its fixed-width fields and 0x38-byte descriptors
+separately from PlayerInf. `LoadSht @ 0x00430260` calculates two diagonal
+speeds, rebases the four-byte descriptor locations in place, and scans each
+list to a negative interval. The initializer consumes three distinct sizes
+for hurtbox, graze and photo-target bounds; movement reads the loaded speeds.
+The destructor frees the file, not the descriptors inside it. Unread fields
+stay opaque.
+
+All 233 exact units in the 18-source closure passed. Both normal links
+preserved code and writable data. Each image passed twenty SHOT loads, four
+bounds initializations, 108 movement/focus cases, and loaded/NULL teardown.
+The file layout also passed a native C++03 UBSan probe; the loader still
+rebases to i386 addresses. Evidence: `.analysis/player-sht-file/`.
+
+### SEM-595 — describe PlayerInf's constructed timer slots
+
+`PhotoPlayer::TimerSlot` now describes the actual inline storage rather than
+implying a frame-state protocol. At `0x0042EB21`, the constructor starts its
+128-slot loop at player `+0x42C` with stride `0x34`. Only the timer at offset
+zero is constructed; the other `0x28` bytes have no established consumer.
+Retail and both normal links write all 128 timers before the whole-player
+clear, preserve the payload up to that clear, then publish the cleared object.
+All 233 affected exact units and both normal links passed. Evidence:
+`.analysis/player-timer-slots/`.
+
+### SEM-596 — use a typed replay input cursor
+
+`ReplayFileFormat.hpp` separates the serialized records from `ReplayManager`.
+The input cursor borrows six-byte `ReplayInputFrame`s immediately after the
+0xF8 decompressed header. `ProcessFrame @ 0x00434830` advances one frame,
+while the FPS cursor advances only on the 30-frame cadence. The recording
+limit still measures bytes from the allocation root; `WriteReplay` measures
+the serialized input length from the end of the header.
+
+All 129 exact units in the 15-source closure passed. Both normal links
+preserved code and writable data. Retail and both links agree on 180 input
+history cases, 43 frame cases, nine initialization/cleanup routes and
+sixteen writes with separate frame and FPS lengths. A native C++03 UBSan
+probe checked the wire layouts. Evidence: `.analysis/replay-input-frame/`.
+
+### SEM-597 — separate ANM file records from the D3D8 mapping
+
+`AnmWireFormat.hpp` can now be included without a graphics SDK. It holds
+ANM v4 entry and sprite records and the THTX header. At
+`LoadTextureData @ 0x004435A0`, the sprite offset table starts at entry
+`+0x40`; each offset selects a 0x14-byte record. The loader takes rectangles
+from `+0x04..+0x10` and publishes sprites in table order, not by the recorded
+ID. `AnmTextureFormat.hpp` is the separate D3D8 mapping boundary shared by
+preload and scene upload.
+
+All 54 exact units in the 12-source closure passed. Both normal links
+preserved code and writable data. Retail and both builds agree on 16 entry
+loads with reordered sprite offsets, 144 uploads, and the alpha and clear
+cases. A native C++03 UBSan probe exercised the three wire records without
+Win32 headers. Evidence: `.analysis/anm-wire-backend/`.
+
+### SEM-598 — pass camera and player VM handles by value
+
+Camera lookup, position, interrupt and deletion and PlayerInf's focus
+position and interrupt now pass handle words to the shared ANM call
+boundary. They no longer reinterpret the stored word as an `AnmVmId`.
+The camera's separate member lookup still clears a missed handle; its
+manager lookup never does. Creation and returned-handle storage are unchanged.
+
+All 33 exact units in the two affected sources passed. Both normal links
+preserved code and writable data, and all 46 changed operands resolved to the
+four canonical ANM methods. Retail and both links passed four focus cases
+and nineteen camera cases with the actual lookup and mutation methods.
+Evidence: `.analysis/photo-handle-values/`.
+
+### SEM-599 — copy PhotoStage VM results without casting the slots
+
+`PhotoStage::Update @ 0x0042AD60` passes stored words for lookup, interrupt,
+position and deletion. It copies whole POD returns into the entry and captured
+photo slots. Direct assignment of a constructed `AnmVmId` changed the body
+from 5,309 to 5,386 bytes; the POD frontend preserves the hidden result
+slots. The discarded screen result for script 11 still uses its original call.
+
+All 50 exact units in the four-source closure passed. Both normal links
+preserved code and writable data, and all nine changed operands resolved to
+canonical ANM methods. Retail and both links agree on 180 stage updates and
+64 frame-one captures, including result-slot location and replacement of
+an existing photo VM. Evidence: `.analysis/stage-handle-values/`.
+
+### SEM-600 — name the mission message file records
+
+`MissionMessage.hpp` declares the signed count and relative-offset table in
+`sprt/mission.msg` and the entry prefix read by
+`FrontEndController::Initialize @ 0x004456F0`. The controller owns the file buffer.
+Catalog entries borrow
+text at record `+0x0C` and receive the display state and score requirement.
+Group tags outside the twelve catalog groups use the controller's fallback
+text and display tables instead.
+
+All eight `FrontEndLifecycle.cpp` exact units passed with no relocation
+updates. The normal links preserved code and writable data. Five mission
+publication cases and all 93 catalog records agreed with retail; a native
+C++03 UBSan probe checked the file-record layout and signed score field.
+Evidence: `.analysis/mission-message/`.
+
+### SEM-601 — give stored ANM handles one type and member implementation
+
+Camera, player, stage, FrontInf and front-end menu slots now use the same
+constructor-free `AnmVmIdStorage` as ANM's list entries and allocation cursor.
+Its `GetVm @ 0x004452F0` clears stale storage; `SetInterrupt @ 0x00445330`
+and manager calls by value leave the slot intact. Result Screen and the photo
+task call the actual slot members. The constructed `AnmVmId` uses the stored
+word as its base, so `AddVm @ 0x00444D10` returns it with a typed constructor
+instead of casting the cursor. Allocation still skips zero on wrap.
+
+`AnmVmCreateEmission.hpp` replaces the three separate POD result declarations.
+A pinned probe with direct field tests shortened four camera, player and stage
+bodies; the typed inline read preserves the receiver homes without rebuilding
+an alternate handle type.
+
+All 508 exact units in the 60-source header closure passed. Both normal links
+preserved code and writable data, and each resolved all 612 changed call
+operands to the eight canonical methods. Retail and both links agree on
+high-bit and wrapped allocations, member misses, best-shot selection,
+photo-stage capture and title VM publication. A native C++03 UBSan probe
+checked construction, width and high-bit copies. Evidence:
+`.analysis/anm-handle-storage/`.
+
+### SEM-602 — give Music Room its two stored VM arrays
+
+`FrontEndController` now declares the 32 track handles at `+0x6000` and the
+eight description handles at `+0x6080`. `UpdateMusicRoom @ 0x00450FC0` no
+longer overlays constructed IDs on those words. It stores track results from
+`title.anm` and description results from `Supervisor::textAnm`; both copy
+naturally from the constructed ID into its storage base.
+
+All 94 exact units in the 13-source closure passed. Both normal links
+preserved code and writable data. Fourteen Music Room cases per image
+agree with retail, including publication to each array, reveal, navigation,
+playback and cleanup. Evidence: `.analysis/music-room-handles/`.
+
+### SEM-603 — separate the ECL file record from the interpreter owner
+
+`PhotoEclFile.hpp` declares the version, signed counts and fixed-width tables
+without depending on the runtime manager or the graphics SDK. `Load @ 0x00408CE0`
+rebases the used entries in place and publishes a borrowed pointer to the
+subroutine table at file `+0x48`. The timeline updater interprets loaded words
+as addresses and uses them only to seed empty cursors. The manager still owns
+the file allocation; the purpose of its inline timeline storage is unchanged
+and remains unknown.
+
+All 38 exact units in the eight-source closure passed. Both normal links
+preserved code and writable data. Retail and both links passed 28 loader,
+interpreter and teardown cases, including a second update that retained
+already-seeded cursors. A native C++03 UBSan probe checked the file layout.
+Evidence: `.analysis/ecl-wire-file/`.
+
+### SEM-604 — keep only the established enemy trail sample field
+
+`PhotoEnemy` owns 96 samples at `+0x2CEC` with stride `0x1C`. The constructor
+walks the array without writing it (`0x0041521F`); the manager's template
+initialization writes `-999.0f` to the first float (`0x00414CB0`). The scoped
+reference scan found no reader of the other words. TH08's position, velocity,
+and angle declaration is corroboration for the record shape, not for those
+fields in TH095. The remaining `0x18` bytes are opaque. Making the sample
+trivial removes the constructor loop (593 instead of 641 bytes).
+
+167 exact units across 19 sources passed, including 516 checked private labels.
+Both normal links preserved code and writable data. The retail comparison
+checked all constructed manager bytes, the untouched sample array before the
+manager clear, and 32 complete spawn copies per image. Evidence:
+`.analysis/enemy-trail-slots/`.
+
+### SEM-605 — make the archive read error path standard C++
+
+`PbgArchive::ReadDecompressEntry @ 0x004550F0` now assigns three scalar
+locals at their original points without jumping over initializers. A separate
+scope and direct local names both kept the 464-byte extent but moved VC7.1
+stack homes; the shared source retains the existing aliases.
+
+The 12 archive units passed, and both normal link orders preserved code and
+writable data. MinGW i686 compiled the archive owner as C++98 and emitted the
+real decrypt and decompressor references. This is a component compile;
+startup, graphics and the full modern game build remain open. Evidence:
+`.analysis/pbg-portable-scope/` and `.analysis/modern-windows-probe/`.
+
+### SEM-606 — retain the DirectSound8 borrow
+
+`CSoundManager::Initialize @ 0x00452EA0` acquires the DirectSound8 interface.
+`SoundPlayer::InitializeDSound @ 0x00437920` copies it without taking a
+reference; only the manager releases it. Both builds now keep the actual
+interface type through `GetDirectSound` and the borrowed `directSound` field.
+The pinned SDK permits the old base-interface conversion, but MinGW declares
+the interfaces separately.
+
+The DSUtil free-buffer fallback also reads its loop cursor after the loop.
+Declaring `bufferIndex` in the enclosing scope makes that use standard C++98
+and preserves the 180-byte retail body and `_rand` relocation. Moving the
+original `i` declaration without renaming it swapped two VC7.1 stack slots.
+The helper remains library-classified.
+
+All 599 strict units in the two headers' include closure passed, with no
+relocation-ledger changes. Both normal link orders preserved every mapped
+non-resource section and agreed with retail on SFX loading, buffer duplication
+and volume, and BGM mode/preload dispatch. MinGW i686 emitted both audio
+objects as C++98 using the existing portable math branch. Evidence:
+`.analysis/directsound8-borrow/`.
+
+### SEM-607 — separate cast delimiters from global qualifiers
+
+The shared ANM handle and factory adapters now separate `<` from `::`.
+Without that space C++98 tokenizes `<:` as `[`, and MinGW rejects the
+expanded casts in ECL, front-end and photo code. The casts still name the
+same types and use the same VC7.1 linker aliases.
+
+All 167 affected strict units passed; both normal link orders retained all
+mapped sections. MinGW i686 emitted 15 of the 20 consumer objects, including
+RunEcl, PhotoCamera and FrontEndController. The other five now fail on
+Background's local lifetimes or Chain callback types, not the cast tokens.
+Evidence: `.analysis/anm-cast-cxx98/`.
+
+### SEM-608 — bind the D3D look-at inputs in C++98
+
+`GameWindow::InitD3DRendering @ 0x00420E20` and
+`Supervisor::ApplyGameplayViewport @ 0x00425910` now take the addresses of
+const references bound to their eye, target and up temporaries. Named local
+vectors enlarged Main's body by three bytes and moved the viewport stack
+homes. The shared const-reference form preserves the original inputs and
+order. Main's two default-rate paths still pass zero, the value used by the
+retail code and the pinned SDK's missing-in-MinGW token.
+
+All 51 affected exact units passed. The 25 renumbered private labels are in
+Main's scene-state dispatcher; their offsets, types and destinations did not
+change. Both normal link orders retained every mapped section. The Win32
+viewport client passed 96 owner/SDK cases, five stage-camera handoffs and 64
+projection/boundary cases. Both modified objects compile under MinGW i686.
+Evidence: `.analysis/d3d-look-at-cxx98/`.
+
+### SEM-609 — scope the stage draw and spell VM inputs
+
+`Background::RenderObjects @ 0x00402F60` now leaves the draw scope before
+advancing to the next instance, so neither skip jumps across an initializer.
+`stageObject` and `objectInstruction` name the two traversal cursors without
+moving their VC7.1 stack homes. The `instruction` spelling changed 20
+compared bytes. The existing opcode emission workspace is unchanged.
+
+`StartSpellBackground @ 0x00404A30` passes two zero-valued temporary origins
+through standard reference binding. The legacy mutable parameter is only read
+via `PhotoToScreen`; neither temporary escapes its call. Named locals, even in
+separate scopes, moved the input and return slots.
+
+All 20 Background exact units passed with three destination-checked private
+label updates. Both normal links retained code and data, the 52-case Background
+ANM client passed, and MinGW i686 emitted `Background.obj`. Evidence:
+`.analysis/background-cxx98/`.
+
+### SEM-610 — make the Chain calling convention and ANM results explicit
+
+The calc dispatcher at `0x00418CB4` loads the node's argument into ECX and
+reads EAX after the call; the teardown call at `0x00418986` also uses ECX.
+`Chain.hpp` now spells `__fastcall` on both callback types. Replay Manager,
+Result Screen and ScreenEffect declare the convention at their previously
+unqualified registration targets. Existing casts on those and other legacy
+callbacks still need an argument and result type audit.
+
+The ten ANM wrappers at `0x00444980..0x00444B00` leave EAX intact after calling
+`UpdateVms` or `DrawLayer`. Both callees return the Chain continue value, 1.
+The wrappers now forward that result and register without casts. Both builds
+use the same implementation in `AnmVmLifecycle.cpp` and registrations in
+`AnmManager.cpp`.
+
+All 646 strict units in the 76-source include closure passed. The ten wrapper
+symbols and registration references changed type; 19 private labels were
+rebound after checking their destinations. Both normal link orders retained
+every mapped section and all ten callback addresses. The 171-case Win32 shake
+client passed actual Chain dispatch and the layer-six result check. MinGW i686
+compiled the dispatcher and the previously rejected callers and emits the ECX
+argument/EAX result exchange. Evidence: `.analysis/chain-anm-result/`.
+
+### SEM-611 — name TH095 Chain registration priorities
+
+The 46 fixed insertions into the retail calc and draw lists now use TH095
+priority names. The remaining insertion, for ScreenEffect draw jobs,
+forwards its parameter. Both callers pass 29; only the PhotoStage arcade
+pulse creates a draw job. The ECL shake envelope creates a calc job at 2.
+The old unused TH08 priorities have been removed. Calc and draw remain
+separate domains, and the insertion methods still accept integers.
+
+The target `.text` call scan and the 47 relocation-backed registrations
+agree. The scoped domain guard rejects changed or missing named values.
+All 646 exact units in the header closure passed after verifying the
+destinations of 841 renumbered private labels. Both normal link orders
+retained code and data, and the 171-case shake client passed actual
+priority traversal. Evidence: `.analysis/chain-priorities/`.
+
+### SEM-612 — name the choices in each Result Screen menu
+
+`ResultScreen::Update @ 0x00426BF0` shares a cursor word across four menus,
+not a single action namespace. Pause row 0 resumes; the other menus use
+row 0 to restart. The death and photo results open the replay-slot list
+from rows 2 and 3 respectively. Only the photo result offers Next Scene,
+which its initializer disables on the last scene. The initializers and
+slot-list return paths use the corresponding defaults and counts. The
+cursor's replay-slot and Best Shot indices are unchanged. State 10 still
+shares the non-record exit handler without an established writer.
+
+All 23 ResultScreen units passed, including the main dispatcher and its
+owned switch tables. The 29 changed private labels kept their destinations.
+Both normal links retained code and data; retail and both links agreed on
+24 initializers, 48 non-record transitions and 13 other exit choices per
+image. MinGW i686 emitted the changed object. Evidence:
+`.analysis/result-menu-options/`.
+
+### SEM-613 — name the ScreenEffect shake choices
+
+Linear shake and envelope shake each reduce two primary RNG draws modulo
+three and publish X before Y. `ScreenShakeOffsetChoice` names the shared
+zero, unchanged and negated results without merging the draws or changing
+signed-zero behavior. The two magnitude calculations remain separate.
+
+All 14 ScreenEffect units passed with no relocation-ledger changes. Both
+normal link orders retained every mapped section, and the 171-case Win32
+shake client passed. The existing domain guard rejects a changed choice
+value. Evidence: `.analysis/screen-shake-choices/`.
+
+### SEM-614 — use stored ANM handles for manager operations
+
+Lookup, interrupt, deletion and position calls take `AnmVmIdStorage` by value
+on the real manager. The ECL, front-end and freshly created photo position
+aliases are gone. The position setter copies from a const vector, and sprite
+selection belongs to the stored handle with the other slot methods. Slot
+lookup can still clear a miss; manager lookup and the other operations do not.
+
+A stored zero sentinel preserves the manager comparison; a direct word test
+shrinks it from 90 to 71 bytes. VC7.1 adds copies for implicit derived-to-base
+argument conversion, so calls with constructed IDs explicitly bind the base.
+This also preserves AddVm's wrap check. No factory return ABI changed.
+
+All 508 strict units in the 60-source closure passed. Six definitions and 549
+references changed symbol spelling without changing their destinations; 284
+private labels were audited. Both normal links preserved every mapped
+section and matched retail on eight handle/operation vectors and an empty
+list. MinGW i686 compiled the selected callers and binds all five operations
+to the real owner. Evidence: `.analysis/anm-direct-get-vm/`.
+
+### SEM-615 — return stored handles directly from ANM factories
+
+`AddVm` and the three `AnmLoaded` factories return `AnmVmIdStorage` in both
+builds. Screen and world creation take const positions. The title, ECL, and
+photo callers use the real factories, removing three linker aliases. AddVm
+still inserts at the tail and skips ID zero on wrap. `UpdateCharge` retains
+its single alias for the caller-provided result slot at `EBP-4`: discarding
+or naming a normal result gives the same extent but moves the result and
+other locals under VC7.1. The slot was verified at the actual linked call.
+
+All 507 strict units in the 59-source closure passed, including the bounded
+Background recheck after removing the obsolete const cast. Four definitions
+and 162 references changed spelling without changing their destinations;
+284 private label identities changed. Both normal link orders preserved all
+mapped sections. Retail and both links agreed on all three factories, seven
+handle sequences, 384 charge cases and 20 draw/lookup cases. Six MinGW i686
+objects confirmed the canonical factory bindings; the focus-effect alias
+remains a MinGW linker boundary. Evidence: `.analysis/anm-factory-value/`.
+
+### SEM-616 — derive the DrawInner x87 operands from the vertex layout
+
+Clang 18's MASM parser rejects the nested field on an indexed array symbol.
+The existing `DrawInner` exception now uses the C++ vertex stride and X/Y
+offsets for its twelve memory operands. It still executes the same four
+rounds and eight stores; no other assembly or fallback changed. All 18
+strict units passed, and both normal links preserved every mapped section.
+Clang's i686 MSVC frontend compiled the real translation unit with the same
+instruction sequence. Evidence: `.analysis/anm-draw-masm-operands/` and
+`.analysis/modern-msvc-abi/`.
+
+### SEM-617 — separate release allocation from the debug registry
+
+`ZunMemory::Alloc` and `Free` are static CRT wrappers. File reads, MIDI,
+sound, Best Shot and ECL release paths no longer name an unused registry
+receiver or pass an invented debug tag. Direct `malloc`/`free` at those call
+sites removed live parameter homes under VC7.1; the static wrappers retain
+them without touching registry state. The registry destructor is unchanged.
+
+All 314 strict comparisons in the 37-source closure passed; only 329 audited
+private label spellings moved. Both normal links preserved all mapped
+sections. MIDI free-and-clear cases and the SFX/BGM traces agree with retail
+in both link orders. Evidence: `.analysis/direct-crt-allocation/`.
+
+### SEM-618 — make the Controller entry-point conventions explicit
+
+The seven public input procedures declare the retail `__fastcall` ABI in
+both the header and definitions. VC7.1 formerly supplied it through `/Gr`;
+Clang 18 emitted cdecl for the unannotated procedures even when given a
+fastcall default. This is an interface change, not a change to input mapping
+or to the compiler-sensitive layout dispatch.
+
+The three affected translation units passed all 57 strict comparisons with
+no ledger changes. Both VC7.1 links preserved every mapped section. The
+Clang 18 MSVC-ABI linked executable passed 1,312 retail input vectors, both
+DirectInput device indices and the ANM factory vectors. A separate Wine/Xvfb
+run observed a live retail-titled game window; it was not a gameplay run.
+Evidence: `.analysis/controller-explicit-fastcall/` and
+`.analysis/modern-msvc-abi/`.
+
+### Modern Win32 build and demo0
+
+`scripts/build-modern-win32.py` builds the experimental Clang 18 i686 game
+with LLD, MSVCR120 and MinGW's GUI startup. The pinned VC7.1 build and exact
+ledgers are unchanged. A fresh object set, link-only pass and single-source
+rebuild produced `build/modern-win32/th095.exe` with the same mapped sections
+as the independently exercised prototype.
+
+Under Wine/Xvfb the prototype released the archive replay after all 2,712
+indices of demo0. Score, XYZ, RNG seed, camera mode and charge, photo index,
+taken count and limit agree with retail at every index. The stage timers
+match or lead by one tick. Both games finish with 52,930 points and six
+photos. Build and fixture logs are in `.analysis/modern-msvc-abi/`; the
+process trace is `build/probes/modern-msvc-abi/demo0/trace.json`.
+
+### SEM-619 — name the ANM interpreter's completion result
+
+`AnmManager::ExecuteScript` names its two results and declares the retail
+fastcall convention. A null cursor is finished even if the disabled bit is
+set. A disabled script with a live cursor remains incomplete. END and
+DELETE clear visibility before finishing; STATIC finishes without clearing
+it. The VM and bullet owners use the result to release their own entries.
+
+All 507 strict units in the 59-source closure passed. The interpreter
+symbol and 44 call references changed spelling; 785 private labels were
+audited. Both VC7.1 links preserved every mapped section. After a scoped
+Clang relink, retail and all three builds agreed on nine script result and
+VM state vectors. The Clang and regular VC7.1 links also passed 384 photo
+charge and 20 draw/lookup cases against retail, including the focus alias's
+caller-supplied result slot. Evidence: `.analysis/anm-script-result/`.
+
+### SEM-620 — type the signed Chain lifetime callback
+
+The addition and deletion hooks share the real `int __fastcall(void *)`
+signature. Calc and draw insertion return the added hook's signed status
+without rolling back the insertion; unlink discards the deleted hook's
+return. Supervisor, AsciiManager and ScreenEffect register their lifetime
+hooks directly. Supervisor's FPS failure still releases surface zero and
+returns `-2` through insertion.
+
+The 77-source closure passed 648 strict comparisons. Five definitions and
+five references changed symbol spelling; 23 private labels were audited.
+Both VC7.1 links kept all mapped sections unchanged. Retail, both links
+and the scoped Clang rebuild agreed on signed insertion, deletion and the
+actual Supervisor clock-failure branch. Evidence: `.analysis/chain-lifetime-abi/`.
+
+### SEM-621 — type the remaining Chain calc and draw jobs
+
+Background, PhotoEffect, ReplayManager, ResultScreen, Supervisor and
+ScreenEffect now register `ChainCallbackResult __fastcall(void *)` functions
+without function-pointer casts. The callback converts only its receiver;
+forwarding, continue, removal and Supervisor exit statuses are unchanged.
+The named result also reaches the helpers that produce it. An extra receiver
+local shifted VC7.1's stack homes in the multi-use callbacks, so those sites
+cast at access instead.
+
+All 608 strict units in the 70-source closure passed. The 29 definitions,
+34 references and 38 destination-checked private labels preserve physical
+bindings, and both VC7.1 links retain every mapped section. The linked
+ScreenEffect fixture passed its 171 cases. Retail, both VC7.1 links and the
+Clang rebuild also agreed on 54 receiver/gating cases and three exit or
+removal paths. Evidence: `.analysis/chain-scheduled-abi/`.
+
+### SEM-622 — name the ECL locals and position-delta selectors
+
+The four operand resolvers now name the active context's eight integer and
+eight float locals and its four extra locals of each type. Both value readers
+can read both kinds; only the corresponding lvalue resolver can write them
+when the instruction mask permits it. The three read-only position-delta
+selectors read the displacement published by enemy update, not interpolation
+delta. `0x2752` stays numeric because the role of its stored word is unresolved.
+
+All 18 strict comparisons in the eight-source closure passed; only 421
+private label spellings changed. Both VC7.1 links retained all mapped
+sections. Retail, both links and the scoped Clang build agreed on 29
+selectors across both readers and both lvalue resolvers. The guard rejects
+changed bank values and restored numeric cases. Evidence:
+`.analysis/ecl-local-selectors/`.
+
+### SEM-623 — name the enemy animation direction cache
+
+Installing the six-script table sets the byte at enemy `+0x2C0A` to unset.
+`UpdateShotAndAnm` (`0x00413030`) derives the selected direction from
+horizontal velocity and the mirror flag. A change to idle picks the initial
+script if unset, the left-return script if previously left, and the
+right-return script otherwise. The last case also covers other byte values.
+The cache stays a byte; the enum names the values without conflating them
+with velocity or changing the `+0x4DFC` pointer's unresolved ownership.
+
+All 167 strict units in the 19-source closure passed, with 516
+destination-checked label renumberings and no other ledger changes. Both
+VC7.1 links retained all mapped sections. Retail, both links and Clang all
+passed 28 ECL script-install/bank cases and 106 direction cases, including
+both dead-zone boundaries, mirroring, and an unrecognized prior byte.
+Evidence: `.analysis/enemy-anm-direction/`.
+
+### SEM-624 — name the title menu choices
+
+`UpdateMainMenu` and `UpdateMainMenuSelection` use a six-choice title domain
+without changing the cursor that Scene Select also uses for mission groups.
+The title sends highlight interrupts to three layers per choice. Music Room
+is row 2 and Options row 3; their switch bodies stay in target order. Cancel
+selects Exit if another row is highlighted and exits if it is already selected.
+
+All four strict units in `FrontEndController.cpp` passed, including its
+switch tables and 245 relocations. Eighteen private labels were renumbered;
+both VC7.1 links and the scoped Clang relink retained all mapped sections.
+Retail, both VC7.1 links and Clang passed 67 cases for confirmation,
+cancellation, wrapping, the 30-tick gate, highlights and demo selection.
+Evidence: `.analysis/title-menu-choices/`.
+
+### Clang Win32 full attract-mode rotation
+
+Retail and the Clang image completed `demo0`, `demo1` and `demo2` in title
+order under Wine/Xvfb, returning from each playback. Across all 8,127 input
+indices, the ten sampled gameplay fields agreed exactly. Final scores were
+52,930, 46,530 and 282,950, with six, five and eight photos respectively.
+The title-menu relink retains the mapped sections of the tested Clang image.
+
+The stage clock started at the same index in demos 0 and 2, and five indices
+later in Clang's demo 1. After aligning the first stage tick, the two clocks
+stayed within one tick throughout playback. The independent startup fixture
+confirms the asymmetry: both clocks stop during loading, but replay advances
+while the front-end controller is still published and stage time does not.
+That fixture does not identify the exact release frame in the live traces.
+Evidence: `.analysis/modern-demo-rotation/` and
+`build/probes/modern-demo-rotation/{retail,modern}/trace.json`.
+
+### SEM-625 — name the Background stage timer slots
+
+Position, look-at and photo blend share the stage script's timer arrays.
+Slot 3's current timer supplies the periodic camera-motion phase, but the
+interpolation loop still visits all four entries. Photo blend publishes
+color and distances on the linear path; a nonzero path byte advances and
+expires its timer without updating those values.
+
+All 20 strict units in `Background.cpp` passed, including 5,229 bytes of
+interpreter code and tables. Only 28 destination-checked private labels
+changed. Both normal link orders and the Clang relink retained their mapped
+sections. Retail and all three linked images passed 13 cases spanning
+concurrent interpolation, Hermite values, blend routing, phase wrapping and
+the fourth slot's loop behavior. Evidence:
+`.analysis/background-interpolation-channels/`.
+
+### SEM-626 — name the retail sound indices
+
+The 47 `SoundIdx` values now name the retail table rows explicitly. Each
+row selects a wave, attenuation and request metadata; different rows can
+share a wave without being interchangeable. Entries without an established
+caller use the wave and variant names rather than a guessed action. The
+photo-card start cue (`0x0E`) and the common capture/transition cue (`0x0F`)
+replace the fixed casts in ECL and BulletManager. Script-supplied IDs are
+unchanged.
+
+All 599 strict units in the 68-source include closure passed. Twenty-seven
+private labels were renumbered with every destination retained. Both VC7.1
+links and the scoped Clang rebuild retained all mapped sections. Retail and
+all three links agreed on 37 wave names, all 47 queue indices, and six cases
+covering the photo-card start, transition and capture cues. The largest
+job under the tightened resource limits peaked at 182 MiB; no full cold
+replay or new attract-mode run was needed. Evidence:
+`.analysis/sound-id-table/`.
+
+### SEM-627 — name the ECL shot operand flags
+
+`DispatchShotInstruction` (`0x00412670`) now names each of the eight
+resolve bits. Type and color share the first dword but resolve
+independently. Counts, speeds, angle and angle step follow in wire order;
+the transform flags are always literal. The dispatcher assigns the position
+to its existing `Float3` field directly.
+
+The dispatcher matched all 756 bytes and 15 relocations without ledger
+changes. The two VC7.1 links and the Clang relink retained all mapped
+sections. Retail and all three links passed 99 operand-mask and aim-mode
+cases plus three shot-distance boundaries. Evidence:
+`.analysis/ecl-shot-operand-flags/`.
+
+### SEM-628 — name the aim, photo and menu input actions
+
+Bit 0 aims and slows the player; bit 1 requests a photo. The live keyboard
+pollers use X and Z respectively, and Shift adds the modifier bit to aim.
+The joystick reads the aim and photo bindings at offsets 0 and 2. Stored
+keyboard defaults retain their original values and are not used for polling.
+Menus share Enter/Photo to confirm and Menu/Aim to go back; the result
+screen's Menu-only branches remain distinct. The camera counts updates
+with aim released, not updates with focus held.
+
+All 648 strict comparisons in the 77-source closure passed without ledger
+changes. Both VC7.1 links and Clang retained all mapped sections. Retail and
+the three links agreed on 1,312 input vectors, both joystick indices, 384
+charge and 20 draw/lookup cases, 67 title cases, the binding defaults, 36
+Options remaps and four commit buttons. The largest job peaked at 183 MiB
+under the 20% one-core quota. Evidence: `.analysis/input-action-names/`.
+
+### SEM-629 — name the Options joystick binding rows
+
+The Options rows now name the Photo, Aim and Menu bindings rather than
+their byte offsets. The Controller's DirectInput return slot uses the Aim
+name as well. Its initializer explains why the saved Z/X defaults differ
+from live keyboard polling. Neither the values nor the serialization
+changed.
+
+All nine Controller and Options units passed, with no ledger changes.
+Both VC7.1 links and the Clang relink retained all mapped sections. Retail
+and the three links agreed on the binding defaults, 36 remap cases and four
+commit buttons. Evidence: `.analysis/options-binding-rows/`.
+
+### SEM-630 — distinguish BGM notification events from queued messages
+
+The BGM worker waits on one notification event. `WAIT_OBJECT_0` handles
+playback progress; `WAIT_OBJECT_0 + 1` drains the message queue. The
+worker's exit and unhandled wait paths are unchanged.
+
+All 27 SoundPlayer units passed (9,720 bytes and 277 relocations). One
+compiler-local label changed spelling, not destination. Both VC7.1 links
+and the Clang relink retained their mapped sections. Retail and all three
+links agreed on six event, message and exit cases. Evidence:
+`.analysis/bgm-notification-waits/`.
+
+### SEM-631 — separate ANM v4 entries from the texture-matrix cache
+
+`AnmFileEntryV4` is the 64-byte file record shared by the preloader and
+scene texture upload, not a runtime texture entry. The offsets remain
+entry-relative; postload steps one entry at a time using cumulative script
+and sprite bases. `Draw3D` (`0x00440C10`) caches a `const AnmLoadedSprite *`
+at `+0x176C` independently of the bound D3D texture. The original double
+X-scroll test is unchanged: Y alone does not invalidate the matrix.
+
+All 507 units in the 59-source closure passed (293,193 bytes and 9,643
+relocations). The two loader symbol names and their two caller labels
+changed, as did 785 private labels; all destinations stayed fixed. Both
+VC7.1 links and the Clang relink retained all mapped sections. Retail and
+the three links agreed on eight sprite-cache cases, six v4 cursor cases,
+144 texture-upload cases and ten alpha/clear cases. Evidence:
+`.analysis/anm-sprite-transform-cache/`.
+
+### SEM-632 — name Background stage-object draw and update gates
+
+`LoadStageDataInner` (`0x00402C80`) enables VM updates; `UpdateStageObjectVms`
+(`0x00402E90`) clears that bit once no script cursor remains. Both walk
+all nonnegative commands, while `RenderObjects` (`0x00402F60`) draws only
+opcode 0. Drawing marks the object after culling, even if no command submits
+a VM. ANM selectors 4 and above receive stage position and size overrides;
+only direct-3D enables fog. The command and flag fields retain their wire
+widths and a negative opcode still ends the stream.
+
+All 20 Background units passed (10,485 bytes, 327 relocations, 28 private
+label changes). Both VC7.1 links and Clang retained all mapped sections.
+Retail and the three links agreed on 60 draw/update, opcode, cull and mode
+boundary cases. Evidence: `.analysis/background-object-protocol/`.
+
+### SEM-633 — name Supervisor's critical-section slots
+
+The seven Win32 locks and their byte counters stay on Supervisor. Slots 0,
+2, 3, 4, 5 and 6 serve Chain, files, error logging, front-end data,
+frame/scene coordination and the resource worker respectively. Slot 1 is
+initialized and deleted but has no established dedicated consumer. The
+normal-only ANM postload guard uses the worker lock without touching its
+counter. Lock, callback and counter ordering are unchanged.
+
+All 109 units in the 12-source closure passed (54,495 bytes, 2,595
+relocations, 40 private label changes). Both VC7.1 links and Clang retained
+all mapped sections. Retail and the three links agreed on the six lock
+selections, worker counter updates, all seven init/teardown calls and four
+scene startup branches. The FPS guard rejects a changed slot value or
+consumer. Evidence: `.analysis/supervisor-lock-slots/`.
+
+### SEM-634 — name the Supervisor scene bootstrap
+
+`RegisterChain` publishes active scene 0 and request −1 to force the first
+scene update. `UpdateSceneState` (`0x00425EF0`) creates the title controller
+before committing the front-end state. Creation failure exits without
+committing. The two bootstrap values are private to Main, not public scene
+destinations. Main now defines the same Shift-JIS window title without the
+unused `DIFFBUILD` guard; both `CreateGameWindow` call paths retain it.
+
+All 48 Main units passed (17,081 bytes, 1,189 relocations, 25 private label
+changes). Both VC7.1 links and Clang retained all mapped sections and the
+retail title bytes. Retail and the three links agreed on six startup
+cases, including the actual −1 request on success and failure. Evidence:
+`.analysis/supervisor-scene-bootstrap/`.
+
+### SEM-635 — remove unused inherited math branches
+
+`ZunMath.hpp` no longer carries the uncalled `FromRotatedVec2` body, the
+unused `sincos` macro or the unimplemented `VectorAngle` declaration.
+The Clang build no longer needs the `TH08_MODERN_PORT` define. The live
+polar helper in `AnmManager.cpp` is unchanged.
+
+The native C++98 math probe passed under Clang UBSan. All 615 exact units
+in the 72-source closure passed (324,230 bytes, 10,599 relocations, 832
+private label changes). Both VC7.1 link orders and Clang retained all
+mapped sections. Evidence: `.analysis/math-legacy-cleanup/`.
+
+### SEM-636 — type the two ECL relative branch destinations
+
+Jump and countdown commands carry a literal time and signed byte offset
+at `+0x0C/+0x10` in `RunEcl` (`0x00408E70`). Comparison commands carry
+that same pair after their two resolved operands, at `+0x14/+0x18` in
+`CompareOperands` (`0x00411A00`). Neither destination pair uses operand
+resolution. The countdown's counter lvalue remains independently gated;
+a failed comparison does not write the timer.
+
+Both consumers now use the fixed-width branch payload. All 11 exact units
+in the two affected objects passed (31,961 bytes, 757 relocations, 179
+private label changes). Both VC7.1 links and Clang retained all mapped
+sections. Retail and the three links agreed on 356 branch cases, including
+negative destinations, independent operand masks and unordered float
+comparisons. Evidence: `.analysis/ecl-branch-wire/`.
+
+### SEM-637 — type rebased ECL subroutine entries
+
+`PhotoEclManager::Load` (`0x00408CE0`) still rebases the 32-bit file words
+in place. The manager's borrowed table now holds `EclRawInstruction *`
+entries, so `InitializeContext` (`0x00408DE0`) reads the instruction directly.
+There is no new allocation, second base addition or change to the serialized
+table. Negative IDs still leave the context untouched.
+
+All 38 units in the eight-source closure passed (47,156 bytes, 1,299
+relocations, 17 private label changes). Both VC7.1 links and Clang retained
+all mapped sections. Retail and the three links agreed on six load/rebase
+and nine context-entry cases, including rejected versions and negative
+counts. Evidence: `.analysis/ecl-subroutine-table/`.
+
+### SEM-638 — name the text buffer's startup RNG samples
+
+`CreateTextBuffer` (`0x0041C780`) fills the first 256 bytes of the text
+buffer from the shared RNG, then creates four fonts. The draws occur even
+if the DIB allocation fails, and each byte is the generated word shifted
+right by nine. The field now names those samples; no later rendering use
+has been found.
+
+All 63 strict units in the three-source closure passed (21,396 bytes,
+1,288 relocations) with no ledger changes. Both VC7.1 links and Clang
+retained all mapped sections. Sixteen cases per image compared the actual
+RNG advance, all 256 samples, the neighboring fields and font publication.
+Evidence: `.analysis/text-random-storage/`.
+
+### SEM-639 — name the camera clock and viewfinder VM slots
+
+The camera's age timer at `+0xB9C` starts at initialization, advances with
+camera updates, and survives mode changes. The charge UI uses its 60-tick
+threshold; the focused effect also uses its even-tick edge. The handle
+slots now name the tracking frame, its companion, the four corners, the
+center and two charge markers. The visibility sweep still includes the two
+slots with no known publisher and excludes both charge markers. The four
+embedded charge glyphs use a separate slot domain.
+
+All 282 strict units in the 22-source closure passed (159,333 bytes, 4,715
+relocations, 528 private label changes). Both VC7.1 links and Clang retained
+all mapped sections. Retail and the three links agreed on 28 cases covering
+capture entry, corner order and scaling, the age threshold, marker swaps
+and the displayed digits. The layout guard rejects changed array counts.
+Evidence: `.analysis/photo-camera-age/`.
+
+### SEM-640 — type the recorded replay scene and configuration
+
+`ReplayManager::Initialize` (`0x004342A0`) records the scene's score-entry
+index separately from its signed group and scene index. Playback selects
+by group/index, and the browser and save labels use those same fields.
+The 0xC8-byte snapshot now uses plain `GameConfiguration`, not the active
+task's construction adapter. Both directions still copy the complete wire
+image at replay `+0x18`; the decompressed header remains `0xF8` bytes.
+
+All 129 units in the 15-source closure passed (95,733 bytes, 4,040
+relocations, 78 private label changes). Both VC7.1 links and Clang
+retained all mapped sections. Native Clang checked the wire layout and
+trivial copyability. Retail and the three links agreed on ten record,
+playback, load-only and failure cases. Evidence:
+`.analysis/replay-configuration-wire/`.
+
+### SEM-641 — separate ANM instruction records from runtime VMs
+
+`AnmWireFormat.hpp` now owns the signed opcode/time halfwords, unsigned
+record size and operand mask, and the argument lanes starting at +8. The
+interpreter still steps by the record's serialized size. Opcode 82 writes
+bit 27 from a literal byte; `PhotoBulletManager::DrawBucket` uses it to
+rotate with the bullet angle. Opcode 85 writes bit 28 from a literal byte;
+`UpdateVms` and `DrawLayer` use it to bypass PhotoGame suppression. Opcode 74
+still has a storage-based name because no independent reader is known.
+
+All 507 affected units passed (59 sources, 293,193 compared bytes, 9,643
+relocations, 785 destination-checked label changes). Both VC7.1 links and
+Clang retained their mapped sections. The standalone wire header passed
+native Clang C++98 and the two changed Win32 fixtures compiled with VC7.1.
+On retail and all three links, 72 literal flag/stride cases and 288 variable
+resolution cases covered the selector domain, adjacent fallbacks, operand
+masks, and separate RNG streams. Evidence: `.analysis/anm-instruction-wire/`.
+
+### Clang Win32 loose replay through results
+
+The SEM-641 Clang link played the retail-created scene 1-1 `th95_01.rpy`
+through the actual Replay Browser under Wine. It loaded the same tape, scene,
+seed and lengths as retail, sampled all 3,179 input indices, reached result
+state 7 with one photo, zero points and cursor 1, then returned to the browser.
+The earlier two runs stopped at their host deadlines before the result.
+
+The strict trace comparison matched 24 of 26 gameplay/input fields. The
+tracking goal X/Y coordinates (`PhotoCameraState +0x004`) differed first at indices 540/550 and by at most
+`1.1444092e-5` / `3.0517578e-5` world units. The stage clock started at index
+35 in retail and 33 in Clang; after aligning starts, the difference was at
+most two ticks. The strict comparator therefore still rejects bitwise camera
+parity. The run does not test creating or saving a tape in Clang. Evidence:
+`.analysis/modern-loose-replay/long.log` and `long-compare.log`.
+
+The follow-up localized the residual upstream of camera smoothing. At input
+204 the two games published different interpolation X deltas for the first
+photo target (`95.6636962890625` versus `95.66370391845703`), with the same
+origin, duration and easing. Both actual timed ECL polar helpers reproduce
+those exact values with the same literal angle, speed and duration under
+all three tested x87 precision settings. The exact live instruction was
+not sampled. VC7.1 keeps the intrinsic trig result through multiplication;
+Clang spills float intermediates. Both paths resolve indirect speed and
+duration operands in the same order. An explicit double expression lost
+six target bytes, while a forced-inline float wrapper still spilled in
+Clang. The shared expression stays unchanged. Evidence:
+`.analysis/photo-tracking-precision/`.
+
+### SEM-642 — document the two-record child bullet transform in code
+
+ECL opcode 101 writes ordinary 24-byte transform slots. The child-spawn
+handler at `0x004062B0` reads one such record's packed word as an 8-bit
+start index, color and type, a 7-bit aim mode, and a parent-despawn flag.
+The next record supplies the remaining arguments without checking its kind.
+The handler copies the full transform program and spawns the child pattern
+before testing the despawn flag. The flag takes the common index advance
+without interpreting the third record in that call. The aim-mode field can
+carry more values than the nine named aim behaviors.
+
+The named masks and shifts preserve all 35 BulletManager units (14,824 bytes,
+268 relocations, eight destination-checked label changes). Renaming the
+`fadeParent` local moved its VC7.1 stack home and grew the extent by six
+bytes; the original spelling remains. Both normal links and Clang retained
+all mapped sections. Retail and all three builds passed 41 writer/consumer
+cases, including resolved and literal ECL inputs, a pair at the end of the
+program, and independent eligibility, activity and parent-despawn gates.
+Evidence: `.analysis/bullet-child-pattern/`.
+
+### Authored signature audit
+
+Joined all authored rows in `config/functions.csv` to their canonical unit
+symbols by name and target address. `llvm-undname-18` checked qualified
+names, calling conventions, parameter and return types after normalizing
+source/SDK aliases, and trailing method qualifiers. `WinMain` was checked
+against its source declaration and `_WinMain@16` in the current VC7.1 link.
+Every authored binding was present in that link's map.
+
+Sixteen rows needed signature-only corrections: eight missing parameter
+separators, seven stale integral/enum return spellings (including
+`ResolveShortcut`), and two fictitious constructor/destructor return types.
+The rescan found no normalized differences. No executable input, symbol,
+extent or coverage changed. Evidence: `.analysis/th08-readability-audit/`.
+
+### SEM-643 — audit the complete ECL selector domain and its write subsets
+
+The four target resolvers in `0x0040FAE0..0x00410DB0` do not expose one
+interchangeable set: the integer read recognizes 79 selectors, the float
+read 84, and the writable subsets contain 24 integers and 39 floats.
+The two holes at `0x2728/0x2729` remain literal. `0x2752` is an unnamed
+read from enemy `+0x2C50`, not a destination. Enemy XYZ reads world
+position, but its float lvalue selects local position. A missing mask or
+unsupported lvalue leaves the address at the inline operand.
+
+All four linked images agreed on the whole range and both adjacent values
+(88 selectors, including four mask states per lvalue). The fixture checks
+RNG stream advance and verifies the receivers and arguments at the angle
+call and modern sqrt boundary. The existing guard now checks the named
+selector values and each dispatch subset. Its obsolete emission-adapter
+test was replaced; three negative controls rejected a filled hole,
+a dropped read and a write for a read-only selector. No game source or
+executable input changed. Evidence: `.analysis/ecl-local-selectors/domain.py`.
+
+### SEM-644 — expose the enemy timeline wire records
+
+`PhotoEnemyTimelineFormat.hpp` now owns the eight-byte instruction header
+and opcode-specific arguments. The runtime timeline borrows its cursor.
+`Run @ 0x004163F0` dispatches only at the scheduled frame: overdue records
+and unhandled opcodes advance by the recorded byte size, a future frame
+pauses at the cursor, and a negative frame ends the stream. An active-enemy
+wait keeps the cursor and cancels the common timer advance. The unobserved
+header byte and two extended spawn parameters retain neutral names.
+
+All 22 affected units passed (8,215 bytes, 165 relocations, 17 checked
+private labels). Native Clang accepted the standalone header in strict
+C++98. Both VC7.1 links and Clang retained mapped sections. Retail and all
+three builds passed 23 cases covering opcodes 0–15 and outside values,
+serialized stride, spawn arguments, RNG advance, time and wait branches.
+Evidence: `.analysis/enemy-timeline-wire/`.
+
+### Native i386 archive path probe
+
+The cached i386 container linked the unchanged TH095 PBG loader, file
+reader, checksum, decrypt and decompression code as ELF32 against TH08's
+Linux file APIs. A module-relative name initially crashed in
+`CPbgFile::GetFullFilePath`: the borrowed compatibility binding returned a
+POSIX executable path where the Win32 consumer expects backslashes.
+A probe-only module-path/CreateFile binding now makes both module-relative
+and drive-style paths load `player.sht` and `demo0.rpy`–`demo2.rpy`, with
+the same lengths and hashes as the existing colon-path control. The replay
+headers and output-buffer boundaries also agreed. No game source changed.
+The binding and 256 MiB-capped reproducer are in
+`.analysis/native-i386-compat/`.
+
+### SEM-645 — name all thirteen ANM resource slots
+
+`AnmResourceSlot.hpp` names the complete process-wide preload namespace.
+The retail acquire calls use 0–12. Slot 2 uses synchronous `LoadAnm`; the
+stage and enemy slots use scene-supplied paths. The bullet and photo-effect
+owners share slot 6. The photo and result capture publishers select slots 9
+and 10 separately from the texture entry inside each resource. Acquisition,
+release and capture use the same slot names without changing the integer ABI.
+
+All 273 affected units passed (14 sources, 116,785 compared bytes, 4,012
+relocations, 144 destination-checked private labels). Both VC7.1 links and
+Clang retained mapped sections. Each of the four images passed thirteen
+cached acquisitions, three invalid releases and four service cases covering
+release priority, postload failure and normal-only locking. The slot guard
+rejects unnamed fixed selections and a changed domain. Evidence:
+`.analysis/anm-resource-slots/`.
+
+### Native i386 input and worker probes
+
+Clang 18 in the cached i386 tool environment compiles the unchanged
+Controller, replay input, Supervisor lifecycle and normal worker bodies.
+The native ELF32 test drives the real `GetInput` with Win32 and DirectInput
+snapshots, tests both controller indices, and verifies repeats, releases
+and replay history. The fixtures supply keyboard/device state; they do not
+claim SDL event parity.
+
+A scoped pthread CRT bridge preserves the typed i386 fastcall worker and
+stdcall entry types. The real worker passed start and argument transport,
+finite timeout, exit, join, repeated Stop and null-start cases. The bridge
+is not an implementation of the rest of the Win32 handle or screenshot
+thread APIs. `.analysis/native-i386-compat/` retains the probe and logs.
+
+### SEM-646 — distinguish photo ANM scripts from sprite indices
+
+`PhotoAnmScript.hpp` names the `photo.anm` indices used by the camera
+and score display. `PhotoCameraState::Initialize` (`0x004307D0`) creates
+tracking scripts `0x16/0x17` and initializes four charge glyphs with
+script `0x24`, then explicitly selects the sprites for `100` and its
+suffix. `BeginCapture` creates `0x18`–`0x1C` in corner/center order.
+Camera update chooses the full/below-full markers `0x1F/0x20` and the
+accepted/rejected cues `0x21/0x22`. `PhotoStageSlot::Build` and its display
+helper use `0x1E` for capture-score digits and `0x23` for the breakdown;
+they select the decimal digits and point separately. `PhotoStage::Update`
+selects the captured image script at twice the capture slot. These names
+do not describe the neighboring effect ANM or the whole sprite bank.
+
+All 39 affected units in PhotoCamera, PhotoGame and PhotoStage matched
+(37,337 bytes, 1,172 relocations, 38 destination-checked private labels).
+Both VC7.1 links and Clang retained their mapped sections. The standalone
+header passed C++98; each of the four images passed 41 camera cases and
+125 score-display cases. Evidence: `.analysis/photo-anm-scripts/`.
+
+### Clang Win32 fresh replay recording and save
+
+Under Wine/Xvfb, the Clang game recorded scene 0-0 with seed 47205,
+finished with one photo and zero points, and saved a new numbered replay
+through the result menu. Retail and Clang each loaded the same 2,801-byte
+tape through Replay Browser, played all 3,172 input indices, and returned
+to the browser. The saved result and both playback results agreed.
+
+The cross-image trace matched 25 of 26 sampled fields bitwise. The tracking
+goal's X coordinate first differed at index 1696, differed at 67 indices, and drifted by up to
+`5.7220459e-6` world units; the strict comparator still rejects the trace.
+The stage clock started at indices 33 and 34 and differed by at most one
+tick after aligning its start. The first retail sampler missed index 637;
+the complete resample and Clang playback both exited successfully. The
+record/play scripts and logs are in `.analysis/modern-fresh-replay/`, and
+the tape and traces are in `build/probes/modern-fresh-replay/`. Jobs ran
+serially under the 20% CPU cap; peak memory rounded to 257 MiB.
+
+### Win32 screenshot worker under the Clang CRT
+
+Retail and Clang each took two successive Home-key screenshots from the
+32-bit title screen under Wine/Xvfb. Both workers wrote complete 640×480
+24-bit BMPs (921,654 bytes each), cleared the Supervisor token and allowed
+the next capture. This covers the Win32 worker that uses `_beginthread`,
+not the replay worker's typed `_beginthreadex` bridge. `ScreenshotThread @
+0x00424980` saves ECX without reading it and returns with plain `ret`;
+the actual CRT call passes `NULL`. The historical fastcall-to-cdecl cast
+still needs a typed adapter for a native backend. Reproducer and logs:
+`.analysis/screenshot-crt-oracle/`.
+
+### SEM-647 — name the captured enemy update phases
+
+`CountPhotoTargets @ 0x004168D0` at `0x00416CFD` is the direct publisher
+of phase 1 in `PhotoEnemy +0x2BF4` bits 8–9. An eligible overlapping enemy
+with a negative capture subroutine enters this phase; a nonnegative
+subroutine instead initializes its ECL context and leaves phase 0.
+Both branches publish the same five charge items. The capture scan rejects
+any already nonzero phase.
+
+`OnUpdate @ 0x00415970` uses phase 0 for ordinary update logic. On phase 1
+it increments to 2 and skips ECL and movement; it still counts the enemy,
+ticks both timers and enqueues it unless hidden. Values 2 and 3 deactivate
+before enqueue or timer work. No transition to 3 was established. Producer
+and consumer now use `PhotoEnemyUpdatePhase.hpp` without changing the
+unsigned two-bit storage or introducing a profile split.
+
+All 23 affected units passed (9,489 bytes, 182 relocations and 17
+destination-checked private labels). Both VC7.1 links and Clang kept their
+mapped sections; the header passed strict C++98. Each image passed 16 state,
+active and hidden combinations, a three-slot ordering case and 33 capture
+cases including edge contact, ECL restart and repeat rejection. Evidence:
+`.analysis/enemy-lifecycle-state/`.
+
+### The live ECL 67 precision boundary
+
+Before replay index 204 the boss's ECL cursor points to subroutine 3,
+script time 72, opcode 67 (`MOVE_WITH_BOUNDARY_BIASED_ANGLE`). The
+24-byte instruction at file offset `0x2F0` has no indirect operands:
+its duration is 60, easing is quadratic out and speed is `1.7f`. After
+index 204 the cursor has advanced by exactly 24 bytes and the movement
+delta is already different. This selects the boundary-aware angle path
+through `StartTimedPolarDisplacement`, not `ConfigurePolarMotion`.
+
+The main thread's x87 control word was `0x007F` in six read-only register
+snapshots on each image, including immediately before and after publication.
+Private Clang recompiles of `EclHelpers.cpp` and `EclDependencies.cpp`
+with `-ffp-eval-method=double` widen the caller spills, but not the
+float return boundary in the linked `cosf`/`sinf` wrappers. The variant
+matches the retail literal vector at 53- and 64-bit x87 precision in the
+isolated fixture; at the live 24-bit setting it retains the original
+Clang delta. The two live traces covered all indices 0–560 and still
+first differed in tracking-goal X at 540. No production flags or source changed.
+Hardware execution breakpoints at the return from each cosine call then
+confirmed the same angle (`0x3EB56AAA`) and operand record at index 204.
+Retail ST0 still held significand `0xF018DCC3E096B000`, while Clang held
+`0xF018DD0000000000` at the same exponent, already rounded to binary32.
+Rounding each subsequent multiply at x87 precision 24 recovers the
+respective live X deltas exactly. The breakpoint sample does not supply a
+full replay trace. Scripts and captures are in `.analysis/clang-eval-method/`.
+
+### SEM-648 — name the shared enemy photo target filter bit
+
+The manager's capture scan and the camera's scoring scan both reject
+Enemy `+0x2BF4` bit 5 independently of bit 4 (`hiddenFromDrawGroups`) and
+`showPhotoMarker` in the next word. They now read the same unsigned
+one-bit field, `excludedFromPhotoTargetChecks`, from the compact enemy.
+This names the observed consumers, not an unobserved setter or draw role.
+The manager still checks overlap against the active pool; the camera
+requires full containment and scans its separate eight target pointers.
+
+All 167 affected units in 19 sources passed (104,943 compared bytes,
+2,994 relocations, no ledger change). Both VC7.1 link orders and Clang
+retained their mapped sections. The four images passed 140 camera cases
+and the manager's 33 publisher/exclusion cases, including isolated bit
+5, neighboring bits, and marker gating. Evidence: `.analysis/photo-target-filter/`.
+
+### Native i386 translation-unit census
+
+Clang 18 with the cached i386 sysroot and read-only TH08 compatibility
+headers accepted 76 of the 88 production translation units in a syntax
+pass. The failures clustered at the D3DX surface/vector APIs and constants,
+Win32 CRT startup and input declarations, the explicit MASM operand width,
+and the GDI V4 bitmap header. The scan also caught a missing direct C
+library include in `zwave.cpp`. It did not attempt whole-product linkage.
+
+`zwave.cpp` now includes the `rand` declaration from `<stdlib.h>`;
+`SupervisorViewport.cpp` uses `ZUN_PI` instead of an SDK macro for its
+π/6 initialization and fixed π/10 projection. Both TUs now pass the same
+native syntax check. VC7.1 matched all 25 affected authored units (6,995
+bytes and 149 relocations). The uncredited DSUtil `CSound::GetFreeBuffer`
+retained all 180 bytes and the `_rand` destination in both profiles. Both
+normal link orders and Clang retained their mapped sections. Logs:
+`.analysis/native-i386-compat/whole-syntax.log` and
+`.analysis/native-compiler-dependencies/`.
+
+A follow-up built all 88 TH095 objects as ELF32 with probe-only API
+headers and the existing MASM operand-width option. The native headers
+must retain `__fastcall`: the borrowed TH08 macro erases it, which makes
+the Supervisor callback no longer match `WorkerCallback` on i386. With
+the restored convention, the actual worker compiles without a cast.
+
+Linking the objects against the borrowed Linux backend leaves six unresolved
+symbols: `D3DXLoadSurfaceFromMemory`, `D3DXVec4Transform`, `c_dfDIJoystick2`,
+`_beginthread`, `_beginthreadex`, and the `CreateVmAtWorldInto` MSVC alias.
+The probe supplied declarations, not dummy implementations. No native
+executable ran. The follow-up and linker log are in
+`.analysis/native-i386-compat/whole-link.log` and
+`build/probes/native-i386-compat/whole-link/link.log`.
+
+### Scratch native i386 title and archive demo
+
+A private ELF32 link now fills those dependencies and runs the game under
+Xvfb. It uses the borrowed TH08 Linux backend, a CRT thread bridge, the
+backend's joystick-format token and the archive path translation. Two
+scratch TUs replace the MSVC result-slot alias with the regular ANM
+factory assignment and route the screenshot through a typed CRT entry.
+Neither adaptation changes the production sources.
+
+For the D3DX additions, the pinned Win32 SDK and the native fixture agree
+on all 36 upload cases and two in-place Vec4 transforms. `NONE` copies
+without scaling and clears the uncovered destination footprint; `POINT`
+selects by the integer source-to-destination ratio. The triangle taps
+integrate over the destination footprint and wrap at source-rectangle
+edges. The native probe uses integer tap areas to preserve half-way
+rounding. Tests cover padded pitches, offset rectangles, alpha and
+packed formats; the sampled `W=0` and `W=1` cases keep DrawMode7's fourth
+input distinct from a synthesized homogeneous coordinate.
+
+The first startup timed out in the stock 600-frame refresh check while
+the borrowed backend was copying the GL backbuffer. The game's windowed
+no-vsync setting bypassed that benchmark without a code change. With music
+and effects disabled, the title entered archive `demo0.rpy` on its own,
+played all 2,712 input indices and returned to the title. Against the
+retail trace, nine of ten sampled gameplay fields matched bitwise; charge
+first differed at index 119 and differed by at most `8.65e-7`. The stage
+clock started at index 29 on both and stayed within one tick. Both ended at
+52,930 points and six photos. The replay container peaked at about 100 MiB.
+This preview has not been tested for recording, audio, or the other demos.
+Reproducers: `.analysis/native-i386-compat/`; images and traces:
+`build/probes/native-i386-compat/{upload,whole-link}/`.
+
+### SEM-649 — distinguish numbered and unnumbered captures
+
+`CalculatePhotoScore @ 0x00433140` sets camera `+0xBB4` bit 0 when the
+camera's scoring-target scan finds a target. This is narrower than
+capturing ordinary enemies, bullets, or lasers. `TakePhoto @ 0x00432D10`
+uses it to select and advance the numbered slot; the result cue and
+item charge also read it. `CancelCapture @ 0x00433000` uses the unnumbered
+slot and clears the bit without advancing the index.
+
+`PhotoStageLayout.hpp` names slot 10 and the eleven-slot allocation.
+`SavePhoto @ 0x0042C450` passes no entry position for slot 10; the update
+omits its numbered-entry interrupts and stores its pixels immediately when
+promoting it to a best-shot record. The draw and best-shot scans still
+include it. This does not change the record's independent `-1` photo index.
+
+All 282 affected units in 22 sources passed (159,333 compared bytes,
+4,715 relocations and 261 destination-checked private labels). Both
+VC7.1 links and Clang kept their mapped sections. The four images passed
+55 save, shutter, cancellation and best-shot cases each. The existing
+camera guard checks the new field name. Rebuilding the same native
+consumer set produced a byte-identical scratch ELF32 image, so the
+archive demo was not repeated. Evidence: `.analysis/photo-capture-slots/`.
+
+### SEM-650 — Name the capture ticks and blank image branch
+
+`PhotoStage::SavePhoto @ 0x0042C450` starts the capture counter at zero.
+`PhotoStage::Update @ 0x0042AD60` publishes `firstCaptureFrame` at the
+end of that update. At tick 1 it prepares the bordered texture and
+positions the capture VM. Nonpositive requested width chooses the 64×48
+placeholder, so bit 1 is `blankCapture`, not a pending-texture flag.
+If the ANM copy request is already busy, a positive-width capture still
+follows the ordinary branch. Tick 2 skips scoring and clearing effects
+for a blank image; ticks 10 and 35 skip numbered entry work for blank or
+unnumbered captures. Tick 35 ends the capture in every case.
+
+The 12 affected translation units passed 143 strict units (106,901
+compared bytes, 3,335 relocations, no ledger changes). Both VC7.1 link
+orders kept their mapped non-resource sections. Five clipping/border
+cases and 12 phase sequences each passed on retail, both rebuilt link
+orders, and Clang Win32. The native probe relink was byte-identical, so
+there was no need to replay its archive demo. Exact replay peaked at
+124,391,424 bytes under the shared CPU and memory caps. Evidence:
+`.analysis/photo-capture-timing/`.
+
+### Scratch native i386 recording and retail playback
+
+The scratch ELF32 build recorded scene 0-0 with seed 53206 and saved a
+new `th95_01.rpy` (2,815 bytes, SHA-256
+`0effdb3ffd359ff5b9efcbe6f0201c05bd0e1a975d0b3660095c05a4719035a4`).
+The record result was state 3, one photo and zero points. Native and
+retail both loaded that exact tape through the Replay Browser, sampled
+all 3,174 input indices, reached result state 7 with the same photo
+count and score, and returned to the browser. In the probe, X11 key
+injection drove the ordinary title, gameplay and result input paths.
+
+Replay metadata and 24 of 26 gameplay fields matched bitwise. The
+remaining fields were tracking-goal X (first difference at 761; maximum
+0.00000572 world units) and Y (first at 1093; maximum 0.00003052).
+The stage clock started at index 34 in retail and 35 in native, with at
+most one tick of drift after alignment. Audio was disabled. Native
+recording and playback each peaked under 97 MB in the capped container.
+Evidence: `.analysis/native-i386-compat/record-cross-play.log` and
+`build/probes/native-i386-compat/{record,record-native-play,record-retail-play}/`.
+
+### SEM-651 — Read movement control from the enemy owner
+
+`PhotoEnemy::UpdateMovement @ 0x00412970` now reads the same typed mode,
+easing, and mirror fields that ECL writes. The target extracts bits
+10–11, 12–14, and 16 of the compact enemy's `+0x2BF4` word. Easing 0
+and 7 both leave progress unchanged after its lower clamp. This is not
+the full-width `EnemyEclInterpolationSlot` selector; its overlapping
+curve values do not make the storage domains interchangeable. Movement
+expiry clears only the two mode bits. Interpolated expiry also snaps
+to the endpoint and clears velocity, even if the in-progress X velocity
+was mirrored.
+
+The single affected unit passed its whole 1,719-byte comparison, including
+the switch table and all 28 relocations. Both VC7.1 link orders retained
+their mapped non-resource sections. Retail, both rebuilt links, and Clang
+passed 108 cases each across movement dispatch, easing including 7, X
+mirror, expiry and fractional game speed. The native probe relink was
+byte-identical, so its playback evidence carries forward. Evidence:
+`.analysis/enemy-movement-control/`.
+
+### SEM-652 — Name the replay container and USER chunks
+
+The replay writer emits the little-endian `t95r` tag, format version 1,
+and a separate `0x102` game version. After the compressed input/FPS
+payload, `WriteReplay @ 0x00434A90` appends `USER` chunks of kind 0
+(summary) and 1 (comment). Each signed chunk size includes the twelve-byte
+header, text, terminating NUL and padding to a multiple of four. The
+chunk kind remains one byte. `LoadReplay @ 0x00435130` does not consume
+the trailer. `ReplayFileFormat.hpp` now owns this vocabulary and layout.
+
+All 129 affected units in 15 sources passed: 95,733 compared bytes,
+4,040 relocations and 78 destination-checked private label renames.
+Both VC7.1 link orders kept their mapped non-resource sections. Retail,
+both links and Clang produced identical header and chunk bytes for
+three focused writer cases, including the extra-level summary and
+both short and full-length names. That fixture captures writes and stubs
+compression and the CRT calls; the C++11 UBSan reader checked the actual
+retail, Clang and native tapes independently. No whole-game replay was
+needed. Evidence: `.analysis/replay-user-data/`.
+
+### SEM-653 — Name all extended ECL callback roles
+
+The 22-entry table at `0x004A4270` now names every callback for its observed
+work. Entries 1–4 spawn enemies at wide active bullets, redirect tagged
+bullets, restore active-bullet motion and collision, or turn tagged bullets.
+Entry 4 uses the bullet's stored speed if the override is not greater than
+`-999.0f`. Entry 9 starts the shake envelope using the first four context
+integers. Entries 10/14/17 start enemy-script laser bodies with sustain
+intervals of 40/300/120 frames and hide the tails. They still find the laser
+by the manager's current ID, even if Spawn at capacity leaves it unchanged.
+Entries 12/13 queue spell-background interrupts 2/3; only 13 resets game
+speed. Entries 15/16 set and clear the photo sound gate used by the camera.
+
+Opcode 118 calls through the table immediately. Opcode 119 installs an entry
+for the live-enemy frame tail and borrows the installing instruction. A
+negative selector clears only the callback, not the instruction pointer.
+Neither path checks the upper bound. The table order, fastcall receivers,
+argument ownership and instruction behavior are unchanged.
+
+The 22 units passed all 5,570 compared bytes and 181 relocations. Both COFF
+profiles owned all 22 table relocations, and the two normal link orders
+resolved both RunEcl operands to their respective tables. Mapped non-resource
+sections stayed unchanged. Retail, the two rebuilt links and Clang each
+passed 94 dispatch/clear cases and eight role cases for shake, background,
+sound and laser callbacks. Evidence: `.analysis/ecl-callback-roles/`.
+
+### SEM-654 — Name the scene face asset queue
+
+Mission entry `+0x04` is a face asset index, not a general display state.
+`FrontEndController::Initialize @ 0x004456F0` copies the byte into the scene
+catalog or the fallback table. `RefreshSceneSelection @ 0x0044BBD0`
+sign-extends the selected byte into the controller's three-entry queue.
+Locked, unattempted, attempted-without-score and below-requirement cases
+select their fallback entries. A qualifying nonzero score selects the scene's
+own index. An unchanged index creates no request. A full queue retains
+its first two requests and replaces the third. Game Start resets the last
+queued index to `-1` and clears the count.
+
+`LoadSceneSelectionAssets @ 0x0044D0A0` formats `fc%.2d.anm` and
+`fc%.2db.anm` before Best Shot and thumbnail work. It pops the index even
+when the primary file is missing. A successful primary publishes both
+entries, even if the companion is missing. `UpdateSceneSelect @ 0x00447D00`
+requests both uploads to texture slots 3 and 4 when one pair remains;
+it does not test the companion pointer first. No new failure recovery or
+wire validation was added.
+
+The 22 affected translation units passed 195 strict units (136,902 bytes,
+5,289 relocations, 49 destination-checked private labels). Both normal links
+kept their mapped non-resource sections. Retail, both links and Clang each
+passed 24 mission publication/failure, 108 selection, 12 worker and eight
+upload cases. The native i386 archive probe read all 89 mission rows and
+found both texture assets for every on-disk face index (0–7). Evidence:
+`.analysis/scene-face-assets/`.
+
+### SEM-655 — Preserve fade and pulse alpha packing
+
+The full, partial and arcade fades OR the computed alpha byte into the
+unmasked parameter word; the pulse discards that word's original alpha
+before inserting the computed byte. All four shifts now use unsigned
+32-bit arithmetic. Full fade alone flushes and sets the full-window
+rectangle before drawing. It preserves the viewport's MinZ and MaxZ.
+
+The 14 units in `ScreenEffect.cpp` matched 2,513 bytes and 97 relocations
+with no ledger changes. Both normal links kept their mapped non-resource
+sections. Retail, both VC7.1 links and Clang each passed 96 callback cases
+covering rectangles, color words with pre-existing alpha, and viewport
+ordering at the device and DrawSquare boundaries. Evidence:
+`.analysis/screen-effect-packed-alpha/`.
+
+### SEM-656 — Name the THA1 archive wire constants
+
+`PbgArchive::ParseHeader @ 0x00455360` decrypts the 16-byte header,
+checks `THA1`, and subtracts separate biases for decoded table length,
+stored table length and entry count. The stored length locates the table
+at the end of the file. `AllocEntries @ 0x00455580` borrows that decoded
+buffer, walks each NUL-terminated name rounded to four bytes, and copies
+three dwords. The third word is still unconsumed. The sentinel's offset
+is the start of the file table, so the last payload's stored size excludes
+that table. Payload decoding selects a profile from the stored filename,
+not the spelling used to find the entry.
+
+The 12 affected units passed 2,398 compared bytes and 61 relocations
+without ledger changes. Both normal links retained their mapped non-resource
+sections. Retail, both VC7.1 links and Clang agreed on the complete 262-row
+archive table, all eight initialized profile records, and decoded bytes
+from one actual entry per profile. The same cases checked a missing name
+and bad header tag. The native i386 archive and file code matched sizes and
+fingerprints for all eight entries. Evidence: `.analysis/tha1-archive-wire/`.
+
+### Initialized writable owners in the linked images
+
+A TH08-style check for missing initializers found no nonzero-to-zero
+first word among the 25 named globals reached by authored relocations
+into raw-backed writable target data. It checked both normal link orders
+and Clang. The six changed first words all point to relocated code or
+data. A second pass checked every destination in both ECL callback
+tables, all three PBG mode strings, the result alphabet, all 37 sound
+paths, the twelve scene group pointers and all 93 initial scene records
+with their path strings. This check covers those initialized owners, not
+unnamed storage, the rest of each scalar owner's allocation, or dynamic
+initialization. Evidence: `.analysis/th08-readability-audit/initialized.log`.
+
+### Native charge precision at the first demo difference
+
+In native playback of demos 0 and 1, the first charge difference is at
+input index 119: retail stores `0x3F2A68BC`, the scratch ELF32 build
+`0x3F2A68BD`. The preceding value is `0x3F2947AD` in both. In an isolated
+`PhotoCameraState::UpdateCharge @ 0x00433D10` case with that input and
+focus frame 59, the retail, Win32 Clang and ELF32 bodies all produce
+`0x3F2A68BC` under x87 single precision, and `0x3F2A68BD` under double
+or extended precision. This reproduces the observed direction without an
+ELF-specific formula. It does not identify the live native control word
+or establish a whole-game FPU setting. Evidence:
+`.analysis/native-demo-rotation/charge.log`.
+
+### Scratch native i386 attract-mode rotation
+
+The scratch ELF32 link at `a631a20` ran the game's idle-triggered replay
+cycle without input injection. It played `demo0`, `demo1`, and `demo2` in
+order, returned to title after each and wrapped the next-demo index to
+zero. The relink rebuilt 25 affected objects over the previous native
+layers, retaining the two private ABI overlays. This run used windowed,
+no-vsync rendering with audio disabled.
+
+| Demo | Input indices | Terminal score | Photos | Stage clock starts (retail/native) | Max aligned tick difference |
+| --- | ---: | ---: | ---: | --- | ---: |
+| 0 | 2,712 | 52,930 | 6 | 29 / 30 | 1 |
+| 1 | 2,331 | 46,530 | 5 | 32 / 37 | 4 |
+| 2 | 3,084 | 282,950 | 8 | 33 / 34 | 1 |
+
+All indices were sampled. Archive metadata, terminal results and nine of
+ten sampled gameplay fields matched retail. Charge first differs at index
+119 in all three; its maximum absolute difference is `8.95e-7`. The
+strict comparison reports these differences rather than relaxing them.
+The container peaked at 128,409,600 bytes with one logical CPU at 20%.
+Evidence: `.analysis/native-demo-rotation/{run,compare}.log` and
+`build/probes/native-i386-compat/rotation/`.
+
+### SEM-657 — Model the photo-effect issued ID
+
+`PhotoEffectManager::Spawn @ 0x0041DBD0` reserves zero and advances an
+unsigned 32-bit ID. At capacity (256) it returns zero without advancing.
+Below capacity, even an unhandled kind advances and returns the ID without
+appending an effect. A supported kind installs the ID, links the effect
+and increments the count before calling its initializer. The ECL laser
+callbacks search `lastIssuedId`, not the result of `Spawn`: on a full
+manager they can still address the last effect. The integer kind remains
+wide enough for the target's default branch.
+
+Seven affected TUs passed 106 strict units (85,140 compared bytes, 2,399
+relocations). The return-type decoration changed on the function and
+its verified references; 209 compiler-private labels changed spelling
+only. Both VC7.1 link orders retained the same mapped non-resource sections.
+Retail, both links and Clang passed 100 factory boundary cases each and
+retained the ECL capacity fallback. The scratch native relink was
+byte-identical to the rotation image, so no demo replay was repeated.
+Evidence: `.analysis/photo-effect-issued-id/`.
+
+### SEM-658 — Expose the ANM v4 script directory
+
+`LoadTextureData @ 0x004435A0` walks one four-byte offset per sprite
+and then one eight-byte row per script. The second word of each script
+row is the instruction stream's byte offset from the current entry.
+The loader publishes pointers in table order and never reads the first
+word. An i386 probe checked the layout in five ANM assets from the retail
+archive, including files where the first words differ from row order.
+`AnmPreload.cpp` now types the script row at its sole consumer. Both
+load phases name version 4 and the `@` empty-texture prefix. An embedded
+payload wins over the prefix; otherwise `@` skips the external read and
+requests an empty texture on upload.
+
+The 13 affected units passed 3,582 compared bytes and 82 relocations,
+without ledger changes. Both VC7.1 links retained their mapped non-resource
+sections. Retail, both links and Clang each passed 69 texture-route,
+mixed-directory and failure cases, including nonzero array bases and
+ignored directory words. Evidence: `.analysis/anm-entry-directory/`.
+
+### SEM-659 — Name the file open source at every call
+
+All 23 authored calls to `FileSystem::OpenFile @ 0x0041A960` now name
+`FILE_OPEN_ARCHIVE_ENTRY` (0) or `FILE_OPEN_DISK_PATH` (1). The 32-bit
+`BOOL` argument still accepts any nonzero value as disk-only. The archive
+lane looks for `/` after the last `\`; if none is found it keeps the
+original path. Disk uses the original path directly. Neither lane falls
+back to the other after a miss.
+
+The 245 affected strict units across 17 sources compared 101,444 bytes and
+3,690 relocations with 160 destination-checked private label changes. Both
+VC7.1 link orders retained their mapped non-resource sections, and Clang
+rebuilt the same 17 sources. Retail, both links and Clang each passed 224
+source, separator, failure, size-output and lock cases. Evidence:
+`.analysis/file-open-sources/`.
+
+### SEM-660 — Name both replay payload transforms
+
+`WriteReplay @ 0x00434A90` compresses the input header, input frames and FPS
+samples as one LZSS payload. It applies the inner XOR/reordering pass
+(initial `0x3D`, step `0x7A`, chunk `0x80`) and then the outer pass
+(`0xAA`, `0xE1`, `0x400`). `LoadReplay @ 0x00435130` undoes them in reverse
+order before LZSS. Both calls pass the compressed payload length as the
+limit; neither touches the separate file header or `USER` chunks.
+
+The 12 affected units compared 4,351 bytes and 153 relocations with no
+ledger changes. Both VC7.1 links retained their mapped non-resource
+sections; Clang rebuilt one source. Across all four images, the real
+loader, decryption and LZSS routines produced identical complete payloads
+for retail-, Clang-, and native-recorded tapes through both file-source
+lanes with fixture I/O. The writer fixture also checked both calls and
+header/trailer output. Evidence: `.analysis/replay-payload-transform/`.
+
+### SEM-661 — Separate the score container version from the writer stamp
+
+`ParseScoreFile @ 0x004356D0` creates a 24-byte `TH95` header with container
+version 2 and `0x102` at `+0x0C`, the same game revision used by replay.
+The parser checks the container version, not `writerGameVersion`.
+`WriteBestShotData @ 0x00435910` updates the lengths without replacing the
+loaded stamp. Both now name the score payload transform (`AC/35/0x10`),
+which is separate from replay and archive formats. The word at `+0x0A`
+remains unknown.
+
+All 148 affected units across 22 sources compared 114,820 bytes and 4,668
+relocations, with 78 destination-checked private label changes. Both
+normal links retained their mapped non-resource sections and Clang rebuilt
+the same 22 sources. Each image ran 12 full score/profile round trips with
+the real RNG, codec and checksum, plus rewrites of three recorded saves
+with their original and alternate writer stamps. The rewritten bytes
+agree across images. Evidence: `.analysis/score-container-stamp/`.
+
+### SEM-662 — Name the replay FPS sampling and display rules
+
+`ProcessFrame @ 0x00434830` steps the six-byte input stream every frame
+and the separate FPS stream every 30 replay indices, starting at zero.
+Recording allocates `0x11940` FPS bytes, adds 0.5 before truncation, and
+saturates at 255. Playback holds the last sample between reads. Its
+`DrawFps @ 0x004349D0` uses two tints below 30 and 50, white otherwise,
+and resets the shared ASCII color to white after drawing. The load gate
+suppresses both Chain callbacks; this does not tie the replay index to the
+stage clock.
+
+The 12 affected strict units compared 4,351 bytes and 153 relocations
+without ledger changes. Both normal links retained their mapped
+non-resource sections, and Clang rebuilt one source. Retail, both links,
+and Clang each passed 330 input/FPS cases, 48 overlay cases, and two
+load/resume cases. VC7.1 gave named floating constants their own COFF
+storage; integral thresholds preserve the existing pooled literals.
+Evidence: `.analysis/replay-fps-sampling/`.
+
+### SEM-663 — Model the Best Shot pixel stride and header
+
+The automatic and manual Best Shot producers stamp `BSTS`, format 2,
+and writer game version `0x102`. Byte `+0x05` is bytes per pixel, not a
+channel count. With value 3, `CapturePhotoPixels @ 0x0042E7B0` copies BGR
+and omits the source alpha byte; the other path writes two packed 4444
+bytes per pixel, setting the high alpha nibble. The preview selects
+D3DFMT_R8G8B8 for 3 and D3DFMT_A4R4G4B4 otherwise, with pitch based on the
+stored stride. File format 1 has no comment; the loader takes the comment
+path for every other format. The captured slow rate is the float at
+`+0x14`, preserved across staging and included in the file checksum.
+
+The 148 affected units across 22 sources compared 114,820 bytes and
+4,668 relocations. The ledger changed only 78 destination-checked private
+labels; both VC7.1 links retained their mapped non-resource sections.
+Clang rebuilt the same sources. Per image: 32 pixel copies, 18 preview
+uploads/clears, 48 manual and 24 automatic publications, and 72 file/format
+cases plus eight round trips. Three actual Best Shot files decoded with
+their matching saves and yielded the same complete pixel buffers in all
+four images. The 31-object i386 probe update since SEM-657 produced a
+byte-identical ELF, so its earlier runtime evidence still applies.
+
+VC7.1 changed the boolean-to-byte register sequence when the producer
+added an enum stride constant (`0x14BF` instead of `0x14BD` bytes in
+`PhotoStage::Update`). A signed integral constant keeps the target's
+arithmetic and original emission. Evidence: `.analysis/best-shot-pixel-format/`.
+
+### SEM-664 — Name the ANM radial fan topology
+
+Mode 10 initializes a fan center and 31 ring vertices at `2π/31` spacing
+(`InitializePulsingRadialTrail @ 0x00441710`). `UpdatePulsingRadialTrail @
+0x00441A10` closes the ring by copying its first vertex to slot 32. Its UV
+update uses the X velocity for both axes, shifting all 33 vertices on an
+axis when a processed coordinate becomes negative. The initializer still
+draws a separate random Y velocity. The center carries the VM color; the
+ring clears alpha. `DrawPulsingRadialTrail @ 0x00441D70` submits all 33
+vertices to the fan renderer and ignores the submit result.
+
+All three affected units compared 1,649 bytes and 40 relocations with no
+ledger change. Both normal link orders kept their mapped non-resource
+sections; Clang rebuilt one source. Retail, both links and Clang passed
+six initialization, 20 topology/UV and 40 submission checks per image
+with a shared trig fixture. The real RNG/trig path also produced identical
+full trail packets across retail and both VC7.1 links in 12 cases.
+Evidence: `.analysis/anm-radial-fan/`.
+
+### Native D3D8 device precision and demo0
+
+The scratch i386 image, rebuilt for SEM-664, was still byte-identical to
+the previous rotation probe. At demo0 index 119, a hardware breakpoint at
+`PhotoCameraState::UpdateCharge` and its return observed x87 control word
+`0x037F`, charge `0x3F2947AD` at focus 58, and result `0x3F2A68BD` at focus
+59. No game instructions were patched.
+
+The target `GameWindow::InitD3DRendering @ 0x00420E20` uses behavior flags
+`0x40` or `0x20` without `D3DCREATE_FPU_PRESERVE`. An independent D3D8/Wine
+probe created a device from x87 `0x037F` and `0x0F7F`: both became `0x007F`
+without preserve, while both were unchanged with preserve. The earlier
+retail CRT `_PC_53` initialization is a separate step.
+
+A private i386 adapter trial applied that default only on successful
+CreateDevice without preserve. It left startup at `0x037F` but the live
+charge call ran at `0x007F` and returned `0x3F2A68BC`, the retail result.
+An uninstrumented demo0 run then matched all ten sampled gameplay fields
+at all 2,712 indices, including the 535 charge values that previously
+differed. It returned to title with 52,930 points, six photos, and next
+demo index 1. Stage clocks start at retail 29 / native 30; the aligned
+clock difference is at most one tick. The native run was windowed,
+no-vsync, and audio off. Its container peaked at 97,222,656 bytes.
+
+Evidence: `.analysis/native-charge-live/` and
+`build/probes/native-i386-compat/rotation-d3d8-fp/`. The device change is
+still private. Only demo0 was repeated in this first batch. No shared
+gameplay math or exact-build input changed.
+
+### Native D3D8 precision through the full attract rotation
+
+The same private i386 ELF (`846b78f396c7891d…`) played all three archive
+demos in order and returned to title after each, wrapping the next demo
+index to zero. All ten sampled gameplay fields, including charge, matched
+the verified retail run at every input index (2,712 / 2,331 / 3,084).
+Final scores were 52,930 / 46,530 / 282,950, with six / five / eight photos.
+Aligned stage-clock differences remained at most one / four / one ticks.
+The run was windowed, no-vsync, and audio off; container peak memory was
+95,825,920 bytes. No compiler replay was needed.
+
+Evidence: `.analysis/native-charge-live/{rotation,compare-rotation}.log` and
+`build/probes/native-i386-compat/rotation-d3d8-full/`.
+
+### Native D3D8 precision on the recorded loose replay
+
+The precision-corrected i386 image also played the existing native-recorded
+2,815-byte tape through the ordinary Replay Browser. All 3,174 input indices
+were captured. Retail and native both reached result state 7 with one photo,
+zero points and cursor 1, then returned to the browser. Of 26 sampled fields,
+24 matched bitwise. Tracking-goal X differs first at index 1,630 (610 indices,
+maximum `5.7220459e-6`); Y first differs at 1,641 (21 indices, maximum
+`3.0517578e-5`). The strict comparison still rejects both fields. The aligned
+stage clock differs by at most one tick. Container peak: 93,089,792 bytes.
+Evidence: `.analysis/native-charge-live/{loose,compare-loose}.log` and
+`build/probes/native-i386-compat/record-native-play-d3d8/`.
+
+### SEM-665 — Type the ECL return continuation
+
+`PopEclContext @ 0x00412060` decrements the active stack depth. A saved
+frame is copied back and returns `ECL_RETURN_RESTORED_CALLER` (0), so
+`RunEcl @ 0x00408E70` restarts immediately at its saved instruction. On
+child exhaustion, the helper frees and clears the child's slot and
+restores the main context, stack and depth. The result
+`ECL_RETURN_RETIRED_CHILD` (1) makes the interpreter scan later child
+slots rather than redispatching the main script. Stack suppression logs a
+warning without changing the transition. `ecl/EclContextControl.hpp`
+now declares both helpers and the four-byte fastcall return domain.
+
+The 11 affected strict units across two sources compared 31,961 bytes and
+757 relocations, including the dispatch tables. The compiler supplied
+one changed return decoration at the definition and its sole call;
+179 other relocation entries changed private label spelling only. Both
+VC7.1 links kept their mapped non-resource sections; Clang rebuilt two
+sources. Retail, both links and Clang passed 36 direct pops, 12 caller
+restarts and 12 child retirements per image. The i386 relink was
+byte-identical to the precision-corrected rotation probe.
+Evidence: `.analysis/ecl-return-disposition/`.
+
+### SEM-666 — Name the viewfinder's tracking goal
+
+`UpdatePhotoCamera @ 0x00430AB0` eases the current viewfinder center toward
+`trackingGoal @ +0x004`. The goal slot briefly holds a relative direction
+before the player position is added. Without a target the goal is 64 units
+above the player; focus instead uses the player position. The current
+center eases by 0.4 and is then clamped to X ±176 and Y 16–432. Both free
+movement branches use the same easing. The initialized radius is 56;
+ordinary target tracking caps at 88, and the other radius path steps
+in at 48 and out from 44. These thresholds do not clamp the goal itself.
+
+All 282 affected units across 22 sources compared 159,333 bytes and
+4,715 relocations. The 528 private label changes preserved destinations.
+Both VC7.1 links retained their mapped non-resource sections and Clang
+rebuilt 22 sources. Each image passed 76 goal, radius, clamp and mode
+cases, with real distance reads and fixture geometry/ANM calls. The
+precision-corrected i386 relink was byte-identical. Evidence:
+`.analysis/photo-tracking-goal/`.
+
+### Upstream source of the native loose-replay camera delta
+
+The older full replay traces read three floats immediately after the
+camera mode, so their camera X/Y columns are the tracking goal at `+0x004`,
+not the displayed center at `+0xBC4`. A new read-only retail/native pair
+sampled both fields at indices 1,590–1,655 on the same native-recorded tape.
+By the beginning of that window the boss already differed in local X. Its
+subroutine ID, ECL timer and movement flags agreed. At 1,630, boss Y and
+the free camera mode, player origin, inputs, and radius also agreed.
+
+At 1,630, boss X was `0xC2BA9813` on retail and `0xC2BA9812` on native. From
+the same prior angle and center at 1,629, their tracking angles became
+`0xBFF47800` and `0xBFF477FF`, then both X coordinates diverged. In this
+window, goal Y first differed at 1,641 and center Y at 1,652.
+Feeding the measured one-ULP boss X change into the actual camera angle
+and polar routines in retail, both VC7.1 links and Clang reproduced both
+complete output states at x87 `0x007F`. The residual in this window enters
+through the enemy position, not a distinct camera update rule. Evidence:
+`.analysis/photo-tracking-goal/{compare-window,seeded-angle}.log`.
+
+An earlier window on the same tape found the boss displacement mismatch
+at index 1,563. At 1,562 both live cursors were on ECL opcode 67 in
+subroutine 3 at time 72. The new 60-frame movement used the same origin
+and timer, but retail published `(-98.0571289, 28.0856018)` while i386
+published `(-98.0571213, 28.0855999)`: one ULP in each component. The
+native helper uses `cosf`/`sinf` and stores binary32 before multiplying.
+An isolated test of the actual retail and Clang helpers at x87 `0x007F`
+reproduced both live vectors with speed `1.7`, duration 60 and a candidate
+angle `0x4037357E` inferred from the output. The live angle on this tape
+was not sampled. Evidence: `.analysis/native-ecl-polar-window/`.
+
+### SEM-667 — Name ECL boundary-move operands and margins
+
+Opcode 67 reads duration (integer slot 0), easing (integer slot 1), and
+speed (float slot 2) from its 24-byte instruction. `BeginBoundaryAwareMove`
+(`0x00412200`) picks one random heading toward the player's side of the
+screen; equal X takes the rightward branch. It then tests the
+96-unit horizontal and 48-unit vertical bands with strict comparisons.
+At the right edge the nonnegative reflection uses the enemy's stored
+heading, while the negative reflection uses the sample. The vertical
+checks see the result of both horizontal checks.
+
+Nonpositive duration publishes polar mode, clears the timer and duration,
+and leaves the interpolation origin, delta and easing alone.
+`StartTimedPolarDisplacement` (`0x00412490`) handles positive duration: it
+resolves speed and duration
+again for each axis, takes the world position as origin, then resolves
+duration for the clock and publishes easing and interpolated mode. Unlike
+opcode 66's timed helper, it does not mirror the X delta for `mirrorMovementX`.
+The instruction owns the operands; the compact enemy owns the published
+movement state. Both helpers stay in `src/EclDependencies.cpp` in both builds.
+
+Named floating-point margins changed two x87 operand orders and introduced
+new data relocations under `/Od`. Integral names retain the original float
+operations and constants. All ten units from the single affected TU match
+(4,214 bytes, 110 relocations, 13 destination-checked private labels).
+Both normal link orders preserve mapped non-resource sections; Clang rebuilt
+one TU. Retail, both VC7.1 links and Clang passed 84 cases each covering
+thresholds, reflections, literal and resolved operands, and timed versus
+untimed publication. The incrementally relinked native i386 probe is
+byte-identical, so the earlier runtime traces still apply. Evidence:
+`.analysis/ecl-boundary-move/`.
+
+### SEM-668 — Separate the SHOT terminator from the descriptor stride
+
+The archive's 620-byte `player.sht` has lists starting at `0x34` and
+`0x188`. The `-1` stops at `0x184` and `0x268` are only four bytes long:
+the first ends where the next list begins, and the second ends at EOF.
+`PhotoPlayer::LoadSht @ 0x00430260` reads a signed word, branches on a
+negative value, and adds `0x38` only for a continuing record. It does not
+read the remaining two bytes of either terminator or consume the interval
+as a shot cadence. The second word of each eight-byte directory entry is
+`8` in the archive; the loader leaves it unchanged.
+
+`PhotoShtFile.hpp` now distinguishes the two-byte prefix read by the
+loader from the continuing-record stride. `PhotoGame.cpp` walks the list
+as bytes and reads just that prefix. The PlayerInf buffer ownership,
+32-bit in-place rebasing and diagonal-speed calculation are unchanged.
+The loader still trusts the directory and requires a negative marker.
+
+All 233 units from the 18-source closure match (142,440 bytes, 4,156
+relocations, 500 verified private label renames). Both normal links keep
+the same mapped non-resource sections, and Clang rebuilt those 18 TUs.
+Retail, both VC7.1 layouts and Clang each passed ten loads with the real
+file, guarded short markers, empty lists and open failure. The native
+relink is byte-identical. Evidence: `.analysis/player-sht-terminator/`.
+
+### SEM-669 — Name projectile animation interrupts
+
+The bullet VM's request IDs belong to `bullet.anm`, not to the transform
+flag or lifecycle-state domains. `SpawnSingleBullet @ 0x00405A30` tests
+fast, normal and slow spawn flags in that order and sends 7, 8 or 9. It
+requests 2 for immediate activation. `BeginDespawn @ 0x004077A0` and the
+collision path in `Update @ 0x00405120` both send 1. ECL extensions 2–4
+request activation on the bullet VM they reinitialize; the neighboring
+spell-background requests use a separate namespace.
+
+The verified archive has 298 bullet scripts in postload order. Of those,
+272 expose all five labels, one exposes only 1, and 25 have no interrupt
+labels. The special scripts keep the VM's existing missing-label dispatch.
+In script 0 the spawn lanes last 8, 15 and 25 ticks before activating with
+integer slot 0 set. The next manager update sees that slot and promotes the
+bullet to active. Label 1 animates the despawn and then deletes the VM.
+
+`PhotoBulletAnmInterrupt.hpp` declares the five requests shared by the two
+producer TUs. All 57 units match (20,394 bytes, 449 relocations, 17 verified
+private label renames). Both normal links preserve mapped non-resource
+sections and Clang rebuilt the two TUs. Retail, both VC7.1 layouts and
+Clang exercised all eight flag combinations, both despawn paths, a real
+missing label and the three ECL callbacks using archive script bytes.
+The incremental native relink is byte-identical. Evidence:
+`.analysis/bullet-anm-interrupts/`.
+
+### SEM-670 — Name the inherited projectile sound defaults
+
+`PhotoEnemyManager::PhotoEnemyManager @ 0x00414B90` seeds the spawn
+template with the soft `se_tan00.wav` cue (SoundIdx 7) and the transform
+`se_kira00.wav` cue (24). Both enemy spawn paths copy those values before
+the first ECL dispatch. The initial flags are zero: storing a spawn cue
+does not turn it on. `SpawnBulletPattern` requires bit `0x200`, whereas
+polar acceleration plays its transform cue only after record zero and
+only for a nonnegative sound ID. `EnemyManagerUpdate.cpp` now uses the
+canonical sound names without changing the descriptor's integer fields.
+
+All 22 units from that TU match (8,215 bytes, 165 relocations). Both
+normal links keep their mapped non-resource sections; Clang rebuilt one
+TU; the native relink is byte-identical. The four PE images passed the
+constructor, both spawn copies, sound-table lookups, and spawn/transform
+cue gates. Evidence: `.analysis/enemy-default-shot-sounds/`.
+
+### Native screenshot readback and worker publication
+
+Two Home presses in the private i386 game wrote complete 640×480 BGR24
+BMPs, but moving the menu cursor from 0 to 1 left the same startup image
+in both. `TakeScreenshot @ 0x00424A00` reads existing pixels from
+`LockRect(..., 0)`; the borrowed D3D backend refreshed them only for a
+`D3DLOCK_READONLY` lock. Refreshing the backing pixels at lock time, without
+uploading an unchanged buffer at unlock, made the captures follow the menu.
+The comparison uses pixel data, not just BMP length or timestamps.
+
+Readback exposed a separate intermittent failure: a complete BMP could
+still leave a nonzero Supervisor worker token. The detached worker can
+finish and clear the slot before the launcher assigns `_beginthread`'s
+return value. Delaying the CRT bridge's return by 400 ms reproduced the
+stale token on the first BMP. A private typed callback now waits for the
+release/acquire publication of that token before running the unchanged
+write-and-free sequence. With the artificial delay and without it, two
+successive captures at different menu selections both wrote 921,654-byte
+BMPs with different payloads and cleared the token. The game source and
+Win32 products were unchanged. Evidence: `.analysis/native-screenshots/`,
+including `live-moved.log`, `repeat-b.log`, `forced-race-confirm.log` and
+`publication-gate-{confirm,unforced}.log`. The largest container peak for
+the scoped relinks and runs was 118,558,720 bytes.
+
+### SEM-671 — Retire the unused global storage build branch
+
+The maintained recipes do not define `DIFFBUILD`. Remove its four
+conditional directives from `src/diffbuild.hpp`: the six live macro
+expansions are identical under both profiles. `Global.cpp` and
+`SupervisorLifecycle.cpp` now declare their storage directly, keeping
+the same constructors, initializers and lifetime-wrapper owners. The
+existing guard checks those definitions, not the old macro spelling.
+
+The pinned preprocessor and Clang expanded all six macros identically
+before and after the edit, with and without `TH095_MATCH_EXACT`. Because
+other consumers receive the same input, replay covered the two changed
+owner TUs and the Controller and TextRenderer initializer cases, not a
+cold rebuild of the include graph. All 35 units passed (11,151 bytes and
+307 relocations, no ledger changes); both VC7.1 links kept mapped
+non-resource sections, and Clang rebuilt those four TUs. The linked
+initializer audit found no lost initializer among the 25 checked owners.
+The native relink was byte-identical. Evidence: `.analysis/storage-macro-profiles/`.
+
+### Unused ECL operands and commands in the shipped archive
+
+The verified `th095.dat` has 85 `.ecl` entries with 732 subroutines and
+8,594 ordinary instruction records. None of their aligned operand words
+contains `0x2752` as an integer or as a float that truncates to that selector.
+The same scan found other selectors in both representations, including
+256 flagged float operands for the RNG angle `0x2751`. The shipped
+subroutines also contain no opcode 120, 130, 131, 138 or 140, so they do
+not explain the opaque enemy-control bits or the trail operands those
+commands write. Leave those fields and selector `0x2752` unresolved.
+The scan covers serialized subroutines, not values computed at runtime.
+Evidence: `.analysis/ecl-selector-assets/audit-final.log`.
+
+### SEM-672 — Share the numbered save and replay-browser slot domain
+
+Result's save picker and Replay Browser's first page both enumerate
+`th95_01.rpy` through `th95_20.rpy`. Browser storage has four 20-row pages.
+The worker appends `th95_ud????.rpy` entries in enumeration order starting
+at slot 20 and stops at 80. Cancellation can interrupt either range. The
+finder-close and directory-change behavior, including the final `../`
+when entry to `replay` fails, is unchanged. Confirmation still uses
+`page * 20 + row` after the 30-tick gate; only a loaded replay publishes
+its path and makes that slot the next remembered selection.
+
+`ReplaySlots.hpp` supplies the shared numbered count and browser grid.
+The two owners still hold different arrays: Result has only numbered
+slots, while the front-end worker and drawing code address the whole grid.
+The result picker, draw loops, reset and destructor use the relevant bound.
+No replay bytes, filenames, cursor homes or worker transitions changed.
+
+The 15-source closure passed all 118 units (94,452 bytes, 4,002 relocations,
+78 destination-checked private labels). Both normal links preserve their
+mapped non-resource sections, and Clang rebuilt the closure. Each of the
+four PE images passed six scan cases, all 20 numbered loads, 80 drawn
+rows and eight gate/confirmation cases. The incremental native relink was
+byte-identical. Evidence: `.analysis/replay-slot-domain/`.
+
+### SEM-673 — Name the startup refresh calibration limits and retry
+
+`Supervisor::CheckFps @ 0x00424050` presents the startup background until
+it has eight accepted samples or has presented 600 frames. A window at
+least 0.7 seconds is discarded; a window at least 0.5 but shorter than 0.7
+seconds supplies a sample only at 57 FPS or above. The 30-element scratch
+array is larger than the number of samples used. With fewer than two
+accepted samples it uses the 1,000 FPS fallback instead of an average.
+At 65 FPS or higher it sets the runtime no-vsync flag and returns `-2`;
+the saved no-vsync option skips this decision, not the sampling loop.
+
+`AddedCallback @ 0x00423E70` gates the sampler on the separate runtime flag
+and propagates the retry status through Chain to WinMain. WinMain converts
+the registration status into its own restart result before reinitializing
+the device. The new names leave both state domains and the target's
+release of surface 0 on this branch unchanged.
+
+All 48 units in `Main.cpp` match (17,081 bytes, 1,189 relocations, three
+verified private label changes). Both normal links preserve their mapped
+non-resource sections. Clang rebuilt one TU. The controlled clock/device
+fixture passed nine vectors each on retail, both VC7.1 layouts and Clang:
+frame and sample caps, the 65 FPS boundary, saved versus runtime flags,
+and recovery from failed Presents. The native relink was byte-identical.
+Evidence: `.analysis/startup-refresh-calibration/`.
+
+### Native refresh retry before the sound loader starts
+
+With the saved no-vsync bit clear, the private windowed i386 game set its
+runtime no-vsync flag and then faulted during teardown. The stopped PC was
+in the borrowed `WaitForSingleObject`, reading from a null handle. Its
+caller was the second wait in `SoundPlayer::JoinThread`: `Initialize`
+had started the sound initialization thread, but the calibration retry
+occurred before `StartSoundLoadThread` created the data-loader handle.
+
+The i386 Wine API probe returned `WAIT_FAILED` and error 6 for
+`WaitForSingleObject(NULL, 100)`; `CloseHandle(NULL)` returned false with
+the same error. TH095 only tests for `WAIT_TIMEOUT` in this join loop.
+A private native wrapper returned `WAIT_FAILED` for null and forwarded
+non-null handles. The same saved configuration then sampled, restarted
+the device with the runtime flag set, and reached the title. The saved
+option stayed clear. Under Xvfb at the 20% CPU cap, the flag changed at
+40.7 seconds, and the title was usable by 47.1 seconds (81,698,816-byte
+container peak). No Win32 code or accepted native baseline changed.
+Evidence: `.analysis/startup-refresh-calibration/{native-fault,native-join,null-wait-win32,live-null-wait}.*`.
+
+### SEM-674 — Name the two sound-worker stop requests
+
+The shared `SoundPlayer +0x5224` word has three produced values. Zero
+lets both workers wait after loading. `JoinThread @ 0x00437810` changes
+zero to `STOP_AFTER_LOADING` (1) only when the initialization thread
+exists; the workers finish loading and skip their keep-alive waits.
+`RequestThreadStop @ 0x004377F0` writes `CANCEL_LOADING` (2), which also
+breaks the per-file and pending-data loops. The initialization wrapper
+sets `initializationComplete` when it exits, even if device setup failed.
+
+The join leaves an existing request intact, repeats only on timeout, and
+attempts to wait on and close both handles even when the second is null.
+These are separate worker handles; no storage layout or launch ABI changed.
+
+All 27 `SoundPlayer.cpp` units match (9,720 bytes, 277 relocations and nine
+verified private label renames). Both normal links retain their mapped
+non-resource sections, Clang rebuilt the TU and the native relink was
+byte-identical. Retail, both VC7.1 layouts and Clang each passed four stop
+requests, 48 join cases, 32 worker runs, six initialization results and
+four waits for missing sound data. Evidence: `.analysis/sound-worker-stop/`.
+
+### Native refresh restart and screenshots in one run
+
+A private i386 link combined the D3D8 precision/readback changes, the
+null-wait adapter and the screenshot worker's publication gate. With the
+saved no-vsync option clear, it sampled, restarted the graphics device,
+and reached the menu. Home then wrote two complete 640×480 BMPs at cursor
+positions 0 and 1 with different pixels and a cleared worker token each
+time. This verifies the two paths on the same executable rather than
+reusing evidence from separately linked probes. Evidence:
+`.analysis/native-runtime-integration/live.log`.
+
+Two further runs of that same ELF enabled only SFX or only WAV music and
+recorded the borrowed SDL mix through its disk driver. The menu was silent
+with music disabled until Down moved the cursor. The 4,404-sample active
+span then matched archived `se_select00.wav` after stereo duplication,
+22,050-to-44,100 Hz sample repetition and the `-834` hundredths-of-a-dB
+gain produced by SFX volume 80. With SFX disabled and music enabled,
+143,360 consecutive stereo frames matched the raw title track's PCM in
+`thbgm.dat` using the offset from `thbgm.fmt`. This tests the menu cue and
+initial title stream, not BGM loops, transitions, MIDI or a hardware device.
+The live runs stayed below 113 MB of container memory. Evidence:
+`.analysis/native-runtime-integration/{audio-sfx,audio-bgm,cue-waveform,bgm-waveform}.log`.
+
+### SEM-675 — Read the BGM format terminator as a byte
+
+The shipped `thbgm.fmt` is 329 bytes: six `0x34`-byte track rows and a
+17-byte zero tail. `SoundPlayer` owns the archive allocation; the
+preload slots and `CWaveFile` borrow pointers to complete track rows.
+`GetFmtIndexByName @ 0x00438000` probes just one byte at the row stride
+before comparing the basename. Both of its sentinel reads now index the
+byte buffer, not a nonexistent seventh `ThBgmFormat`. A missing,
+case-mismatched or empty name still returns row 0. If the path contains
+both kinds of separator, the last `/` wins even when a `\` follows it.
+
+The wire offset, preload read size, intro length and logical PCM length
+are distinct. All six real tracks store 44.1 kHz stereo PCM16, and the
+end of each of the first five tracks is the next track's start. The
+preload read size can exceed the logical PCM length. In
+`CWaveFile::ResetFile @ 0x00454B70`, looping disk reads add the intro
+length to the base plus track offset and subtract it from the remaining
+length. Memory reads move the cursor past the intro but retain the full
+logical end relative to the preloaded buffer's start.
+
+Only `SoundPlayer.cpp` changed. VC7.1 replayed its 27 strict units
+(9,720 bytes, 277 relocations, nine destination-checked private-label
+renames). Both normal link orders retained all mapped non-resource
+sections; the Clang Win32 build rebuilt one translation unit. Retail,
+both normal orders and Clang each passed 29 basename cases with only
+one sentinel byte before an unmapped page, and 24 disk/memory reset
+cases using the real rows. The rebuilt private i386 ELF differed, so its
+title WAV lane was tested again: 139,264 consecutive stereo frames
+matched the original PCM. Evidence: `.analysis/bgm-format-sentinel/`.
+
+### SEM-676 — Share the BGM notification ring geometry
+
+`src/BgmStreamRing.hpp` separates the ring's nominal duration (four
+seconds) and segment count (16) from the PCM bit depth. `StartBGM @
+0x00438660` and `LoadBGM @ 0x00438B10` keep the target's unsigned
+multiply/divide order, then round the segment length down to a whole
+PCM frame. For the shipped 44.1 kHz stereo PCM16 tracks, that is 44,100
+bytes per segment and 705,600 bytes in the ring. The DirectSound
+creation methods keep their passed count, and `InitSoundBuffers @
+0x004537F0` shares the game's fixed count when recreating buffers. Each
+notification is at the last byte of its segment, and all share the
+same event. The count is not the number of DirectSound buffers.
+
+The two changed translation units passed 49 strict unit comparisons
+(15,662 bytes, 369 relocations and nine destination-checked private-label
+renames). Both normal link orders retained all mapped non-resource
+sections. Retail, both VC7.1 links and Clang Win32 each passed 17 disk
+start and memory load cases, including alignment, unsigned overflow and
+failure, plus three DirectSound recreation cases checking all 16 offsets
+and the shared event on one or two buffers. The private i386 relink was
+byte-identical to the previous BGM probe. Evidence:
+`.analysis/bgm-stream-ring/`.
+
+### SEM-677 — Name BGM refill skip and PCM silence
+
+`HandleWaveStreamNotification @ 0x004544C0` skips before locking when
+its next write offset lies in `[writeCursor - segmentBytes, writeCursor)`.
+The subtraction and comparison are unsigned in retail. The following
+wraparound arm is unreachable: a cursor smaller than the segment size
+does not exclude a write at the end of the ring. The skip returns the
+same numerical HRESULT as `CO_E_NOTINITIALIZED`, but the callers do not
+turn it into a device reset; the worker clears its lock flag and waits
+again. The source now names the skip at its point of use without changing
+that return or the cursor test.
+
+A short looping read retries from the intro offset, even multiple times
+within one refill. Nonlooping reads fill the remainder with silence and
+latch silence for subsequent notifications. Both paths use `0x80` for
+8-bit PCM and `0x00` otherwise, also shared with the initial buffer fill.
+The names retain the original `int` conditional operands: `BYTE`
+constants made the pinned emitter two bytes shorter.
+
+The 22 affected authored units match (5,942 bytes, 92 relocations, no
+label changes). The inherited `CSound::FillBufferWithSound` body retains
+all 484 bytes and five relocations in both profiles without adding authored
+credit. Both normal PE layouts and the private i386 ELF are unchanged;
+Clang Win32 rebuilt one TU. Retail, both normal layouts and Clang passed
+19 cases each: missing buffers, cursor boundaries, real disk and memory
+read/reset paths, repeated short loop refills, PCM silence, stop and
+wraparound bookkeeping. Evidence: `.analysis/bgm-refill/`.
+
+### Native title music through the loop splice
+
+The same private i386 ELF was left in the title menu until the disk
+stream wrapped. The `S` input reset the retail attract timer without
+choosing a menu item; directional keys do not reset that timer. The
+SDL disk capture matched all 4,251,648 stereo frames of `th095_00.wav`
+and the next 33,792 frames from its intro offset, with no silence or
+repeated frames inserted at the splice. The offset came from the
+archive's `thbgm.fmt`. The run used the existing 20% CPU quota and
+peaked at 111 MB of container memory. This covers the title's disk-backed
+loop. Evidence: `.analysis/bgm-stream-ring/{live-loop-long,loop-full-window}.log`.
+
+### SEM-678 — Give the enemy control words one representation
+
+`PhotoEnemy` now embeds `PhotoEnemyControlBits` and
+`PhotoEnemySecondaryControlBits` directly, at `+0x2BF4` and `+0x2BF8`.
+The secondary integer alias had no consumers. The constructor's remaining
+raw writes now use the primary bitfields. Its store at `0x00414F36`
+clears bits 18–20 but not bit 21, so the declaration keeps the three-bit
+group separate without assigning it a gameplay meaning.
+`UpdateMovement @ 0x00412970` returns from timed orbit, polar and
+interpolated motion to velocity mode by clearing bits 10–11 only.
+
+The 19 affected translation units passed 167 strict comparisons
+(104,943 bytes, 2,994 relocations, 516 destination-checked private-label
+renames across the pilot and fanout). Both VC7.1 links retained their
+mapped non-resource sections; Clang Win32 rebuilt the same 19 sources.
+Each of retail, both normal links and Clang passed 108 movement cases and
+792 ECL opcode 79–81 mask cases with dirty neighboring bits, plus the
+existing spawn inheritance checks. The full 2,534,960-byte initialized
+EnemyInf matches across all four images. The layout guard rejects either
+control word moved to the other's offset.
+
+The private i386 relink changed, so its checks executed the affected ELF
+methods with their SysV stack ABI instead of reusing an older runtime
+receipt. The two ELFs agree on the complete initialized EnemyInf and pass
+the same movement and ECL vectors. These fixtures invoke the game methods
+directly; they do not replay a full game. Evidence:
+`.analysis/enemy-control-words/`.
+
+### SEM-679 — Keep the projectile capture link as a pointer
+
+The target's bullet `+0x35C` is a temporary link: `CapturePhotoTargets @
+0x00407820` appends eligible bullets in pool order and null-terminates
+the list; `CalculatePhotoScore @ 0x00433140` follows it for base score
+and colors. `ClearCapturedBullets @ 0x00407C90` rescans the saved rectangle
+and clears links as it removes bullets. It does not follow the list.
+The prior `zoneTransitionCooldownFrames` alias had no caller and its
+reported TH095 role was unsupported: the direct accesses to this bullet
+slot are two capture stores, the clear store and the two score reads.
+TH08's zone transition callbacks do use a countdown in its own layout.
+TH095 now declares only the observed pointer at the checked offset.
+
+The 10 affected translation units passed all 142 strict comparisons
+(100,294 bytes, 2,717 relocations, 238 destination-checked private-label
+renames). Both normal links kept their mapped non-resource sections;
+Clang Win32 rebuilt the same 10 sources. Each of four images passed
+10 capture/score/clear cases, including boundary contact, filtering,
+the cursor sentinel, and clearing when a link points outside the capture
+set. All score output bytes agree. The private i386 ELF is byte-identical
+across the change. Evidence: `.analysis/bullet-capture-link/`.
+
+### SEM-680 — Separate collision from capture in the projectile control word
+
+`PhotoBullet::control` at `+0x000` now has one four-byte representation,
+shared by spawn, update, capture and extended ECL. Spawn (`0x00405A30`)
+sets bit 0 first; it later clears bits 3 and 2, enables collision with bit
+1, and clears the capture veto in bit 4. Update (`0x00405120`) tests bit 1
+before calling the player collision check. The capture and clear scans
+(`0x00407820`, `0x00407C90`) reject bit 4 independently of bit 1. The ECL
+redirect and turn callbacks set the veto and disable collision; restore
+reverses both. The fade callback (`0x00413990`) tests bit 4 on live bullets
+with the matching owner tag. Bits 0, 2 and 3 have no established read role.
+The spawn store at `+0x360` stays an unknown field; the obsolete collision
+name at `+0x654` is removed because it has no established projectile client.
+
+All 142 canonical comparisons in the 10 consuming translation units passed
+(100,294 bytes and 2,717 relocations). The normal regular and reversed links
+kept their mapped non-resource sections unchanged from SEM-679. In the
+reversed link the ECL callback table moved from `0x004B4240` to `0x004B5690`
+and the bullet manager slot from `0x004CDF30` to `0x004DC3C4`. All 22 table
+entries reached their expected functions. Retail and both links passed 192
+fade/collision cases with dirty upper bits and mixed owner tags, and the ten
+existing capture/score/clear cases. The targeted fixture substitutes the
+player collision result and ANM execution; the linked code performs the
+actual bit tests. Evidence: `.analysis/bullet-control-word/`.

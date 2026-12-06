@@ -1,4 +1,5 @@
 #include "AnmManager.hpp"
+#include "AnmResourceSlot.hpp"
 #include "AnmVmId.hpp"
 #include "PhotoGamePlayer.hpp"
 #include "GameplayGlobals.hpp"
@@ -33,7 +34,7 @@ extern i32 __fastcall GetPhotoBulletScriptBase(i32 type);
 Float3 *__fastcall PhotoToScreen(Float3 *output, const Float3 *position);
 
 static inline i32 PhotoEffectIsOutsidePlayfield(
-    PhotoEffectVector *position, f32 width, f32 height)
+    Float3 *position, f32 width, f32 height)
 {
     return width + position->x <= -192.0f ||
            position->x - width >= 192.0f ||
@@ -42,7 +43,7 @@ static inline i32 PhotoEffectIsOutsidePlayfield(
 }
 
 static inline i32 PhotoEffectEndpointIsOutsidePlayfield(
-    PhotoEffectVector *position, f32 width, f32 height)
+    Float3 *position, f32 width, f32 height)
 {
     return position->x + width <= -192.0f ||
            position->x - width >= 192.0f ||
@@ -50,7 +51,7 @@ static inline i32 PhotoEffectEndpointIsOutsidePlayfield(
            position->y - height >= 448.0f;
 }
 
-i32 PhotoStraightLaserView::Update()
+i32 PhotoStraightLaser::Update()
 {
     if (this->length < this->spawn.maximumLength)
     {
@@ -78,15 +79,13 @@ i32 PhotoStraightLaserView::Update()
 
     Float3 endpoint;
     endpoint.FromAngleMagnitude(this->angle, this->length);
-    endpoint += *reinterpret_cast<Float3 *>(&this->position);
+    endpoint += this->position;
 
     if (PhotoEffectIsOutsidePlayfield(
             &this->position, this->width, this->width))
     {
         if (PhotoEffectEndpointIsOutsidePlayfield(
-                reinterpret_cast<PhotoEffectVector *>(&endpoint),
-                this->width,
-                this->width))
+                &endpoint, this->width, this->width))
         {
             return 1;
         }
@@ -96,9 +95,9 @@ i32 PhotoStraightLaserView::Update()
     {
         Float3 collisionOrigin;
         collisionOrigin.FromAngleMagnitude(this->angle, 8.0f);
-        collisionOrigin += *reinterpret_cast<Float3 *>(&this->position);
+        collisionOrigin += this->position;
 
-        if (g_RuntimePlayerOwner->CalcLaserHitbox(
+        if (g_PhotoPlayer->CalcLaserHitbox(
                 &collisionOrigin,
                 this->angle,
                 this->width < 32.0f
@@ -108,7 +107,7 @@ i32 PhotoStraightLaserView::Update()
         {
             Float3 collisionSize(32.0f, 32.0f, 0.0f);
             this->CheckCollision(
-                &g_RuntimePlayerOwner->playerPosition,
+                &g_PhotoPlayer->playerPosition,
                 &collisionSize,
                 0);
         }
@@ -132,7 +131,7 @@ static __forceinline void PhotoEffectSetAdditivePhase(AnmVm *vm)
     vm->SetBlendModeAdditive();
 }
 
-i32 PhotoStraightLaserView::Initialize(void *args)
+i32 PhotoStraightLaser::Initialize(void *args)
 {
     static_cast<PhotoStraightLaserSpawnArgs &>(this->spawn) =
         *static_cast<const PhotoStraightLaserSpawnArgs *>(args);
@@ -168,30 +167,25 @@ i32 PhotoStraightLaserView::Initialize(void *args)
     {
         this->tailOffset = 0.0f;
     }
-    reinterpret_cast<Float3 *>(&this->velocity)
-        ->FromAngleMagnitude(this->angle, this->speed);
+    this->velocity.FromAngleMagnitude(this->angle, this->speed);
     return 0;
 }
 
-i32 PhotoStraightLaserView::Draw()
+i32 PhotoStraightLaser::Draw()
 {
-    PhotoToScreen(
-        &this->bodyVm.position,
-        reinterpret_cast<const Float3 *>(&this->position));
+    PhotoToScreen(&this->bodyVm.position, &this->position);
     this->bodyVm.rotation.z =
         AddNormalizeAngle(this->angle, 1.5707964f);
     this->bodyVm.Draw();
     if (this->tailOffset == 0.0f)
     {
-        PhotoToScreen(
-            &this->tailVm.position,
-            reinterpret_cast<const Float3 *>(&this->position));
+        PhotoToScreen(&this->tailVm.position, &this->position);
         this->tailVm.Draw();
     }
     return 0;
 }
 
-i32 PhotoRotatingLaserView::Update()
+i32 PhotoRotatingLaser::Update()
 {
     if (this->length < this->spawn.maximumLength)
     {
@@ -213,8 +207,7 @@ i32 PhotoRotatingLaserView::Update()
                sizeof(this->position));
     }
 
-    *reinterpret_cast<Float3 *>(&this->position) +=
-        this->spawn.velocity * g_AnmGameSpeed;
+    this->position += this->spawn.velocity * g_AnmGameSpeed;
 
     switch (this->state)
     {
@@ -272,9 +265,9 @@ i32 PhotoRotatingLaserView::Update()
     {
         Float3 collisionOrigin;
         collisionOrigin.FromAngleMagnitude(this->angle, 8.0f);
-        collisionOrigin += *reinterpret_cast<Float3 *>(&this->position);
+        collisionOrigin += this->position;
 
-        if (g_RuntimePlayerOwner->CalcLaserHitbox(
+        if (g_PhotoPlayer->CalcLaserHitbox(
                 &collisionOrigin,
                 this->angle,
                 this->width < 32.0f
@@ -284,7 +277,7 @@ i32 PhotoRotatingLaserView::Update()
         {
             Float3 collisionSize(32.0f, 32.0f, 0.0f);
             this->CheckCollision(
-                &g_RuntimePlayerOwner->playerPosition,
+                &g_PhotoPlayer->playerPosition,
                 &collisionSize,
                 0);
         }
@@ -302,7 +295,7 @@ i32 PhotoRotatingLaserView::Update()
     return 0;
 }
 
-i32 PhotoRotatingLaserView::Initialize(void *args)
+i32 PhotoRotatingLaser::Initialize(void *args)
 {
     static_cast<PhotoRotatingLaserSpawnArgs &>(this->spawn) =
         *static_cast<const PhotoRotatingLaserSpawnArgs *>(args);
@@ -333,25 +326,21 @@ i32 PhotoRotatingLaserView::Initialize(void *args)
     return 0;
 }
 
-i32 PhotoRotatingLaserView::Draw()
+i32 PhotoRotatingLaser::Draw()
 {
-    PhotoToScreen(
-        &this->bodyVm.position,
-        reinterpret_cast<const Float3 *>(&this->position));
+    PhotoToScreen(&this->bodyVm.position, &this->position);
     this->bodyVm.rotation.z =
         AddNormalizeAngle(this->angle, 1.5707964f);
     this->bodyVm.Draw();
     if (this->tailOffset == 0.0f)
     {
-        PhotoToScreen(
-            &this->tailVm.position,
-            reinterpret_cast<const Float3 *>(&this->position));
+        PhotoToScreen(&this->tailVm.position, &this->position);
         this->tailVm.Draw();
     }
     return 0;
 }
 
-// The straight and rotating secondary-draw paths share the same target-proven
+// The straight and rotating despawn paths share the same target-proven
 // VC7.1 local hash order. Hoisting the real VM pointer keeps all six live
 // locals in one allocation lane; no scratch or padding locals are used.
 #define secondaryStep restartCommandProcessingLocal05
@@ -360,7 +349,7 @@ i32 PhotoRotatingLaserView::Draw()
 #define secondaryDistance commandCursorLocal02
 #define secondaryVm soundIndexLocal01
 #define secondaryStartPosition jLocal00
-i32 PhotoStraightLaserView::DrawSecondary()
+i32 PhotoStraightLaser::DespawnWithParticles()
 {
     i32 secondaryCount = 0;
     f32 secondaryDistance = 6.0f;
@@ -368,7 +357,7 @@ i32 PhotoStraightLaserView::DrawSecondary()
     Float3 secondaryStep;
     secondaryStep.FromAngleMagnitude(this->angle, 6.0f);
     Float3 secondaryStartPosition =
-        *reinterpret_cast<Float3 *>(&this->position) + secondaryStep;
+        this->position + secondaryStep;
     Float3 secondaryPosition = secondaryStartPosition;
     secondaryStep += secondaryStep;
 
@@ -376,8 +365,7 @@ i32 PhotoStraightLaserView::DrawSecondary()
     {
         secondaryCount++;
         secondaryVm = g_AnmManager->GetVm(
-            g_PhotoEffectManager->anm->CreateVmAtWorld(
-                0x126, &secondaryPosition));
+            g_PhotoEffectManager->anm->CreateVmAtWorld(0x126, &secondaryPosition));
         secondaryVm->color1.color = g_PhotoEffectColors[this->spawn.color];
         secondaryPosition += secondaryStep;
         secondaryDistance += 12.0f;
@@ -386,7 +374,7 @@ i32 PhotoStraightLaserView::DrawSecondary()
     return secondaryCount;
 }
 
-i32 PhotoRotatingLaserView::DrawSecondary()
+i32 PhotoRotatingLaser::DespawnWithParticles()
 {
     i32 secondaryCount = 0;
     f32 secondaryDistance = 6.0f;
@@ -394,7 +382,7 @@ i32 PhotoRotatingLaserView::DrawSecondary()
     Float3 secondaryStep;
     secondaryStep.FromAngleMagnitude(this->angle, 6.0f);
     Float3 secondaryStartPosition =
-        *reinterpret_cast<Float3 *>(&this->position) + secondaryStep;
+        this->position + secondaryStep;
     Float3 secondaryPosition = secondaryStartPosition;
     secondaryStep += secondaryStep;
 
@@ -402,8 +390,7 @@ i32 PhotoRotatingLaserView::DrawSecondary()
     {
         secondaryCount++;
         secondaryVm = g_AnmManager->GetVm(
-            g_PhotoEffectManager->anm->CreateVmAtWorld(
-                0x126, &secondaryPosition));
+            g_PhotoEffectManager->anm->CreateVmAtWorld(0x126, &secondaryPosition));
         secondaryVm->color1.color = g_PhotoEffectColors[this->spawn.color];
         secondaryPosition += secondaryStep;
         secondaryDistance += 12.0f;
@@ -428,7 +415,7 @@ static __forceinline Float3 CollisionScaleStep(const Float3 &value, f32 scalar)
 #define hitCount iLocal11
 #define minimum commandCursorLocal02
 #define sample soundIndexLocal01
-i32 PhotoStraightLaserView::CheckCollision(
+i32 PhotoStraightLaser::CheckCollision(
     Float3 *position, Float3 *size, i32 capture)
 {
     Float3 step;
@@ -441,7 +428,7 @@ i32 PhotoStraightLaserView::CheckCollision(
     {
     f32 bufferLocal04;
     Float3 preloadBufferLocal03 =
-        *reinterpret_cast<Float3 *>(&this->position);
+        this->position;
     bufferLocal04 = 6.0f;
     u8 hits[256];
     memset(hits, 0, sizeof(hits));
@@ -453,7 +440,7 @@ i32 PhotoStraightLaserView::CheckCollision(
     step.z = 0.0f;
     step.FromAngleMagnitude(this->angle, 6.0f);
     sample =
-        *reinterpret_cast<Float3 *>(&this->position) + step;
+        this->position + step;
     step += step;
 
     while (bufferLocal04 + 6.0f < this->length)
@@ -467,8 +454,7 @@ i32 PhotoStraightLaserView::CheckCollision(
             hits[sampleCount] = 1;
             hitCount++;
             AnmVm *vm = g_AnmManager->GetVm(
-                g_PhotoEffectManager->anm->CreateVmAtWorld(
-                    0x126, &sample));
+                g_PhotoEffectManager->anm->CreateVmAtWorld(0x126, &sample));
             vm->color1.color = g_PhotoEffectColors[this->spawn.color];
             if (capture != 0)
             {
@@ -506,7 +492,7 @@ i32 PhotoStraightLaserView::CheckCollision(
 
         if (sampleIndex != 0)
         {
-            *reinterpret_cast<Float3 *>(&this->position) +=
+            this->position +=
                 step * static_cast<f32>(sampleIndex);
             this->length -= static_cast<f32>(sampleIndex) * 12.0f;
             this->spawn.maximumLength = this->length;
@@ -575,7 +561,7 @@ collisionDone:
 #define hitCount iLocal11
 #define minimum commandCursorLocal02
 #define sample soundIndexLocal01
-i32 PhotoRotatingLaserView::CheckCollision(
+i32 PhotoRotatingLaser::CheckCollision(
     Float3 *position, Float3 *size, i32 capture)
 {
     Float3 step;
@@ -588,7 +574,7 @@ i32 PhotoRotatingLaserView::CheckCollision(
     {
     f32 bufferLocal04;
     Float3 preloadBufferLocal03 =
-        *reinterpret_cast<Float3 *>(&this->position);
+        this->position;
     bufferLocal04 = 6.0f;
     u8 hits[256];
     memset(hits, 0, sizeof(hits));
@@ -600,7 +586,7 @@ i32 PhotoRotatingLaserView::CheckCollision(
     step.z = 0.0f;
     step.FromAngleMagnitude(this->angle, 6.0f);
     sample =
-        *reinterpret_cast<Float3 *>(&this->position) + step;
+        this->position + step;
     step += step;
 
     while (bufferLocal04 + 6.0f < this->length)
@@ -614,8 +600,7 @@ i32 PhotoRotatingLaserView::CheckCollision(
             hits[sampleCount] = 1;
             hitCount++;
             AnmVm *vm = g_AnmManager->GetVm(
-                g_PhotoEffectManager->anm->CreateVmAtWorld(
-                    0x126, &sample));
+                g_PhotoEffectManager->anm->CreateVmAtWorld(0x126, &sample));
             vm->color1.color = g_PhotoEffectColors[this->spawn.color];
             if (capture != 0)
             {
@@ -715,22 +700,22 @@ finish:
 #undef sampleCount
 #undef step
 
-i32 PhotoEffectBaseView::Initialize(void *args)
+i32 PhotoEffect::Initialize(void *args)
 {
     return 0;
 }
 
-i32 PhotoEffectBaseView::Update()
+i32 PhotoEffect::Update()
 {
     return 0;
 }
 
-i32 PhotoEffectBaseView::Draw()
+i32 PhotoEffect::Draw()
 {
     return 0;
 }
 
-i32 PhotoEffectBaseView::Cleanup()
+i32 PhotoEffect::Cleanup()
 {
     this->previous->next = this->next;
     if (this->next != NULL)
@@ -740,46 +725,46 @@ i32 PhotoEffectBaseView::Cleanup()
     return 0;
 }
 
-i32 PhotoEffectBaseView::DrawSecondary()
+i32 PhotoEffect::DespawnWithParticles()
 {
     return 0;
 }
 
-i32 PhotoEffectBaseView::CountPhotoTargets(
+i32 PhotoEffect::CountPhotoTargets(
     Float3 *position, Float3 *size, i32 capture)
 {
     return 0;
 }
 
-i32 PhotoEffectBaseView::CheckCollision(
+i32 PhotoEffect::CheckCollision(
     Float3 *position, Float3 *size, i32 capture)
 {
     return 0;
 }
 
-i32 PhotoEffectBaseView::CountNearbyTargets(
+i32 PhotoEffect::CountNearbyTargets(
     Float3 *position, f32 radius)
 {
     return 0;
 }
 
-PhotoEffectManagerView::PhotoEffectManagerView()
+PhotoEffectManager::PhotoEffectManager()
 {
     utils::DebugPrint("initialize LaserInf\n");
     memset(this, 0, sizeof(*this));
     g_PhotoEffectManager = this;
 }
 
-PhotoEffectManagerView::~PhotoEffectManagerView()
+PhotoEffectManager::~PhotoEffectManager()
 {
     utils::DebugPrint("shutdown LaserInf\n");
     g_Chain.Cut(this->calcChain);
     g_Chain.Cut(this->drawChain);
 
-    PhotoEffectBaseView *effect = this->listRoot.next;
+    PhotoEffect *effect = this->listRoot.next;
     while (effect != NULL)
     {
-        PhotoEffectBaseView *next = effect->next;
+        PhotoEffect *next = effect->next;
         effect->Cleanup();
         effect->previous->next = effect->next;
         if (effect->next != NULL)
@@ -793,9 +778,9 @@ PhotoEffectManagerView::~PhotoEffectManagerView()
     g_PhotoEffectManager = NULL;
 }
 
-i32 PhotoEffectManagerView::Initialize()
+i32 PhotoEffectManager::Initialize()
 {
-    this->anm = g_AnmManager->PreloadAnm(6, "bullet.anm");
+    this->anm = g_AnmManager->PreloadAnm(ANM_RESOURCE_SLOT_BULLETS_AND_EFFECTS, "bullet.anm");
     if (this->anm == NULL)
     {
         g_GameErrorContext.Log(
@@ -812,33 +797,31 @@ i32 PhotoEffectManagerView::Initialize()
     return ZUN_SUCCESS;
 }
 
-PhotoEffectManagerView *PhotoEffectManagerView::Create()
+PhotoEffectManager *PhotoEffectManager::Create()
 {
     struct
     {
-        PhotoEffectManagerView *manager;
+        PhotoEffectManager *manager;
         ChainElem *elem;
     } locals;
 
 #define manager locals.manager
 #define elem locals.elem
 
-    manager = new PhotoEffectManagerView();
+    manager = new PhotoEffectManager();
     if (manager->Initialize() != ZUN_SUCCESS)
     {
         goto failure;
     }
 
-    elem = g_Chain.CreateElem(
-        reinterpret_cast<ChainCallback>(PhotoEffectManagerView::OnUpdate));
+    elem = g_Chain.CreateElem(PhotoEffectManager::OnUpdate);
     elem->arg = manager;
-    g_Chain.AddToCalcChain(elem, 0xd);
+    g_Chain.AddToCalcChain(elem, CHAIN_CALC_PHOTO_EFFECT);
     manager->calcChain = elem;
 
-    elem = g_Chain.CreateElem(
-        reinterpret_cast<ChainCallback>(PhotoEffectManagerView::OnDraw));
+    elem = g_Chain.CreateElem(PhotoEffectManager::OnDraw);
     elem->arg = manager;
-    g_Chain.AddToDrawChain(elem, 0xd);
+    g_Chain.AddToDrawChain(elem, CHAIN_DRAW_PHOTO_EFFECT);
     manager->drawChain = elem;
     return manager;
 
@@ -853,9 +836,9 @@ failure:
     return NULL;
 }
 
-void PhotoEffectManagerView::Destroy()
+void PhotoEffectManager::Destroy()
 {
-    PhotoEffectManagerView *manager = this;
+    PhotoEffectManager *manager = this;
     if (manager != NULL)
     {
         delete manager;
@@ -863,7 +846,7 @@ void PhotoEffectManagerView::Destroy()
     }
 }
 
-void PhotoEffectManagerView::Remove(PhotoEffectBaseView *effect)
+void PhotoEffectManager::Remove(PhotoEffect *effect)
 {
     this->effectCount--;
     effect->previous->next = effect->next;
@@ -877,13 +860,12 @@ void PhotoEffectManagerView::Remove(PhotoEffectBaseView *effect)
     }
 }
 
-i32 __fastcall PhotoEffectManagerView::Update(
-    PhotoEffectManagerView *manager)
+ChainCallbackResult __fastcall PhotoEffectManager::Update(PhotoEffectManager *manager)
 {
-    PhotoEffectBaseView *effect = manager->listRoot.next;
+    PhotoEffect *effect = manager->listRoot.next;
     while (effect != NULL)
     {
-        PhotoEffectBaseView *next = effect->next;
+        PhotoEffect *next = effect->next;
 
         if (effect->deletionCounter != 0)
         {
@@ -920,92 +902,92 @@ i32 __fastcall PhotoEffectManagerView::Update(
     advanceEffect:
         effect = next;
     }
-    return 1;
+    return CHAIN_CALLBACK_RESULT_CONTINUE;
 }
 
-i32 __fastcall PhotoEffectManagerView::Draw(
-    PhotoEffectManagerView *manager)
+ChainCallbackResult __fastcall PhotoEffectManager::Draw(PhotoEffectManager *manager)
 {
-    PhotoEffectBaseView *effect = manager->listRoot.next;
+    PhotoEffect *effect = manager->listRoot.next;
     while (effect != NULL)
     {
-        PhotoEffectBaseView *next = effect->next;
+        PhotoEffect *next = effect->next;
         if (effect->state != PHOTO_EFFECT_STATE_RETIRED)
         {
             effect->Draw();
         }
         effect = next;
     }
-    return 1;
+    return CHAIN_CALLBACK_RESULT_CONTINUE;
 }
 
-i32 __fastcall PhotoEffectManagerView::OnUpdate(
-    PhotoEffectManagerView *manager)
+ChainCallbackResult __fastcall PhotoEffectManager::OnUpdate(void *argument)
 {
     if (PhotoEffectEitherFlag(
-            g_RuntimeGlobalStateOwner->captureActive,
-            g_RuntimeGlobalStateOwner->gameplayLoadActive) != 0)
+            g_ActivePhotoGameTask->captureActive,
+            g_ActivePhotoGameTask->gameplayLoadActive) != 0)
     {
-        return 1;
+        return CHAIN_CALLBACK_RESULT_CONTINUE;
     }
-    if (g_RuntimeGlobalStateOwner->photoTransitionActive != 0)
+    if (g_ActivePhotoGameTask->photoTransitionActive != 0)
     {
-        return 1;
+        return CHAIN_CALLBACK_RESULT_CONTINUE;
     }
-    if (g_RuntimeGlobalStateOwner->capturedPhotoActive != 0)
+    if (g_ActivePhotoGameTask->capturedPhotoActive != 0)
     {
         f32 gameSpeed = g_AnmGameSpeed;
         g_AnmGameSpeed = 0.0f;
-        i32 result = Update(manager);
+        ChainCallbackResult result = Update(static_cast<PhotoEffectManager *>(argument));
         g_AnmGameSpeed = gameSpeed;
         return result;
     }
-    return Update(manager);
+    return Update(static_cast<PhotoEffectManager *>(argument));
 }
 
-i32 __fastcall PhotoEffectManagerView::OnDraw(
-    PhotoEffectManagerView *manager)
+ChainCallbackResult __fastcall PhotoEffectManager::OnDraw(void *argument)
 {
-    if (g_RuntimeGlobalStateOwner->gameplayLoadActive != 0)
+    if (g_ActivePhotoGameTask->gameplayLoadActive != 0)
     {
-        return 1;
+        return CHAIN_CALLBACK_RESULT_CONTINUE;
     }
-    return Draw(manager);
+    return Draw(static_cast<PhotoEffectManager *>(argument));
 }
 
 static __forceinline void PhotoEffectAppendStraightPhase(
-    PhotoEffectManagerView *manager, PhotoEffectBaseView *effect)
+    PhotoEffectManager *manager, PhotoEffect *effect)
 {
     u8 compilerStorage[8];
     manager->Append(effect);
 }
 
 static __forceinline void PhotoEffectAppendRotatingPhase(
-    PhotoEffectManagerView *manager, PhotoEffectBaseView *effect)
+    PhotoEffectManager *manager, PhotoEffect *effect)
 {
     u8 compilerStorage[0x0c];
     manager->Append(effect);
 }
 
-i32 PhotoEffectManagerView::Spawn(i32 type, void *args)
+enum { PHOTO_EFFECT_CAPACITY = 256 };
+
+PhotoEffectId PhotoEffectManager::Spawn(i32 kind, void *args)
 {
-    if (this->effectCount >= 0x100)
+    if (this->effectCount >= PHOTO_EFFECT_CAPACITY)
     {
         return 0;
     }
 
-    this->nextId++;
-    if (this->nextId == 0)
+    // Advance even for an unhandled kind, but never issue zero.
+    this->lastIssuedId++;
+    if (this->lastIssuedId == 0)
     {
-        this->nextId++;
+        this->lastIssuedId++;
     }
 
-    switch (type)
+    switch (kind)
     {
     case PHOTO_EFFECT_SPAWN_STRAIGHT_LASER:
     {
-        PhotoStraightLaserView *effect = new PhotoStraightLaserView;
-        effect->id = this->nextId;
+        PhotoStraightLaser *effect = new PhotoStraightLaser;
+        effect->id = this->lastIssuedId;
         PhotoEffectAppendStraightPhase(this, effect);
         this->effectCount++;
         effect->Initialize(args);
@@ -1013,30 +995,28 @@ i32 PhotoEffectManagerView::Spawn(i32 type, void *args)
     }
     case PHOTO_EFFECT_SPAWN_ROTATING_LASER:
     {
-        PhotoRotatingLaserView *effect = new PhotoRotatingLaserView;
-        effect->id = this->nextId;
+        PhotoRotatingLaser *effect = new PhotoRotatingLaser;
+        effect->id = this->lastIssuedId;
         PhotoEffectAppendRotatingPhase(this, effect);
         this->effectCount++;
         effect->Initialize(args);
         break;
     }
     }
-    return this->nextId;
+    return this->lastIssuedId;
 }
 
-i32 PhotoEffectManagerView::CountPhotoTargets(
+i32 PhotoEffectManager::CountPhotoTargets(
     Float3 *position, Float3 *size)
 {
-    PhotoEffectBaseView *effect = this->listRoot.next;
+    PhotoEffect *effect = this->listRoot.next;
     i32 count = 0;
-    this->collisionPosition =
-        *reinterpret_cast<PhotoEffectVector *>(position);
-    this->collisionSize =
-        *reinterpret_cast<PhotoEffectVector *>(size);
+    this->collisionPosition = *position;
+    this->collisionSize = *size;
 
     while (effect != NULL)
     {
-        PhotoEffectBaseView *next = effect->next;
+        PhotoEffect *next = effect->next;
         if (effect->state != PHOTO_EFFECT_STATE_RETIRED)
         {
             count += effect->CountPhotoTargets(position, size, 1);
@@ -1046,19 +1026,19 @@ i32 PhotoEffectManagerView::CountPhotoTargets(
     return count;
 }
 
-i32 __fastcall PhotoEffectManagerView::CheckCollisionStored(
-    PhotoEffectManagerView *manager)
+i32 __fastcall PhotoEffectManager::CheckCollisionStored(
+    PhotoEffectManager *manager)
 {
-    PhotoEffectBaseView *effect = manager->listRoot.next;
+    PhotoEffect *effect = manager->listRoot.next;
     i32 count = 0;
     while (effect != NULL)
     {
-        PhotoEffectBaseView *next = effect->next;
+        PhotoEffect *next = effect->next;
         if (effect->state != PHOTO_EFFECT_STATE_RETIRED)
         {
             count += effect->CheckCollision(
-                reinterpret_cast<Float3 *>(&manager->collisionPosition),
-                reinterpret_cast<Float3 *>(&manager->collisionSize),
+                &manager->collisionPosition,
+                &manager->collisionSize,
                 1);
         }
         effect = next;
@@ -1066,30 +1046,30 @@ i32 __fastcall PhotoEffectManagerView::CheckCollisionStored(
     return count;
 }
 
-i32 __fastcall PhotoEffectManagerView::DrawSecondary(
-    PhotoEffectManagerView *manager)
+i32 __fastcall PhotoEffectManager::DespawnAllLasers(
+    PhotoEffectManager *manager)
 {
-    PhotoEffectBaseView *effect = manager->listRoot.next;
+    PhotoEffect *effect = manager->listRoot.next;
     while (effect != NULL)
     {
-        PhotoEffectBaseView *next = effect->next;
+        PhotoEffect *next = effect->next;
         if (effect->state != PHOTO_EFFECT_STATE_RETIRED)
         {
-            effect->DrawSecondary();
+            effect->DespawnWithParticles();
         }
         effect = next;
     }
     return 1;
 }
 
-i32 PhotoEffectManagerView::CountNearbyTargets(
+i32 PhotoEffectManager::CountNearbyTargets(
     Float3 *position, f32 radius)
 {
-    PhotoEffectBaseView *effect = this->listRoot.next;
+    PhotoEffect *effect = this->listRoot.next;
     i32 count = 0;
     while (effect != NULL)
     {
-        PhotoEffectBaseView *next = effect->next;
+        PhotoEffect *next = effect->next;
         if (effect->state != PHOTO_EFFECT_STATE_RETIRED)
         {
             count += effect->CountNearbyTargets(position, radius);
@@ -1099,22 +1079,22 @@ i32 PhotoEffectManagerView::CountNearbyTargets(
     return count;
 }
 
-PhotoStraightLaserView::PhotoStraightLaserView()
+PhotoStraightLaser::PhotoStraightLaser()
 {
 }
 
-PhotoRotatingLaserView::PhotoRotatingLaserView()
+PhotoRotatingLaser::PhotoRotatingLaser()
 {
 }
 
 // Both target vtables use the same two query bodies.
-#define TH095_PHOTO_LASER_TYPE PhotoStraightLaserView
+#define TH095_PHOTO_LASER_TYPE PhotoStraightLaser
 #include "PhotoLaserQueries.inl"
 #undef TH095_PHOTO_LASER_TYPE
 
-#define TH095_PHOTO_LASER_TYPE PhotoRotatingLaserView
+#define TH095_PHOTO_LASER_TYPE PhotoRotatingLaser
 #include "PhotoLaserQueries.inl"
 #undef TH095_PHOTO_LASER_TYPE
 
-PhotoEffectManagerView *g_PhotoEffectManager; // Retail 0x004C45E0
+PhotoEffectManager *g_PhotoEffectManager; // Retail 0x004C45E0
 }

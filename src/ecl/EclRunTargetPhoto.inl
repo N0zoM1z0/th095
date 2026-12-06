@@ -1,4 +1,4 @@
-    case 145:
+    case ECL_OPCODE_SPAWN_STRAIGHT_LASER:
     {
         PhotoStraightLaserSpawnArgs args;
         memset(&args, 0, sizeof(args));
@@ -15,7 +15,7 @@
         break;
     }
 
-    case 146:
+    case ECL_OPCODE_SPAWN_STRAIGHT_LASER_AIMED:
     {
         PhotoStraightLaserSpawnArgs args;
         memset(&args, 0, sizeof(args));
@@ -25,7 +25,7 @@
         TH095_ECL_ASSIGN_FLOAT(args.speed, 2);
         args.angle = AddNormalizeAngle(
             ECL_READ_FLOAT_BITS(3),
-            g_RuntimePlayerOwner->AngleFromPoint(&args.position));
+            g_PhotoPlayer->AngleFromPoint(&args.position));
         TH095_ECL_ASSIGN_FLOAT(args.maximumLength, 4);
         TH095_ECL_ASSIGN_FLOAT(args.width, 5);
         args.initialLength = 0;
@@ -33,7 +33,7 @@
         break;
     }
 
-    case 147:
+    case ECL_OPCODE_SPAWN_ROTATING_LASER:
     {
         PhotoRotatingLaserSpawnArgs args;
         memset(&args, 0, sizeof(args));
@@ -57,7 +57,7 @@
         break;
     }
 
-    case 148:
+    case ECL_OPCODE_SPAWN_ROTATING_LASER_AIMED:
     {
         PhotoRotatingLaserSpawnArgs args;
         memset(&args, 0, sizeof(args));
@@ -67,7 +67,7 @@
         args.color = (i16)ECL_READ_INT(1);
         args.angle = AddNormalizeAngle(
             ECL_READ_FLOAT_BITS(2),
-            g_RuntimePlayerOwner->AngleFromPoint(&args.position));
+            g_PhotoPlayer->AngleFromPoint(&args.position));
         TH095_ECL_ASSIGN_FLOAT(args.maximumLength, 3);
         args.initialLength = args.maximumLength;
         TH095_ECL_ASSIGN_FLOAT(args.maximumWidth, 4);
@@ -82,7 +82,7 @@
         break;
     }
 
-    case 153:
+    case ECL_OPCODE_SPAWN_EXTENDING_ROTATING_LASER:
     {
         PhotoRotatingLaserSpawnArgs args;
         memset(&args, 0, sizeof(args));
@@ -106,7 +106,7 @@
         break;
     }
 
-    case 154:
+    case ECL_OPCODE_SPAWN_EXTENDING_ROTATING_LASER_AIMED:
     {
         PhotoRotatingLaserSpawnArgs args;
         memset(&args, 0, sizeof(args));
@@ -116,7 +116,7 @@
         args.color = (i16)ECL_READ_INT(1);
         args.angle = AddNormalizeAngle(
             ECL_READ_FLOAT_BITS(2),
-            g_RuntimePlayerOwner->AngleFromPoint(&args.position));
+            g_PhotoPlayer->AngleFromPoint(&args.position));
         args.initialLength = 0.0f;
         TH095_ECL_ASSIGN_FLOAT(args.maximumLength, 3);
         TH095_ECL_ASSIGN_FLOAT(args.maximumWidth, 4);
@@ -131,7 +131,7 @@
         break;
     }
 
-    case 155:
+    case ECL_OPCODE_SPAWN_MOVING_ROTATING_LASER:
     {
         PhotoRotatingLaserSpawnArgs args;
         memset(&args, 0, sizeof(args));
@@ -158,7 +158,7 @@
         break;
     }
 
-    case 157:
+    case ECL_OPCODE_SPAWN_MOVING_ROTATING_LASER_FAST_EXTENSION:
     {
         PhotoRotatingLaserSpawnArgs args;
         memset(&args, 0, sizeof(args));
@@ -185,7 +185,7 @@
         break;
     }
 
-    case 156:
+    case ECL_OPCODE_SPAWN_MOVING_ROTATING_LASER_AIMED:
     {
         PhotoRotatingLaserSpawnArgs args;
         memset(&args, 0, sizeof(args));
@@ -195,7 +195,7 @@
         args.color = (i16)ECL_READ_INT(1);
         args.angle = AddNormalizeAngle(
             ECL_READ_FLOAT_BITS(2),
-            g_RuntimePlayerOwner->AngleFromPoint(&args.position));
+            g_PhotoPlayer->AngleFromPoint(&args.position));
         TH095_ECL_ASSIGN_FLOAT(args.maximumLength, 3);
         args.initialLength = args.maximumLength;
         TH095_ECL_ASSIGN_FLOAT(args.maximumWidth, 4);
@@ -213,37 +213,36 @@
         break;
     }
 
-    case 149:
-        g_PhotoStageState->scoreMultiplier =
+    case ECL_OPCODE_SET_PHOTO_SCORE_MULTIPLIER:
+        g_PhotoStage->scoreMultiplier =
             ECL_READ_FLOAT_BITS(0);
         break;
 
-    case 150:
+    case ECL_OPCODE_SPAWN_ENEMY_VM_AT_WORLD:
     {
         Float3 position = enemy->worldPosition + enemy->shootOffset;
         g_PhotoEnemyManager->enemyAnm->CreateVmAtWorld(ECL_READ_INT(0), &position);
         break;
     }
 
-    case 151:
+    case ECL_OPCODE_STORE_ENEMY_WORLD_VM_HANDLE:
     {
         Float3 position = enemy->worldPosition + enemy->shootOffset;
         enemy->anmHandles[ECL_READ_INT(0)] =
-            TH095_ECL_ANM_SPAWN_WORLD(
-                g_PhotoEnemyManager->enemyAnm, ECL_READ_INT(1), &position);
+            g_PhotoEnemyManager->enemyAnm->CreateVmAtWorld(ECL_READ_INT(1), &position);
         break;
     }
 
-    case 152:
+    case ECL_OPCODE_INTERRUPT_STORED_ENEMY_VM:
     {
-        AnmVm *vm = TH095_ECL_ANM_GET_VM(
-            enemy->anmHandles[ECL_READ_INT(0)].value);
+        AnmVm *vm = g_AnmManager->GetVm(
+            enemy->anmHandles[ECL_READ_INT(0)]);
         if (vm)
             SetVmInterrupt(vm, static_cast<i16>(ECL_READ_INT(1)));
         break;
     }
 
-    case 158:
+    case ECL_OPCODE_SET_ATTACHED_VM_FOLLOW_FROZEN:
     {
         enemy->secondaryControl.freezeAttachedVm =
             ECL_READ_INT(0);

@@ -1,6 +1,7 @@
 #include "SupervisorRuntime.hpp"
 #include "AnmManager.hpp"
 #include "SupervisorViewportConfiguration.hpp"
+#include "ZunMath.hpp"
 #include <math.h>
 
 namespace th095
@@ -16,7 +17,7 @@ void Supervisor::InitializeViewports()
         Float3(0.0f, 0.0f, 0.0f);
     g_Supervisor.viewportConfigurations[SUPERVISOR_VIEWPORT_FULL_WINDOW].cameraUp =
         Float3(0.0f, 1.0f, 0.0f);
-    g_Supervisor.viewportConfigurations[SUPERVISOR_VIEWPORT_FULL_WINDOW].fieldOfView = D3DX_PI / 6.0f;
+    g_Supervisor.viewportConfigurations[SUPERVISOR_VIEWPORT_FULL_WINDOW].fieldOfView = ZUN_PI / 6.0f;
     g_Supervisor.viewportConfigurations[SUPERVISOR_VIEWPORT_FULL_WINDOW].viewport.X = 0;
     g_Supervisor.viewportConfigurations[SUPERVISOR_VIEWPORT_FULL_WINDOW].viewport.Y = 0;
     g_Supervisor.viewportConfigurations[SUPERVISOR_VIEWPORT_FULL_WINDOW].viewport.Width = 640;
@@ -33,7 +34,7 @@ void Supervisor::InitializeViewports()
         Float3(0.0f, 0.0f, 0.0f);
     g_Supervisor.viewportConfigurations[SUPERVISOR_VIEWPORT_PLAYFIELD].cameraUp =
         Float3(0.0f, 1.0f, 0.0f);
-    g_Supervisor.viewportConfigurations[SUPERVISOR_VIEWPORT_PLAYFIELD].fieldOfView = D3DX_PI / 6.0f;
+    g_Supervisor.viewportConfigurations[SUPERVISOR_VIEWPORT_PLAYFIELD].fieldOfView = ZUN_PI / 6.0f;
     g_Supervisor.viewportConfigurations[SUPERVISOR_VIEWPORT_PLAYFIELD].viewport.X = 128;
     g_Supervisor.viewportConfigurations[SUPERVISOR_VIEWPORT_PLAYFIELD].viewport.Y = 16;
     g_Supervisor.viewportConfigurations[SUPERVISOR_VIEWPORT_PLAYFIELD].viewport.Width = 384;
@@ -68,14 +69,16 @@ void Supervisor::ApplyGameplayViewport(
     viewportMiddleHeight = (f32)configuration->viewport.Height / 2.0f;
     aspectRatio = (f32)configuration->viewport.Width /
                   (f32)configuration->viewport.Height;
-    fov = D3DX_PI / 10.0f;
+    fov = ZUN_PI / 10.0f;
     cameraDistance = viewportMiddleHeight / (f32)tan(fov / 2.0f);
 
     D3DXMatrixLookAtLH(
         &configuration->viewMatrix,
-        &D3DXVECTOR3(viewportMiddleWidth, viewportMiddleHeight, cameraDistance),
-        &D3DXVECTOR3(viewportMiddleWidth, viewportMiddleHeight, 0.0f),
-        &D3DXVECTOR3(0.0f, -1.0f, 0.0f));
+        &static_cast<const D3DXVECTOR3 &>(
+            D3DXVECTOR3(viewportMiddleWidth, viewportMiddleHeight, cameraDistance)),
+        &static_cast<const D3DXVECTOR3 &>(
+            D3DXVECTOR3(viewportMiddleWidth, viewportMiddleHeight, 0.0f)),
+        &static_cast<const D3DXVECTOR3 &>(D3DXVECTOR3(0.0f, -1.0f, 0.0f)));
     D3DXMatrixPerspectiveFovLH(
         &configuration->projectionMatrix, fov, aspectRatio, 1.0f, 10000.0f);
     g_Supervisor.d3dDevice->SetTransform(

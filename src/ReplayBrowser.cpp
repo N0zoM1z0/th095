@@ -6,6 +6,7 @@
 #include "ReplayPlayback.hpp"
 #include "SceneSelect.hpp"
 #include "SoundPlayer.hpp"
+#include "SupervisorLockSlot.hpp"
 
 #include <direct.h>
 #include <stdio.h>
@@ -15,11 +16,11 @@ namespace th095
 {
 
 // Target 0x004BDECC remembers the browser cursor.
-DIFFABLE_STATIC(i32, g_ReplayBrowserSelection);
+i32 g_ReplayBrowserSelection;
 
-static __forceinline void ReplayBrowserCreateVmAt(FrontEndControllerView *view, i32 index)
+static __forceinline void ReplayBrowserCreateVmAt(FrontEndController *view, i32 index)
 {
-    view->vmIds[index] = reinterpret_cast<SceneAnmLoadedView *>(view->sceneAnm)->CreateVm(index, 7);
+    view->vmIds[index] = view->sceneAnm->CreateVm(index, 7);
 }
 
 struct ReplayBrowserLoadLocals
@@ -27,7 +28,7 @@ struct ReplayBrowserLoadLocals
     i32 scanFinished1;
     i32 i;
     char path[MAX_PATH];
-    FrontEndControllerView *browser;
+    FrontEndController *browser;
     WIN32_FIND_DATAA findData;
     i32 slot;
     HANDLE findHandle;
@@ -51,7 +52,7 @@ inline u16 IsReplayBrowserMenuInputPressed(u16 buttons)
                  ((g_ControllerInputSlots[0].repeat & buttons) != 0));
 }
 
-ChainCallbackResult FrontEndControllerView::UpdateReplayBrowser()
+ChainCallbackResult FrontEndController::UpdateReplayBrowser()
 {
     i32 i;
     i32 replayIndex;
@@ -61,9 +62,9 @@ ChainCallbackResult FrontEndControllerView::UpdateReplayBrowser()
     case REPLAY_BROWSER_STATE_INITIALIZE:
         g_Supervisor.StopReplayScan();
 
-        g_Supervisor.EnterCriticalSectionWrapper(4);
-        g_Supervisor.criticalSectionLockCounts[4]++;
-        for (i = 0; i < 80; i++)
+        g_Supervisor.EnterCriticalSectionWrapper(SUPERVISOR_LOCK_FRONT_END_DATA);
+        g_Supervisor.criticalSectionLockCounts[SUPERVISOR_LOCK_FRONT_END_DATA]++;
+        for (i = 0; i < REPLAY_BROWSER_SLOT_COUNT; i++)
         {
             if (this->replays[i] != NULL)
             {
@@ -71,17 +72,17 @@ ChainCallbackResult FrontEndControllerView::UpdateReplayBrowser()
                 this->replays[i] = NULL;
             }
         }
-        g_Supervisor.LeaveCriticalSectionWrapper(4);
-        g_Supervisor.criticalSectionLockCounts[4]--;
+        g_Supervisor.LeaveCriticalSectionWrapper(SUPERVISOR_LOCK_FRONT_END_DATA);
+        g_Supervisor.criticalSectionLockCounts[SUPERVISOR_LOCK_FRONT_END_DATA]--;
 
         g_Supervisor.StartReplayScan(
             LoadReplayBrowserEntries, NULL);
 
         FrontEndResetTimer(&this->stateTimer);
         this->groupCursor.Push();
-        this->groupCursor.count = 4;
+        this->groupCursor.count = REPLAY_BROWSER_PAGE_COUNT;
         this->groupCursor.wraps = 1;
-        this->groupCursor.Set(g_ReplayBrowserSelection / 20);
+        this->groupCursor.Set(g_ReplayBrowserSelection / REPLAY_BROWSER_ROWS_PER_PAGE);
         this->state = REPLAY_BROWSER_STATE_BROWSE;
         // The browser clears the shared scene-selection field on entry.
         this->selectedScoreEntryIndex = 0;
@@ -95,9 +96,9 @@ ChainCallbackResult FrontEndControllerView::UpdateReplayBrowser()
         ReplayBrowserCreateVmAt(this, 0x1f);
         ReplayBrowserCreateVmAt(this, 0x47);
 
-        this->secondaryCursor.count = 20;
+        this->secondaryCursor.count = REPLAY_BROWSER_ROWS_PER_PAGE;
         this->secondaryCursor.wraps = 1;
-        this->secondaryCursor.Set(g_ReplayBrowserSelection % 20);
+        this->secondaryCursor.Set(g_ReplayBrowserSelection % REPLAY_BROWSER_ROWS_PER_PAGE);
         g_ReplayBrowserSelection = 0;
 
     case REPLAY_BROWSER_STATE_BROWSE:
@@ -134,9 +135,9 @@ ChainCallbackResult FrontEndControllerView::UpdateReplayBrowser()
             g_SoundPlayer.PlaySoundByIdx(SOUND_MOVE_MENU, 0);
         }
 
-        if (GetReplayBrowserPressedButtons(TH_BUTTON_ENTER | TH_BUTTON_BOMB) != 0)
+        if (GetReplayBrowserPressedButtons(TH_BUTTON_MENU_CONFIRM) != 0)
         {
-            replayIndex = this->groupCursor.GetCurrent() * 20 +
+            replayIndex = this->groupCursor.GetCurrent() * REPLAY_BROWSER_ROWS_PER_PAGE +
                           this->secondaryCursor.GetCurrent();
             if (this->replays[replayIndex] == NULL ||
                 this->replays[replayIndex]->activeInputData == NULL)
@@ -156,7 +157,7 @@ ChainCallbackResult FrontEndControllerView::UpdateReplayBrowser()
             }
         }
 
-        if (GetReplayBrowserPressedButtons(TH_BUTTON_MENU | TH_BUTTON_SHOOT) != 0)
+        if (GetReplayBrowserPressedButtons(TH_BUTTON_MENU_CANCEL) != 0)
         {
             g_SoundPlayer.PlaySoundByIdx(SOUND_BACK, 0);
             this->requestedState = FRONT_END_REQUESTED_STATE_MAIN_MENU;
@@ -183,26 +184,26 @@ ChainCallbackResult FrontEndControllerView::UpdateReplayBrowser()
     return CHAIN_CALLBACK_RESULT_CONTINUE;
 }
 
-ZunResult FrontEndControllerView::LoadReplaySlot(i32 slot, char *path)
+ZunResult FrontEndController::LoadReplaySlot(i32 slot, char *path)
 {
-    g_Supervisor.EnterCriticalSectionWrapper(4);
-    g_Supervisor.criticalSectionLockCounts[4]++;
+    g_Supervisor.EnterCriticalSectionWrapper(SUPERVISOR_LOCK_FRONT_END_DATA);
+    g_Supervisor.criticalSectionLockCounts[SUPERVISOR_LOCK_FRONT_END_DATA]++;
     if (this->replays[slot] != NULL)
     {
         delete this->replays[slot];
         this->replays[slot] = NULL;
     }
     this->replays[slot] = NULL;
-    g_Supervisor.LeaveCriticalSectionWrapper(4);
-    g_Supervisor.criticalSectionLockCounts[4]--;
+    g_Supervisor.LeaveCriticalSectionWrapper(SUPERVISOR_LOCK_FRONT_END_DATA);
+    g_Supervisor.criticalSectionLockCounts[SUPERVISOR_LOCK_FRONT_END_DATA]--;
 
     ReplayManager *replay = ReplayManager::Load(path);
 
-    g_Supervisor.EnterCriticalSectionWrapper(4);
-    g_Supervisor.criticalSectionLockCounts[4]++;
+    g_Supervisor.EnterCriticalSectionWrapper(SUPERVISOR_LOCK_FRONT_END_DATA);
+    g_Supervisor.criticalSectionLockCounts[SUPERVISOR_LOCK_FRONT_END_DATA]++;
     this->replays[slot] = replay;
-    g_Supervisor.LeaveCriticalSectionWrapper(4);
-    g_Supervisor.criticalSectionLockCounts[4]--;
+    g_Supervisor.LeaveCriticalSectionWrapper(SUPERVISOR_LOCK_FRONT_END_DATA);
+    g_Supervisor.criticalSectionLockCounts[SUPERVISOR_LOCK_FRONT_END_DATA]--;
     return ZUN_SUCCESS;
 }
 
@@ -211,9 +212,8 @@ void __fastcall LoadReplayBrowserEntries(void *)
     i32 scanFinished2;
     ReplayBrowserLoadLocals locals;
 
-    locals.browser =
-        static_cast<FrontEndControllerView *>(g_ActiveMenuController);
-    for (locals.i = 0; locals.i < 20; locals.i++)
+    locals.browser = g_ActiveMenuController;
+    for (locals.i = 0; locals.i < REPLAY_NUMBERED_SLOT_COUNT; locals.i++)
     {
         if (locals.browser->requestedState != FRONT_END_REQUESTED_STATE_REPLAY_BROWSER)
         {
@@ -228,14 +228,14 @@ void __fastcall LoadReplayBrowserEntries(void *)
         locals.browser->LoadReplaySlot(locals.i, locals.path);
     }
 
-    locals.slot = 20;
+    locals.slot = REPLAY_BROWSER_FIRST_USER_SLOT;
     _mkdir("replay");
     _chdir("replay");
     locals.findHandle = FindFirstFileA(
         "th95_ud????.rpy", &locals.findData);
     if (locals.findHandle != INVALID_HANDLE_VALUE)
     {
-        while (locals.slot < 80)
+        while (locals.slot < REPLAY_BROWSER_SLOT_COUNT)
         {
             if (locals.browser->requestedState != FRONT_END_REQUESTED_STATE_REPLAY_BROWSER)
             {

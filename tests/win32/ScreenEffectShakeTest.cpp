@@ -16,7 +16,7 @@ using namespace th095;
 static unsigned int cases;
 static AnmManager *globalManager;
 static AnmManager *drawReceiver;
-static PhotoGameTaskView *task;
+static PhotoGameTask *task;
 static u16 directionSeeds[3][3];
 static bool calcObserved, beforeResetObserved, afterResetObserved;
 
@@ -36,7 +36,7 @@ static void Prepare(ScreenEffect *effect, int current, float subFrame)
     OtherSlot() = Pair(27.0f, -35.0f);
     globalManager->screenShakeOffset = Pair(101.0f, -109.0f);
     g_ScreenEffectCounter = 0;
-    g_RuntimeGlobalStateOwner = task;
+    g_ActivePhotoGameTask = task;
     task->flags = 0;
     g_AnmGameSpeed = 1.0f;
     g_Rng.seed = 1234;
@@ -151,32 +151,32 @@ static void CheckActive(ScreenEffect *effect, float magnitude, int expectedCurre
     ++cases;
 }
 
-static int __fastcall ObserveCalc(void *)
+static ChainCallbackResult __fastcall ObserveCalc(void *)
 {
     CHECK(Same(Published(), Pair(10.0f, -10.0f)));
     g_Supervisor.ConfigureGameplayViewport(SUPERVISOR_VIEWPORT_PLAYFIELD);
     calcObserved = true;
-    return 1;
+    return CHAIN_CALLBACK_RESULT_CONTINUE;
 }
-static int __fastcall ObserveBeforeReset(void *)
+static ChainCallbackResult __fastcall ObserveBeforeReset(void *)
 {
     CHECK(calcObserved && Same(Published(), Pair(10.0f, -10.0f)));
     CHECK(Same(globalManager->screenShakeOffset, Published()));
     beforeResetObserved = true;
-    return 1;
+    return CHAIN_CALLBACK_RESULT_CONTINUE;
 }
-static int __fastcall ObserveAfterReset(void *)
+static ChainCallbackResult __fastcall ObserveAfterReset(void *)
 {
     CHECK(beforeResetObserved && Same(Published(), Pair(0.0f, 0.0f)));
     CHECK(Same(globalManager->screenShakeOffset, Pair(0.0f, 0.0f)));
     CHECK(Same(OtherSlot(), Pair(27.0f, -35.0f)));
     afterResetObserved = true;
-    return 1;
+    return CHAIN_CALLBACK_RESULT_CONTINUE;
 }
 
 int __cdecl main()
 {
-    CHECK(g_AnmManager == NULL && g_RuntimeGlobalStateOwner == NULL);
+    CHECK(g_AnmManager == NULL && g_ActivePhotoGameTask == NULL);
     g_Supervisor.InitializeCriticalSections();
     g_Supervisor.InitializeViewports();
     g_Supervisor.d3dDevice = ViewportTestDevice(0);
@@ -185,8 +185,8 @@ int __cdecl main()
     g_AnmManager = globalManager;
     // Construct the real owner. Its destructive game teardown requires fully
     // loaded subsystems, outside this fixture; keep this 0x124 owner until exit.
-    task = new PhotoGameTaskView;
-    g_RuntimeGlobalStateOwner = task;
+    task = new PhotoGameTask;
+    g_ActivePhotoGameTask = task;
     ScreenEffect *linear = ScreenEffect::RegisterChain(SCREEN_EFFECT_SHAKE, 6, 4, 10, 0, 0);
     ScreenEffect *envelope = ScreenEffect::RegisterChain(SCREEN_EFFECT_SHAKE_ENVELOPE, 8, 4, 3, 4, 0);
     CHECK(linear && envelope && !linear->drawChainElement && !envelope->drawChainElement);
@@ -199,7 +199,7 @@ int __cdecl main()
     for (unsigned int e = 0; e < 2; ++e)
     {
         for (unsigned int i = 0; i < 3; ++i) { Prepare(effects[e], 2, 2.0f); g_ScreenEffectCounter = gates[i]; CheckNoPublication(effects[e], 0, false); }
-        Prepare(effects[e], 2, 2.0f); g_RuntimeGlobalStateOwner = NULL; CheckNoPublication(effects[e], 1, false);
+        Prepare(effects[e], 2, 2.0f); g_ActivePhotoGameTask = NULL; CheckNoPublication(effects[e], 1, false);
         for (unsigned int i = 0; i < 7; ++i) { Prepare(effects[e], 2, 2.0f); task->flags = holdFlags[i]; CheckNoPublication(effects[e], 1, false); }
     }
     for (unsigned int x = 0; x < 3; ++x)
@@ -225,7 +225,7 @@ int __cdecl main()
     u8 parentBefore[sizeof(Supervisor)]; memcpy(parentBefore, &g_Supervisor, sizeof(parentBefore));
     u8 *managerBefore = (u8 *)malloc(sizeof(AnmManager));
     CHECK(managerBefore != NULL); memcpy(managerBefore, globalManager, sizeof(AnmManager));
-    AnmManager::DrawLayer6(drawReceiver);
+    CHECK(AnmManager::DrawLayer6(drawReceiver) == CHAIN_CALLBACK_RESULT_CONTINUE);
     CHECK(Same(Published(), Pair(0.0f, 0.0f)) && Same(globalManager->screenShakeOffset, Pair(0.0f, 0.0f)));
     CHECK(Same(drawReceiver->screenShakeOffset, Pair(-0.0f, 22.0f)) && Same(OtherSlot(), Pair(27.0f, -35.0f)));
     CHECK(memcmp(parentBefore, &g_Supervisor, 0x2cc) == 0);
@@ -238,15 +238,15 @@ int __cdecl main()
     envelope->shakeEnvelopeRampUpFrames = envelope->shakeEnvelopeHoldFrames = envelope->shakeEnvelopeRampDownFrames = 0;
     envelope->timer.SetCurrent(0);
     g_Rng.seed = directionSeeds[1][2];
-    ChainElem *observer = g_Chain.CreateElem((ChainCallback)ObserveCalc); g_Chain.AddToCalcChain(observer, 3);
-    observer = g_Chain.CreateElem((ChainCallback)ObserveBeforeReset); g_Chain.AddToDrawChain(observer, 0x10);
-    observer = g_Chain.CreateElem((ChainCallback)ObserveAfterReset); g_Chain.AddToDrawChain(observer, 0x12);
+    ChainElem *observer = g_Chain.CreateElem(ObserveCalc); g_Chain.AddToCalcChain(observer, 3);
+    observer = g_Chain.CreateElem(ObserveBeforeReset); g_Chain.AddToDrawChain(observer, 0x10);
+    observer = g_Chain.CreateElem(ObserveAfterReset); g_Chain.AddToDrawChain(observer, 0x12);
     CHECK(g_Chain.RunCalcChain() > 0 && calcObserved);
     CHECK(g_Chain.RunDrawChain() > 0 && beforeResetObserved && afterResetObserved);
     CHECK(Same(Published(), Pair(0.0f, 0.0f)) && Same(OtherSlot(), Pair(27.0f, -35.0f)));
     CHECK(Same(globalManager->screenShakeOffset, OtherSlot())); // Actual layers 7/8 select FULL_WINDOW later.
     ++cases;
-    g_RuntimeGlobalStateOwner = NULL;
+    g_ActivePhotoGameTask = NULL;
     g_AnmManager = NULL;
     g_Supervisor.d3dDevice = NULL;
     delete drawReceiver;

@@ -1,5 +1,11 @@
+// The registration callback passes this request through Chain to WinMain.
+enum SupervisorStartupRegistrationResult
+{
+    SUPERVISOR_STARTUP_RETRY_WITHOUT_VSYNC = -2,
+};
+
 // FUNCTION: TH095 0x00423E70.
-i32 __fastcall Supervisor::AddedCallback(Supervisor *s)
+i32 __fastcall Supervisor::AddedCallback(void *argument)
 {
     g_AnmGameSpeed = 1.0f;
     g_Supervisor.InitializeViewports();
@@ -20,25 +26,25 @@ i32 __fastcall Supervisor::AddedCallback(Supervisor *s)
     if (!g_Supervisor.disableVsync && Supervisor::CheckFps() != 0)
     {
         g_AnmManager->ReleaseSurface(0);
-        return -2;
+        return SUPERVISOR_STARTUP_RETRY_WITHOUT_VSYNC;
     }
 
     StartSoundLoadThread();
     Supervisor::StartInputWorker();
-    s->loadingAnm = g_AnmManager->LoadAnm(2, "nowloading.anm");
-    if (s->loadingAnm == NULL)
+    static_cast<Supervisor *>(argument)->loadingAnm = g_AnmManager->LoadAnm(ANM_RESOURCE_SLOT_LOADING, "nowloading.anm");
+    if (static_cast<Supervisor *>(argument)->loadingAnm == NULL)
     {
         g_AnmManager->ReleaseSurface(0);
         return -1;
     }
 
     g_AnmManager->SetupVertexBuffer();
-    TextHelperView::CreateTextBuffer();
+    TextRenderer::CreateTextBuffer();
 
     Float3 position(500.0f, 440.0f, 0.0f);
     g_Supervisor.SetupLoadingVms(&position);
     g_Supervisor.startupThreadState = SUPERVISOR_STARTUP_PHASE_RUNNING;
     g_Supervisor.StartReplayScan(
-        Supervisor::StartupThread, s);
+        Supervisor::StartupThread, argument);
     return 0;
 }

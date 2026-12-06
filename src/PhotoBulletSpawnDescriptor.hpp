@@ -9,79 +9,6 @@
 namespace th095
 {
 
-struct PhotoBulletVector
-{
-    f32 x;
-    f32 y;
-    f32 z;
-
-    PhotoBulletVector()
-    {
-    }
-
-    PhotoBulletVector(f32 x, f32 y, f32 z)
-    {
-        this->x = x;
-        this->y = y;
-        this->z = z;
-    }
-
-    PhotoBulletVector operator*(f32 scalar) const
-    {
-        return PhotoBulletVector(
-            this->x * scalar, this->y * scalar, this->z * scalar);
-    }
-
-    PhotoBulletVector operator+(const PhotoBulletVector &other) const
-    {
-        return PhotoBulletVector(
-            this->x + other.x,
-            this->y + other.y,
-            this->z + other.z);
-    }
-
-    PhotoBulletVector operator-(const PhotoBulletVector &other) const
-    {
-        return PhotoBulletVector(
-            this->x - other.x,
-            this->y - other.y,
-            this->z - other.z);
-    }
-
-    PhotoBulletVector operator/(f32 scalar) const
-    {
-        f32 reciprocal = 1.0f / scalar;
-        return PhotoBulletVector(
-            this->x * reciprocal,
-            this->y * reciprocal,
-            this->z * reciprocal);
-    }
-
-    void operator+=(const PhotoBulletVector &other)
-    {
-        this->x += other.x;
-        this->y += other.y;
-        this->z += other.z;
-    }
-
-    void operator-=(const PhotoBulletVector &other)
-    {
-        this->x -= other.x;
-        this->y -= other.y;
-        this->z -= other.z;
-    }
-
-    void FromAngleMagnitude(f32 angle, f32 magnitude);
-};
-
-typedef char PhotoBulletVectorSizeIsC[
-    (sizeof(PhotoBulletVector) == 0x0c) ? 1 : -1];
-typedef char PhotoBulletVectorMatchesFloat3[
-    (sizeof(PhotoBulletVector) == sizeof(Float3) &&
-     offsetof(PhotoBulletVector, x) == offsetof(Float3, x) &&
-     offsetof(PhotoBulletVector, y) == offsetof(Float3, y) &&
-     offsetof(PhotoBulletVector, z) == offsetof(Float3, z)) ? 1 : -1];
-
 enum PhotoBulletTransformKind
 {
     PHOTO_BULLET_TRANSFORM_NONE = 0,
@@ -176,7 +103,7 @@ struct PhotoBulletSpawnDescriptor
 {
     i16 bulletType;
     i16 color;
-    PhotoBulletVector position;
+    Float3 position;
     f32 angle;
     f32 angleStep;
     f32 speed1;

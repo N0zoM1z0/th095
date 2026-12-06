@@ -15,7 +15,7 @@ void Supervisor::ReleaseGameManagers()
 }
 
 // FUNCTION: TH095 0x00425EF0.
-i32 Supervisor::UpdateSceneState()
+ChainCallbackResult Supervisor::UpdateSceneState()
 {
     struct
     {
@@ -25,8 +25,8 @@ i32 Supervisor::UpdateSceneState()
 
     if (this->activeSceneState != this->requestedSceneState)
     {
-        this->EnterCriticalSectionWrapper(5);
-        this->criticalSectionLockCounts[5]++;
+        this->EnterCriticalSectionWrapper(SUPERVISOR_LOCK_FRAME_AND_SCENE);
+        this->criticalSectionLockCounts[SUPERVISOR_LOCK_FRAME_AND_SCENE]++;
         this->previousActiveSceneState = this->activeSceneState;
         utils::DebugPrint(
             "scene %d -> %d\r\n", this->activeSceneState, this->requestedSceneState);
@@ -34,10 +34,10 @@ i32 Supervisor::UpdateSceneState()
 
         switch (this->activeSceneState)
         {
-        case 0:
+        case SUPERVISOR_SCENE_BOOTSTRAP:
             this->requestedSceneState = SUPERVISOR_STATE_FRONT_END;
             this->frontEndController =
-                FrontEndControllerView::Create(FRONT_END_ENTRY_MAIN_MENU);
+                FrontEndController::Create(FRONT_END_ENTRY_MAIN_MENU);
             if (this->frontEndController == NULL)
             {
                 goto failure;
@@ -53,9 +53,9 @@ i32 Supervisor::UpdateSceneState()
             case SUPERVISOR_STATE_EXIT:
                 this->frontEndController->Destroy();
                 this->frontEndController = NULL;
-                this->LeaveCriticalSectionWrapper(5);
-                this->criticalSectionLockCounts[5]--;
-                return 4;
+                this->LeaveCriticalSectionWrapper(SUPERVISOR_LOCK_FRAME_AND_SCENE);
+                this->criticalSectionLockCounts[SUPERVISOR_LOCK_FRAME_AND_SCENE]--;
+                return CHAIN_CALLBACK_RESULT_EXIT_GAME_SUCCESS;
 
             case SUPERVISOR_STATE_PHOTO_GAME:
                 this->frontEndController->Destroy();
@@ -76,14 +76,14 @@ i32 Supervisor::UpdateSceneState()
             case SUPERVISOR_STATE_EXIT:
                 this->photoGameTask->Destroy();
                 this->photoGameTask = NULL;
-                return 4;
+                return CHAIN_CALLBACK_RESULT_EXIT_GAME_SUCCESS;
 
             case SUPERVISOR_STATE_FRONT_END:
                 locals.replayMode = this->photoGameTask->replayMode;
                 this->photoGameTask->Destroy();
                 this->photoGameTask = NULL;
                 this->frontEndController =
-                    FrontEndControllerView::Create(
+                    FrontEndController::Create(
                         locals.replayMode != REPLAY_MANAGER_RECORD
                             ? FRONT_END_ENTRY_REPLAY_BROWSER : FRONT_END_ENTRY_SCENE_SELECT);
                 if (this->frontEndController == NULL)
@@ -99,7 +99,7 @@ i32 Supervisor::UpdateSceneState()
                 this->photoGameTask->Destroy();
                 this->photoGameTask = NULL;
                 this->flags.restartPhotoGame = 1;
-                this->photoGameTask = PhotoGameTaskView::Create(REPLAY_MANAGER_RECORD);
+                this->photoGameTask = PhotoGameTask::Create(REPLAY_MANAGER_RECORD);
                 if (this->photoGameTask == NULL)
                 {
                     goto failure;
@@ -108,12 +108,12 @@ i32 Supervisor::UpdateSceneState()
                 break;
 
             case SUPERVISOR_STATE_RESTART_PHOTO_GAME:
-                locals.resultMode = g_RuntimeGlobalStateOwner->replayMode;
+                locals.resultMode = g_ActivePhotoGameTask->replayMode;
                 g_Supervisor.flags.resultRestartActive = 1;
                 this->photoGameTask->Destroy();
                 this->photoGameTask = NULL;
                 this->photoGameTask =
-                    PhotoGameTaskView::Create(locals.resultMode);
+                    PhotoGameTask::Create(locals.resultMode);
                 if (this->photoGameTask == NULL)
                 {
                     goto failure;
@@ -126,14 +126,14 @@ i32 Supervisor::UpdateSceneState()
         case SUPERVISOR_STATE_ERROR:
         failure:
             this->ReleaseGameManagers();
-            this->LeaveCriticalSectionWrapper(5);
-            this->criticalSectionLockCounts[5]--;
-            return 4;
+            this->LeaveCriticalSectionWrapper(SUPERVISOR_LOCK_FRAME_AND_SCENE);
+            this->criticalSectionLockCounts[SUPERVISOR_LOCK_FRAME_AND_SCENE]--;
+            return CHAIN_CALLBACK_RESULT_EXIT_GAME_SUCCESS;
         }
 
         this->activeSceneState = this->requestedSceneState;
-        this->LeaveCriticalSectionWrapper(5);
-        this->criticalSectionLockCounts[5]--;
+        this->LeaveCriticalSectionWrapper(SUPERVISOR_LOCK_FRAME_AND_SCENE);
+        this->criticalSectionLockCounts[SUPERVISOR_LOCK_FRAME_AND_SCENE]--;
     }
-    return 1;
+    return CHAIN_CALLBACK_RESULT_CONTINUE;
 }

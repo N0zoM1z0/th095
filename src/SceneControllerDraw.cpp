@@ -1,27 +1,33 @@
 #include "FrontEndController.hpp"
+#include "SupervisorLockSlot.hpp"
 
 #ifdef TH095_MATCH_EXACT
-#include "SceneControllerDrawExact.inl"
+// Retail forwards unconditionally. Update breaks the Chain while the worker
+// is active.
+// VC7.1 /Od still emits code for a conditional with a constant-false test.
+#define APPLY_TITLE_LOAD_GATE(controller)
 #else
+// RT-001: while loading is pending, keep the other Chain jobs running without
+// entering Update. A failed load leaves the pending bit set; forward it.
+#define APPLY_TITLE_LOAD_GATE(controller) \
+    if ((controller)->flagBits.titleLoadIncomplete && !(controller)->flagBits.titleLoadFailed) \
+    { \
+        return CHAIN_CALLBACK_RESULT_CONTINUE; \
+    }
+#endif
 
 namespace th095
 {
 
-ChainCallbackResult __fastcall FrontEndControllerView::OnUpdate(void *argument)
+ChainCallbackResult __fastcall FrontEndController::OnUpdate(void *argument)
 {
-    FrontEndControllerView *controller = static_cast<FrontEndControllerView *>(argument);
-    // The loading worker sets the failure bit without clearing the pending bit.
-    // Update handles that failure before using the title resources.
-    if (controller->flagBits.titleLoadIncomplete && !controller->flagBits.titleLoadFailed)
-    {
-        return CHAIN_CALLBACK_RESULT_CONTINUE;
-    }
-    return controller->Update();
+    APPLY_TITLE_LOAD_GATE(static_cast<const FrontEndController *>(argument))
+    return static_cast<FrontEndController *>(argument)->Update();
 }
 
 } // namespace th095
 
-#endif // TH095_MATCH_EXACT
+#undef APPLY_TITLE_LOAD_GATE
 
 #include "AsciiManager.hpp"
 #include "FrontEndLocalTime.hpp"
@@ -57,7 +63,7 @@ static __forceinline i32 FrontEndDrawSnapshot(i32 value)
 #define totalScore preloadBufferLocal03
 #define i bufferLocal04
 static __forceinline void FrontEndDrawSceneSummary(
-    FrontEndControllerView *view)
+    FrontEndController *view)
 {
     Float3 totalScorePosition;
     Float3 capturedPosition;
@@ -68,7 +74,7 @@ static __forceinline void FrontEndDrawSceneSummary(
     u32 i;
     i32 totalScore;
         totalScore = 0;
-        for (i = 0; i < 120; i++)
+        for (i = 0; i < RESULT_SAVE_SLOT_COUNT; i++)
         {
             totalScore += g_ResultSaveData->scoreEntries[i].score;
         }
@@ -148,7 +154,7 @@ static __forceinline void FrontEndDrawSceneSummary(
 #define userId averagedPanLocal12
 #define levelText iLocal11
 #define position commandCursorLocal02
-ChainCallbackResult FrontEndControllerView::Draw()
+ChainCallbackResult FrontEndController::Draw()
 {
     switch (this->requestedState)
     {
@@ -162,12 +168,13 @@ ChainCallbackResult FrontEndControllerView::Draw()
         char levelText[8];
         Float3 position(104.0f, 88.0f, 0.0f);
 
-        g_Supervisor.EnterCriticalSectionWrapper(4);
-        g_Supervisor.criticalSectionLockCounts[4]++;
-        for (i32 replayIndex = FrontEndDrawSnapshot(this->groupCursor.current) * 20;
-             replayIndex < FrontEndDrawSnapshot(this->groupCursor.current) * 20 + 20; replayIndex++)
+        g_Supervisor.EnterCriticalSectionWrapper(SUPERVISOR_LOCK_FRONT_END_DATA);
+        g_Supervisor.criticalSectionLockCounts[SUPERVISOR_LOCK_FRONT_END_DATA]++;
+        for (i32 replayIndex = FrontEndDrawSnapshot(this->groupCursor.current) * REPLAY_BROWSER_ROWS_PER_PAGE;
+             replayIndex < FrontEndDrawSnapshot(this->groupCursor.current) * REPLAY_BROWSER_ROWS_PER_PAGE + REPLAY_BROWSER_ROWS_PER_PAGE;
+             replayIndex++)
         {
-            if (FrontEndDrawSnapshot(this->secondaryCursor.current) == replayIndex % 20)
+            if (FrontEndDrawSnapshot(this->secondaryCursor.current) == replayIndex % REPLAY_BROWSER_ROWS_PER_PAGE)
             {
                 g_AsciiManager.color.color = 0xffffffff;
             }
@@ -176,7 +183,7 @@ ChainCallbackResult FrontEndControllerView::Draw()
                 g_AsciiManager.color.color = 0xff404040;
             }
 
-            if (FrontEndDrawSnapshot(this->groupCursor.current) == 0)
+            if (FrontEndDrawSnapshot(this->groupCursor.current) == REPLAY_BROWSER_NUMBERED_PAGE)
             {
                 if (this->replays[replayIndex] == NULL || this->replays[replayIndex]->activeInputData == NULL)
                 {
@@ -191,15 +198,15 @@ ChainCallbackResult FrontEndControllerView::Draw()
                         &this->replays[replayIndex]->activeInputData->timestamp);
 
 
-                    if (this->replays[replayIndex]->activeInputData->level == 10)
+                    if (this->replays[replayIndex]->activeInputData->sceneGroup == SCENE_EXTRA_GROUP)
                     {
                         strcpy(levelText, "EX");
                     }
                     else
                     {
-                        sprintf(levelText, "%2d", this->replays[replayIndex]->activeInputData->level + 1);
+                        sprintf(levelText, "%2d", this->replays[replayIndex]->activeInputData->sceneGroup + 1);
                     }
-                    sprintf(sceneText, "%d", this->replays[replayIndex]->activeInputData->scene + 1);
+                    sprintf(sceneText, "%d", this->replays[replayIndex]->activeInputData->sceneIndex + 1);
                     g_AsciiManager.AddFormatText(
                         &position,
                         "No.%.2d %s %s-%s %.2d/%.2d/%.2d %.2d:%.2d %6d %2.0f%%",
@@ -222,15 +229,15 @@ ChainCallbackResult FrontEndControllerView::Draw()
                     &this->replays[replayIndex]->activeInputData->timestamp);
 
 
-                if (this->replays[replayIndex]->activeInputData->level == 10)
+                if (this->replays[replayIndex]->activeInputData->sceneGroup == SCENE_EXTRA_GROUP)
                 {
                     strcpy(levelText, "EX");
                 }
                 else
                 {
-                    sprintf(levelText, "%2d", this->replays[replayIndex]->activeInputData->level + 1);
+                    sprintf(levelText, "%2d", this->replays[replayIndex]->activeInputData->sceneGroup + 1);
                 }
-                sprintf(sceneText, "%d", this->replays[replayIndex]->activeInputData->scene + 1);
+                sprintf(sceneText, "%d", this->replays[replayIndex]->activeInputData->sceneIndex + 1);
                 memcpy(userId, this->replays[replayIndex]->path + 7, sizeof(userId) - 1);
                 userId[sizeof(userId) - 1] = '\0';
                 g_AsciiManager.AddFormatText(
@@ -243,8 +250,8 @@ ChainCallbackResult FrontEndControllerView::Draw()
             }
             position.y += 18.0f;
         }
-        g_Supervisor.LeaveCriticalSectionWrapper(4);
-        g_Supervisor.criticalSectionLockCounts[4]--;
+        g_Supervisor.LeaveCriticalSectionWrapper(SUPERVISOR_LOCK_FRONT_END_DATA);
+        g_Supervisor.criticalSectionLockCounts[SUPERVISOR_LOCK_FRONT_END_DATA]--;
         g_AsciiManager.color.color = 0xffffffff;
     }
         break;
@@ -258,9 +265,9 @@ ChainCallbackResult FrontEndControllerView::Draw()
 #undef levelText
 #undef position
 
-ChainCallbackResult __fastcall FrontEndControllerView::OnDraw(void *controller)
+ChainCallbackResult __fastcall FrontEndController::OnDraw(void *controller)
 {
-    return static_cast<FrontEndControllerView *>(controller)->Draw();
+    return static_cast<FrontEndController *>(controller)->Draw();
 }
 
 #undef LocalTimeFromStoredTimestamp

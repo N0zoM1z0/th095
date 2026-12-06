@@ -24,7 +24,7 @@ void AnmManager::DrawTextInner(
 
     if (glyphWidth > 8)
     {
-        TextHelperView::RenderTextToTextureBold(
+        TextRenderer::RenderTextToTextureBold(
             x, y, width, height, glyphWidth * scaleX, glyphHeight * scaleY,
             textColor, shadowColor, text, texture);
     }

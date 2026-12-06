@@ -3,23 +3,31 @@
 namespace th095
 {
 
-class ZunMemory
+enum
 {
-  public:
-    // Volatile parameter reads preserve the addressable inline-argument homes
-    // observed in the pinned VC7.1 target object.
-    void *Alloc(size_t size, const char *debugText = NULL)
-    {
-        return malloc(*reinterpret_cast<volatile size_t *>(&size));
-    }
-
-    void Free(void *ptr)
-    {
-        free(*reinterpret_cast<void *volatile *>(&ptr));
-    }
+    RADIAL_TRAIL_FIRST_RING_VERTEX = 1, // Vertex zero is the fan center.
+    RADIAL_TRAIL_RING_VERTEX_COUNT = 31,
+    RADIAL_TRAIL_CLOSING_VERTEX = RADIAL_TRAIL_FIRST_RING_VERTEX + RADIAL_TRAIL_RING_VERTEX_COUNT,
+    RADIAL_TRAIL_FAN_VERTEX_COUNT = RADIAL_TRAIL_CLOSING_VERTEX + 1
 };
 
-extern ZunMemory g_ZunMemory;
+typedef char RadialTrailFanLayout[
+    (offsetof(PulsingRadialTrailData, radii) == RADIAL_TRAIL_FAN_VERTEX_COUNT * sizeof(AnmVertex) &&
+     offsetof(PulsingRadialTrailData, uvVelocity) == 0x4a4) ? 1 : -1];
+
+// InitializePulsingRadialTrail materializes the allocation size at EBP-0x40
+// and the old pointer at EBP-0x3C. Direct CRT calls lose those homes; plain
+// named locals preserve the size but not the instruction sequence. Qualifying
+// these by-value parameters preserves the original VC7.1 stores and reloads.
+static inline void *AllocateTrailStorage(volatile size_t bytes)
+{
+    return malloc(bytes);
+}
+
+static inline void FreeTrailStorage(void *volatile buffer)
+{
+    free(buffer);
+}
 
 // These backing identifiers reproduce the target's VC7.1 local allocation
 // order without relying on the patched TH08 var_order frontend.
@@ -40,18 +48,18 @@ ZunResult AnmVm::InitializePulsingRadialTrail()
 
     if (this->ownedRenderData != NULL)
     {
-        g_ZunMemory.Free(this->ownedRenderData);
+        FreeTrailStorage(this->ownedRenderData);
     }
 
-    this->ownedRenderData = g_ZunMemory.Alloc(sizeof(PulsingRadialTrailData));
+    this->ownedRenderData = AllocateTrailStorage(sizeof(PulsingRadialTrailData));
     this->positionCallback = UpdatePulsingRadialTrail;
     this->drawCallback = DrawPulsingRadialTrail;
 
-    data = (PulsingRadialTrailData *)this->ownedRenderData;
+    data = static_cast<PulsingRadialTrailData *>(this->ownedRenderData);
     data->uvVelocity.x = g_Rng.GetRandomF32Signed() * (1.0f / 120.0f);
     data->uvVelocity.y = g_Rng.GetRandomF32Signed() * (1.0f / 120.0f);
 
-    angle = -3.1415927f;
+    angle = -ZUN_PI;
     vertex = data->vertices;
     vertex->position = this->position + this->positionOffset;
     vertex->rhw = 1.0f;
@@ -60,10 +68,10 @@ ZunResult AnmVm::InitializePulsingRadialTrail()
     vertex++;
 
     radialVelocity = g_Rng.GetRandomF32Signed() * (1.0f / 15.0f);
-    for (i = 1; i < 32; i++)
+    for (i = RADIAL_TRAIL_FIRST_RING_VERTEX; i < RADIAL_TRAIL_CLOSING_VERTEX; i++)
     {
-        if (angle >= 3.1415927f)
-            angle -= 6.2831855f;
+        if (angle >= ZUN_PI)
+            angle -= ZUN_2PI;
 
         vertex->rhw = 1.0f;
         direction.FromAngleMagnitude(angle, 0.5f);
@@ -82,7 +90,7 @@ ZunResult AnmVm::InitializePulsingRadialTrail()
         vertex->position.FromAngleMagnitude(angle, data->radii[i]);
         vertex->position += this->position + this->positionOffset;
         vertex++;
-        angle += 0.2026834041f;
+        angle += ZUN_2PI / RADIAL_TRAIL_RING_VERTEX_COUNT;
     }
 
     return ZUN_SUCCESS;
@@ -117,42 +125,43 @@ ZunResult __fastcall UpdatePulsingRadialTrail(AnmVm *vm)
     i32 trailUWrapIndex;
     i32 trailVWrapIndex;
 
-    trailData = (PulsingRadialTrailData *)vm->ownedRenderData;
-    trailAngleStep = 0.2026834041f;
-    trailAngle = -3.1415927f;
+    trailData = static_cast<PulsingRadialTrailData *>(vm->ownedRenderData);
+    trailAngleStep = ZUN_2PI / RADIAL_TRAIL_RING_VERTEX_COUNT;
+    trailAngle = -ZUN_PI;
     trailVertex = trailData->vertices;
 
     trailVertex->position = vm->position + vm->positionOffset;
     trailVertex->uv.x += trailData->uvVelocity.x;
     if (trailVertex->uv.x < 0.0f)
     {
-        for (trailFirstUWrapIndex = 0; trailFirstUWrapIndex < 33;
+        for (trailFirstUWrapIndex = 0; trailFirstUWrapIndex < RADIAL_TRAIL_FAN_VERTEX_COUNT;
              trailFirstUWrapIndex++)
             trailData->vertices[trailFirstUWrapIndex].uv.x += 1.0f;
     }
+    // Retail uses X for both axes; initialization still draws RNG for Y.
     trailVertex->uv.y += trailData->uvVelocity.x;
     if (trailVertex->uv.y < 0.0f)
     {
-        for (trailFirstVWrapIndex = 0; trailFirstVWrapIndex < 33;
+        for (trailFirstVWrapIndex = 0; trailFirstVWrapIndex < RADIAL_TRAIL_FAN_VERTEX_COUNT;
              trailFirstVWrapIndex++)
             trailData->vertices[trailFirstVWrapIndex].uv.y += 1.0f;
     }
     trailVertex->diffuse.color = vm->color1.color;
     trailVertex++;
 
-    for (trailI = 1; trailI < 32; trailI++)
+    for (trailI = RADIAL_TRAIL_FIRST_RING_VERTEX; trailI < RADIAL_TRAIL_CLOSING_VERTEX; trailI++)
     {
         trailVertex->uv.x += trailData->uvVelocity.x;
         if (trailVertex->uv.x < 0.0f)
         {
-            for (trailUWrapIndex = 0; trailUWrapIndex < 33;
+            for (trailUWrapIndex = 0; trailUWrapIndex < RADIAL_TRAIL_FAN_VERTEX_COUNT;
                  trailUWrapIndex++)
                 trailData->vertices[trailUWrapIndex].uv.x += 1.0f;
         }
         trailVertex->uv.y += trailData->uvVelocity.x;
         if (trailVertex->uv.y < 0.0f)
         {
-            for (trailVWrapIndex = 0; trailVWrapIndex < 33;
+            for (trailVWrapIndex = 0; trailVWrapIndex < RADIAL_TRAIL_FAN_VERTEX_COUNT;
                  trailVWrapIndex++)
                 trailData->vertices[trailVWrapIndex].uv.y += 1.0f;
         }
@@ -167,7 +176,7 @@ ZunResult __fastcall UpdatePulsingRadialTrail(AnmVm *vm)
         trailAngle += trailAngleStep;
     }
 
-    *trailVertex = trailData->vertices[1];
+    *trailVertex = trailData->vertices[RADIAL_TRAIL_FIRST_RING_VERTEX];
     return ZUN_SUCCESS;
 }
 #undef trailVWrapIndex
@@ -184,8 +193,8 @@ ZunResult __fastcall DrawPulsingRadialTrail(AnmVm *vm)
 {
     PulsingRadialTrailData *data;
 
-    data = (PulsingRadialTrailData *)vm->ownedRenderData;
-    g_AnmManager->DrawTriangleFan(vm, data->vertices, 33);
+    data = static_cast<PulsingRadialTrailData *>(vm->ownedRenderData);
+    g_AnmManager->DrawTriangleFan(vm, data->vertices, RADIAL_TRAIL_FAN_VERTEX_COUNT);
     return ZUN_SUCCESS;
 }
 

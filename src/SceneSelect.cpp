@@ -6,7 +6,7 @@ namespace th095
 
 // The target stores all 93 scene definitions contiguously at
 // 0x004A4690..0x004A57FF, followed by the twelve group pointers and counts at
-// 0x004A5800/0x004A5830.  mission.msg fills scoreRequirement, encodedTitleText, and displayState at
+// 0x004A5800/0x004A5830.  mission.msg fills scoreRequirement, encodedTitleText, and faceAssetIndex at
 // runtime; the remaining fields below are the target-observed static catalog.
 #define TH095_SCENE(scoreIndex, groupIndex, sceneIndex, stagePath, anmPath,   \
                     eclPath, bgmPath, frontScript, groupPreviewSelector,     \
@@ -17,7 +17,7 @@ namespace th095
             {0, 0}, 0, 0, 0, {0, 0, 0}                                       \
     }
 
-static SceneDefinitionView g_SceneDefinitions[93] = {
+static SceneDefinition g_SceneDefinitions[93] = {
     // Scene group 0: 6 scene(s).
     TH095_SCENE(0, 0, 0, "world01.std", "enm1.anm", "ecl1_a.ecl", "bgm/th095_01.wav", 0, 1, 3),
     TH095_SCENE(1, 0, 1, "world01.std", "enm2.anm", "ecl2_a.ecl", "bgm/th095_01.wav", 0, 2, 3),
@@ -127,7 +127,7 @@ static SceneDefinitionView g_SceneDefinitions[93] = {
 
 #undef TH095_SCENE
 
-SceneDefinitionView *g_SceneGroups[12] = {
+SceneDefinition *g_SceneGroups[SCENE_GROUP_COUNT] = {
     &g_SceneDefinitions[0],
     &g_SceneDefinitions[6],
     &g_SceneDefinitions[12],
@@ -141,15 +141,15 @@ SceneDefinitionView *g_SceneGroups[12] = {
     &g_SceneDefinitions[77],
     &g_SceneDefinitions[85],
 };
-i32 g_SceneGroupCounts[12] = {6, 6, 8, 9, 8, 8, 8, 8, 8, 8, 8, 8};
-i32 g_SceneUnlockScoreRequirements[12];
-i32 g_SceneUnlockCaptureRequirements[12] = {
+i32 g_SceneGroupCounts[SCENE_GROUP_COUNT] = {6, 6, 8, 9, 8, 8, 8, 8, 8, 8, 8, 8};
+i32 g_SceneUnlockScoreRequirements[SCENE_GROUP_COUNT];
+i32 g_SceneUnlockCaptureRequirements[SCENE_GROUP_COUNT] = {
     0, 4, 8, 14, 20, 25, 30, 35, 40, 45, 66, 99};
-i32 g_SceneUnlockGroupCaptureRequirements[12] = {
+i32 g_SceneUnlockGroupCaptureRequirements[SCENE_GROUP_COUNT] = {
     0, 3, 3, 3, 3, 3, 3, 3, 3, 3, 66, 99};
-SceneDefinitionView *g_SelectedScene;
+SceneDefinition *g_SelectedScene;
 
-i32 ResultSaveDataView::IsSceneGroupUnlocked(i32 group)
+i32 ResultSaveData::IsSceneGroupUnlocked(i32 group)
 {
     if (group == 0)
     {
@@ -158,7 +158,7 @@ i32 ResultSaveDataView::IsSceneGroupUnlocked(i32 group)
 
     i32 totalScore;
     totalScore = 0;
-    for (u32 i = 0; i < 120; i++)
+    for (u32 i = 0; i < RESULT_SAVE_SLOT_COUNT; i++)
     {
         totalScore += this->scoreEntries[i].score;
     }
@@ -173,11 +173,11 @@ i32 ResultSaveDataView::IsSceneGroupUnlocked(i32 group)
                : 1;
 }
 
-i32 ResultSaveDataView::FindHighestUnlockedSceneGroup()
+i32 ResultSaveData::FindHighestUnlockedSceneGroup()
 {
     i32 group;
 
-    for (group = 1; group < 12; group++)
+    for (group = 1; group < SCENE_GROUP_COUNT; group++)
     {
         if (this->IsSceneGroupUnlocked(group) == 0)
         {
@@ -187,12 +187,12 @@ i32 ResultSaveDataView::FindHighestUnlockedSceneGroup()
     return group - 1;
 }
 
-i32 ResultSaveDataView::CountCapturedScenes()
+i32 ResultSaveData::CountCapturedScenes()
 {
     i32 count;
 
     count = 0;
-    for (i32 group = 0; group < 12; group++)
+    for (i32 group = 0; group < SCENE_GROUP_COUNT; group++)
     {
         for (i32 scene = 0; scene < g_SceneGroupCounts[group]; scene++)
         {
@@ -207,7 +207,7 @@ i32 ResultSaveDataView::CountCapturedScenes()
     return count;
 }
 
-i32 ResultSaveDataView::CountCapturedScenesInGroup(i32 group)
+i32 ResultSaveData::CountCapturedScenesInGroup(i32 group)
 {
     i32 count;
 
@@ -223,7 +223,7 @@ i32 ResultSaveDataView::CountCapturedScenesInGroup(i32 group)
     return count;
 }
 
-i32 ResultSaveDataView::GetSceneGroupAttemptCount(i32 group)
+i32 ResultSaveData::GetSceneGroupAttemptCount(i32 group)
 {
     i32 attemptCount;
 

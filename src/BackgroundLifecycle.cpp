@@ -1,4 +1,5 @@
 #include "Background.hpp"
+#include "AnmResourceSlot.hpp"
 #include "utils.hpp"
 
 #include <stdlib.h>
@@ -52,7 +53,7 @@ Background::~Background()
     if (g_Supervisor.flags.resultRestartActive != 0)
         g_AnmManager->MarkVmsForDeletion(anm);
     else
-        g_AnmManager->ReleaseAnm(4);
+        g_AnmManager->ReleaseAnm(ANM_RESOURCE_SLOT_STAGE_BACKGROUND);
 
     g_Background = NULL;
 }

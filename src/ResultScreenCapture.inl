@@ -7,7 +7,7 @@ static __forceinline void InitializeResultCapturePhase()
     {
         return;
     }
-    anmManager->captureAnmIdx = 10;
+    anmManager->captureAnmIdx = ANM_RESOURCE_SLOT_PAUSE_AND_RESULTS;
     anmManager->captureSourceX = 0x80;
     anmManager->captureSourceY = 0x10;
     anmManager->captureSourceWidth = 0x180;

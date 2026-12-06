@@ -2,6 +2,8 @@
 #include "GameplayGlobals.hpp"
 #include "PhotoEnemyEclManager.hpp"
 #include "EclInstruction.hpp"
+#include "ecl/EclBranchInstruction.hpp"
+#include "ecl/EclContextControl.hpp"
 #include "ecl/EclOperands.hpp"
 #include "PhotoEnemyManagerLayout.hpp"
 #include "utils.hpp"
@@ -22,34 +24,51 @@ namespace EclRunLow
          ? enemy->ResolveFloat((instruction)->operands[index].asFloat) \
          : (instruction)->operands[index].asFloat)
 
+namespace
+{
+enum BoundaryMoveOperand
+{
+    BOUNDARY_MOVE_DURATION = 0,
+    BOUNDARY_MOVE_EASING = 1,
+    BOUNDARY_MOVE_SPEED = 2,
+};
+
+enum BoundaryMoveMargin
+{
+    BOUNDARY_MOVE_HORIZONTAL_MARGIN = 96,
+    BOUNDARY_MOVE_VERTICAL_MARGIN = 48,
+};
+}
+
 #pragma var_order(end, start)
 
 // FUNCTION: TH095 0x00412490; TH08 0x004222B0 is the source-shape oracle.
 void __fastcall StartTimedPolarDisplacement(
-    PhotoEnemyView *enemy, EclRawInstruction *instruction, f32 angle)
+    PhotoEnemy *enemy, EclRawInstruction *instruction, f32 angle)
 {
+    // Each component resolves speed and duration again, before the timer read.
     enemy->movementInterpolationDelta.x =
-        cosf(angle) * DEP_READ_FLOAT(enemy, instruction, 2) *
-        DEP_READ_INT(enemy, instruction, 0);
+        cosf(angle) * DEP_READ_FLOAT(enemy, instruction, BOUNDARY_MOVE_SPEED) *
+        DEP_READ_INT(enemy, instruction, BOUNDARY_MOVE_DURATION);
     enemy->movementInterpolationDelta.y =
-        sinf(angle) * DEP_READ_FLOAT(enemy, instruction, 2) *
-        DEP_READ_INT(enemy, instruction, 0);
+        sinf(angle) * DEP_READ_FLOAT(enemy, instruction, BOUNDARY_MOVE_SPEED) *
+        DEP_READ_INT(enemy, instruction, BOUNDARY_MOVE_DURATION);
     enemy->movementInterpolationDelta.z = 0.0f;
     enemy->movementInterpolationOrigin = enemy->worldPosition;
     enemy->movementTimer =
         (enemy->movementDuration =
-             DEP_READ_INT(enemy, instruction, 0));
-    enemy->control.movementEasing = DEP_READ_INT(enemy, instruction, 1);
+             DEP_READ_INT(enemy, instruction, BOUNDARY_MOVE_DURATION));
+    enemy->control.movementEasing = DEP_READ_INT(enemy, instruction, BOUNDARY_MOVE_EASING);
     enemy->control.movementMode = PHOTO_ENEMY_MOVEMENT_INTERPOLATED;
 }
 
 // FUNCTION: TH095 0x00412200; TH08 0x00422020 is the source-shape oracle.
 void __fastcall BeginBoundaryAwareMove(
-    PhotoEnemyView *enemy, EclRawInstruction *instruction)
+    PhotoEnemy *enemy, EclRawInstruction *instruction)
 {
     f32 angle;
 
-    if (g_RuntimePlayerOwner->playerPosition.x < enemy->position.x)
+    if (g_PhotoPlayer->playerPosition.x < enemy->position.x)
     {
         angle = AddNormalizeAngle(
             g_Rng.GetRandomF32InRange(1.5707964f) + 2.3561945f, 0.0f);
@@ -59,7 +78,7 @@ void __fastcall BeginBoundaryAwareMove(
         angle = g_Rng.GetRandomF32InRange(1.5707964f) - 0.78539819f;
     }
 
-    if (enemy->position.x < enemy->movementBounds.lower.x + 96.0f)
+    if (enemy->position.x < enemy->movementBounds.lower.x + BOUNDARY_MOVE_HORIZONTAL_MARGIN)
     {
         if (angle > 1.5707964f)
             angle = 3.1415927f - angle;
@@ -67,29 +86,30 @@ void __fastcall BeginBoundaryAwareMove(
             angle = -3.1415927f - angle;
     }
 
-    if (enemy->position.x > enemy->movementBounds.upper.x - 96.0f)
+    if (enemy->position.x > enemy->movementBounds.upper.x - BOUNDARY_MOVE_HORIZONTAL_MARGIN)
     {
+        // The nonnegative branch reflects the stored heading, not the new sample.
         if (angle < 1.5707964f && angle >= 0.0f)
             angle = 3.1415927f - enemy->movementAngle;
         else if (angle > -1.5707964f && angle <= 0.0f)
             angle = -3.1415927f - angle;
     }
 
-    if (enemy->position.y < enemy->movementBounds.lower.y + 48.0f &&
+    if (enemy->position.y < enemy->movementBounds.lower.y + BOUNDARY_MOVE_VERTICAL_MARGIN &&
         angle < 0.0f)
     {
         angle = -angle;
     }
-    if (enemy->position.y > enemy->movementBounds.upper.y - 48.0f &&
+    if (enemy->position.y > enemy->movementBounds.upper.y - BOUNDARY_MOVE_VERTICAL_MARGIN &&
         angle > 0.0f)
     {
         angle = -angle;
     }
 
-    if (DEP_READ_INT(enemy, instruction, 0) <= 0)
+    if (DEP_READ_INT(enemy, instruction, BOUNDARY_MOVE_DURATION) <= 0)
     {
         enemy->movementAngle = angle;
-        enemy->speed = DEP_READ_FLOAT(enemy, instruction, 2);
+        enemy->speed = DEP_READ_FLOAT(enemy, instruction, BOUNDARY_MOVE_SPEED);
         enemy->control.movementMode = PHOTO_ENEMY_MOVEMENT_POLAR;
         enemy->movementDuration = 0;
         enemy->movementTimer = 0;
@@ -101,7 +121,7 @@ void __fastcall BeginBoundaryAwareMove(
 }
 
 // FUNCTION: TH095 0x004115A0; TH08 0x00421120 is the source-shape oracle.
-void __fastcall InterpolateLinear(PhotoEnemyView *enemy, EnemyEclInterpolationSlot *slot, f32 t)
+void __fastcall InterpolateLinear(PhotoEnemy *enemy, EnemyEclInterpolationSlot *slot, f32 t)
 {
     f32 start;
     f32 end;
@@ -125,7 +145,7 @@ void __fastcall InterpolateLinear(PhotoEnemyView *enemy, EnemyEclInterpolationSl
 
 #pragma var_order(hermiteWeight3, hermiteParameter3, hermiteWeight1, hermiteParameter2, hermiteParameter1, hermiteWeight2, hermiteWeight0, hermiteParameter0)
 // FUNCTION: TH095 0x00411600; TH08 0x00421180 is the source-shape oracle.
-void __fastcall InterpolateHermite(PhotoEnemyView *enemy, EnemyEclInterpolationSlot *slot, f32 t)
+void __fastcall InterpolateHermite(PhotoEnemy *enemy, EnemyEclInterpolationSlot *slot, f32 t)
 {
     f32 hermiteParameter0;
     f32 hermiteParameter1;
@@ -164,7 +184,7 @@ EnemyEclInterpolatorCallback g_EclInterpolatorCallbacks[8] = {
     InterpolateLinear, InterpolateLinear, InterpolateLinear, InterpolateHermite};
 
 // FUNCTION: TH095 0x00411700; TH08 0x00421300 is the source-shape oracle.
-void __fastcall ApplyInterpolationOperation(PhotoEnemyView *enemy, EclRawInstruction *instruction)
+void __fastcall ApplyInterpolationOperation(PhotoEnemy *enemy, EclRawInstruction *instruction)
 {
     f32 delta;
     delta = DEP_READ_FLOAT(enemy, instruction, 1) - DEP_READ_FLOAT(enemy, instruction, 2);
@@ -174,7 +194,7 @@ void __fastcall ApplyInterpolationOperation(PhotoEnemyView *enemy, EclRawInstruc
 }
 
 // FUNCTION: TH095 0x004117F0; TH08 0x004213F0 is the source-shape oracle.
-void __fastcall InstallInterpolationSlot(PhotoEnemyView *enemy, EclRawInstruction *instruction)
+void __fastcall InstallInterpolationSlot(PhotoEnemy *enemy, EclRawInstruction *instruction)
 {
     EnemyEclInterpolationSlot *slot;
     i32 i;
@@ -200,7 +220,7 @@ void __fastcall InstallInterpolationSlot(PhotoEnemyView *enemy, EclRawInstructio
 
 // FUNCTION: TH095 0x00411A00; TH08 0x004215F0 is the source-shape oracle.
 EclRawInstruction *__fastcall CompareOperands(
-    PhotoEnemyView *enemy, EclRawInstruction *instruction)
+    PhotoEnemy *enemy, EclRawInstruction *instruction)
 {
     switch (instruction->opcode)
     {
@@ -217,8 +237,11 @@ EclRawInstruction *__fastcall CompareOperands(
     case ECL_COMPARE_INT_GREATER_EQUAL: if (DEP_READ_INT(enemy, instruction, 0) >= DEP_READ_INT(enemy, instruction, 1)) goto compare_success; goto compare_failure;
     case ECL_COMPARE_FLOAT_GREATER_EQUAL: if (DEP_READ_FLOAT(enemy, instruction, 0) >= DEP_READ_FLOAT(enemy, instruction, 1)) goto compare_success; goto compare_failure;
 compare_success:
-        enemy->activeEclContext->time = instruction->operands[2].asInt;
-        return reinterpret_cast<EclRawInstruction *>(reinterpret_cast<u8 *>(instruction) + instruction->operands[3].asInt);
+        enemy->activeEclContext->time =
+            reinterpret_cast<const EclComparisonBranchInstruction *>(instruction)->target.time;
+        return reinterpret_cast<EclRawInstruction *>(
+            reinterpret_cast<u8 *>(instruction) +
+            reinterpret_cast<const EclComparisonBranchInstruction *>(instruction)->target.byteOffset);
     default:
 compare_failure:
         return NULL;
@@ -226,7 +249,7 @@ compare_failure:
 }
 
 // FUNCTION: TH095 0x00411F70; TH08 0x00421BD0 is the source-shape oracle.
-void __fastcall CallSubOnEnemy(PhotoEnemyView *enemy, EclRawInstruction *instruction, i32 rawSubId)
+void __fastcall CallSubOnEnemy(PhotoEnemy *enemy, EclRawInstruction *instruction, i32 rawSubId)
 {
     enemy->activeEclContext->currentInstr =
         reinterpret_cast<EclRawInstruction *>(reinterpret_cast<u8 *>(instruction) + instruction->nextOffset);
@@ -252,7 +275,7 @@ void __fastcall CallSubOnEnemy(PhotoEnemyView *enemy, EclRawInstruction *instruc
 }
 
 // FUNCTION: TH095 0x00412060; TH08 0x00421CB0 is the source-shape oracle.
-int __fastcall PopEclContext(PhotoEnemyView *enemy, EclRawInstruction *instruction)
+EclReturnDisposition __fastcall PopEclContext(PhotoEnemy *enemy, EclRawInstruction *instruction)
 {
     i32 contextIndex;
 
@@ -272,32 +295,27 @@ int __fastcall PopEclContext(PhotoEnemyView *enemy, EclRawInstruction *instructi
         enemy->activeEclCallStack = &enemy->eclCallStack[0];
         enemy->activeEclContext = &enemy->mainEclContext;
         enemy->activeEclCallStackDepth = enemy->mainEclCallStackDepth;
-        return 1;
+        return ECL_RETURN_RETIRED_CHILD;
     }
 
     *enemy->activeEclContext =
         enemy->activeEclCallStack[enemy->activeEclCallStackDepth];
-    return 0;
+    return ECL_RETURN_RESTORED_CALLER;
 }
 
 // FUNCTION: TH095 0x00412190; TH08 0x00421DE0 is the source-shape oracle.
-void __fastcall SetPrimaryAnmScripts(
-    PhotoEnemyView *enemy, EclRawInstruction *instruction,
-    i32 script0, i32 script1, i32 script2, i32 script3, i32 script4, i32 script5)
+void __fastcall SetEnemyAnmScripts(
+    PhotoEnemy *enemy, EclRawInstruction *instruction,
+    i32 idleInitial, i32 moveLeft, i32 moveRight, i32 idleFromLeft,
+    i32 idleFromRight, i32 special)
 {
-    enemy->anmScripts.idleInitial =
-        static_cast<i16>(script0);
-    enemy->anmScripts.moveLeft =
-        static_cast<i16>(script1);
-    enemy->anmScripts.moveRight =
-        static_cast<i16>(script2);
-    enemy->anmScripts.idleFromLeft =
-        static_cast<i16>(script3);
-    enemy->anmScripts.idleFromRight =
-        static_cast<i16>(script4);
-    enemy->anmScripts.special =
-        static_cast<i16>(script5);
-    enemy->anmDirection = 0xff;
+    enemy->anmScripts.idleInitial = static_cast<i16>(idleInitial);
+    enemy->anmScripts.moveLeft = static_cast<i16>(moveLeft);
+    enemy->anmScripts.moveRight = static_cast<i16>(moveRight);
+    enemy->anmScripts.idleFromLeft = static_cast<i16>(idleFromLeft);
+    enemy->anmScripts.idleFromRight = static_cast<i16>(idleFromRight);
+    enemy->anmScripts.special = static_cast<i16>(special);
+    enemy->anmDirection = ENEMY_ANM_DIRECTION_UNSET;
 }
 
 #undef DEP_READ_FLOAT

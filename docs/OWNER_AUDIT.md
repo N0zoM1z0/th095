@@ -83,7 +83,7 @@ this table while exact builds retain their target-facing symbol spellings.
 | `0x004C4EE8` | Sound player object | real `g_SoundPlayer` | embedded fields shared |
 | `0x004CA1B8` | ANM manager | real `g_AnmManager` pointer | shared |
 | `0x004CA2F0` | Selected scene record | real selected-scene pointer | shared |
-| `0x004CA2F4` | Active front-end/pause controller | `g_ActiveMenuController` | neutral shared pointer |
+| `0x004CA2F4` | Active TitleTaskInf | `g_ActiveMenuController` | borrowed `FrontEndController *`; only its constructor and destructor write the slot |
 | `0x004E24A8` | 8 KiB LZSS compression/decompression dictionary | `g_LzssDictionary` in both builds | shared array |
 
 The remaining mutable relocation groups are scalars, arrays, tables, or fields

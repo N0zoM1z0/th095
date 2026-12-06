@@ -1,7 +1,10 @@
 #include "AnmManager.hpp"
+#include "FileOpenSource.hpp"
+#include "AnmResourceSlot.hpp"
 #include "FrontEndController.hpp"
 #include "Global.hpp"
 #include "Main.hpp"
+#include "MissionMessage.hpp"
 #include "ResultScreen.hpp"
 #include "ScoreData.hpp"
 #include "SoundPlayer.hpp"
@@ -11,13 +14,7 @@
 namespace th095
 {
 
-enum TitleAnmSlot
-{
-    TITLE_ANM_SLOT = 11,
-    TITLE_TRANSITION_ANM_SLOT = 12,
-};
-
-DIFFABLE_STATIC(void *, g_ActiveMenuController);
+DIFFABLE_STATIC(FrontEndController *, g_ActiveMenuController);
 
 i32 LoadPhotoBulletAnm();
 i32 LoadPhotoAnm();
@@ -27,32 +24,19 @@ i32 LoadPhotoPlayerAnm();
 // Target 0x004CA2F8 is the zero-initialized completion flag written by this
 // resource-loader lifecycle.
 DIFFABLE_STATIC(i32, g_FrontEndLoadActive);
-struct FrontEndMissionEntryView
-{
-    u16 group;
-    u16 scene;
-    u8 displayState;
-    u8 unknown005[3];
-    i32 scoreRequirement;
-    u8 encodedText[1];
-};
-
-typedef char FrontEndMissionEntryFields[
-    (offsetof(FrontEndMissionEntryView, scoreRequirement) == 0x08 &&
-     offsetof(FrontEndMissionEntryView, encodedText) == 0x0c) ? 1 : -1];
 
 struct FrontEndInitializeLocals
 {
     i32 i;
-    FrontEndMissionEntryView *entry;
-    i32 *offset;
+    MissionMessageEntry *entry;
+    const i32 *offset;
     i32 count;
     i32 missionSize;
 };
 
 
 // FUNCTION: TH095 0x00445440.
-FrontEndControllerView::FrontEndControllerView()
+FrontEndController::FrontEndController()
 {
     utils::DebugPrint("initialize TitleTaskInf\n");
     memset(this, 0, sizeof(*this));
@@ -60,12 +44,12 @@ FrontEndControllerView::FrontEndControllerView()
 }
 
 // FUNCTION: TH095 0x004456F0.
-i32 FrontEndControllerView::Initialize()
+ZunResult FrontEndController::Initialize()
 {
     FrontEndInitializeLocals locals;
 
     this->sceneAnm =
-        g_AnmManager->PreloadAnm(TITLE_ANM_SLOT, "title.anm");
+        g_AnmManager->PreloadAnm(ANM_RESOURCE_SLOT_TITLE, "title.anm");
     if (this->sceneAnm == NULL)
     {
         g_GameErrorContext.Log(
@@ -73,11 +57,11 @@ i32 FrontEndControllerView::Initialize()
             "\x8c\xa9\x82\xc2\x82\xa9\x82\xe8\x82\xdc\x82\xb9\x82\xf1\x81\x42"
             "\x83\x66\x81\x5b\x83\x5e\x82\xaa\x89\xf3\x82\xea\x82\xc4\x82\xa2"
             "\x82\xdc\x82\xb7\x0d\x0a");
-        return -1;
+        return ZUN_ERROR;
     }
 
     this->transitionAnm =
-        g_AnmManager->PreloadAnm(TITLE_TRANSITION_ANM_SLOT, "title_v.anm");
+        g_AnmManager->PreloadAnm(ANM_RESOURCE_SLOT_TITLE_TRANSITION, "title_v.anm");
     if (this->transitionAnm == NULL)
     {
         g_GameErrorContext.Log(
@@ -85,35 +69,37 @@ i32 FrontEndControllerView::Initialize()
             "\x8c\xa9\x82\xc2\x82\xa9\x82\xe8\x82\xdc\x82\xb9\x82\xf1\x81\x42"
             "\x83\x66\x81\x5b\x83\x5e\x82\xaa\x89\xf3\x82\xea\x82\xc4\x82\xa2"
             "\x82\xdc\x82\xb7\x0d\x0a");
-        return -1;
+        return ZUN_ERROR;
     }
 
     this->ownedMissionMessageData =
-        FileSystem::OpenFile("sprt/mission.msg", &locals.missionSize, FALSE);
+        FileSystem::OpenFile("sprt/mission.msg", &locals.missionSize, FileSystem::FILE_OPEN_ARCHIVE_ENTRY);
     if (this->ownedMissionMessageData == NULL)
     {
         g_GameErrorContext.Log(
             "\x83\x66\x81\x5b\x83\x5e\x82\xaa\x8c\xa9\x82\xc2\x82\xa9\x82\xe8"
             "\x82\xdc\x82\xb9\x82\xf1\x81\x42\x83\x66\x81\x5b\x83\x5e\x82\xaa"
             "\x89\xf3\x82\xea\x82\xc4\x82\xa2\x82\xdc\x82\xb7\x0d\x0a");
-        return -1;
+        return ZUN_ERROR;
     }
 
-    locals.count = *reinterpret_cast<i32 *>(this->ownedMissionMessageData);
-    locals.offset = reinterpret_cast<i32 *>(this->ownedMissionMessageData) + 1;
+    locals.count = reinterpret_cast<const MissionMessageHeader *>(
+        this->ownedMissionMessageData)->entryCount;
+    locals.offset = reinterpret_cast<const MissionMessageHeader *>(
+        this->ownedMissionMessageData)->entryOffsets;
     for (locals.i = 0; locals.i < locals.count; locals.i++)
     {
         // Keep offset-first addition for VC7.1's register order. The file
         // stores a relative offset and the base retains the full pointer width.
-        locals.entry = reinterpret_cast<FrontEndMissionEntryView *>(
+        locals.entry = reinterpret_cast<MissionMessageEntry *>(
             *locals.offset +
             reinterpret_cast<uintptr_t>(this->ownedMissionMessageData));
-        if (locals.entry->group < 12)
+        if (locals.entry->group < SCENE_GROUP_COUNT)
         {
             g_SceneGroups[locals.entry->group][locals.entry->scene]
                 .encodedTitleText = locals.entry->encodedText;
             g_SceneGroups[locals.entry->group][locals.entry->scene]
-                .displayState = locals.entry->displayState;
+                .faceAssetIndex = locals.entry->faceAssetIndex;
             g_SceneGroups[locals.entry->group][locals.entry->scene]
                 .scoreRequirement = locals.entry->scoreRequirement;
         }
@@ -121,13 +107,13 @@ i32 FrontEndControllerView::Initialize()
         {
             this->specialEncodedText[locals.entry->scene] =
                 locals.entry->encodedText;
-            this->specialDisplayStates[locals.entry->scene] =
-                locals.entry->displayState;
+            this->specialFaceAssetIndices[locals.entry->scene] =
+                locals.entry->faceAssetIndex;
         }
         locals.offset++;
     }
 
-    this->currentDisplayState = -1;
+    this->lastQueuedFaceAssetIndex = SCENE_FACE_NOT_QUEUED;
     this->flagBits.sceneDetailsVisible = 1;
     if (g_SoundPlayer.initializationComplete == 0)
     {
@@ -148,12 +134,12 @@ i32 FrontEndControllerView::Initialize()
         }
     }
 
-    FrontEndControllerView::LoadResources(NULL);
-    return 0;
+    FrontEndController::LoadResources(NULL);
+    return ZUN_SUCCESS;
 }
 
 // FUNCTION: TH095 0x00445A50.
-void __fastcall FrontEndControllerView::LoadResources(void *)
+void __fastcall FrontEndController::LoadResources(void *)
 {
     if (LoadPhotoBulletAnm() < 0)
         goto loadDone;
@@ -172,15 +158,14 @@ loadDone:
 // FUNCTION: TH095 0x00445CA0.
 void __fastcall ReleaseFrontEndAnms()
 {
-    g_AnmManager->ReleaseAnm(TITLE_ANM_SLOT);
-    g_AnmManager->ReleaseAnm(TITLE_TRANSITION_ANM_SLOT);
+    g_AnmManager->ReleaseAnm(ANM_RESOURCE_SLOT_TITLE);
+    g_AnmManager->ReleaseAnm(ANM_RESOURCE_SLOT_TITLE_TRANSITION);
 }
 
 // FUNCTION: TH095 0x00445980.
-void __fastcall FrontEndControllerView::LoadThread(void *)
+void __fastcall FrontEndController::LoadThread(void *)
 {
-    FrontEndControllerView *controller =
-        static_cast<FrontEndControllerView *>(g_ActiveMenuController);
+    FrontEndController *controller = g_ActiveMenuController;
 
     while (g_AnmManager->captureSurfaceIdx >= 0 ||
            g_AnmManager->captureAnmIdx >= 0)
@@ -190,7 +175,7 @@ void __fastcall FrontEndControllerView::LoadThread(void *)
         Sleep(1);
     }
 
-    if (controller->Initialize() != 0)
+    if (controller->Initialize() != ZUN_SUCCESS)
         goto loadFailed;
 
     g_Supervisor.HideLoadingVms();
@@ -211,30 +196,30 @@ loadDone:
 }
 
 // FUNCTION: TH095 0x00445CC0.
-FrontEndControllerView *__fastcall FrontEndControllerView::Create(i32 mode)
+FrontEndController *__fastcall FrontEndController::Create(FrontEndEntryMode mode)
 {
-    FrontEndControllerView *controller = new FrontEndControllerView();
+    FrontEndController *controller = new FrontEndController();
     ChainElem *elem;
 
     controller->flagBits.titleLoadIncomplete = 1;
     controller->entryMode = mode;
 
-    elem = g_Chain.CreateElem(FrontEndControllerView::OnUpdate);
+    elem = g_Chain.CreateElem(FrontEndController::OnUpdate);
     elem->arg = controller;
-    g_Chain.AddToCalcChain(elem, 4);
+    g_Chain.AddToCalcChain(elem, CHAIN_CALC_FRONT_END);
     controller->calcChain = elem;
 
-    elem = g_Chain.CreateElem(FrontEndControllerView::OnDraw);
+    elem = g_Chain.CreateElem(FrontEndController::OnDraw);
     elem->arg = controller;
-    g_Chain.AddToDrawChain(elem, 1);
+    g_Chain.AddToDrawChain(elem, CHAIN_DRAW_FRONT_END);
     controller->drawChain = elem;
 
     g_Supervisor.StartReplayScan(
-        FrontEndControllerView::LoadThread, controller);
+        FrontEndController::LoadThread, controller);
     return controller;
 }
 
-static __forceinline void FrontEndFreeMusicCommentFile(FrontEndControllerView *view)
+static __forceinline void FrontEndFreeMusicCommentFile(FrontEndController *view)
 {
     if (view->musicCommentFile != NULL)
     {
@@ -242,7 +227,7 @@ static __forceinline void FrontEndFreeMusicCommentFile(FrontEndControllerView *v
         free(data);
     }
 }
-static __forceinline void FrontEndFreeMissionMessageData(FrontEndControllerView *view)
+static __forceinline void FrontEndFreeMissionMessageData(FrontEndController *view)
 {
     if (view->ownedMissionMessageData != NULL)
     {
@@ -254,19 +239,19 @@ static __forceinline void FrontEndFreePoppedValue(void *data)
 {
     free(data);
 }
-static __forceinline void FrontEndFreeGroupQueuePop(FrontEndControllerView *view)
+static __forceinline void FrontEndFreeGroupQueuePop(FrontEndController *view)
 {
     u32 compilerStorage;
     FrontEndFreePoppedValue(
         reinterpret_cast<void *>(view->groupPreviewDataQueue.Pop()));
 }
-static __forceinline void FrontEndFreeSceneQueuePop(FrontEndControllerView *view)
+static __forceinline void FrontEndFreeSceneQueuePop(FrontEndController *view)
 {
     u32 compilerStorage;
     FrontEndFreePoppedValue(
         reinterpret_cast<void *>(view->scenePreviewDataQueue.Pop()));
 }
-static __forceinline void FrontEndFreePendingPrimary(FrontEndControllerView *view, i32 index)
+static __forceinline void FrontEndFreePendingPrimary(FrontEndController *view, i32 index)
 {
     if (view->pendingTextures.primaryData[index] != NULL)
     {
@@ -274,7 +259,7 @@ static __forceinline void FrontEndFreePendingPrimary(FrontEndControllerView *vie
         free(data);
     }
 }
-static __forceinline void FrontEndFreePendingSecondary(FrontEndControllerView *view, i32 index)
+static __forceinline void FrontEndFreePendingSecondary(FrontEndController *view, i32 index)
 {
     if (view->pendingTextures.secondaryData[index] != NULL)
     {
@@ -284,13 +269,13 @@ static __forceinline void FrontEndFreePendingSecondary(FrontEndControllerView *v
 }
 
 // FUNCTION: TH095 0x00445AA0.
-FrontEndControllerView::~FrontEndControllerView()
+FrontEndController::~FrontEndController()
 {
     i32 replayIndex;
     i32 pendingIndex;
 
     g_ResultSaveData->WriteBestShotData();
-    for (replayIndex = 0; replayIndex < 80; replayIndex++)
+    for (replayIndex = 0; replayIndex < REPLAY_BROWSER_SLOT_COUNT; replayIndex++)
     {
         if (this->replays[replayIndex] != NULL)
         {
@@ -324,9 +309,9 @@ FrontEndControllerView::~FrontEndControllerView()
 }
 
 // FUNCTION: TH095 0x00445DE0.
-void FrontEndControllerView::Destroy()
+void FrontEndController::Destroy()
 {
-    FrontEndControllerView *controller = this;
+    FrontEndController *controller = this;
     if (controller != NULL)
     {
         delete controller;

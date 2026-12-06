@@ -4,9 +4,10 @@
 namespace th095
 {
 
-AnmVm *AnmManager::GetVm(AnmVmId id)
+AnmVm *AnmManager::GetVm(AnmVmIdStorage id)
 {
-    AnmVmId nullId;
+    // Comparing stored IDs keeps the common equality path for zero and live IDs.
+    const AnmVmIdStorage nullId = {0};
 
     if (id == nullId)
     {
@@ -26,7 +27,7 @@ AnmVm *AnmManager::GetVm(AnmVmId id)
     return NULL;
 }
 
-void AnmManager::SetInterrupt(AnmVmId id, i32 interrupt)
+void AnmManager::SetInterrupt(AnmVmIdStorage id, i32 interrupt)
 {
     AnmVm *vm = this->GetVm(id);
     if (vm != NULL)
@@ -35,7 +36,7 @@ void AnmManager::SetInterrupt(AnmVmId id, i32 interrupt)
     }
 }
 
-void AnmManager::MarkVmForDeletion(AnmVmId id)
+void AnmManager::MarkVmForDeletion(AnmVmIdStorage id)
 {
     AnmVm *vm = this->GetVm(id);
     if (vm != NULL)
@@ -44,7 +45,7 @@ void AnmManager::MarkVmForDeletion(AnmVmId id)
     }
 }
 
-void AnmManager::SetPosition(AnmVmId id, Float3 *position)
+void AnmManager::SetPosition(AnmVmIdStorage id, const Float3 *position)
 {
     AnmVm *vm = this->GetVm(id);
     if (vm != NULL)
@@ -53,7 +54,7 @@ void AnmManager::SetPosition(AnmVmId id, Float3 *position)
     }
 }
 
-Float3 *AnmManager::GetPosition(AnmVmId id)
+Float3 *AnmManager::GetPosition(AnmVmIdStorage id)
 {
     AnmVm *vm = this->GetVm(id);
     return vm != NULL ? &vm->positionOffset : NULL;
@@ -76,7 +77,7 @@ void AnmManager::MarkVmsForDeletion(AnmLoaded *anmFile)
     }
 }
 
-AnmVm *AnmVmId::GetVm()
+AnmVm *AnmVmIdStorage::GetVm()
 {
     AnmVm *vm = g_AnmManager->GetVm(*this);
     if (vm == NULL)
@@ -86,12 +87,12 @@ AnmVm *AnmVmId::GetVm()
     return vm;
 }
 
-void AnmVmId::SetInterrupt(i32 interrupt)
+void AnmVmIdStorage::SetInterrupt(i32 interrupt)
 {
     g_AnmManager->SetInterrupt(*this, interrupt);
 }
 
-void AnmVmId::SetSprite(i32 spriteIndex)
+void AnmVmIdStorage::SetSprite(i32 spriteIndex)
 {
     AnmVm *vm = g_AnmManager->GetVm(*this);
     if (vm != NULL)

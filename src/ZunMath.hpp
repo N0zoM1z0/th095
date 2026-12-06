@@ -1,8 +1,5 @@
 #pragma once
 #include "inttypes.hpp"
-#ifdef TH08_MODERN_PORT
-#include <math.h>
-#endif
 
 #define ZUN_MIN(x, y) ((x) < (y) ? (x) : (y))
 #define ZUN_MAX(x, y) ((x) > (y) ? (x) : (y))
@@ -35,25 +32,6 @@ struct Float3
     }
 
     void FromAngleMagnitude(float angle, float magnitude);
-
-    void FromRotatedVec2(float angle, float vecX, float vecY)
-    {
-#ifdef TH08_MODERN_PORT
-        this->x = cosf(angle) * vecX;
-        this->y = sinf(angle) * vecY;
-#else
-        __asm
-        {
-            mov eax, this
-            fld angle
-            fsincos
-            fmul [vecX]
-            fstp [eax] /* this->x */
-            fmul [vecY]
-            fstp [eax + 4] /* this->y */
-        }
-#endif
-    }
 
     // FUNCTION: th08 0x40b460 FOLDED
     operator float *()
@@ -142,24 +120,6 @@ struct ZunRect
 };
 
 f32 AddNormalizeAngle(f32 a, f32 b);
-f32 VectorAngle(f32 y, f32 x);
 void Rotate(Float3 *outVector, Float3 *point, f32 angle);
 
 } // namespace th095
-
-#ifdef TH08_MODERN_PORT
-#define sincos(in, out_sine, out_cosine)                                                                               \
-    {                                                                                                                  \
-        out_sine = sinf(in);                                                                                           \
-        out_cosine = cosf(in);                                                                                         \
-    }
-#else
-#define sincos(in, out_sine, out_cosine)                                                                               \
-    {                                                                                                                  \
-        __asm { \
-        __asm fld in \
-        __asm fsincos \
-        __asm fstp out_cosine \
-        __asm fstp out_sine }                                            \
-    }
-#endif

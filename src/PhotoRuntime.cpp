@@ -3,6 +3,7 @@
 #include "PhotoEnemyEclManager.hpp"
 #include "PhotoEnemy.hpp"
 #include "PhotoEnemyManager.hpp"
+#include "PhotoEnemyUpdatePhase.hpp"
 #include "PhotoItemManager.hpp"
 
 namespace th095
@@ -20,13 +21,13 @@ static __forceinline Float3 DividePhotoVector(
 }
 
 // FUNCTION: TH095 0x004168D0.
-int PhotoEnemyManagerView::CountPhotoTargets(
+int PhotoEnemyManager::CountPhotoTargets(
     const Float3 *position, const Float3 *size)
 {
     struct CountPhotoTargetLocals
     {
         i32 i;
-        PhotoEnemyView *enemy;
+        PhotoEnemy *enemy;
         Float3 captureMaximum;
         Float3 enemyMaximum;
         Float3 enemyMinimum;
@@ -42,16 +43,16 @@ int PhotoEnemyManagerView::CountPhotoTargets(
     // Do not fold this to +=: target VC7.1 keeps two Float3 return/copy objects.
     locals.captureMaximum = locals.captureMaximum + *position;
 
-    for (locals.i = 0; locals.i < 128; ++locals.i, ++locals.enemy)
+    for (locals.i = 0; locals.i < PHOTO_ENEMY_POOL_CAPACITY; ++locals.i, ++locals.enemy)
     {
         if (locals.enemy->control.active == 0)
             continue;
         if (locals.enemy->control.photoTarget != 0)
             continue;
-        if (locals.enemy->control.lifecycleState != 0)
+        if (locals.enemy->control.lifecycleState != PHOTO_ENEMY_UPDATE_RUN_LOGIC)
             continue;
         if (locals.enemy->control.hiddenFromDrawGroups != 0 ||
-            ((locals.enemy->flags1 >> 5) & 1U) != 0 ||
+            locals.enemy->control.excludedFromPhotoTargetChecks != 0 ||
             locals.enemy->secondaryControl.showPhotoMarker != 0)
             continue;
 
@@ -70,7 +71,7 @@ int PhotoEnemyManagerView::CountPhotoTargets(
 
         if (locals.enemy->photoCaptureEclSubroutineId < 0)
         {
-            locals.enemy->control.lifecycleState = 1;
+            locals.enemy->control.lifecycleState = PHOTO_ENEMY_UPDATE_ENQUEUE_ONLY;
         }
         else
         {

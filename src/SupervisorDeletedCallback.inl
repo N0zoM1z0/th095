@@ -46,12 +46,12 @@ i32 __fastcall Supervisor::DeletedCallback(void *arg)
     ReleaseScoreData();
 
     ReleaseSupervisorAnmVertexBuffer();
-    g_AnmManager->ReleaseAnm(0);
-    g_AnmManager->ReleaseAnm(2);
+    g_AnmManager->ReleaseAnm(ANM_RESOURCE_SLOT_TEXT);
+    g_AnmManager->ReleaseAnm(ANM_RESOURCE_SLOT_LOADING);
     g_AnmManager->ReleaseSurface(SUPERVISOR_STARTUP_BACKGROUND_SURFACE);
     AsciiManager::CutChain();
     g_SoundPlayer.QueueCommand(SOUNDPLAYER_COMMAND_RELEASE_BGM, 0, "dummy");
-    TextHelperView::ReleaseTextBuffer();
+    TextRenderer::ReleaseTextBuffer();
 
     if (((Supervisor *)arg)->keyboard != NULL)
     {
