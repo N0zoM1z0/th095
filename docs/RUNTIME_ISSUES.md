@@ -48,10 +48,16 @@ This accounts for a possible one-tick lead without any change to replay data
 or input mapping. The live trace does not capture the worker's publication
 instruction itself; it does not identify the exact early-return trigger.
 
-Keep this as a target timing boundary, not a reason to align gameplay fields
-by shifting trace indices. Evidence: `.analysis/th08-readability-audit/`
-(`native-rotation-final.log`, `native-rotation-partial-compare.log`,
-`load-publication-window.log`).
+A focused rerun used the identical native ELF and selected demo 1 by
+setting only the idle title counters. It observed loading clear at replay
+index zero while Y was still 400. All 2,331 samples matched the ten retail
+gameplay fields at the same indices, and the scene returned to title with
+46,530 points and five photos. The successful run does not remove the
+publication window or justify aligning fields by shifting indices.
+
+Evidence: `.analysis/th08-readability-audit/` (`native-rotation-final.log`,
+`native-rotation-partial-compare.log`, `load-publication-window.log`) and
+`.analysis/native-demo1-publication/current-compare.log`.
 
 ## Shared text ANM incident
 
