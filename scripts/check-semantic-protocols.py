@@ -4022,10 +4022,8 @@ def check_ecl_resolver_owner() -> None:
                          source_without_comments(header.read_text(encoding="utf-8")))
     names = {name: int(value.rstrip("uUlL"), 0) for name, value in entries}
     readable = set(range(0x2710, 0x2766)) - {0x2728, 0x2729}
-    if len(names) != len(entries) or sorted(names.values()) != sorted(readable - {0x2752}):
-        fail("ECL selector names must cover the observed domain without naming its holes or unresolved word")
-    # Only the readers accept the unresolved word at enemy +0x2C50.
-    names["0x2752"] = 0x2752
+    if len(names) != len(entries) or sorted(names.values()) != sorted(readable):
+        fail("ECL selector names must cover the observed readable domain and leave its holes unassigned")
     int_reads = readable - {*range(0x274e, 0x2752), 0x2765}
     int_writes = {*range(0x2710, 0x2718), *range(0x2724, 0x2728),
                   *range(0x2734, 0x2738), *range(0x273c, 0x2740), 0x2731, 0x2733, 0x275b, 0x275c}

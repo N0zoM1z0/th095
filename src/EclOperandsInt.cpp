@@ -96,8 +96,7 @@ i32 __fastcall ResolveInt(PhotoEnemy *enemy, i32 operand)
     case ECL_ENEMY_ORBIT_RADIUS: return (i32)enemy->orbitRadius;
     case ECL_ENEMY_ORBIT_ANGLE: return (i32)enemy->orbitAngle;
     case ECL_ENEMY_ORBIT_ANGULAR_VELOCITY: return (i32)enemy->orbitAngularVelocity;
-    // The int at enemy +0x2C50 is readable; its role is unresolved.
-    case 0x2752: return enemy->unknown2c50;
+    case ECL_ENEMY_OPAQUE_INT_2C50: return enemy->unknown2c50;
     case ECL_PHOTO_TARGET_SLOT: return enemy->photoTargetSlot;
     case ECL_ENEMY_ITEM_DROP_TYPE: return enemy->itemDropType;
     case ECL_ENEMY_SCORE: return enemy->score;

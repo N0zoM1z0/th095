@@ -104,8 +104,7 @@ f32 PhotoEnemy::ResolveFloat(f32 operand)
     case EclOperands::ECL_ENEMY_ORBIT_ANGLE: return this->orbitAngle;
     case EclOperands::ECL_ENEMY_ORBIT_ANGULAR_VELOCITY: return this->orbitAngularVelocity;
     case EclOperands::ECL_PHOTO_TARGET_SLOT: return (f32)this->photoTargetSlot;
-    // The int at enemy +0x2C50 is readable; its role is unresolved.
-    case 0x2752: return (f32)this->unknown2c50;
+    case EclOperands::ECL_ENEMY_OPAQUE_INT_2C50: return (f32)this->unknown2c50;
     case EclOperands::ECL_DISTANCE_TO_PLAYER:
     {
         Float3 delta = g_PhotoPlayer->playerPosition - this->worldPosition;

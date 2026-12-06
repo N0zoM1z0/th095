@@ -25120,3 +25120,20 @@ and six photos. The stage clocks started at indices 29 and 30; after
 alignment they differed by at most one tick. This focused run used the
 same resource limits as the earlier three-demo rotation.
 Evidence: `.analysis/native-timeline-replay/`.
+
+### SEM-723 — Name the read-only ECL selector at +0x2C50
+
+`ECL_ENEMY_OPAQUE_INT_2C50` names selector `0x2752` without assigning a
+purpose to the field. The integer resolver returns the signed word; the
+float resolver converts it to `f32`. Neither lvalue resolver treats it
+as a destination. The protocol guard now requires names for the full
+observed readable domain and still rejects the two holes and writes
+outside the distinct lvalue subsets.
+
+All 18 affected exact units pass (39,506 bytes and 1,146 relocations).
+Both normal VC7.1 link orders and Clang Win32 kept their previous mapped
+non-resource sections. Retail, both links and Clang agree across 88
+selectors in all four resolvers, including signed boundary values for
+`0x2752`. The rebuilt native i386 ELF is byte-identical to its predecessor
+and retains all 15 checked storage extents. Evidence:
+`.analysis/ecl-opaque-selector/`.
