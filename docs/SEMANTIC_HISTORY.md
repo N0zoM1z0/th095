@@ -24826,6 +24826,13 @@ container limit (peak 125,894,656 bytes). The ELF is executable i386 and
 preserves the 15 audited storage extents. Rebuilding only PhotoCamera
 and relinking gives the same ELF SHA-256. A wrong archive and an
 unknown source argument are rejected. The linked preview writes two
-nonflat BMPs and clears the detached-worker token each time. Evidence:
-`.analysis/native-build-route/`. The full archive-demo rotation is a
-separate runtime check.
+nonflat BMPs and clears the detached-worker token each time.
+
+The same ELF completed all three archive demos and returned to the title
+between demos and after the last. Ten sampled gameplay fields matched
+the verified retail trace at all 8,127 indices, with final scores/photos
+of 52,930/6, 46,530/5 and 282,950/8. Separately, after aligning stage
+clock starts, the maximum tick differences were 1, 4 and 1. The rotation
+used the same CPU and container limits as the build and peaked at
+97,116,160 bytes. Evidence: `.analysis/native-build-route/rotation.log`,
+`rotation-compare.log` and the layout and screenshot logs in that directory.

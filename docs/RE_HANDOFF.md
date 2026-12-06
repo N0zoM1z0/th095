@@ -69,13 +69,13 @@ when asynchronous sampling catches a partial update.
   exercised refresh restart and screenshots; the
   [title WAV loop](SEMANTIC_HISTORY.md#native-title-music-through-the-loop-splice)
   also matches the source PCM through the splice. The
-  [archive demo rotation](SEMANTIC_HISTORY.md#current-source-native-i386-link-and-attract-rotation)
-  matches sampled gameplay in all three demos through `04f7ea8`. The two
-  native loose-replay windows match
+  [repository-built native preview](SEMANTIC_HISTORY.md#reproducible-native-linux-i386-preview)
+  also completed all three demos with matching gameplay samples. The two
+  native loose-replay windows used its private predecessor and matched
   the sampled ECL 67 displacement and camera fields (clock phase apart).
-  The native preview now has a repository build route. Public CI covers
-  portable components, not the new ELF. Native preload/track transitions,
-  MIDI and native packaging remain open; see [ROADMAP.md](ROADMAP.md).
+  Public CI covers portable components, not the new ELF. Native
+  preload/track transitions, MIDI and packaging remain open; see
+  [ROADMAP.md](ROADMAP.md).
 
 ## Keep intact
 
