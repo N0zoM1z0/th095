@@ -25020,3 +25020,22 @@ cases, and 20 focus transitions per image. The native before/after focus
 fixtures agree on the complete sampled timer, charge and flag values, and
 the rebuilt image retains all fifteen audited storage extents.
 Evidence: `.analysis/camera-flag-word/`.
+
+### SEM-718 — Separate the viewfinder animation labels by receiver
+
+Full charge and below-full charge send labels 2/3 to the tracking pair
+and the four inline charge glyphs. The tracking pair changes size and
+animation; the glyphs switch between pink-red and white. The same numeric
+labels on scripts 24–28 instead mean target acquisition and loss: the
+corners change tint and scale, while the center changes its tint.
+Disabled mode sends label 1 to dismiss the tracking pair and clears
+those handles. The first capture frame sends label 5 to the tracking
+and charge-marker handles, not to the inline glyphs. The scripts set alpha
+to zero on that update, and the two charge markers restore alpha 128 on
+the next update.
+
+Retail, both VC7.1 links, and Clang execute 22 shipped script paths and
+agree on the charge-glyph, target, first-capture and dismissal publishers.
+All 59 affected units match (47,822 bytes and 1,499 relocations). Normal
+and Clang mapped bytes and the rebuilt native ELF are unchanged.
+Evidence: `.analysis/viewfinder-anm-labels/`.

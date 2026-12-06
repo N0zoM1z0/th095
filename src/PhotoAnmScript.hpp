@@ -26,6 +26,32 @@ enum PhotoAnmScript
     PHOTO_ANM_SCRIPT_MASK_MIRRORED_GRAIN = 0x27
 };
 
+// The tracking pair responds to charge state, not target acquisition.
+enum PhotoTrackingAnmInterrupt
+{
+    PHOTO_TRACKING_DISMISS = 1,
+    PHOTO_TRACKING_FULL_CHARGE = 2,
+    PHOTO_TRACKING_BELOW_FULL_CHARGE = 3,
+    PHOTO_TRACKING_FIRST_CAPTURE_FRAME = 5
+};
+
+enum PhotoTargetAnmInterrupt
+{
+    PHOTO_TARGET_ACQUIRED = 2,
+    PHOTO_TARGET_LOST = 3
+};
+
+enum PhotoChargeGlyphAnmInterrupt
+{
+    PHOTO_CHARGE_GLYPH_FULL = 2,
+    PHOTO_CHARGE_GLYPH_BELOW_FULL = 3
+};
+
+enum PhotoChargeMarkerAnmInterrupt
+{
+    PHOTO_CHARGE_MARKER_FIRST_CAPTURE_FRAME = 5
+};
+
 // A captured photo uses the even script index for its texture slot.
 enum { PHOTO_ANM_CAPTURE_DISPLAY_SCRIPT_STRIDE = 2 };
 
