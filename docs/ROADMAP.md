@@ -94,11 +94,13 @@ whole-game modern CI and the native platform interfaces remain open.
 ## Phase 3: native Linux game port
 
 Use the TH08 port as engineering precedent, then validate every behavior
-against TH095 rather than copying assumptions blindly.
+against TH095. The private i386 builds already exercise SDL2/OpenGL, the
+D3D8 precision boundary, screenshots, and the title WAV loop; the
+[handoff](RE_HANDOFF.md#acceptance-boundaries) points to the evidence.
+They are probes, not a maintained or distributable Linux product.
 
-- [ ] Prototype an SDL-based window/input/timing boundary and an OpenGL renderer
-  for the Direct3D 8 fixed-function behavior. Decide SDL2 versus SDL3 and the
-  exact OpenGL profile from bounded prototypes.
+- [ ] Choose and integrate a supported SDL window/input/timing boundary and
+  OpenGL profile for the Direct3D 8 fixed-function behavior.
 - [ ] Reproduce independent color/alpha texture-stage operations, viewport and
   projection behavior, fog, render-target/backbuffer persistence, texture
   uploads, and screenshot paths.

@@ -1,96 +1,74 @@
 # TH095 reconstruction handoff
 
-Continue on `semantic-readable`. The latest accepted source batch is
-[SEM-679](SEMANTIC_HISTORY.md#sem-679--keep-the-projectile-capture-link-as-a-pointer).
-The projectile capture link no longer carries the unused TH08 cooldown
-alias. The scoped fixture covers list construction, score traversal and
-the independent rectangle rescan during clear.
+Continue on `semantic-readable`. The latest verified source checkpoint is
+`64adbac` ([SEM-679](SEMANTIC_HISTORY.md#sem-679--keep-the-projectile-capture-link-as-a-pointer)).
+Projectile `+0x35C` is a temporary capture-list pointer, not a TH08 zone
+cooldown. The previous batch gave the two compact enemy control words one
+representation each. Both batches replayed only their actual consumers.
 
-Use only Japanese TH095 v1.02a at `resources/th095.exe`, pinned by
-`config/target.toml`, and [Factory's runtime](SHARED_TOOLS.md) with VC7.1
-build 3077. Run heavy jobs serially with
-`bash .analysis/controller-get-input/bounded.sh <command>`: one logical CPU
-at 20% quota, `memory.high=256 MiB`, `memory.max=384 MiB`, no new swap.
-Use the [cgroup recipe](RE_WORKFLOW.md#host-resource-limits) if the local
-wrapper is absent. Replay only affected units and actual transitive
-consumers. Get live coverage from
-`python3 scripts/report-reconstruction-status.py --summary`.
+## Starting point
 
-## What remains
-
-- Authored exact comparisons and the COFF signature audit are complete,
-  but [semantic acceptance](SEMANTIC_RECONSTRUCTION.md) is not.
-  Use TH08's `semantic/readability-protocols` closeout (`0ae248c1`,
-  `14ac8e72`) as the audit method, not as evidence for TH095 names or layout.
-  Review secondary protocols, real ownership gaps and the remaining
-  [profile differences](SOURCE_MAP.md) by subsystem. Preserve unknowns with
-  no independent producer/consumer evidence. In particular, do not widen
-  the `PhotoCameraBulletEmission.inl` result-slot adapter or add profile
-  selectors under `src/`.
-- The [experimental Clang Win32 game](../README.md#experimental-clang-win32-build)
-  completed all three [archive demos](SEMANTIC_HISTORY.md#clang-win32-full-attract-mode-rotation).
-  The [loose-file replay](SEMANTIC_HISTORY.md#clang-win32-loose-replay-through-results)
-  reached results and returned to the browser after all 3,179 input indices.
-  The result and 24 sampled fields agreed bitwise. The strict comparison
-  still rejects tracking-goal X/Y (at most 0.000031 world units); the stage
-  clock is reported separately. The first target's movement delta already
-  differed at index 204; the tracking goal first differed at 540.
-  [Live samples](SEMANTIC_HISTORY.md#the-live-ecl-67-precision-boundary)
-  identify ECL opcode 67 and x87 single precision. A scoped Clang double
-  evaluation build did not fix the live delta. The shared source is unchanged.
-  Reproducers: `.analysis/{modern-loose-replay,photo-tracking-precision,clang-eval-method}/`.
-  [Fresh Clang recording](SEMANTIC_HISTORY.md#clang-win32-fresh-replay-recording-and-save)
-  also works: retail and Clang loaded the saved tape, finished all 3,172
-  indices and returned to the browser. The strict tracking-goal X check
-  still fails.
-- Public CI covers native components. The Clang whole-game link targets
-  Win32 i386, not native Linux; whole-game modern CI and platform adapters
-  remain [open](ROADMAP.md#phase-2-portable-build-boundary). The cached i386
-  container now runs an ELF32 archive/decompression probe. The
-  [native path probe](SEMANTIC_HISTORY.md#native-i386-archive-path-probe)
-  exposes a concrete `CPbgFile` compatibility issue and verifies two path
-  forms. The [input and worker probes](SEMANTIC_HISTORY.md#native-i386-input-and-worker-probes)
-  also execute the real ELF32 Controller and normal worker bodies. See
-  `.analysis/native-i386-compat/NOTES.md` for the adapters and remaining APIs.
-  Repeated [Win32 screenshots](SEMANTIC_HISTORY.md#win32-screenshot-worker-under-the-clang-crt)
-  work under Clang/Wine. The [native screenshot probe](SEMANTIC_HISTORY.md#native-screenshot-readback-and-worker-publication)
-  also captures different menu frames and clears the worker token with
-  private D3D readback and publication fixes. The
-  [scratch native i386 link](SEMANTIC_HISTORY.md#scratch-native-i386-attract-mode-rotation)
-  completed all three idle-triggered archive demos with the retail results.
-  Its charge mismatch is now traced to the [D3D8 precision boundary](SEMANTIC_HISTORY.md#native-d3d8-device-precision-and-demo0):
-  the native device left x87 in extended precision. Applying the device's
-  single-precision default in a private adapter made all ten sampled
-  fields bitwise equal throughout the [three-demo rotation](SEMANTIC_HISTORY.md#native-d3d8-precision-through-the-full-attract-rotation).
-  The [same loose tape](SEMANTIC_HISTORY.md#native-d3d8-precision-on-the-recorded-loose-replay)
-  still matches results and 24/26 fields; tracking-goal X/Y differ. A
-  [bounded follow-up](SEMANTIC_HISTORY.md#upstream-source-of-the-native-loose-replay-camera-delta)
-  reproduced the goal and center delta from a one-ULP enemy X change.
-  The earlier divergence is the timed displacement published by ECL 67
-  at input index 1,563. The ANM result-slot and screenshot CRT overlays
-  remain private; a supported native backend is still open. With the
-  saved no-vsync option clear, the [windowed native startup probe](SEMANTIC_HISTORY.md#native-refresh-retry-before-the-sound-loader-starts)
-  now reaches the title after calibration and device restart by handling
-  the unlaunched sound worker's null wait in the private backend. One
-  [integrated native probe](SEMANTIC_HISTORY.md#native-refresh-restart-and-screenshots-in-one-run)
-  covers that restart and changing screenshot pixels on the same ELF.
-  Its SDL disk output matches the archived menu cue and a full title
-  WAV playback through the exact loop splice. Other track transitions,
-  preload playback on native, and MIDI remain open.
-
-## Retained local inputs
-
-- Current normal PE/map pairs:
+- Read [AGENTS.md](../AGENTS.md), [architecture](ARCHITECTURE.md), and the
+  [reconstruction workflow](RE_WORKFLOW.md). Use only original Japanese
+  TH095 v1.02a (`resources/th095.exe`, pinned in `config/target.toml`)
+  and [Factory's](SHARED_TOOLS.md) VC7.1 build 3077. Run target verification,
+  the [live status report](../scripts/report-reconstruction-status.py), and
+  tracking validation before changing reconstruction state.
+- Run heavy jobs serially under
+  `bash .analysis/controller-get-input/bounded.sh <command>` when available:
+  one pinned CPU, 20% quota, 256 MiB `memory.high`, 384 MiB `memory.max`,
+  and no swap. See [resource limits](RE_WORKFLOW.md#host-resource-limits)
+  for the equivalent command. Replay affected exact units and transitive
+  consumers; do not start with a full cold replay.
+- Accepted local normal PE/map pairs are in
   `build/position-independence/bullet-capture-link/{regular,reordered}/`.
-  `.analysis/bullet-capture-link/check.py` layers changed objects over
-  the accepted checkpoints. A bare base `build-whole.py --link-only` does
-  not apply those layers. If caches are absent, build a fresh normal object
-  set under the caps. The current Clang PE/map is in `build/modern-win32/`.
-- Keep the target, original assets in `resources/private/`, game-specific
-  Wine prefix, pinned tools, private Ghidra project, and `th095.cfg`.
-  Keep `build/matching/`, the normal object layers, and current replay
-  inputs/traces. Older duplicate PE/map pairs and the superseded Clang
-  trial builds were pruned; use the current pairs for new comparisons.
-- Untracked `config/runtime-scenarios.json`, `droid.resume.txt` and
-  `scripts/runtime-diff.py` are separate work. Leave them alone. The
-  SEM-341 stash is historical and should not be applied over this source.
+  `.analysis/bullet-capture-link/check.py` assembles the local object layers;
+  a bare `build-whole.py --link-only` does not. If caches are unavailable,
+  build a fresh normal object set under the caps. The current Clang PE/map
+  is under `build/modern-win32/`. The latest private ELF is
+  `build/probes/native-i386-compat/bullet-capture-link/th095-probe`.
+
+## Next slice
+
+Audit the projectile control word at `+0x000`. Spawn writes bits 0–4;
+collision checks consume bit 1 and photo/ECL checks consume bit 4. Try
+one typed owner for both, then replay the actual header fanout. Keep bits
+0, 2 and 3 unnamed by behavior unless another consumer proves it. The
+only direct `+0x654` hit in the current scan is in `Supervisor::OnUpdate`,
+not a projectile access; do not rely on the inherited `collisionDisabled`
+name for those bytes. `.analysis/bullet-control-word/` holds the scan and an
+**incomplete, unverified** trial patch (missing the ECL edits). The trial
+was reversed before handoff; do not apply it wholesale.
+
+## Acceptance boundaries
+
+- The authored exact and COFF signature audits are complete; the
+  [semantic audit](SEMANTIC_RECONSTRUCTION.md) is not. The five remaining
+  [profile seams](SOURCE_MAP.md) include runtime fixes and proven emission
+  differences. Do not add selectors or widen `PhotoCameraBulletEmission.inl`.
+  Use TH08's closeout commits `0ae248c1` and `14ac8e72` as an audit method,
+  not as evidence of TH095 layouts or field meanings.
+- Clang Win32 completed all three [archive demos](SEMANTIC_HISTORY.md#clang-win32-full-attract-mode-rotation).
+  Retail-created and Clang-created loose tapes finish and return to the
+  browser. The [strict comparison](SEMANTIC_HISTORY.md#the-live-ecl-67-precision-boundary)
+  still detects camera tracking differences that begin in upstream ECL 67
+  movement. Keep the comparator and shared math unchanged absent stronger evidence.
+- [Private native i386 probes](SEMANTIC_HISTORY.md#native-refresh-restart-and-screenshots-in-one-run)
+  exercised refresh restart and screenshots; the
+  [title WAV loop](SEMANTIC_HISTORY.md#native-title-music-through-the-loop-splice)
+  also matches the source PCM through the splice. The
+  [archive demo rotation](SEMANTIC_HISTORY.md#native-d3d8-precision-through-the-full-attract-rotation)
+  matches sampled gameplay after applying the D3D8 x87 precision default.
+  Native loose-replay tracking still differs. Public CI covers portable
+  components, not a whole-game native product. A supported native backend,
+  native preload/track transitions and MIDI remain open; see [ROADMAP.md](ROADMAP.md).
+
+## Keep intact
+
+Preserve the target, private assets, Wine prefix, pinned tools, Ghidra
+project, game configuration, current object layers, maps, executables,
+traces and the successful BGM capture. The untracked
+`config/runtime-scenarios.json`, `droid.resume.txt` and
+`scripts/runtime-diff.py` are separate work. Do not apply the historical
+SEM-341 stash. Generated outputs and `.analysis/` are local, not delivered
+by a Git checkout.

@@ -2638,10 +2638,10 @@ Factory-accepted aggregate or whole-build receipt is claimed here.
 
 ### SEM-046 — unresolved bullet dword at +0x360
 
-**Scope.** Audit compact photo-bullet dword `+0x360`, immediately after the
-`+0x35C` captured-list / zone-transition-cooldown union and before
-`transformSound @ +0x364`. No source representation change is accepted in this
-batch because the TH095-local protocol does not expose a reader.
+**Scope.** Audit compact photo-bullet dword `+0x360`, immediately after
+`nextCaptured @ +0x35C` and before `transformSound @ +0x364`. No source
+representation change was made in this batch because the TH095-local
+protocol does not expose a reader.
 
 **Observed.** Canonical target-exact `PhotoBulletManagerView::SpawnSingleBullet
 @ 0x00405A30` writes zero to bullet `+0x360` during ordinary bullet
@@ -2653,10 +2653,11 @@ startup. The compact `PhotoBulletView` currently preserves that dword as
 **Corroborated.** Repository-wide TH095 source search finds no read or nonzero
 write of `field360`. The independent `ExtendedBulletView` reproduces the same
 layout position only as another opaque `field360` member and never consumes it.
-Neighboring fields have distinct proven protocols: `+0x35C` is reused as the
-captured-list link / zone-transition cooldown, `+0x364` is transform sound, and
-`+0x368` is the transform-program index. Their meanings therefore cannot be
-extended into `+0x360` by adjacency.
+Neighboring fields have distinct roles: `+0x35C` is the captured-list
+link, `+0x364` is transform sound, and `+0x368` is the transform-program
+index. [SEM-679](#sem-679--keep-the-projectile-capture-link-as-a-pointer)
+retired the unused TH08-style cooldown alias at `+0x35C`. None of these
+neighboring fields explains `+0x360`.
 
 **Inferred.** The spawn-time zero establishes only an initialization invariant.
 It does not distinguish a counter, latch, handle, index, pointer-sized cache, or
