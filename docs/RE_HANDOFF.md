@@ -1,11 +1,11 @@
 # TH095 reconstruction handoff
 
 Continue on `semantic-readable`. The latest accepted source batch is
-[SEM-663](SEMANTIC_HISTORY.md#sem-663--model-the-best-shot-pixel-stride-and-header).
-Best Shot now names its packed pixel stride, writer stamp and slow-rate
-field. Affected exact units, both links and four-image capture, preview and
-file checks passed. The updated scratch i386 image is byte-identical to the
-rotation probe, so no full demo rerun was needed.
+[SEM-664](SEMANTIC_HISTORY.md#sem-664--name-the-anm-radial-fan-topology).
+ANM mode 10 names its center, ring, and closing vertex. Affected exact units,
+both links, Clang and four-image fan checks passed. The preceding
+[Best Shot batch](SEMANTIC_HISTORY.md#sem-663--model-the-best-shot-pixel-stride-and-header)
+left the scratch i386 image byte-identical to the rotation probe.
 
 Use only Japanese TH095 v1.02a at `resources/th095.exe`, pinned by
 `config/target.toml`, and [Factory's runtime](SHARED_TOOLS.md) with VC7.1
@@ -66,8 +66,8 @@ consumers. Get live coverage from
 ## Retained local inputs
 
 - Current normal PE/map pairs:
-  `build/position-independence/best-shot-pixel-format/{regular,reordered}/`.
-  `.analysis/best-shot-pixel-format/check.py` layers changed objects over
+  `build/position-independence/anm-radial-fan/{regular,reordered}/`.
+  `.analysis/anm-radial-fan/check.py` layers changed objects over
   the accepted checkpoints. A bare base `build-whole.py --link-only` does
   not apply those layers. If caches are absent, build a fresh normal object
   set under the caps. The current Clang PE/map is in `build/modern-win32/`.

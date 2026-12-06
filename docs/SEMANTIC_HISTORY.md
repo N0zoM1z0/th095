@@ -23489,3 +23489,22 @@ VC7.1 changed the boolean-to-byte register sequence when the producer
 added an enum stride constant (`0x14BF` instead of `0x14BD` bytes in
 `PhotoStage::Update`). A signed integral constant keeps the target's
 arithmetic and original emission. Evidence: `.analysis/best-shot-pixel-format/`.
+
+### SEM-664 — Name the ANM radial fan topology
+
+Mode 10 initializes a fan center and 31 ring vertices at `2π/31` spacing
+(`InitializePulsingRadialTrail @ 0x00441710`). `UpdatePulsingRadialTrail @
+0x00441A10` closes the ring by copying its first vertex to slot 32. Its UV
+update uses the X velocity for both axes, shifting all 33 vertices on an
+axis when a processed coordinate becomes negative. The initializer still
+draws a separate random Y velocity. The center carries the VM color; the
+ring clears alpha. `DrawPulsingRadialTrail @ 0x00441D70` submits all 33
+vertices to the fan renderer and ignores the submit result.
+
+All three affected units compared 1,649 bytes and 40 relocations with no
+ledger change. Both normal link orders kept their mapped non-resource
+sections; Clang rebuilt one source. Retail, both links and Clang passed
+six initialization, 20 topology/UV and 40 submission checks per image
+with a shared trig fixture. The real RNG/trig path also produced identical
+full trail packets across retail and both VC7.1 links in 12 cases.
+Evidence: `.analysis/anm-radial-fan/`.
