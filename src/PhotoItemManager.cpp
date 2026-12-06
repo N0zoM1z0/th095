@@ -1,4 +1,5 @@
 #include "PhotoItemManager.hpp"
+#include "D3dxVectorView.hpp"
 #include "PhotoBulletManager.hpp"
 #include "PhotoBulletAnmScript.hpp"
 #include "GameplayGlobals.hpp"
@@ -105,8 +106,8 @@ static __forceinline void NormalizeAndScaleItemVelocity(
     const Float3 &direction, Float3 *velocity, f32 homingSpeed)
 {
     D3DXVec3Normalize(
-        reinterpret_cast<D3DXVECTOR3 *>(velocity),
-        reinterpret_cast<const D3DXVECTOR3 *>(&direction));
+        D3DXVECTOR3_PTR(velocity),
+        D3DXVECTOR3_CONST_PTR(&direction));
     *velocity *= homingSpeed;
 }
 

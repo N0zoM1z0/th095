@@ -46,8 +46,9 @@ DrawMode7 @ 0x00440950, 691 bytes, passes the first sixteen bytes of each
 implicit homogeneous 1. Left corners therefore have W = 0 and right corners
 W = 1 after Setup. The resulting positions feed distance-based photograph
 color blending relative to the fixed PLAYFIELD camera. This observed behavior
-must survive naming cleanup. Project3DQuad and the active viewport remain a
-distinct projection path; see [ANM_VIEWPORT.md](ANM_VIEWPORT.md).
+is explicit in `D3DX_XYZU_PTR`, a borrowed view that does not copy or
+synthesize a fourth component. Project3DQuad's XYZ view and the active
+viewport remain a distinct projection path; see [ANM_VIEWPORT.md](ANM_VIEWPORT.md).
 
 The compiler-owned target initializer @ 0x00494150, 53 bytes, walks four
 24-byte elements without writing their contents. Canonical Float3 members

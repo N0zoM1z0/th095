@@ -5,6 +5,7 @@
 #include "PhotoAnmScript.hpp"
 #include "AnmVmId.hpp"
 #include "Background.hpp"
+#include "D3dxVectorView.hpp"
 #include "GameplayGlobals.hpp"
 #include "PhotoGameTask.hpp"
 #include "PhotoStage.hpp"
@@ -248,9 +249,9 @@ void Supervisor::ApplyBackgroundViewport(
 
     D3DXMatrixLookAtLH(
         &configuration->viewMatrix,
-        reinterpret_cast<D3DXVECTOR3 *>(&eye),
-        reinterpret_cast<D3DXVECTOR3 *>(&lookAt),
-        reinterpret_cast<D3DXVECTOR3 *>(&configuration->cameraUp));
+        D3DXVECTOR3_PTR(&eye),
+        D3DXVECTOR3_PTR(&lookAt),
+        D3DXVECTOR3_PTR(&configuration->cameraUp));
     D3DXMatrixPerspectiveFovLH(
         &configuration->projectionMatrix,
         configuration->fieldOfView,
@@ -263,12 +264,12 @@ void Supervisor::ApplyBackgroundViewport(
     g_Supervisor.d3dDevice->SetTransform(
         D3DTS_PROJECTION, &configuration->projectionMatrix);
     D3DXVec3Cross(
-        reinterpret_cast<D3DXVECTOR3 *>(&configuration->cameraRight),
-        reinterpret_cast<D3DXVECTOR3 *>(&configuration->cameraLookAtOffset),
-        reinterpret_cast<D3DXVECTOR3 *>(&configuration->cameraUp));
+        D3DXVECTOR3_PTR(&configuration->cameraRight),
+        D3DXVECTOR3_PTR(&configuration->cameraLookAtOffset),
+        D3DXVECTOR3_PTR(&configuration->cameraUp));
     D3DXVec3Normalize(
-        reinterpret_cast<D3DXVECTOR3 *>(&configuration->cameraRight),
-        reinterpret_cast<D3DXVECTOR3 *>(&configuration->cameraRight));
+        D3DXVECTOR3_PTR(&configuration->cameraRight),
+        D3DXVECTOR3_PTR(&configuration->cameraRight));
 
     // Target 0x00425C91..0x00425CB2 publishes each float component with its
     // own ANM-owner load. Typed scalar assignments preserve those thirteen
@@ -361,8 +362,8 @@ ChainCallbackResult Background::Update()
     f32 savedGameSpeed;
 
     D3DXVec3Normalize(
-        reinterpret_cast<D3DXVECTOR3 *>(&g_BackgroundCameraForward),
-        reinterpret_cast<D3DXVECTOR3 *>(&g_BackgroundCameraLookAt));
+        D3DXVECTOR3_PTR(&g_BackgroundCameraForward),
+        D3DXVECTOR3_PTR(&g_BackgroundCameraLookAt));
     this->photoColor.color = 0;
     this->UpdateStageObjectVms();
     this->RunStageScript();
@@ -670,15 +671,15 @@ ZunBool BackgroundStageObject::IsCulled(
         g_CurrentBackgroundViewport->cameraPositionOffset;
     cullRelativeCenter = cullRelativeCenter - cullCameraPosition;
 
-    if (D3DXVec3LengthSq(reinterpret_cast<D3DXVECTOR3 *>(&cullRelativeCenter)) >
+    if (D3DXVec3LengthSq(D3DXVECTOR3_PTR(&cullRelativeCenter)) >
         cullingDistanceSq)
         return 1;
 
     f32 cullObjectDistance = D3DXVec3Dot(
-        reinterpret_cast<D3DXVECTOR3 *>(&cullRelativeCenter),
-        reinterpret_cast<D3DXVECTOR3 *>(&g_BackgroundCameraForward));
+        D3DXVECTOR3_PTR(&cullRelativeCenter),
+        D3DXVECTOR3_PTR(&g_BackgroundCameraForward));
     f32 cullRadius =
-        D3DXVec3Length(reinterpret_cast<D3DXVECTOR3 *>(&this->size)) / 2.0f +
+        D3DXVec3Length(D3DXVECTOR3_PTR(&this->size)) / 2.0f +
         1280.0f;
     if (cullObjectDistance > cullRadius || cullObjectDistance < 80.0f)
         return 1;

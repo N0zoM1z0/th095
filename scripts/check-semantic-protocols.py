@@ -4662,8 +4662,11 @@ def check_anm_quad_vertices(source_text: dict[str, str] | None = None) -> None:
     direct = draw.split("ZunResult AnmManager::Draw3D", 1)[-1].split("#undef textureMatrix", 1)[0]
     if re.search(r"SetStreamSource\(\s*0,\s*this->quadVertexBuffer,\s*sizeof\(AnmQuadVertex\)\)", direct) is None:
         fail("ANM Draw3D lost its receiver's XYZ/UV stream")
-    if re.search(r"D3DXVec4Transform\(\s*&transformedVertices\[draw.i\],\s*reinterpret_cast<D3DXVECTOR4\s*\*>\(\s*&this->quadVertices\[draw.i\]\)", draw) is None:
+    if re.search(r"D3DXVec4Transform\(\s*&transformedVertices\[draw.i\],\s*D3DX_XYZU_PTR\(\s*&this->quadVertices\[draw.i\]\)", draw) is None:
         fail("ANM DrawMode7 lost its target U-as-W source read")
+    view = source_without_comments(overrides.get("D3dxVectorView.hpp", (SRC / "D3dxVectorView.hpp").read_text(encoding="utf-8")))
+    if re.search(r"^\s*#\s*define\s+D3DX_XYZU_PTR\((\w+)\)\s+reinterpret_cast\s*<\s*D3DXVECTOR4\s*\*\s*>\s*\(\s*\1\s*\)\s*$", view, re.MULTILINE) is None:
+        fail("ANM DrawMode7's XYZU view must pass the original four-float prefix directly")
 
 
 def check_screen_effect_quad_wire(source_text: str | None = None) -> None:

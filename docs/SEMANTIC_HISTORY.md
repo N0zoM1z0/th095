@@ -25427,3 +25427,19 @@ Clang Win32 retained mapped non-resource sections. Native i386 retained
 its allocated sections and passed layout. Retail and all three Win32
 builds agreed on nine real callbacks and 18 factory cases through the
 real initializer and interpreter. Evidence: `.analysis/anm-layer-roles/`.
+
+### SEM-738 — Name the D3DX vector views at API calls
+
+Six TUs now use `D3dxVectorView.hpp` for the borrowed XYZ prefix of
+`Float3` and render vertices at D3DX calls. This follows TH08's
+`3d37c9e9` practice of keeping the cast expression, not adding an accessor,
+copy, or second storage owner. `DrawMode7 @ 0x00440950` names its distinct
+XYZU view: the fourth float is texture U, including zero on left corners.
+The existing `AnmQuadVertex` layout and DrawMode7 fixture distinguish this
+from the other XYZ paths and from a homogeneous 1.
+
+All 63 exact units passed; 216 private label updates retained their
+relocation destinations. Both normal VC7.1 link orders and Clang Win32
+retained mapped non-resource sections. Native i386 retained allocated
+sections and passed layout. The quad guard rejects substituting a
+three-float transform or view. Evidence: `.analysis/d3dx-vector-views/`.

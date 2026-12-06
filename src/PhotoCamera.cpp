@@ -1,4 +1,5 @@
 #include "PhotoCamera.hpp"
+#include "D3dxVectorView.hpp"
 #include "AnmDrawLayer.hpp"
 #include "Background.hpp"
 #include "PhotoGamePlayer.hpp"
@@ -912,8 +913,8 @@ static __forceinline void NormalizeAndScalePhotoOffset(
     const Float3 &direction, Float3 *offset, f32 radius)
 {
     D3DXVec3Normalize(
-        reinterpret_cast<D3DXVECTOR3 *>(offset),
-        reinterpret_cast<const D3DXVECTOR3 *>(&direction));
+        D3DXVECTOR3_PTR(offset),
+        D3DXVECTOR3_CONST_PTR(&direction));
     *offset *= radius;
 }
 

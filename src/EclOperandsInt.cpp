@@ -1,4 +1,5 @@
 #include "AnmManager.hpp"
+#include "D3dxVectorView.hpp"
 #include "GameplayGlobals.hpp"
 #include "PhotoEnemyEclManager.hpp"
 #include "PhotoEnemyManagerLayout.hpp"
@@ -106,7 +107,7 @@ i32 __fastcall ResolveInt(PhotoEnemy *enemy, i32 operand)
     case ECL_DISTANCE_TO_PLAYER:
     {
         Float3 delta = g_PhotoPlayer->playerPosition - enemy->worldPosition;
-        return (i32)D3DXVec3Length(reinterpret_cast<D3DXVECTOR3 *>(&delta));
+        return (i32)D3DXVec3Length(D3DXVECTOR3_PTR(&delta));
     }
     case ECL_PLAYER_PHOTO_INDEX:
         return g_PhotoPlayer->camera.GetPhotoIndex();

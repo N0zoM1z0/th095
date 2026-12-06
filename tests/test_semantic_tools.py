@@ -585,7 +585,7 @@ class SemanticProtocolGuardTests(unittest.TestCase):
 
     def test_anm_quad_guard_rejects_format_owner_and_binding_regressions(self) -> None:
         sources = {name: (ROOT / "src" / name).read_text(encoding="utf-8") for name in (
-            "AnmQuadVertex.hpp", "AnmManager.hpp", "AnmVertexBuffer.cpp", "AnmDrawCore.cpp")}
+            "AnmQuadVertex.hpp", "AnmManager.hpp", "AnmVertexBuffer.cpp", "AnmDrawCore.cpp", "D3dxVectorView.hpp")}
         mutations = [
             ("AnmQuadVertex.hpp", "Float2 textureUV;", "u32 diffuse;"),
             ("AnmQuadVertex.hpp", "u32 unknown00c;", "f32 rhw;"),
@@ -597,6 +597,7 @@ class SemanticProtocolGuardTests(unittest.TestCase):
             ("AnmVertexBuffer.cpp", "g_BackgroundQuadVertices[0].textureUV.x", "g_BackgroundQuadVertices[0].unknown00c"),
             ("AnmDrawCore.cpp", "this->quadVertexBuffer, sizeof(AnmQuadVertex)", "g_AnmManager->quadVertexBuffer, sizeof(AnmQuadVertex)"),
             ("AnmDrawCore.cpp", "D3DXVec4Transform(", "D3DXVec3Transform("),
+            ("D3dxVectorView.hpp", "reinterpret_cast<D3DXVECTOR4 *>(pointer)", "D3DXVECTOR3_PTR(pointer)"),
         ]
         for name, before, after in mutations:
             changed = sources[name].replace(before, after, 1)

@@ -12,7 +12,8 @@ corrects `IsCulled` to match the draw loop's skip condition.
 separates the BGM load and release schedules;
 [SEM-737](SEMANTIC_HISTORY.md#sem-737--separate-requested-anm-layers-from-script-assigned-layers)
 shows that ANM initialization clears the factory's requested layer before
-any script chooses its actual layer.
+any script chooses its actual layer. [SEM-738](SEMANTIC_HISTORY.md#sem-738--name-the-d3dx-vector-views-at-api-calls)
+names the D3DX XYZ boundary and preserves DrawMode7's separate U-as-W view.
 The affected strict comparisons, both normal Win32 links, Clang Win32,
 native i386 layout, and scoped runtime cases passed.
 The authored exact and COFF signature audits are done; the
@@ -31,8 +32,8 @@ The authored exact and COFF signature audits are done; the
   [Equivalent command](RE_WORKFLOW.md#host-resource-limits). Replay affected
   exact units and transitive consumers rather than cold-replaying by default.
 - The current normal VC7.1 PE/map pairs are in
-  `build/position-independence/anm-layer-roles/{regular,reordered}/`.
-  `.analysis/anm-layer-roles/normal-objects.txt` records the layered
+  `build/position-independence/d3dx-vector-views/{regular,reordered}/`.
+  `.analysis/d3dx-vector-views/normal-objects.txt` records the layered
   link inputs; `.analysis/semantic-spell-background/normal.py` rebuilds only
   the changed sources before relinking. A bare `build-whole.py --link-only` does
   not assemble those layers. If they are unavailable, bootstrap a fresh
@@ -40,6 +41,10 @@ The authored exact and COFF signature audits are done; the
   the [native preview](../platform/linux-i386/README.md) is `build/native-i386/th095`.
 
 ## Next bounded task
+
+Name the six on-disk controller binding positions, their separate device
+assignment selectors, and the configuration version and validity limits.
+The inputs and retail slices are in `.analysis/config-controller-bindings/`.
 
 The [preload lock and replay scan-worker transport](SOURCE_MAP.md#build-selectors)
 are the two remaining profile seams. The normal postload lock prevents a
