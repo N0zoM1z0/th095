@@ -24836,3 +24836,23 @@ clock starts, the maximum tick differences were 1, 4 and 1. The rotation
 used the same CPU and container limits as the build and peaked at
 97,116,160 bytes. Evidence: `.analysis/native-build-route/rotation.log`,
 `rotation-compare.log` and the layout and screenshot logs in that directory.
+
+### SEM-710 — Name the Scene Select row animations
+
+The nine scene rows in `title.anm` each use three scripts: the SCENE
+caption, its number, and the cyan scored mark (済). They occupy scripts
+37–63. The mark is shown for a nonzero saved score in an unlocked group;
+a locked group hides the entire row. Labels 2/3 highlight and dim the
+three handles together. Group changes send 7/8 to the old handles and
+9/10 to the new triplets. The scored mark settles four pixels left of
+its initial X on either incoming slide. Label 6 flashes only the
+selected caption and number when gameplay starts; cancel dismisses all
+nine triplets with 1.
+
+Seven exact units pass (19,159 bytes and 695 relocations). Both VC7.1
+links and Clang retain mapped non-resource bytes, and the two-TU
+native rebuild produced the same ELF. Each of the four Win32 images
+passed group changes with locked and unlocked scores, row highlight,
+game confirmation and menu exit. The asset inventory covers all 27
+scripts; both end rows ran through each used script path in all four
+interpreters. Evidence: `.analysis/scene-row-anm/`.

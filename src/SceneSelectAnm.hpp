@@ -14,6 +14,28 @@ enum SceneSelectAnmScript
     SCENE_SELECT_ANM_SCRIPT_BEST_SHOT_COMMENT = 130,
 };
 
+// Each row in title.anm uses a SCENE caption, its number and a scored mark.
+enum SceneSelectRowAnmScript
+{
+    SCENE_ROW_CAPTION_FIRST = 37,
+    SCENE_ROW_NUMBER_FIRST = 38,
+    SCENE_ROW_SCORED_MARK_FIRST = 39,
+    SCENE_ROW_SCRIPT_STRIDE = 3,
+    SCENE_ROW_COUNT = 9,
+};
+
+enum SceneSelectRowAnmInterrupt
+{
+    SCENE_ROW_DISMISS = 1,
+    SCENE_ROW_HIGHLIGHT = 2,
+    SCENE_ROW_DIM = 3,
+    SCENE_ROW_FLASH_ON_START = 6,
+    SCENE_ROW_SLIDE_OUT_LEFT = 7,
+    SCENE_ROW_SLIDE_OUT_RIGHT = 8,
+    SCENE_ROW_SLIDE_IN_FROM_LEFT = 9,
+    SCENE_ROW_SLIDE_IN_FROM_RIGHT = 10,
+};
+
 enum SceneSelectAnmTexture
 {
     SCENE_SELECT_ANM_TEXTURE_BEST_SHOT = 1,

@@ -152,12 +152,15 @@ static __forceinline void SceneSelectCreateIndexedVm(
 
 static __forceinline void SceneSelectInitialSceneVmPhase(FrontEndController *view, i32 initialSceneIndex)
 {
-    SceneSelectCreateIndexedVm(view, initialSceneIndex * 3 + 0x25);
-    SceneSelectCreateIndexedVm(view, initialSceneIndex * 3 + 0x26);
-    SceneSelectCreateIndexedVm(view, initialSceneIndex * 3 + 0x27);
+    SceneSelectCreateIndexedVm(
+        view, initialSceneIndex * SCENE_ROW_SCRIPT_STRIDE + SCENE_ROW_CAPTION_FIRST);
+    SceneSelectCreateIndexedVm(
+        view, initialSceneIndex * SCENE_ROW_SCRIPT_STRIDE + SCENE_ROW_NUMBER_FIRST);
+    SceneSelectCreateIndexedVm(
+        view, initialSceneIndex * SCENE_ROW_SCRIPT_STRIDE + SCENE_ROW_SCORED_MARK_FIRST);
 
     SET_SCENE_VM_VISIBILITY(
-        view, initialSceneIndex * 3 + 0x27,
+        view, initialSceneIndex * SCENE_ROW_SCRIPT_STRIDE + SCENE_ROW_SCORED_MARK_FIRST,
         g_ResultSaveData
                 ->scoreEntries[
                     g_SceneGroups[view->groupCursor.GetCurrent()]
@@ -167,9 +170,9 @@ static __forceinline void SceneSelectInitialSceneVmPhase(FrontEndController *vie
     if (g_ResultSaveData->IsSceneGroupUnlocked(
             view->groupCursor.GetCurrent()) == 0)
     {
-        SCENE_MENU_VM(view->vmIds[initialSceneIndex * 3 + 0x25])->drawEnabled = 0;
-        SCENE_MENU_VM(view->vmIds[initialSceneIndex * 3 + 0x26])->drawEnabled = 0;
-        SCENE_MENU_VM(view->vmIds[initialSceneIndex * 3 + 0x27])->drawEnabled = 0;
+        SCENE_MENU_VM(view->vmIds[initialSceneIndex * SCENE_ROW_SCRIPT_STRIDE + SCENE_ROW_CAPTION_FIRST])->drawEnabled = 0;
+        SCENE_MENU_VM(view->vmIds[initialSceneIndex * SCENE_ROW_SCRIPT_STRIDE + SCENE_ROW_NUMBER_FIRST])->drawEnabled = 0;
+        SCENE_MENU_VM(view->vmIds[initialSceneIndex * SCENE_ROW_SCRIPT_STRIDE + SCENE_ROW_SCORED_MARK_FIRST])->drawEnabled = 0;
     }
 }
 
@@ -180,21 +183,24 @@ static __forceinline void SceneSelectInitialVmCreatePhase(FrontEndController *vi
 
 static __forceinline void SceneSelectNewGroupSceneVmPhase(FrontEndController *view, i32 newGroupIndex, i32 groupDirection)
 {
-    SceneSelectCreateIndexedVm(view, newGroupIndex * 3 + 0x25);
-    SceneSelectCreateIndexedVm(view, newGroupIndex * 3 + 0x26);
-    SceneSelectCreateIndexedVm(view, newGroupIndex * 3 + 0x27);
+    SceneSelectCreateIndexedVm(
+        view, newGroupIndex * SCENE_ROW_SCRIPT_STRIDE + SCENE_ROW_CAPTION_FIRST);
+    SceneSelectCreateIndexedVm(
+        view, newGroupIndex * SCENE_ROW_SCRIPT_STRIDE + SCENE_ROW_NUMBER_FIRST);
+    SceneSelectCreateIndexedVm(
+        view, newGroupIndex * SCENE_ROW_SCRIPT_STRIDE + SCENE_ROW_SCORED_MARK_FIRST);
     view->vmIds.SetInterrupt(
-        newGroupIndex * 3 + 0x25,
-        groupDirection > 0 ? 10 : 9);
+        newGroupIndex * SCENE_ROW_SCRIPT_STRIDE + SCENE_ROW_CAPTION_FIRST,
+        groupDirection > 0 ? SCENE_ROW_SLIDE_IN_FROM_RIGHT : SCENE_ROW_SLIDE_IN_FROM_LEFT);
     view->vmIds.SetInterrupt(
-        newGroupIndex * 3 + 0x26,
-        groupDirection > 0 ? 10 : 9);
+        newGroupIndex * SCENE_ROW_SCRIPT_STRIDE + SCENE_ROW_NUMBER_FIRST,
+        groupDirection > 0 ? SCENE_ROW_SLIDE_IN_FROM_RIGHT : SCENE_ROW_SLIDE_IN_FROM_LEFT);
     view->vmIds.SetInterrupt(
-        newGroupIndex * 3 + 0x27,
-        groupDirection > 0 ? 10 : 9);
+        newGroupIndex * SCENE_ROW_SCRIPT_STRIDE + SCENE_ROW_SCORED_MARK_FIRST,
+        groupDirection > 0 ? SCENE_ROW_SLIDE_IN_FROM_RIGHT : SCENE_ROW_SLIDE_IN_FROM_LEFT);
 
     SET_SCENE_VM_VISIBILITY(
-        view, newGroupIndex * 3 + 0x27,
+        view, newGroupIndex * SCENE_ROW_SCRIPT_STRIDE + SCENE_ROW_SCORED_MARK_FIRST,
         g_ResultSaveData
                 ->scoreEntries[
                     g_SceneGroups[view->groupCursor.GetCurrent()]
@@ -204,9 +210,9 @@ static __forceinline void SceneSelectNewGroupSceneVmPhase(FrontEndController *vi
     if (g_ResultSaveData->IsSceneGroupUnlocked(
             view->groupCursor.GetCurrent()) == 0)
     {
-        SCENE_MENU_VM(view->vmIds[newGroupIndex * 3 + 0x25])->drawEnabled = 0;
-        SCENE_MENU_VM(view->vmIds[newGroupIndex * 3 + 0x26])->drawEnabled = 0;
-        SCENE_MENU_VM(view->vmIds[newGroupIndex * 3 + 0x27])->drawEnabled = 0;
+        SCENE_MENU_VM(view->vmIds[newGroupIndex * SCENE_ROW_SCRIPT_STRIDE + SCENE_ROW_CAPTION_FIRST])->drawEnabled = 0;
+        SCENE_MENU_VM(view->vmIds[newGroupIndex * SCENE_ROW_SCRIPT_STRIDE + SCENE_ROW_NUMBER_FIRST])->drawEnabled = 0;
+        SCENE_MENU_VM(view->vmIds[newGroupIndex * SCENE_ROW_SCRIPT_STRIDE + SCENE_ROW_SCORED_MARK_FIRST])->drawEnabled = 0;
     }
 }
 
@@ -760,15 +766,21 @@ ChainCallbackResult FrontEndController::UpdateSceneSelect()
             if (this->sceneCursors[this->groupCursor.GetCurrent()].GetCurrent() ==
                 initialSelectionIndex)
             {
-                this->vmIds.SetInterrupt(initialSelectionIndex * 3 + 0x25, 2);
-                this->vmIds.SetInterrupt(initialSelectionIndex * 3 + 0x26, 2);
-                this->vmIds.SetInterrupt(initialSelectionIndex * 3 + 0x27, 2);
+                this->vmIds.SetInterrupt(
+                    initialSelectionIndex * SCENE_ROW_SCRIPT_STRIDE + SCENE_ROW_CAPTION_FIRST, SCENE_ROW_HIGHLIGHT);
+                this->vmIds.SetInterrupt(
+                    initialSelectionIndex * SCENE_ROW_SCRIPT_STRIDE + SCENE_ROW_NUMBER_FIRST, SCENE_ROW_HIGHLIGHT);
+                this->vmIds.SetInterrupt(
+                    initialSelectionIndex * SCENE_ROW_SCRIPT_STRIDE + SCENE_ROW_SCORED_MARK_FIRST, SCENE_ROW_HIGHLIGHT);
             }
             else
             {
-                this->vmIds.SetInterrupt(initialSelectionIndex * 3 + 0x25, 3);
-                this->vmIds.SetInterrupt(initialSelectionIndex * 3 + 0x26, 3);
-                this->vmIds.SetInterrupt(initialSelectionIndex * 3 + 0x27, 3);
+                this->vmIds.SetInterrupt(
+                    initialSelectionIndex * SCENE_ROW_SCRIPT_STRIDE + SCENE_ROW_CAPTION_FIRST, SCENE_ROW_DIM);
+                this->vmIds.SetInterrupt(
+                    initialSelectionIndex * SCENE_ROW_SCRIPT_STRIDE + SCENE_ROW_NUMBER_FIRST, SCENE_ROW_DIM);
+                this->vmIds.SetInterrupt(
+                    initialSelectionIndex * SCENE_ROW_SCRIPT_STRIDE + SCENE_ROW_SCORED_MARK_FIRST, SCENE_ROW_DIM);
             }
         }
         this->RefreshSceneSelection(
@@ -873,14 +885,14 @@ ChainCallbackResult FrontEndController::UpdateSceneSelect()
              previousGroupIndex++)
         {
             this->vmIds.SetInterrupt(
-                previousGroupIndex * 3 + 0x25,
-                groupDirection <= 0 ? 8 : 7);
+                previousGroupIndex * SCENE_ROW_SCRIPT_STRIDE + SCENE_ROW_CAPTION_FIRST,
+                groupDirection <= 0 ? SCENE_ROW_SLIDE_OUT_RIGHT : SCENE_ROW_SLIDE_OUT_LEFT);
             this->vmIds.SetInterrupt(
-                previousGroupIndex * 3 + 0x26,
-                groupDirection <= 0 ? 8 : 7);
+                previousGroupIndex * SCENE_ROW_SCRIPT_STRIDE + SCENE_ROW_NUMBER_FIRST,
+                groupDirection <= 0 ? SCENE_ROW_SLIDE_OUT_RIGHT : SCENE_ROW_SLIDE_OUT_LEFT);
             this->vmIds.SetInterrupt(
-                previousGroupIndex * 3 + 0x27,
-                groupDirection <= 0 ? 8 : 7);
+                previousGroupIndex * SCENE_ROW_SCRIPT_STRIDE + SCENE_ROW_SCORED_MARK_FIRST,
+                groupDirection <= 0 ? SCENE_ROW_SLIDE_OUT_RIGHT : SCENE_ROW_SLIDE_OUT_LEFT);
         }
         for (newGroupIndex = 0;
              newGroupIndex < g_SceneGroupCounts[this->groupCursor.GetCurrent()];
@@ -972,20 +984,20 @@ ChainCallbackResult FrontEndController::UpdateSceneSelect()
                     if (activeSceneCursor.GetCurrent() == selectionIndex)
                     {
                         this->vmIds.SetInterrupt(
-                            selectionIndex * 3 + 0x25, 2);
+                            selectionIndex * SCENE_ROW_SCRIPT_STRIDE + SCENE_ROW_CAPTION_FIRST, SCENE_ROW_HIGHLIGHT);
                         this->vmIds.SetInterrupt(
-                            selectionIndex * 3 + 0x26, 2);
+                            selectionIndex * SCENE_ROW_SCRIPT_STRIDE + SCENE_ROW_NUMBER_FIRST, SCENE_ROW_HIGHLIGHT);
                         this->vmIds.SetInterrupt(
-                            selectionIndex * 3 + 0x27, 2);
+                            selectionIndex * SCENE_ROW_SCRIPT_STRIDE + SCENE_ROW_SCORED_MARK_FIRST, SCENE_ROW_HIGHLIGHT);
                     }
                     else
                     {
                         this->vmIds.SetInterrupt(
-                            selectionIndex * 3 + 0x25, 3);
+                            selectionIndex * SCENE_ROW_SCRIPT_STRIDE + SCENE_ROW_CAPTION_FIRST, SCENE_ROW_DIM);
                         this->vmIds.SetInterrupt(
-                            selectionIndex * 3 + 0x26, 3);
+                            selectionIndex * SCENE_ROW_SCRIPT_STRIDE + SCENE_ROW_NUMBER_FIRST, SCENE_ROW_DIM);
                         this->vmIds.SetInterrupt(
-                            selectionIndex * 3 + 0x27, 3);
+                            selectionIndex * SCENE_ROW_SCRIPT_STRIDE + SCENE_ROW_SCORED_MARK_FIRST, SCENE_ROW_DIM);
                     }
                 }
                 g_SoundPlayer.PlaySoundByIdx(SOUND_MOVE_MENU, 0);
@@ -1030,8 +1042,10 @@ ChainCallbackResult FrontEndController::UpdateSceneSelect()
                 g_AnmManager->MarkVmForDeletion(
                     this->previewTextVmIds[2]);
                 selected = activeSceneCursor.GetCurrent();
-                this->vmIds.SetInterrupt(selected * 3 + 0x25, 6);
-                this->vmIds.SetInterrupt(selected * 3 + 0x26, 6);
+                this->vmIds.SetInterrupt(
+                    selected * SCENE_ROW_SCRIPT_STRIDE + SCENE_ROW_CAPTION_FIRST, SCENE_ROW_FLASH_ON_START);
+                this->vmIds.SetInterrupt(
+                    selected * SCENE_ROW_SCRIPT_STRIDE + SCENE_ROW_NUMBER_FIRST, SCENE_ROW_FLASH_ON_START);
                 this->vmIds.SetInterrupt(0x1e, 1);
                 this->vmIds.SetInterrupt(0x23, 1);
                 this->vmIds.SetInterrupt(0x24, 1);
@@ -1102,12 +1116,15 @@ ChainCallbackResult FrontEndController::UpdateSceneSelect()
             this->vmIds.SetInterrupt(SCENE_SELECT_ANM_SCRIPT_PORTRAIT_LOWER, SCENE_SELECT_ANM_DISMISS_DETAIL);
             this->vmIds.SetInterrupt(SCENE_SELECT_ANM_SCRIPT_DETAILS_BACKDROP, SCENE_SELECT_ANM_DISMISS_DETAIL);
             this->vmIds.SetInterrupt(0x46, 1);
-            for (menuExitSceneIndex = 0; menuExitSceneIndex < 9;
+            for (menuExitSceneIndex = 0; menuExitSceneIndex < SCENE_ROW_COUNT;
                  menuExitSceneIndex++)
             {
-                this->vmIds.SetInterrupt(menuExitSceneIndex * 3 + 0x25, 1);
-                this->vmIds.SetInterrupt(menuExitSceneIndex * 3 + 0x26, 1);
-                this->vmIds.SetInterrupt(menuExitSceneIndex * 3 + 0x27, 1);
+                this->vmIds.SetInterrupt(
+                    menuExitSceneIndex * SCENE_ROW_SCRIPT_STRIDE + SCENE_ROW_CAPTION_FIRST, SCENE_ROW_DISMISS);
+                this->vmIds.SetInterrupt(
+                    menuExitSceneIndex * SCENE_ROW_SCRIPT_STRIDE + SCENE_ROW_NUMBER_FIRST, SCENE_ROW_DISMISS);
+                this->vmIds.SetInterrupt(
+                    menuExitSceneIndex * SCENE_ROW_SCRIPT_STRIDE + SCENE_ROW_SCORED_MARK_FIRST, SCENE_ROW_DISMISS);
             }
             this->vmIds.SetInterrupt(SCENE_SELECT_ANM_SCRIPT_BEST_SHOT_SHADE,
                                      SCENE_SELECT_ANM_DISMISS_BEST_SHOT_IMAGE);
