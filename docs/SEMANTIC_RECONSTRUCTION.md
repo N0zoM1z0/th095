@@ -292,10 +292,24 @@ then review entire opcode, operand, flag and resource domains, including
 secondary streams and invalid/default paths. TH095's authored names,
 calling conventions and normalized C++ signatures agree with their canonical
 COFF symbols. `WinMain` uses its C-linkage declaration and `_WinMain@16`
-stack-byte decoration instead. The remaining profile
-splits, unresolved protocols, and 32-bit file-table rebases remain separate
-from that result. TH08 also linked a native i386 game and checked its layout.
-TH095 has a playable Clang Win32 link and a separate scratch i386 link with
+stack-byte decoration instead. The remaining profile splits and unresolved
+protocols stay separate from that result.
+
+The three in-place file-table rebases have defined i386 owners. ECL rebases
+used timeline and subroutine words in its owned file buffer; context and
+first-tick timeline lookup convert the words to borrowed instruction pointers
+([SEM-683](SEMANTIC_HISTORY.md#sem-683--borrow-ecl-subroutine-location-words-rather-than-pointer-objects)).
+STD rebases only the object table in the Background's private copy; its
+cache and separate instance/script offset fields retain file-relative values
+([SEM-685](SEMANTIC_HISTORY.md#sem-685--keep-background-object-locations-as-32-bit-table-words)).
+SHT rebases each power level's descriptor word; the loader is its only reader
+and stops on a negative halfword ([SEM-668](SEMANTIC_HISTORY.md#sem-668--separate-the-shot-terminator-from-the-descriptor-stride)).
+These are real four-byte file fields, not pointer arrays. A future wide-pointer
+port needs to separate the loaded pointers from those fields; native i386 does
+not require changing their representation.
+
+TH08 also linked a native i386 game and checked its layout. TH095 has a
+playable Clang Win32 link and a separate scratch i386 link with
 private compatibility overlays. The [native rotation](SEMANTIC_HISTORY.md#scratch-native-i386-attract-mode-rotation)
 and [recording](SEMANTIC_HISTORY.md#scratch-native-i386-recording-and-retail-playback)
 probes exercise the latter, but it is not a supported native build.
