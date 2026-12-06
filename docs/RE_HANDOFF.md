@@ -60,10 +60,10 @@ consumers. Get live coverage from
   the native device left x87 in extended precision. Applying the device's
   single-precision default in a private adapter made all ten sampled
   fields bitwise equal throughout the [three-demo rotation](SEMANTIC_HISTORY.md#native-d3d8-precision-through-the-full-attract-rotation).
-  Loose replay has not been rerun with that adapter. The ANM result-slot and screenshot CRT
-  overlays remain private. A [native-recorded tape](SEMANTIC_HISTORY.md#scratch-native-i386-recording-and-retail-playback)
-  played through results in the earlier probe; strict camera X/Y parity
-  and a supported native backend remain open.
+  The [same loose tape](SEMANTIC_HISTORY.md#native-d3d8-precision-on-the-recorded-loose-replay)
+  still matches results and 24/26 fields; camera X/Y differ from the retail
+  trace. The ANM result-slot and screenshot CRT overlays remain private,
+  and a supported native backend is still open.
 
 ## Retained local inputs
 

@@ -23550,8 +23550,20 @@ The run was windowed, no-vsync, and audio off; container peak memory was
 95,825,920 bytes. No compiler replay was needed.
 
 Evidence: `.analysis/native-charge-live/{rotation,compare-rotation}.log` and
-`build/probes/native-i386-compat/rotation-d3d8-full/`. Loose replay and a
-supported native backend remain separate work.
+`build/probes/native-i386-compat/rotation-d3d8-full/`.
+
+### Native D3D8 precision on the recorded loose replay
+
+The precision-corrected i386 image also played the existing native-recorded
+2,815-byte tape through the ordinary Replay Browser. All 3,174 input indices
+were captured. Retail and native both reached result state 7 with one photo,
+zero points and cursor 1, then returned to the browser. Of 26 sampled fields,
+24 matched bitwise. Camera X first differs at index 1,630 (610 indices,
+maximum `5.7220459e-6`); Y first differs at 1,641 (21 indices, maximum
+`3.0517578e-5`). The strict comparison still rejects both fields. The aligned
+stage clock differs by at most one tick. Container peak: 93,089,792 bytes.
+Evidence: `.analysis/native-charge-live/{loose,compare-loose}.log` and
+`build/probes/native-i386-compat/record-native-play-d3d8/`.
 
 ### SEM-665 — Type the ECL return continuation
 
