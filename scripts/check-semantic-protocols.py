@@ -2027,17 +2027,24 @@ def check_screenshot_worker_token_owner() -> None:
         fail("SupervisorLifecycle restored an exact-only opaque screenshot slot")
 
     producer_consumer_facts = (
-        "g_Supervisor.screenshotWorkerToken = 0;",
-        "while (this->screenshotWorkerToken != 0)",
-        "g_Supervisor.screenshotWorkerToken =",
-        "_beginthread((void (__cdecl *)(void *))Supervisor::ScreenshotThread,",
+        '"SupervisorScreenshotWorker.inl"',
+        "ClearScreenshotWorkerToken();",
+        "while (ReadScreenshotWorkerToken(this) != 0)",
+        "BeginScreenshotWorker();",
     )
-    path, text = ("Main.cpp", main_body)
     for fact in producer_consumer_facts:
-        if fact not in text:
-            fail(f"{path} lost screenshot worker-token protocol: {fact}")
-    if re.search(r"(?:\.|->)screenshotThread\b", text):
-        fail(f"{path} restored the thread-object field spelling")
+        if fact not in main_body:
+            fail(f"Main.cpp lost screenshot worker-token protocol: {fact}")
+    binding = (SRC / "SupervisorScreenshotWorker.inl").read_text(encoding="utf-8")
+    _, _, native = binding.partition("#else")
+    publish = "WriteWorkerSignal(g_Supervisor.screenshotWorkerToken, 1);"
+    launch = "_beginthread(ScreenshotCrtEntry, 0, NULL)"
+    if "WriteWorkerSignal(g_Supervisor.screenshotWorkerToken, 0);" not in native:
+        fail("native screenshot writer must release the busy token")
+    if publish not in native or launch not in native or native.index(publish) > native.index(launch):
+        fail("native screenshot worker must publish busy before launching its typed CRT entry")
+    if re.search(r"(?:\.|->)screenshotThread\b", main_body + binding):
+        fail("screenshot worker restored the thread-object field spelling")
     if "#define screenshotWorkerToken" in main_body:
         fail("Main.cpp restored the DIFFBUILD screenshot-token alias")
 

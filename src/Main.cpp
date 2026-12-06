@@ -1030,6 +1030,8 @@ void Supervisor::StartInputWorker()
 
 #include "SupervisorDeletedCallback.inl"
 
+#include "SupervisorScreenshotWorker.inl"
+
 // FUNCTION: TH095 0x00424980.
 void __fastcall Supervisor::ScreenshotThread(void *unused)
 {
@@ -1047,7 +1049,7 @@ void __fastcall Supervisor::ScreenshotThread(void *unused)
     free(infoHeader);
     pixels = g_Supervisor.screenshotPixels;
     free(pixels);
-    g_Supervisor.screenshotWorkerToken = 0;
+    ClearScreenshotWorkerToken();
 }
 
 // FUNCTION: TH095 0x00424A00.
@@ -1076,7 +1078,7 @@ i32 Supervisor::TakeScreenshot(char *path)
 #define widthBytes locals.widthBytes
 #define backbuffer locals.backbuffer
 
-    while (this->screenshotWorkerToken != 0)
+    while (ReadScreenshotWorkerToken(this) != 0)
         Sleep(10);
 
     backbuffer = NULL;
@@ -1143,9 +1145,7 @@ i32 Supervisor::TakeScreenshot(char *path)
             }
         }
         backbuffer->UnlockRect();
-        g_Supervisor.screenshotWorkerToken =
-            _beginthread((void (__cdecl *)(void *))Supervisor::ScreenshotThread,
-                         0, NULL);
+        BeginScreenshotWorker();
         goto cleanup;
 
     default:
@@ -1170,6 +1170,8 @@ cleanup:
 #undef backbuffer
     return 0;
 }
+#undef ReadScreenshotWorkerToken
+#undef ClearScreenshotWorkerToken
 
 // FUNCTION: TH095 0x00425150.
 void Supervisor::ThreadClose()

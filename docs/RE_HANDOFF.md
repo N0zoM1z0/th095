@@ -13,6 +13,8 @@ and display-mode interrupts. [SEM-702](SEMANTIC_HISTORY.md#sem-702--name-the-rep
 identifies the Replay Browser's two dedicated title scripts.
 [SEM-703](SEMANTIC_HISTORY.md#sem-703--name-the-help-topics-and-shared-writable-texture)
 names the Help topics, page script and shared writable texture entry.
+[SEM-704](SEMANTIC_HISTORY.md#sem-704--bind-the-screenshot-worker-to-the-platform-crt)
+removes the private native Main screenshot overlay.
 
 ## Starting point
 
@@ -29,8 +31,8 @@ names the Help topics, page script and shared writable texture entry.
   for the equivalent command. Replay affected exact units and transitive
   consumers; do not start with a full cold replay.
 - The current VC7.1 normal PE/map pairs are in
-  `build/position-independence/help-anm-scripts/{regular,reordered}/`.
-  `.analysis/help-anm-scripts/verify.sh` uses the local object layers;
+  `build/position-independence/screenshot-worker-native/{regular,reordered}/`.
+  `.analysis/screenshot-worker-native/verify.sh` uses the local object layers;
   a bare `build-whole.py --link-only` does not assemble them. If caches are unavailable,
   build a fresh normal object set under the caps. The Clang PE/map is
   under `build/modern-win32/`; the most recent replayed private ELF is
@@ -75,7 +77,9 @@ when asynchronous sampling catches a partial update.
   matches sampled gameplay in all three demos through `04f7ea8`. The two
   native loose-replay windows match
   the sampled ECL 67 displacement and camera fields (clock phase apart).
-  Public CI covers portable components, not a whole-game native product.
+  The newer native screenshot witness uses the repository's Main body.
+  The camera result-slot adaptation is still private. Public CI covers
+  portable components, not a whole-game native product.
   A supported native backend,
   native preload/track transitions and MIDI remain open; see [ROADMAP.md](ROADMAP.md).
 

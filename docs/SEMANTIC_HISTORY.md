@@ -24687,3 +24687,28 @@ normal VC7.1 links and Clang retain mapped non-resource bytes. The
 four images agree on all nine filenames via both confirm buttons, the
 upload/free/preload order, topic highlights, navigation bounds and
 return to the selector. Evidence: `.analysis/help-anm-scripts/`.
+
+### SEM-704 — Bind the screenshot worker to the platform CRT
+
+`TakeScreenshot @ 0x00424A00` polls the four-byte token at `+0x528`.
+`ScreenshotThread @ 0x00424980` writes the BMP, frees both buffers and
+clears the token. No caller waits on it as a handle. The Win32 binding
+keeps the original CRT callback conversion, return-value store and plain
+poll. An inlined reader added five bytes under VC7.1; the direct polling
+expression retained the retail extent.
+
+The native binding sets busy before launching a typed CRT entry, so a
+worker that finishes before launch returns cannot leave a stale token.
+If launch fails, the same writer finishes synchronously. Both paths
+clear busy after releasing the buffers. No new exact/normal selector
+or layout was introduced.
+
+All 48 affected exact units pass (17,081 bytes and 1,189 relocations).
+Both Win32 VC7.1 links and Clang retain mapped non-resource bytes; Clang
+writes two valid screenshots with the token cleared. The native i386
+link uses the repository's Main body and keeps all 15 audited storage
+extents. Two successive captures pass with detached launch, forced
+completion before the CRT call returns, and forced failure, with both
+forced branches counted at launch. The camera's separate native
+return-slot adaptation is still needed. Evidence:
+`.analysis/screenshot-worker-native/`.
