@@ -5,9 +5,11 @@ and [SEM-725](SEMANTIC_HISTORY.md#sem-725--name-spell-background-appearance-requ
 separate the spell-background base/overlay scripts, their VM handles, and
 the optional appearance labels. Affected strict comparisons passed. Retail
 and both normal VC7.1 links agree on the queued, immediate and timed label
-requests, including a missing handler. The authored exact and COFF signature
-audits are done; the [semantic audit](SEMANTIC_RECONSTRUCTION.md) is not. Use
-TH08 commits `0ae248c1` and `14ac8e72` for method, not layouts or names.
+requests, including a missing handler. [SEM-726](SEMANTIC_HISTORY.md#sem-726--separate-laser-body-and-tail-anm-selection)
+then names the laser tail's color bank and shared activation request.
+The authored exact and COFF signature audits are done; the
+[semantic audit](SEMANTIC_RECONSTRUCTION.md) is not. Use TH08 commits
+`0ae248c1` and `14ac8e72` for method, not layouts or names.
 
 ## Start here
 
@@ -21,8 +23,8 @@ TH08 commits `0ae248c1` and `14ac8e72` for method, not layouts or names.
   [Equivalent command](RE_WORKFLOW.md#host-resource-limits). Replay affected
   exact units and transitive consumers rather than cold-replaying by default.
 - The current normal VC7.1 PE/map pairs are in
-  `build/position-independence/semantic-spell-interrupt/{regular,reordered}/`.
-  `.analysis/semantic-spell-interrupt/normal-objects.txt` records the layered
+  `build/position-independence/laser-anm-selection/{regular,reordered}/`.
+  `.analysis/laser-anm-selection/normal-objects.txt` records the layered
   link inputs; `.analysis/semantic-spell-background/normal.py` rebuilds only
   the changed sources before relinking. A bare `build-whole.py --link-only` does
   not assemble those layers. If they are unavailable, bootstrap a fresh
@@ -31,12 +33,12 @@ TH08 commits `0ae248c1` and `14ac8e72` for method, not layouts or names.
 
 ## Next bounded task
 
-Audit the two laser initializers in `PhotoEffect.cpp` (`0x0041E0C0` and
-`0x0041F380`). The body uses the projectile type base plus the spawn color;
-the tail uses the distinct `bullet.anm` range based at `0xC2`. Compare the
-requested activation label with the actual body and tail handlers and
-check which type/color pairs the shipped ECL supplies. Do not interpret
-an absent tail label as a separate interrupt namespace.
+Finish the fixed ANM interrupt audit at the gameplay entry/exit boundary.
+`PhotoPlayer::UpdateMainState` creates `bullet.anm`'s aim-effect script
+and queues a bare label 1 before clearing its handle on aim release.
+`FrontEndController::Update` sweeps all title handles with a bare label 1
+when handing off to gameplay or replay; the version badge is separate.
+Check the actual asset handlers and misses before naming either request.
 
 The [preload lock and replay scan-worker transport](SOURCE_MAP.md#build-selectors)
 are the two remaining profile seams. The normal postload lock prevents a

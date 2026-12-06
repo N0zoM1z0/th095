@@ -25194,3 +25194,28 @@ their mapped non-resource sections. Native i386 kept its entry and allocated
 sections except the build-ID note, and passed the 15 storage extent checks.
 Evidence: `.analysis/semantic-spell-interrupt/` and
 `.analysis/semantic-spell-background/ecl-publishers.log`.
+
+### SEM-726 — Separate laser body and tail ANM selection
+
+Both laser initializers (`0x0041E0C0`, `0x0041F380`) use the loaded
+`bullet.anm` owned by the preload slot. The body uses the projectile type
+base plus spawn color; the tail uses color alone from `0xC2`. The sixteen
+shipped tail scripts at `0xC2..0xD1` start their own sprite/fade on VM
+initialization and have no interrupt labels. Both initializers still
+request the existing bullet activation label 2 on both VMs. On the tail
+that request is consumed without redirecting its script. Laser-removal
+particles independently index their tint table by the color, not the type.
+
+The 85-file ECL inventory found 118 literal laser requests whose body
+scripts all handle label 2, and one indirect color in `ecl17_b.ecl`.
+The selectors remain unchecked as in retail; the asset range is not an
+extra runtime restriction. The same source and packet/VM owners serve both
+build profiles.
+
+All 34 units in `PhotoEffect.cpp` passed, with five compiler label names
+updated after checking their destinations. Both normal VC7.1 links and
+Clang Win32 retained their mapped non-resource sections; the rebuilt
+native ELF is identical. Retail and both VC7.1 links ran both initializers
+with five type/color pairs per initializer and actual `bullet.anm` scripts,
+including a label-less synthetic body and the label-less tails.
+Evidence: `.analysis/laser-anm-selection/`.

@@ -1,5 +1,6 @@
 #include "AnmManager.hpp"
 #include "AnmResourceSlot.hpp"
+#include "PhotoBulletAnmInterrupt.hpp"
 #include "PhotoBulletAnmScript.hpp"
 #include "AnmVmId.hpp"
 #include "PhotoGamePlayer.hpp"
@@ -18,7 +19,7 @@ extern f32 g_AnmGameSpeed;
 
 
 extern AnmManager *g_AnmManager;
-// Target 0x004A43D8: color selected by each of the 16 photo-effect types.
+// Target 0x004A43D8: laser-removal particle tint indexed by spawn color.
 u32 g_PhotoEffectColors[16] = {
     0xff808080, 0xffff0000, 0xffff0000, 0xff800080,
     0xff800080, 0xff0000ff, 0xff0000ff, 0xff008080,
@@ -33,6 +34,9 @@ static inline i32 PhotoEffectEitherFlag(i32 first, i32 second)
 
 extern i32 __fastcall GetPhotoBulletScriptBase(i32 type);
 Float3 *__fastcall PhotoToScreen(Float3 *output, const Float3 *position);
+
+// The tail color bank in bullet.anm is independent of the body projectile type.
+enum { BULLET_ANM_SCRIPT_LASER_TAIL_BASE = 0xc2 };
 
 static inline i32 PhotoEffectIsOutsidePlayfield(
     Float3 *position, f32 width, f32 height)
@@ -141,7 +145,7 @@ i32 PhotoStraightLaser::Initialize(void *args)
     g_PhotoEffectManager->anm->InitializeVm(
         &this->bodyVm,
         GetPhotoBulletScriptBase(this->spawn.type) + this->spawn.color);
-    this->bodyVm.pendingInterrupt = 2;
+    this->bodyVm.pendingInterrupt = PHOTO_BULLET_ANM_INTERRUPT_ACTIVATE;
     AnmManager::ExecuteScript(&this->bodyVm);
     PhotoEffectSetAdditivePhase(&this->bodyVm);
     this->bodyVm.renderModeBits = ANM_VM_DRAW_MODE_2D;
@@ -149,8 +153,10 @@ i32 PhotoStraightLaser::Initialize(void *args)
     this->bodyVm.alignmentY = ANM_ALIGNMENT_END;
 
     g_PhotoEffectManager->anm->InitializeVm(
-        &this->tailVm, this->spawn.color + 0xc2);
-    this->tailVm.pendingInterrupt = 2;
+        &this->tailVm, this->spawn.color + BULLET_ANM_SCRIPT_LASER_TAIL_BASE);
+    // The shipped tail scripts have no activation label. Keep the same
+    // request as for the body and let the VM handle the missing label.
+    this->tailVm.pendingInterrupt = PHOTO_BULLET_ANM_INTERRUPT_ACTIVATE;
     AnmManager::ExecuteScript(&this->tailVm);
     PhotoEffectSetAdditivePhase(&this->tailVm);
     this->tailVm.renderModeBits = ANM_VM_DRAW_MODE_2D;
@@ -305,7 +311,7 @@ i32 PhotoRotatingLaser::Initialize(void *args)
     g_PhotoEffectManager->anm->InitializeVm(
         &this->bodyVm,
         GetPhotoBulletScriptBase(this->spawn.type) + this->spawn.color);
-    this->bodyVm.pendingInterrupt = 2;
+    this->bodyVm.pendingInterrupt = PHOTO_BULLET_ANM_INTERRUPT_ACTIVATE;
     AnmManager::ExecuteScript(&this->bodyVm);
     PhotoEffectSetAdditivePhase(&this->bodyVm);
     this->bodyVm.renderModeBits = ANM_VM_DRAW_MODE_2D;
@@ -313,8 +319,8 @@ i32 PhotoRotatingLaser::Initialize(void *args)
     this->bodyVm.alignmentY = ANM_ALIGNMENT_END;
 
     g_PhotoEffectManager->anm->InitializeVm(
-        &this->tailVm, this->spawn.color + 0xc2);
-    this->tailVm.pendingInterrupt = 2;
+        &this->tailVm, this->spawn.color + BULLET_ANM_SCRIPT_LASER_TAIL_BASE);
+    this->tailVm.pendingInterrupt = PHOTO_BULLET_ANM_INTERRUPT_ACTIVATE;
     AnmManager::ExecuteScript(&this->tailVm);
     PhotoEffectSetAdditivePhase(&this->tailVm);
     this->tailVm.renderModeBits = ANM_VM_DRAW_MODE_2D;
