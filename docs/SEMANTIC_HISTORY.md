@@ -24495,3 +24495,22 @@ All 23 affected strict units passed (17,664 bytes, 580 relocations and
 Clang Win32 retained their mapped non-resource bytes. The runtime witness
 checks 24 script-to-slot initializer cases and 15 cursor highlight cases
 per image. Evidence: `.analysis/pause-anm-scripts/`.
+
+### SEM-695 — Name the loading animation scripts and exits
+
+Slot 2's `nowloading.anm` uses script 0 for the prayer caption, 1 for the
+“Now Loading” caption, and 2 for the rotating flower. Each starts its own
+sprite. Their label 1 fades out over 30 script ticks; the second caption
+also moves left. Label 2 deletes without the fade.
+
+`Supervisor::SetupLoadingVms @ 0x00425660` creates and positions all three
+VMs only while inactive. `HideLoadingVms @ 0x00425730` and
+`BeginLoadingCompletion @ 0x004257E0` queue the distinct exits, clear the
+handles and write different screen states. Both clear the separate
+screen-effect pointer even when no animation is active.
+
+All 48 units in `Main.cpp` passed strict comparison (17,081 bytes,
+1,189 relocations and three destination-checked private labels).
+Both normal VC7.1 links and Clang Win32 preserved mapped non-resource
+bytes. A separate runtime witness checked 24 state, position, handle and
+interrupt cases per image. Evidence: `.analysis/loading-anm-scripts/`.

@@ -1,11 +1,28 @@
+// File-local scripts in nowloading.anm (preload slot 2).
+enum LoadingAnmScript
+{
+    LOADING_ANM_SCRIPT_PRAYER_TEXT = 0,
+    LOADING_ANM_SCRIPT_NOW_LOADING_TEXT = 1,
+    LOADING_ANM_SCRIPT_ROTATING_FLOWER = 2,
+};
+
+enum LoadingAnmInterrupt
+{
+    LOADING_ANM_INTERRUPT_FADE_OUT = 1,
+    LOADING_ANM_INTERRUPT_REMOVE_NOW = 2,
+};
+
 // FUNCTION: TH095 0x00425660.
 void Supervisor::SetupLoadingVms(Float3 *position)
 {
     if (this->loadingScreenState == SUPERVISOR_LOADING_SCREEN_INACTIVE)
     {
-        static_cast<AnmVmIdStorage &>(g_SupervisorLoadingVms[0]) = this->loadingAnm->CreateVm(0, 7);
-        static_cast<AnmVmIdStorage &>(g_SupervisorLoadingVms[1]) = this->loadingAnm->CreateVm(1, 7);
-        static_cast<AnmVmIdStorage &>(g_SupervisorLoadingVms[2]) = this->loadingAnm->CreateVm(2, 7);
+        static_cast<AnmVmIdStorage &>(g_SupervisorLoadingVms[0]) =
+            this->loadingAnm->CreateVm(LOADING_ANM_SCRIPT_PRAYER_TEXT, 7);
+        static_cast<AnmVmIdStorage &>(g_SupervisorLoadingVms[1]) =
+            this->loadingAnm->CreateVm(LOADING_ANM_SCRIPT_NOW_LOADING_TEXT, 7);
+        static_cast<AnmVmIdStorage &>(g_SupervisorLoadingVms[2]) =
+            this->loadingAnm->CreateVm(LOADING_ANM_SCRIPT_ROTATING_FLOWER, 7);
         this->loadingScreenState = SUPERVISOR_LOADING_SCREEN_VMS_ACTIVE;
         g_AnmManager->SetPosition(static_cast<const AnmVmIdStorage &>(g_SupervisorLoadingVms[0]), position);
         g_AnmManager->SetPosition(static_cast<const AnmVmIdStorage &>(g_SupervisorLoadingVms[1]), position);
@@ -18,9 +35,12 @@ void Supervisor::HideLoadingVms()
 {
     if (this->loadingScreenState == SUPERVISOR_LOADING_SCREEN_VMS_ACTIVE)
     {
-        g_AnmManager->SetInterrupt(static_cast<const AnmVmIdStorage &>(g_SupervisorLoadingVms[0]), 1);
-        g_AnmManager->SetInterrupt(static_cast<const AnmVmIdStorage &>(g_SupervisorLoadingVms[1]), 1);
-        g_AnmManager->SetInterrupt(static_cast<const AnmVmIdStorage &>(g_SupervisorLoadingVms[2]), 1);
+        g_AnmManager->SetInterrupt(
+            static_cast<const AnmVmIdStorage &>(g_SupervisorLoadingVms[0]), LOADING_ANM_INTERRUPT_FADE_OUT);
+        g_AnmManager->SetInterrupt(
+            static_cast<const AnmVmIdStorage &>(g_SupervisorLoadingVms[1]), LOADING_ANM_INTERRUPT_FADE_OUT);
+        g_AnmManager->SetInterrupt(
+            static_cast<const AnmVmIdStorage &>(g_SupervisorLoadingVms[2]), LOADING_ANM_INTERRUPT_FADE_OUT);
         g_SupervisorLoadingVms[0] = AnmVmId();
         g_SupervisorLoadingVms[1] = AnmVmId();
         g_SupervisorLoadingVms[2] = AnmVmId();
@@ -37,9 +57,12 @@ void Supervisor::BeginLoadingCompletion()
 {
     if (this->loadingScreenState == SUPERVISOR_LOADING_SCREEN_VMS_ACTIVE)
     {
-        g_AnmManager->SetInterrupt(static_cast<const AnmVmIdStorage &>(g_SupervisorLoadingVms[0]), 2);
-        g_AnmManager->SetInterrupt(static_cast<const AnmVmIdStorage &>(g_SupervisorLoadingVms[1]), 2);
-        g_AnmManager->SetInterrupt(static_cast<const AnmVmIdStorage &>(g_SupervisorLoadingVms[2]), 2);
+        g_AnmManager->SetInterrupt(
+            static_cast<const AnmVmIdStorage &>(g_SupervisorLoadingVms[0]), LOADING_ANM_INTERRUPT_REMOVE_NOW);
+        g_AnmManager->SetInterrupt(
+            static_cast<const AnmVmIdStorage &>(g_SupervisorLoadingVms[1]), LOADING_ANM_INTERRUPT_REMOVE_NOW);
+        g_AnmManager->SetInterrupt(
+            static_cast<const AnmVmIdStorage &>(g_SupervisorLoadingVms[2]), LOADING_ANM_INTERRUPT_REMOVE_NOW);
         g_SupervisorLoadingVms[0] = AnmVmId();
         g_SupervisorLoadingVms[1] = AnmVmId();
         g_SupervisorLoadingVms[2] = AnmVmId();
