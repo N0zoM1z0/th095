@@ -3,7 +3,14 @@
 #include "PhotoAnmScript.hpp"
 #include "PhotoBulletAnmScript.hpp"
 #include "PhotoAnmComparisonEmission.hpp"
+#if defined(_WIN32) && defined(_M_IX86)
 #include "PhotoCameraBulletEmission.inl"
+#else
+// Only Microsoft x86 uses the return-slot binding. Other ABIs call the
+// canonical factory with its ordinary C++ aggregate return.
+#define TH095_PHOTO_BULLET_SPAWN_WORLD(anm, output, script, position) \
+    (*(output) = (anm)->CreateVmAtWorld(script, position))
+#endif
 #include "PhotoBulletManager.hpp"
 #include "PhotoEnemy.hpp"
 #include "PhotoEnemyManager.hpp"

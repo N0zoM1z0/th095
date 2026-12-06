@@ -310,7 +310,8 @@ not require changing their representation.
 
 TH08 also linked a native i386 game and checked its layout. TH095 has a
 playable Clang Win32 link and a separate scratch i386 link with
-private compatibility overlays. The [native rotation](SEMANTIC_HISTORY.md#scratch-native-i386-attract-mode-rotation)
+private platform adapters. The native link builds the repository's Main
+and camera bodies without source overlays. The [native rotation](SEMANTIC_HISTORY.md#scratch-native-i386-attract-mode-rotation)
 and [recording](SEMANTIC_HISTORY.md#scratch-native-i386-recording-and-retail-playback)
 probes exercise the latter, but it is not a supported native build.
 

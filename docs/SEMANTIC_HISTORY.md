@@ -24792,3 +24792,22 @@ paired-upload cases, 108 refresh cases, 54 visibility cases and both
 shipped mission-card paths through the real texture upload routines
 with a D3D boundary fixture. The four shipped scripts also ran in all
 four interpreters. Evidence: `.analysis/scene-portrait-anm/`.
+
+### SEM-709 — Call the canonical camera VM factory on native i386
+
+`PhotoCameraState::UpdateCharge @ 0x00433D10` now selects the existing
+return-slot binding only for Microsoft i386. The native caller uses
+the real `AnmLoaded::CreateVmAtWorld` C++ aggregate return. Neither the
+factory declaration nor the gameplay branch changed. The Microsoft
+binding still supplies the target stack home; the known VC7.1
+local-allocation mismatch remains unresolved.
+
+All eleven exact units pass (14,306 bytes and 454 relocations).
+Both VC7.1 links and Clang Win32 retain mapped non-resource bytes.
+The updated native link uses the repository's camera and Main bodies
+and retains all 15 audited storage extents. Its camera object is
+identical to the earlier replay-tested native trial. A live
+demo-0 breakpoint at index 113 verified script `0x124`, the
+bullet ANM receiver, the player's position address, a nonzero returned
+VM, and x87 control word `0x007F`. Evidence:
+`.analysis/camera-factory-native/`.
