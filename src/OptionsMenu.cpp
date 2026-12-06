@@ -1,4 +1,5 @@
 #include "OptionsMenu.hpp"
+#include "AnmDrawLayer.hpp"
 #include "OptionsAnm.hpp"
 #include "AnmManager.hpp"
 #include "Controller.hpp"
@@ -31,13 +32,13 @@ inline u16 IsOptionsMenuInputPressed(u16 buttons)
 
 static __forceinline void OptionsCreateFixedVm(FrontEndController *menu, i32 scriptIndex)
 {
-    menu->vmIds[scriptIndex] = menu->sceneAnm->CreateVm(scriptIndex, 7);
+    menu->vmIds[scriptIndex] = menu->sceneAnm->CreateVm(scriptIndex, ANM_DRAW_LAYER_FIRST_FULL_WINDOW);
 }
 
 static __forceinline void OptionsCreateInitialVm(
     FrontEndController *menu, i32 scriptIndex)
 {
-    menu->vmIds[scriptIndex] = menu->sceneAnm->CreateVm(scriptIndex, 7);
+    menu->vmIds[scriptIndex] = menu->sceneAnm->CreateVm(scriptIndex, ANM_DRAW_LAYER_FIRST_FULL_WINDOW);
 }
 
 

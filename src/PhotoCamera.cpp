@@ -1,4 +1,5 @@
 #include "PhotoCamera.hpp"
+#include "AnmDrawLayer.hpp"
 #include "Background.hpp"
 #include "PhotoGamePlayer.hpp"
 #include "PhotoAnmScript.hpp"
@@ -130,15 +131,15 @@ void PhotoCameraState::BeginCapture()
     this->modeTimer = 0;
     this->targetSoundPlayed = 0;
     this->vmIds[PHOTO_CAMERA_VM_BOTTOM_LEFT] =
-        g_PhotoStage->anm->CreateVm(PHOTO_ANM_SCRIPT_BOTTOM_LEFT_CORNER, 0);
+        g_PhotoStage->anm->CreateVm(PHOTO_ANM_SCRIPT_BOTTOM_LEFT_CORNER, ANM_DRAW_LAYER_BEFORE_LOW_BACKGROUND);
     this->vmIds[PHOTO_CAMERA_VM_TOP_LEFT] =
-        g_PhotoStage->anm->CreateVm(PHOTO_ANM_SCRIPT_TOP_LEFT_CORNER, 0);
+        g_PhotoStage->anm->CreateVm(PHOTO_ANM_SCRIPT_TOP_LEFT_CORNER, ANM_DRAW_LAYER_BEFORE_LOW_BACKGROUND);
     this->vmIds[PHOTO_CAMERA_VM_TOP_RIGHT] =
-        g_PhotoStage->anm->CreateVm(PHOTO_ANM_SCRIPT_TOP_RIGHT_CORNER, 0);
+        g_PhotoStage->anm->CreateVm(PHOTO_ANM_SCRIPT_TOP_RIGHT_CORNER, ANM_DRAW_LAYER_BEFORE_LOW_BACKGROUND);
     this->vmIds[PHOTO_CAMERA_VM_BOTTOM_RIGHT] =
-        g_PhotoStage->anm->CreateVm(PHOTO_ANM_SCRIPT_BOTTOM_RIGHT_CORNER, 0);
+        g_PhotoStage->anm->CreateVm(PHOTO_ANM_SCRIPT_BOTTOM_RIGHT_CORNER, ANM_DRAW_LAYER_BEFORE_LOW_BACKGROUND);
     this->vmIds[PHOTO_CAMERA_VM_CENTER] =
-        g_PhotoStage->anm->CreateVm(PHOTO_ANM_SCRIPT_VIEWFINDER_CENTER, 0);
+        g_PhotoStage->anm->CreateVm(PHOTO_ANM_SCRIPT_VIEWFINDER_CENTER, ANM_DRAW_LAYER_BEFORE_LOW_BACKGROUND);
     if (ReadStoredPhotoVmId(&this->vmIds[PHOTO_CAMERA_VM_FULL_CHARGE]) != 0)
     {
         g_AnmManager->MarkVmForDeletion(this->vmIds[PHOTO_CAMERA_VM_FULL_CHARGE]);
@@ -1117,7 +1118,8 @@ updateCharge:
                     if (PhotoCameraVmIdIsZero(&camera->vmIds[PHOTO_CAMERA_VM_FULL_CHARGE]))
                     {
                         camera->vmIds[PHOTO_CAMERA_VM_FULL_CHARGE] =
-                            g_PhotoStage->anm->CreateVm(PHOTO_ANM_SCRIPT_FULL_CHARGE, 0);
+                            g_PhotoStage->anm->CreateVm(
+                                PHOTO_ANM_SCRIPT_FULL_CHARGE, ANM_DRAW_LAYER_BEFORE_LOW_BACKGROUND);
                     }
                     camera->vmIds[PHOTO_CAMERA_VM_TRACKING_FRAME].SetInterrupt(PHOTO_TRACKING_FULL_CHARGE);
                     camera->vmIds[PHOTO_CAMERA_VM_TRACKING_COMPANION].SetInterrupt(PHOTO_TRACKING_FULL_CHARGE);
@@ -1154,7 +1156,8 @@ updateCharge:
                     if (PhotoCameraVmIdIsZero(&camera->vmIds[PHOTO_CAMERA_VM_BELOW_FULL_CHARGE]))
                     {
                         camera->vmIds[PHOTO_CAMERA_VM_BELOW_FULL_CHARGE] =
-                            g_PhotoStage->anm->CreateVm(PHOTO_ANM_SCRIPT_BELOW_FULL_CHARGE, 0);
+                            g_PhotoStage->anm->CreateVm(
+                                PHOTO_ANM_SCRIPT_BELOW_FULL_CHARGE, ANM_DRAW_LAYER_BEFORE_LOW_BACKGROUND);
                     }
                     g_AnmManager->SetInterrupt(camera->vmIds[PHOTO_CAMERA_VM_TRACKING_FRAME], PHOTO_TRACKING_BELOW_FULL_CHARGE);
                     g_AnmManager->SetInterrupt(camera->vmIds[PHOTO_CAMERA_VM_TRACKING_COMPANION], PHOTO_TRACKING_BELOW_FULL_CHARGE);
@@ -1310,7 +1313,8 @@ cameraActive:
                 }
                 Float3 effectPosition;
                 g_AnmManager->SetPosition(
-                    g_PhotoStage->anm->CreateVm(PHOTO_ANM_SCRIPT_PHOTO_ACCEPTED, 0),
+                    g_PhotoStage->anm->CreateVm(
+                        PHOTO_ANM_SCRIPT_PHOTO_ACCEPTED, ANM_DRAW_LAYER_BEFORE_LOW_BACKGROUND),
                     PhotoToScreen(
                         &effectPosition,
                         &g_PhotoPlayer->playerPosition));
@@ -1325,7 +1329,8 @@ cameraActive:
                 }
                 Float3 effectPosition;
                 g_AnmManager->SetPosition(
-                    g_PhotoStage->anm->CreateVm(PHOTO_ANM_SCRIPT_PHOTO_REJECTED, 0),
+                    g_PhotoStage->anm->CreateVm(
+                        PHOTO_ANM_SCRIPT_PHOTO_REJECTED, ANM_DRAW_LAYER_BEFORE_LOW_BACKGROUND),
                     PhotoToScreen(
                         &effectPosition,
                         &g_PhotoPlayer->playerPosition));

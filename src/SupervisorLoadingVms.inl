@@ -18,11 +18,11 @@ void Supervisor::SetupLoadingVms(Float3 *position)
     if (this->loadingScreenState == SUPERVISOR_LOADING_SCREEN_INACTIVE)
     {
         static_cast<AnmVmIdStorage &>(g_SupervisorLoadingVms[0]) =
-            this->loadingAnm->CreateVm(LOADING_ANM_SCRIPT_PRAYER_TEXT, 7);
+            this->loadingAnm->CreateVm(LOADING_ANM_SCRIPT_PRAYER_TEXT, ANM_DRAW_LAYER_FIRST_FULL_WINDOW);
         static_cast<AnmVmIdStorage &>(g_SupervisorLoadingVms[1]) =
-            this->loadingAnm->CreateVm(LOADING_ANM_SCRIPT_NOW_LOADING_TEXT, 7);
+            this->loadingAnm->CreateVm(LOADING_ANM_SCRIPT_NOW_LOADING_TEXT, ANM_DRAW_LAYER_FIRST_FULL_WINDOW);
         static_cast<AnmVmIdStorage &>(g_SupervisorLoadingVms[2]) =
-            this->loadingAnm->CreateVm(LOADING_ANM_SCRIPT_ROTATING_FLOWER, 7);
+            this->loadingAnm->CreateVm(LOADING_ANM_SCRIPT_ROTATING_FLOWER, ANM_DRAW_LAYER_FIRST_FULL_WINDOW);
         this->loadingScreenState = SUPERVISOR_LOADING_SCREEN_VMS_ACTIVE;
         g_AnmManager->SetPosition(static_cast<const AnmVmIdStorage &>(g_SupervisorLoadingVms[0]), position);
         g_AnmManager->SetPosition(static_cast<const AnmVmIdStorage &>(g_SupervisorLoadingVms[1]), position);

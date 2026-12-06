@@ -1,4 +1,5 @@
 #include "AnmManager.hpp"
+#include "AnmDrawLayer.hpp"
 #include "FileOpenSource.hpp"
 #include "ControllerInputSlot.hpp"
 #include "Global.hpp"
@@ -33,7 +34,7 @@ enum { HELP_PAGE_COUNT = 9 };
 static __forceinline void HelpMenuCreateVmAt(FrontEndController *view, i32 scriptIndex)
 {
     view->vmIds[scriptIndex] =
-        view->sceneAnm->CreateVm(scriptIndex, 7);
+        view->sceneAnm->CreateVm(scriptIndex, ANM_DRAW_LAYER_FIRST_FULL_WINDOW);
 }
 
 static __forceinline void HelpMenuFreeAnmData(FrontEndController *view)

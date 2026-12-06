@@ -1,4 +1,5 @@
 #include "AnmManager.hpp"
+#include "AnmDrawLayer.hpp"
 #include "FileOpenSource.hpp"
 #include "ControllerInputSlot.hpp"
 #include "Global.hpp"
@@ -40,7 +41,7 @@ static __forceinline i32 MusicRoomTimerChangedAndEven(ZunTimer *timer)
 
 static __forceinline void MusicRoomCreateVmAt(FrontEndController *view, i32 scriptIndex)
 {
-    view->vmIds[scriptIndex] = view->sceneAnm->CreateVm(scriptIndex, 7);
+    view->vmIds[scriptIndex] = view->sceneAnm->CreateVm(scriptIndex, ANM_DRAW_LAYER_FIRST_FULL_WINDOW);
 }
 
 static __forceinline void MusicRoomFreeCommentFile(FrontEndController *view)
@@ -175,11 +176,12 @@ i32 FrontEndController::UpdateMusicRoom()
         for (i32 trackVmIndex = 0; trackVmIndex < musicComment.trackCount; trackVmIndex++)
             this->musicVms.tracks[trackVmIndex] =
                 this->sceneAnm->CreateVm(
-                    trackVmIndex + static_cast<i32>(MUSIC_ROOM_ANM_SCRIPT_TRACK_FIRST), 7);
+                    trackVmIndex + static_cast<i32>(MUSIC_ROOM_ANM_SCRIPT_TRACK_FIRST),
+                    ANM_DRAW_LAYER_FIRST_FULL_WINDOW);
         for (i32 descriptionVmIndex = 0; descriptionVmIndex < 8; descriptionVmIndex++)
             this->musicVms.descriptions[descriptionVmIndex] =
                 g_Supervisor.textAnm->CreateVm(
-                    descriptionVmIndex + TEXT_ANM_SCRIPT_MUSIC_DESCRIPTION_FIRST, 7);
+                    descriptionVmIndex + TEXT_ANM_SCRIPT_MUSIC_DESCRIPTION_FIRST, ANM_DRAW_LAYER_FIRST_FULL_WINDOW);
         this->musicTrackCount = musicComment.trackCount;
         this->groupCursor.count = musicComment.trackCount;
         this->groupCursor.Set(0);

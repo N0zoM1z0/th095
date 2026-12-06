@@ -1,4 +1,5 @@
 #include "SceneSelect.hpp"
+#include "AnmDrawLayer.hpp"
 #include "SceneSelectAnm.hpp"
 #include "FrontEndController.hpp"
 #include "TitleVersionAnm.hpp"
@@ -146,7 +147,7 @@ static __forceinline void SceneSelectClearPreviewVmPhase(FrontEndController *vie
 static __forceinline void SceneSelectCreateIndexedVm(
     FrontEndController *view, i32 vmIndex)
 {
-    view->vmIds[vmIndex] = view->sceneAnm->CreateVm(vmIndex, 7);
+    view->vmIds[vmIndex] = view->sceneAnm->CreateVm(vmIndex, ANM_DRAW_LAYER_FIRST_FULL_WINDOW);
 }
 
 static __forceinline void SceneSelectInitialSceneVmPhase(FrontEndController *view, i32 initialSceneIndex)
@@ -217,7 +218,7 @@ static __forceinline void SceneSelectNewGroupSceneVmPhase(FrontEndController *vi
 
 static __forceinline void SceneSelectCreateVmAt(FrontEndController *view, i32 vmIndex)
 {
-    view->vmIds[vmIndex] = view->sceneAnm->CreateVm(vmIndex, 7);
+    view->vmIds[vmIndex] = view->sceneAnm->CreateVm(vmIndex, ANM_DRAW_LAYER_FIRST_FULL_WINDOW);
 }
 
 static __forceinline SceneScoreRecordFlagBits *SceneSelectScoreFlagsAt(

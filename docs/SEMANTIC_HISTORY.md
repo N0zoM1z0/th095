@@ -25405,3 +25405,25 @@ i386 retained its allocated sections and passed all 15 layout checks.
 Retail and all three Win32 builds agreed on 184 load-step/argument cases
 plus queue, release, stop, fade, pause and unknown-opcode cases. Evidence:
 `.analysis/sound-bgm-command-stages/`.
+
+### SEM-737 — Separate requested ANM layers from script-assigned layers
+
+The draw callbacks identify four list positions by their setup: layer 0
+runs before the low Background pass, layer 6 clears both shake offsets,
+and layers 7 and 8 select the full-window viewport. Layers 1–5 forward
+their indices without extra setup. Fixed `CreateVm` arguments and the four
+callbacks now use the same named positions, separate from Chain priorities.
+
+`CreateVm @ 0x00444EF0` writes the requested layer at `AnmVm +0x0C`, but
+`InitializeVm` clears it before the interpreter runs. Opcode 68, not the
+factory argument, selects a nonzero layer. Retail `nowloading.anm` sets
+layer 8 despite passing 7 at the call sites; the two title submenu
+backdrops select 0 despite the same requested layer. The write and reset
+order are preserved.
+
+All 135 exact comparisons in the 13 affected TUs passed, including 87
+destination-checked private label updates. Both VC7.1 link orders and
+Clang Win32 retained mapped non-resource sections. Native i386 retained
+its allocated sections and passed layout. Retail and all three Win32
+builds agreed on nine real callbacks and 18 factory cases through the
+real initializer and interpreter. Evidence: `.analysis/anm-layer-roles/`.

@@ -1,4 +1,5 @@
 #include "AnmManager.hpp"
+#include "AnmDrawLayer.hpp"
 #include "AnmResourceSlot.hpp"
 #include "ReplayPlayback.hpp"
 #include "SupervisorRuntime.hpp"
@@ -96,10 +97,10 @@ i32 PhotoFrontManager::Initialize()
         return ZUN_ERROR;
     }
 
-    vmIds[0] = this->frontAnm->CreateVm(PHOTO_FRONT_SCRIPT_FRAME_LEFT, 7);
-    vmIds[1] = this->frontAnm->CreateVm(PHOTO_FRONT_SCRIPT_FRAME_RIGHT, 7);
-    vmIds[2] = this->frontAnm->CreateVm(PHOTO_FRONT_SCRIPT_FRAME_TOP, 7);
-    vmIds[3] = this->frontAnm->CreateVm(PHOTO_FRONT_SCRIPT_FRAME_BOTTOM, 7);
+    vmIds[0] = this->frontAnm->CreateVm(PHOTO_FRONT_SCRIPT_FRAME_LEFT, ANM_DRAW_LAYER_FIRST_FULL_WINDOW);
+    vmIds[1] = this->frontAnm->CreateVm(PHOTO_FRONT_SCRIPT_FRAME_RIGHT, ANM_DRAW_LAYER_FIRST_FULL_WINDOW);
+    vmIds[2] = this->frontAnm->CreateVm(PHOTO_FRONT_SCRIPT_FRAME_TOP, ANM_DRAW_LAYER_FIRST_FULL_WINDOW);
+    vmIds[3] = this->frontAnm->CreateVm(PHOTO_FRONT_SCRIPT_FRAME_BOTTOM, ANM_DRAW_LAYER_FIRST_FULL_WINDOW);
 
     if (g_Supervisor.flags.resultRestartActive != 0)
     {
@@ -111,12 +112,13 @@ i32 PhotoFrontManager::Initialize()
     else
     {
         this->frontAnm->CreateVm(
-            g_SelectedScene->frontScriptIndex + PHOTO_FRONT_SCRIPT_MUSIC_TITLE_BASE, 7);
+            g_SelectedScene->frontScriptIndex + PHOTO_FRONT_SCRIPT_MUSIC_TITLE_BASE,
+            ANM_DRAW_LAYER_FIRST_FULL_WINDOW);
     }
 
     if (g_ReplayUsesArchive != REPLAY_PLAYBACK_SOURCE_LOOSE_FILE)
     {
-        this->frontAnm->CreateVm(PHOTO_FRONT_SCRIPT_DEMO_PLAY, 7);
+        this->frontAnm->CreateVm(PHOTO_FRONT_SCRIPT_DEMO_PLAY, ANM_DRAW_LAYER_FIRST_FULL_WINDOW);
     }
 
     PhotoFrontInitializeFirstVmPhase(this);

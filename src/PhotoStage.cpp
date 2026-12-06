@@ -1,4 +1,5 @@
 #include "PhotoStage.hpp"
+#include "AnmDrawLayer.hpp"
 #include "AnmResourceSlot.hpp"
 #include "PhotoAnmScript.hpp"
 #include "PhotoAnmComparisonEmission.hpp"
@@ -665,7 +666,9 @@ ChainCallbackResult PhotoStage::Update()
                     this->capturedPhotoVms[this->capture.slot]);
             }
             this->capturedPhotoVms[this->capture.slot] =
-                this->anm->CreateVm(this->capture.slot * PHOTO_ANM_CAPTURE_DISPLAY_SCRIPT_STRIDE, 0);
+                this->anm->CreateVm(
+                    this->capture.slot * PHOTO_ANM_CAPTURE_DISPLAY_SCRIPT_STRIDE,
+                    ANM_DRAW_LAYER_BEFORE_LOW_BACKGROUND);
 
             captureVm = g_AnmManager->GetVm(
                 this->capturedPhotoVms[this->capture.slot]);

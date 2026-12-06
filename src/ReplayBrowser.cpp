@@ -1,4 +1,5 @@
 #include "ReplayBrowser.hpp"
+#include "AnmDrawLayer.hpp"
 #include "AnmManager.hpp"
 #include "ControllerInputSlot.hpp"
 #include "FrontEndController.hpp"
@@ -34,7 +35,7 @@ i32 g_ReplayBrowserSelection;
 
 static __forceinline void ReplayBrowserCreateVmAt(FrontEndController *view, i32 index)
 {
-    view->vmIds[index] = view->sceneAnm->CreateVm(index, 7);
+    view->vmIds[index] = view->sceneAnm->CreateVm(index, ANM_DRAW_LAYER_FIRST_FULL_WINDOW);
 }
 
 struct ReplayBrowserLoadLocals

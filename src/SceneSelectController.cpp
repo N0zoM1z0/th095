@@ -1,4 +1,5 @@
 #include "SceneSelect.hpp"
+#include "AnmDrawLayer.hpp"
 #include "SceneSelectAnm.hpp"
 #include "AnmManager.hpp"
 #include "FrontEndController.hpp"
@@ -157,7 +158,7 @@ void FrontEndController::RefreshSceneSelection(i32)
 // The three dynamic columns belong to text.anm, published by Supervisor.
 #define BUILD_SCENE_PREVIEW_LINE(vmSlot, scriptIndex, columnIndex)                      \
     PREVIEW_TEXT_VM(vmSlot) =                                                           \
-        g_Supervisor.textAnm->CreateVm(scriptIndex, 7);           \
+        g_Supervisor.textAnm->CreateVm(scriptIndex, ANM_DRAW_LAYER_FIRST_FULL_WINDOW);     \
     g_AnmManager->GetVm(PREVIEW_TEXT_VM(vmSlot))->glyphHeight = 0x13;          \
     g_AnmManager->GetVm(PREVIEW_TEXT_VM(vmSlot))->glyphWidth = 0x13;           \
     if (g_ResultSaveData->IsSceneGroupUnlocked(this->GetSelectedGroup()) == 0)          \

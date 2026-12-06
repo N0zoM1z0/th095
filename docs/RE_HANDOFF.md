@@ -8,6 +8,11 @@ and the five [title-menu return substates](SEMANTIC_HISTORY.md#sem-733--use-the-
 [SEM-734](SEMANTIC_HISTORY.md#sem-734--bind-the-ordinary-loads-bit-8-write-to-the-task)
 uses the existing task flag without inventing a reader; [SEM-735](SEMANTIC_HISTORY.md#sem-735--name-the-background-objects-cull-result-by-its-polarity)
 corrects `IsCulled` to match the draw loop's skip condition.
+[SEM-736](SEMANTIC_HISTORY.md#sem-736--name-the-bgm-queues-per-command-steps)
+separates the BGM load and release schedules;
+[SEM-737](SEMANTIC_HISTORY.md#sem-737--separate-requested-anm-layers-from-script-assigned-layers)
+shows that ANM initialization clears the factory's requested layer before
+any script chooses its actual layer.
 The affected strict comparisons, both normal Win32 links, Clang Win32,
 native i386 layout, and scoped runtime cases passed.
 The authored exact and COFF signature audits are done; the
@@ -26,8 +31,8 @@ The authored exact and COFF signature audits are done; the
   [Equivalent command](RE_WORKFLOW.md#host-resource-limits). Replay affected
   exact units and transitive consumers rather than cold-replaying by default.
 - The current normal VC7.1 PE/map pairs are in
-  `build/position-independence/background-cull-result/{regular,reordered}/`.
-  `.analysis/background-cull-result/normal-objects.txt` records the layered
+  `build/position-independence/anm-layer-roles/{regular,reordered}/`.
+  `.analysis/anm-layer-roles/normal-objects.txt` records the layered
   link inputs; `.analysis/semantic-spell-background/normal.py` rebuilds only
   the changed sources before relinking. A bare `build-whole.py --link-only` does
   not assemble those layers. If they are unavailable, bootstrap a fresh

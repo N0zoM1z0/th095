@@ -1,4 +1,5 @@
 #include "Main.hpp"
+#include "AnmDrawLayer.hpp"
 #include "FileOpenSource.hpp"
 #include "AnmResourceSlot.hpp"
 #include "Midi.hpp"

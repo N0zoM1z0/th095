@@ -400,6 +400,18 @@ def check_anm_vm_draw_layers() -> None:
     if not re.search(r"case ANM_OP_DRAW_LAYER:\s*vm->drawLayer = currentInstr->byteArgs\[0\];", anm):
         fail("ANM opcode 68 must write the literal draw layer")
     lifecycle = SRC / "AnmVmLifecycle.cpp"
+    roles = [
+        ("ANM_DRAW_LAYER_BEFORE_LOW_BACKGROUND", 0),
+        ("ANM_DRAW_LAYER_CLEAR_SHAKE", 6),
+        ("ANM_DRAW_LAYER_FIRST_FULL_WINDOW", 7),
+        ("ANM_DRAW_LAYER_SECOND_FULL_WINDOW", 8),
+    ]
+    if enum_entries(SRC / "AnmDrawLayer.hpp", "AnmDrawLayer", "ANM_DRAW_LAYER_") != roles:
+        fail("ANM draw setup roles must keep their target list indices")
+    for role, layer in roles:
+        callback = function_body(lifecycle, f"AnmManager::DrawLayer{layer}(void *arg)")
+        if f"->DrawLayer({role})" not in callback:
+            fail(f"ANM layer {layer} callback must draw {role}")
     update = function_body(lifecycle, "i32 AnmManager::UpdateVms()")
     draw = function_body(lifecycle, "i32 AnmManager::DrawLayer(i32 layer)")
     if "layerTails[vm->drawLayer]->nextInDrawLayer = vm;" not in update:
@@ -2469,7 +2481,7 @@ def check_front_end_version_badge_owner(owner_text: str | None = None) -> None:
         fail("title_v.anm version-badge interrupt meanings must retain their file-local IDs")
     controller = source_without_comments((SRC / "FrontEndController.cpp").read_text(encoding="utf-8"))
     creation = (r"versionBadgeVm\s*=\s*this->versionBadgeAnm->"
-                r"CreateVm\(TITLE_VERSION_ANM_SCRIPT_BADGE,\s*7\);")
+                r"CreateVm\(TITLE_VERSION_ANM_SCRIPT_BADGE,\s*ANM_DRAW_LAYER_FIRST_FULL_WINDOW\);")
     if len(re.findall(creation, controller)) != 3:
         fail("FrontEnd coordinator lost a version-badge creation")
     if controller.count("versionBadgeVm.SetInterrupt(TITLE_VERSION_ANM_FADE_OUT);") != 2:

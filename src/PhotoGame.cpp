@@ -1,4 +1,5 @@
 #include "ControllerInputSlot.hpp"
+#include "AnmDrawLayer.hpp"
 #include "FileOpenSource.hpp"
 #include "AnmResourceSlot.hpp"
 #include "PhotoAnmScript.hpp"
@@ -21,8 +22,6 @@ namespace th095
 
 PhotoPlayer *g_PhotoPlayer; // Retail 0x004C4E70
 
-// The aim-effect script also selects this ANM draw layer when it starts.
-enum { PLAYER_AIM_EFFECT_DRAW_LAYER = 6 };
 enum { PLAYER_AIM_EFFECT_ANM_RELEASE = 1 };
 
 static __forceinline i32 PhotoGameFocusVmIsZero(const AnmVmIdStorage *vm)
@@ -60,9 +59,9 @@ void PhotoCameraState::Initialize()
 {
     memset(this, 0, sizeof(*this));
     this->vmIds[PHOTO_CAMERA_VM_TRACKING_FRAME] =
-        g_PhotoStage->anm->CreateVm(PHOTO_ANM_SCRIPT_TRACKING_FRAME, 0);
+        g_PhotoStage->anm->CreateVm(PHOTO_ANM_SCRIPT_TRACKING_FRAME, ANM_DRAW_LAYER_BEFORE_LOW_BACKGROUND);
     this->vmIds[PHOTO_CAMERA_VM_TRACKING_COMPANION] =
-        g_PhotoStage->anm->CreateVm(PHOTO_ANM_SCRIPT_TRACKING_COMPANION, 0);
+        g_PhotoStage->anm->CreateVm(PHOTO_ANM_SCRIPT_TRACKING_COMPANION, ANM_DRAW_LAYER_BEFORE_LOW_BACKGROUND);
     this->viewfinderPosition = g_PhotoPlayer->playerPosition;
     this->viewfinderPosition.x = 0.0f;
     this->viewfinderPosition.y = 400.0f;
@@ -286,12 +285,14 @@ void PhotoPlayer::Die()
     this->mode = PHOTO_PLAYER_MODE_DEATH_TRANSITION;
     PhotoToScreen(&screenPosition, &this->playerPosition);
     g_AnmManager->SetPosition(
-        g_PhotoBulletManager->bulletAnm->CreateVm(BULLET_ANM_SCRIPT_PLAYER_DEATH_EFFECT, 0),
+        g_PhotoBulletManager->bulletAnm->CreateVm(
+            BULLET_ANM_SCRIPT_PLAYER_DEATH_EFFECT, ANM_DRAW_LAYER_BEFORE_LOW_BACKGROUND),
         &screenPosition);
     for (i32 i = 0; i < 32; ++i)
     {
         g_AnmManager->SetPosition(
-            g_PhotoBulletManager->bulletAnm->CreateVm(BULLET_ANM_SCRIPT_DEATH_PARTICLE, 0),
+            g_PhotoBulletManager->bulletAnm->CreateVm(
+                BULLET_ANM_SCRIPT_DEATH_PARTICLE, ANM_DRAW_LAYER_BEFORE_LOW_BACKGROUND),
             &screenPosition);
     }
     this->completionTimer = 0;
@@ -432,7 +433,7 @@ i32 PhotoPlayer::UpdateMainState()
         if (PhotoGameFocusVmIsZero(&this->focusVm))
         {
             this->focusVm = g_PhotoBulletManager->bulletAnm->CreateVm(
-                BULLET_ANM_SCRIPT_PLAYER_AIM_EFFECT, PLAYER_AIM_EFFECT_DRAW_LAYER);
+                BULLET_ANM_SCRIPT_PLAYER_AIM_EFFECT, ANM_DRAW_LAYER_CLEAR_SHAKE);
         }
 
         switch (this->movementState)

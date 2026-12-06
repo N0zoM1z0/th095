@@ -1,4 +1,5 @@
 #include "AnmManager.hpp"
+#include "AnmDrawLayer.hpp"
 #include "FrontEndController.hpp"
 #include "TitleVersionAnm.hpp"
 #include "TitleSharedAnm.hpp"
@@ -128,7 +129,7 @@ static __forceinline void FrontEndCreateSceneVm(
     i32 scriptIndex)
 {
     controller->vmIds[scriptIndex] =
-        controller->sceneAnm->CreateVm(scriptIndex, 7);
+        controller->sceneAnm->CreateVm(scriptIndex, ANM_DRAW_LAYER_FIRST_FULL_WINDOW);
 }
 
 ChainCallbackResult FrontEndController::Update()
@@ -216,7 +217,7 @@ ChainCallbackResult FrontEndController::Update()
             FrontEndCreateSceneVm(this, TITLE_ANM_SCRIPT_MAIN_BACKGROUND_RIGHT);
             FrontEndCreateSceneVm(this, TITLE_ANM_SCRIPT_JAPANESE_LOGO);
             FrontEndCreateSceneVm(this, TITLE_ANM_SCRIPT_ENGLISH_SUBTITLE);
-            this->versionBadgeVm = this->versionBadgeAnm->CreateVm(TITLE_VERSION_ANM_SCRIPT_BADGE, 7);
+            this->versionBadgeVm = this->versionBadgeAnm->CreateVm(TITLE_VERSION_ANM_SCRIPT_BADGE, ANM_DRAW_LAYER_FIRST_FULL_WINDOW);
             FrontEndCreateSceneVm(this, TITLE_ANM_SCRIPT_COPYRIGHT);
             FrontEndCreateSceneVm(this, TITLE_ANM_SCRIPT_GRAIN_TOP);
             FrontEndCreateSceneVm(this, TITLE_ANM_SCRIPT_GRAIN_BOTTOM);
@@ -229,7 +230,7 @@ ChainCallbackResult FrontEndController::Update()
             FrontEndResetTimer(&this->stateTimer);
             FrontEndCreateSceneVm(this, TITLE_ANM_SCRIPT_JAPANESE_LOGO);
             FrontEndCreateSceneVm(this, TITLE_ANM_SCRIPT_ENGLISH_SUBTITLE);
-            this->versionBadgeVm = this->versionBadgeAnm->CreateVm(TITLE_VERSION_ANM_SCRIPT_BADGE, 7);
+            this->versionBadgeVm = this->versionBadgeAnm->CreateVm(TITLE_VERSION_ANM_SCRIPT_BADGE, ANM_DRAW_LAYER_FIRST_FULL_WINDOW);
             FrontEndCreateSceneVm(this, TITLE_ANM_SCRIPT_COPYRIGHT);
             FrontEndCreateSceneVm(this, TITLE_ANM_SCRIPT_GRAIN_TOP);
             FrontEndCreateSceneVm(this, TITLE_ANM_SCRIPT_GRAIN_BOTTOM);
@@ -244,7 +245,7 @@ ChainCallbackResult FrontEndController::Update()
             this->groupCursor.Set(1);
             FrontEndCreateSceneVm(this, TITLE_ANM_SCRIPT_JAPANESE_LOGO);
             FrontEndCreateSceneVm(this, TITLE_ANM_SCRIPT_ENGLISH_SUBTITLE);
-            this->versionBadgeVm = this->versionBadgeAnm->CreateVm(TITLE_VERSION_ANM_SCRIPT_BADGE, 7);
+            this->versionBadgeVm = this->versionBadgeAnm->CreateVm(TITLE_VERSION_ANM_SCRIPT_BADGE, ANM_DRAW_LAYER_FIRST_FULL_WINDOW);
             FrontEndCreateSceneVm(this, TITLE_ANM_SCRIPT_COPYRIGHT);
             FrontEndCreateSceneVm(this, TITLE_ANM_SCRIPT_GRAIN_TOP);
             FrontEndCreateSceneVm(this, TITLE_ANM_SCRIPT_GRAIN_BOTTOM);
@@ -412,7 +413,7 @@ ChainCallbackResult FrontEndController::Update()
 
     if (this->animationTimer.current % 5 == 0)
     {
-        this->sceneAnm->CreateVm(TITLE_ANM_SCRIPT_VERTICAL_STREAK, 0);
+        this->sceneAnm->CreateVm(TITLE_ANM_SCRIPT_VERTICAL_STREAK, ANM_DRAW_LAYER_BEFORE_LOW_BACKGROUND);
     }
     this->stateTimer.Tick();
     this->animationTimer.Tick();
