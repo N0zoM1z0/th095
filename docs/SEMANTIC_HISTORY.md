@@ -24890,3 +24890,23 @@ from slot 0 with preload on. Captured SDL output matched at least
 track at each of the eight checkpoints. The two runs stayed under the
 native container limits; the higher peak was 133,865,472 bytes.
 Evidence: `.analysis/native-build-route/tracks-{0,1}.log`.
+
+### SEM-712 — Give the photo score word one bitfield owner
+
+The camera and stage now address the same `PhotoScoreFlagBits` at
+`PhotoScoreBreakdown +0x1C`, instead of alternating between a partial
+bitfield and a scalar mask. The four HUD-only bits retain their label
+names; the upper twelve bits remain opaque. VC7.1 matches the producer
+when it assigns `1` to a set bit. The `|= 1` trial expanded
+`CalculatePhotoScore` from `0x8AB` to `0xA01`.
+
+The 39 affected TUs passed 379 strict comparisons (235,109 bytes and
+8,014 relocations, including 577 destination-checked private labels).
+Both normal VC7.1 links retain their mapped sections. Clang's text
+changes, but all four images agree on 72 enemy/self/boss score packets,
+35 color producer cases, and 23 ordered HUD masks and slot copies.
+Three SC records round-trip the complete word in retail and both
+VC7.1 codecs. Native i386 rebuilds and retains all 15 audited storage
+extents. The C++03 layout checks on the host and i386 verify every named
+bit and preservation of the upper bits. Evidence:
+`.analysis/photo-score-word/canonical/`.

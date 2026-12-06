@@ -21,7 +21,6 @@
 #include "PhotoEffectRuntime.hpp"
 #include "SoundPlayer.hpp"
 #include "PhotoStage.hpp"
-#include "PhotoScoreFlags.hpp"
 
 namespace th095
 {
@@ -481,7 +480,7 @@ i32 PhotoCameraState::CalculatePhotoScore(
 
     this->scoringTargetPhotographed =
         this->CountPhotoTargets(&locals.closestDistance, &locals.bossRate) != 0;
-    scoreData->enemyPhotographed = this->scoringTargetPhotographed;
+    scoreData->flagBits.enemyPhotographed = this->scoringTargetPhotographed;
 
     scoreData->enemyDistanceMultiplier =
         locals.closestDistance >= 96.0f
@@ -491,7 +490,7 @@ i32 PhotoCameraState::CalculatePhotoScore(
                    : 2.0f -
                          ((locals.closestDistance - 8.0f) / 88.0f) * 0.8f);
 
-    scoreData->bossRateApplied =
+    scoreData->flagBits.bossRateApplied =
         locals.bossRate > 0.0f;
     scoreData->bossRateMultiplier =
         locals.bossRate >= 0.8f
@@ -525,33 +524,33 @@ i32 PhotoCameraState::CalculatePhotoScore(
         bounds.playerPosition->y + bounds.playerHalfHeight <=
             bounds.viewfinderPosition->y + locals.viewfinderHalfHeight) ? 1 : 0)
     {
-        scoreData->scoringFlags |= PHOTO_SCORE_SELF;
+        scoreData->flagBits.selfPhotographed = 1;
     }
 
-    if (PHOTO_SCORE_FLAG_SET(scoreData->scoringFlags, PHOTO_SCORE_ENEMY) &&
-        PHOTO_SCORE_FLAG_SET(scoreData->scoringFlags, PHOTO_SCORE_SELF))
+    if ((scoreData->flagBits.enemyPhotographed != 0) &&
+        (scoreData->flagBits.selfPhotographed != 0))
     {
         goto score_flag_done;
     }
-    if (PHOTO_SCORE_FLAG_SET(scoreData->scoringFlags, PHOTO_SCORE_ENEMY))
+    if ((scoreData->flagBits.enemyPhotographed != 0))
     {
         if (scoreData->capturedBulletCount == 0)
         {
-            scoreData->scoringFlags |= PHOTO_SCORE_NO_BULLETS;
+            scoreData->flagBits.noBullets = 1;
             locals.totalScore += 100;
         }
     }
-    else if (PHOTO_SCORE_FLAG_SET(scoreData->scoringFlags, PHOTO_SCORE_SELF))
+    else if ((scoreData->flagBits.selfPhotographed != 0))
     {
         if (scoreData->capturedBulletCount == 0)
         {
-            scoreData->scoringFlags |= PHOTO_SCORE_NO_BULLETS;
+            scoreData->flagBits.noBullets = 1;
             locals.totalScore += 100;
         }
     }
     else if (scoreData->capturedBulletCount == 0)
     {
-        scoreData->scoringFlags |= PHOTO_SCORE_EMPTY;
+        scoreData->flagBits.empty = 1;
     }
 score_flag_done:
 
@@ -559,7 +558,7 @@ score_flag_done:
     {
         scoreData->nearbyTargetBonus =
             scoreData->nearbyTargetCount >= 20 ? 2000 : scoreData->nearbyTargetCount * 100;
-        scoreData->scoringFlags |= PHOTO_SCORE_NEARBY;
+        scoreData->flagBits.nearbyBonus = 1;
     }
 
     bulletTargets = locals.firstBullet;
@@ -596,37 +595,37 @@ score_flag_done:
 
     if (locals.colorCounts[0] >= 100)
     {
-        scoreData->scoringFlags |= PHOTO_SCORE_RED;
+        scoreData->flagBits.red = 1;
         locals.totalScore += 300;
     }
     if (locals.colorCounts[1] >= 100)
     {
-        scoreData->scoringFlags |= PHOTO_SCORE_PURPLE;
+        scoreData->flagBits.purple = 1;
         locals.totalScore += 300;
     }
     if (locals.colorCounts[2] >= 100)
     {
-        scoreData->scoringFlags |= PHOTO_SCORE_BLUE;
+        scoreData->flagBits.blue = 1;
         locals.totalScore += 300;
     }
     if (locals.colorCounts[3] >= 100)
     {
-        scoreData->scoringFlags |= PHOTO_SCORE_CYAN;
+        scoreData->flagBits.cyan = 1;
         locals.totalScore += 300;
     }
     if (locals.colorCounts[4] >= 100)
     {
-        scoreData->scoringFlags |= PHOTO_SCORE_GREEN;
+        scoreData->flagBits.green = 1;
         locals.totalScore += 300;
     }
     if (locals.colorCounts[5] >= 100)
     {
-        scoreData->scoringFlags |= PHOTO_SCORE_YELLOW;
+        scoreData->flagBits.yellow = 1;
         locals.totalScore += 300;
     }
     if (locals.colorCounts[6] >= 100)
     {
-        scoreData->scoringFlags |= PHOTO_SCORE_ORANGE;
+        scoreData->flagBits.orange = 1;
         locals.totalScore += 300;
     }
 
@@ -639,7 +638,7 @@ score_flag_done:
     }
     if (locals.colorPresenceCount >= 3)
     {
-        scoreData->scoringFlags |= PHOTO_SCORE_COLORFUL;
+        scoreData->flagBits.colorful = 1;
         locals.totalScore += 900;
     }
 
@@ -652,28 +651,28 @@ score_flag_done:
     }
     if (locals.colorPresenceCount >= 7)
     {
-        scoreData->scoringFlags |= PHOTO_SCORE_RAINBOW;
+        scoreData->flagBits.rainbow = 1;
         locals.totalScore += 2100;
     }
 
-    if (PHOTO_SCORE_FLAG_SET(scoreData->scoringFlags, PHOTO_SCORE_ENEMY) &&
-        PHOTO_SCORE_FLAG_SET(scoreData->scoringFlags, PHOTO_SCORE_SELF))
+    if ((scoreData->flagBits.enemyPhotographed != 0) &&
+        (scoreData->flagBits.selfPhotographed != 0))
     {
-        scoreData->scoringFlags |= PHOTO_SCORE_TWO_SHOT;
+        scoreData->flagBits.twoShot = 1;
         locals.totalScore = (i32)(
             (f32)locals.totalScore *
             scoreData->enemyDistanceMultiplier * 1.5f * 1.2f);
     }
-    else if (PHOTO_SCORE_FLAG_SET(scoreData->scoringFlags, PHOTO_SCORE_ENEMY))
+    else if ((scoreData->flagBits.enemyPhotographed != 0))
     {
         locals.totalScore = (i32)((f32)locals.totalScore *
             scoreData->enemyDistanceMultiplier);
     }
-    else if (PHOTO_SCORE_FLAG_SET(scoreData->scoringFlags, PHOTO_SCORE_SELF))
+    else if ((scoreData->flagBits.selfPhotographed != 0))
     {
         locals.totalScore = (i32)((f32)locals.totalScore * 1.2f);
     }
-    if (PHOTO_SCORE_FLAG_SET(scoreData->scoringFlags, PHOTO_SCORE_BOSS_RATE))
+    if ((scoreData->flagBits.bossRateApplied != 0))
     {
         locals.totalScore = (i32)((f32)locals.totalScore *
             scoreData->bossRateMultiplier);

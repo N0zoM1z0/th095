@@ -6,7 +6,9 @@ and its separate [image and shade protocol](SEMANTIC_HISTORY.md#sem-707--name-th
 as well as the [mission card and portrait layers](SEMANTIC_HISTORY.md#sem-708--name-the-scene-select-mission-card-and-portrait-layers)
 and [scene rows](SEMANTIC_HISTORY.md#sem-710--name-the-scene-select-row-animations).
 The [capture date, score and attempt digits](SEMANTIC_HISTORY.md#sem-711--identify-the-scene-select-date-score-and-attempt-digits)
-now have separate script and sprite names.
+now have separate script and sprite names. The
+[photo-score word](SEMANTIC_HISTORY.md#sem-712--give-the-photo-score-word-one-bitfield-owner)
+now has one representation shared by the camera, HUD and score file.
 Native i386 now uses the repository's
 [camera](SEMANTIC_HISTORY.md#sem-709--call-the-canonical-camera-vm-factory-on-native-i386)
 and [screenshot worker](SEMANTIC_HISTORY.md#sem-704--bind-the-screenshot-worker-to-the-platform-crt).
@@ -28,8 +30,8 @@ in [SEM-699 onward](SEMANTIC_HISTORY.md#sem-699--name-the-three-title-row-animat
   for the equivalent command. Replay affected exact units and transitive
   consumers; do not start with a full cold replay.
 - The current VC7.1 normal PE/map pairs are in
-  `build/position-independence/scene-detail-anm/{regular,reordered}/`.
-  `.analysis/scene-detail-anm/verify.sh` uses the local object layers;
+  `build/position-independence/score-pure-bitfields/{regular,reordered}/`.
+  `.analysis/photo-score-word/canonical/verify.sh` uses the local object layers;
   a bare `build-whole.py --link-only` does not assemble them. If caches are unavailable,
   build a fresh normal object set under the caps. The Clang PE/map is
   under `build/modern-win32/`. The [native preview](../platform/linux-i386/README.md)

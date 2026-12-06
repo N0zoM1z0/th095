@@ -12,7 +12,6 @@
 #include "PhotoGamePlayer.hpp"
 #include "GameplayGlobals.hpp"
 #include "PhotoGameTask.hpp"
-#include "PhotoScoreFlags.hpp"
 #include "FrontEndLocalTime.hpp"
 #include "ScreenEffect.hpp"
 #include "ZunMath.hpp"
@@ -247,75 +246,75 @@ void PhotoStageSlot::Build(
         // while 0x100+4 gives the target this -> tv chronology exactly.
         u8 compilerStorage[0x100];
         u8 compilerStorage4[4];
-        if (PHOTO_SCORE_FLAG_SET(scoreData->scoringFlags, PHOTO_SCORE_SHOW_GEOMETRIC))
+        if ((scoreData->flagBits.showGeometric != 0))
         {
             ADD_PHOTO_STAGE_DISPLAY_VM(PHOTO_ANM_SPRITE_GEOMETRIC);
             renderMode += 4;
             displayPosition.y += 12.0f;
         }
     }
-    if (PHOTO_SCORE_FLAG_SET(scoreData->scoringFlags, PHOTO_SCORE_RED))
+    if ((scoreData->flagBits.red != 0))
     {
         ADD_PHOTO_STAGE_SCORE_ROW(PHOTO_ANM_SPRITE_RED_SHOT, 300);
     }
-    if (PHOTO_SCORE_FLAG_SET(scoreData->scoringFlags, PHOTO_SCORE_PURPLE))
+    if ((scoreData->flagBits.purple != 0))
     {
         ADD_PHOTO_STAGE_SCORE_ROW(PHOTO_ANM_SPRITE_PURPLE_SHOT, 300);
     }
-    if (PHOTO_SCORE_FLAG_SET(scoreData->scoringFlags, PHOTO_SCORE_BLUE))
+    if ((scoreData->flagBits.blue != 0))
     {
         ADD_PHOTO_STAGE_SCORE_ROW(PHOTO_ANM_SPRITE_BLUE_SHOT, 300);
     }
-    if (PHOTO_SCORE_FLAG_SET(scoreData->scoringFlags, PHOTO_SCORE_CYAN))
+    if ((scoreData->flagBits.cyan != 0))
     {
         ADD_PHOTO_STAGE_SCORE_ROW(PHOTO_ANM_SPRITE_CYAN_SHOT, 300);
     }
-    if (PHOTO_SCORE_FLAG_SET(scoreData->scoringFlags, PHOTO_SCORE_GREEN))
+    if ((scoreData->flagBits.green != 0))
     {
         ADD_PHOTO_STAGE_SCORE_ROW(PHOTO_ANM_SPRITE_GREEN_SHOT, 300);
     }
-    if (PHOTO_SCORE_FLAG_SET(scoreData->scoringFlags, PHOTO_SCORE_YELLOW))
+    if ((scoreData->flagBits.yellow != 0))
     {
         ADD_PHOTO_STAGE_SCORE_ROW(PHOTO_ANM_SPRITE_YELLOW_SHOT, 300);
     }
-    if (PHOTO_SCORE_FLAG_SET(scoreData->scoringFlags, PHOTO_SCORE_ORANGE))
+    if ((scoreData->flagBits.orange != 0))
     {
         ADD_PHOTO_STAGE_SCORE_ROW(PHOTO_ANM_SPRITE_ORANGE_SHOT, 300);
     }
-    if (PHOTO_SCORE_FLAG_SET(scoreData->scoringFlags, PHOTO_SCORE_COLORFUL))
+    if ((scoreData->flagBits.colorful != 0))
     {
         ADD_PHOTO_STAGE_SCORE_ROW(PHOTO_ANM_SPRITE_COLORFUL_SHOT, 900);
     }
-    if (PHOTO_SCORE_FLAG_SET(scoreData->scoringFlags, PHOTO_SCORE_RAINBOW))
+    if ((scoreData->flagBits.rainbow != 0))
     {
         ADD_PHOTO_STAGE_SCORE_ROW(PHOTO_ANM_SPRITE_RAINBOW_SHOT, 2100);
     }
-    if (PHOTO_SCORE_FLAG_SET(scoreData->scoringFlags, PHOTO_SCORE_EMPTY))
+    if ((scoreData->flagBits.empty != 0))
     {
         ADD_PHOTO_STAGE_SCORE_ROW(PHOTO_ANM_SPRITE_EMPTY_SHOT, 0);
     }
-    if (PHOTO_SCORE_FLAG_SET(scoreData->scoringFlags, PHOTO_SCORE_NO_BULLETS))
+    if ((scoreData->flagBits.noBullets != 0))
     {
         ADD_PHOTO_STAGE_SCORE_ROW(PHOTO_ANM_SPRITE_SOLO_SHOT, 100);
     }
-    if (PHOTO_SCORE_FLAG_SET(scoreData->scoringFlags, PHOTO_SCORE_SHOW_LONELY))
+    if ((scoreData->flagBits.showLonely != 0))
     {
         ADD_PHOTO_STAGE_SCORE_ROW(PHOTO_ANM_SPRITE_LONELY_SHOT, 100);
     }
-    if (PHOTO_SCORE_FLAG_SET(scoreData->scoringFlags, PHOTO_SCORE_SHOW_MISS))
+    if ((scoreData->flagBits.showMiss != 0))
     {
         ADD_PHOTO_STAGE_SCORE_ROW(PHOTO_ANM_SPRITE_MISS_SHOT, 0);
     }
-    if (PHOTO_SCORE_FLAG_SET(scoreData->scoringFlags, PHOTO_SCORE_SHOW_COUNTER_FLASH))
+    if ((scoreData->flagBits.showCounterFlash != 0))
     {
         ADD_PHOTO_STAGE_SCORE_ROW(PHOTO_ANM_SPRITE_COUNTER_FLASH, 0);
     }
-    if (PHOTO_SCORE_FLAG_SET(scoreData->scoringFlags, PHOTO_SCORE_NEARBY))
+    if ((scoreData->flagBits.nearbyBonus != 0))
     {
         ADD_PHOTO_STAGE_SCORE_ROW(PHOTO_ANM_SPRITE_RISK_SHOT, scoreData->nearbyTargetBonus);
     }
 
-    if ((scoreData->scoringFlags & PHOTO_SCORE_ENEMY) != 0)
+    if (scoreData->flagBits.enemyPhotographed != 0)
     {
         ADD_PHOTO_STAGE_DISPLAY_VM(PHOTO_ANM_SPRITE_BOSS_SHOT);
         displayPosition.x += 99.0f;
@@ -332,7 +331,7 @@ void PhotoStageSlot::Build(
         displayPosition.x = photoPositionCopy.x;
         displayPosition.y += 12.0f;
     }
-    if (PHOTO_SCORE_FLAG_SET(scoreData->scoringFlags, PHOTO_SCORE_SELF))
+    if ((scoreData->flagBits.selfPhotographed != 0))
     {
         ADD_PHOTO_STAGE_DISPLAY_VM(PHOTO_ANM_SPRITE_SELF_SHOT);
         displayPosition.x += 99.0f;
@@ -345,7 +344,7 @@ void PhotoStageSlot::Build(
         displayPosition.x = photoPositionCopy.x;
         displayPosition.y += 12.0f;
     }
-    if (PHOTO_SCORE_FLAG_SET(scoreData->scoringFlags, PHOTO_SCORE_TWO_SHOT))
+    if ((scoreData->flagBits.twoShot != 0))
     {
         ADD_PHOTO_STAGE_DISPLAY_VM(PHOTO_ANM_SPRITE_TWO_SHOT);
         displayPosition.x += 99.0f;
@@ -358,7 +357,7 @@ void PhotoStageSlot::Build(
         displayPosition.x = photoPositionCopy.x;
         displayPosition.y += 12.0f;
     }
-    if (PHOTO_SCORE_FLAG_SET(scoreData->scoringFlags, PHOTO_SCORE_BOSS_RATE))
+    if ((scoreData->flagBits.bossRateApplied != 0))
     {
         ADD_PHOTO_STAGE_DISPLAY_VM(PHOTO_ANM_SPRITE_NICE_SHOT);
         displayPosition.x += 99.0f;
@@ -392,7 +391,7 @@ void PhotoStageSlot::Build(
 
 static __forceinline void PhotoStageAccumulateCapturedScore(PhotoStage *state)
 {
-    if ((state->slots[state->capture.slot].scoreBreakdown.scoringFlags & PHOTO_SCORE_ENEMY) != 0)
+    if (state->slots[state->capture.slot].scoreBreakdown.flagBits.enemyPhotographed != 0)
     {
         PhotoGameTask *globalState;
         i32 bgmFormatIndexLocal05 =
