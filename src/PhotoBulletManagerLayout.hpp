@@ -96,11 +96,7 @@ struct PhotoBullet
     u16 offscreenFrames;
     u16 unknown356;
     PhotoBullet *nextInDrawBucket; // +0x358
-    union
-    {
-        i32 zoneTransitionCooldownFrames;
-        PhotoBullet *nextCaptured; // +0x35c
-    };
+    PhotoBullet *nextCaptured;     // +0x35c; temporary photo target list
     i32 field360;
     i32 transformSound;                // +0x364
     i32 transformIndex;                // +0x368
@@ -137,6 +133,8 @@ typedef char PhotoBulletCollisionAt30C[
     (offsetof(PhotoBullet, collisionSize) == 0x30c) ? 1 : -1];
 typedef char PhotoBulletStateAt352[
     (offsetof(PhotoBullet, state) == 0x352) ? 1 : -1];
+typedef char PhotoBulletCaptureLinkAt35C[
+    (offsetof(PhotoBullet, nextCaptured) == 0x35c) ? 1 : -1];
 typedef char PhotoBulletTransformsAt370[
     (offsetof(PhotoBullet, transforms) == 0x370) ? 1 : -1];
 typedef char PhotoBulletExStatesAt520[

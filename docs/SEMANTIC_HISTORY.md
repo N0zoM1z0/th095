@@ -24025,3 +24025,25 @@ receipt. The two ELFs agree on the complete initialized EnemyInf and pass
 the same movement and ECL vectors. These fixtures invoke the game methods
 directly; they do not replay a full game. Evidence:
 `.analysis/enemy-control-words/`.
+
+### SEM-679 — Keep the projectile capture link as a pointer
+
+The target's bullet `+0x35C` is a temporary link: `CapturePhotoTargets @
+0x00407820` appends eligible bullets in pool order and null-terminates
+the list; `CalculatePhotoScore @ 0x00433140` follows it for base score
+and colors. `ClearCapturedBullets @ 0x00407C90` rescans the saved rectangle
+and clears links as it removes bullets. It does not follow the list.
+The prior `zoneTransitionCooldownFrames` alias had no caller and its
+reported TH095 role was unsupported: the direct accesses to this bullet
+slot are two capture stores, the clear store and the two score reads.
+TH08's zone transition callbacks do use a countdown in its own layout.
+TH095 now declares only the observed pointer at the checked offset.
+
+The 10 affected translation units passed all 142 strict comparisons
+(100,294 bytes, 2,717 relocations, 238 destination-checked private-label
+renames). Both normal links kept their mapped non-resource sections;
+Clang Win32 rebuilt the same 10 sources. Each of four images passed
+10 capture/score/clear cases, including boundary contact, filtering,
+the cursor sentinel, and clearing when a link points outside the capture
+set. All score output bytes agree. The private i386 ELF is byte-identical
+across the change. Evidence: `.analysis/bullet-capture-link/`.
