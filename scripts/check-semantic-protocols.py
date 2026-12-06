@@ -494,6 +494,12 @@ def check_background_owner() -> None:
     if re.findall(r"\bCreateVmAtWorld\(\s*(\w+)\s*,", start) != scripts:
         fail("spell Background must create the named base and overlay scripts in order")
 
+    explicit_enum(
+        SRC / "EclExtended.cpp", "SpellBackgroundAnmInterrupt", "SPELL_BACKGROUND_ANM_INTERRUPT_", [2, 3],
+    )
+    if re.search(r"\bpendingInterrupt\s*=\s*(?:2|3)\s*;", source_without_comments(extended)):
+        fail("EclExtended must use named spell-background ANM interrupts")
+
     ecl_run = (SRC / "ecl" / "EclRun.cpp").read_text(encoding="utf-8")
     if '#include "../Background.hpp"' not in ecl_run:
         fail("EclRun must consume the canonical Background owner")

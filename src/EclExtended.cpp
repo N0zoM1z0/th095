@@ -122,32 +122,40 @@ void __fastcall PublishGameSpeed(
     g_AnmGameSpeed = enemy->activeEclContext->scriptState.floatVariables[7];
 }
 
+// These are ANM requests to the spell background pair, not callback indices.
+// A script without the requested label follows the ANM interpreter's fallback.
+enum SpellBackgroundAnmInterrupt
+{
+    SPELL_BACKGROUND_ANM_INTERRUPT_ALTER_APPEARANCE = 2,
+    SPELL_BACKGROUND_ANM_INTERRUPT_RESTORE_APPEARANCE = 3,
+};
+
 // ECL extended callback table entry 12 @ 0x00413FC0.
-void __fastcall SendSpellBackgroundInterrupt2(
+void __fastcall QueueSpellBackgroundAppearanceChange(
     PhotoEnemy *enemy, EclRawInstruction *instruction)
 {
     AnmVm *secondVm;
     AnmVm *firstVm;
     firstVm = g_AnmManager->GetVm(
         g_Background->spellBackgroundBaseVmId);
-    firstVm->pendingInterrupt = 2;
+    firstVm->pendingInterrupt = SPELL_BACKGROUND_ANM_INTERRUPT_ALTER_APPEARANCE;
     secondVm = g_AnmManager->GetVm(
         g_Background->spellBackgroundOverlayVmId);
-    secondVm->pendingInterrupt = 2;
+    secondVm->pendingInterrupt = SPELL_BACKGROUND_ANM_INTERRUPT_ALTER_APPEARANCE;
 }
 
 // ECL extended callback table entry 13 @ 0x00414020.
-void __fastcall SendSpellBackgroundInterrupt3AndResetSpeed(
+void __fastcall QueueSpellBackgroundAppearanceRestoreAndResetSpeed(
     PhotoEnemy *enemy, EclRawInstruction *instruction)
 {
     AnmVm *secondVm;
     AnmVm *firstVm;
     firstVm = g_AnmManager->GetVm(
         g_Background->spellBackgroundBaseVmId);
-    firstVm->pendingInterrupt = 3;
+    firstVm->pendingInterrupt = SPELL_BACKGROUND_ANM_INTERRUPT_RESTORE_APPEARANCE;
     secondVm = g_AnmManager->GetVm(
         g_Background->spellBackgroundOverlayVmId);
-    secondVm->pendingInterrupt = 3;
+    secondVm->pendingInterrupt = SPELL_BACKGROUND_ANM_INTERRUPT_RESTORE_APPEARANCE;
     g_AnmGameSpeed = 1.0f;
 }
 
@@ -174,11 +182,11 @@ void __fastcall EnablePhotoTransition(
     g_ActivePhotoGameTask->photoTransitionActive = 1;
     firstVm = g_AnmManager->GetVm(
         g_Background->spellBackgroundBaseVmId);
-    firstVm->pendingInterrupt = 2;
+    firstVm->pendingInterrupt = SPELL_BACKGROUND_ANM_INTERRUPT_ALTER_APPEARANCE;
     AnmManager::ExecuteScript(firstVm);
     secondVm = g_AnmManager->GetVm(
         g_Background->spellBackgroundOverlayVmId);
-    secondVm->pendingInterrupt = 2;
+    secondVm->pendingInterrupt = SPELL_BACKGROUND_ANM_INTERRUPT_ALTER_APPEARANCE;
     AnmManager::ExecuteScript(secondVm);
     ::th095::g_SoundPlayer.PlaySoundByIdx(SOUND_PHOTO_TRANSITION_START, 0);
     g_AnmGameSpeed = 1.0f;
@@ -193,11 +201,11 @@ void __fastcall DisablePhotoTransition(
     g_ActivePhotoGameTask->photoTransitionActive = 0;
     firstVm = g_AnmManager->GetVm(
         g_Background->spellBackgroundBaseVmId);
-    firstVm->pendingInterrupt = 3;
+    firstVm->pendingInterrupt = SPELL_BACKGROUND_ANM_INTERRUPT_RESTORE_APPEARANCE;
     AnmManager::ExecuteScript(firstVm);
     secondVm = g_AnmManager->GetVm(
         g_Background->spellBackgroundOverlayVmId);
-    secondVm->pendingInterrupt = 3;
+    secondVm->pendingInterrupt = SPELL_BACKGROUND_ANM_INTERRUPT_RESTORE_APPEARANCE;
     AnmManager::ExecuteScript(secondVm);
     ::th095::g_SoundPlayer.PlaySoundByIdx(SOUND_PHOTO_CAPTURE_TRANSITION, 0);
 }
@@ -342,11 +350,11 @@ void __fastcall RunPhotoTransition(
             g_ActivePhotoGameTask->photoTransitionActive = 0;
             locals.firstEndVm = g_AnmManager->GetVm(
                 g_Background->spellBackgroundBaseVmId);
-            locals.firstEndVm->pendingInterrupt = 3;
+            locals.firstEndVm->pendingInterrupt = SPELL_BACKGROUND_ANM_INTERRUPT_RESTORE_APPEARANCE;
             AnmManager::ExecuteScript(locals.firstEndVm);
             locals.secondEndVm = g_AnmManager->GetVm(
                 g_Background->spellBackgroundOverlayVmId);
-            locals.secondEndVm->pendingInterrupt = 3;
+            locals.secondEndVm->pendingInterrupt = SPELL_BACKGROUND_ANM_INTERRUPT_RESTORE_APPEARANCE;
             AnmManager::ExecuteScript(locals.secondEndVm);
             ::th095::g_SoundPlayer.PlaySoundByIdx(SOUND_PHOTO_CAPTURE_TRANSITION, 0);
         }
@@ -361,11 +369,11 @@ void __fastcall RunPhotoTransition(
         g_ActivePhotoGameTask->photoTransitionActive = 1;
         locals.firstStartVm = g_AnmManager->GetVm(
             g_Background->spellBackgroundBaseVmId);
-        locals.firstStartVm->pendingInterrupt = 2;
+        locals.firstStartVm->pendingInterrupt = SPELL_BACKGROUND_ANM_INTERRUPT_ALTER_APPEARANCE;
         AnmManager::ExecuteScript(locals.firstStartVm);
         locals.secondStartVm = g_AnmManager->GetVm(
             g_Background->spellBackgroundOverlayVmId);
-        locals.secondStartVm->pendingInterrupt = 2;
+        locals.secondStartVm->pendingInterrupt = SPELL_BACKGROUND_ANM_INTERRUPT_ALTER_APPEARANCE;
         AnmManager::ExecuteScript(locals.secondStartVm);
         ::th095::g_SoundPlayer.PlaySoundByIdx(SOUND_PHOTO_TRANSITION_START, 0);
         g_AnmGameSpeed = 1.0f;
@@ -549,36 +557,36 @@ void __fastcall SpawnEnemyScriptLaserSustain120(PhotoEnemy *enemy, EclRawInstruc
 }
 
 
-static __forceinline void SetExtendedBackgroundVm0State2()
+static __forceinline void QueueSpellBackgroundBaseAppearanceChange()
 {
     AnmVm *vm;
     vm = g_AnmManager->GetVm(
         g_Background->spellBackgroundBaseVmId);
-    vm->pendingInterrupt = 2;
+    vm->pendingInterrupt = SPELL_BACKGROUND_ANM_INTERRUPT_ALTER_APPEARANCE;
 }
 
-static __forceinline void SetExtendedBackgroundVm1State2()
+static __forceinline void QueueSpellBackgroundOverlayAppearanceChange()
 {
     AnmVm *vm;
     vm = g_AnmManager->GetVm(
         g_Background->spellBackgroundOverlayVmId);
-    vm->pendingInterrupt = 2;
+    vm->pendingInterrupt = SPELL_BACKGROUND_ANM_INTERRUPT_ALTER_APPEARANCE;
 }
 
-static __forceinline void SetExtendedBackgroundVm0State3()
+static __forceinline void QueueSpellBackgroundBaseAppearanceRestore()
 {
     AnmVm *vm;
     vm = g_AnmManager->GetVm(
         g_Background->spellBackgroundBaseVmId);
-    vm->pendingInterrupt = 3;
+    vm->pendingInterrupt = SPELL_BACKGROUND_ANM_INTERRUPT_RESTORE_APPEARANCE;
 }
 
-static __forceinline void SetExtendedBackgroundVm1State3()
+static __forceinline void QueueSpellBackgroundOverlayAppearanceRestore()
 {
     AnmVm *vm;
     vm = g_AnmManager->GetVm(
         g_Background->spellBackgroundOverlayVmId);
-    vm->pendingInterrupt = 3;
+    vm->pendingInterrupt = SPELL_BACKGROUND_ANM_INTERRUPT_RESTORE_APPEARANCE;
 }
 
 // ECL extended callback table entry 1 @ 0x00413410.
@@ -624,8 +632,8 @@ void __fastcall RedirectTaggedBullets(PhotoEnemy *enemy, EclRawInstruction *inst
         }
     }
 
-    SetExtendedBackgroundVm0State2();
-    SetExtendedBackgroundVm1State2();
+    QueueSpellBackgroundBaseAppearanceChange();
+    QueueSpellBackgroundOverlayAppearanceChange();
     g_Supervisor.backbufferClearColor = 0;
 }
 
@@ -648,8 +656,8 @@ void __fastcall RestoreBulletMotionAndCollision(PhotoEnemy *enemy, EclRawInstruc
         index->control.captureDisabled = 0;
     }
 
-    SetExtendedBackgroundVm0State3();
-    SetExtendedBackgroundVm1State3();
+    QueueSpellBackgroundBaseAppearanceRestore();
+    QueueSpellBackgroundOverlayAppearanceRestore();
 }
 
 // ECL extended callback table entry 4 @ 0x00413750.
@@ -683,8 +691,8 @@ void __fastcall TurnTaggedBullets(PhotoEnemy *enemy, EclRawInstruction *instruct
         }
     }
 
-    SetExtendedBackgroundVm0State2();
-    SetExtendedBackgroundVm1State2();
+    QueueSpellBackgroundBaseAppearanceChange();
+    QueueSpellBackgroundOverlayAppearanceChange();
     g_Supervisor.backbufferClearColor = 0;
 }
 
@@ -705,8 +713,8 @@ EclExtendedCallback g_EclExtendedCallbacks[22] = {
     EclExtended::StartScreenShakeEnvelope,
     EclExtended::SpawnEnemyScriptLaserSustain40,
     EclExtended::PublishGameSpeed,
-    EclExtended::SendSpellBackgroundInterrupt2,
-    EclExtended::SendSpellBackgroundInterrupt3AndResetSpeed,
+    EclExtended::QueueSpellBackgroundAppearanceChange,
+    EclExtended::QueueSpellBackgroundAppearanceRestoreAndResetSpeed,
     EclExtended::SpawnEnemyScriptLaserSustain300,
     EclExtended::SuppressPhotoSound,
     EclExtended::RestorePhotoSound,

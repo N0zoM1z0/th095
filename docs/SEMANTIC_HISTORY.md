@@ -25164,3 +25164,33 @@ Retail and both VC7.1 links agreed on handle publication, queued and
 immediate requests for both handles, and deferred deletion. See the archive
 inventory in `.analysis/spell-background-anm/` and the xrefs, scoped
 runtime fixture, and build records in `.analysis/semantic-spell-background/`.
+
+### SEM-725 — Name spell-background appearance requests
+
+ANM interrupt 2 selects an alternate appearance, while 3 restores the
+resource's normal preset rather than an arbitrary saved state. `enm7` dims
+both layers and changes their spin; `enm13` dims the base and tints the
+overlay red; `enm14` tints and dims both, stops their spin, and lets them
+update while PhotoGame suppresses ordinary VMs. Restore resets those
+resource-specific changes. The request is not a universal alpha or spin
+operation. Across the 85 shipped ECL files, only scenes using those three
+resources call or install these publishers. A missing label takes ANM's
+generic fallback path; if there is no `-1` label either, the VM clears the
+request and reaches the update tail without switching its instruction cursor.
+
+Entries 2/3/4 keep their bullet effects and queue the two spell-background
+requests, as do entries 12/13. Entry 13 alone among those two standalone
+callbacks resets game speed. Entries 18/19 and the two edges of entry 20
+execute each VM immediately after publishing its request. The table order,
+per-frame callback lifetime, photo transition flag, and audio are unchanged.
+The names describe the ANM requests, not equal-valued bullet or ECL indices.
+
+All 22 units in `EclExtended.cpp` passed (5,570 bytes and 181 relocations).
+Both COFF profiles retain the 22 table destinations and both VC7.1 links
+resolve the two RunEcl dispatch operands. Retail and the two VC7.1 links
+agree on queued/immediate/timed requests using actual `enm7`, `enm13`,
+`enm14`, and missing-label `enm1` scripts. Both Win32 toolchains preserved
+their mapped non-resource sections. Native i386 kept its entry and allocated
+sections except the build-ID note, and passed the 15 storage extent checks.
+Evidence: `.analysis/semantic-spell-interrupt/` and
+`.analysis/semantic-spell-background/ecl-publishers.log`.

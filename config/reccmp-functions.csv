@@ -532,8 +532,8 @@ th095::EclExtended::SpawnDeathPhotoVms,0x00413380,function
 th095::EclExtended::UpdatePlayerProximityAndMarker,0x00413AA0,function
 th095::EclExtended::StartScreenShakeEnvelope,0x00413DA0,function
 th095::EclExtended::PublishGameSpeed,0x00413F90,function
-th095::EclExtended::SendSpellBackgroundInterrupt2,0x00413FC0,function
-th095::EclExtended::SendSpellBackgroundInterrupt3AndResetSpeed,0x00414020,function
+th095::EclExtended::QueueSpellBackgroundAppearanceChange,0x00413FC0,function
+th095::EclExtended::QueueSpellBackgroundAppearanceRestoreAndResetSpeed,0x00414020,function
 th095::EclExtended::SuppressPhotoSound,0x00414230,function
 th095::EclExtended::RestorePhotoSound,0x00414260,function
 th095::EclExtended::EnablePhotoTransition,0x00414430,function

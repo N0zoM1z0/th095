@@ -1,13 +1,13 @@
 # TH095 reconstruction handoff
 
-Continue on `semantic-th08`. `d17e798` is the latest source checkpoint:
-[SEM-723](SEMANTIC_HISTORY.md#sem-723--name-the-read-only-ecl-selector-at-0x2c50)
-names ECL selector `0x2752` as a read-only signed word without guessing
-its purpose. All affected exact units passed, both normal VC7.1 links and
-Clang Win32 retained their mapped non-resource sections, and the native
-ELF was unchanged. The authored exact and COFF signature audits are done;
-the [semantic audit](SEMANTIC_RECONSTRUCTION.md) is not. Use TH08 commits
-`0ae248c1` and `14ac8e72` for the audit method, not for TH095 layouts or names.
+Continue on `gpt-6.2-sol/semantic-th08`. [SEM-724](SEMANTIC_HISTORY.md#sem-724--separate-spell-background-scripts-from-retained-vm-handles)
+and [SEM-725](SEMANTIC_HISTORY.md#sem-725--name-spell-background-appearance-requests)
+separate the spell-background base/overlay scripts, their VM handles, and
+the optional appearance labels. Affected strict comparisons passed. Retail
+and both normal VC7.1 links agree on the queued, immediate and timed label
+requests, including a missing handler. The authored exact and COFF signature
+audits are done; the [semantic audit](SEMANTIC_RECONSTRUCTION.md) is not. Use
+TH08 commits `0ae248c1` and `14ac8e72` for method, not layouts or names.
 
 ## Start here
 
@@ -21,25 +21,22 @@ the [semantic audit](SEMANTIC_RECONSTRUCTION.md) is not. Use TH08 commits
   [Equivalent command](RE_WORKFLOW.md#host-resource-limits). Replay affected
   exact units and transitive consumers rather than cold-replaying by default.
 - The current normal VC7.1 PE/map pairs are in
-  `build/position-independence/ecl-opaque-selector/{regular,reordered}/`.
-  `.analysis/ecl-opaque-selector/{check.py,normal-objects.txt}` record the
-  layered link and its 88 objects. A bare `build-whole.py --link-only` does
+  `build/position-independence/semantic-spell-interrupt/{regular,reordered}/`.
+  `.analysis/semantic-spell-interrupt/normal-objects.txt` records the layered
+  link inputs; `.analysis/semantic-spell-background/normal.py` rebuilds only
+  the changed sources before relinking. A bare `build-whole.py --link-only` does
   not assemble those layers. If they are unavailable, bootstrap a fresh
   normal object set under the caps. Clang Win32 is under `build/modern-win32/`;
   the [native preview](../platform/linux-i386/README.md) is `build/native-i386/th095`.
 
 ## Next bounded task
 
-Trace the two spell-background scripts from `Background::StartSpellBackground`
-(`0x00404A30`) through ECL callbacks 12/13 and 18/19, then their teardown
-in `StopSpellBackground`. The first two scripts have wire IDs 0 and 1 in
-all 25 catalog `enm*.anm` resources. The two inventory logs under
-`.analysis/spell-background-anm/` cover the full catalog together; the first
-stopped at an extraction size cap and the successful run resumed at
-`enm17.anm` with a larger buffer. Labels 2 and 3 are not universal: only
-`enm7`, `enm13`, and `enm14` have both on both scripts. Keep handle indices,
-script IDs and labels separate. Check the shipped ECL publishers and the
-interpreter's missing-label path before choosing names.
+Audit the two laser initializers in `PhotoEffect.cpp` (`0x0041E0C0` and
+`0x0041F380`). The body uses the projectile type base plus the spawn color;
+the tail uses the distinct `bullet.anm` range based at `0xC2`. Compare the
+requested activation label with the actual body and tail handlers and
+check which type/color pairs the shipped ECL supplies. Do not interpret
+an absent tail label as a separate interrupt namespace.
 
 The [preload lock and replay scan-worker transport](SOURCE_MAP.md#build-selectors)
 are the two remaining profile seams. The normal postload lock prevents a
