@@ -3,6 +3,7 @@
 #include "PhotoEnemyEclManager.hpp"
 #include "EclInstruction.hpp"
 #include "ecl/EclBranchInstruction.hpp"
+#include "ecl/EclContextControl.hpp"
 #include "ecl/EclOperands.hpp"
 #include "PhotoEnemyManagerLayout.hpp"
 #include "utils.hpp"
@@ -256,7 +257,7 @@ void __fastcall CallSubOnEnemy(PhotoEnemy *enemy, EclRawInstruction *instruction
 }
 
 // FUNCTION: TH095 0x00412060; TH08 0x00421CB0 is the source-shape oracle.
-int __fastcall PopEclContext(PhotoEnemy *enemy, EclRawInstruction *instruction)
+EclReturnDisposition __fastcall PopEclContext(PhotoEnemy *enemy, EclRawInstruction *instruction)
 {
     i32 contextIndex;
 
@@ -276,12 +277,12 @@ int __fastcall PopEclContext(PhotoEnemy *enemy, EclRawInstruction *instruction)
         enemy->activeEclCallStack = &enemy->eclCallStack[0];
         enemy->activeEclContext = &enemy->mainEclContext;
         enemy->activeEclCallStackDepth = enemy->mainEclCallStackDepth;
-        return 1;
+        return ECL_RETURN_RETIRED_CHILD;
     }
 
     *enemy->activeEclContext =
         enemy->activeEclCallStack[enemy->activeEclCallStackDepth];
-    return 0;
+    return ECL_RETURN_RESTORED_CALLER;
 }
 
 // FUNCTION: TH095 0x00412190; TH08 0x00421DE0 is the source-shape oracle.

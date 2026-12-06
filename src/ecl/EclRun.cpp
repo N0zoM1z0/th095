@@ -4,6 +4,7 @@
 #include "../Global.hpp"
 #include "../PhotoBulletManagerLayout.hpp"
 #include "EclBranchInstruction.hpp"
+#include "EclContextControl.hpp"
 #include "EclOperands.hpp"
 
 #include <string.h>

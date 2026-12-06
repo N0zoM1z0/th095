@@ -1,11 +1,11 @@
 # TH095 reconstruction handoff
 
 Continue on `semantic-readable`. The latest accepted source batch is
-[SEM-664](SEMANTIC_HISTORY.md#sem-664--name-the-anm-radial-fan-topology).
-ANM mode 10 names its center, ring, and closing vertex. Affected exact units,
-both links, Clang and four-image fan checks passed. The preceding
-[Best Shot batch](SEMANTIC_HISTORY.md#sem-663--model-the-best-shot-pixel-stride-and-header)
-left the scratch i386 image byte-identical to the rotation probe.
+[SEM-665](SEMANTIC_HISTORY.md#sem-665--type-the-ecl-return-continuation).
+ECL return now distinguishes resuming a saved caller from retiring a
+child and scanning later slots. Affected exact units, both links, Clang,
+and four-image context checks passed. The native relink is byte-identical
+to the precision-corrected rotation probe.
 
 Use only Japanese TH095 v1.02a at `resources/th095.exe`, pinned by
 `config/target.toml`, and [Factory's runtime](SHARED_TOOLS.md) with VC7.1
@@ -68,8 +68,8 @@ consumers. Get live coverage from
 ## Retained local inputs
 
 - Current normal PE/map pairs:
-  `build/position-independence/anm-radial-fan/{regular,reordered}/`.
-  `.analysis/anm-radial-fan/check.py` layers changed objects over
+  `build/position-independence/ecl-return-disposition/{regular,reordered}/`.
+  `.analysis/ecl-return-disposition/check.py` layers changed objects over
   the accepted checkpoints. A bare base `build-whole.py --link-only` does
   not apply those layers. If caches are absent, build a fresh normal object
   set under the caps. The current Clang PE/map is in `build/modern-win32/`.

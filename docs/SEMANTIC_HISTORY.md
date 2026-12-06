@@ -23552,3 +23552,25 @@ The run was windowed, no-vsync, and audio off; container peak memory was
 Evidence: `.analysis/native-charge-live/{rotation,compare-rotation}.log` and
 `build/probes/native-i386-compat/rotation-d3d8-full/`. Loose replay and a
 supported native backend remain separate work.
+
+### SEM-665 — Type the ECL return continuation
+
+`PopEclContext @ 0x00412060` decrements the active stack depth. A saved
+frame is copied back and returns `ECL_RETURN_RESTORED_CALLER` (0), so
+`RunEcl @ 0x00408E70` restarts immediately at its saved instruction. On
+child exhaustion, the helper frees and clears the child's slot and
+restores the main context, stack and depth. The result
+`ECL_RETURN_RETIRED_CHILD` (1) makes the interpreter scan later child
+slots rather than redispatching the main script. Stack suppression logs a
+warning without changing the transition. `ecl/EclContextControl.hpp`
+now declares both helpers and the four-byte fastcall return domain.
+
+The 11 affected strict units across two sources compared 31,961 bytes and
+757 relocations, including the dispatch tables. The compiler supplied
+one changed return decoration at the definition and its sole call;
+179 other relocation entries changed private label spelling only. Both
+VC7.1 links kept their mapped non-resource sections; Clang rebuilt two
+sources. Retail, both links and Clang passed 36 direct pops, 12 caller
+restarts and 12 child retirements per image. The i386 relink was
+byte-identical to the precision-corrected rotation probe.
+Evidence: `.analysis/ecl-return-disposition/`.

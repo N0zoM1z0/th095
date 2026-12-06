@@ -155,10 +155,6 @@ void __fastcall ApplyInterpolationOperation(
     PhotoEnemy *enemy, EclRawInstruction *instruction);
 void __fastcall InstallInterpolationSlot(
     PhotoEnemy *enemy, EclRawInstruction *instruction);
-void __fastcall CallSubOnEnemy(PhotoEnemy *enemy,
-                               EclRawInstruction *instruction, i32 rawSubId);
-i32 __fastcall PopEclContext(PhotoEnemy *enemy,
-                             EclRawInstruction *instruction);
 void __fastcall SetEnemyAnmScripts(
     PhotoEnemy *enemy, EclRawInstruction *instruction,
     i32 idleInitial, i32 moveLeft, i32 moveRight, i32 idleFromLeft,
@@ -386,7 +382,7 @@ EclRawInstruction *__fastcall CompareOperands(
         goto restart_context;
 
     case ECL_OPCODE_RETURN:
-        if (!PopEclContext(enemy, instruction))
+        if (PopEclContext(enemy, instruction) == ECL_RETURN_RESTORED_CALLER)
             goto restart_context;
         // An exhausted child stack is retired instead of restoring a caller.
         goto low_select_next_context;
