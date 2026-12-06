@@ -24375,3 +24375,10 @@ witness windows (1554–1571 and 1590–1655) and on two seeded displacements.
 Stage-clock phase is separate and still differs on both platforms.
 These windows isolate the precision fault, not the rest of either replay.
 Evidence: `.analysis/ecl-polar-precision/` and `.analysis/native-current/`.
+
+The current Clang Win32 link also replayed the complete Clang-recorded
+scene 1-1 tape. All 26 sampled gameplay and input fields matched retail
+across 3,172 indices; both reached one photo, zero points and cursor 1
+and returned to the Replay Browser. The stage clock started two indices
+apart and differed by at most two ticks after start alignment.
+Evidence: `.analysis/ecl-polar-precision/modern-fresh-replay-{play,compare}.log`.
