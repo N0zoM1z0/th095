@@ -7,7 +7,9 @@ keeps relocated subroutine entries as 32-bit words until lookup.
 groups the two ECL timer-reset words without inventing a callback role.
 [SEM-685](SEMANTIC_HISTORY.md#sem-685--keep-background-object-locations-as-32-bit-table-words)
 keeps Background's rebased object table as 32-bit location words.
-Affected exact units and the mapped bytes in both normal links are preserved.
+[SEM-686](SEMANTIC_HISTORY.md#sem-686--give-the-scene-score-flag-word-one-declaration)
+removes the raw union view of the SC flag word. Affected exact units and
+mapped bytes in both normal links are preserved.
 
 ## Starting point
 
@@ -24,8 +26,8 @@ Affected exact units and the mapped bytes in both normal links are preserved.
   for the equivalent command. Replay affected exact units and transitive
   consumers; do not start with a full cold replay.
 - The current VC7.1 normal PE/map pairs are in
-  `build/position-independence/background-object-locations/{regular,reordered}/`.
-  `.analysis/background-object-locations/check.py` assembles the local object layers;
+  `build/position-independence/scene-score-flag-word/{regular,reordered}/`.
+  `.analysis/scene-score-flag-word/check.py` assembles the local object layers;
   a bare `build-whole.py --link-only` does not. If caches are unavailable,
   build a fresh normal object set under the caps. The Clang PE/map is
   under `build/modern-win32/`; the prior private ELF is
@@ -36,8 +38,9 @@ Affected exact units and the mapped bytes in both normal links are preserved.
 The [ECL 67 precision probe](SEMANTIC_HISTORY.md#the-live-ecl-67-precision-boundary)
 did not find a shared expression that preserves VC7.1 matching and removes
 Clang's early rounding. Keep production math and the comparator unchanged.
-Next, finish the SC score flag word: capture sets bit 0, the menu toggles
-Best Shot lock at bit 1, and serialized copies retain the upper bits.
+Next, check whether the ST replay-label cursors can address the shared
+RNG bytes without switching active union members. The first three RNG
+bytes double as the cursors for groups 8–10.
 For future live PI checks,
 `.analysis/bullet-control-word/trace-boundary.py` samples after the calc chain
 when asynchronous sampling catches a partial update.

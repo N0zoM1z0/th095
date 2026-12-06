@@ -537,7 +537,7 @@ void __fastcall InitializePhotoResultScreen(ResultScreen *resultScreen)
         scoreEntry->recordHeader.version = SCENE_SCORE_RECORD_VERSION;
         scoreEntry->recordHeader.size = sizeof(SceneScoreRecord);
         scoreEntry->index = g_ActivePhotoGameTask->bestShotIndex;
-        scoreEntry->flags |= 1;
+        scoreEntry->flagBits.captured = 1;
         if (scoreEntry->score < g_ActivePhotoGameTask->score)
         {
             scoreEntry->score = g_ActivePhotoGameTask->score;

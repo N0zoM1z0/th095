@@ -24187,3 +24187,23 @@ Both normal link layouts preserved their mapped bytes and Clang Win32
 rebuilt the same consumers. Retail and all three rebuilt images agreed on
 four STD load paths, including cache hit and failure paths, and 60 object
 update/draw cases. Evidence: `.analysis/background-object-locations/`.
+
+### SEM-686 — Give the scene score flag word one declaration
+
+The SC record's word at `+0x50` has two established bits. The photo
+result sets bit 0 (`captured`); Scene Select uses it in progress checks.
+A fresh L press toggles bit 1 (`bestShotLocked`) when the record has
+nonzero magic. Overlay drawing shows the L marker, and stage capture
+checks the lock before replacing the best shot. Score-file serialization
+copies the whole record, including bits 2–31 whose meanings are unknown.
+
+`InitializePhotoResultScreen` now sets the same named bitfield that the
+progress readers use. The raw union member is gone. VC7.1 still emits the
+target's 32-bit load, OR with 1, and store at `0x00429184–0x0042918D`.
+All 148 affected strict units passed (114,820 compared bytes and 4,668
+relocations). Both normal links kept their mapped non-resource bytes, and
+Clang Win32 rebuilt the same 22 sources. Retail and the three rebuilt
+images preserved unrelated bytes in 72 capture publications and 144 lock
+cases each. A native C++03 UBSan probe independently verified the SC
+bitfield's byte layout and updates on x86-64. Evidence:
+`.analysis/scene-score-flag-word/`.

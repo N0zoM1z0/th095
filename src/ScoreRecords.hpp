@@ -64,11 +64,7 @@ struct SceneScoreRecord
     u32 attemptCount;
     f32 highScoreSlowRate;
     f32 bestShotSlowRate;
-    union
-    {
-        u32 flags;
-        SceneScoreRecordFlagBits flagBits;
-    };
+    SceneScoreRecordFlagBits flagBits;
     u8 unknown054[0x60 - 0x54];
 };
 
