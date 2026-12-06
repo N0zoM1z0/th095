@@ -24073,3 +24073,27 @@ fade/collision cases with dirty upper bits and mixed owner tags, and the ten
 existing capture/score/clear cases. The targeted fixture substitutes the
 player collision result and ANM execution; the linked code performs the
 actual bit tests. Evidence: `.analysis/bullet-control-word/`.
+
+### SEM-681 — Name the projectile transform state slots
+
+The bullet constructor (`0x00404D00`) initializes seven `0x2C` entries
+starting at `+0x520`. `AdvanceTransformProgram` (`0x004062B0`) and the
+per-frame consumers now select those entries by role: deceleration, vector
+acceleration, polar acceleration, direction change, bounce, wait and wrap.
+These are live states embedded in the pool element, not indices into its
+18-record transform program. Relative, aimed and absolute turns share a
+state, as do the two bounce kinds. The wait timer at `+0x5FC` is separate
+from the wrap timer at `+0x628`. Update visits horizontal wrap before
+vertical wrap; at full speed both can decrement the shared timer in one
+update, and the second axis can retire after the first reaches zero.
+
+The common entry layout and its per-kind payload aliases remain. Setup
+still clears the deceleration vector's Z lane; no reader is established
+for that write. `BulletManager.cpp` owns initialization and updates with
+one source for both VC7.1 profiles. All 142 strict units in the ten-source
+header closure passed (100,294 bytes, 2,717 relocations); the 238 private
+label changes retain the same destinations. Both normal links preserved
+their mapped bytes. Clang Win32 rebuilt the same ten sources. Retail,
+both normal links and Clang passed 44 activation/gating cases and 72
+combined countdown steps with signed durations and dirty neighboring
+slots. Evidence: `.analysis/bullet-transform-slots/`.

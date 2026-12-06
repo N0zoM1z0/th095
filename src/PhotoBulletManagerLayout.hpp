@@ -19,12 +19,25 @@ enum PhotoBulletPoolDimensions
     PHOTO_BULLET_DRAW_BUCKET_COUNT = 6,
 };
 
-struct PhotoBulletExState
+// One resident timer/payload record per transform family. The two wrap
+// commands share a countdown; wait has a separate timer.
+enum PhotoBulletTransformSlot
+{
+    PHOTO_BULLET_SLOT_DECELERATION = 0,
+    PHOTO_BULLET_SLOT_VECTOR_ACCELERATION = 1,
+    PHOTO_BULLET_SLOT_POLAR_ACCELERATION = 2,
+    PHOTO_BULLET_SLOT_DIRECTION_CHANGE = 3,
+    PHOTO_BULLET_SLOT_BOUNDARY_BOUNCE = 4,
+    PHOTO_BULLET_SLOT_WAIT = 5,
+    PHOTO_BULLET_SLOT_WRAP = 6,
+    PHOTO_BULLET_TRANSFORM_SLOT_COUNT = 7,
+};
+
+struct PhotoBulletTransformState
 {
     ZunTimer timer;
     union
     {
-        f32 float0;
         f32 accelerationMagnitude;
         f32 speedDelta;
         f32 directionChangeSpeed;
@@ -32,7 +45,6 @@ struct PhotoBulletExState
     };
     union
     {
-        f32 float1;
         f32 accelerationAngle;
         f32 angleDelta;
         f32 directionChangeAngle;
@@ -40,26 +52,27 @@ struct PhotoBulletExState
     Float3 vector;
     union
     {
-        i32 int0;
         i32 durationFrames;
         i32 directionChangeIntervalFrames;
         i32 bouncesCompleted;
     };
     union
     {
-        i32 int1;
         i32 directionChangeRepeatCount;
         i32 bounceLimit;
     };
-    union
-    {
-        i32 int2;
-        i32 directionChangesCompleted;
-    };
+    i32 directionChangesCompleted;
 };
 
-typedef char PhotoBulletExStateSizeIs2C[
-    (sizeof(PhotoBulletExState) == 0x2c) ? 1 : -1];
+typedef char PhotoBulletTransformStateLayout[
+    (sizeof(PhotoBulletTransformState) == 0x2c &&
+     offsetof(PhotoBulletTransformState, timer) == 0 &&
+     offsetof(PhotoBulletTransformState, accelerationMagnitude) == 0xc &&
+     offsetof(PhotoBulletTransformState, accelerationAngle) == 0x10 &&
+     offsetof(PhotoBulletTransformState, vector) == 0x14 &&
+     offsetof(PhotoBulletTransformState, durationFrames) == 0x20 &&
+     offsetof(PhotoBulletTransformState, directionChangeRepeatCount) == 0x24 &&
+     offsetof(PhotoBulletTransformState, directionChangesCompleted) == 0x28) ? 1 : -1];
 
 struct PhotoBulletControlBits
 {
@@ -104,7 +117,7 @@ struct PhotoBullet
     i32 transformIndex;                // +0x368
     i32 drawBucketIndex;               // +0x36c
     PhotoBulletTransformRecord transforms[18]; // +0x370
-    PhotoBulletExState exStates[7];    // +0x520
+    PhotoBulletTransformState transformStates[PHOTO_BULLET_TRANSFORM_SLOT_COUNT]; // +0x520
     u8 unknown654[2];
     i16 bulletType;                    // +0x656
     i16 color;                         // +0x658
@@ -141,8 +154,8 @@ typedef char PhotoBulletCaptureLinkAt35C[
     (offsetof(PhotoBullet, nextCaptured) == 0x35c) ? 1 : -1];
 typedef char PhotoBulletTransformsAt370[
     (offsetof(PhotoBullet, transforms) == 0x370) ? 1 : -1];
-typedef char PhotoBulletExStatesAt520[
-    (offsetof(PhotoBullet, exStates) == 0x520) ? 1 : -1];
+typedef char PhotoBulletTransformStatesAt520[
+    (offsetof(PhotoBullet, transformStates) == 0x520) ? 1 : -1];
 
 struct PhotoBulletManager
 {

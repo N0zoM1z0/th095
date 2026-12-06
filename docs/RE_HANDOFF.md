@@ -1,11 +1,11 @@
 # TH095 reconstruction handoff
 
-Continue on `semantic-readable`. [SEM-680](SEMANTIC_HISTORY.md#sem-680--separate-collision-from-capture-in-the-projectile-control-word)
-gives the projectile control word one declaration. Collision and capture use
-separate bits; projectile `+0x654` has no established collision role. The
-10 affected translation units retain their strict matches. The current
-[PI audit](POSITION_INDEPENDENCE.md) checks both link orders, including a full
-scene 3-6 replay with all 26 gameplay fields matching retail.
+Continue on `semantic-th08`. [SEM-681](SEMANTIC_HISTORY.md#sem-681--name-the-projectile-transform-state-slots)
+names the seven live projectile transform states. Both wrap axes use one
+timer; wait has a separate timer. The ten affected translation units retain
+their strict matches and both normal link layouts preserve their mapped
+bytes. The [PI audit](POSITION_INDEPENDENCE.md) records the previous full scene
+3-6 replay on those layouts.
 
 ## Starting point
 
@@ -22,21 +22,22 @@ scene 3-6 replay with all 26 gameplay fields matching retail.
   for the equivalent command. Replay affected exact units and transitive
   consumers; do not start with a full cold replay.
 - The current VC7.1 normal PE/map pairs are in
-  `build/position-independence/bullet-control-word/{regular,reordered}/`.
-  `.analysis/bullet-control-word/check.py` assembles the local object layers;
+  `build/position-independence/bullet-transform-slots/{regular,reordered}/`.
+  `.analysis/bullet-transform-slots/check.py` assembles the local object layers;
   a bare `build-whole.py --link-only` does not. If caches are unavailable,
-  build a fresh normal object set under the caps. The prior Clang PE/map
-  is under `build/modern-win32/`; the prior private ELF is
+  build a fresh normal object set under the caps. The Clang PE/map is
+  under `build/modern-win32/`; the prior private ELF is
   `build/probes/native-i386-compat/bullet-capture-link/th095-probe`.
 
 ## Next slice
 
-Continue the semantic pass on `PhotoBullet::exStates`: trace each numbered
-slot from transform setup to update before deciding which names and overlays
-the runtime layout needs. Replay only its consumers. For future live PI
-checks, `.analysis/bullet-control-word/trace-boundary.py` reads the game
-state after the calculation chain when asynchronous sampling catches a
-partial update.
+Trace the projectile transform program separately from the live states.
+ECL opcode 100 writes generic packet operands; the interpreter assigns
+their meanings per command. Check the slot bound, sprite and jump operands,
+and the continuation consumed by child-pattern spawn before changing the
+shared packet names. For future live PI checks,
+`.analysis/bullet-control-word/trace-boundary.py` samples after the calc chain
+when asynchronous sampling catches a partial update.
 
 ## Acceptance boundaries
 
