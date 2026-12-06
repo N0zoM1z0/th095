@@ -1,4 +1,5 @@
 #include "SceneSelect.hpp"
+#include "SceneSelectAnm.hpp"
 #include "FrontEndController.hpp"
 #include "TitleVersionAnm.hpp"
 #include "TitleSharedAnm.hpp"
@@ -140,7 +141,7 @@ static __forceinline i32 SceneSelectPostTransitionGroupPhase(
 static __forceinline void SceneSelectClearPreviewVmPhase(FrontEndController *view)
 {
     AnmVmIdStorage clearedVmId = {0};
-    view->vmIds.values[0x82] = clearedVmId;
+    view->vmIds.values[SCENE_SELECT_ANM_SCRIPT_BEST_SHOT_COMMENT] = clearedVmId;
 }
 
 static __forceinline void SceneSelectCreateIndexedVm(
@@ -270,10 +271,11 @@ static __forceinline void SceneSelectProcessLoadedSceneQueue(
                 g_ResultSaveData->LoadScenePreviewTexture(
                     view->sceneAnm,
                     1, loadedSceneLoadValue);
-                view->vmIds.SetInterrupt(0x82, 1);
-                SceneSelectCreateVmAt(view, 0x82);
+                view->vmIds.SetInterrupt(SCENE_SELECT_ANM_SCRIPT_BEST_SHOT_COMMENT,
+                                         SCENE_SELECT_ANM_DISMISS_BEST_SHOT_COMMENT);
+                SceneSelectCreateVmAt(view, SCENE_SELECT_ANM_SCRIPT_BEST_SHOT_COMMENT);
                 g_AnmManager->DrawTextCentered(
-                    SCENE_MENU_VM(view->vmIds.values[0x82]),
+                    SCENE_MENU_VM(view->vmIds.values[SCENE_SELECT_ANM_SCRIPT_BEST_SHOT_COMMENT]),
                     0x00efcfcf, 0,
                     g_ResultSaveData->bestShotRecords[
                         (&view->loadedSceneQueue)->Front()].comment);
@@ -1055,7 +1057,8 @@ ChainCallbackResult FrontEndController::UpdateSceneSelect()
                 this->vmIds.SetInterrupt(0x62, 1);
                 this->vmIds.SetInterrupt(0x63, 1);
                 this->vmIds.SetInterrupt(0x48, 1);
-                this->vmIds.SetInterrupt(0x82, 1);
+                this->vmIds.SetInterrupt(SCENE_SELECT_ANM_SCRIPT_BEST_SHOT_COMMENT,
+                                         SCENE_SELECT_ANM_DISMISS_BEST_SHOT_COMMENT);
                 SceneSelectClearPreviewVmPhase(this);
                 return CHAIN_CALLBACK_RESULT_CONTINUE;
             }
@@ -1121,7 +1124,8 @@ ChainCallbackResult FrontEndController::UpdateSceneSelect()
             g_AnmManager->SetInterrupt(this->previewTextVmIds[0], TEXT_ANM_SCENE_PREVIEW_FADE_OUT);
             g_AnmManager->SetInterrupt(this->previewTextVmIds[1], TEXT_ANM_SCENE_PREVIEW_FADE_OUT);
             g_AnmManager->SetInterrupt(this->previewTextVmIds[2], TEXT_ANM_SCENE_PREVIEW_FADE_OUT);
-            this->vmIds.SetInterrupt(0x82, 1);
+            this->vmIds.SetInterrupt(SCENE_SELECT_ANM_SCRIPT_BEST_SHOT_COMMENT,
+                                     SCENE_SELECT_ANM_DISMISS_BEST_SHOT_COMMENT);
             SceneSelectClearPreviewVmPhase(this);
             return CHAIN_CALLBACK_RESULT_CONTINUE;
         }

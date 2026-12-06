@@ -24730,3 +24730,21 @@ Both normal links and Clang retain mapped non-resource bytes. The
 four images parse the shipped file and exercise all six track
 publications, selection, music dispatch and dismissal. Evidence:
 `.analysis/music-room-anm/`.
+
+### SEM-706 — Identify the best-shot comment animation
+
+Scene Select uses `title.anm` script 130 for the centered comment
+from the selected best-shot record. This is not one of the three
+`text.anm` scene details. When exactly one nonnegative loaded-scene
+request remains, the update uploads the preview, dismisses the old
+comment, makes the new VM and draws the record's comment. Negative
+results and requests superseded by another queued result are popped
+without replacing the comment. Selection refresh and menu exit also
+send its dismiss label.
+
+The four images exercised three replacements, two discard paths,
+and 108 refresh cases each. The shipped script binds sprite 129
+and deletes the VM after a ten-tick dismissal fade in all four
+interpreters. Seven units match (19,159 bytes and 695 relocations).
+Both normal links and Clang retain mapped non-resource bytes.
+Evidence: `.analysis/scene-comment-anm/`.

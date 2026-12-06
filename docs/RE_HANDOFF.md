@@ -17,6 +17,8 @@ names the Help topics, page script and shared writable texture entry.
 removes the private native Main screenshot overlay.
 [SEM-705](SEMANTIC_HISTORY.md#sem-705--name-the-music-room-title-scripts)
 names the Music Room track scripts and checks all six shipped tracks.
+[SEM-706](SEMANTIC_HISTORY.md#sem-706--identify-the-best-shot-comment-animation)
+separates Scene Select's best-shot comment from its scene-detail text.
 
 ## Starting point
 
@@ -33,8 +35,8 @@ names the Music Room track scripts and checks all six shipped tracks.
   for the equivalent command. Replay affected exact units and transitive
   consumers; do not start with a full cold replay.
 - The current VC7.1 normal PE/map pairs are in
-  `build/position-independence/music-room-anm/{regular,reordered}/`.
-  `.analysis/music-room-anm/verify.sh` uses the local object layers;
+  `build/position-independence/scene-comment-anm/{regular,reordered}/`.
+  `.analysis/scene-comment-anm/verify.sh` uses the local object layers;
   a bare `build-whole.py --link-only` does not assemble them. If caches are unavailable,
   build a fresh normal object set under the caps. The Clang PE/map is
   under `build/modern-win32/`; the most recent replayed private ELF is

@@ -1,4 +1,5 @@
 #include "SceneSelect.hpp"
+#include "SceneSelectAnm.hpp"
 #include "AnmManager.hpp"
 #include "FrontEndController.hpp"
 #include "TextAnmScript.hpp"
@@ -78,7 +79,8 @@ void FrontEndController::RefreshSceneSelection(i32)
         refreshSelectionQueue,
         (refreshSelectedGroup << 8) | refreshSelectedScene);
 
-    this->vmIds.SetInterrupt(0x82, 1);
+    this->vmIds.SetInterrupt(SCENE_SELECT_ANM_SCRIPT_BEST_SHOT_COMMENT,
+                             SCENE_SELECT_ANM_DISMISS_BEST_SHOT_COMMENT);
 
     refreshUnlockGroup = this->groupCursor.current;
     if (g_ResultSaveData->IsSceneGroupUnlocked(refreshUnlockGroup) != 0)
