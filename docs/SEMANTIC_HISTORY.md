@@ -25351,3 +25351,18 @@ VC7.1 links and Clang Win32 retained mapped non-resource sections, and
 native i386 retained all 15 audited extents. Retail and the three Win32
 builds agreed on all five return paths. Evidence:
 `.analysis/front-end-return-substate/`.
+
+### SEM-734 — Bind the ordinary load's bit-8 write to the task
+
+`PhotoGameTask::Load @ 0x00417D20` sets bit 8 only after ordinary
+successful loading, after the sound queue drains. The retry path
+starts music instead; a result-driven restart skips both. The writer
+now uses the existing `unknownFlag8` field. No target reader for that
+bit was found, so its purpose stays unnamed.
+
+All ten exact units and both normal VC7.1 links passed. In both Clang
+builds the bitfield lowers to a clear and set within the same register;
+the text differences are confined to `Load`. The native layout still
+passes. Retail and the three Win32 builds agreed on 768 combinations
+of capture waits, load failures, restart modes, and initial bit state.
+Evidence: `.analysis/photo-task-load-bit/`.
