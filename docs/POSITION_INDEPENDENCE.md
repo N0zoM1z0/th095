@@ -24,24 +24,26 @@ exact units separately.
 
 ## Current Windows i386 link audit
 
-The last full audit was on the SEM-525 normal build. It uses the same 88 game
-objects and 270 archive members in both links. The second link reverses the game objects
-and preserves the library order. The section comparison checks all 919
-game code sections, 843 initialized sections, and the table that
-registers 15 game initializers and the CRT cookie initializer. Its
-11,470 code references and 639 initialized-data references resolve in
-both links.
+The SEM-680 audit uses the same 88 game objects and 270 archive members in
+both links. The second link reverses the game objects and preserves library
+order. The comparison checks all 908 game code sections, 843 initialized
+sections, and the table that registers 15 game initializers and the CRT cookie
+initializer. All 11,405 code references and 639 initialized-data references
+resolve in both links; all 639 initialized-data destinations move.
 
 The archive audit checks 1,649 code and 1,953 initialized sections,
 including 7,748 code and 1,007 initialized-data references. Four D3DX
 vector constructors are superseded by a game COMDAT in both links, and
 both PNG warning symbols lead to the same one-byte return stub. Swapping
-the recovered private D3DX addresses produces 16 mismatches. The 270
-extracted archive members match the previous audit inputs byte for byte.
+the recovered private D3DX addresses produces 16 mismatches. The audit reuses
+the 270 archived COFF members from SEM-525 after checking the current map
+member lists, and regenerates the diagnostic links against the current objects.
 
 All 172 imports retain their DLL and symbol or ordinal, and 127 IAT
-slots move. The game object scan finds six in-range immediates, all
-uses of the mask `0x00400000`.
+slots move. The game object scan finds six in-range immediates, all uses of the
+mask `0x00400000`. The current PE/map pairs are in
+`build/position-independence/bullet-control-word/{regular,reordered}/` and the
+checks are under `.analysis/bullet-control-word/`.
 
 The earlier `d330ef8` layouts completed the three built-in replays in Wine.
 At all 8,127 input indices in each layout, the sampled score, position, RNG and
@@ -402,11 +404,11 @@ and photo count, and returns to the browser.
 
 ### Shared storage and reset boundaries
 
-The ANM manager slot is the only writable base address with two symbol
-names in the exact relocation ledger. Its comparison-only Scene Select
-name is absent from the normal PE maps. All 360 ANM manager operands in the
-13 affected normal clients follow the one slot in `AnmManager.obj`, from
-`0x004BDFE0` to `0x004F4248` under reversal.
+SEM-526 found that all 360 checked ANM manager operands in the 13 normal
+clients followed the single slot in `AnmManager.obj`. The old comparison-only
+`g_SceneAnmManager` alias is now absent from the exact ledger as well as both
+normal maps. In the current links `g_AnmManager` is at `0x004B9FE0` and
+`0x004F0248`, respectively.
 
 `ReplayManager::Initialize` copies exactly `0xC8` configuration bytes
 between the decoded replay input header at `+0x18` and the active photo task
@@ -423,8 +425,9 @@ linked owners in both layouts.
 The EnemyInf constructor runs at different addresses in the two links.
 It initializes the same `0x26AE30` bytes as retail, preserves canaries on
 both sides of the allocation, and leaves the independently relocated
-effect-manager pointer untouched. See
-`.analysis/pi/result-playback-state/check-enemy-reset.py`.
+effect-manager pointer untouched. Both this fixture and the ten replay
+snapshot cases also pass on the SEM-680 normal links. See
+`.analysis/bullet-control-word/{check-enemy-reset,check-replay-snapshot}.log`.
 
 ## ANM preload and replay startup
 
