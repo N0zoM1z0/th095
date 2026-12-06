@@ -24296,12 +24296,15 @@ The build and rotation peaked at about 163 and 193 MiB respectively, each
 in a one-CPU, 20%-quota, no-swap container.
 Evidence: `.analysis/native-current/`.
 
-An incremental i386 link from `04f7ea8` rebuilt the 12 changed or dependent
-game sources and retained all 15 storage extents. It completed demo0
-and matched retail on all 2,712 sampled gameplay indices. Demo1's first
-2,196 indices also matched, but the 330-second per-demo deadline expired
-while the process was still running. This run does not extend the complete
-rotation result to the newer link. Evidence: `.analysis/native-current/front-labels-*.log`.
+The incremental link from `04f7ea8` rebuilt the 12 changed or dependent
+sources and kept all 15 audited storage extents. The first run matched
+demo0 and the first 2,196 indices of demo1 before the 330-second deadline
+expired. With the same ELF and configuration and a 660-second per-phase
+budget, all three demos finished and returned to title. All 8,127 indices
+match retail on the same ten fields and final scores/photos. The aligned
+stage-clock differences peak at one, four, and one tick. The build peaked
+at 135 MB and the retry at 96 MB in their 20%-CPU containers.
+Evidence: `.analysis/native-current/front-labels-{rebuild,layout,retry,retry-compare}.log`.
 
 ### SEM-690 — Name the fixed auxiliary scripts in bullet.anm
 

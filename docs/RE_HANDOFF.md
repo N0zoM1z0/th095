@@ -32,8 +32,8 @@ Affected exact units and mapped bytes in both VC7.1 normal links are preserved.
   `.analysis/loading-anm-scripts/check.py` assembles the local object layers;
   a bare `build-whole.py --link-only` does not. If caches are unavailable,
   build a fresh normal object set under the caps. The Clang PE/map is
-  under `build/modern-win32/`; the fresh private ELF is
-  `build/probes/native-i386-compat/current-source/th095-probe`.
+  under `build/modern-win32/`; the most recent replayed private ELF is
+  `build/probes/native-i386-compat/current-source/front-labels-retry/th095-probe`.
 
 ## Next slice
 
@@ -70,7 +70,8 @@ when asynchronous sampling catches a partial update.
   [title WAV loop](SEMANTIC_HISTORY.md#native-title-music-through-the-loop-splice)
   also matches the source PCM through the splice. The
   [archive demo rotation](SEMANTIC_HISTORY.md#current-source-native-i386-link-and-attract-rotation)
-  matches sampled gameplay. The two native loose-replay windows now match
+  matches sampled gameplay in all three demos through `04f7ea8`. The two
+  native loose-replay windows match
   the sampled ECL 67 displacement and camera fields (clock phase apart).
   Public CI covers portable components, not a whole-game native product.
   A supported native backend,
