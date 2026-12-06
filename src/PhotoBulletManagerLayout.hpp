@@ -116,7 +116,7 @@ struct PhotoBullet
     i32 transformSound;                // +0x364
     i32 transformIndex;                // +0x368
     i32 drawBucketIndex;               // +0x36c
-    PhotoBulletTransformRecord transforms[18]; // +0x370
+    PhotoBulletTransformRecord transforms[PHOTO_BULLET_TRANSFORM_PROGRAM_CAPACITY]; // +0x370
     PhotoBulletTransformState transformStates[PHOTO_BULLET_TRANSFORM_SLOT_COUNT]; // +0x520
     u8 unknown654[2];
     i16 bulletType;                    // +0x656

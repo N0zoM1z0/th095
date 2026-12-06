@@ -27,13 +27,13 @@
             &enemy->bulletSpawnDescriptor.transforms[ECL_READ_INT(0)];
         slot->kind = ECL_READ_INT(1);
         slot->allowWhileActive = ECL_READ_INT(2);
-        slot->payload.int0 = ECL_READ_INT(3);
-        slot->payload.int1 = ECL_READ_INT(4);
-        slot->payload.float0 =
+        slot->payload.firstIntegerOperand = ECL_READ_INT(3);
+        slot->payload.secondIntegerOperand = ECL_READ_INT(4);
+        slot->payload.firstFloatOperand =
             (instruction->operandFlags & (1U << 5))
                 ? TH095_ECL_RESOLVE_FLOAT(enemy, instruction->operands[5])
                 : instruction->operands[5].asFloat;
-        slot->payload.float1 =
+        slot->payload.secondFloatOperand =
             (instruction->operandFlags & (1U << 6))
                 ? TH095_ECL_RESOLVE_FLOAT(enemy, instruction->operands[6])
                 : instruction->operands[6].asFloat;

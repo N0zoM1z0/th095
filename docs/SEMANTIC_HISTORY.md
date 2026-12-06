@@ -24097,3 +24097,23 @@ their mapped bytes. Clang Win32 rebuilt the same ten sources. Retail,
 both normal links and Clang passed 44 activation/gating cases and 72
 combined countdown steps with signed durations and dirty neighboring
 slots. Evidence: `.analysis/bullet-transform-slots/`.
+
+### SEM-682 — Separate projectile program operands from live transform slots
+
+ECL opcode 101 writes the two float operands and two integer operands into
+one `0x18` record, then the prepared-spawn path copies the 18-record program
+from the descriptor to the live bullet. Both arrays and the interpreter's
+upper bound now use the same capacity name. The ECL writer still uses
+positional operands; the interpreter reads command-specific aliases.
+Set-sprite selects a bullet type's script base and adds the signed script
+offset. Jump replaces the record cursor with the first integer operand.
+The child-pattern continuation contributes the angle and angle step from its
+own two float operands, without interpreting the continuation's kind.
+The target adds no lower-bound check or child-continuation bounds check.
+
+All 220 strict units in the 22-source header closure passed (137,429 bytes,
+3,836 relocations). The 533 private labels retain their recorded destinations.
+Both normal links preserved their mapped bytes; Clang Win32 rebuilt the
+same 22 sources. Retail, both normal links and Clang agreed on 41 opcode-101
+and child-record cases, 36 sprite/capacity cases, and five jump targets.
+Evidence: `.analysis/bullet-transform-program/`.

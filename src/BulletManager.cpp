@@ -381,7 +381,7 @@ void PhotoBullet::AdvanceTransformProgram()
     PhotoBulletTransformRecord *record;
 
 nextRecord:
-    if (this->transformIndex >= 18)
+    if (this->transformIndex >= PHOTO_BULLET_TRANSFORM_PROGRAM_CAPACITY)
         return;
 
     record = &this->transforms[this->transformIndex];
@@ -412,7 +412,8 @@ nextRecord:
                 ? record->payload.accelerationAngle
                 : this->angle;
         this->transformStates[PHOTO_BULLET_SLOT_VECTOR_ACCELERATION].timer = 0;
-        this->transformStates[PHOTO_BULLET_SLOT_VECTOR_ACCELERATION].durationFrames = record->payload.durationFrames;
+        this->transformStates[PHOTO_BULLET_SLOT_VECTOR_ACCELERATION].durationFrames =
+            record->payload.durationFrames;
         this->transformStates[PHOTO_BULLET_SLOT_VECTOR_ACCELERATION].vector.FromAngleMagnitude(
             this->transformStates[PHOTO_BULLET_SLOT_VECTOR_ACCELERATION].accelerationAngle,
             this->transformStates[PHOTO_BULLET_SLOT_VECTOR_ACCELERATION].accelerationMagnitude);
@@ -423,10 +424,13 @@ nextRecord:
 
     case PHOTO_BULLET_TRANSFORM_ACCELERATE_POLAR:
         this->activeTransformFlags |= PHOTO_BULLET_TRANSFORM_ACCELERATE_POLAR;
-        this->transformStates[PHOTO_BULLET_SLOT_POLAR_ACCELERATION].speedDelta = record->payload.speedDelta;
-        this->transformStates[PHOTO_BULLET_SLOT_POLAR_ACCELERATION].angleDelta = record->payload.angleDelta;
+        this->transformStates[PHOTO_BULLET_SLOT_POLAR_ACCELERATION].speedDelta =
+            record->payload.speedDelta;
+        this->transformStates[PHOTO_BULLET_SLOT_POLAR_ACCELERATION].angleDelta =
+            record->payload.angleDelta;
         this->transformStates[PHOTO_BULLET_SLOT_POLAR_ACCELERATION].timer = 0;
-        this->transformStates[PHOTO_BULLET_SLOT_POLAR_ACCELERATION].durationFrames = record->payload.durationFrames;
+        this->transformStates[PHOTO_BULLET_SLOT_POLAR_ACCELERATION].durationFrames =
+            record->payload.durationFrames;
         if (this->transformIndex != 0 && this->transformSound >= 0)
             g_SoundPlayer.PlaySoundByIdx(
                 static_cast<SoundIdx>(this->transformSound), 0);
@@ -454,10 +458,12 @@ nextRecord:
     case PHOTO_BULLET_TRANSFORM_BOUNCE_EXCEPT_BOTTOM:
         this->activeTransformFlags |= record->kind;
         if (record->payload.bounceSpeed >= 0.0f)
-            this->transformStates[PHOTO_BULLET_SLOT_BOUNDARY_BOUNCE].bounceSpeed = record->payload.bounceSpeed;
+            this->transformStates[PHOTO_BULLET_SLOT_BOUNDARY_BOUNCE].bounceSpeed =
+                record->payload.bounceSpeed;
         else
             this->transformStates[PHOTO_BULLET_SLOT_BOUNDARY_BOUNCE].bounceSpeed = this->speed;
-        this->transformStates[PHOTO_BULLET_SLOT_BOUNDARY_BOUNCE].bounceLimit = record->payload.bounceLimit;
+        this->transformStates[PHOTO_BULLET_SLOT_BOUNDARY_BOUNCE].bounceLimit =
+            record->payload.bounceLimit;
         this->transformStates[PHOTO_BULLET_SLOT_BOUNDARY_BOUNCE].bouncesCompleted = 0;
         break;
 
@@ -484,8 +490,8 @@ nextRecord:
     case PHOTO_BULLET_TRANSFORM_SET_SPRITE:
         g_PhotoBulletManager->bulletAnm->InitializeVm(
             &this->vm,
-            g_PhotoBulletScriptBases[record->payload.int0] +
-                record->payload.int1);
+            g_PhotoBulletScriptBases[record->payload.spriteBulletType] +
+                record->payload.spriteScriptOffset);
         ++this->transformIndex;
         goto nextRecord;
 
@@ -526,8 +532,8 @@ nextRecord:
             ++this->transformIndex;
             pattern.count2 = static_cast<i16>(record->payload.childCount2);
             pattern.transformFlags = record->payload.childTransformFlags;
-            pattern.angle = record->payload.float0;
-            pattern.angleStep = record->payload.float1;
+            pattern.angle = record->payload.childAngle;
+            pattern.angleStep = record->payload.childAngleStep;
             memcpy(pattern.transforms, this->transforms,
                    sizeof(pattern.transforms));
             g_PhotoBulletManager->SpawnBulletPattern(&pattern);
@@ -547,7 +553,7 @@ nextRecord:
         goto nextRecord;
 
     case PHOTO_BULLET_TRANSFORM_JUMP:
-        this->transformIndex = record->payload.int0;
+        this->transformIndex = record->payload.jumpTargetIndex;
         goto nextRecord;
 
     default:
@@ -635,7 +641,8 @@ void PhotoBullet::UpdateDeceleration()
     if (this->transformStates[PHOTO_BULLET_SLOT_DECELERATION].timer <= 16)
     {
         magnitude =
-            5.0f - (5.0f * (f32)this->transformStates[PHOTO_BULLET_SLOT_DECELERATION].timer) / 16.0f;
+            5.0f - (5.0f * (f32)this->transformStates[PHOTO_BULLET_SLOT_DECELERATION].timer) /
+            16.0f;
         this->velocity.FromAngleMagnitude(
             this->angle, magnitude + this->speed);
     }
@@ -651,7 +658,8 @@ void PhotoBullet::UpdateDeceleration()
 #pragma var_order(delta, this)
 void PhotoBullet::UpdateVectorAcceleration()
 {
-    if (this->transformStates[PHOTO_BULLET_SLOT_VECTOR_ACCELERATION].timer >= this->transformStates[PHOTO_BULLET_SLOT_VECTOR_ACCELERATION].durationFrames)
+    if (this->transformStates[PHOTO_BULLET_SLOT_VECTOR_ACCELERATION].timer >=
+        this->transformStates[PHOTO_BULLET_SLOT_VECTOR_ACCELERATION].durationFrames)
     {
         this->activeTransformFlags &=
             ~PHOTO_BULLET_TRANSFORM_ACCELERATE_VECTOR;
@@ -659,8 +667,10 @@ void PhotoBullet::UpdateVectorAcceleration()
     else
     {
         this->speed +=
-            g_AnmGameSpeed * this->transformStates[PHOTO_BULLET_SLOT_VECTOR_ACCELERATION].accelerationMagnitude;
-        this->velocity += this->transformStates[PHOTO_BULLET_SLOT_VECTOR_ACCELERATION].vector * g_AnmGameSpeed;
+            g_AnmGameSpeed *
+                this->transformStates[PHOTO_BULLET_SLOT_VECTOR_ACCELERATION].accelerationMagnitude;
+        this->velocity +=
+            this->transformStates[PHOTO_BULLET_SLOT_VECTOR_ACCELERATION].vector * g_AnmGameSpeed;
 
         if (fabsf(this->velocity.x) > 0.0001f ||
             fabsf(this->velocity.y) > 0.0001f)
@@ -676,7 +686,8 @@ void PhotoBullet::UpdateVectorAcceleration()
 // FUNCTION: TH095 0x00406F90; TH08 0x00432390 is the adjacent source oracle.
 void PhotoBullet::UpdatePolarAcceleration()
 {
-    if (this->transformStates[PHOTO_BULLET_SLOT_POLAR_ACCELERATION].timer >= this->transformStates[PHOTO_BULLET_SLOT_POLAR_ACCELERATION].durationFrames)
+    if (this->transformStates[PHOTO_BULLET_SLOT_POLAR_ACCELERATION].timer >=
+        this->transformStates[PHOTO_BULLET_SLOT_POLAR_ACCELERATION].durationFrames)
     {
         this->activeTransformFlags &=
             ~PHOTO_BULLET_TRANSFORM_ACCELERATE_POLAR;
@@ -684,8 +695,10 @@ void PhotoBullet::UpdatePolarAcceleration()
     else
     {
         this->angle = AddNormalizeAngle(
-            this->angle, g_AnmGameSpeed * this->transformStates[PHOTO_BULLET_SLOT_POLAR_ACCELERATION].angleDelta);
-        this->speed += g_AnmGameSpeed * this->transformStates[PHOTO_BULLET_SLOT_POLAR_ACCELERATION].speedDelta;
+            this->angle, g_AnmGameSpeed *
+                this->transformStates[PHOTO_BULLET_SLOT_POLAR_ACCELERATION].angleDelta);
+        this->speed +=
+            g_AnmGameSpeed * this->transformStates[PHOTO_BULLET_SLOT_POLAR_ACCELERATION].speedDelta;
         this->velocity.FromAngleMagnitude(this->angle, this->speed);
     }
 
@@ -711,8 +724,11 @@ void PhotoBullet::UpdateRelativeDirectionChange()
             this->activeTransformFlags &=
                 ~PHOTO_BULLET_TRANSFORM_CHANGE_DIRECTION_RELATIVE;
         }
-        this->angle += this->transformStates[PHOTO_BULLET_SLOT_DIRECTION_CHANGE].directionChangeAngle;
-        memcpy(&this->speed, &this->transformStates[PHOTO_BULLET_SLOT_DIRECTION_CHANGE].directionChangeSpeed, sizeof(this->speed));
+        this->angle +=
+            this->transformStates[PHOTO_BULLET_SLOT_DIRECTION_CHANGE].directionChangeAngle;
+        memcpy(&this->speed,
+               &this->transformStates[PHOTO_BULLET_SLOT_DIRECTION_CHANGE].directionChangeSpeed,
+               sizeof(this->speed));
         magnitude = this->speed;
         this->transformStates[PHOTO_BULLET_SLOT_DIRECTION_CHANGE].timer = 0;
     }
@@ -747,8 +763,12 @@ void PhotoBullet::UpdateAbsoluteDirectionChange()
             this->activeTransformFlags &=
                 ~PHOTO_BULLET_TRANSFORM_CHANGE_DIRECTION_ABSOLUTE;
         }
-        memcpy(&this->angle, &this->transformStates[PHOTO_BULLET_SLOT_DIRECTION_CHANGE].directionChangeAngle, sizeof(this->angle));
-        memcpy(&this->speed, &this->transformStates[PHOTO_BULLET_SLOT_DIRECTION_CHANGE].directionChangeSpeed, sizeof(this->speed));
+        memcpy(&this->angle,
+               &this->transformStates[PHOTO_BULLET_SLOT_DIRECTION_CHANGE].directionChangeAngle,
+               sizeof(this->angle));
+        memcpy(&this->speed,
+               &this->transformStates[PHOTO_BULLET_SLOT_DIRECTION_CHANGE].directionChangeSpeed,
+               sizeof(this->speed));
         magnitude = this->speed;
         this->transformStates[PHOTO_BULLET_SLOT_DIRECTION_CHANGE].timer = 0;
     }
@@ -786,7 +806,9 @@ void PhotoBullet::UpdateAimedDirectionChange()
         this->angle = AddNormalizeAngle(
             g_PhotoPlayer->AngleFromPoint(&this->position),
             this->transformStates[PHOTO_BULLET_SLOT_DIRECTION_CHANGE].directionChangeAngle);
-        memcpy(&this->speed, &this->transformStates[PHOTO_BULLET_SLOT_DIRECTION_CHANGE].directionChangeSpeed, sizeof(this->speed));
+        memcpy(&this->speed,
+               &this->transformStates[PHOTO_BULLET_SLOT_DIRECTION_CHANGE].directionChangeSpeed,
+               sizeof(this->speed));
         magnitude = this->speed;
         this->transformStates[PHOTO_BULLET_SLOT_DIRECTION_CHANGE].timer = 0;
     }
@@ -835,7 +857,8 @@ void PhotoBullet::UpdateBoundaryBounce()
             this->angle = -this->angle;
         }
 
-        memcpy(&publication.bounceSpeedBits, &this->transformStates[PHOTO_BULLET_SLOT_BOUNDARY_BOUNCE].bounceSpeed,
+        memcpy(&publication.bounceSpeedBits,
+               &this->transformStates[PHOTO_BULLET_SLOT_BOUNDARY_BOUNCE].bounceSpeed,
                sizeof(publication.bounceSpeedBits));
         publication.magnitudeBits = publication.bounceSpeedBits;
         this->velocity.FromAngleMagnitude(this->angle, publication.magnitude);
