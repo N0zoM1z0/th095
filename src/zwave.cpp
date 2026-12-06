@@ -18,6 +18,10 @@ namespace th095
 // ZUN extensions to the Microsoft DSUtil sound wrapper. The TH08 source is
 // the source-shape oracle; every TH095 address and layout remains target-local.
 
+static const i32 PCM_8BIT_SILENCE = 0x80;
+static const i32 PCM_ZERO_SILENCE = 0;
+static const HRESULT BGM_REFILL_SKIPPED = CO_E_FIRST;
+
 // VC7.1 folds this constructor with PbgArchiveEntry's at retail 0x00452E50.
 // The PbgArchiveEntry unit owns the shared target body.
 CSoundManager::CSoundManager()
@@ -437,7 +441,7 @@ HRESULT CSound::FillBufferWithSound(
         FillMemory(
             (BYTE *)lockedBuffer,
             lockedSize,
-            (BYTE)(m_pWaveFile->m_pzwf->format.wBitsPerSample == 8 ? 128 : 0));
+            (BYTE)(m_pWaveFile->m_pzwf->format.wBitsPerSample == 8 ? PCM_8BIT_SILENCE : PCM_ZERO_SILENCE));
     }
     else if (waveBytesRead < lockedSize)
     {
@@ -463,7 +467,7 @@ HRESULT CSound::FillBufferWithSound(
                 (BYTE *)lockedBuffer + waveBytesRead,
                 lockedSize - waveBytesRead,
                 (BYTE)(
-                    m_pWaveFile->m_pzwf->format.wBitsPerSample == 8 ? 128 : 0));
+                    m_pWaveFile->m_pzwf->format.wBitsPerSample == 8 ? PCM_8BIT_SILENCE : PCM_ZERO_SILENCE));
         }
     }
 
@@ -765,13 +769,15 @@ HRESULT CStreamingSound::HandleWaveStreamNotification(BOOL looped)
         return CO_E_NOTINITIALIZED;
 
     m_apDSBuffer[0]->GetCurrentPosition(&playCursor, &writeCursor);
+    // The subtraction is unsigned. The target's second arm cannot reject a
+    // write at the end of the ring when the DirectSound cursor wraps to zero.
     if ((m_dwNextWriteOffset >= writeCursor - m_dwNotifySize &&
          m_dwNextWriteOffset < writeCursor) ||
         (writeCursor - m_dwNotifySize < 0 &&
          m_dwNextWriteOffset >= m_dwDSBufferSize - m_dwNotifySize))
     {
         utils::DebugPrint("Stream Skip\n");
-        return CO_E_FIRST;
+        return BGM_REFILL_SKIPPED;
     }
 
     if (FAILED(hr = RestoreBuffer(m_apDSBuffer[0], &restored)))
@@ -824,7 +830,7 @@ HRESULT CStreamingSound::HandleWaveStreamNotification(BOOL looped)
         FillMemory(
             lockedBuffer,
             lockedSize,
-            (BYTE)(m_pWaveFile->m_pzwf->format.wBitsPerSample == 8 ? 128 : 0));
+            (BYTE)(m_pWaveFile->m_pzwf->format.wBitsPerSample == 8 ? PCM_8BIT_SILENCE : PCM_ZERO_SILENCE));
         bytesWritten = lockedSize;
     }
 
@@ -835,7 +841,7 @@ HRESULT CStreamingSound::HandleWaveStreamNotification(BOOL looped)
             FillMemory(
                 (BYTE *)lockedBuffer + bytesWritten,
                 lockedSize - bytesWritten,
-                (BYTE)(m_pWaveFile->m_pzwf->format.wBitsPerSample == 8 ? 128 : 0));
+                (BYTE)(m_pWaveFile->m_pzwf->format.wBitsPerSample == 8 ? PCM_8BIT_SILENCE : PCM_ZERO_SILENCE));
             m_bFillNextNotificationWithSilence = TRUE;
         }
         else

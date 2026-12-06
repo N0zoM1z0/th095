@@ -1,10 +1,10 @@
 # TH095 reconstruction handoff
 
 Continue on `semantic-readable`. The latest accepted source batch is
-[SEM-676](SEMANTIC_HISTORY.md#sem-676--share-the-bgm-notification-ring-geometry).
-Disk and memory BGM startup and buffer recreation now share the
-notification segment count, independent of PCM bit depth. The affected
-exact units, both normal links and four-image parameter fixtures passed.
+[SEM-677](SEMANTIC_HISTORY.md#sem-677--name-bgm-refill-skip-and-pcm-silence).
+BGM refill now names the retail skip result and PCM silence without
+changing the unsigned cursor test. The affected exact units, both normal
+links and four-image disk/memory refill fixtures passed.
 
 Use only Japanese TH095 v1.02a at `resources/th095.exe`, pinned by
 `config/target.toml`, and [Factory's runtime](SHARED_TOOLS.md) with VC7.1

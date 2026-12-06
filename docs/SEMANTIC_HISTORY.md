@@ -23957,3 +23957,31 @@ failure, plus three DirectSound recreation cases checking all 16 offsets
 and the shared event on one or two buffers. The private i386 relink was
 byte-identical to the previous BGM probe. Evidence:
 `.analysis/bgm-stream-ring/`.
+
+### SEM-677 — Name BGM refill skip and PCM silence
+
+`HandleWaveStreamNotification @ 0x004544C0` skips before locking when
+its next write offset lies in `[writeCursor - segmentBytes, writeCursor)`.
+The subtraction and comparison are unsigned in retail. The following
+wraparound arm is unreachable: a cursor smaller than the segment size
+does not exclude a write at the end of the ring. The skip returns the
+same numerical HRESULT as `CO_E_NOTINITIALIZED`, but the callers do not
+turn it into a device reset; the worker clears its lock flag and waits
+again. The source now names the skip at its point of use without changing
+that return or the cursor test.
+
+A short looping read retries from the intro offset, even multiple times
+within one refill. Nonlooping reads fill the remainder with silence and
+latch silence for subsequent notifications. Both paths use `0x80` for
+8-bit PCM and `0x00` otherwise, also shared with the initial buffer fill.
+The names retain the original `int` conditional operands: `BYTE`
+constants made the pinned emitter two bytes shorter.
+
+The 22 affected authored units match (5,942 bytes, 92 relocations, no
+label changes). The inherited `CSound::FillBufferWithSound` body retains
+all 484 bytes and five relocations in both profiles without adding authored
+credit. Both normal PE layouts and the private i386 ELF are unchanged;
+Clang Win32 rebuilt one TU. Retail, both normal layouts and Clang passed
+19 cases each: missing buffers, cursor boundaries, real disk and memory
+read/reset paths, repeated short loop refills, PCM silence, stop and
+wraparound bookkeeping. Evidence: `.analysis/bgm-refill/`.
