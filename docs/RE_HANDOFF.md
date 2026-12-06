@@ -68,7 +68,10 @@ consumers. Get live coverage from
   reproduced the goal and center delta from a one-ULP enemy X change.
   The earlier divergence is the timed displacement published by ECL 67
   at input index 1,563. The ANM result-slot and screenshot CRT overlays
-  remain private; a supported native backend is still open.
+  remain private; a supported native backend is still open. With the
+  saved no-vsync option clear, the [windowed native startup probe](SEMANTIC_HISTORY.md#native-refresh-retry-before-the-sound-loader-starts)
+  now reaches the title after calibration and device restart by handling
+  the unlaunched sound worker's null wait in the private backend.
 
 ## Retained local inputs
 

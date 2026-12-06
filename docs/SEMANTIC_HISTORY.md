@@ -23840,3 +23840,23 @@ fixture passed nine vectors each on retail, both VC7.1 layouts and Clang:
 frame and sample caps, the 65 FPS boundary, saved versus runtime flags,
 and recovery from failed Presents. The native relink was byte-identical.
 Evidence: `.analysis/startup-refresh-calibration/`.
+
+### Native refresh retry before the sound loader starts
+
+With the saved no-vsync bit clear, the private windowed i386 game set its
+runtime no-vsync flag and then faulted during teardown. The stopped PC was
+in the borrowed `WaitForSingleObject`, reading from a null handle. Its
+caller was the second wait in `SoundPlayer::JoinThread`: `Initialize`
+had started the sound initialization thread, but the calibration retry
+occurred before `StartSoundLoadThread` created the data-loader handle.
+
+The i386 Wine API probe returned `WAIT_FAILED` and error 6 for
+`WaitForSingleObject(NULL, 100)`; `CloseHandle(NULL)` returned false with
+the same error. TH095 only tests for `WAIT_TIMEOUT` in this join loop.
+A private native wrapper returned `WAIT_FAILED` for null and forwarded
+non-null handles. The same saved configuration then sampled, restarted
+the device with the runtime flag set, and reached the title. The saved
+option stayed clear. Under Xvfb at the 20% CPU cap, the flag changed at
+40.7 seconds, and the title was usable by 47.1 seconds (81,698,816-byte
+container peak). No Win32 code or accepted native baseline changed.
+Evidence: `.analysis/startup-refresh-calibration/{native-fault,native-join,null-wait-win32,live-null-wait}.*`.
