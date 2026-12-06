@@ -3,6 +3,7 @@
 #include "AnmResourceSlot.hpp"
 #include "PhotoAnmScript.hpp"
 #include "PhotoBulletAnmScript.hpp"
+#include "PhotoPlayerAnmScript.hpp"
 #include "PhotoGamePlayer.hpp"
 #include "PhotoAnmComparisonEmission.hpp"
 #include "Global.hpp"
@@ -144,7 +145,7 @@ ZunResult PhotoPlayer::Initialize()
     }
 
     this->camera.Initialize();
-    this->effectAnm->InitializeVm(&this->effectVm, 0);
+    this->effectAnm->InitializeVm(&this->effectVm, PHOTO_PLAYER_SCRIPT_IDLE);
     this->playerPosition.x = 0.0f;
     this->playerPosition.y = 400.0f;
     PhotoGameSetStateTimerPhase(&this->stateTimer);
@@ -521,13 +522,13 @@ i32 PhotoPlayer::UpdateMainState()
     this->effectAnm->SetAndExecuteScriptIdx(&this->effectVm, (idx))
 
     if (horizontalSpeed < 0.0f && this->currentHorizontalSpeed >= 0.0f)
-        SET_PHOTO_PLAYER_SCRIPT(1);
+        SET_PHOTO_PLAYER_SCRIPT(PHOTO_PLAYER_SCRIPT_MOVE_LEFT);
     else if (horizontalSpeed == 0.0f && this->currentHorizontalSpeed < 0.0f)
-        SET_PHOTO_PLAYER_SCRIPT(2);
+        SET_PHOTO_PLAYER_SCRIPT(PHOTO_PLAYER_SCRIPT_RETURN_FROM_LEFT);
     if (horizontalSpeed > 0.0f && this->currentHorizontalSpeed <= 0.0f)
-        SET_PHOTO_PLAYER_SCRIPT(3);
+        SET_PHOTO_PLAYER_SCRIPT(PHOTO_PLAYER_SCRIPT_MOVE_RIGHT);
     else if (horizontalSpeed == 0.0f && this->currentHorizontalSpeed > 0.0f)
-        SET_PHOTO_PLAYER_SCRIPT(4);
+        SET_PHOTO_PLAYER_SCRIPT(PHOTO_PLAYER_SCRIPT_RETURN_FROM_RIGHT);
 
 #undef SET_PHOTO_PLAYER_SCRIPT
 

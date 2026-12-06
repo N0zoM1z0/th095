@@ -25076,3 +25076,20 @@ extent. Retail, both VC7.1 links, Clang and both native i386 builds pass
 own property ID and DIPH_BYID value. The shared x86-64 UBSan fixture passes
 694 cases, and the real SDK compiles with VC7.1 x86 and MinGW x86/x64.
 Evidence: `.analysis/axis-callback-shared/`.
+
+### SEM-721 — Name the player movement and camera-aim scripts
+
+Slot 7's `player.anm` uses scripts 0–4 for idle, left movement, left-to-idle,
+right movement and right-to-idle. `PhotoPlayer::UpdateMainState @ 0x0042F190`
+chooses them from the old and new horizontal speeds after movement scaling.
+In `UpdatePhotoCamera @ 0x00430AB0`, aiming starts script 5, then chooses
+one of the eight camera-facing sprites 24–31. Sector 0 points along
+positive X. After a capture, neutral or vertical movement restores the
+idle script; diagonal and horizontal movement keep the current pose.
+No fixed publisher was established for scripts 6–9.
+
+All 33 affected units match (22,260 bytes and 689 relocations). Retail,
+both VC7.1 link orders and Clang agree on idle initialization, 72 movement
+transitions, 16 aim angles, nine post-capture poses and the six shipped
+scripts used by these clients. Mapped sections and the native ELF are
+unchanged. Evidence: `.analysis/player-anm-scripts/`.

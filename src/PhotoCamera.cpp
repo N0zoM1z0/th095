@@ -3,6 +3,7 @@
 #include "PhotoGamePlayer.hpp"
 #include "PhotoAnmScript.hpp"
 #include "PhotoBulletAnmScript.hpp"
+#include "PhotoPlayerAnmScript.hpp"
 #include "PhotoAnmComparisonEmission.hpp"
 #if defined(_WIN32) && defined(_M_IX86)
 #include "PhotoCameraBulletEmission.inl"
@@ -1221,10 +1222,10 @@ cameraActive:
             i32 angleSector = (i32)(targetAngle / 0.7853982f);
             g_PhotoPlayer->effectAnm->SetAndExecuteScriptIdx(
                 &g_PhotoPlayer->effectVm,
-                5);
+                PHOTO_PLAYER_SCRIPT_AIM_CAMERA);
             g_PhotoPlayer->effectAnm->SetSprite(
                 &g_PhotoPlayer->effectVm,
-                angleSector + 0x18);
+                angleSector + PHOTO_PLAYER_SPRITE_AIM_POSITIVE_X);
 
             if (camera->CountPhotoTargets(NULL, NULL) != 0)
             {
@@ -1297,7 +1298,7 @@ cameraActive:
             {
                 g_PhotoPlayer->effectAnm->InitializeVm(
                     &g_PhotoPlayer->effectVm,
-                    0);
+                    PHOTO_PLAYER_SCRIPT_IDLE);
             }
             if (camera->scoringTargetPhotographed != 0)
             {

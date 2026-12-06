@@ -23,8 +23,8 @@ Recent submenu animation findings begin at [SEM-699](SEMANTIC_HISTORY.md#sem-699
   for the equivalent command. Replay affected exact units and transitive
   consumers; do not start with a full cold replay.
 - The current VC7.1 normal PE/map pairs are in
-  `build/position-independence/axis-callback-shared/{regular,reordered}/`.
-  `.analysis/axis-callback-shared/check.py` uses the local object layers;
+  `build/position-independence/player-anm-scripts/{regular,reordered}/`.
+  `.analysis/player-anm-scripts/check.py` uses the local object layers;
   a bare `build-whole.py --link-only` does not assemble them. If caches are unavailable,
   build a fresh normal object set under the caps. The Clang PE/map is
   under `build/modern-win32/`. The [native preview](../platform/linux-i386/README.md)
