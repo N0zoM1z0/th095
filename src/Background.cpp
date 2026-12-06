@@ -12,6 +12,7 @@
 #include "RuntimeAbi.hpp"
 #include "SceneData.hpp"
 #include "SupervisorViewportConfiguration.hpp"
+#include "ZunBool.hpp"
 
 namespace th095
 {
@@ -118,7 +119,7 @@ struct BackgroundStageObject
     Float3 size;
     BackgroundStageObjectInstruction firstInstruction;
 
-    i32 IsVisible(const Float3 *instancePosition, f32 cullingDistanceSq);
+    ZunBool IsCulled(const Float3 *instancePosition, f32 cullingDistanceSq);
 };
 
 struct BackgroundStageObjectInstance
@@ -596,7 +597,7 @@ i32 Background::RenderObjects(i32 mode)
                     goto nextInstance;
 
                 Float3 instancePosition(instance->position.x, instance->position.y, instance->position.z);
-                if (stageObject->IsVisible(&instancePosition, this->cullingDistanceSq) != 0)
+                if (stageObject->IsCulled(&instancePosition, this->cullingDistanceSq) != 0)
                     goto nextInstance;
 
                 stageObject->flags |= BACKGROUND_OBJECT_PASSED_DRAW_CULL;
@@ -657,7 +658,7 @@ i32 Background::RenderObjects(i32 mode)
 #define cullCameraPosition preloadBufferLocal03
 #define cullObjectDistance averagedPanLocal12
 #define cullRadius iLocal11
-i32 BackgroundStageObject::IsVisible(
+ZunBool BackgroundStageObject::IsCulled(
     const Float3 *instancePosition, f32 cullingDistanceSq)
 {
     Float3 cullHalfSize = this->size / 2.0f;

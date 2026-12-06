@@ -5,6 +5,9 @@ Continue on `gpt-6.2-sol/semantic-th08`. The latest batches close
 [FrontInf's timer slots](SEMANTIC_HISTORY.md#sem-731--name-the-six-embedded-timer-vm-slots),
 the [laser sample grid](SEMANTIC_HISTORY.md#sem-732--name-the-shared-laser-sample-grid),
 and the five [title-menu return substates](SEMANTIC_HISTORY.md#sem-733--use-the-destination-substate-on-return-to-title).
+[SEM-734](SEMANTIC_HISTORY.md#sem-734--bind-the-ordinary-loads-bit-8-write-to-the-task)
+uses the existing task flag without inventing a reader; [SEM-735](SEMANTIC_HISTORY.md#sem-735--name-the-background-objects-cull-result-by-its-polarity)
+corrects `IsCulled` to match the draw loop's skip condition.
 The affected strict comparisons, both normal Win32 links, Clang Win32,
 native i386 layout, and scoped runtime cases passed.
 The authored exact and COFF signature audits are done; the
@@ -23,8 +26,8 @@ The authored exact and COFF signature audits are done; the
   [Equivalent command](RE_WORKFLOW.md#host-resource-limits). Replay affected
   exact units and transitive consumers rather than cold-replaying by default.
 - The current normal VC7.1 PE/map pairs are in
-  `build/position-independence/front-end-return-substate/{regular,reordered}/`.
-  `.analysis/front-end-return-substate/normal-objects.txt` records the layered
+  `build/position-independence/background-cull-result/{regular,reordered}/`.
+  `.analysis/background-cull-result/normal-objects.txt` records the layered
   link inputs; `.analysis/semantic-spell-background/normal.py` rebuilds only
   the changed sources before relinking. A bare `build-whole.py --link-only` does
   not assemble those layers. If they are unavailable, bootstrap a fresh

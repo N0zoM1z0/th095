@@ -25366,3 +25366,21 @@ the text differences are confined to `Load`. The native layout still
 passes. Retail and the three Win32 builds agreed on 768 combinations
 of capture waits, load failures, restart modes, and initial bit state.
 Evidence: `.analysis/photo-task-load-bit/`.
+
+### SEM-735 — Name the Background object's cull result by its polarity
+
+`RenderObjects @ 0x00402F60` skips an instance when the predicate at
+`0x004031A0` returns one. Zero lets a matching-mode instance set its
+passed-cull bit even when it has no drawing instruction. The predicate
+is now `IsCulled`, with the existing 32-bit `ZunBool` return type. The
+eye uses the active viewport's position plus offset; the forward
+projection still uses the playfield element's vector. The squared
+radius and both forward bounds admit equality.
+
+All 20 Background units passed, including the renamed definition and
+its only caller. The symbol change renumbered 28 destination-checked
+private labels in `RunStageScript`. Both normal VC7.1 links and Clang
+Win32 retained mapped non-resource sections. Native i386 retained
+all 15 audited extents. Retail and all three Win32 builds agreed on
+13 predicate boundaries and 26 render-loop cases. Evidence:
+`.analysis/background-cull-result/`.
