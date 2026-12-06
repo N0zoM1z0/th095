@@ -24227,3 +24227,24 @@ advances/wraps and four complete RNG fills each. The retail and VC7.1
 codecs round-trip the same file byte-for-byte, and an x86-64 C++03
 UBSan probe verifies single-byte writes for all eleven groups.
 Evidence: `.analysis/score-profile-label-bytes/`.
+
+### SEM-688 — Keep each scheduled ECL subroutine as one word
+
+RunEcl opcode 115 stores the entire resolved operand in the second
+ten-word table at enemy `+0x2C7C`. It resolves the slot operand separately
+for the threshold and the call word, as before. When the camera reaches
+the threshold, `UpdateScheduledEclCalls` reads only the low half
+(`0x00416FA4`) and passes it as a signed subroutine ID. A negative ID
+leaves the main ECL context alone, but the due entry is still retired,
+its child blocks released, the spawn descriptor restored, and the shot
+interval cleared.
+
+The full-width store now targets one `i32` array; the due-call reader
+narrows at the call. There is no second union view. All 167 affected
+strict units passed (104,943 bytes, 2,994 relocations and 516
+destination-checked private labels). Both normal links preserved
+their mapped non-resource bytes. Retail and the two normal links agreed
+on 48 opcode-115 writes and 20 resolver cases. Clang Win32 rebuilt the
+same 19 sources; it and the two normal links matched retail in 72
+due/early/inactive dispatch cases, including high-half noise and negative
+low halves. Evidence: `.analysis/ecl-schedule-word/`.

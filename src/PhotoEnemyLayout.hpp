@@ -22,21 +22,11 @@ enum
     PHOTO_ENEMY_SCHEDULE_INACTIVE = -1,
 };
 
-// Opcode 115 writes the full word. Dispatch consumes its low signed half.
-union PhotoEnemyScheduledCall
-{
-    i32 rawValue;
-    struct
-    {
-        i16 subroutineId;
-        i16 unknown02;
-    };
-};
-
 struct PhotoEnemyEclSchedule
 {
     i32 photoIndices[PHOTO_ENEMY_SCHEDULE_SLOT_COUNT];
-    PhotoEnemyScheduledCall calls[PHOTO_ENEMY_SCHEDULE_SLOT_COUNT];
+    // Opcode 115 writes all 32 bits; dispatch takes the low signed half.
+    i32 subroutineWords[PHOTO_ENEMY_SCHEDULE_SLOT_COUNT];
 };
 
 // Opcode 116 stores both words before resetting the ECL timer. Opcode 128
@@ -190,8 +180,6 @@ struct PhotoEnemy
 typedef char PhotoEnemyTrailSampleLayout[
     (sizeof(PhotoEnemy::TrailSample) == 0x1c &&
      offsetof(PhotoEnemy::TrailSample, x) == 0) ? 1 : -1];
-typedef char PhotoEnemyScheduledCallSizeIs4[
-    (sizeof(PhotoEnemyScheduledCall) == 4) ? 1 : -1];
 typedef char PhotoEnemySizeIs4CC0[
     (sizeof(PhotoEnemy) == 0x4cc0) ? 1 : -1];
 typedef char PhotoEnemyVmAt8[
@@ -259,7 +247,7 @@ typedef char PhotoEnemyItemDropTypeAt2BD8[
     (offsetof(PhotoEnemy, itemDropType) == 0x2bd8) ? 1 : -1];
 typedef char PhotoEnemyEclScheduleAt2C54[
     (offsetof(PhotoEnemy, eclSchedule) == 0x2c54 &&
-     offsetof(PhotoEnemyEclSchedule, calls) == 0x28 &&
+     offsetof(PhotoEnemyEclSchedule, subroutineWords) == 0x28 &&
      sizeof(PhotoEnemyEclSchedule) == 0x50) ? 1 : -1];
 typedef char PhotoEnemyUnknownAt2C50[
     (offsetof(PhotoEnemy, unknown2c50) == 0x2c50) ? 1 : -1];

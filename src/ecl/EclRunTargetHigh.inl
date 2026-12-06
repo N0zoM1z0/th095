@@ -159,7 +159,7 @@ enter_registered_subroutine:
     case ECL_OPCODE_SCHEDULE_CALL_AT_PHOTO_INDEX:
         enemy->eclSchedule.photoIndices[ECL_READ_INT(0)] =
             ECL_READ_INT(1);
-        enemy->eclSchedule.calls[ECL_READ_INT(0)].rawValue =
+        enemy->eclSchedule.subroutineWords[ECL_READ_INT(0)] =
             ECL_READ_INT(2);
         break;
 

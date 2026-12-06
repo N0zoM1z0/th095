@@ -889,7 +889,7 @@ i32 PhotoEnemy::UpdateScheduledEclCalls()
         {
             g_PhotoEnemyManager->eclManager->InitializeContext(
                 &this->mainEclContext,
-                this->eclSchedule.calls[scheduleIndex].subroutineId);
+                static_cast<i16>(this->eclSchedule.subroutineWords[scheduleIndex]));
             this->eclSchedule.photoIndices[scheduleIndex] = PHOTO_ENEMY_SCHEDULE_INACTIVE;
 
             for (scheduledArgumentIndex = 0; scheduledArgumentIndex < 16; ++scheduledArgumentIndex)

@@ -11,6 +11,8 @@ keeps Background's rebased object table as 32-bit location words.
 removes the raw union view of the SC flag word.
 [SEM-687](SEMANTIC_HISTORY.md#sem-687--address-the-st-replay-label-cursors-as-bytes)
 keeps the ST label cursors and RNG fill in one aggregate.
+[SEM-688](SEMANTIC_HISTORY.md#sem-688--keep-each-scheduled-ecl-subroutine-as-one-word)
+narrows the scheduled call word only at dispatch.
 Affected exact units and mapped bytes in both normal links are preserved.
 
 ## Starting point
@@ -28,8 +30,8 @@ Affected exact units and mapped bytes in both normal links are preserved.
   for the equivalent command. Replay affected exact units and transitive
   consumers; do not start with a full cold replay.
 - The current VC7.1 normal PE/map pairs are in
-  `build/position-independence/score-profile-label-bytes/{regular,reordered}/`.
-  `.analysis/score-profile-label-bytes/check.py` assembles the local object layers;
+  `build/position-independence/ecl-schedule-word/{regular,reordered}/`.
+  `.analysis/ecl-schedule-word/check.py` assembles the local object layers;
   a bare `build-whole.py --link-only` does not. If caches are unavailable,
   build a fresh normal object set under the caps. The Clang PE/map is
   under `build/modern-win32/`; the prior private ELF is
@@ -40,10 +42,10 @@ Affected exact units and mapped bytes in both normal links are preserved.
 The [ECL 67 precision probe](SEMANTIC_HISTORY.md#the-live-ecl-67-precision-boundary)
 did not find a shared expression that preserves VC7.1 matching and removes
 Clang's early rounding. Keep production math and the comparator unchanged.
-Next, check the ECL scheduled-call words. Opcode 115 writes a full word,
-but the due-call path passes only its signed low half to
-`InitializeContext`. The two views are candidates for one word and
-an explicit narrowing conversion.
+Next, test direct ANM fields for sprite UV bounds, VM sprite size and
+glyph dimensions, and the manager's mix color. Their existing anonymous
+overlays are redundant; check the preview crop and text/render consumers
+as well as compiler extent.
 For future live PI checks,
 `.analysis/bullet-control-word/trace-boundary.py` samples after the calc chain
 when asynchronous sampling catches a partial update.

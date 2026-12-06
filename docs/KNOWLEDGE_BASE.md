@@ -781,13 +781,14 @@ clears the remembered target slot without erasing its cached index; opcode
 [SEM-540](SEMANTIC_HISTORY.md#sem-540--name-ecl-positioned-sound-slot-calls-and-photo-registration)
 records the target and normal executions.
 
-**ECL scheduled state (SEM-541).** Opcode 115 writes a full call word. At
-an enabled threshold the consumer retires the entry and initializes the main
-context with the signed low halfword, frees child contexts, restores the
-spawn-template shot descriptor, and clears its interval. Opcode 116 stores
-two still-unconsumed words and resets the ECL timer; 128 copies the capture
-ID to the second word and resets the same timer. See
-[SEM-541](SEMANTIC_HISTORY.md#sem-541--name-ecl-life-countdown-and-timed-state-commands).
+**ECL scheduled state.** Opcode 115 writes a full call word, and the
+consumer narrows it to a signed 16-bit ID. At a due threshold the consumer
+retires the entry, frees child contexts, restores the spawn-template shot
+descriptor and clears its interval, even when a negative ID leaves the main
+context unchanged. [SEM-688](SEMANTIC_HISTORY.md#sem-688--keep-each-scheduled-ecl-subroutine-as-one-word)
+checks the single-word representation. Opcode 116 stores two still-unconsumed
+words and resets the ECL timer; 128 copies the capture ID to the second word
+and resets the same timer.
 
 **ECL callbacks (SEM-542).** Opcode 118 calls an extension immediately,
 including with nonpositive enemy life. Opcode 119 retains the extension and

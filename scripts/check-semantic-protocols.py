@@ -3495,7 +3495,7 @@ def check_photo_enemy_owner() -> None:
     restored = [name for name in retired_run_views if name in run_surfaces]
     if restored:
         fail(f"RunEcl restored compact-enemy projections: {', '.join(restored)}")
-    if "->eclSchedule.calls[ECL_READ_INT(0)].rawValue =" not in run_surfaces:
+    if "->eclSchedule.subroutineWords[ECL_READ_INT(0)] =" not in run_surfaces:
         fail("ECL opcode 115 must store the complete scheduled call word")
     for marker in (
         "g_PhotoEnemyManager->photoTargets",
