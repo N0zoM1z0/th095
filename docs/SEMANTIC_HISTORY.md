@@ -25110,3 +25110,13 @@ and the before/after native ELF agree before and after the clear: sixteen
 timer initializations, the same 0x26AE30-byte final image and the same
 global publication. The allocation guards and neighboring global remain
 untouched. Evidence: `.analysis/enemy-timeline-shared/`.
+
+### Native scene 3-6 replay after sharing the timeline constructor
+
+The Linux i386 preview built at `03c724b` played `demo/demo0.rpy`
+and returned to the title. All ten sampled gameplay fields matched
+retail at all 2,712 replay indices, including the final 52,930 points
+and six photos. The stage clocks started at indices 29 and 30; after
+alignment they differed by at most one tick. This focused run used the
+same resource limits as the earlier three-demo rotation.
+Evidence: `.analysis/native-timeline-replay/`.

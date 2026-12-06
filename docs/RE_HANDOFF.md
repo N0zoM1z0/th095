@@ -70,8 +70,9 @@ when asynchronous sampling catches a partial update.
   [title WAV loop](SEMANTIC_HISTORY.md#native-title-music-through-the-loop-splice)
   also matches the source PCM through the splice. The
   [repository-built native preview](SEMANTIC_HISTORY.md#reproducible-native-linux-i386-preview)
-  also completed all three demos with matching gameplay samples. The two
-  native loose-replay windows used its private predecessor and matched
+  also completed all three demos with matching gameplay samples. The
+  [focused rerun after the timeline change](SEMANTIC_HISTORY.md#native-scene-3-6-replay-after-sharing-the-timeline-constructor)
+  matches scene 3-6 through its return to title. The two native loose-replay windows used its private predecessor and matched
   the sampled ECL 67 displacement and camera fields (clock phase apart).
   [Native Music Room](SEMANTIC_HISTORY.md#native-music-room-track-changes)
   switches tracks and restores title music with and without preload.

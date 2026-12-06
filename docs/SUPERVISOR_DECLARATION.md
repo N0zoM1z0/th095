@@ -108,7 +108,7 @@ The lifecycle partial parent and SupervisorViewportLifecycle are retired. The
 shared fieldless configuration construction policy remains necessary under the
 pinned compiler. SEM-523 retires the unused 0x364 declaration. The remaining
 work includes bounded emission projections and the native parent layout.
-SEM-553 shares the Main translation unit except for the DirectInput property
-callback's compiler-emission wrapper.
+Both builds now share all of Main, including the DirectInput axis callback
+([SEM-720](SEMANTIC_HISTORY.md#sem-720--share-the-directinput-axis-callback)).
 
 SEM-345 records primary-header convergence; SEM-346 records lifetime convergence.
