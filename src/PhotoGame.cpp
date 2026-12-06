@@ -236,7 +236,7 @@ ZunResult PhotoPlayer::LoadSht(char *path)
     {
         f32 focusedDiagonalFactor;
         f32 normalDiagonalFactor;
-        PhotoShtDescriptor *descriptor;
+        const u8 *descriptorCursor;
         i32 powerLevelIndex;
     } locals;
 
@@ -260,11 +260,12 @@ ZunResult PhotoPlayer::LoadSht(char *path)
     {
         this->shotFile->shotPowerLevels[locals.powerLevelIndex].descriptorLocation +=
             reinterpret_cast<u32>(this->shotFile);
-        locals.descriptor = reinterpret_cast<PhotoShtDescriptor *>(
+        locals.descriptorCursor = reinterpret_cast<const u8 *>(
             this->shotFile->shotPowerLevels[locals.powerLevelIndex].descriptorLocation);
-        while (locals.descriptor->fireInterval >= 0)
+        while (reinterpret_cast<const PhotoShtDescriptorPrefix *>(
+                   locals.descriptorCursor)->intervalOrTerminator >= 0)
         {
-            ++locals.descriptor;
+            locals.descriptorCursor += PHOTO_SHT_DESCRIPTOR_STRIDE;
         }
     }
     return ZUN_SUCCESS;

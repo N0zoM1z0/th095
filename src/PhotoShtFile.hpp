@@ -29,11 +29,14 @@ struct PhotoShtFile
     } shotPowerLevels[1]; // Variable-length tail, bounded by shotPowerLevelCount.
 };
 
-struct PhotoShtDescriptor
+// Only the leading word is read. A negative value ends the list and need
+// not be followed by the rest of a 0x38-byte record.
+struct PhotoShtDescriptorPrefix
 {
-    i16 fireInterval; // A negative value terminates the descriptor list.
-    u8 unknown002[0x38 - 2];
+    i16 intervalOrTerminator;
 };
+
+enum { PHOTO_SHT_DESCRIPTOR_STRIDE = 0x38 };
 
 typedef char PhotoShtNormalAxisSpeedAt14[
     (offsetof(PhotoShtFile, normalAxisSpeed) == 0x14) ? 1 : -1];
@@ -42,8 +45,8 @@ typedef char PhotoShtFocusedDiagonalSpeedAt20[
 typedef char PhotoShtPowerLevelsLayout[
     (offsetof(PhotoShtFile, shotPowerLevels) == 0x24 &&
      sizeof(PhotoShtFile::ShotPowerLevel) == 0x8) ? 1 : -1];
-typedef char PhotoShtDescriptorSizeIs38[
-    (sizeof(PhotoShtDescriptor) == 0x38) ? 1 : -1];
+typedef char PhotoShtDescriptorPrefixSizeIs2[
+    (sizeof(PhotoShtDescriptorPrefix) == 2) ? 1 : -1];
 
 } // namespace th095
 

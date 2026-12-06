@@ -23668,3 +23668,27 @@ thresholds, reflections, literal and resolved operands, and timed versus
 untimed publication. The incrementally relinked native i386 probe is
 byte-identical, so the earlier runtime traces still apply. Evidence:
 `.analysis/ecl-boundary-move/`.
+
+### SEM-668 — Separate the SHOT terminator from the descriptor stride
+
+The archive's 620-byte `player.sht` has lists starting at `0x34` and
+`0x188`. The `-1` stops at `0x184` and `0x268` are only four bytes long:
+the first ends where the next list begins, and the second ends at EOF.
+`PhotoPlayer::LoadSht @ 0x00430260` reads a signed word, branches on a
+negative value, and adds `0x38` only for a continuing record. It does not
+read the remaining two bytes of either terminator or consume the interval
+as a shot cadence. The second word of each eight-byte directory entry is
+`8` in the archive; the loader leaves it unchanged.
+
+`PhotoShtFile.hpp` now distinguishes the two-byte prefix read by the
+loader from the continuing-record stride. `PhotoGame.cpp` walks the list
+as bytes and reads just that prefix. The PlayerInf buffer ownership,
+32-bit in-place rebasing and diagonal-speed calculation are unchanged.
+The loader still trusts the directory and requires a negative marker.
+
+All 233 units from the 18-source closure match (142,440 bytes, 4,156
+relocations, 500 verified private label renames). Both normal links keep
+the same mapped non-resource sections, and Clang rebuilt those 18 TUs.
+Retail, both VC7.1 layouts and Clang each passed ten loads with the real
+file, guarded short markers, empty lists and open failure. The native
+relink is byte-identical. Evidence: `.analysis/player-sht-terminator/`.
