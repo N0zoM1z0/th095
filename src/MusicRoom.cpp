@@ -14,6 +14,20 @@
 namespace th095
 {
 
+// The track list uses title.anm; the descriptions use Supervisor::textAnm.
+enum MusicRoomAnmScript
+{
+    MUSIC_ROOM_ANM_SCRIPT_HEADING = 0x17,
+    MUSIC_ROOM_ANM_SCRIPT_TRACK_FIRST = 0x83,
+};
+
+enum MusicRoomAnmInterrupt
+{
+    MUSIC_ROOM_ANM_DISMISS = 1,
+    MUSIC_ROOM_ANM_SELECT_TRACK = 2,
+    MUSIC_ROOM_ANM_DESELECT_TRACK = 3,
+};
+
 static __forceinline i32 MusicRoomTimerAtLeast(ZunTimer *timer, i32 value)
 {
     return timer->current >= value;
@@ -102,11 +116,9 @@ i32 FrontEndController::UpdateMusicRoom()
         this->vmIds.SetInterrupt(TITLE_ANM_SCRIPT_MAIN_BACKGROUND_RIGHT, TITLE_ANM_BACKGROUND_FADE_OUT);
         MusicRoomCreateVmAt(this, TITLE_ANM_SCRIPT_SUBMENU_BACKGROUND_LEFT);
         MusicRoomCreateVmAt(this, TITLE_ANM_SCRIPT_SUBMENU_BACKGROUND_RIGHT);
-        MusicRoomCreateVmAt(this, 0x17);
+        MusicRoomCreateVmAt(this, MUSIC_ROOM_ANM_SCRIPT_HEADING);
 
-        // Target 0x004510E1 reads 0x004C4AAC, Supervisor::textAnm, for the
-        // writable text surface.  title.anm remains the owner of the music
-        // room's static scripts and its separate dynamic entry 13.
+        // The track names and descriptions write to separate textures.
         g_Supervisor.textAnm->textures[0].Clear();
         this->sceneAnm->textures[TITLE_ANM_TEXTURE_MENU_CONTENT].Clear();
 
@@ -162,7 +174,8 @@ i32 FrontEndController::UpdateMusicRoom()
 
         for (i32 trackVmIndex = 0; trackVmIndex < musicComment.trackCount; trackVmIndex++)
             this->musicVms.tracks[trackVmIndex] =
-                this->sceneAnm->CreateVm(trackVmIndex + 0x83, 7);
+                this->sceneAnm->CreateVm(
+                    trackVmIndex + static_cast<i32>(MUSIC_ROOM_ANM_SCRIPT_TRACK_FIRST), 7);
         for (i32 descriptionVmIndex = 0; descriptionVmIndex < 8; descriptionVmIndex++)
             this->musicVms.descriptions[descriptionVmIndex] =
                 g_Supervisor.textAnm->CreateVm(
@@ -186,7 +199,8 @@ i32 FrontEndController::UpdateMusicRoom()
                     SceneWriteText(g_AnmManager, trackVm, 0x00dfdfff, 0,
                                    this->musicTrackTitles[trackLine]);
                     trackVm->pendingInterrupt =
-                        (trackLine != this->groupCursor.GetCurrent()) + 2;
+                        (trackLine != this->groupCursor.GetCurrent()) +
+                        static_cast<i32>(MUSIC_ROOM_ANM_SELECT_TRACK);
                 }
             }
         }
@@ -230,7 +244,8 @@ i32 FrontEndController::UpdateMusicRoom()
             {
                 AnmVm *trackVm = this->musicVms.tracks[trackIndex].GetVm();
                 trackVm->pendingInterrupt =
-                    (trackIndex != this->groupCursor.GetCurrent()) + 2;
+                    (trackIndex != this->groupCursor.GetCurrent()) +
+                    static_cast<i32>(MUSIC_ROOM_ANM_SELECT_TRACK);
             }
         }
 
@@ -256,7 +271,7 @@ i32 FrontEndController::UpdateMusicRoom()
             this->musicCommentFile = NULL;
             this->groupCursor.Pop();
             for (i32 trackIndex = 0; trackIndex < this->musicTrackCount; trackIndex++)
-                this->musicVms.tracks[trackIndex].SetInterrupt(1);
+                this->musicVms.tracks[trackIndex].SetInterrupt(MUSIC_ROOM_ANM_DISMISS);
             for (i32 descriptionIndex = 0; descriptionIndex < 8; descriptionIndex++)
                 this->musicVms.descriptions[descriptionIndex].SetInterrupt(TEXT_ANM_MUSIC_DESCRIPTION_FADE_OUT);
             g_SoundPlayer.PlaySoundByIdx(SOUND_BACK, 0);
@@ -264,7 +279,7 @@ i32 FrontEndController::UpdateMusicRoom()
             this->vmIds.SetInterrupt(TITLE_ANM_SCRIPT_SUBMENU_BACKGROUND_RIGHT, TITLE_ANM_BACKGROUND_FADE_OUT);
             MusicRoomCreateVmAt(this, TITLE_ANM_SCRIPT_MAIN_BACKGROUND_LEFT);
             MusicRoomCreateVmAt(this, TITLE_ANM_SCRIPT_MAIN_BACKGROUND_RIGHT);
-            this->vmIds.SetInterrupt(0x17, 1);
+            this->vmIds.SetInterrupt(MUSIC_ROOM_ANM_SCRIPT_HEADING, MUSIC_ROOM_ANM_DISMISS);
             this->vmIds.SetInterrupt(TITLE_ANM_SCRIPT_JAPANESE_LOGO, TITLE_ANM_LOGO_RESTORE_MAIN_MENU);
             this->vmIds.SetInterrupt(TITLE_ANM_SCRIPT_ENGLISH_SUBTITLE, TITLE_ANM_LOGO_RESTORE_MAIN_MENU);
             this->versionBadgeVm.SetInterrupt(TITLE_VERSION_ANM_RESTORE_MAIN_MENU);

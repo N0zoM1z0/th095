@@ -24712,3 +24712,21 @@ completion before the CRT call returns, and forced failure, with both
 forced branches counted at launch. The camera's separate native
 return-slot adaptation is still needed. Evidence:
 `.analysis/screenshot-worker-native/`.
+
+### SEM-705 — Name the Music Room title scripts
+
+The Music Room heading is `title.anm` script 23. Scripts 131–143
+place track names in the writable title texture. The shipped
+`musiccmt.txt` provides six paths, titles and sets of eight comments,
+so it uses the first six track-name scripts. The eight description
+VMs still use `text.anm`. Neither the parser's count nor the handle
+storage capacity is replaced by the size of the track-script run.
+
+The title scripts use label 2 for selection, label 3 for dimming
+and label 1 for dismissal. The init, reveal, selection and exit
+paths in `UpdateMusicRoom @ 0x00450FC0` preserve their original order.
+All three associated units match (3,246 bytes and 76 relocations).
+Both normal links and Clang retain mapped non-resource bytes. The
+four images parse the shipped file and exercise all six track
+publications, selection, music dispatch and dismissal. Evidence:
+`.analysis/music-room-anm/`.

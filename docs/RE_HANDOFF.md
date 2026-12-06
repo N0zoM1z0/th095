@@ -15,6 +15,8 @@ identifies the Replay Browser's two dedicated title scripts.
 names the Help topics, page script and shared writable texture entry.
 [SEM-704](SEMANTIC_HISTORY.md#sem-704--bind-the-screenshot-worker-to-the-platform-crt)
 removes the private native Main screenshot overlay.
+[SEM-705](SEMANTIC_HISTORY.md#sem-705--name-the-music-room-title-scripts)
+names the Music Room track scripts and checks all six shipped tracks.
 
 ## Starting point
 
@@ -31,8 +33,8 @@ removes the private native Main screenshot overlay.
   for the equivalent command. Replay affected exact units and transitive
   consumers; do not start with a full cold replay.
 - The current VC7.1 normal PE/map pairs are in
-  `build/position-independence/screenshot-worker-native/{regular,reordered}/`.
-  `.analysis/screenshot-worker-native/verify.sh` uses the local object layers;
+  `build/position-independence/music-room-anm/{regular,reordered}/`.
+  `.analysis/music-room-anm/verify.sh` uses the local object layers;
   a bare `build-whole.py --link-only` does not assemble them. If caches are unavailable,
   build a fresh normal object set under the caps. The Clang PE/map is
   under `build/modern-win32/`; the most recent replayed private ELF is
