@@ -1,24 +1,11 @@
 # TH095 reconstruction handoff
 
-Continue on `semantic-th08`.
-[SEM-698](SEMANTIC_HISTORY.md#sem-698--share-the-retail-title-load-dispatch)
-retired the normal-only title load gate after cold, delayed-worker and
-replay checks. [SEM-699](SEMANTIC_HISTORY.md#sem-699--name-the-three-title-row-animation-families)
-names the three animation families for the six main-menu choices.
-[SEM-700](SEMANTIC_HISTORY.md#sem-700--identify-the-shared-title-art-and-backdrop-pairs)
-names the shared title art, grain, streak and backdrop pairs.
-[SEM-701](SEMANTIC_HISTORY.md#sem-701--name-the-options-animation-and-digit-domains)
-names the 24 Options scripts and distinguishes their decimal sprites
-and display-mode interrupts. [SEM-702](SEMANTIC_HISTORY.md#sem-702--name-the-replay-browser-heading-and-controls-hint)
-identifies the Replay Browser's two dedicated title scripts.
-[SEM-703](SEMANTIC_HISTORY.md#sem-703--name-the-help-topics-and-shared-writable-texture)
-names the Help topics, page script and shared writable texture entry.
-[SEM-704](SEMANTIC_HISTORY.md#sem-704--bind-the-screenshot-worker-to-the-platform-crt)
-removes the private native Main screenshot overlay.
-[SEM-705](SEMANTIC_HISTORY.md#sem-705--name-the-music-room-title-scripts)
-names the Music Room track scripts and checks all six shipped tracks.
-[SEM-706](SEMANTIC_HISTORY.md#sem-706--identify-the-best-shot-comment-animation)
-separates Scene Select's best-shot comment from its scene-detail text.
+Continue on `semantic-th08`. The current Scene Select batch identifies
+the [best-shot comment](SEMANTIC_HISTORY.md#sem-706--identify-the-best-shot-comment-animation)
+and its separate [image and shade protocol](SEMANTIC_HISTORY.md#sem-707--name-the-best-shot-image-and-slide-protocol).
+The preceding [screenshot-worker batch](SEMANTIC_HISTORY.md#sem-704--bind-the-screenshot-worker-to-the-platform-crt)
+removed the private native Main overlay. Submenu animation evidence is
+in [SEM-699 onward](SEMANTIC_HISTORY.md#sem-699--name-the-three-title-row-animation-families).
 
 ## Starting point
 
@@ -35,8 +22,8 @@ separates Scene Select's best-shot comment from its scene-detail text.
   for the equivalent command. Replay affected exact units and transitive
   consumers; do not start with a full cold replay.
 - The current VC7.1 normal PE/map pairs are in
-  `build/position-independence/scene-comment-anm/{regular,reordered}/`.
-  `.analysis/scene-comment-anm/verify.sh` uses the local object layers;
+  `build/position-independence/scene-image-anm/{regular,reordered}/`.
+  `.analysis/scene-image-anm/verify.sh` uses the local object layers;
   a bare `build-whole.py --link-only` does not assemble them. If caches are unavailable,
   build a fresh normal object set under the caps. The Clang PE/map is
   under `build/modern-win32/`; the most recent replayed private ELF is

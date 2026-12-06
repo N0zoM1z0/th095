@@ -24748,3 +24748,25 @@ and deletes the VM after a ten-tick dismissal fade in all four
 interpreters. Seven units match (19,159 bytes and 695 relocations).
 Both normal links and Clang retain mapped non-resource bytes.
 Evidence: `.analysis/scene-comment-anm/`.
+
+### SEM-707 — Name the best-shot image and slide protocol
+
+`title.anm` scripts 18 and 19 bind two 256×192 sprites to the same
+dynamic texture entry 1. Script 18 displays the best-shot preview;
+script 19 is the stationary black shade (alpha 192). The comment
+continues to use script 130. Preview requests blacken the image once
+with label 3. On drain, label 2 restores the tint; the update uses the
+record's actual pixel dimensions and UVs if loaded, or hides the VM
+otherwise.
+
+Changing groups dismisses the old image toward the left or right with
+7/8, then creates a replacement, resets its tint with 5 and slides it
+from the opposite side with 10/9. The slide endpoints are X=192 and
+448 around the resting X=320. The image and shade both fade to deletion
+on label 1 when leaving Scene Select.
+
+All four images pass both group changes, six four-tick queue/visibility
+sequences and nine shipped script paths, including the slide endpoints
+and dismissal times. Seven affected units match (19,159 bytes and 695
+relocations); both normal links and Clang retain mapped non-resource
+bytes. Evidence: `.analysis/scene-image-anm/`.

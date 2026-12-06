@@ -270,7 +270,7 @@ static __forceinline void SceneSelectProcessLoadedSceneQueue(
                 // declarations. The preview consumes the actual loaded ANM.
                 g_ResultSaveData->LoadScenePreviewTexture(
                     view->sceneAnm,
-                    1, loadedSceneLoadValue);
+                    SCENE_SELECT_ANM_TEXTURE_BEST_SHOT, loadedSceneLoadValue);
                 view->vmIds.SetInterrupt(SCENE_SELECT_ANM_SCRIPT_BEST_SHOT_COMMENT,
                                          SCENE_SELECT_ANM_DISMISS_BEST_SHOT_COMMENT);
                 SceneSelectCreateVmAt(view, SCENE_SELECT_ANM_SCRIPT_BEST_SHOT_COMMENT);
@@ -694,8 +694,8 @@ ChainCallbackResult FrontEndController::UpdateSceneSelect()
         this->flagBits.assetLoadStopRequested = 0;
 
         g_Supervisor.StartReplayScan(LoadSceneSelectionAssets, NULL);
-        SceneSelectCreateVmAt(this, 0x13);
-        SceneSelectCreateVmAt(this, 0x12);
+        SceneSelectCreateVmAt(this, SCENE_SELECT_ANM_SCRIPT_BEST_SHOT_SHADE);
+        SceneSelectCreateVmAt(this, SCENE_SELECT_ANM_SCRIPT_BEST_SHOT_IMAGE);
         this->flagBits.previewPending = 1;
         SceneSelectCreateVmAt(this, 0x14);
         SceneSelectCreateVmAt(this, 0x49);
@@ -889,10 +889,15 @@ ChainCallbackResult FrontEndController::UpdateSceneSelect()
             SceneSelectNewGroupSceneVmPhase(this, newGroupIndex, groupDirection);
         }
 
-        this->vmIds.SetInterrupt(0x12, groupDirection <= 0 ? 8 : 7);
-        SceneSelectCreateVmAt(this, 0x12);
-        this->vmIds.SetInterrupt(0x12, 5);
-        this->vmIds.SetInterrupt(0x12, groupDirection > 0 ? 10 : 9);
+        this->vmIds.SetInterrupt(SCENE_SELECT_ANM_SCRIPT_BEST_SHOT_IMAGE,
+                                 groupDirection <= 0 ? SCENE_SELECT_BEST_SHOT_SLIDE_OUT_RIGHT
+                                                     : SCENE_SELECT_BEST_SHOT_SLIDE_OUT_LEFT);
+        SceneSelectCreateVmAt(this, SCENE_SELECT_ANM_SCRIPT_BEST_SHOT_IMAGE);
+        this->vmIds.SetInterrupt(SCENE_SELECT_ANM_SCRIPT_BEST_SHOT_IMAGE,
+                                 SCENE_SELECT_BEST_SHOT_RESET_TINT);
+        this->vmIds.SetInterrupt(SCENE_SELECT_ANM_SCRIPT_BEST_SHOT_IMAGE,
+                                 groupDirection > 0 ? SCENE_SELECT_BEST_SHOT_SLIDE_IN_FROM_RIGHT
+                                                    : SCENE_SELECT_BEST_SHOT_SLIDE_IN_FROM_LEFT);
         this->vmIds.SetInterrupt(0x14, 5);
         this->stateTimer.Set(20);
         this->sceneAnm->SetSprite(
@@ -986,7 +991,8 @@ ChainCallbackResult FrontEndController::UpdateSceneSelect()
                 g_SoundPlayer.PlaySoundByIdx(SOUND_MOVE_MENU, 0);
                 this->RefreshSceneSelection(
                     this->selectedScoreEntryIndex);
-                this->vmIds.SetInterrupt(0x12, 5);
+                this->vmIds.SetInterrupt(SCENE_SELECT_ANM_SCRIPT_BEST_SHOT_IMAGE,
+                                         SCENE_SELECT_BEST_SHOT_RESET_TINT);
                 this->vmIds.SetInterrupt(0x14, 5);
                 this->sceneAnm->SetSprite(
                     SCENE_MENU_VM(this->vmIds[0x49]),
@@ -1037,8 +1043,10 @@ ChainCallbackResult FrontEndController::UpdateSceneSelect()
                 this->vmIds.SetInterrupt(0x16, 1);
                 this->vmIds.SetInterrupt(0x45, 1);
                 this->vmIds.SetInterrupt(0x46, 1);
-                this->vmIds.SetInterrupt(0x13, 1);
-                this->vmIds.SetInterrupt(0x12, 1);
+                this->vmIds.SetInterrupt(SCENE_SELECT_ANM_SCRIPT_BEST_SHOT_SHADE,
+                                         SCENE_SELECT_ANM_DISMISS_BEST_SHOT_IMAGE);
+                this->vmIds.SetInterrupt(SCENE_SELECT_ANM_SCRIPT_BEST_SHOT_IMAGE,
+                                         SCENE_SELECT_ANM_DISMISS_BEST_SHOT_IMAGE);
                 this->vmIds.SetInterrupt(0x14, 1);
                 this->vmIds.SetInterrupt(0x49, 1);
                 this->vmIds.SetInterrupt(0x4a, 1);
@@ -1101,8 +1109,10 @@ ChainCallbackResult FrontEndController::UpdateSceneSelect()
                 this->vmIds.SetInterrupt(menuExitSceneIndex * 3 + 0x26, 1);
                 this->vmIds.SetInterrupt(menuExitSceneIndex * 3 + 0x27, 1);
             }
-            this->vmIds.SetInterrupt(0x13, 1);
-            this->vmIds.SetInterrupt(0x12, 1);
+            this->vmIds.SetInterrupt(SCENE_SELECT_ANM_SCRIPT_BEST_SHOT_SHADE,
+                                     SCENE_SELECT_ANM_DISMISS_BEST_SHOT_IMAGE);
+            this->vmIds.SetInterrupt(SCENE_SELECT_ANM_SCRIPT_BEST_SHOT_IMAGE,
+                                     SCENE_SELECT_ANM_DISMISS_BEST_SHOT_IMAGE);
             this->vmIds.SetInterrupt(0x14, 1);
             this->vmIds.SetInterrupt(0x49, 1);
             this->vmIds.SetInterrupt(0x4a, 1);
@@ -1136,7 +1146,8 @@ update_preview_text:
     {
         if (this->flagBits.previewPending == 0)
         {
-            this->vmIds.SetInterrupt(0x12, 3);
+            this->vmIds.SetInterrupt(SCENE_SELECT_ANM_SCRIPT_BEST_SHOT_IMAGE,
+                                     SCENE_SELECT_BEST_SHOT_WAIT_FOR_PREVIEW);
             this->flagBits.previewPending = 1;
         }
     }
@@ -1145,7 +1156,7 @@ update_preview_text:
         if (this->flagBits.previewPending != 0)
         {
             previewVm =
-                SCENE_MENU_VM(this->vmIds.values[0x12]);
+                SCENE_MENU_VM(this->vmIds.values[SCENE_SELECT_ANM_SCRIPT_BEST_SHOT_IMAGE]);
             if (g_ResultSaveData->bestShotRecords[
                     this->selectedScoreEntryIndex].componentsLoaded != 0)
             {
@@ -1169,7 +1180,8 @@ update_preview_text:
             {
                 previewVm->drawEnabled = 0;
             }
-            g_AnmManager->SetInterrupt(this->vmIds.values[0x12], 2);
+            g_AnmManager->SetInterrupt(this->vmIds.values[SCENE_SELECT_ANM_SCRIPT_BEST_SHOT_IMAGE],
+                                       SCENE_SELECT_BEST_SHOT_REVEAL_PREVIEW);
             this->flagBits.previewPending = 0;
         }
     }
