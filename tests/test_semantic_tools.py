@@ -585,7 +585,7 @@ class SemanticProtocolGuardTests(unittest.TestCase):
 
     def test_anm_quad_guard_rejects_format_owner_and_binding_regressions(self) -> None:
         sources = {name: (ROOT / "src" / name).read_text(encoding="utf-8") for name in (
-            "AnmQuadVertex.hpp", "AnmManager.hpp", "AnmVertexBuffer.cpp", "AnmDrawCore.cpp")}
+            "AnmQuadVertex.hpp", "AnmManager.hpp", "AnmVertexBuffer.cpp", "AnmDrawCore.cpp", "D3dxVectorView.hpp")}
         mutations = [
             ("AnmQuadVertex.hpp", "Float2 textureUV;", "u32 diffuse;"),
             ("AnmQuadVertex.hpp", "u32 unknown00c;", "f32 rhw;"),
@@ -597,6 +597,7 @@ class SemanticProtocolGuardTests(unittest.TestCase):
             ("AnmVertexBuffer.cpp", "g_BackgroundQuadVertices[0].textureUV.x", "g_BackgroundQuadVertices[0].unknown00c"),
             ("AnmDrawCore.cpp", "this->quadVertexBuffer, sizeof(AnmQuadVertex)", "g_AnmManager->quadVertexBuffer, sizeof(AnmQuadVertex)"),
             ("AnmDrawCore.cpp", "D3DXVec4Transform(", "D3DXVec3Transform("),
+            ("D3dxVectorView.hpp", "reinterpret_cast<D3DXVECTOR4 *>(pointer)", "D3DXVECTOR3_PTR(pointer)"),
         ]
         for name, before, after in mutations:
             changed = sources[name].replace(before, after, 1)
@@ -785,7 +786,7 @@ class SemanticProtocolGuardTests(unittest.TestCase):
         GUARD.check_scene_select_front_end_prefix_owner()
         owner = (ROOT / "src" / "FrontEndController.hpp").read_text(encoding="utf-8")
         for old, new in (
-            ("AnmLoaded *transitionAnm;", "u8 unknown0004[4];"),
+            ("AnmLoaded *versionBadgeAnm;", "u8 unknown0004[4];"),
             ("ZunTimer stateTimer;", "ResultScreenTimer stateTimer;"),
             ("ZunTimer animationTimer;", "u8 unknown0014[0x0c];"),
             ("ResultScreenReplayCursor secondaryCursor;", "u8 unknown00f8[0xd8];"),
@@ -803,12 +804,12 @@ class SemanticProtocolGuardTests(unittest.TestCase):
                 )
             )
 
-    def test_transition_vm_guard_rejects_anonymous_storage(self) -> None:
-        GUARD.check_front_end_transition_vm_owner()
+    def test_version_badge_guard_rejects_anonymous_storage(self) -> None:
+        GUARD.check_front_end_version_badge_owner()
         owner = (ROOT / "src" / "FrontEndController.hpp").read_text(encoding="utf-8")
         with self.assertRaises(SystemExit):
-            GUARD.check_front_end_transition_vm_owner(
-                owner.replace("AnmVmIdStorage transitionVm;", "u8 unknown6100[4];", 1)
+            GUARD.check_front_end_version_badge_owner(
+                owner.replace("AnmVmIdStorage versionBadgeVm;", "u8 unknown6100[4];", 1)
             )
 
     def test_scene_best_shot_guard_rejects_raw_access(self) -> None:
@@ -998,10 +999,10 @@ class SemanticProtocolGuardTests(unittest.TestCase):
     def test_input_selection_guard_accepts_shared_global_callbacks(self) -> None:
         GUARD.check_supervisor_input_selection()
 
-    def test_axis_range_guard_accepts_shared_core_and_clean_normal_wrapper(self) -> None:
+    def test_axis_range_guard_accepts_shared_callback(self) -> None:
         GUARD.check_supervisor_axis_range()
 
-    def test_axis_range_guard_rejects_protocol_or_normal_storage_changes(self) -> None:
+    def test_axis_range_guard_rejects_protocol_or_route_changes(self) -> None:
         name = "SupervisorControllerAxisRange.inl"
         source = (ROOT / "src" / name).read_text(encoding="utf-8")
         for before, after in (
@@ -1017,11 +1018,13 @@ class SemanticProtocolGuardTests(unittest.TestCase):
             with contextlib.redirect_stderr(io.StringIO()):
                 with self.assertRaises(SystemExit):
                     GUARD.check_supervisor_axis_range({name: source.replace(before, after, 1)})
-        name = "SupervisorControllerCallback.inl"
+        name = "Main.cpp"
         source = (ROOT / "src" / name).read_text(encoding="utf-8")
+        include = '#include "SupervisorControllerCallback.inl"'
+        self.assertIn(include, source)
         with contextlib.redirect_stderr(io.StringIO()):
             with self.assertRaises(SystemExit):
-                GUARD.check_supervisor_axis_range({name: source.replace("(void)context;", "LPVOID callbackContext = context;")})
+                GUARD.check_supervisor_axis_range({name: source.replace(include, "#include SUPERVISOR_AXIS_CALLBACK_BODY")})
 
     def test_input_selection_guard_rejects_owner_or_transition_changes(self) -> None:
         for name, before, after in (

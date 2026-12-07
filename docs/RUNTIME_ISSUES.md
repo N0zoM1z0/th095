@@ -1,9 +1,7 @@
 # Runtime issue ledger
 
-> Historical runtime checkpoint: the scenarios and reconstructed artifact hash
-> below were recorded against the 2026-09-10 production source. Later semantic
-> owner changes have compile/link validation but no fresh runtime-equivalence
-> credit. Use `RE_HANDOFF.md` for the current source checkpoint.
+> The paired Windows scenarios and artifact hash below are from the 2026-09-10
+> production checkpoint. See `RE_HANDOFF.md` for current build and runtime evidence.
 
 This ledger tracks whole-program failures separately from function-level exact
 matching. A successful link or exact function comparison does not close a
@@ -31,6 +29,65 @@ Status meanings:
 | RT-008 | closed | ESC back to title produced a title background with no six menu labels and a stray Japanese scene-description fragment. | SceneSelect and MusicRoom cleared/wrote `title.anm` entry 0 instead of the shared writable text ANM at `g_Supervisor.textAnm` (`0x004C4AAC`). Result replay-label VMs had the same wrong-owner family. All production consumers now use the embedded text owner; paired original/reconstruction return scenarios render the menu again and remain alive. |
 | RT-009 | closed | The title screen's third and fourth entries opened Options and Music Room in the wrong order. | The source cases and private switch-table labels were paired incorrectly. Target row 2 requests state 8 (Music Room), while row 3 requests state 7 (Options). The linked routing and relocation manifest now encode that mapping; paired entry tests open the same screens as the original. |
 | RT-010 | closed | Confirming Save Replay, or choosing the keyboard's Finish entry, exited or froze after either scene 1-1 or 1-2. | Target `Lzss::m_Dict` and `g_DecompressionRing` both resolve to `0x004E24A8`, but production allocated two arrays. `CompressData` filled one while the tree matched the other, producing replay payloads that decoded entirely to `0x01`. Production now routes the LZSS tree through the shared ring. A paired pre-fix run froze only the reconstruction after Finish; the identical post-fix run returned both executables to a populated slot list. |
+
+## ANM postload interleaving and failure
+
+An expanded fixture pauses the synchronous loader inside either of two
+texture uploads. The retail service duplicates the in-flight upload at
+both positions. In both VC7.1 links and Clang Win32, Supervisor lock 6
+blocks the service until the loader has finished; each entry is uploaded
+once.
+
+A failure injected at either upload makes retail `LoadAnm` read
+`NULL + 0x18` at `0x00443050`. The normal path returns NULL and releases
+the lock. For asynchronous uploads, `ServicePreloadedAnims` reports the
+error; the waiting worker's result depends separately on its exit signal.
+Cancellation while parked returns NULL without consuming the pending
+entries, which the service can still drain. These are scheduled tests of
+the linked code at its texture and critical-section boundaries. Evidence:
+`.analysis/retest-load-order/postload-fault-site.log`.
+
+## Replay load publication can split a calc pass
+
+The native rotation at `b2d3ef9` completed demos 0 and 2 with every sampled
+retail gameplay field equal and returned to title after each. Demo 1 returned
+after only 748 of 2,331 expected frame samples. At replay index zero its player
+was already at Y=480 rather than the retail reference's Y=400. The following
+positions initially match the reference one player update later; the score
+then diverges on the first capture. This run is not a full rotation pass.
+
+`PhotoGameTask::Load @ 0x00417D20` clears `gameplayLoadActive` on the worker.
+Replay and player calc callbacks test that same bit separately at priorities
+7 and 11. A scheduled test runs the actual loader before, between, and after
+the two gates. Retail, both VC7.1 links, and Clang Win32 all execute a player
+tick without a replay frame when the loader publishes between the gates.
+This accounts for a possible one-tick lead without any change to replay data
+or input mapping. The live trace does not capture the worker's publication
+instruction itself; it does not identify the exact early-return trigger.
+
+A focused rerun used the identical native ELF and selected demo 1 by
+setting only the idle title counters. It observed loading clear at replay
+index zero while Y was still 400. All 2,331 samples matched the ten retail
+gameplay fields at the same indices, and the scene returned to title with
+46,530 points and five photos. The successful run does not remove the
+publication window or justify aligning fields by shifting indices.
+
+A later hardware-breakpoint test on the unchanged native ELF reproduced
+the early return by scheduling the real worker store after replay and
+before PhotoStage in the same calc pass. The first replay frame again
+started at Y=480. At index 747, with 10,060 points, `PhotoGameTask::Update`
+requested title: the result and death-transition flags were set, the photo
+limit flag was clear, and live input was zero. The scene returned to title.
+Publishing before the replay gate instead kept Y=400 on the first frame.
+At index 2330 the task requested title with 46,530 points and the photo
+limit set, not the death flag, and returned to title. The debugger selected
+demo 1 through the title counters and controlled thread order; it did not
+write the loading flag, replay, or gameplay state.
+
+Evidence: `.analysis/retest-load-order/` (`split-mi2.log`, `coherent-mi2.log`),
+`.analysis/th08-readability-audit/` (`native-rotation-final.log`,
+`native-rotation-partial-compare.log`, `load-publication-window.log`), and
+`.analysis/native-demo1-publication/current-compare.log`.
 
 ## Shared text ANM incident
 
@@ -71,7 +128,7 @@ private-label entries in `config/match-units.toml` name their real targets.
 Future switch reviews must verify the linked jump-table destination for each
 case, not only masked bytes, mnemonic equality, or relocation counts.
 
-## Current verification checkpoint
+## 2026-09-10 verification checkpoint
 
 The repaired production build is a 780,288-byte PE32 i386 GUI executable with
 SHA-256

@@ -1,7 +1,10 @@
 #include "ControllerInputSlot.hpp"
+#include "AnmDrawLayer.hpp"
 #include "FileOpenSource.hpp"
 #include "AnmResourceSlot.hpp"
 #include "PhotoAnmScript.hpp"
+#include "PhotoBulletAnmScript.hpp"
+#include "PhotoPlayerAnmScript.hpp"
 #include "PhotoGamePlayer.hpp"
 #include "PhotoAnmComparisonEmission.hpp"
 #include "Global.hpp"
@@ -18,6 +21,8 @@ namespace th095
 {
 
 PhotoPlayer *g_PhotoPlayer; // Retail 0x004C4E70
+
+enum { PLAYER_AIM_EFFECT_ANM_RELEASE = 1 };
 
 static __forceinline i32 PhotoGameFocusVmIsZero(const AnmVmIdStorage *vm)
 {
@@ -54,9 +59,9 @@ void PhotoCameraState::Initialize()
 {
     memset(this, 0, sizeof(*this));
     this->vmIds[PHOTO_CAMERA_VM_TRACKING_FRAME] =
-        g_PhotoStage->anm->CreateVm(PHOTO_ANM_SCRIPT_TRACKING_FRAME, 0);
+        g_PhotoStage->anm->CreateVm(PHOTO_ANM_SCRIPT_TRACKING_FRAME, ANM_DRAW_LAYER_BEFORE_LOW_BACKGROUND);
     this->vmIds[PHOTO_CAMERA_VM_TRACKING_COMPANION] =
-        g_PhotoStage->anm->CreateVm(PHOTO_ANM_SCRIPT_TRACKING_COMPANION, 0);
+        g_PhotoStage->anm->CreateVm(PHOTO_ANM_SCRIPT_TRACKING_COMPANION, ANM_DRAW_LAYER_BEFORE_LOW_BACKGROUND);
     this->viewfinderPosition = g_PhotoPlayer->playerPosition;
     this->viewfinderPosition.x = 0.0f;
     this->viewfinderPosition.y = 400.0f;
@@ -143,7 +148,7 @@ ZunResult PhotoPlayer::Initialize()
     }
 
     this->camera.Initialize();
-    this->effectAnm->InitializeVm(&this->effectVm, 0);
+    this->effectAnm->InitializeVm(&this->effectVm, PHOTO_PLAYER_SCRIPT_IDLE);
     this->playerPosition.x = 0.0f;
     this->playerPosition.y = 400.0f;
     PhotoGameSetStateTimerPhase(&this->stateTimer);
@@ -280,12 +285,14 @@ void PhotoPlayer::Die()
     this->mode = PHOTO_PLAYER_MODE_DEATH_TRANSITION;
     PhotoToScreen(&screenPosition, &this->playerPosition);
     g_AnmManager->SetPosition(
-        g_PhotoBulletManager->bulletAnm->CreateVm(0x121, 0),
+        g_PhotoBulletManager->bulletAnm->CreateVm(
+            BULLET_ANM_SCRIPT_PLAYER_DEATH_EFFECT, ANM_DRAW_LAYER_BEFORE_LOW_BACKGROUND),
         &screenPosition);
     for (i32 i = 0; i < 32; ++i)
     {
         g_AnmManager->SetPosition(
-            g_PhotoBulletManager->bulletAnm->CreateVm(0x122, 0),
+            g_PhotoBulletManager->bulletAnm->CreateVm(
+                BULLET_ANM_SCRIPT_DEATH_PARTICLE, ANM_DRAW_LAYER_BEFORE_LOW_BACKGROUND),
             &screenPosition);
     }
     this->completionTimer = 0;
@@ -425,7 +432,8 @@ i32 PhotoPlayer::UpdateMainState()
     {
         if (PhotoGameFocusVmIsZero(&this->focusVm))
         {
-            this->focusVm = g_PhotoBulletManager->bulletAnm->CreateVm(0x11f, 6);
+            this->focusVm = g_PhotoBulletManager->bulletAnm->CreateVm(
+                BULLET_ANM_SCRIPT_PLAYER_AIM_EFFECT, ANM_DRAW_LAYER_CLEAR_SHAKE);
         }
 
         switch (this->movementState)
@@ -473,7 +481,7 @@ i32 PhotoPlayer::UpdateMainState()
     {
         if (ReadStoredPhotoVmId(&this->focusVm) != 0)
         {
-            g_AnmManager->SetInterrupt(this->focusVm, 1);
+            g_AnmManager->SetInterrupt(this->focusVm, PLAYER_AIM_EFFECT_ANM_RELEASE);
             PhotoGameClearFocusVm(&this->focusVm);
         }
 
@@ -519,13 +527,13 @@ i32 PhotoPlayer::UpdateMainState()
     this->effectAnm->SetAndExecuteScriptIdx(&this->effectVm, (idx))
 
     if (horizontalSpeed < 0.0f && this->currentHorizontalSpeed >= 0.0f)
-        SET_PHOTO_PLAYER_SCRIPT(1);
+        SET_PHOTO_PLAYER_SCRIPT(PHOTO_PLAYER_SCRIPT_MOVE_LEFT);
     else if (horizontalSpeed == 0.0f && this->currentHorizontalSpeed < 0.0f)
-        SET_PHOTO_PLAYER_SCRIPT(2);
+        SET_PHOTO_PLAYER_SCRIPT(PHOTO_PLAYER_SCRIPT_RETURN_FROM_LEFT);
     if (horizontalSpeed > 0.0f && this->currentHorizontalSpeed <= 0.0f)
-        SET_PHOTO_PLAYER_SCRIPT(3);
+        SET_PHOTO_PLAYER_SCRIPT(PHOTO_PLAYER_SCRIPT_MOVE_RIGHT);
     else if (horizontalSpeed == 0.0f && this->currentHorizontalSpeed > 0.0f)
-        SET_PHOTO_PLAYER_SCRIPT(4);
+        SET_PHOTO_PLAYER_SCRIPT(PHOTO_PLAYER_SCRIPT_RETURN_FROM_RIGHT);
 
 #undef SET_PHOTO_PLAYER_SCRIPT
 

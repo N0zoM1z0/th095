@@ -20,17 +20,88 @@ enum PhotoAnmScript
     PHOTO_ANM_SCRIPT_PHOTO_ACCEPTED = 0x21,
     PHOTO_ANM_SCRIPT_PHOTO_REJECTED = 0x22,
     PHOTO_ANM_SCRIPT_SCORE_BREAKDOWN = 0x23,
-    PHOTO_ANM_SCRIPT_CHARGE_GLYPH = 0x24
+    PHOTO_ANM_SCRIPT_CHARGE_GLYPH = 0x24,
+    PHOTO_ANM_SCRIPT_MASK_DARK_PLATE = 0x25,
+    PHOTO_ANM_SCRIPT_MASK_SCROLL_GRAIN = 0x26,
+    PHOTO_ANM_SCRIPT_MASK_MIRRORED_GRAIN = 0x27
 };
 
-// A captured photo uses the even script index for its texture slot.
-enum { PHOTO_ANM_CAPTURE_DISPLAY_SCRIPT_STRIDE = 2 };
+// The tracking pair responds to charge state, not target acquisition.
+enum PhotoTrackingAnmInterrupt
+{
+    PHOTO_TRACKING_DISMISS = 1,
+    PHOTO_TRACKING_FULL_CHARGE = 2,
+    PHOTO_TRACKING_BELOW_FULL_CHARGE = 3,
+    PHOTO_TRACKING_FIRST_CAPTURE_FRAME = 5
+};
+
+enum PhotoTargetAnmInterrupt
+{
+    PHOTO_TARGET_ACQUIRED = 2,
+    PHOTO_TARGET_LOST = 3
+};
+
+enum PhotoChargeGlyphAnmInterrupt
+{
+    PHOTO_CHARGE_GLYPH_FULL = 2,
+    PHOTO_CHARGE_GLYPH_BELOW_FULL = 3
+};
+
+enum PhotoChargeMarkerAnmInterrupt
+{
+    PHOTO_CHARGE_MARKER_FIRST_CAPTURE_FRAME = 5
+};
+
+// Both scripts in a pair use the same capture texture slot. The even script
+// animates the captured photo; the odd script displays it in the result menu.
+enum
+{
+    PHOTO_ANM_CAPTURE_DISPLAY_SCRIPT_STRIDE = 2,
+    PHOTO_ANM_CAPTURE_RESULT_SCRIPT_OFFSET = 1
+};
+
+enum PhotoCaptureDisplayAnmInterrupt
+{
+    PHOTO_CAPTURE_DISPLAY_PULSE = 2,
+    PHOTO_CAPTURE_DISPLAY_RESTORE = 3
+};
+
+enum PhotoResultPreviewAnmInterrupt
+{
+    PHOTO_RESULT_PREVIEW_DISMISS = 1,
+    PHOTO_RESULT_PREVIEW_EXIT_LEFT = 7,
+    PHOTO_RESULT_PREVIEW_EXIT_RIGHT = 8,
+    PHOTO_RESULT_PREVIEW_ENTER_FROM_LEFT = 9,
+    PHOTO_RESULT_PREVIEW_ENTER_FROM_RIGHT = 10
+};
 
 enum PhotoAnmSprite
 {
     PHOTO_ANM_SPRITE_DIGIT_ZERO = 0x0f,
     PHOTO_ANM_SPRITE_CHARGE_SUFFIX = 0x19,
-    PHOTO_ANM_SPRITE_DECIMAL_POINT = 0x1a
+    PHOTO_ANM_SPRITE_DECIMAL_POINT = 0x1a,
+
+    // Printed labels on the score breakdown page of the sprite sheet.
+    PHOTO_ANM_SPRITE_BOSS_SHOT = 0x1f,
+    PHOTO_ANM_SPRITE_SELF_SHOT = 0x20,
+    PHOTO_ANM_SPRITE_TWO_SHOT = 0x21,
+    PHOTO_ANM_SPRITE_NICE_SHOT = 0x22,
+    PHOTO_ANM_SPRITE_RISK_SHOT = 0x23,
+    PHOTO_ANM_SPRITE_GEOMETRIC = 0x24,
+    PHOTO_ANM_SPRITE_RED_SHOT = 0x25,
+    PHOTO_ANM_SPRITE_PURPLE_SHOT = 0x26,
+    PHOTO_ANM_SPRITE_BLUE_SHOT = 0x27,
+    PHOTO_ANM_SPRITE_CYAN_SHOT = 0x28,
+    PHOTO_ANM_SPRITE_GREEN_SHOT = 0x29,
+    PHOTO_ANM_SPRITE_YELLOW_SHOT = 0x2a,
+    PHOTO_ANM_SPRITE_ORANGE_SHOT = 0x2b,
+    PHOTO_ANM_SPRITE_COLORFUL_SHOT = 0x2c,
+    PHOTO_ANM_SPRITE_RAINBOW_SHOT = 0x2d,
+    PHOTO_ANM_SPRITE_EMPTY_SHOT = 0x2e,
+    PHOTO_ANM_SPRITE_SOLO_SHOT = 0x2f,
+    PHOTO_ANM_SPRITE_LONELY_SHOT = 0x30,
+    PHOTO_ANM_SPRITE_MISS_SHOT = 0x31,
+    PHOTO_ANM_SPRITE_COUNTER_FLASH = 0x32
 };
 
 } // namespace th095

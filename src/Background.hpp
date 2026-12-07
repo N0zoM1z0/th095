@@ -12,7 +12,6 @@ namespace th095
 {
 
 struct BackgroundStageHeader;
-struct BackgroundStageObject;
 struct BackgroundStageObjectInstance;
 struct BackgroundStageInstruction;
 
@@ -53,7 +52,7 @@ struct Background
     static Background *Create();
 
     BackgroundStageHeader *stageData;                   // +0x0000
-    BackgroundStageObject **stageObjects;                // +0x0004
+    u32 *stageObjectLocations;                          // +0x0004, rebased words in stageData
     BackgroundStageObjectInstance *stageObjectInstances; // +0x0008
     u8 *stageScript;                                     // +0x000c
     ZunTimer stageScriptTimer;                           // +0x0010
@@ -81,7 +80,8 @@ struct Background
     Float3 photoAreaPosition;                           // +0x1768
     Float3 photoAreaSize;                               // +0x1774
     AnmVm photoAreaVms[3];                              // +0x1780
-    AnmVmIdStorage spellBackgroundVmIds[2];            // +0x1fe4
+    AnmVmIdStorage spellBackgroundBaseVmId;             // +0x1fe4
+    AnmVmIdStorage spellBackgroundOverlayVmId;          // +0x1fe8
     BackgroundPhotoBlend photoBlendCurrent;             // +0x1fec
     BackgroundPhotoBlend photoBlendInitial;             // +0x1ff8
     BackgroundPhotoBlend photoBlendFinal;               // +0x2004
@@ -90,6 +90,8 @@ struct Background
     ChainElem *drawLowChain;                            // +0x2018
 };
 
+typedef char BackgroundStageObjectLocationsAt4[
+    (offsetof(Background, stageObjectLocations) == 4) ? 1 : -1];
 typedef char BackgroundStageScriptTimerAt10[
     (offsetof(Background, stageScriptTimer) == 0x10) ? 1 : -1];
 typedef char BackgroundInterpolationModesAt80[
@@ -102,8 +104,10 @@ typedef char BackgroundCullingDistanceAt1758[
     (offsetof(Background, cullingDistanceSq) == 0x1758) ? 1 : -1];
 typedef char BackgroundPhotoAreaVmsAt1780[
     (offsetof(Background, photoAreaVms) == 0x1780) ? 1 : -1];
-typedef char BackgroundSpellVmIdsAt1FE4[
-    (offsetof(Background, spellBackgroundVmIds) == 0x1fe4) ? 1 : -1];
+typedef char BackgroundSpellBaseVmIdAt1FE4[
+    (offsetof(Background, spellBackgroundBaseVmId) == 0x1fe4) ? 1 : -1];
+typedef char BackgroundSpellOverlayVmIdAt1FE8[
+    (offsetof(Background, spellBackgroundOverlayVmId) == 0x1fe8) ? 1 : -1];
 typedef char BackgroundPhotoBlendAt1FEC[
     (offsetof(Background, photoBlendCurrent) == 0x1fec) ? 1 : -1];
 typedef char BackgroundCalcChainAt2010[
@@ -112,13 +116,6 @@ typedef char BackgroundSizeIs201C[
     (sizeof(Background) == 0x201c) ? 1 : -1];
 
 DIFFABLE_EXTERN(Background *, g_Background);
-DIFFABLE_EXTERN_ARRAY(const char *, 9, g_StageEnemyAnms);
-DIFFABLE_EXTERN_ARRAY(const char *, 17, g_SpellEnemyAnms);
-DIFFABLE_EXTERN_ARRAY(const char *, 9, g_StageEclFiles);
-DIFFABLE_EXTERN_ARRAY(const char *, 9, g_StageSpellEclFiles);
-DIFFABLE_EXTERN_ARRAY(const char *, 17, g_SpellEclFiles);
-DIFFABLE_EXTERN_ARRAY(const char *, 9, g_GuiStageTextAnmPaths);
-DIFFABLE_EXTERN_ARRAY(const char *, 15, g_EffectAnms);
 extern u8 *g_OwnedBackgroundStageDataCache;
 
 } // namespace th095

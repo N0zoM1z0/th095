@@ -25,7 +25,7 @@ struct PhotoEclTimelineStorage
 struct PhotoEclManager
 {
     PhotoEclFile *eclFile;                   // +0x000, owned allocation
-    EclRawInstruction **subroutineAddresses; // +0x004, rebased table inside eclFile
+    u32 *loadedSubroutineLocations;         // +0x004, borrows rebased words in eclFile
     PhotoEclTimelineStorage timelineStorage; // +0x008
     EclCallParameters callParameters;       // +0x168
 
@@ -43,7 +43,7 @@ struct PhotoEclManager
         }
     }
 
-    ZunResult Load(char *path);
+    ZunResult Load(const char *path);
     ZunResult InitializeContext(
         EnemyEclContext *context, i16 subroutineId);
     ZunResult RunEcl(PhotoEnemy *enemy);
@@ -53,7 +53,7 @@ typedef char PhotoEnemyEclManagerSizeIs188[
     (sizeof(PhotoEclManager) == 0x188) ? 1 : -1];
 typedef char PhotoEclManagerFileStorageLayout[
     (offsetof(PhotoEclManager, eclFile) == 0 &&
-     offsetof(PhotoEclManager, subroutineAddresses) == 4 &&
+     offsetof(PhotoEclManager, loadedSubroutineLocations) == 4 &&
      offsetof(PhotoEclManager, timelineStorage) == 8) ? 1 : -1];
 typedef char PhotoEnemyEclManagerParametersAt168[
     (offsetof(PhotoEclManager, callParameters) == 0x168) ? 1 : -1];

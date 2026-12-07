@@ -215,8 +215,8 @@ address,name,module,confidence,evidence
 0x00413AA0,th095::EclExtended::UpdatePlayerProximityAndMarker,EclManager,exact,Exact ECL extended entry 6: player-distance 1024/4096 thresholds publish +0x2A18 scale and project enemy marker VM
 0x00413DA0,th095::EclExtended::StartScreenShakeEnvelope,EclManager,exact,Exact ECL extended entry 9: forwards four context integer variables through fastcall mode 7 with terminal value 29
 0x00413F90,th095::EclExtended::PublishGameSpeed,EclManager,exact,Exact ECL extended entry 11: context float variable 7 publishes g_AnmGameSpeed
-0x00413FC0,th095::EclExtended::SendSpellBackgroundInterrupt2,EclManager,exact,Exact ECL extended entry 12: background dynamic VM handles +0x1FE4/+0x1FE8 receive interrupt 2
-0x00414020,th095::EclExtended::SendSpellBackgroundInterrupt3AndResetSpeed,EclManager,exact,Exact ECL extended entry 13: background dynamic VMs receive interrupt 3 and game speed returns to 1.0
+0x00413FC0,th095::EclExtended::QueueSpellBackgroundAppearanceChange,EclManager,exact,Exact ECL extended entry 12: background dynamic VM handles +0x1FE4/+0x1FE8 receive interrupt 2
+0x00414020,th095::EclExtended::QueueSpellBackgroundAppearanceRestoreAndResetSpeed,EclManager,exact,Exact ECL extended entry 13: background dynamic VMs receive interrupt 3 and game speed returns to 1.0
 0x00414230,th095::EclExtended::SuppressPhotoSound,EclManager,exact,Exact ECL extended entry 15: sets photography runtime flag 0x200
 0x00414260,th095::EclExtended::RestorePhotoSound,EclManager,exact,Exact ECL extended entry 16: clears photography runtime flag 0x200
 0x00414430,th095::EclExtended::EnablePhotoTransition,EclManager,exact,"Exact ECL extended entry 18: flag 0x400, interrupt-2 execute on two background VMs, sound 0x26, game speed 1.0"

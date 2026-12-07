@@ -53,11 +53,16 @@ enum PhotoBulletAimModeValue
 typedef char PhotoBulletAimModeSizeIs2[
     (sizeof(PhotoBulletAimMode) == sizeof(u16)) ? 1 : -1];
 
+enum { PHOTO_BULLET_TRANSFORM_PROGRAM_CAPACITY = 18 };
+
+// Opcode 101 writes these four positional operands before any command runs.
+// The named aliases describe how the interpreter reads the same words.
 struct PhotoBulletTransformPayload
 {
     union
     {
-        f32 float0;
+        f32 firstFloatOperand;
+        f32 childAngle;
         f32 accelerationMagnitude;
         f32 speedDelta;
         f32 directionChangeAngle;
@@ -66,7 +71,8 @@ struct PhotoBulletTransformPayload
     };
     union
     {
-        f32 float1;
+        f32 secondFloatOperand;
+        f32 childAngleStep;
         f32 accelerationAngle;
         f32 angleDelta;
         f32 directionChangeSpeed;
@@ -74,7 +80,9 @@ struct PhotoBulletTransformPayload
     };
     union
     {
-        i32 int0;
+        i32 firstIntegerOperand;
+        i32 spriteBulletType;
+        i32 jumpTargetIndex;
         i32 ownerTag;
         i32 durationFrames;
         i32 directionChangeIntervalFrames;
@@ -85,7 +93,8 @@ struct PhotoBulletTransformPayload
     };
     union
     {
-        i32 int1;
+        i32 secondIntegerOperand;
+        i32 spriteScriptOffset;
         i32 directionChangeRepeatCount;
         i32 childCount1;
         i32 childTransformFlags;
@@ -108,7 +117,7 @@ struct PhotoBulletSpawnDescriptor
     f32 angleStep;
     f32 speed1;
     f32 speed2;
-    PhotoBulletTransformRecord transforms[18];
+    PhotoBulletTransformRecord transforms[PHOTO_BULLET_TRANSFORM_PROGRAM_CAPACITY];
     u8 laserFields[0x24];
     i16 count1;
     i16 count2;
@@ -126,8 +135,11 @@ struct PhotoBulletSpawnDescriptor
         this->transformSound = -1;
     }
 };
-typedef char PhotoBulletTransformRecordSizeIs18[
-    (sizeof(PhotoBulletTransformRecord) == 0x18) ? 1 : -1];
+typedef char PhotoBulletTransformRecordLayout[
+    (sizeof(PhotoBulletTransformRecord) == 0x18 &&
+     offsetof(PhotoBulletTransformRecord, payload) == 0 &&
+     offsetof(PhotoBulletTransformRecord, kind) == 0x10 &&
+     offsetof(PhotoBulletTransformRecord, allowWhileActive) == 0x14) ? 1 : -1];
 typedef char PhotoBulletSpawnDescriptorSizeIs210[
     (sizeof(PhotoBulletSpawnDescriptor) == 0x210) ? 1 : -1];
 

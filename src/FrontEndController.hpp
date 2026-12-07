@@ -29,7 +29,7 @@ enum FrontEndEntryMode
 struct FrontEndController
 {
     AnmLoaded *sceneAnm;
-    AnmLoaded *transitionAnm;
+    AnmLoaded *versionBadgeAnm;
     ZunTimer stateTimer;
     ZunTimer animationTimer;
     ResultScreenReplayCursor groupCursor;
@@ -59,7 +59,7 @@ struct FrontEndController
         AnmVmIdStorage descriptions[8];
     } musicVms;
     u8 unknown60a0[0x60];
-    AnmVmIdStorage transitionVm;
+    AnmVmIdStorage versionBadgeVm;
     i32 musicTrackCount;
     i32 transitionReady;
     i32 state;
@@ -144,7 +144,7 @@ typedef char FrontEndMenuVmLayout[
      offsetof(FrontEndController, vmIds) + sizeof(SceneAnmVmIdArray) ==
          offsetof(FrontEndController, ownedMissionMessageData) &&
      offsetof(FrontEndController, previewTextVmIds) == 0xe94 &&
-     offsetof(FrontEndController, transitionVm) == 0x6100) ? 1 : -1];
+     offsetof(FrontEndController, versionBadgeVm) == 0x6100) ? 1 : -1];
 typedef char FrontEndLifecycleOwnedMissionDataAtE5C[
     (offsetof(FrontEndController, ownedMissionMessageData) == 0xe5c)
         ? 1
@@ -185,7 +185,7 @@ typedef char FrontEndControllerSceneQueues[
 typedef char FrontEndControllerSelectedScoreAtBF0[
     (offsetof(FrontEndController, selectedScoreEntryIndex) == 0xbf0) ? 1 : -1];
 typedef char FrontEndControllerUpdateFields[
-    (offsetof(FrontEndController, transitionAnm) == 0x04 &&
+    (offsetof(FrontEndController, versionBadgeAnm) == 0x04 &&
      offsetof(FrontEndController, stateTimer) == 0x08 &&
      offsetof(FrontEndController, animationTimer) == 0x14 &&
      offsetof(FrontEndController, groupCursor) == 0x20 &&

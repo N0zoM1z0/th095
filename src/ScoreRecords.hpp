@@ -64,24 +64,22 @@ struct SceneScoreRecord
     u32 attemptCount;
     f32 highScoreSlowRate;
     f32 bestShotSlowRate;
-    union
-    {
-        u32 flags;
-        SceneScoreRecordFlagBits flagBits;
-    };
+    SceneScoreRecordFlagBits flagBits;
     u8 unknown054[0x60 - 0x54];
 };
 
-struct ScoreProfileRandomFill
+// The eleven label cursors occupy the first eleven bytes of this storage.
+// Groups 8–10 share the first three bytes written by the RNG fill.
+struct ScoreProfileReplayLabels
 {
-    u8 nextScenePrefix[8];
+    u8 cursorPrefix[8];
     u16 randomWords[512];
 };
 
-typedef char ScoreProfileRandomFillSizeIs408[
-    (sizeof(ScoreProfileRandomFill) == 0x408) ? 1 : -1];
-typedef char ScoreProfileRandomFillWordsAt8[
-    (offsetof(ScoreProfileRandomFill, randomWords) == 8) ? 1 : -1];
+typedef char ScoreProfileReplayLabelsSizeIs408[
+    (sizeof(ScoreProfileReplayLabels) == 0x408) ? 1 : -1];
+typedef char ScoreProfileReplayLabelsWordsAt8[
+    (offsetof(ScoreProfileReplayLabels, randomWords) == 8) ? 1 : -1];
 
 // Complete ST record, including the shared cursor/RNG byte range.
 struct ScoreProfileRecord
@@ -91,13 +89,7 @@ struct ScoreProfileRecord
     u8 unknown015;
     i16 lastSelectedGroup;
     i16 lastSelectedScene;
-    union
-    {
-        // The RNG fill starts eight bytes into this union. The replay label
-        // cursors for groups 8 through 10 write the same first three bytes.
-        u8 nextSceneByGroup[11];
-        ScoreProfileRandomFill randomFill;
-    };
+    ScoreProfileReplayLabels replayLabels;
     u8 tail[0x36];
 
     void Initialize();
@@ -110,9 +102,8 @@ typedef char ScoreProfileReplayNameAt0C[
 typedef char ScoreProfileSelectionAt16[
     (offsetof(ScoreProfileRecord, lastSelectedGroup) == 0x16 &&
      offsetof(ScoreProfileRecord, lastSelectedScene) == 0x18) ? 1 : -1];
-typedef char ScoreProfileNextSceneAt1A[
-    (offsetof(ScoreProfileRecord, nextSceneByGroup) == 0x1a &&
-     offsetof(ScoreProfileRecord, randomFill) == 0x1a) ? 1 : -1];
+typedef char ScoreProfileReplayLabelsAt1A[
+    (offsetof(ScoreProfileRecord, replayLabels) == 0x1a) ? 1 : -1];
 
 typedef char ScoreFileHeaderSizeIs18[
     (sizeof(ScoreFileHeader) == 0x18) ? 1 : -1];

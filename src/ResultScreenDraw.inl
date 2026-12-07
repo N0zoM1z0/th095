@@ -107,7 +107,7 @@ ChainCallbackResult ResultScreen::Draw()
     char replayListSceneText[8];
     i32 i;
 
-    for (i = 0; i < 21; i++)
+    for (i = 0; i < RESULT_VM_COUNT; i++)
     {
         this->vms[i].Draw();
     }

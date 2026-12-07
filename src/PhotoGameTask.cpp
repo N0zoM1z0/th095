@@ -327,7 +327,7 @@ void __fastcall PhotoGameTask::Load(void *argument)
     {
         if (g_Supervisor.flags.restartPhotoGame == 0)
         {
-            task->flags = task->flags | 0x100;
+            task->unknownFlag8 = 1;
         }
         else
         {

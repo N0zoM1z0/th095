@@ -1,4 +1,5 @@
 #include "AnmManager.hpp"
+#include "D3dxVectorView.hpp"
 #include "GameplayGlobals.hpp"
 #include "PhotoEnemyEclManager.hpp"
 #include "PhotoEnemyManagerLayout.hpp"
@@ -96,8 +97,7 @@ i32 __fastcall ResolveInt(PhotoEnemy *enemy, i32 operand)
     case ECL_ENEMY_ORBIT_RADIUS: return (i32)enemy->orbitRadius;
     case ECL_ENEMY_ORBIT_ANGLE: return (i32)enemy->orbitAngle;
     case ECL_ENEMY_ORBIT_ANGULAR_VELOCITY: return (i32)enemy->orbitAngularVelocity;
-    // The int at enemy +0x2C50 is readable; its role is unresolved.
-    case 0x2752: return enemy->unknown2c50;
+    case ECL_ENEMY_OPAQUE_INT_2C50: return enemy->unknown2c50;
     case ECL_PHOTO_TARGET_SLOT: return enemy->photoTargetSlot;
     case ECL_ENEMY_ITEM_DROP_TYPE: return enemy->itemDropType;
     case ECL_ENEMY_SCORE: return enemy->score;
@@ -107,7 +107,7 @@ i32 __fastcall ResolveInt(PhotoEnemy *enemy, i32 operand)
     case ECL_DISTANCE_TO_PLAYER:
     {
         Float3 delta = g_PhotoPlayer->playerPosition - enemy->worldPosition;
-        return (i32)D3DXVec3Length(reinterpret_cast<D3DXVECTOR3 *>(&delta));
+        return (i32)D3DXVec3Length(D3DXVECTOR3_PTR(&delta));
     }
     case ECL_PLAYER_PHOTO_INDEX:
         return g_PhotoPlayer->camera.GetPhotoIndex();

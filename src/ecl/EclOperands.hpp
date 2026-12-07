@@ -110,6 +110,8 @@ enum EclEnemyStateSelector
 {
     ECL_ENEMY_TIMER = 0x2731,
     ECL_ENEMY_LIFE = 0x2733,
+    // Read-only in both value resolvers. The field's purpose is unknown.
+    ECL_ENEMY_OPAQUE_INT_2C50 = 0x2752,
     ECL_ENEMY_ITEM_DROP_TYPE = 0x275b,
     ECL_ENEMY_SCORE = 0x275c,
 };

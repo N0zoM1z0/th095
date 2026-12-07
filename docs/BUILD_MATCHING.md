@@ -1042,6 +1042,15 @@ whole initializer moves every vector temporary and is explicitly wrong. Prefer
 the smallest semantic phase that owns the mismatched hidden receiver; never wrap
 a larger body merely because its total frame delta has the right size.
 
+A pinned VC7.1 follow-up on `InitializeVm` found that the direct call and
+an inline helper without the reservation both emit 218/222 matching bytes.
+Only the frame-size byte and three receiver displacements differ: both
+allocate `0x28` and home `this` at `EBP-0x28` instead of `EBP-0x30`.
+The two call relocations and all nine vector homes stay fixed. A named
+script pointer, an inline lookup, and a borrowed-script frontend each emit
+228 bytes instead of 222. These forms do not yet replace the eight-byte
+emission phase. Evidence: `.analysis/anm-loaded-frame/variants.log`.
+
 `ResultScreen::ResultScreen @ 0x004264B0` adds the member-construction variant.
 Do not distribute a target frame delta evenly across repeated members. The target
 keeps the earlier `ResultScreenTimer` receiver at `EBP-0x10`, then reserves one
@@ -1210,7 +1219,7 @@ phase-local compiler reservation combined with target-significant scalar
 backing names. Keep `stageTime` as a real value, but obtain it through a
 source-local pointer producer so it lands at target `EBP-0x70`. Case 14 alone
 owns the former `0x2C` gap: pass the real `AnmVm *` into a force-inline helper
-that carries the reservation and clears `flagsWord`; passing `(background,
+that carries the reservation and clears `visible`; passing `(background,
 index)` is four bytes too deep. The semantic interpolation-slot and inner color
 channel indices use the compiler identifiers `colorIndex` and
 `interpolationIndex` respectively; expose readable aliases instead of swapping
@@ -1240,7 +1249,8 @@ complete under stock VC7.1.  Its thirteen shallow dwords are all live semantics,
 and their target layout is fully recovered without padding: `displayVmCount @
 EBP-0x04`, `displayPosition.x/y/z @ -0x10/-0x0C/-0x08`, the three-float digit
 position @ `-0x1C/-0x18/-0x14`, `photoPositionCopy.x/y/z @
--0x28/-0x24/-0x20`, `renderMode @ -0x2C`, `digit @ -0x30`, and the live
+-0x28/-0x24/-0x20`, `displayRowDelay @ -0x2C` (then called `renderMode`),
+`digit @ -0x30`, and the live
 leading-digit state @ `-0x34`.  Reuse the calibrated stock-compiler hash buckets
 from exact `ResultScreen::Draw`: the semantic aliases `displayVmCount` and
 `digitPosition` are backed by `resultDrawBacking022` (bucket 0) and
@@ -1255,9 +1265,9 @@ implicit `Float3` copy assignment; this keeps the POD lifetime/order while
 emitting one destination base plus three scalar stores at all six sites.  The
 hundreds branch also writes the target-visible leading-digit state.  After the
 overlay digits, restore the full working position from `photoPositionCopy` and
-then add 16 to Y.  The first bonus row increments `renderMode` by four rather
-than assigning eight, the four hand-written final row tails use
-`renderMode += 4 -> X reset -> Y += 12`, and the final three boundary components
+then add 16 to Y.  The first bonus row increments the display delay by four
+rather than assigning eight, the four hand-written final row tails use
+`delay += 4 -> X reset -> Y += 12`, and the final three boundary components
 are copied as one contiguous `Float3`.  Keep the already-proven precomputed tens
 and ones.  Together these rules produce exactly 2,234 instructions, the target's
 complete mnemonic sequence.  After normalizing relocation targets, branch
@@ -1741,8 +1751,8 @@ All 95 shallow EBP references were already exact.
 
 The closing source puts the compiler phase on the real timeline constructor
 frontend, not in the manager body. `EnemyTimelineConstructorEmission.inl`
-contains that existing VC7.1 phase; the normal constructor has an empty
-body. `PhotoEnemyTimeline` contains its real
+contains the existing VC7.1 phase and is now included in both builds.
+`PhotoEnemyTimeline` contains its real
 `ZunTimer` member, and stock VC7.1 shares one `compilerStorage[0x28]` allocation
 phase while generating the sixteen-member construction loop.  This moves only
 the seven deep homes to their target addresses and leaves the emitted operation
@@ -1752,6 +1762,13 @@ one dword deep at 1,119/1,152.  An explicit empty timeline constructor is a
 byte-identical negative control.  These controls bind the reservation to the
 generated timeline-construction frontier rather than licensing generic frame
 padding.
+
+Four natural forms give the same result: the synthesized timeline
+constructor, `timer()`, `timer(ZunTimer())`, and value-initializing the
+`timelines` array with an empty element constructor. They preserve the
+1,196-byte extent but reserve `0x48` rather than the target's `0x70` bytes
+after EH setup and match only 1,163 bytes. The emission adapter remains.
+See `.analysis/enemy-timeline-emission/{natural-constructor,value-init-trial}.log`.
 
 A cold rebuild of `EnemyManagerUpdate.obj` replays all 22 configured units
 exactly.  Adding the inline constructor renumbers only compiler-private labels

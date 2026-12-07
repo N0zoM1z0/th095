@@ -1,5 +1,7 @@
 #include "PhotoItemManager.hpp"
+#include "D3dxVectorView.hpp"
 #include "PhotoBulletManager.hpp"
+#include "PhotoBulletAnmScript.hpp"
 #include "GameplayGlobals.hpp"
 #include "PhotoGameTask.hpp"
 #include "PhotoGamePlayer.hpp"
@@ -104,8 +106,8 @@ static __forceinline void NormalizeAndScaleItemVelocity(
     const Float3 &direction, Float3 *velocity, f32 homingSpeed)
 {
     D3DXVec3Normalize(
-        reinterpret_cast<D3DXVECTOR3 *>(velocity),
-        reinterpret_cast<const D3DXVECTOR3 *>(&direction));
+        D3DXVECTOR3_PTR(velocity),
+        D3DXVECTOR3_CONST_PTR(&direction));
     *velocity *= homingSpeed;
 }
 
@@ -248,7 +250,7 @@ ChainCallbackResult __fastcall PhotoItemManager::OnDraw(void *argument)
 static __forceinline void PhotoItemSpawnVmSetupPhase(PhotoChargeItem *item, u32 color)
 {
     u8 compilerStorage[0x2c];
-    g_PhotoBulletManager->bulletAnm->InitializeVm(&item->vm, 0x120);
+    g_PhotoBulletManager->bulletAnm->InitializeVm(&item->vm, BULLET_ANM_SCRIPT_CHARGE_ITEM);
     item->vm.color1.color = color;
 }
 

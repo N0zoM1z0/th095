@@ -1,5 +1,5 @@
-#define TH095_DECLARE_ANM_LOADED_INITIALIZE_VM
 #include "AnmManager.hpp"
+#include "AnmDrawLayer.hpp"
 #include "AnmVmId.hpp"
 #include "GameplayGlobals.hpp"
 #include "PhotoGameTask.hpp"
@@ -23,7 +23,8 @@ ChainCallbackResult __fastcall AnmManager::OnUpdate(void *arg)
 // FUNCTION: TH095 0x004449A0.
 ChainCallbackResult __fastcall AnmManager::DrawLayer0(void *arg)
 {
-    return static_cast<ChainCallbackResult>(static_cast<AnmManager *>(arg)->DrawLayer(0));
+    return static_cast<ChainCallbackResult>(
+        static_cast<AnmManager *>(arg)->DrawLayer(ANM_DRAW_LAYER_BEFORE_LOW_BACKGROUND));
 }
 
 // FUNCTION: TH095 0x004449C0.
@@ -63,21 +64,23 @@ ChainCallbackResult __fastcall AnmManager::DrawLayer6(void *arg)
     g_Supervisor.viewportConfigurations[TH095_SUPERVISOR_VIEWPORT_PLAYFIELD].screenShakeOffset.y = 0.0f;
     g_AnmManager->screenShakeOffset.x = 0.0f;
     g_AnmManager->screenShakeOffset.y = 0.0f;
-    return static_cast<ChainCallbackResult>(static_cast<AnmManager *>(arg)->DrawLayer(6));
+    return static_cast<ChainCallbackResult>(static_cast<AnmManager *>(arg)->DrawLayer(ANM_DRAW_LAYER_CLEAR_SHAKE));
 }
 
 // FUNCTION: TH095 0x00444AB0.
 ChainCallbackResult __fastcall AnmManager::DrawLayer7(void *arg)
 {
     g_Supervisor.ConfigureGameplayViewport(TH095_SUPERVISOR_VIEWPORT_FULL_WINDOW);
-    return static_cast<ChainCallbackResult>(static_cast<AnmManager *>(arg)->DrawLayer(7));
+    return static_cast<ChainCallbackResult>(
+        static_cast<AnmManager *>(arg)->DrawLayer(ANM_DRAW_LAYER_FIRST_FULL_WINDOW));
 }
 
 // FUNCTION: TH095 0x00444AE0.
 ChainCallbackResult __fastcall AnmManager::DrawLayer8(void *arg)
 {
     g_Supervisor.ConfigureGameplayViewport(TH095_SUPERVISOR_VIEWPORT_FULL_WINDOW);
-    return static_cast<ChainCallbackResult>(static_cast<AnmManager *>(arg)->DrawLayer(8));
+    return static_cast<ChainCallbackResult>(
+        static_cast<AnmManager *>(arg)->DrawLayer(ANM_DRAW_LAYER_SECOND_FULL_WINDOW));
 }
 
 // FUNCTION: TH095 0x00444B10.
@@ -215,7 +218,7 @@ i32 AnmManager::RemoveVm(AnmVm *node)
 AnmVmIdStorage AnmLoaded::CreateVm(i32 scriptIndex, i32 drawLayer)
 {
     AnmVm *vm = new AnmVm;
-    vm->drawLayer = drawLayer;
+    vm->drawLayer = drawLayer; // InitializeVm clears this before executing the script.
     this->InitializeVm(vm, scriptIndex);
     return g_AnmManager->AddVm(vm);
 }

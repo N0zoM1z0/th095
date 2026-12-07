@@ -401,7 +401,7 @@ th095::Background::UpdateStageObjectVms
 th095::Background::DrawHighPrio
 th095::Background::DrawLowPrio
 th095::Background::RenderObjects
-th095::BackgroundStageObject::IsVisible
+th095::BackgroundStageObject::IsCulled
 th095::Supervisor::ConfigureBackgroundViewport
 th095::Background::Background
 th095::Background::~Background
@@ -530,8 +530,8 @@ th095::EclExtended::SpawnDeathPhotoVms
 th095::EclExtended::UpdatePlayerProximityAndMarker
 th095::EclExtended::StartScreenShakeEnvelope
 th095::EclExtended::PublishGameSpeed
-th095::EclExtended::SendSpellBackgroundInterrupt2
-th095::EclExtended::SendSpellBackgroundInterrupt3AndResetSpeed
+th095::EclExtended::QueueSpellBackgroundAppearanceChange
+th095::EclExtended::QueueSpellBackgroundAppearanceRestoreAndResetSpeed
 th095::EclExtended::SuppressPhotoSound
 th095::EclExtended::RestorePhotoSound
 th095::EclExtended::EnablePhotoTransition

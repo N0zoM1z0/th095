@@ -1,8 +1,12 @@
 #include "AnmManager.hpp"
+#include "AnmDrawLayer.hpp"
 #include "FileOpenSource.hpp"
 #include "ControllerInputSlot.hpp"
 #include "Global.hpp"
 #include "FrontEndController.hpp"
+#include "TitleVersionAnm.hpp"
+#include "TitleSharedAnm.hpp"
+#include "TextAnmScript.hpp"
 #include "SceneSelect.hpp"
 #include "SoundPlayer.hpp"
 
@@ -10,6 +14,20 @@
 
 namespace th095
 {
+
+// The track list uses title.anm; the descriptions use Supervisor::textAnm.
+enum MusicRoomAnmScript
+{
+    MUSIC_ROOM_ANM_SCRIPT_HEADING = 0x17,
+    MUSIC_ROOM_ANM_SCRIPT_TRACK_FIRST = 0x83,
+};
+
+enum MusicRoomAnmInterrupt
+{
+    MUSIC_ROOM_ANM_DISMISS = 1,
+    MUSIC_ROOM_ANM_SELECT_TRACK = 2,
+    MUSIC_ROOM_ANM_DESELECT_TRACK = 3,
+};
 
 static __forceinline i32 MusicRoomTimerAtLeast(ZunTimer *timer, i32 value)
 {
@@ -23,7 +41,7 @@ static __forceinline i32 MusicRoomTimerChangedAndEven(ZunTimer *timer)
 
 static __forceinline void MusicRoomCreateVmAt(FrontEndController *view, i32 scriptIndex)
 {
-    view->vmIds[scriptIndex] = view->sceneAnm->CreateVm(scriptIndex, 7);
+    view->vmIds[scriptIndex] = view->sceneAnm->CreateVm(scriptIndex, ANM_DRAW_LAYER_FIRST_FULL_WINDOW);
 }
 
 static __forceinline void MusicRoomFreeCommentFile(FrontEndController *view)
@@ -95,22 +113,20 @@ i32 FrontEndController::UpdateMusicRoom()
     case MUSIC_ROOM_STATE_INITIALIZE:
     {
         this->groupCursor.Push();
-        this->vmIds.SetInterrupt(0x66, 1);
-        this->vmIds.SetInterrupt(0x67, 1);
-        MusicRoomCreateVmAt(this, 0x68);
-        MusicRoomCreateVmAt(this, 0x69);
-        MusicRoomCreateVmAt(this, 0x17);
+        this->vmIds.SetInterrupt(TITLE_ANM_SCRIPT_MAIN_BACKGROUND_LEFT, TITLE_ANM_BACKGROUND_FADE_OUT);
+        this->vmIds.SetInterrupt(TITLE_ANM_SCRIPT_MAIN_BACKGROUND_RIGHT, TITLE_ANM_BACKGROUND_FADE_OUT);
+        MusicRoomCreateVmAt(this, TITLE_ANM_SCRIPT_SUBMENU_BACKGROUND_LEFT);
+        MusicRoomCreateVmAt(this, TITLE_ANM_SCRIPT_SUBMENU_BACKGROUND_RIGHT);
+        MusicRoomCreateVmAt(this, MUSIC_ROOM_ANM_SCRIPT_HEADING);
 
-        // Target 0x004510E1 reads 0x004C4AAC, Supervisor::textAnm, for the
-        // writable text surface.  title.anm remains the owner of the music
-        // room's static scripts and its separate dynamic entry 13.
+        // The track names and descriptions write to separate textures.
         g_Supervisor.textAnm->textures[0].Clear();
-        this->sceneAnm->textures[13].Clear();
+        this->sceneAnm->textures[TITLE_ANM_TEXTURE_MENU_CONTENT].Clear();
 
-        this->vmIds.SetInterrupt(0x19, 3);
-        this->vmIds.SetInterrupt(0x1a, 3);
-        this->transitionVm.SetInterrupt(3);
-        this->vmIds.SetInterrupt(0x1b, 3);
+        this->vmIds.SetInterrupt(TITLE_ANM_SCRIPT_JAPANESE_LOGO, TITLE_ANM_LOGO_ENTER_SUBMENU);
+        this->vmIds.SetInterrupt(TITLE_ANM_SCRIPT_ENGLISH_SUBTITLE, TITLE_ANM_LOGO_ENTER_SUBMENU);
+        this->versionBadgeVm.SetInterrupt(TITLE_VERSION_ANM_DIM_IN_SUBMENU);
+        this->vmIds.SetInterrupt(TITLE_ANM_SCRIPT_COPYRIGHT, TITLE_ANM_LOGO_ENTER_SUBMENU);
         this->state = MUSIC_ROOM_STATE_TRACK_LIST_REVEAL;
         FrontEndResetTimer(&this->stateTimer);
 
@@ -159,10 +175,13 @@ i32 FrontEndController::UpdateMusicRoom()
 
         for (i32 trackVmIndex = 0; trackVmIndex < musicComment.trackCount; trackVmIndex++)
             this->musicVms.tracks[trackVmIndex] =
-                this->sceneAnm->CreateVm(trackVmIndex + 0x83, 7);
+                this->sceneAnm->CreateVm(
+                    trackVmIndex + static_cast<i32>(MUSIC_ROOM_ANM_SCRIPT_TRACK_FIRST),
+                    ANM_DRAW_LAYER_FIRST_FULL_WINDOW);
         for (i32 descriptionVmIndex = 0; descriptionVmIndex < 8; descriptionVmIndex++)
             this->musicVms.descriptions[descriptionVmIndex] =
-                g_Supervisor.textAnm->CreateVm(descriptionVmIndex + 1, 7);
+                g_Supervisor.textAnm->CreateVm(
+                    descriptionVmIndex + TEXT_ANM_SCRIPT_MUSIC_DESCRIPTION_FIRST, ANM_DRAW_LAYER_FIRST_FULL_WINDOW);
         this->musicTrackCount = musicComment.trackCount;
         this->groupCursor.count = musicComment.trackCount;
         this->groupCursor.Set(0);
@@ -182,7 +201,8 @@ i32 FrontEndController::UpdateMusicRoom()
                     SceneWriteText(g_AnmManager, trackVm, 0x00dfdfff, 0,
                                    this->musicTrackTitles[trackLine]);
                     trackVm->pendingInterrupt =
-                        (trackLine != this->groupCursor.GetCurrent()) + 2;
+                        (trackLine != this->groupCursor.GetCurrent()) +
+                        static_cast<i32>(MUSIC_ROOM_ANM_SELECT_TRACK);
                 }
             }
         }
@@ -209,7 +229,7 @@ i32 FrontEndController::UpdateMusicRoom()
                     SceneWriteText(
                         g_AnmManager, descriptionVm, 0x00dfdfff, 0,
                         this->musicTrackDescriptions[this->groupCursor.GetCurrent()][descriptionLine]);
-                    descriptionVm->pendingInterrupt = 2;
+                    descriptionVm->pendingInterrupt = TEXT_ANM_MUSIC_DESCRIPTION_REVEAL;
                 }
             }
         }
@@ -226,7 +246,8 @@ i32 FrontEndController::UpdateMusicRoom()
             {
                 AnmVm *trackVm = this->musicVms.tracks[trackIndex].GetVm();
                 trackVm->pendingInterrupt =
-                    (trackIndex != this->groupCursor.GetCurrent()) + 2;
+                    (trackIndex != this->groupCursor.GetCurrent()) +
+                    static_cast<i32>(MUSIC_ROOM_ANM_SELECT_TRACK);
             }
         }
 
@@ -236,7 +257,7 @@ i32 FrontEndController::UpdateMusicRoom()
             {
                 AnmVm *descriptionVm =
                     this->musicVms.descriptions[descriptionIndex].GetVm();
-                descriptionVm->pendingInterrupt = 3;
+                descriptionVm->pendingInterrupt = TEXT_ANM_MUSIC_DESCRIPTION_HIDE;
             }
             FrontEndResetTimer(&this->stateTimer);
             g_Supervisor.LoadMusic(0, this->musicTrackPaths[this->groupCursor.GetCurrent()]);
@@ -252,21 +273,21 @@ i32 FrontEndController::UpdateMusicRoom()
             this->musicCommentFile = NULL;
             this->groupCursor.Pop();
             for (i32 trackIndex = 0; trackIndex < this->musicTrackCount; trackIndex++)
-                this->musicVms.tracks[trackIndex].SetInterrupt(1);
+                this->musicVms.tracks[trackIndex].SetInterrupt(MUSIC_ROOM_ANM_DISMISS);
             for (i32 descriptionIndex = 0; descriptionIndex < 8; descriptionIndex++)
-                this->musicVms.descriptions[descriptionIndex].SetInterrupt(1);
+                this->musicVms.descriptions[descriptionIndex].SetInterrupt(TEXT_ANM_MUSIC_DESCRIPTION_FADE_OUT);
             g_SoundPlayer.PlaySoundByIdx(SOUND_BACK, 0);
-            this->vmIds.SetInterrupt(0x68, 1);
-            this->vmIds.SetInterrupt(0x69, 1);
-            MusicRoomCreateVmAt(this, 0x66);
-            MusicRoomCreateVmAt(this, 0x67);
-            this->vmIds.SetInterrupt(0x17, 1);
-            this->vmIds.SetInterrupt(0x19, 2);
-            this->vmIds.SetInterrupt(0x1a, 2);
-            this->transitionVm.SetInterrupt(2);
-            this->vmIds.SetInterrupt(0x1b, 2);
+            this->vmIds.SetInterrupt(TITLE_ANM_SCRIPT_SUBMENU_BACKGROUND_LEFT, TITLE_ANM_BACKGROUND_FADE_OUT);
+            this->vmIds.SetInterrupt(TITLE_ANM_SCRIPT_SUBMENU_BACKGROUND_RIGHT, TITLE_ANM_BACKGROUND_FADE_OUT);
+            MusicRoomCreateVmAt(this, TITLE_ANM_SCRIPT_MAIN_BACKGROUND_LEFT);
+            MusicRoomCreateVmAt(this, TITLE_ANM_SCRIPT_MAIN_BACKGROUND_RIGHT);
+            this->vmIds.SetInterrupt(MUSIC_ROOM_ANM_SCRIPT_HEADING, MUSIC_ROOM_ANM_DISMISS);
+            this->vmIds.SetInterrupt(TITLE_ANM_SCRIPT_JAPANESE_LOGO, TITLE_ANM_LOGO_RESTORE_MAIN_MENU);
+            this->vmIds.SetInterrupt(TITLE_ANM_SCRIPT_ENGLISH_SUBTITLE, TITLE_ANM_LOGO_RESTORE_MAIN_MENU);
+            this->versionBadgeVm.SetInterrupt(TITLE_VERSION_ANM_RESTORE_MAIN_MENU);
+            this->vmIds.SetInterrupt(TITLE_ANM_SCRIPT_COPYRIGHT, TITLE_ANM_LOGO_RESTORE_MAIN_MENU);
             this->requestedState = FRONT_END_REQUESTED_STATE_MAIN_MENU;
-            this->state = MUSIC_ROOM_STATE_INITIALIZE;
+            this->state = FRONT_END_MAIN_MENU_STATE_INITIALIZE;
             FrontEndResetTimer(&this->stateTimer);
             g_Supervisor.LoadMusic(0, "bgm/th095_00.wav");
             g_Supervisor.PlayMusic(0, 0);

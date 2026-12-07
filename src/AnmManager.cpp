@@ -145,7 +145,7 @@ void AnmVm::Initialize()
     this->scale.y = 1.0f;
     this->color1.color = 0xffffffff;
     D3DXMatrixIdentity(&this->matrix1);
-    this->flags = 7;
+    this->initialFlags = 7; // visible, drawEnabled, updateRotation
     this->currentTimeInScript.Initialize();
 }
 

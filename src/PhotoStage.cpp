@@ -1,9 +1,11 @@
 #include "PhotoStage.hpp"
+#include "AnmDrawLayer.hpp"
 #include "AnmResourceSlot.hpp"
 #include "PhotoAnmScript.hpp"
 #include "PhotoAnmComparisonEmission.hpp"
 #include "PhotoCardInfo.hpp"
 #include "PhotoFront.hpp"
+#include "PhotoFrontAnmScript.hpp"
 #include "PhotoEffectRuntime.hpp"
 #include "PhotoBulletManager.hpp"
 #include "SceneData.hpp"
@@ -11,7 +13,6 @@
 #include "PhotoGamePlayer.hpp"
 #include "GameplayGlobals.hpp"
 #include "PhotoGameTask.hpp"
-#include "PhotoScoreFlags.hpp"
 #include "FrontEndLocalTime.hpp"
 #include "ScreenEffect.hpp"
 #include "ZunMath.hpp"
@@ -66,7 +67,7 @@ static __forceinline void PhotoStageInterruptCurrentEntryPhase(
     u8 compilerStorage[8];
     entryIndex = g_PhotoPlayer->camera.GetPhotoIndex() - 1;
     g_AnmManager->SetInterrupt(
-        state->capture.entryVms[entryIndex], 1);
+        state->capture.entryVms[entryIndex], PHOTO_FRONT_STAR_FADE_OUT);
 }
 
 static inline SceneScoreRecord *GetPhotoStageScoreEntry(i32 index)
@@ -97,16 +98,26 @@ static __forceinline void SetPhotoStageGlobalCapturedPhotoActive(
     state->capturedPhotoActive = 1;
 }
 
+// photo.anm script 0x23 waits on intVar0 before starting the row animation.
+// It clears counterVar1 when the final fade takes over from player proximity.
+enum { PHOTO_SCORE_ROW_DELAY_STEP = 4 };
+
+enum PhotoScoreRowAlphaTracking
+{
+    PHOTO_SCORE_ROW_ALPHA_TRACKING_OFF = 0,
+    PHOTO_SCORE_ROW_ALPHA_TRACKING_ON = 1,
+};
+
 void __fastcall InitializePhotoStageDisplayVm(
-    AnmVm *vm, const Float3 *position, i32 spriteIndex, i32 renderMode)
+    AnmVm *vm, const Float3 *position, i32 spriteIndex, i32 rowDelay)
 {
     u8 unknownStack[0x2c];
 
     g_PhotoStage->anm->InitializeVm(vm, PHOTO_ANM_SCRIPT_SCORE_BREAKDOWN);
     g_PhotoStage->anm->SetSprite(vm, spriteIndex);
     vm->positionOffset = *position;
-    vm->intVar0 = renderMode;
-    vm->counterVar1 = 1;
+    vm->intVar0 = rowDelay;
+    vm->counterVar1 = PHOTO_SCORE_ROW_ALPHA_TRACKING_ON;
 }
 
 static inline u32 GetPhotoStagePixelCount(u32 width, u32 height)
@@ -118,7 +129,7 @@ static inline u32 GetPhotoStagePixelCount(u32 width, u32 height)
     {                                                                        \
         InitializePhotoStageDisplayVm(                                      \
             &g_PhotoStage->displayVms[displayVmCount++],                \
-            &displayPosition, (spriteIndex), renderMode);                    \
+            &displayPosition, (spriteIndex), displayRowDelay);               \
     }
 
 #define ADD_PHOTO_STAGE_SCORE_ROW(labelSprite, value)                       \
@@ -141,7 +152,7 @@ static inline u32 GetPhotoStagePixelCount(u32 width, u32 height)
     displayPosition.x += 9.0f;                                               \
     ADD_PHOTO_STAGE_DISPLAY_VM((value) % 10 + PHOTO_ANM_SPRITE_DIGIT_ZERO);   \
     displayPosition.x = photoPositionCopy.x;                               \
-    renderMode += 4;                                                         \
+    displayRowDelay += PHOTO_SCORE_ROW_DELAY_STEP;                           \
     displayPosition.y += 12.0f
 
 // Stock VC7.1 hash buckets recovered from the exact ResultScreen::Draw oracle.
@@ -228,7 +239,7 @@ void PhotoStageSlot::Build(
         this->overlayVms[5].positionOffset = digitPosition;
     }
 
-    i32 renderMode = 4;
+    i32 displayRowDelay = PHOTO_SCORE_ROW_DELAY_STEP;
     displayPosition = photoPositionCopy;
     displayPosition.y += 16.0f;
     i32 displayVmCount = 0;
@@ -246,77 +257,77 @@ void PhotoStageSlot::Build(
         // while 0x100+4 gives the target this -> tv chronology exactly.
         u8 compilerStorage[0x100];
         u8 compilerStorage4[4];
-        if (PHOTO_SCORE_FLAG_SET(scoreData->scoringFlags, PHOTO_SCORE_UNKNOWN_5))
+        if ((scoreData->flagBits.showGeometric != 0))
         {
-            ADD_PHOTO_STAGE_DISPLAY_VM(0x24);
-            renderMode += 4;
+            ADD_PHOTO_STAGE_DISPLAY_VM(PHOTO_ANM_SPRITE_GEOMETRIC);
+            displayRowDelay += PHOTO_SCORE_ROW_DELAY_STEP;
             displayPosition.y += 12.0f;
         }
     }
-    if (PHOTO_SCORE_FLAG_SET(scoreData->scoringFlags, PHOTO_SCORE_COLOR_1))
+    if ((scoreData->flagBits.red != 0))
     {
-        ADD_PHOTO_STAGE_SCORE_ROW(0x25, 300);
+        ADD_PHOTO_STAGE_SCORE_ROW(PHOTO_ANM_SPRITE_RED_SHOT, 300);
     }
-    if (PHOTO_SCORE_FLAG_SET(scoreData->scoringFlags, PHOTO_SCORE_COLOR_2))
+    if ((scoreData->flagBits.purple != 0))
     {
-        ADD_PHOTO_STAGE_SCORE_ROW(0x26, 300);
+        ADD_PHOTO_STAGE_SCORE_ROW(PHOTO_ANM_SPRITE_PURPLE_SHOT, 300);
     }
-    if (PHOTO_SCORE_FLAG_SET(scoreData->scoringFlags, PHOTO_SCORE_COLOR_3))
+    if ((scoreData->flagBits.blue != 0))
     {
-        ADD_PHOTO_STAGE_SCORE_ROW(0x27, 300);
+        ADD_PHOTO_STAGE_SCORE_ROW(PHOTO_ANM_SPRITE_BLUE_SHOT, 300);
     }
-    if (PHOTO_SCORE_FLAG_SET(scoreData->scoringFlags, PHOTO_SCORE_COLOR_4))
+    if ((scoreData->flagBits.cyan != 0))
     {
-        ADD_PHOTO_STAGE_SCORE_ROW(0x28, 300);
+        ADD_PHOTO_STAGE_SCORE_ROW(PHOTO_ANM_SPRITE_CYAN_SHOT, 300);
     }
-    if (PHOTO_SCORE_FLAG_SET(scoreData->scoringFlags, PHOTO_SCORE_COLOR_5))
+    if ((scoreData->flagBits.green != 0))
     {
-        ADD_PHOTO_STAGE_SCORE_ROW(0x29, 300);
+        ADD_PHOTO_STAGE_SCORE_ROW(PHOTO_ANM_SPRITE_GREEN_SHOT, 300);
     }
-    if (PHOTO_SCORE_FLAG_SET(scoreData->scoringFlags, PHOTO_SCORE_COLOR_6))
+    if ((scoreData->flagBits.yellow != 0))
     {
-        ADD_PHOTO_STAGE_SCORE_ROW(0x2a, 300);
+        ADD_PHOTO_STAGE_SCORE_ROW(PHOTO_ANM_SPRITE_YELLOW_SHOT, 300);
     }
-    if (PHOTO_SCORE_FLAG_SET(scoreData->scoringFlags, PHOTO_SCORE_COLOR_7))
+    if ((scoreData->flagBits.orange != 0))
     {
-        ADD_PHOTO_STAGE_SCORE_ROW(0x2b, 300);
+        ADD_PHOTO_STAGE_SCORE_ROW(PHOTO_ANM_SPRITE_ORANGE_SHOT, 300);
     }
-    if (PHOTO_SCORE_FLAG_SET(scoreData->scoringFlags, PHOTO_SCORE_COLORFUL))
+    if ((scoreData->flagBits.colorful != 0))
     {
-        ADD_PHOTO_STAGE_SCORE_ROW(0x2c, 900);
+        ADD_PHOTO_STAGE_SCORE_ROW(PHOTO_ANM_SPRITE_COLORFUL_SHOT, 900);
     }
-    if (PHOTO_SCORE_FLAG_SET(scoreData->scoringFlags, PHOTO_SCORE_RAINBOW))
+    if ((scoreData->flagBits.rainbow != 0))
     {
-        ADD_PHOTO_STAGE_SCORE_ROW(0x2d, 2100);
+        ADD_PHOTO_STAGE_SCORE_ROW(PHOTO_ANM_SPRITE_RAINBOW_SHOT, 2100);
     }
-    if (PHOTO_SCORE_FLAG_SET(scoreData->scoringFlags, PHOTO_SCORE_EMPTY))
+    if ((scoreData->flagBits.empty != 0))
     {
-        ADD_PHOTO_STAGE_SCORE_ROW(0x2e, 0);
+        ADD_PHOTO_STAGE_SCORE_ROW(PHOTO_ANM_SPRITE_EMPTY_SHOT, 0);
     }
-    if (PHOTO_SCORE_FLAG_SET(scoreData->scoringFlags, PHOTO_SCORE_NO_BULLETS))
+    if ((scoreData->flagBits.noBullets != 0))
     {
-        ADD_PHOTO_STAGE_SCORE_ROW(0x2f, 100);
+        ADD_PHOTO_STAGE_SCORE_ROW(PHOTO_ANM_SPRITE_SOLO_SHOT, 100);
     }
-    if (PHOTO_SCORE_FLAG_SET(scoreData->scoringFlags, PHOTO_SCORE_UNKNOWN_17))
+    if ((scoreData->flagBits.showLonely != 0))
     {
-        ADD_PHOTO_STAGE_SCORE_ROW(0x30, 100);
+        ADD_PHOTO_STAGE_SCORE_ROW(PHOTO_ANM_SPRITE_LONELY_SHOT, 100);
     }
-    if (PHOTO_SCORE_FLAG_SET(scoreData->scoringFlags, PHOTO_SCORE_UNKNOWN_18))
+    if ((scoreData->flagBits.showMiss != 0))
     {
-        ADD_PHOTO_STAGE_SCORE_ROW(0x31, 0);
+        ADD_PHOTO_STAGE_SCORE_ROW(PHOTO_ANM_SPRITE_MISS_SHOT, 0);
     }
-    if (PHOTO_SCORE_FLAG_SET(scoreData->scoringFlags, PHOTO_SCORE_UNKNOWN_19))
+    if ((scoreData->flagBits.showCounterFlash != 0))
     {
-        ADD_PHOTO_STAGE_SCORE_ROW(0x32, 0);
+        ADD_PHOTO_STAGE_SCORE_ROW(PHOTO_ANM_SPRITE_COUNTER_FLASH, 0);
     }
-    if (PHOTO_SCORE_FLAG_SET(scoreData->scoringFlags, PHOTO_SCORE_NEARBY))
+    if ((scoreData->flagBits.nearbyBonus != 0))
     {
-        ADD_PHOTO_STAGE_SCORE_ROW(0x23, scoreData->nearbyTargetBonus);
+        ADD_PHOTO_STAGE_SCORE_ROW(PHOTO_ANM_SPRITE_RISK_SHOT, scoreData->nearbyTargetBonus);
     }
 
-    if ((scoreData->scoringFlags & PHOTO_SCORE_ENEMY) != 0)
+    if (scoreData->flagBits.enemyPhotographed != 0)
     {
-        ADD_PHOTO_STAGE_DISPLAY_VM(0x1f);
+        ADD_PHOTO_STAGE_DISPLAY_VM(PHOTO_ANM_SPRITE_BOSS_SHOT);
         displayPosition.x += 99.0f;
         ADD_PHOTO_STAGE_DISPLAY_VM(
             (i32)(scoreData->enemyDistanceMultiplier * 10.0f) /
@@ -327,39 +338,39 @@ void PhotoStageSlot::Build(
         ADD_PHOTO_STAGE_DISPLAY_VM(
             (i32)(scoreData->enemyDistanceMultiplier * 10.0f) %
                 10 + PHOTO_ANM_SPRITE_DIGIT_ZERO);
-        renderMode += 4;
+        displayRowDelay += PHOTO_SCORE_ROW_DELAY_STEP;
         displayPosition.x = photoPositionCopy.x;
         displayPosition.y += 12.0f;
     }
-    if (PHOTO_SCORE_FLAG_SET(scoreData->scoringFlags, PHOTO_SCORE_SELF))
+    if ((scoreData->flagBits.selfPhotographed != 0))
     {
-        ADD_PHOTO_STAGE_DISPLAY_VM(0x20);
+        ADD_PHOTO_STAGE_DISPLAY_VM(PHOTO_ANM_SPRITE_SELF_SHOT);
         displayPosition.x += 99.0f;
         ADD_PHOTO_STAGE_DISPLAY_VM(PHOTO_ANM_SPRITE_DIGIT_ZERO + 1);
         displayPosition.x += 9.0f;
         ADD_PHOTO_STAGE_DISPLAY_VM(PHOTO_ANM_SPRITE_DECIMAL_POINT);
         displayPosition.x += 9.0f;
         ADD_PHOTO_STAGE_DISPLAY_VM(PHOTO_ANM_SPRITE_DIGIT_ZERO + 2);
-        renderMode += 4;
+        displayRowDelay += PHOTO_SCORE_ROW_DELAY_STEP;
         displayPosition.x = photoPositionCopy.x;
         displayPosition.y += 12.0f;
     }
-    if (PHOTO_SCORE_FLAG_SET(scoreData->scoringFlags, PHOTO_SCORE_TWO_SHOT))
+    if ((scoreData->flagBits.twoShot != 0))
     {
-        ADD_PHOTO_STAGE_DISPLAY_VM(0x21);
+        ADD_PHOTO_STAGE_DISPLAY_VM(PHOTO_ANM_SPRITE_TWO_SHOT);
         displayPosition.x += 99.0f;
         ADD_PHOTO_STAGE_DISPLAY_VM(PHOTO_ANM_SPRITE_DIGIT_ZERO + 1);
         displayPosition.x += 9.0f;
         ADD_PHOTO_STAGE_DISPLAY_VM(PHOTO_ANM_SPRITE_DECIMAL_POINT);
         displayPosition.x += 9.0f;
         ADD_PHOTO_STAGE_DISPLAY_VM(PHOTO_ANM_SPRITE_DIGIT_ZERO + 5);
-        renderMode += 4;
+        displayRowDelay += PHOTO_SCORE_ROW_DELAY_STEP;
         displayPosition.x = photoPositionCopy.x;
         displayPosition.y += 12.0f;
     }
-    if (PHOTO_SCORE_FLAG_SET(scoreData->scoringFlags, PHOTO_SCORE_BOSS_RATE))
+    if ((scoreData->flagBits.bossRateApplied != 0))
     {
-        ADD_PHOTO_STAGE_DISPLAY_VM(0x22);
+        ADD_PHOTO_STAGE_DISPLAY_VM(PHOTO_ANM_SPRITE_NICE_SHOT);
         displayPosition.x += 99.0f;
         ADD_PHOTO_STAGE_DISPLAY_VM(
             (i32)(scoreData->bossRateMultiplier * 10.0f) /
@@ -373,8 +384,8 @@ void PhotoStageSlot::Build(
             (i32)(scoreData->bossRateMultiplier * 10.0f) %
                     10 +
                 PHOTO_ANM_SPRITE_DIGIT_ZERO,
-            renderMode);
-        renderMode += 4;
+            displayRowDelay);
+        displayRowDelay += PHOTO_SCORE_ROW_DELAY_STEP;
         displayPosition.x = photoPositionCopy.x;
         displayPosition.y += 12.0f;
     }
@@ -391,7 +402,7 @@ void PhotoStageSlot::Build(
 
 static __forceinline void PhotoStageAccumulateCapturedScore(PhotoStage *state)
 {
-    if ((state->slots[state->capture.slot].scoreBreakdown.scoringFlags & PHOTO_SCORE_ENEMY) != 0)
+    if (state->slots[state->capture.slot].scoreBreakdown.flagBits.enemyPhotographed != 0)
     {
         PhotoGameTask *globalState;
         i32 bgmFormatIndexLocal05 =
@@ -536,7 +547,8 @@ ChainCallbackResult PhotoStage::Update()
             entryPosition.y = 400.0f - (f32)(k % 5) * 80.0f;
             entryPosition.z = 0.0f;
             this->capture.entryVms[k] =
-                g_PhotoFrontManager->frontAnm->CreateVmAtScreen(12, &entryPosition);
+                g_PhotoFrontManager->frontAnm->CreateVmAtScreen(
+                    PHOTO_FRONT_SCRIPT_EMPTY_STAR, &entryPosition);
         }
     }
 
@@ -664,7 +676,9 @@ ChainCallbackResult PhotoStage::Update()
                     this->capturedPhotoVms[this->capture.slot]);
             }
             this->capturedPhotoVms[this->capture.slot] =
-                this->anm->CreateVm(this->capture.slot * PHOTO_ANM_CAPTURE_DISPLAY_SCRIPT_STRIDE, 0);
+                this->anm->CreateVm(
+                    this->capture.slot * PHOTO_ANM_CAPTURE_DISPLAY_SCRIPT_STRIDE,
+                    ANM_DRAW_LAYER_BEFORE_LOW_BACKGROUND);
 
             captureVm = g_AnmManager->GetVm(
                 this->capturedPhotoVms[this->capture.slot]);
@@ -832,7 +846,7 @@ ChainCallbackResult PhotoStage::Update()
             {
                 entryIndex = g_PhotoPlayer->camera.GetPhotoIndex() - 1;
                 g_AnmManager->SetInterrupt(
-                    this->capture.entryVms[entryIndex], 1);
+                    this->capture.entryVms[entryIndex], PHOTO_FRONT_STAR_FADE_OUT);
 
                 finishedCaptureVm = g_AnmManager->GetVm(
                     this->capturedPhotoVms[this->capture.slot]);
@@ -842,9 +856,11 @@ ChainCallbackResult PhotoStage::Update()
                 Rotate(&finishedEntryPosition, &finishedEntryPosition, finishedCaptureVm->rotation.z);
                 finishedEntryPosition += finishedCaptureVm->position;
                 this->capture.entryVms[entryIndex] =
-                    g_PhotoFrontManager->frontAnm->CreateVmAtScreen(10, &finishedEntryPosition);
+                    g_PhotoFrontManager->frontAnm->CreateVmAtScreen(
+                        PHOTO_FRONT_SCRIPT_CAPTURED_STAR, &finishedEntryPosition);
                 finishedEntryPosition.y -= 6.0f;
-                g_PhotoFrontManager->frontAnm->CreateVmAtScreen(11, &finishedEntryPosition);
+                g_PhotoFrontManager->frontAnm->CreateVmAtScreen(
+                    PHOTO_FRONT_SCRIPT_CAPTURE_STAR_GLINT, &finishedEntryPosition);
             }
 
             ClearPhotoStageGlobalCapturedPhotoActive(
@@ -876,7 +892,7 @@ ChainCallbackResult PhotoStage::Update()
             fadeVm1 = this->displayVms;
             for (fadeIndex1 = 0; fadeIndex1 < 80; fadeIndex1++, fadeVm1++)
             {
-                if (fadeVm1->counterVar1 != 0)
+                if (fadeVm1->counterVar1 != PHOTO_SCORE_ROW_ALPHA_TRACKING_OFF)
                 {
                     PhotoStageSetDisplayAlphaPhase(fadeVm1, 0x20);
                 }
@@ -894,7 +910,7 @@ ChainCallbackResult PhotoStage::Update()
         fadeVm2 = this->displayVms;
         for (fadeIndex2 = 0; fadeIndex2 < 80; fadeIndex2++, fadeVm2++)
         {
-            if (fadeVm2->counterVar1 != 0)
+            if (fadeVm2->counterVar1 != PHOTO_SCORE_ROW_ALPHA_TRACKING_OFF)
             {
                 PhotoStageSetDisplayAlphaPhase(fadeVm2, 0xff);
             }

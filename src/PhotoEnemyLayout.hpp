@@ -22,21 +22,20 @@ enum
     PHOTO_ENEMY_SCHEDULE_INACTIVE = -1,
 };
 
-// Opcode 115 writes the full word. Dispatch consumes its low signed half.
-union PhotoEnemyScheduledCall
-{
-    i32 rawValue;
-    struct
-    {
-        i16 subroutineId;
-        i16 unknown02;
-    };
-};
-
 struct PhotoEnemyEclSchedule
 {
     i32 photoIndices[PHOTO_ENEMY_SCHEDULE_SLOT_COUNT];
-    PhotoEnemyScheduledCall calls[PHOTO_ENEMY_SCHEDULE_SLOT_COUNT];
+    // Opcode 115 writes all 32 bits; dispatch takes the low signed half.
+    i32 subroutineWords[PHOTO_ENEMY_SCHEDULE_SLOT_COUNT];
+};
+
+// Opcode 116 stores both words before resetting the ECL timer. Opcode 128
+// replaces only the second word with the signed capture subroutine ID.
+// No reader of either stored word is established.
+struct PhotoEnemyEclTimerResetWords
+{
+    i32 first;
+    i32 second;
 };
 
 enum PhotoEnemyTrailFlag
@@ -149,8 +148,7 @@ struct PhotoEnemy
     f32 minimumPlayerDistanceSquared;      // +0x2c4c
     i32 unknown2c50;                       // +0x2c50
     PhotoEnemyEclSchedule eclSchedule;     // +0x2c54
-    i32 pendingCallbackFrame;              // +0x2ca4
-    i32 unknown2ca8;                       // +0x2ca8
+    PhotoEnemyEclTimerResetWords eclTimerResetWords; // +0x2ca4
     EnemyChildEclBlock *childEclBlocks[16]; // +0x2cac
     TrailSample trailSamples[TRAIL_SAMPLE_COUNT]; // +0x2cec
     AnmVertex trailVertices[194]; // +0x376c
@@ -182,8 +180,6 @@ struct PhotoEnemy
 typedef char PhotoEnemyTrailSampleLayout[
     (sizeof(PhotoEnemy::TrailSample) == 0x1c &&
      offsetof(PhotoEnemy::TrailSample, x) == 0) ? 1 : -1];
-typedef char PhotoEnemyScheduledCallSizeIs4[
-    (sizeof(PhotoEnemyScheduledCall) == 4) ? 1 : -1];
 typedef char PhotoEnemySizeIs4CC0[
     (sizeof(PhotoEnemy) == 0x4cc0) ? 1 : -1];
 typedef char PhotoEnemyVmAt8[
@@ -251,7 +247,7 @@ typedef char PhotoEnemyItemDropTypeAt2BD8[
     (offsetof(PhotoEnemy, itemDropType) == 0x2bd8) ? 1 : -1];
 typedef char PhotoEnemyEclScheduleAt2C54[
     (offsetof(PhotoEnemy, eclSchedule) == 0x2c54 &&
-     offsetof(PhotoEnemyEclSchedule, calls) == 0x28 &&
+     offsetof(PhotoEnemyEclSchedule, subroutineWords) == 0x28 &&
      sizeof(PhotoEnemyEclSchedule) == 0x50) ? 1 : -1];
 typedef char PhotoEnemyUnknownAt2C50[
     (offsetof(PhotoEnemy, unknown2c50) == 0x2c50) ? 1 : -1];
@@ -277,9 +273,10 @@ typedef char PhotoEnemyPhotoPulseAt2C1C[
 typedef char PhotoEnemyMovementBoundsAt2C3C[
     (offsetof(PhotoEnemy, movementBounds) == 0x2c3c &&
      offsetof(PhotoEnemy, minimumPlayerDistanceSquared) == 0x2c4c) ? 1 : -1];
-typedef char PhotoEnemyPendingCallbackFrameAt2CA4[
-    (offsetof(PhotoEnemy, pendingCallbackFrame) == 0x2ca4 &&
-     offsetof(PhotoEnemy, unknown2ca8) == 0x2ca8) ? 1 : -1];
+typedef char PhotoEnemyEclTimerResetWordsLayout[
+    (offsetof(PhotoEnemy, eclTimerResetWords) == 0x2ca4 &&
+     sizeof(PhotoEnemyEclTimerResetWords) == 8 &&
+     offsetof(PhotoEnemyEclTimerResetWords, second) == 4) ? 1 : -1];
 typedef char PhotoEnemyTrailSamplesAt2CEC[
     (offsetof(PhotoEnemy, trailSamples) == 0x2cec) ? 1 : -1];
 typedef char PhotoEnemyTrailVerticesAt376C[

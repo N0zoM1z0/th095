@@ -138,7 +138,7 @@ struct Supervisor
     i32 StartReplayScan(void (__fastcall *callback)(void *), void *argument);
     void StopReplayScan();
     static void __fastcall StartupThread(void *s);
-    i32 LoadMusic(i32 preloadSlot, char *path);
+    i32 LoadMusic(i32 preloadSlot, const char *path);
     i32 PlayMusic(i32 musicIndex, i32 unused);
     i32 StopAudio();
     i32 FadeOutMusic(f32 durationSeconds);

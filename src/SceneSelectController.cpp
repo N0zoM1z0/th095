@@ -1,6 +1,9 @@
 #include "SceneSelect.hpp"
+#include "AnmDrawLayer.hpp"
+#include "SceneSelectAnm.hpp"
 #include "AnmManager.hpp"
 #include "FrontEndController.hpp"
+#include "TextAnmScript.hpp"
 #include "SupervisorLockSlot.hpp"
 
 namespace th095
@@ -77,7 +80,8 @@ void FrontEndController::RefreshSceneSelection(i32)
         refreshSelectionQueue,
         (refreshSelectedGroup << 8) | refreshSelectedScene);
 
-    this->vmIds.SetInterrupt(0x82, 1);
+    this->vmIds.SetInterrupt(SCENE_SELECT_ANM_SCRIPT_BEST_SHOT_COMMENT,
+                             SCENE_SELECT_ANM_DISMISS_BEST_SHOT_COMMENT);
 
     refreshUnlockGroup = this->groupCursor.current;
     if (g_ResultSaveData->IsSceneGroupUnlocked(refreshUnlockGroup) != 0)
@@ -131,8 +135,8 @@ void FrontEndController::RefreshSceneSelection(i32)
         this->faceAssetQueue.indices[this->faceAssetQueue.count] = refreshFaceAssetIndex;
         this->faceAssetQueue.count++;
         this->lastQueuedFaceAssetIndex = refreshFaceAssetIndex;
-        this->vmIds.SetInterrupt(0x15, 5);
-        this->vmIds.SetInterrupt(0x16, 5);
+        this->vmIds.SetInterrupt(SCENE_SELECT_ANM_SCRIPT_PORTRAIT, SCENE_SELECT_ANM_HIDE_STALE_ASSET);
+        this->vmIds.SetInterrupt(SCENE_SELECT_ANM_SCRIPT_PORTRAIT_LOWER, SCENE_SELECT_ANM_HIDE_STALE_ASSET);
     }
 
     g_Supervisor.LeaveCriticalSectionWrapper(SUPERVISOR_LOCK_FRONT_END_DATA);
@@ -154,7 +158,7 @@ void FrontEndController::RefreshSceneSelection(i32)
 // The three dynamic columns belong to text.anm, published by Supervisor.
 #define BUILD_SCENE_PREVIEW_LINE(vmSlot, scriptIndex, columnIndex)                      \
     PREVIEW_TEXT_VM(vmSlot) =                                                           \
-        g_Supervisor.textAnm->CreateVm(scriptIndex, 7);           \
+        g_Supervisor.textAnm->CreateVm(scriptIndex, ANM_DRAW_LAYER_FIRST_FULL_WINDOW);     \
     g_AnmManager->GetVm(PREVIEW_TEXT_VM(vmSlot))->glyphHeight = 0x13;          \
     g_AnmManager->GetVm(PREVIEW_TEXT_VM(vmSlot))->glyphWidth = 0x13;           \
     if (g_ResultSaveData->IsSceneGroupUnlocked(this->GetSelectedGroup()) == 0)          \
@@ -210,21 +214,21 @@ void FrontEndController::BuildScenePreviewText()
 {
     if (this->previewTimer == 0)
     {
-        g_AnmManager->SetInterrupt(PREVIEW_TEXT_VM(0), 1);
-        g_AnmManager->SetInterrupt(PREVIEW_TEXT_VM(1), 1);
-        g_AnmManager->SetInterrupt(PREVIEW_TEXT_VM(2), 1);
+        g_AnmManager->SetInterrupt(PREVIEW_TEXT_VM(0), TEXT_ANM_SCENE_PREVIEW_FADE_OUT);
+        g_AnmManager->SetInterrupt(PREVIEW_TEXT_VM(1), TEXT_ANM_SCENE_PREVIEW_FADE_OUT);
+        g_AnmManager->SetInterrupt(PREVIEW_TEXT_VM(2), TEXT_ANM_SCENE_PREVIEW_FADE_OUT);
     }
     else if (this->previewTimer == 8)
     {
-        BUILD_SCENE_PREVIEW_LINE(0, 0x0b, 0);
+        BUILD_SCENE_PREVIEW_LINE(0, TEXT_ANM_SCRIPT_SCENE_PREVIEW_TOP, 0);
     }
     else if (this->previewTimer == 12)
     {
-        BUILD_SCENE_PREVIEW_LINE(1, 0x0c, 1);
+        BUILD_SCENE_PREVIEW_LINE(1, TEXT_ANM_SCRIPT_SCENE_PREVIEW_MIDDLE, 1);
     }
     else if (this->previewTimer == 16)
     {
-        BUILD_SCENE_PREVIEW_LINE(2, 0x0d, 2);
+        BUILD_SCENE_PREVIEW_LINE(2, TEXT_ANM_SCRIPT_SCENE_PREVIEW_BOTTOM, 2);
     }
 
     this->previewTimer++;

@@ -6,9 +6,11 @@
 > Older broad validation instructions apply only when their impact is relevant.
 
 
-**Status: active-incomplete.** This policy governs semantic acceptance for the
-original Japanese TH095 v1.02a target. Current subsystem navigation lives in
-[SEMANTIC_INDEX.md](SEMANTIC_INDEX.md), accepted batch narratives live in
+**Status: authored structural semantic and protocol-readability pass complete.**
+The [branch closeout](SEMANTIC_HISTORY.md#th08-method-authored-semantic-closeout)
+records the audit and its retained boundaries. This policy governs semantic
+acceptance for the original Japanese TH095 v1.02a target.
+[SEMANTIC_INDEX.md](SEMANTIC_INDEX.md) maps the subsystems; accepted batches live in
 [SEMANTIC_HISTORY.md](SEMANTIC_HISTORY.md), build ownership lives in
 [SOURCE_MAP.md](SOURCE_MAP.md), the current checkpoint and next bounded lane
 live in [RE_HANDOFF.md](RE_HANDOFF.md), and the reusable method is distilled
@@ -218,17 +220,12 @@ transitions](FPS_SAMPLING.md).
 A thirteenth executes shared DirectInput setup, global device selection and
 availability publication with named API/object fixtures. It verifies native
 module-pointer transport, client failure/release/log order, callback continuation,
-pointer-derived flag publication and signed axis-range configuration. Device and
-normal axis callbacks execute through fixture enumeration backends. The axis
-semantic statements are shared with the exact wrapper; its existing unused
-context copy remains emission debt and is absent from the normal callback.
-Real Windows/DirectInput SDK x86/x64 compiles validate the API and callback types
-independently; SEM-342's old-getter control rejects the x64 return-width mismatch.
-Normal-axis acceptance also uses the target and a pinned instruction/CFG oracle;
-exact replay alone validates only its distinct legacy wrapper.
-Neither component binds a complete native Supervisor, establishes flag
-synchronization or executes real window/COM enumeration. See
-[the client/platform boundary](WINDOW_INPUT_INITIALIZATION.md).
+pointer-derived flag publication and signed axis-range configuration. The
+device and axis callbacks execute through fixture enumeration backends.
+The shared axis callback retains retail's unused context copy in both
+VC7.1 products. Real SDK x86/x64 compiles check the API and callback types
+independently; SEM-342's old-getter control rejects the x64 return-width
+mismatch. See [the client and platform evidence](WINDOW_INPUT_INITIALIZATION.md).
 
 ## Completion and batch records
 
@@ -292,13 +289,30 @@ then review entire opcode, operand, flag and resource domains, including
 secondary streams and invalid/default paths. TH095's authored names,
 calling conventions and normalized C++ signatures agree with their canonical
 COFF symbols. `WinMain` uses its C-linkage declaration and `_WinMain@16`
-stack-byte decoration instead. The remaining profile
-splits, unresolved protocols, and 32-bit file-table rebases remain separate
-from that result. TH08 also linked a native i386 game and checked its layout.
-TH095 has a playable Clang Win32 link and a separate scratch i386 link with
-private compatibility overlays. The [native rotation](SEMANTIC_HISTORY.md#scratch-native-i386-attract-mode-rotation)
+stack-byte decoration instead. The closeout checks the interpreters and their
+secondary streams separately from the signature join. Unconsumed fields stay
+opaque, and the two deliberate profile differences retain independent
+normal-product evidence.
+
+The three in-place file-table rebases have defined i386 owners. ECL rebases
+used timeline and subroutine words in its owned file buffer; context and
+first-tick timeline lookup convert the words to borrowed instruction pointers
+([SEM-683](SEMANTIC_HISTORY.md#sem-683--borrow-ecl-subroutine-location-words-rather-than-pointer-objects)).
+STD rebases only the object table in the Background's private copy; its
+cache and separate instance/script offset fields retain file-relative values
+([SEM-685](SEMANTIC_HISTORY.md#sem-685--keep-background-object-locations-as-32-bit-table-words)).
+SHT rebases each power level's descriptor word; the loader is its only reader
+and stops on a negative halfword ([SEM-668](SEMANTIC_HISTORY.md#sem-668--separate-the-shot-terminator-from-the-descriptor-stride)).
+These are real four-byte file fields, not pointer arrays. A future wide-pointer
+port needs to separate the loaded pointers from those fields; native i386 does
+not require changing their representation.
+
+TH08 also linked a native i386 game and checked its layout. TH095 has a
+playable Clang Win32 build and a [reproducible native i386 preview](../platform/linux-i386/README.md).
+The preview builds the game bodies in the repository against a pinned
+external compatibility layer. The earlier [native rotation](SEMANTIC_HISTORY.md#scratch-native-i386-attract-mode-rotation)
 and [recording](SEMANTIC_HISTORY.md#scratch-native-i386-recording-and-retail-playback)
-probes exercise the latter, but it is not a supported native build.
+probes used the private predecessor of that build route.
 
 Append accepted work to `SEMANTIC_HISTORY.md` using:
 

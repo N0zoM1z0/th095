@@ -1,6 +1,6 @@
 // Actual normal VM producers and destination-blend cache transitions.
 #include "AnmWireFormat.hpp"
-#include "AnmManager.hpp"
+#include "AnmVmFlagBytes.hpp"
 #include "ViewportDeviceFixture.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -27,16 +27,16 @@ static unsigned int CheckScriptProducer()
         script[0].varMask = masks[mask]; script[0].intArgs[0] = arguments[arg];
         script[1].opcode = ANM_OP_STATIC;
         script[1].instructionSize = sizeof(AnmRawInstr);
-        vm.flagsWord = (seeds[old] & ~0x30u) | old << 4;
+        WriteAnmVmFlagWord(vm, (seeds[old] & ~0x30u) | old << 4);
         vm.scriptDisabled = false;
-        const unsigned int before = vm.flagsWord;
+        const unsigned int before = ReadAnmVmFlagWord(vm);
         // -10000 normally denotes I0; opcode 66 consumes the literal even
         // when varMask requests indirection, so this value must not win.
         vm.intVar0 = 3; vm.beginningOfScript = vm.currentInstruction = script;
         g_AnmGameSpeed = 0.625f;
         CHECK(AnmManager::ExecuteScript(&vm) == 1);
         const unsigned int value = static_cast<unsigned int>(arguments[arg]) & 3;
-        CHECK(vm.flagsWord == ((before & ~0x30u) | value << 4));
+        CHECK(ReadAnmVmFlagWord(vm) == ((before & ~0x30u) | value << 4));
         CHECK(vm.blendMode == value && vm.currentInstruction == NULL);
         CHECK(g_AnmGameSpeed == 0.625f);
         ++cases;
@@ -52,10 +52,10 @@ static unsigned int CheckAdditiveProducer()
     for (unsigned int seed = 0; seed < 4; ++seed)
     for (unsigned int old = 0; old < 4; ++old)
     {
-        AnmVm vm; vm.flagsWord = (seeds[seed] & ~0x30u) | old << 4;
-        const unsigned int before = vm.flagsWord;
+        AnmVm vm; WriteAnmVmFlagWord(vm, (seeds[seed] & ~0x30u) | old << 4);
+        const unsigned int before = ReadAnmVmFlagWord(vm);
         vm.SetBlendModeAdditive();
-        CHECK(vm.flagsWord == ((before & ~0x30u) | 0x10u));
+        CHECK(ReadAnmVmFlagWord(vm) == ((before & ~0x30u) | 0x10u));
         ++cases;
     }
     return cases;

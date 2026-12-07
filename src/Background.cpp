@@ -1,10 +1,11 @@
-#define TH095_DECLARE_ANM_LOADED_INITIALIZE_VM
 #include "SupervisorRuntime.hpp"
 #include "FileOpenSource.hpp"
 #include "AnmManager.hpp"
 #include "AnmResourceSlot.hpp"
+#include "PhotoAnmScript.hpp"
 #include "AnmVmId.hpp"
 #include "Background.hpp"
+#include "D3dxVectorView.hpp"
 #include "GameplayGlobals.hpp"
 #include "PhotoGameTask.hpp"
 #include "PhotoStage.hpp"
@@ -12,9 +13,24 @@
 #include "RuntimeAbi.hpp"
 #include "SceneData.hpp"
 #include "SupervisorViewportConfiguration.hpp"
+#include "ZunBool.hpp"
 
 namespace th095
 {
+
+enum BackgroundPhotoMaskVmSlot
+{
+    BACKGROUND_PHOTO_MASK_DARK_PLATE = 0,
+    BACKGROUND_PHOTO_MASK_SCROLL_GRAIN = 1,
+    BACKGROUND_PHOTO_MASK_MIRRORED_GRAIN = 2,
+};
+
+// Runtime script indices in the selected enemy ANM, not sprite or VM IDs.
+enum SpellBackgroundAnmScript
+{
+    SPELL_BACKGROUND_ANM_SCRIPT_BASE = 0,
+    SPELL_BACKGROUND_ANM_SCRIPT_OVERLAY = 1,
+};
 
 typedef i16 BackgroundStageOpcode;
 enum BackgroundStageOpcodeValue
@@ -64,8 +80,12 @@ struct BackgroundStageHeader
     i32 scriptOffset;
     i32 unknown00c;
     char anmPath[0x80];
-    i32 objectOffsets[1];
+    // File-relative offsets on disk; the loader rebases them to Win32 addresses.
+    u32 objectLocations[1];
 };
+
+typedef char BackgroundStageObjectLocationsAt90[
+    (offsetof(BackgroundStageHeader, objectLocations) == 0x90) ? 1 : -1];
 
 enum BackgroundStageObjectOpcode
 {
@@ -100,7 +120,7 @@ struct BackgroundStageObject
     Float3 size;
     BackgroundStageObjectInstruction firstInstruction;
 
-    i32 IsVisible(const Float3 *instancePosition, f32 cullingDistanceSq);
+    ZunBool IsCulled(const Float3 *instancePosition, f32 cullingDistanceSq);
 };
 
 struct BackgroundStageObjectInstance
@@ -162,8 +182,6 @@ typedef char BackgroundPhotoAreaAt1764[
     (offsetof(Background, photoAreaActive) == 0x1764) ? 1 : -1];
 typedef char BackgroundPhotoVmsAt1780[
     (offsetof(Background, photoAreaVms) == 0x1780) ? 1 : -1];
-typedef char BackgroundSpellVmsAt1FE4[
-    (offsetof(Background, spellBackgroundVmIds) == 0x1fe4) ? 1 : -1];
 typedef char BackgroundPhotoBlendAt1FEC[
     (offsetof(Background, photoBlendCurrent) == 0x1fec) ? 1 : -1];
 typedef char BackgroundStateSizeIs201C[
@@ -231,9 +249,9 @@ void Supervisor::ApplyBackgroundViewport(
 
     D3DXMatrixLookAtLH(
         &configuration->viewMatrix,
-        reinterpret_cast<D3DXVECTOR3 *>(&eye),
-        reinterpret_cast<D3DXVECTOR3 *>(&lookAt),
-        reinterpret_cast<D3DXVECTOR3 *>(&configuration->cameraUp));
+        D3DXVECTOR3_PTR(&eye),
+        D3DXVECTOR3_PTR(&lookAt),
+        D3DXVECTOR3_PTR(&configuration->cameraUp));
     D3DXMatrixPerspectiveFovLH(
         &configuration->projectionMatrix,
         configuration->fieldOfView,
@@ -246,12 +264,12 @@ void Supervisor::ApplyBackgroundViewport(
     g_Supervisor.d3dDevice->SetTransform(
         D3DTS_PROJECTION, &configuration->projectionMatrix);
     D3DXVec3Cross(
-        reinterpret_cast<D3DXVECTOR3 *>(&configuration->cameraRight),
-        reinterpret_cast<D3DXVECTOR3 *>(&configuration->cameraLookAtOffset),
-        reinterpret_cast<D3DXVECTOR3 *>(&configuration->cameraUp));
+        D3DXVECTOR3_PTR(&configuration->cameraRight),
+        D3DXVECTOR3_PTR(&configuration->cameraLookAtOffset),
+        D3DXVECTOR3_PTR(&configuration->cameraUp));
     D3DXVec3Normalize(
-        reinterpret_cast<D3DXVECTOR3 *>(&configuration->cameraRight),
-        reinterpret_cast<D3DXVECTOR3 *>(&configuration->cameraRight));
+        D3DXVECTOR3_PTR(&configuration->cameraRight),
+        D3DXVECTOR3_PTR(&configuration->cameraRight));
 
     // Target 0x00425C91..0x00425CB2 publishes each float component with its
     // own ANM-owner load. Typed scalar assignments preserve those thirteen
@@ -344,8 +362,8 @@ ChainCallbackResult Background::Update()
     f32 savedGameSpeed;
 
     D3DXVec3Normalize(
-        reinterpret_cast<D3DXVECTOR3 *>(&g_BackgroundCameraForward),
-        reinterpret_cast<D3DXVECTOR3 *>(&g_BackgroundCameraLookAt));
+        D3DXVECTOR3_PTR(&g_BackgroundCameraForward),
+        D3DXVECTOR3_PTR(&g_BackgroundCameraLookAt));
     this->photoColor.color = 0;
     this->UpdateStageObjectVms();
     this->RunStageScript();
@@ -359,11 +377,11 @@ ChainCallbackResult Background::Update()
         savedGameSpeed = g_AnmGameSpeed;
         g_AnmGameSpeed = 1.0f;
         AnmManager::ExecuteScript(
-            &this->photoAreaVms[0]);
+            &this->photoAreaVms[BACKGROUND_PHOTO_MASK_DARK_PLATE]);
         AnmManager::ExecuteScript(
-            &this->photoAreaVms[1]);
+            &this->photoAreaVms[BACKGROUND_PHOTO_MASK_SCROLL_GRAIN]);
         AnmManager::ExecuteScript(
-            &this->photoAreaVms[2]);
+            &this->photoAreaVms[BACKGROUND_PHOTO_MASK_MIRRORED_GRAIN]);
         g_AnmGameSpeed = savedGameSpeed;
     }
 
@@ -511,9 +529,9 @@ ChainCallbackResult Background::DrawLowPrio()
             D3DRS_ZWRITEENABLE, TRUE);
         g_Supervisor.SetRenderState(
             D3DRS_ZFUNC, D3DCMP_LESSEQUAL);
-        this->photoAreaVms[0].Draw();
-        this->photoAreaVms[1].Draw();
-        this->photoAreaVms[2].Draw();
+        this->photoAreaVms[BACKGROUND_PHOTO_MASK_DARK_PLATE].Draw();
+        this->photoAreaVms[BACKGROUND_PHOTO_MASK_SCROLL_GRAIN].Draw();
+        this->photoAreaVms[BACKGROUND_PHOTO_MASK_MIRRORED_GRAIN].Draw();
         g_AnmManager->FlushVertexBuffer();
     }
 
@@ -573,12 +591,14 @@ i32 Background::RenderObjects(i32 mode)
         while (instance->objectId >= 0)
         {
             {
-                BackgroundStageObject *stageObject = this->stageObjects[instance->objectId];
+                BackgroundStageObject *stageObject =
+                    reinterpret_cast<BackgroundStageObject *>(
+                        this->stageObjectLocations[instance->objectId]);
                 if (stageObject->mode != mode)
                     goto nextInstance;
 
                 Float3 instancePosition(instance->position.x, instance->position.y, instance->position.z);
-                if (stageObject->IsVisible(&instancePosition, this->cullingDistanceSq) != 0)
+                if (stageObject->IsCulled(&instancePosition, this->cullingDistanceSq) != 0)
                     goto nextInstance;
 
                 stageObject->flags |= BACKGROUND_OBJECT_PASSED_DRAW_CULL;
@@ -639,7 +659,7 @@ i32 Background::RenderObjects(i32 mode)
 #define cullCameraPosition preloadBufferLocal03
 #define cullObjectDistance averagedPanLocal12
 #define cullRadius iLocal11
-i32 BackgroundStageObject::IsVisible(
+ZunBool BackgroundStageObject::IsCulled(
     const Float3 *instancePosition, f32 cullingDistanceSq)
 {
     Float3 cullHalfSize = this->size / 2.0f;
@@ -651,15 +671,15 @@ i32 BackgroundStageObject::IsVisible(
         g_CurrentBackgroundViewport->cameraPositionOffset;
     cullRelativeCenter = cullRelativeCenter - cullCameraPosition;
 
-    if (D3DXVec3LengthSq(reinterpret_cast<D3DXVECTOR3 *>(&cullRelativeCenter)) >
+    if (D3DXVec3LengthSq(D3DXVECTOR3_PTR(&cullRelativeCenter)) >
         cullingDistanceSq)
         return 1;
 
     f32 cullObjectDistance = D3DXVec3Dot(
-        reinterpret_cast<D3DXVECTOR3 *>(&cullRelativeCenter),
-        reinterpret_cast<D3DXVECTOR3 *>(&g_BackgroundCameraForward));
+        D3DXVECTOR3_PTR(&cullRelativeCenter),
+        D3DXVECTOR3_PTR(&g_BackgroundCameraForward));
     f32 cullRadius =
-        D3DXVec3Length(reinterpret_cast<D3DXVECTOR3 *>(&this->size)) / 2.0f +
+        D3DXVec3Length(D3DXVECTOR3_PTR(&this->size)) / 2.0f +
         1280.0f;
     if (cullObjectDistance > cullRadius || cullObjectDistance < 80.0f)
         return 1;
@@ -692,8 +712,8 @@ i32 Background::UpdateStageObjectVms()
                            ->stageData->objectCount;
          objectIndex++)
     {
-        object = this
-                     ->stageObjects[objectIndex];
+        object = reinterpret_cast<BackgroundStageObject *>(
+            this->stageObjectLocations[objectIndex]);
         if ((object->flags & BACKGROUND_OBJECT_UPDATE_VMS) != 0)
         {
             activeVmCount = 0;
@@ -812,9 +832,7 @@ i32 Background::LoadStageDataInner(const char *path)
         return -1;
     }
 
-    background->stageObjects =
-        reinterpret_cast<BackgroundStageObject **>(
-            background->stageData->objectOffsets);
+    background->stageObjectLocations = background->stageData->objectLocations;
     background->stageObjectInstances =
         reinterpret_cast<BackgroundStageObjectInstance *>(
             background->stageData->objectInstancesOffset +
@@ -826,10 +844,9 @@ i32 Background::LoadStageDataInner(const char *path)
          objectIndex < background->stageData->objectCount;
          objectIndex++)
     {
-        background->stageObjects[objectIndex] =
-            reinterpret_cast<BackgroundStageObject *>(
-                reinterpret_cast<u32 *>(background->stageObjects)[objectIndex] +
-                reinterpret_cast<uintptr_t>(background->stageData));
+        background->stageObjectLocations[objectIndex] =
+            background->stageObjectLocations[objectIndex] +
+            static_cast<u32>(reinterpret_cast<uintptr_t>(background->stageData));
     }
 
     // Semantic owner: stageVmAllocationSize; this backing identifier reproduces
@@ -843,9 +860,11 @@ i32 Background::LoadStageDataInner(const char *path)
          objectIndex < background->stageData->objectCount;
          objectIndex++)
     {
-        background->stageObjects[objectIndex]->flags = BACKGROUND_OBJECT_UPDATE_VMS;
-        instruction =
-            &background->stageObjects[objectIndex]->firstInstruction;
+        reinterpret_cast<BackgroundStageObject *>(
+            background->stageObjectLocations[objectIndex])->flags =
+                BACKGROUND_OBJECT_UPDATE_VMS;
+        instruction = &reinterpret_cast<BackgroundStageObject *>(
+            background->stageObjectLocations[objectIndex])->firstInstruction;
         while (instruction->opcode >= 0)
         {
             background->anm->InitializeVm(
@@ -884,7 +903,7 @@ static __forceinline i32 BackgroundStageTimePhase(Background *background)
 static __forceinline void BackgroundDisableStageVmPhase(AnmVm *vm)
 {
     u8 compilerStorage[0x2c];
-    vm->flagsWord &= ~1;
+    vm->visible = false;
 }
 
 i32 Background::RunStageScript()
@@ -1322,18 +1341,17 @@ static __forceinline void BackgroundSetPhotoAreaPhase(
     view->photoAreaActive = 1;
     view->photoAreaPosition = *position;
     view->photoAreaSize = *size;
-    if ((view
-             ->photoAreaVms[0].flagsWord & 1) == 0)
+    if (!view->photoAreaVms[BACKGROUND_PHOTO_MASK_DARK_PLATE].visible)
     {
         g_PhotoStage->anm->InitializeVm(
-            &view->photoAreaVms[0],
-            0x25);
+            &view->photoAreaVms[BACKGROUND_PHOTO_MASK_DARK_PLATE],
+            PHOTO_ANM_SCRIPT_MASK_DARK_PLATE);
         g_PhotoStage->anm->InitializeVm(
-            &view->photoAreaVms[1],
-            0x26);
+            &view->photoAreaVms[BACKGROUND_PHOTO_MASK_SCROLL_GRAIN],
+            PHOTO_ANM_SCRIPT_MASK_SCROLL_GRAIN);
         g_PhotoStage->anm->InitializeVm(
-            &view->photoAreaVms[2],
-            0x27);
+            &view->photoAreaVms[BACKGROUND_PHOTO_MASK_MIRRORED_GRAIN],
+            PHOTO_ANM_SCRIPT_MASK_MIRRORED_GRAIN);
     }
 
 }
@@ -1349,21 +1367,23 @@ void Background::StartSpellBackground()
     this->spellBackgroundFrameCounter = 1;
 
     // Each call reads its own temporary origin through PhotoToScreen.
-    this->spellBackgroundVmIds[0] =
+    this->spellBackgroundBaseVmId =
         g_PhotoEnemyManager->enemyAnm->CreateVmAtWorld(
-            0, &static_cast<const Float3 &>(Float3(0.0f, 0.0f, 0.0f)));
+            SPELL_BACKGROUND_ANM_SCRIPT_BASE,
+            &static_cast<const Float3 &>(Float3(0.0f, 0.0f, 0.0f)));
 
-    this->spellBackgroundVmIds[1] =
+    this->spellBackgroundOverlayVmId =
         g_PhotoEnemyManager->enemyAnm->CreateVmAtWorld(
-            1, &static_cast<const Float3 &>(Float3(0.0f, 0.0f, 0.0f)));
+            SPELL_BACKGROUND_ANM_SCRIPT_OVERLAY,
+            &static_cast<const Float3 &>(Float3(0.0f, 0.0f, 0.0f)));
 }
 
 // FUNCTION: TH095 0x00404AC0.
 void Background::StopSpellBackground()
 {
     this->spellBackgroundFrameCounter = 0;
-    g_AnmManager->MarkVmForDeletion(this->spellBackgroundVmIds[0]);
-    g_AnmManager->MarkVmForDeletion(this->spellBackgroundVmIds[1]);
+    g_AnmManager->MarkVmForDeletion(this->spellBackgroundBaseVmId);
+    g_AnmManager->MarkVmForDeletion(this->spellBackgroundOverlayVmId);
 }
 
 } // namespace th095

@@ -84,8 +84,9 @@ included.
 | Whole-program build | **Verified with VC7.1** | The tagged production graph cold-built into a runnable Windows PE32 executable. Later changes use affected comparisons and link checks. |
 | Windows i386 runtime | **Playable** | A full manual endurance pass and separate normal death, retry, menu, save, and replay tests completed successfully. |
 | Windows i386 link-time position independence | **Verified** | Regular and reversed links pass the [relocation, storage and replay checks](docs/POSITION_INDEPENDENCE.md). |
-| Semantic reconstruction | **Incomplete** | The experimental Clang Win32 build and Wine runtime checks are available. The [handoff](docs/RE_HANDOFF.md) tracks the remaining source and runtime validation. |
-| Windows x86-64, Linux, and Web/WASM game ports | **Planned after semantics** | Modern platform products remain separate from the exact VC7.1 build. |
+| Authored semantic reconstruction | **Complete** | The [semantic audit](docs/SEMANTIC_HISTORY.md#th08-method-authored-semantic-closeout) records the protocol review, retained compiler boundaries, and independent build and runtime checks. |
+| Native Linux i386 | **Experimental preview** | All three demos matched sampled retail gameplay in the passing runs. A [load-order window](docs/RUNTIME_ISSUES.md#replay-load-publication-can-split-a-calc-pass) can still end demo 1 early. |
+| Windows x86-64, Linux x86-64, and Web/WASM | **Planned** | Modern products remain separate from the exact VC7.1 build. |
 | Whole-executable byte identity | **Not claimed** | Exactness remains governed by the reproducible function/object match ledger. |
 
 The endurance pass describes the tagged Windows i386 baseline. Later
@@ -95,11 +96,10 @@ See the [owner audit](docs/OWNER_AUDIT.md) for lifetime evidence and the
 [runtime issue ledger](docs/RUNTIME_ISSUES.md) for issue status.
 
 The frozen playable baseline is tagged `v0.1.0-windows-i386`. The
-[current phase](docs/SEMANTIC_RECONSTRUCTION.md) is semantic reconstruction:
-turning raw offsets, anonymous fields, magic protocol values, and target-facing
-views into evidence-backed C++ while preserving exact bytes and playable
-behavior. It is the key prerequisite for the Windows x86-64, native Linux, and
-Web/WASM game ports tracked in the [roadmap](docs/ROADMAP.md).
+[authored semantic pass](docs/SEMANTIC_RECONSTRUCTION.md) established the
+shared types, owners, and protocols while preserving exact bytes and the
+playable baseline. The [roadmap](docs/ROADMAP.md) tracks the remaining port
+work. The Linux i386 preview still uses the original pointer width.
 
 Generated `docs/PROGRESS.md` and `scripts/report-reconstruction-status.py`
 remain the canonical live totals. Mapping, origin, source presence,
@@ -169,6 +169,14 @@ This MSVC-ABI build uses MSVCR120 and requires the original game assets to
 run. [All three archive demos](docs/SEMANTIC_HISTORY.md#clang-win32-full-attract-mode-rotation)
 matched retail's sampled gameplay under Wine. This is a separate runtime
 check, not a replacement for VC7.1 exact replay or a native Linux port.
+
+### Experimental native Linux i386 preview
+
+The [native build guide](platform/linux-i386/README.md) shows how to export
+the pinned TH08 compatibility layer and build `build/native-i386/th095`
+from the shared game sources. This preview requires 32-bit SDL/OpenGL
+dependencies and user-supplied game data. It does not change the exact
+comparison path.
 
 ## Test-only no-death launcher
 

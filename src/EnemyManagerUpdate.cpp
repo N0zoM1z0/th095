@@ -1,6 +1,7 @@
 #include "AnmManager.hpp"
 #include "FileOpenSource.hpp"
 #include "AnmResourceSlot.hpp"
+#include "PhotoBulletAnmScript.hpp"
 #include "GameplayGlobals.hpp"
 #include "PhotoEnemyEclManager.hpp"
 #include "PhotoGamePlayer.hpp"
@@ -26,7 +27,7 @@ EnemyEclContext::EnemyEclContext()
 {
 }
 
-ZunResult PhotoEclManager::Load(char *path)
+ZunResult PhotoEclManager::Load(const char *path)
 {
     i32 index;
 
@@ -61,11 +62,10 @@ ZunResult PhotoEclManager::Load(char *path)
             reinterpret_cast<u32>(this->eclFile);
     }
 
-    this->subroutineAddresses = reinterpret_cast<EclRawInstruction **>(
-        this->eclFile->subroutineLocations);
+    this->loadedSubroutineLocations = this->eclFile->subroutineLocations;
     for (index = 0; index < this->eclFile->subroutineCount; ++index)
     {
-        reinterpret_cast<u32 *>(this->subroutineAddresses)[index] +=
+        this->loadedSubroutineLocations[index] +=
             reinterpret_cast<u32>(this->eclFile);
     }
     return ZUN_SUCCESS;
@@ -79,7 +79,8 @@ ZunResult PhotoEclManager::InitializeContext(
         return ZUN_SUCCESS;
     }
 
-    context->currentInstr = this->subroutineAddresses[subroutineId];
+    context->currentInstr = reinterpret_cast<EclRawInstruction *>(
+        this->loadedSubroutineLocations[subroutineId]);
     context->time = 0;
     context->secondaryTime = 0;
     context->subId = subroutineId;
@@ -95,13 +96,7 @@ PhotoEnemy::PhotoEnemy()
     i32 unconsumedConstructorLocals[2];
 }
 
-#if defined(TH095_MATCH_EXACT) || defined(DIFFBUILD)
 #include "EnemyTimelineConstructorEmission.inl"
-#else
-PhotoEnemyTimeline::PhotoEnemyTimeline()
-{
-}
-#endif
 
 #pragma var_order(i, enemy, this)
 PhotoEnemyManager::PhotoEnemyManager()
@@ -161,7 +156,7 @@ PhotoEnemyManager::PhotoEnemyManager()
     {
         enemy->eclSchedule.photoIndices[i] = PHOTO_ENEMY_SCHEDULE_INACTIVE;
     }
-    enemy->pendingCallbackFrame = -1;
+    enemy->eclTimerResetWords.first = -1;
     enemy->unknown2be6[0] = 0;
     enemy->control.unknown023 = 0;
     // The spawn cue remains off until a pattern enables PLAY_SPAWN_SOUND.
@@ -658,7 +653,8 @@ ChainCallbackResult __fastcall PhotoEnemyManager::OnUpdate(
         {
             if (IsPhotoEnemyAnmVmIdNull(&enemy->photoMarkerVmId))
             {
-                enemy->photoMarkerVmId = g_PhotoBulletManager->bulletAnm->CreateVmAtWorld(0x127, &enemy->worldPosition);
+                enemy->photoMarkerVmId = g_PhotoBulletManager->bulletAnm->CreateVmAtWorld(
+                    BULLET_ANM_SCRIPT_PHOTO_TARGET_MARKER, &enemy->worldPosition);
             }
             else
             {
@@ -889,7 +885,7 @@ i32 PhotoEnemy::UpdateScheduledEclCalls()
         {
             g_PhotoEnemyManager->eclManager->InitializeContext(
                 &this->mainEclContext,
-                this->eclSchedule.calls[scheduleIndex].subroutineId);
+                static_cast<i16>(this->eclSchedule.subroutineWords[scheduleIndex]));
             this->eclSchedule.photoIndices[scheduleIndex] = PHOTO_ENEMY_SCHEDULE_INACTIVE;
 
             for (scheduledArgumentIndex = 0; scheduledArgumentIndex < 16; ++scheduledArgumentIndex)

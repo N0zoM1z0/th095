@@ -274,6 +274,14 @@ request-only active retention, callback return, CRT zero status and handle close
 are checked. This executes the legacy backend under Wine; it does not transfer
 acceptance to native Windows scheduling, MSVC x64 or other CPUs.
 
+The later CRT-tail retest executes the retail dispatch instructions at
+`0x00485B77` with a staged TLS record. The tail pushes the argument but does
+not put it in ECX. Both pinned VC7.1 normal links execute their actual CRT
+tails and the typed entry: the entry receives the stack context, frees it,
+forwards the user's argument in ECX, and returns zero to the CRT. This
+checks register and stack delivery separately from thread scheduling.
+Evidence: `.analysis/retest-load-order/worker-crt.log`.
+
 Final frozen cold replay passes 698/698 with zero private refresh. Independent
 normal closure compiles/links all 88 objects; the nine affected actual normal
 product objects retain all 116 named roots and 259 reference graphs relative

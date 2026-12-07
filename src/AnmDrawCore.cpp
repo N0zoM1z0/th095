@@ -1,4 +1,5 @@
 #include "SupervisorRuntime.hpp"
+#include "D3dxVectorView.hpp"
 #include "AnmManager.hpp"
 #include "Background.hpp"
 
@@ -641,8 +642,8 @@ ZunResult AnmManager::ProjectCameraFacingQuad(AnmVm *vm)
     worldMatrix._43 = vm->position.z + vm->positionOffset.z;
 
     D3DXVec3Project(
-        reinterpret_cast<D3DXVECTOR3 *>(&cameraDeep.projectedPosition),
-        reinterpret_cast<D3DXVECTOR3 *>(&cameraDeep.origin),
+        D3DXVECTOR3_PTR(&cameraDeep.projectedPosition),
+        D3DXVECTOR3_PTR(&cameraDeep.origin),
         &g_CurrentBackgroundViewport->viewport,
         &g_CurrentBackgroundViewport->projectionMatrix,
         &g_CurrentBackgroundViewport->viewMatrix, &worldMatrix);
@@ -651,8 +652,8 @@ ZunResult AnmManager::ProjectCameraFacingQuad(AnmVm *vm)
         return ZUN_ERROR;
 
     D3DXVec3Project(
-        reinterpret_cast<D3DXVECTOR3 *>(&cameraDeep.projectedReference),
-        reinterpret_cast<D3DXVECTOR3 *>(
+        D3DXVECTOR3_PTR(&cameraDeep.projectedReference),
+        D3DXVECTOR3_PTR(
             &g_CurrentBackgroundViewport->cameraRight),
         &g_CurrentBackgroundViewport->viewport,
         &g_CurrentBackgroundViewport->projectionMatrix,
@@ -662,7 +663,7 @@ ZunResult AnmManager::ProjectCameraFacingQuad(AnmVm *vm)
         cameraDeep.projectedReference - cameraDeep.projectedPosition;
     cameraShallow.xOffset =
         D3DXVec3Length(
-            reinterpret_cast<D3DXVECTOR3 *>(&cameraDeep.delta)) * 0.5f;
+            D3DXVECTOR3_PTR(&cameraDeep.delta)) * 0.5f;
     cameraShallow.spriteHalfWidth =
         cameraShallow.xOffset * vm->spriteSize.x * vm->scale.x;
     cameraShallow.spriteHalfHeight =
@@ -771,7 +772,7 @@ ZunResult AnmManager::DrawMode6(AnmVm *vm)
     draw.cameraDelta =
         vm->position + vm->positionOffset - g_BackgroundCameraPosition;
     draw.distance = D3DXVec3Length(
-        reinterpret_cast<D3DXVECTOR3 *>(&draw.cameraDelta));
+        D3DXVECTOR3_PTR(&draw.cameraDelta));
 
     if (this->useMixColor)
     {
@@ -902,29 +903,29 @@ ZunResult AnmManager::Project3DQuad(AnmVm *vm)
         vertices[2].z = vertices[3].z = 0.0f;
 
     D3DXVec3Project(
-        reinterpret_cast<D3DXVECTOR3 *>(&g_AnmTexturedVertices[0]),
-        reinterpret_cast<D3DXVECTOR3 *>(&vertices[0]),
+        D3DXVECTOR3_PTR(&g_AnmTexturedVertices[0]),
+        D3DXVECTOR3_PTR(&vertices[0]),
         &g_CurrentBackgroundViewport->viewport,
         &g_CurrentBackgroundViewport->projectionMatrix,
         &g_CurrentBackgroundViewport->viewMatrix,
         &projectedWorldTransformMatrix);
     D3DXVec3Project(
-        reinterpret_cast<D3DXVECTOR3 *>(&g_AnmTexturedVertices[1]),
-        reinterpret_cast<D3DXVECTOR3 *>(&vertices[1]),
+        D3DXVECTOR3_PTR(&g_AnmTexturedVertices[1]),
+        D3DXVECTOR3_PTR(&vertices[1]),
         &g_CurrentBackgroundViewport->viewport,
         &g_CurrentBackgroundViewport->projectionMatrix,
         &g_CurrentBackgroundViewport->viewMatrix,
         &projectedWorldTransformMatrix);
     D3DXVec3Project(
-        reinterpret_cast<D3DXVECTOR3 *>(&g_AnmTexturedVertices[2]),
-        reinterpret_cast<D3DXVECTOR3 *>(&vertices[2]),
+        D3DXVECTOR3_PTR(&g_AnmTexturedVertices[2]),
+        D3DXVECTOR3_PTR(&vertices[2]),
         &g_CurrentBackgroundViewport->viewport,
         &g_CurrentBackgroundViewport->projectionMatrix,
         &g_CurrentBackgroundViewport->viewMatrix,
         &projectedWorldTransformMatrix);
     D3DXVec3Project(
-        reinterpret_cast<D3DXVECTOR3 *>(&g_AnmTexturedVertices[3]),
-        reinterpret_cast<D3DXVECTOR3 *>(&vertices[3]),
+        D3DXVECTOR3_PTR(&g_AnmTexturedVertices[3]),
+        D3DXVECTOR3_PTR(&vertices[3]),
         &g_CurrentBackgroundViewport->viewport,
         &g_CurrentBackgroundViewport->projectionMatrix,
         &g_CurrentBackgroundViewport->viewMatrix,
@@ -968,7 +969,7 @@ ZunResult AnmManager::DrawMode7(AnmVm *vm)
         // replace this with a Vec3 transform or synthesize homogeneous W == 1.
         D3DXVec4Transform(
             &transformedVertices[draw.i],
-            reinterpret_cast<D3DXVECTOR4 *>(
+            D3DX_XYZU_PTR(
                 &this->quadVertices[draw.i]),
             &this->cachedWorldMatrix);
         draw.cameraDelta.x =
@@ -978,7 +979,7 @@ ZunResult AnmManager::DrawMode7(AnmVm *vm)
         draw.cameraDelta.z =
             transformedVertices[draw.i].z - g_BackgroundCameraPosition.z;
         draw.distance = D3DXVec3Length(
-            reinterpret_cast<D3DXVECTOR3 *>(&draw.cameraDelta));
+            D3DXVECTOR3_PTR(&draw.cameraDelta));
 
         if (g_Background->photoBlendCurrent.nearDistance < draw.distance)
         {

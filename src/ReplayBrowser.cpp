@@ -1,7 +1,10 @@
 #include "ReplayBrowser.hpp"
+#include "AnmDrawLayer.hpp"
 #include "AnmManager.hpp"
 #include "ControllerInputSlot.hpp"
 #include "FrontEndController.hpp"
+#include "TitleVersionAnm.hpp"
+#include "TitleSharedAnm.hpp"
 #include "ReplayManager.hpp"
 #include "ReplayPlayback.hpp"
 #include "SceneSelect.hpp"
@@ -15,12 +18,24 @@
 namespace th095
 {
 
+// Replay Browser scripts in title.anm. Each handle is stored by script index.
+enum ReplayBrowserAnmScript
+{
+    REPLAY_BROWSER_ANM_SCRIPT_HEADING = 0x1f,
+    REPLAY_BROWSER_ANM_SCRIPT_NAVIGATION_HINT = 0x47,
+};
+
+enum ReplayBrowserAnmInterrupt
+{
+    REPLAY_BROWSER_ANM_DISMISS = 1,
+};
+
 // Target 0x004BDECC remembers the browser cursor.
 i32 g_ReplayBrowserSelection;
 
 static __forceinline void ReplayBrowserCreateVmAt(FrontEndController *view, i32 index)
 {
-    view->vmIds[index] = view->sceneAnm->CreateVm(index, 7);
+    view->vmIds[index] = view->sceneAnm->CreateVm(index, ANM_DRAW_LAYER_FIRST_FULL_WINDOW);
 }
 
 struct ReplayBrowserLoadLocals
@@ -87,14 +102,14 @@ ChainCallbackResult FrontEndController::UpdateReplayBrowser()
         // The browser clears the shared scene-selection field on entry.
         this->selectedScoreEntryIndex = 0;
 
-        ReplayBrowserCreateVmAt(this, 0x68);
-        ReplayBrowserCreateVmAt(this, 0x69);
-        this->vmIds.SetInterrupt(0x19, 3);
-        this->vmIds.SetInterrupt(0x1a, 3);
-        this->transitionVm.SetInterrupt(3);
-        this->vmIds.SetInterrupt(0x1b, 3);
-        ReplayBrowserCreateVmAt(this, 0x1f);
-        ReplayBrowserCreateVmAt(this, 0x47);
+        ReplayBrowserCreateVmAt(this, TITLE_ANM_SCRIPT_SUBMENU_BACKGROUND_LEFT);
+        ReplayBrowserCreateVmAt(this, TITLE_ANM_SCRIPT_SUBMENU_BACKGROUND_RIGHT);
+        this->vmIds.SetInterrupt(TITLE_ANM_SCRIPT_JAPANESE_LOGO, TITLE_ANM_LOGO_ENTER_SUBMENU);
+        this->vmIds.SetInterrupt(TITLE_ANM_SCRIPT_ENGLISH_SUBTITLE, TITLE_ANM_LOGO_ENTER_SUBMENU);
+        this->versionBadgeVm.SetInterrupt(TITLE_VERSION_ANM_DIM_IN_SUBMENU);
+        this->vmIds.SetInterrupt(TITLE_ANM_SCRIPT_COPYRIGHT, TITLE_ANM_LOGO_ENTER_SUBMENU);
+        ReplayBrowserCreateVmAt(this, REPLAY_BROWSER_ANM_SCRIPT_HEADING);
+        ReplayBrowserCreateVmAt(this, REPLAY_BROWSER_ANM_SCRIPT_NAVIGATION_HINT);
 
         this->secondaryCursor.count = REPLAY_BROWSER_ROWS_PER_PAGE;
         this->secondaryCursor.wraps = 1;
@@ -163,18 +178,18 @@ ChainCallbackResult FrontEndController::UpdateReplayBrowser()
             this->requestedState = FRONT_END_REQUESTED_STATE_MAIN_MENU;
             this->groupCursor.Pop();
             FrontEndResetTimer(&this->stateTimer);
-            this->state = REPLAY_BROWSER_STATE_INITIALIZE;
+            this->state = FRONT_END_MAIN_MENU_STATE_INITIALIZE;
             g_Supervisor.replayScanWorker.RequestExit();
-            this->vmIds.SetInterrupt(0x1f, 1);
-            this->vmIds.SetInterrupt(0x47, 1);
-            this->vmIds.SetInterrupt(0x68, 1);
-            this->vmIds.SetInterrupt(0x69, 1);
-            ReplayBrowserCreateVmAt(this, 0x66);
-            ReplayBrowserCreateVmAt(this, 0x67);
-            this->vmIds.SetInterrupt(0x19, 2);
-            this->vmIds.SetInterrupt(0x1a, 2);
-            this->transitionVm.SetInterrupt(2);
-            this->vmIds.SetInterrupt(0x1b, 2);
+            this->vmIds.SetInterrupt(REPLAY_BROWSER_ANM_SCRIPT_HEADING, REPLAY_BROWSER_ANM_DISMISS);
+            this->vmIds.SetInterrupt(REPLAY_BROWSER_ANM_SCRIPT_NAVIGATION_HINT, REPLAY_BROWSER_ANM_DISMISS);
+            this->vmIds.SetInterrupt(TITLE_ANM_SCRIPT_SUBMENU_BACKGROUND_LEFT, TITLE_ANM_BACKGROUND_FADE_OUT);
+            this->vmIds.SetInterrupt(TITLE_ANM_SCRIPT_SUBMENU_BACKGROUND_RIGHT, TITLE_ANM_BACKGROUND_FADE_OUT);
+            ReplayBrowserCreateVmAt(this, TITLE_ANM_SCRIPT_MAIN_BACKGROUND_LEFT);
+            ReplayBrowserCreateVmAt(this, TITLE_ANM_SCRIPT_MAIN_BACKGROUND_RIGHT);
+            this->vmIds.SetInterrupt(TITLE_ANM_SCRIPT_JAPANESE_LOGO, TITLE_ANM_LOGO_RESTORE_MAIN_MENU);
+            this->vmIds.SetInterrupt(TITLE_ANM_SCRIPT_ENGLISH_SUBTITLE, TITLE_ANM_LOGO_RESTORE_MAIN_MENU);
+            this->versionBadgeVm.SetInterrupt(TITLE_VERSION_ANM_RESTORE_MAIN_MENU);
+            this->vmIds.SetInterrupt(TITLE_ANM_SCRIPT_COPYRIGHT, TITLE_ANM_LOGO_RESTORE_MAIN_MENU);
         }
 
     default:

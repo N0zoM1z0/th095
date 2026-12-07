@@ -7,6 +7,32 @@
 namespace th095
 {
 
+struct PhotoScoreFlagBits
+{
+    u32 enemyPhotographed : 1;
+    u32 selfPhotographed : 1;
+    u32 twoShot : 1;
+    u32 bossRateApplied : 1;
+    u32 nearbyBonus : 1;
+    u32 showGeometric : 1; // Known from the HUD reader only.
+    u32 red : 1;
+    u32 purple : 1;
+    u32 blue : 1;
+    u32 cyan : 1;
+    u32 green : 1;
+    u32 yellow : 1;
+    u32 orange : 1;
+    u32 colorful : 1;
+    u32 rainbow : 1;
+    u32 empty : 1;
+    u32 noBullets : 1;
+    // These three flags are also named for their HUD labels.
+    u32 showLonely : 1;
+    u32 showMiss : 1;
+    u32 showCounterFlash : 1;
+    u32 unknownUpperBits : 12;
+};
+
 // Copied from the camera calculation to the photo slot and saved Best Shot.
 struct PhotoScoreBreakdown
 {
@@ -17,17 +43,7 @@ struct PhotoScoreBreakdown
     i32 nearbyTargetBonus;
     f32 enemyDistanceMultiplier;
     f32 bossRateMultiplier;
-    union
-    {
-        u32 scoringFlags;
-        struct
-        {
-            u32 enemyPhotographed : 1;
-            u32 otherFlags1_2 : 2;
-            u32 bossRateApplied : 1;
-            u32 otherFlags4_31 : 28;
-        };
-    };
+    PhotoScoreFlagBits flagBits;
 };
 
 typedef char PhotoScoreBreakdownSizeIs20[
@@ -39,7 +55,7 @@ typedef char PhotoScoreBreakdownMultipliersAt14[
         ? 1
         : -1];
 typedef char PhotoScoreBreakdownFlagsAt1C[
-    (offsetof(PhotoScoreBreakdown, scoringFlags) == 0x1c) ? 1 : -1];
+    (sizeof(PhotoScoreFlagBits) == 4 && offsetof(PhotoScoreBreakdown, flagBits) == 0x1c) ? 1 : -1];
 
 } // namespace th095
 

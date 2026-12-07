@@ -1,7 +1,12 @@
 #include "OptionsMenu.hpp"
+#include "AnmDrawLayer.hpp"
+#include "OptionsAnm.hpp"
 #include "AnmManager.hpp"
 #include "Controller.hpp"
 #include "FrontEndController.hpp"
+#include "GameConfigWireValues.hpp"
+#include "TitleVersionAnm.hpp"
+#include "TitleSharedAnm.hpp"
 #include "SceneSelect.hpp"
 #include "Main.hpp"
 #include "SoundPlayer.hpp"
@@ -28,13 +33,13 @@ inline u16 IsOptionsMenuInputPressed(u16 buttons)
 
 static __forceinline void OptionsCreateFixedVm(FrontEndController *menu, i32 scriptIndex)
 {
-    menu->vmIds[scriptIndex] = menu->sceneAnm->CreateVm(scriptIndex, 7);
+    menu->vmIds[scriptIndex] = menu->sceneAnm->CreateVm(scriptIndex, ANM_DRAW_LAYER_FIRST_FULL_WINDOW);
 }
 
 static __forceinline void OptionsCreateInitialVm(
     FrontEndController *menu, i32 scriptIndex)
 {
-    menu->vmIds[scriptIndex] = menu->sceneAnm->CreateVm(scriptIndex, 7);
+    menu->vmIds[scriptIndex] = menu->sceneAnm->CreateVm(scriptIndex, ANM_DRAW_LAYER_FIRST_FULL_WINDOW);
 }
 
 
@@ -47,7 +52,7 @@ static __forceinline AnmVm *FindOptionsVm(FrontEndController *menu, i32 index)
 
 __forceinline void FrontEndController::SetOptionDigitSprite(i32 vmIndex, i32 digit)
 {
-    this->sceneAnm->SetSprite(FindOptionsVm(this, vmIndex), digit + 0x66);
+    this->sceneAnm->SetSprite(FindOptionsVm(this, vmIndex), digit + static_cast<i32>(OPTIONS_ANM_SPRITE_ZERO));
 }
 
 __forceinline void FrontEndController::UpdateAimButtonSprites()
@@ -57,10 +62,10 @@ __forceinline void FrontEndController::UpdateAimButtonSprites()
         i32 onesSprite;
         i32 tensSprite;
     } digits;
-    digits.tensSprite = this->optionsButtonMapping.aimButton / 10 + 0x66;
-    this->sceneAnm->SetSprite(FindOptionsVm(this, 0x74), digits.tensSprite);
-    digits.onesSprite = this->optionsButtonMapping.aimButton % 10 + 0x66;
-    this->sceneAnm->SetSprite(FindOptionsVm(this, 0x75), digits.onesSprite);
+    digits.tensSprite = this->optionsButtonMapping.aimButton / 10 + static_cast<i32>(OPTIONS_ANM_SPRITE_ZERO);
+    this->sceneAnm->SetSprite(FindOptionsVm(this, OPTIONS_ANM_SCRIPT_AIM_TENS), digits.tensSprite);
+    digits.onesSprite = this->optionsButtonMapping.aimButton % 10 + static_cast<i32>(OPTIONS_ANM_SPRITE_ZERO);
+    this->sceneAnm->SetSprite(FindOptionsVm(this, OPTIONS_ANM_SCRIPT_AIM_ONES), digits.onesSprite);
 }
 
 __forceinline void FrontEndController::UpdatePhotoButtonSprites()
@@ -70,10 +75,10 @@ __forceinline void FrontEndController::UpdatePhotoButtonSprites()
         i32 onesSprite;
         i32 tensSprite;
     } digits;
-    digits.tensSprite = this->optionsButtonMapping.photoButton / 10 + 0x66;
-    this->sceneAnm->SetSprite(FindOptionsVm(this, 0x72), digits.tensSprite);
-    digits.onesSprite = this->optionsButtonMapping.photoButton % 10 + 0x66;
-    this->sceneAnm->SetSprite(FindOptionsVm(this, 0x73), digits.onesSprite);
+    digits.tensSprite = this->optionsButtonMapping.photoButton / 10 + static_cast<i32>(OPTIONS_ANM_SPRITE_ZERO);
+    this->sceneAnm->SetSprite(FindOptionsVm(this, OPTIONS_ANM_SCRIPT_PHOTO_TENS), digits.tensSprite);
+    digits.onesSprite = this->optionsButtonMapping.photoButton % 10 + static_cast<i32>(OPTIONS_ANM_SPRITE_ZERO);
+    this->sceneAnm->SetSprite(FindOptionsVm(this, OPTIONS_ANM_SCRIPT_PHOTO_ONES), digits.onesSprite);
 }
 
 __forceinline void FrontEndController::UpdateMenuButtonSprites()
@@ -83,97 +88,143 @@ __forceinline void FrontEndController::UpdateMenuButtonSprites()
         i32 onesSprite;
         i32 tensSprite;
     } digits;
-    digits.tensSprite = this->optionsButtonMapping.menuButton / 10 + 0x66;
-    this->sceneAnm->SetSprite(FindOptionsVm(this, 0x76), digits.tensSprite);
-    digits.onesSprite = this->optionsButtonMapping.menuButton % 10 + 0x66;
-    this->sceneAnm->SetSprite(FindOptionsVm(this, 0x77), digits.onesSprite);
+    digits.tensSprite = this->optionsButtonMapping.menuButton / 10 + static_cast<i32>(OPTIONS_ANM_SPRITE_ZERO);
+    this->sceneAnm->SetSprite(FindOptionsVm(this, OPTIONS_ANM_SCRIPT_PAUSE_TENS), digits.tensSprite);
+    digits.onesSprite = this->optionsButtonMapping.menuButton % 10 + static_cast<i32>(OPTIONS_ANM_SPRITE_ZERO);
+    this->sceneAnm->SetSprite(FindOptionsVm(this, OPTIONS_ANM_SCRIPT_PAUSE_ONES), digits.onesSprite);
 }
 
 __forceinline void FrontEndController::UpdateBgmVolumeSprites(i32 value)
 {
     if (value >= 100)
     {
-        FindOptionsVm(this, 0x7a)->drawEnabled = 1;
-        this->SetOptionDigitSprite(0x7a, (value / 100) % 10);
+        FindOptionsVm(this, OPTIONS_ANM_SCRIPT_BGM_HUNDREDS)->drawEnabled = 1;
+        this->SetOptionDigitSprite(OPTIONS_ANM_SCRIPT_BGM_HUNDREDS, (value / 100) % 10);
     }
     else
     {
-        FindOptionsVm(this, 0x7a)->drawEnabled = 0;
+        FindOptionsVm(this, OPTIONS_ANM_SCRIPT_BGM_HUNDREDS)->drawEnabled = 0;
     }
     if (value >= 10)
     {
-        FindOptionsVm(this, 0x7b)->drawEnabled = 1;
-        this->SetOptionDigitSprite(0x7b, (value / 10) % 10);
+        FindOptionsVm(this, OPTIONS_ANM_SCRIPT_BGM_TENS)->drawEnabled = 1;
+        this->SetOptionDigitSprite(OPTIONS_ANM_SCRIPT_BGM_TENS, (value / 10) % 10);
     }
     else
     {
-        FindOptionsVm(this, 0x7b)->drawEnabled = 0;
+        FindOptionsVm(this, OPTIONS_ANM_SCRIPT_BGM_TENS)->drawEnabled = 0;
     }
-    this->SetOptionDigitSprite(0x7c, value % 10);
+    this->SetOptionDigitSprite(OPTIONS_ANM_SCRIPT_BGM_ONES, value % 10);
 }
 
 __forceinline void FrontEndController::UpdateSfxVolumeSprites(i32 value)
 {
     if (value >= 100)
     {
-        FindOptionsVm(this, 0x7e)->drawEnabled = 1;
-        this->SetOptionDigitSprite(0x7e, (value / 100) % 10);
+        FindOptionsVm(this, OPTIONS_ANM_SCRIPT_SFX_HUNDREDS)->drawEnabled = 1;
+        this->SetOptionDigitSprite(OPTIONS_ANM_SCRIPT_SFX_HUNDREDS, (value / 100) % 10);
     }
     else
     {
-        FindOptionsVm(this, 0x7e)->drawEnabled = 0;
+        FindOptionsVm(this, OPTIONS_ANM_SCRIPT_SFX_HUNDREDS)->drawEnabled = 0;
     }
     if (value >= 10)
     {
-        FindOptionsVm(this, 0x7f)->drawEnabled = 1;
-        this->SetOptionDigitSprite(0x7f, (value / 10) % 10);
+        FindOptionsVm(this, OPTIONS_ANM_SCRIPT_SFX_TENS)->drawEnabled = 1;
+        this->SetOptionDigitSprite(OPTIONS_ANM_SCRIPT_SFX_TENS, (value / 10) % 10);
     }
     else
     {
-        FindOptionsVm(this, 0x7f)->drawEnabled = 0;
+        FindOptionsVm(this, OPTIONS_ANM_SCRIPT_SFX_TENS)->drawEnabled = 0;
     }
-    this->SetOptionDigitSprite(0x80, value % 10);
+    this->SetOptionDigitSprite(OPTIONS_ANM_SCRIPT_SFX_ONES, value % 10);
 }
 
 __forceinline void FrontEndController::UpdateWindowModeSprites()
 {
     if (g_Supervisor.config.windowed == 0)
     {
-        this->vmIds.SetInterrupt(0x78, 4);
-        this->vmIds.SetInterrupt(0x79, 5);
+        this->vmIds.SetInterrupt(OPTIONS_ANM_SCRIPT_FULLSCREEN, OPTIONS_ANM_MODE_ACTIVE);
+        this->vmIds.SetInterrupt(OPTIONS_ANM_SCRIPT_WINDOWED, OPTIONS_ANM_MODE_INACTIVE);
     }
     else
     {
-        this->vmIds.SetInterrupt(0x78, 5);
-        this->vmIds.SetInterrupt(0x79, 4);
+        this->vmIds.SetInterrupt(OPTIONS_ANM_SCRIPT_FULLSCREEN, OPTIONS_ANM_MODE_INACTIVE);
+        this->vmIds.SetInterrupt(OPTIONS_ANM_SCRIPT_WINDOWED, OPTIONS_ANM_MODE_ACTIVE);
     }
 }
 
 __forceinline void FrontEndController::UpdateOptionsSelectionSprites()
 {
-    this->vmIds.SetInterrupt(0x6b, (this->groupCursor.GetCurrent() != OPTIONS_MENU_ITEM_PHOTO_BINDING) + 2);
-    this->vmIds.SetInterrupt(0x6c, (this->groupCursor.GetCurrent() != OPTIONS_MENU_ITEM_AIM_BINDING) + 2);
-    this->vmIds.SetInterrupt(0x6d, (this->groupCursor.GetCurrent() != OPTIONS_MENU_ITEM_MENU_BINDING) + 2);
-    this->vmIds.SetInterrupt(0x6e, (this->groupCursor.GetCurrent() != OPTIONS_MENU_ITEM_WINDOW_MODE) + 2);
-    this->vmIds.SetInterrupt(0x6f, (this->groupCursor.GetCurrent() != OPTIONS_MENU_ITEM_BGM_VOLUME) + 2);
-    this->vmIds.SetInterrupt(0x70, (this->groupCursor.GetCurrent() != OPTIONS_MENU_ITEM_SFX_VOLUME) + 2);
-    this->vmIds.SetInterrupt(0x71, (this->groupCursor.GetCurrent() != OPTIONS_MENU_ITEM_EXIT) + 2);
-    this->vmIds.SetInterrupt(0x72, (this->groupCursor.GetCurrent() != OPTIONS_MENU_ITEM_PHOTO_BINDING) + 2);
-    this->vmIds.SetInterrupt(0x73, (this->groupCursor.GetCurrent() != OPTIONS_MENU_ITEM_PHOTO_BINDING) + 2);
-    this->vmIds.SetInterrupt(0x74, (this->groupCursor.GetCurrent() != OPTIONS_MENU_ITEM_AIM_BINDING) + 2);
-    this->vmIds.SetInterrupt(0x75, (this->groupCursor.GetCurrent() != OPTIONS_MENU_ITEM_AIM_BINDING) + 2);
-    this->vmIds.SetInterrupt(0x76, (this->groupCursor.GetCurrent() != OPTIONS_MENU_ITEM_MENU_BINDING) + 2);
-    this->vmIds.SetInterrupt(0x77, (this->groupCursor.GetCurrent() != OPTIONS_MENU_ITEM_MENU_BINDING) + 2);
-    this->vmIds.SetInterrupt(0x78, (this->groupCursor.GetCurrent() != OPTIONS_MENU_ITEM_WINDOW_MODE) + 2);
-    this->vmIds.SetInterrupt(0x79, (this->groupCursor.GetCurrent() != OPTIONS_MENU_ITEM_WINDOW_MODE) + 2);
-    this->vmIds.SetInterrupt(0x7a, (this->groupCursor.GetCurrent() != OPTIONS_MENU_ITEM_BGM_VOLUME) + 2);
-    this->vmIds.SetInterrupt(0x7b, (this->groupCursor.GetCurrent() != OPTIONS_MENU_ITEM_BGM_VOLUME) + 2);
-    this->vmIds.SetInterrupt(0x7c, (this->groupCursor.GetCurrent() != OPTIONS_MENU_ITEM_BGM_VOLUME) + 2);
-    this->vmIds.SetInterrupt(0x7d, (this->groupCursor.GetCurrent() != OPTIONS_MENU_ITEM_BGM_VOLUME) + 2);
-    this->vmIds.SetInterrupt(0x7e, (this->groupCursor.GetCurrent() != OPTIONS_MENU_ITEM_SFX_VOLUME) + 2);
-    this->vmIds.SetInterrupt(0x7f, (this->groupCursor.GetCurrent() != OPTIONS_MENU_ITEM_SFX_VOLUME) + 2);
-    this->vmIds.SetInterrupt(0x80, (this->groupCursor.GetCurrent() != OPTIONS_MENU_ITEM_SFX_VOLUME) + 2);
-    this->vmIds.SetInterrupt(0x81, (this->groupCursor.GetCurrent() != OPTIONS_MENU_ITEM_SFX_VOLUME) + 2);
+    this->vmIds.SetInterrupt(OPTIONS_ANM_SCRIPT_PHOTO_LABEL,
+                             (this->groupCursor.GetCurrent() != OPTIONS_MENU_ITEM_PHOTO_BINDING)
+                               + static_cast<i32>(OPTIONS_ANM_SELECT_ROW));
+    this->vmIds.SetInterrupt(OPTIONS_ANM_SCRIPT_AIM_LABEL,
+                             (this->groupCursor.GetCurrent() != OPTIONS_MENU_ITEM_AIM_BINDING)
+                               + static_cast<i32>(OPTIONS_ANM_SELECT_ROW));
+    this->vmIds.SetInterrupt(OPTIONS_ANM_SCRIPT_PAUSE_LABEL,
+                             (this->groupCursor.GetCurrent() != OPTIONS_MENU_ITEM_MENU_BINDING)
+                               + static_cast<i32>(OPTIONS_ANM_SELECT_ROW));
+    this->vmIds.SetInterrupt(OPTIONS_ANM_SCRIPT_WINDOW_MODE_LABEL,
+                             (this->groupCursor.GetCurrent() != OPTIONS_MENU_ITEM_WINDOW_MODE)
+                               + static_cast<i32>(OPTIONS_ANM_SELECT_ROW));
+    this->vmIds.SetInterrupt(OPTIONS_ANM_SCRIPT_BGM_VOLUME_LABEL,
+                             (this->groupCursor.GetCurrent() != OPTIONS_MENU_ITEM_BGM_VOLUME)
+                               + static_cast<i32>(OPTIONS_ANM_SELECT_ROW));
+    this->vmIds.SetInterrupt(OPTIONS_ANM_SCRIPT_SFX_VOLUME_LABEL,
+                             (this->groupCursor.GetCurrent() != OPTIONS_MENU_ITEM_SFX_VOLUME)
+                               + static_cast<i32>(OPTIONS_ANM_SELECT_ROW));
+    this->vmIds.SetInterrupt(OPTIONS_ANM_SCRIPT_EXIT_LABEL,
+                             (this->groupCursor.GetCurrent() != OPTIONS_MENU_ITEM_EXIT)
+                               + static_cast<i32>(OPTIONS_ANM_SELECT_ROW));
+    this->vmIds.SetInterrupt(OPTIONS_ANM_SCRIPT_PHOTO_TENS,
+                             (this->groupCursor.GetCurrent() != OPTIONS_MENU_ITEM_PHOTO_BINDING)
+                               + static_cast<i32>(OPTIONS_ANM_SELECT_ROW));
+    this->vmIds.SetInterrupt(OPTIONS_ANM_SCRIPT_PHOTO_ONES,
+                             (this->groupCursor.GetCurrent() != OPTIONS_MENU_ITEM_PHOTO_BINDING)
+                               + static_cast<i32>(OPTIONS_ANM_SELECT_ROW));
+    this->vmIds.SetInterrupt(OPTIONS_ANM_SCRIPT_AIM_TENS,
+                             (this->groupCursor.GetCurrent() != OPTIONS_MENU_ITEM_AIM_BINDING)
+                               + static_cast<i32>(OPTIONS_ANM_SELECT_ROW));
+    this->vmIds.SetInterrupt(OPTIONS_ANM_SCRIPT_AIM_ONES,
+                             (this->groupCursor.GetCurrent() != OPTIONS_MENU_ITEM_AIM_BINDING)
+                               + static_cast<i32>(OPTIONS_ANM_SELECT_ROW));
+    this->vmIds.SetInterrupt(OPTIONS_ANM_SCRIPT_PAUSE_TENS,
+                             (this->groupCursor.GetCurrent() != OPTIONS_MENU_ITEM_MENU_BINDING)
+                               + static_cast<i32>(OPTIONS_ANM_SELECT_ROW));
+    this->vmIds.SetInterrupt(OPTIONS_ANM_SCRIPT_PAUSE_ONES,
+                             (this->groupCursor.GetCurrent() != OPTIONS_MENU_ITEM_MENU_BINDING)
+                               + static_cast<i32>(OPTIONS_ANM_SELECT_ROW));
+    this->vmIds.SetInterrupt(OPTIONS_ANM_SCRIPT_FULLSCREEN,
+                             (this->groupCursor.GetCurrent() != OPTIONS_MENU_ITEM_WINDOW_MODE)
+                               + static_cast<i32>(OPTIONS_ANM_SELECT_ROW));
+    this->vmIds.SetInterrupt(OPTIONS_ANM_SCRIPT_WINDOWED,
+                             (this->groupCursor.GetCurrent() != OPTIONS_MENU_ITEM_WINDOW_MODE)
+                               + static_cast<i32>(OPTIONS_ANM_SELECT_ROW));
+    this->vmIds.SetInterrupt(OPTIONS_ANM_SCRIPT_BGM_HUNDREDS,
+                             (this->groupCursor.GetCurrent() != OPTIONS_MENU_ITEM_BGM_VOLUME)
+                               + static_cast<i32>(OPTIONS_ANM_SELECT_ROW));
+    this->vmIds.SetInterrupt(OPTIONS_ANM_SCRIPT_BGM_TENS,
+                             (this->groupCursor.GetCurrent() != OPTIONS_MENU_ITEM_BGM_VOLUME)
+                               + static_cast<i32>(OPTIONS_ANM_SELECT_ROW));
+    this->vmIds.SetInterrupt(OPTIONS_ANM_SCRIPT_BGM_ONES,
+                             (this->groupCursor.GetCurrent() != OPTIONS_MENU_ITEM_BGM_VOLUME)
+                               + static_cast<i32>(OPTIONS_ANM_SELECT_ROW));
+    this->vmIds.SetInterrupt(OPTIONS_ANM_SCRIPT_BGM_PERCENT,
+                             (this->groupCursor.GetCurrent() != OPTIONS_MENU_ITEM_BGM_VOLUME)
+                               + static_cast<i32>(OPTIONS_ANM_SELECT_ROW));
+    this->vmIds.SetInterrupt(OPTIONS_ANM_SCRIPT_SFX_HUNDREDS,
+                             (this->groupCursor.GetCurrent() != OPTIONS_MENU_ITEM_SFX_VOLUME)
+                               + static_cast<i32>(OPTIONS_ANM_SELECT_ROW));
+    this->vmIds.SetInterrupt(OPTIONS_ANM_SCRIPT_SFX_TENS,
+                             (this->groupCursor.GetCurrent() != OPTIONS_MENU_ITEM_SFX_VOLUME)
+                               + static_cast<i32>(OPTIONS_ANM_SELECT_ROW));
+    this->vmIds.SetInterrupt(OPTIONS_ANM_SCRIPT_SFX_ONES,
+                             (this->groupCursor.GetCurrent() != OPTIONS_MENU_ITEM_SFX_VOLUME)
+                               + static_cast<i32>(OPTIONS_ANM_SELECT_ROW));
+    this->vmIds.SetInterrupt(OPTIONS_ANM_SCRIPT_SFX_PERCENT,
+                             (this->groupCursor.GetCurrent() != OPTIONS_MENU_ITEM_SFX_VOLUME)
+                               + static_cast<i32>(OPTIONS_ANM_SELECT_ROW));
 }
 
 ChainCallbackResult FrontEndController::UpdateOptionsMenu()
@@ -204,22 +255,23 @@ ChainCallbackResult FrontEndController::UpdateOptionsMenu()
         this->groupCursor.wraps = 1;
         this->state = OPTIONS_MENU_STATE_ACTIVE;
 
-        OptionsCreateInitialVm(this, 0x68);
-        OptionsCreateInitialVm(this, 0x69);
-        this->vmIds.SetInterrupt(0x19, 3);
-        this->vmIds.SetInterrupt(0x1a, 3);
-        this->transitionVm.SetInterrupt(3);
-        this->vmIds.SetInterrupt(0x1b, 3);
-        OptionsCreateInitialVm(this, 0x6a);
-        for (shallow.initialIndex = 0; shallow.initialIndex < 0x17;
+        OptionsCreateInitialVm(this, TITLE_ANM_SCRIPT_SUBMENU_BACKGROUND_LEFT);
+        OptionsCreateInitialVm(this, TITLE_ANM_SCRIPT_SUBMENU_BACKGROUND_RIGHT);
+        this->vmIds.SetInterrupt(TITLE_ANM_SCRIPT_JAPANESE_LOGO, TITLE_ANM_LOGO_ENTER_SUBMENU);
+        this->vmIds.SetInterrupt(TITLE_ANM_SCRIPT_ENGLISH_SUBTITLE, TITLE_ANM_LOGO_ENTER_SUBMENU);
+        this->versionBadgeVm.SetInterrupt(TITLE_VERSION_ANM_DIM_IN_SUBMENU);
+        this->vmIds.SetInterrupt(TITLE_ANM_SCRIPT_COPYRIGHT, TITLE_ANM_LOGO_ENTER_SUBMENU);
+        OptionsCreateInitialVm(this, OPTIONS_ANM_SCRIPT_HEADING);
+        for (shallow.initialIndex = 0; shallow.initialIndex < OPTIONS_ANM_ROW_SCRIPT_COUNT;
              shallow.initialIndex++)
         {
-            OptionsCreateInitialVm(this, shallow.initialIndex + 0x6b);
+            OptionsCreateInitialVm(this, shallow.initialIndex + static_cast<i32>(OPTIONS_ANM_SCRIPT_PHOTO_LABEL));
         }
 
         this->optionsSavedWindowed = g_Supervisor.config.windowed;
         this->UpdateWindowModeSprites();
-        this->optionsButtonMapping = g_Supervisor.config.controllerMapping.bindings[0];
+        this->optionsButtonMapping =
+            g_Supervisor.config.controllerMapping.bindings[GAME_CONFIG_BINDING_PRIMARY_JOYSTICK];
         this->UpdateAimButtonSprites();
         this->UpdatePhotoButtonSprites();
         this->UpdateMenuButtonSprites();
@@ -412,25 +464,27 @@ ChainCallbackResult FrontEndController::UpdateOptionsMenu()
 options_finish:
             this->groupCursor.Pop();
             this->requestedState = FRONT_END_REQUESTED_STATE_MAIN_MENU;
-            this->state = OPTIONS_MENU_STATE_INITIALIZE;
+            this->state = FRONT_END_MAIN_MENU_STATE_INITIALIZE;
             FrontEndResetTimer(&this->stateTimer);
-            this->vmIds.SetInterrupt(0x68, 1);
-            this->vmIds.SetInterrupt(0x69, 1);
-            OptionsCreateFixedVm(this, 0x66);
-            OptionsCreateFixedVm(this, 0x67);
-            this->vmIds.SetInterrupt(0x19, 2);
-            this->vmIds.SetInterrupt(0x1a, 2);
-            this->transitionVm.SetInterrupt(2);
-            this->vmIds.SetInterrupt(0x1b, 2);
+            this->vmIds.SetInterrupt(TITLE_ANM_SCRIPT_SUBMENU_BACKGROUND_LEFT, TITLE_ANM_BACKGROUND_FADE_OUT);
+            this->vmIds.SetInterrupt(TITLE_ANM_SCRIPT_SUBMENU_BACKGROUND_RIGHT, TITLE_ANM_BACKGROUND_FADE_OUT);
+            OptionsCreateFixedVm(this, TITLE_ANM_SCRIPT_MAIN_BACKGROUND_LEFT);
+            OptionsCreateFixedVm(this, TITLE_ANM_SCRIPT_MAIN_BACKGROUND_RIGHT);
+            this->vmIds.SetInterrupt(TITLE_ANM_SCRIPT_JAPANESE_LOGO, TITLE_ANM_LOGO_RESTORE_MAIN_MENU);
+            this->vmIds.SetInterrupt(TITLE_ANM_SCRIPT_ENGLISH_SUBTITLE, TITLE_ANM_LOGO_RESTORE_MAIN_MENU);
+            this->versionBadgeVm.SetInterrupt(TITLE_VERSION_ANM_RESTORE_MAIN_MENU);
+            this->vmIds.SetInterrupt(TITLE_ANM_SCRIPT_COPYRIGHT, TITLE_ANM_LOGO_RESTORE_MAIN_MENU);
             for (shallow.teardownIndex = 0;
-                 shallow.teardownIndex < 0x17;
+                 shallow.teardownIndex < OPTIONS_ANM_ROW_SCRIPT_COUNT;
                  shallow.teardownIndex++)
             {
-                this->vmIds.SetInterrupt(shallow.teardownIndex + 0x6b, 1);
+                this->vmIds.SetInterrupt(shallow.teardownIndex + static_cast<i32>(OPTIONS_ANM_SCRIPT_PHOTO_LABEL), OPTIONS_ANM_DISMISS);
             }
-            this->vmIds.SetInterrupt(0x6a, 1);
-            g_Supervisor.config.controllerMapping.bindings[0] = this->optionsButtonMapping;
-            g_ControllerInputSlots[0].joystickMapping = g_Supervisor.config.controllerMapping.bindings[0];
+            this->vmIds.SetInterrupt(OPTIONS_ANM_SCRIPT_HEADING, OPTIONS_ANM_DISMISS);
+            g_Supervisor.config.controllerMapping.bindings[GAME_CONFIG_BINDING_PRIMARY_JOYSTICK] =
+                this->optionsButtonMapping;
+            g_ControllerInputSlots[CONTROLLER_INPUT_SLOT_PRIMARY].joystickMapping =
+                g_Supervisor.config.controllerMapping.bindings[GAME_CONFIG_BINDING_PRIMARY_JOYSTICK];
             g_SoundPlayer.PlaySoundByIdx(SOUND_BACK, 0);
             if (this->optionsSavedWindowed != g_Supervisor.config.windowed)
             {

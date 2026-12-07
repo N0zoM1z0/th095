@@ -21,7 +21,7 @@ Background.cpp retains emission of the two viewport methods.
 | ApplyBackgroundViewport, 0x00425AA0 | Flushes global ANM if present, computes the selected element's matrices, sends both transforms through the global Supervisor device, computes cameraRight, then publishes x/y shake through global ANM if present |
 | RunStageScript, 0x00403440 | Camera instructions and motion modes update the global PLAYFIELD element regardless of the currently selected element |
 | Update, 0x00402680 | Normalizes that element's cameraLookAtOffset into cameraForward |
-| IsVisible, 0x004031A0 | Reads position/offset from the active element and independently reads the global cameraForward |
+| IsCulled, 0x004031A0 | Reads position/offset from the active element and independently reads the playfield cameraForward. A nonzero result skips the instance. |
 
 The two elements have stride 0xF0 at Supervisor +0x1E4. Active pointer/index
 remain +0x3C4/+0x3C8. Selection has no bounds check. Element +0xE4 remains

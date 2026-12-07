@@ -308,15 +308,39 @@ def reject_numeric_cases(text: str, label: str) -> None:
 
 
 def check_anm_opcode_protocol() -> None:
-    names = explicit_enum(
-        SRC / "AnmWireFormat.hpp", "AnmOpcode", "ANM_OP_", list(range(-1, 88))
-    )
-    text = (SRC / "AnmManager.cpp").read_text(encoding="utf-8")
-    reject_numeric_cases(text, "ANM dispatch")
-    referenced = set(re.findall(r"\bcase\s+(ANM_OP_[A-Z0-9_]+)\s*:", text))
-    unknown = sorted(referenced - set(names))
-    if unknown:
-        fail(f"ANM dispatch references unknown opcodes: {', '.join(unknown)}")
+    header = SRC / "AnmWireFormat.hpp"
+    source = SRC / "AnmManager.cpp"
+    explicit_enum(header, "AnmOpcode", "ANM_OP_", list(range(-1, 88)))
+    opcodes = dict(enum_entries(header, "AnmOpcode", "ANM_OP_"))
+    execute = source_without_comments(function_body(source, "AnmManager::ExecuteScript("))
+    reject_numeric_cases(execute, "ANM dispatch")
+    # The retail table at 0x0043E87A sends NOP and interrupt labels to
+    # the same record advance as an out-of-range opcode.
+    if opcodes.get("ANM_OP_NOP") != 0 or opcodes.get("ANM_OP_INTERRUPT_LABEL") != 64:
+        fail("ANM NOP and interrupt-label values must remain 0 and 64")
+    cases = re.findall(r"\bcase\s+(ANM_OP_\w+)\s*:", execute)
+    if sorted(cases) != sorted(set(opcodes) - {"ANM_OP_NOP", "ANM_OP_INTERRUPT_LABEL"}):
+        fail("ANM dispatch must handle each named opcode once except 0 and 64")
+    if not re.search(r"\bdefault\s*:\s*break\s*;", execute):
+        fail("ANM unhandled opcodes must take the default record advance")
+
+    explicit_enum(header, "AnmVariable", "ANM_VAR_", list(range(10000, 10016)))
+    variables = dict(enum_entries(header, "AnmVariable", "ANM_VAR_"))
+    # Each resolver has its own retail jump table, not a shared lookup domain.
+    for name, values in (
+        ("GetFloatVar", range(10000, 10016)),
+        ("GetIntVar", range(10000, 10010)),
+        ("GetFloatVarPtr", (*range(10004, 10008), *range(10013, 10016))),
+        ("GetIntVarPtr", (*range(10000, 10004), 10008, 10009)),
+    ):
+        body = source_without_comments(function_body(source, f"AnmVm::{name}("))
+        reject_numeric_cases(body, f"ANM {name}")
+        cases = re.findall(r"\bcase\s+(ANM_VAR_\w+)\s*:", body)
+        if sorted(cases) != sorted(k for k, v in variables.items() if v in values):
+            fail(f"ANM {name} must keep its own selector subset")
+        fallback = "varPtr" if name.endswith("Ptr") else "varId"
+        if not re.search(rf"\bdefault\s*:\s*return\s+{fallback}\s*;", body):
+            fail(f"ANM {name} must preserve the literal operand fallback")
 
 
 def check_anm_resource_slots() -> None:
@@ -335,6 +359,22 @@ def check_anm_resource_slots() -> None:
             fail(f"{path.relative_to(SRC)} must name the capture resource slot, not the texture entry")
     if acquired != names:
         fail("ANM resource acquisition must cover all thirteen named slots")
+
+
+def check_anm_texture_upload_formats() -> None:
+    header = SRC / "AnmTextureFormat.hpp"
+    ids = dict(enum_entries(header, "AnmTextureFormatId", "ANM_TEXTURE_FORMAT_"))
+    formats = ("UNSPECIFIED", "A8R8G8B8", "A1R5G5B5", "R5G6B5", "R8G8B8", "A4R4G4B4")
+    if ids != {f"ANM_TEXTURE_FORMAT_{fmt}": i for i, fmt in enumerate(formats)}:
+        fail("ANM texture format IDs must keep the six mapped wire values")
+    sources = dict(enum_entries(header, "AnmTextureUploadSource", "ANM_TEXTURE_UPLOAD_"))
+    if sources != {"ANM_TEXTURE_UPLOAD_IMAGE_FILE": 0, "ANM_TEXTURE_UPLOAD_EMBEDDED": 1}:
+        fail("ANM upload-source arguments must remain separate from texture formats")
+    texture = SRC / "SceneTexture.cpp"
+    for name in ("LoadTexture", "LoadTextureRegion"):
+        body = source_without_comments(function_body(texture, f"i32 AnmManager::{name}("))
+        if not re.search(r"if\s*\(\s*hasData\s*==\s*ANM_TEXTURE_UPLOAD_IMAGE_FILE\s*\)", body):
+            fail(f"ANM {name} must treat all nonzero source selectors as embedded")
 
 
 def check_anm_vm_draw_modes() -> None:
@@ -376,6 +416,18 @@ def check_anm_vm_draw_layers() -> None:
     if not re.search(r"case ANM_OP_DRAW_LAYER:\s*vm->drawLayer = currentInstr->byteArgs\[0\];", anm):
         fail("ANM opcode 68 must write the literal draw layer")
     lifecycle = SRC / "AnmVmLifecycle.cpp"
+    roles = [
+        ("ANM_DRAW_LAYER_BEFORE_LOW_BACKGROUND", 0),
+        ("ANM_DRAW_LAYER_CLEAR_SHAKE", 6),
+        ("ANM_DRAW_LAYER_FIRST_FULL_WINDOW", 7),
+        ("ANM_DRAW_LAYER_SECOND_FULL_WINDOW", 8),
+    ]
+    if enum_entries(SRC / "AnmDrawLayer.hpp", "AnmDrawLayer", "ANM_DRAW_LAYER_") != roles:
+        fail("ANM draw setup roles must keep their target list indices")
+    for role, layer in roles:
+        callback = function_body(lifecycle, f"AnmManager::DrawLayer{layer}(void *arg)")
+        if f"->DrawLayer({role})" not in callback:
+            fail(f"ANM layer {layer} callback must draw {role}")
     update = function_body(lifecycle, "i32 AnmManager::UpdateVms()")
     draw = function_body(lifecycle, "i32 AnmManager::DrawLayer(i32 layer)")
     if "layerTails[vm->drawLayer]->nextInDrawLayer = vm;" not in update:
@@ -406,6 +458,20 @@ def check_background_protocol() -> None:
     )
     reject_numeric_cases(body, "Background stage interpreter")
 
+    # Object records are a separate stream: nonnegative records all get a VM,
+    # but RenderObjects only draws opcode 0. Negative records terminate traversal.
+    source = SRC / "Background.cpp"
+    opcodes = explicit_enum(source, "BackgroundStageObjectOpcode", "BACKGROUND_OBJECT_", [0])
+    render = source_without_comments(function_body(source, "i32 Background::RenderObjects("))
+    cases = re.findall(r"\bcase\s+(\w+)\s*:", render)
+    if cases != opcodes or not re.search(r"\bdefault\s*:\s*goto\s+nextInstruction\s*;", render):
+        fail("Background object rendering must draw only opcode 0 and skip other records")
+    for method, cursor in (("LoadStageDataInner", "instruction"), ("UpdateStageObjectVms", "instruction"),
+                           ("RenderObjects", "objectInstruction")):
+        body = source_without_comments(function_body(source, f"i32 Background::{method}("))
+        if not re.search(rf"\bwhile\s*\(\s*{cursor}->opcode\s*>=\s*0\s*\)", body):
+            fail(f"Background::{method} must stop at any negative object opcode")
+
 
 def check_background_owner() -> None:
     header = (SRC / "Background.hpp").read_text(encoding="utf-8")
@@ -415,8 +481,9 @@ def check_background_owner() -> None:
         fail("Background.hpp must define exactly one canonical Background owner")
     if "sizeof(Background) == 0x201c" not in header:
         fail("Background.hpp must pin the canonical 0x201C allocation size")
-    if "offsetof(Background, spellBackgroundVmIds) == 0x1fe4" not in header:
-        fail("Background.hpp must pin the spell VM handles at +0x1FE4")
+    for handle, offset in (("spellBackgroundBaseVmId", 0x1fe4), ("spellBackgroundOverlayVmId", 0x1fe8)):
+        if f"offsetof(Background, {handle}) == {offset:#x}" not in header:
+            fail(f"Background.hpp must pin {handle} at +{offset:#x}")
     if "offsetof(Background, calcChain) == 0x2010" not in header:
         fail("Background.hpp must pin the Chain roots at +0x2010")
 
@@ -445,9 +512,21 @@ def check_background_owner() -> None:
     extended = (SRC / "EclExtended.cpp").read_text(encoding="utf-8")
     if any(name in extended for name in ("ExtendedBackgroundView", "EclExactBackgroundHandleEmission")):
         fail("EclExtended restored a retired Background projection")
-    for index in (0, 1):
-        if f"g_Background->spellBackgroundVmIds[{index}]" not in extended:
-            fail(f"EclExtended must read spell VM handle {index} from canonical Background")
+    for handle in ("spellBackgroundBaseVmId", "spellBackgroundOverlayVmId"):
+        if f"g_Background->{handle}" not in extended:
+            fail(f"EclExtended must read {handle} from canonical Background")
+
+    source = SRC / "Background.cpp"
+    scripts = explicit_enum(source, "SpellBackgroundAnmScript", "SPELL_BACKGROUND_ANM_SCRIPT_", [0, 1])
+    start = function_body(source, "void Background::StartSpellBackground()")
+    if re.findall(r"\bCreateVmAtWorld\(\s*(\w+)\s*,", start) != scripts:
+        fail("spell Background must create the named base and overlay scripts in order")
+
+    explicit_enum(
+        SRC / "EclExtended.cpp", "SpellBackgroundAnmInterrupt", "SPELL_BACKGROUND_ANM_INTERRUPT_", [2, 3],
+    )
+    if re.search(r"\bpendingInterrupt\s*=\s*(?:2|3)\s*;", source_without_comments(extended)):
+        fail("EclExtended must use named spell-background ANM interrupts")
 
     ecl_run = (SRC / "ecl" / "EclRun.cpp").read_text(encoding="utf-8")
     if '#include "../Background.hpp"' not in ecl_run:
@@ -1275,7 +1354,7 @@ def check_game_configuration_owner(overrides: dict[str, str] | None = None) -> N
     changed = {} if overrides is None else overrides
     owner = changed.get("GameConfiguration.hpp", (SRC / "GameConfiguration.hpp").read_text(encoding="utf-8"))
     main_header = supervisor_header_source("Main.hpp")
-    main_body = (SRC / "Main.cpp").read_text(encoding="utf-8")
+    main_body = source_without_comments(changed.get("Main.cpp", (SRC / "Main.cpp").read_text(encoding="utf-8")))
     runtime_header = changed.get("SupervisorRuntime.hpp", (SRC / "SupervisorRuntime.hpp").read_text(encoding="utf-8"))
     lifecycle = supervisor_header_source("SupervisorLifecycle.cpp")
     manifest = (ROOT / "config" / "match-units.toml").read_text(
@@ -1377,9 +1456,23 @@ def check_game_configuration_owner(overrides: dict[str, str] | None = None) -> N
     for field in retired_fields:
         if field in source_corpus:
             fail(f"exact configuration logic restored a raw assignment field: {field}")
-    for index in range(3):
-        if f"this->controllerAssignments[{index}] = {index};" not in main_body:
-            fail("GameConfiguration::Initialize lost canonical controller assignments")
+    wire = SRC / "GameConfigWireValues.hpp"
+    bindings = explicit_enum(wire, "GameConfigBindingSlot", "GAME_CONFIG_BINDING_", list(range(6)))
+    slot_indices = explicit_enum(wire, "ControllerInputSlotIndex", "CONTROLLER_INPUT_SLOT_", [0, 1, 2])
+    assignments = explicit_enum(wire, "GameConfigControllerAssignment", "GAME_CONFIG_CONTROLLER_", [0, 1, 2])
+    init_signature = "void GameConfiguration::Initialize()"
+    for signature in (init_signature, "i32 Supervisor::LoadConfig("):
+        start = main_body.find(signature)
+        if start < 0:
+            fail(f"could not find {signature} in Main.cpp")
+        body = braced_body_after(main_body, start, signature)
+        actual = re.findall(r"controllerMapping\.bindings\s*\[\s*(\w+)\s*\]", body)
+        if actual != bindings:
+            fail("Configuration import/export must use all six named mapping slots in wire order")
+        if signature == init_signature:
+            defaults = re.findall(r"controllerAssignments\s*\[\s*(\w+)\s*\]\s*=\s*(\w+)\s*;", body)
+            if defaults != list(zip(slot_indices, assignments)):
+                fail("GameConfiguration::Initialize lost canonical controller assignments")
 
     if manifest.count("?Initialize@GameConfiguration@th095@@QAEXXZ") != 5:
         fail("match manifest lost the canonical GameConfiguration Initialize ABI")
@@ -1989,17 +2082,24 @@ def check_screenshot_worker_token_owner() -> None:
         fail("SupervisorLifecycle restored an exact-only opaque screenshot slot")
 
     producer_consumer_facts = (
-        "g_Supervisor.screenshotWorkerToken = 0;",
-        "while (this->screenshotWorkerToken != 0)",
-        "g_Supervisor.screenshotWorkerToken =",
-        "_beginthread((void (__cdecl *)(void *))Supervisor::ScreenshotThread,",
+        '"SupervisorScreenshotWorker.inl"',
+        "ClearScreenshotWorkerToken();",
+        "while (ReadScreenshotWorkerToken(this) != 0)",
+        "BeginScreenshotWorker();",
     )
-    path, text = ("Main.cpp", main_body)
     for fact in producer_consumer_facts:
-        if fact not in text:
-            fail(f"{path} lost screenshot worker-token protocol: {fact}")
-    if re.search(r"(?:\.|->)screenshotThread\b", text):
-        fail(f"{path} restored the thread-object field spelling")
+        if fact not in main_body:
+            fail(f"Main.cpp lost screenshot worker-token protocol: {fact}")
+    binding = (SRC / "SupervisorScreenshotWorker.inl").read_text(encoding="utf-8")
+    _, _, native = binding.partition("#else")
+    publish = "WriteWorkerSignal(g_Supervisor.screenshotWorkerToken, 1);"
+    launch = "_beginthread(ScreenshotCrtEntry, 0, NULL)"
+    if "WriteWorkerSignal(g_Supervisor.screenshotWorkerToken, 0);" not in native:
+        fail("native screenshot writer must release the busy token")
+    if publish not in native or launch not in native or native.index(publish) > native.index(launch):
+        fail("native screenshot worker must publish busy before launching its typed CRT entry")
+    if re.search(r"(?:\.|->)screenshotThread\b", main_body + binding):
+        fail("screenshot worker restored the thread-object field spelling")
     if "#define screenshotWorkerToken" in main_body:
         fail("Main.cpp restored the DIFFBUILD screenshot-token alias")
 
@@ -2268,8 +2368,8 @@ def check_scene_select_front_end_prefix_owner(
     )
     for marker in (
         "ZunTimer stateTimer;", "ZunTimer animationTimer;",
-        "AnmLoaded *transitionAnm;", "ResultScreenReplayCursor secondaryCursor;",
-        "offsetof(FrontEndController, transitionAnm) == 0x04",
+        "AnmLoaded *versionBadgeAnm;", "ResultScreenReplayCursor secondaryCursor;",
+        "offsetof(FrontEndController, versionBadgeAnm) == 0x04",
         "offsetof(FrontEndController, secondaryCursor) == 0xf8",
     ):
         if marker not in owner:
@@ -2369,7 +2469,7 @@ def check_scene_select_cursor_count_owner(
         fail("Scene Select restored its duplicate cursor-count view")
 
 
-def check_front_end_transition_vm_owner(owner_text: str | None = None) -> None:
+def check_front_end_version_badge_owner(owner_text: str | None = None) -> None:
     header = source_without_comments(
         owner_text if owner_text is not None
         else (SRC / "FrontEndController.hpp").read_text(encoding="utf-8")
@@ -2377,10 +2477,10 @@ def check_front_end_transition_vm_owner(owner_text: str | None = None) -> None:
     table = source_without_comments((SRC / "SceneMenuVmIds.hpp").read_text(encoding="utf-8"))
     for marker in (
         "SceneAnmVmIdArray vmIds;", "AnmVmIdStorage previewTextVmIds[3];",
-        "AnmVmIdStorage transitionVm;", "offsetof(FrontEndController, vmIds) == 0xbf4",
+        "AnmVmIdStorage versionBadgeVm;", "offsetof(FrontEndController, vmIds) == 0xbf4",
         "offsetof(FrontEndController, ownedMissionMessageData)",
         "offsetof(FrontEndController, previewTextVmIds) == 0xe94",
-        "offsetof(FrontEndController, transitionVm) == 0x6100",
+        "offsetof(FrontEndController, versionBadgeVm) == 0x6100",
     ):
         if marker not in header:
             fail(f"FrontEnd controller lost menu VM storage: {marker}")
@@ -2392,45 +2492,37 @@ def check_front_end_transition_vm_owner(owner_text: str | None = None) -> None:
     if "struct SceneSelectControllerView" in scene or "SceneAnmVmIdArray vmIds;" in scene:
         fail("SceneSelect.hpp restored the controller overlay")
 
-    for name, markers in (
-        (
-            "FrontEndController.cpp",
-            (
-                "this->transitionVm.SetInterrupt(1);",
-            ),
-        ),
-        (
-            "SceneSelectUpdate.cpp",
-            (
-                "this->transitionVm.SetInterrupt(3);",
-                "this->transitionVm.SetInterrupt(2);",
-            ),
-        ),
-        (
-            "ReplayBrowser.cpp",
-            (
-                "this->transitionVm.SetInterrupt(3);",
-                "this->transitionVm.SetInterrupt(2);",
-            ),
-        ),
-    ):
+    slots = dict(enum_entries(SRC / "AnmResourceSlot.hpp", "AnmResourceSlot", "ANM_RESOURCE_SLOT_"))
+    lifecycle = source_without_comments((SRC / "FrontEndLifecycle.cpp").read_text(encoding="utf-8"))
+    preload = (r'versionBadgeAnm\s*=\s*g_AnmManager->'
+               r'PreloadAnm\(ANM_RESOURCE_SLOT_TITLE_VERSION,\s*"title_v\.anm"\);')
+    if (slots.get("ANM_RESOURCE_SLOT_TITLE_VERSION") != 12 or not re.search(preload, lifecycle) or
+            "ReleaseAnm(ANM_RESOURCE_SLOT_TITLE_VERSION);" not in lifecycle):
+        fail("FrontEnd must acquire and release the version badge in its own preload slot")
+    asset = SRC / "TitleVersionAnm.hpp"
+    explicit_enum(asset, "TitleVersionAnmScript", "TITLE_VERSION_ANM_SCRIPT_", [0])
+    explicit_enum(asset, "TitleVersionAnmInterrupt", "TITLE_VERSION_ANM_", [1, 2, 3])
+    labels = {
+        "TITLE_VERSION_ANM_FADE_OUT": 1,
+        "TITLE_VERSION_ANM_RESTORE_MAIN_MENU": 2,
+        "TITLE_VERSION_ANM_DIM_IN_SUBMENU": 3,
+    }
+    if dict(enum_entries(asset, "TitleVersionAnmInterrupt", "TITLE_VERSION_ANM_")) != labels:
+        fail("title_v.anm version-badge interrupt meanings must retain their file-local IDs")
+    controller = source_without_comments((SRC / "FrontEndController.cpp").read_text(encoding="utf-8"))
+    creation = (r"versionBadgeVm\s*=\s*this->versionBadgeAnm->"
+                r"CreateVm\(TITLE_VERSION_ANM_SCRIPT_BADGE,\s*ANM_DRAW_LAYER_FIRST_FULL_WINDOW\);")
+    if len(re.findall(creation, controller)) != 3:
+        fail("FrontEnd coordinator lost a version-badge creation")
+    if controller.count("versionBadgeVm.SetInterrupt(TITLE_VERSION_ANM_FADE_OUT);") != 2:
+        fail("FrontEnd game and replay handoffs must both fade the version badge")
+    submenus = ("SceneSelectUpdate.cpp", "ReplayBrowser.cpp", "OptionsMenu.cpp",
+                "MusicRoom.cpp", "HelpMenu.cpp")
+    for name in submenus:
         body = source_without_comments((SRC / name).read_text(encoding="utf-8"))
-        for marker in markers:
-            if marker not in body:
-                fail(f"{name} lost a transition-VM producer/consumer: {marker}")
-        if name == "FrontEndController.cpp" and len(re.findall(
-            r"this->transitionVm\s*=\s*[^;]+->CreateVm\(0, 7\);", body
-        )) != 3:
-            fail("FrontEnd coordinator lost one of three transition-VM creations")
-    for name in (
-        "OptionsMenu.cpp",
-        "MusicRoom.cpp",
-        "HelpMenu.cpp",
-    ):
-        body = source_without_comments((SRC / name).read_text(encoding="utf-8"))
-        for interrupt in (3, 2):
-            if f"this->transitionVm.SetInterrupt({interrupt});" not in body:
-                fail(f"{name} lost transition-VM interrupt {interrupt}")
+        calls = re.findall(r"versionBadgeVm\.SetInterrupt\(([^)]+)\);", body)
+        if calls != ["TITLE_VERSION_ANM_DIM_IN_SUBMENU", "TITLE_VERSION_ANM_RESTORE_MAIN_MENU"]:
+            fail(f"{name} must dim the version badge at entry and restore it on return")
 
 
 def check_front_end_requested_state_owner(
@@ -2487,6 +2579,14 @@ def check_front_end_requested_state_owner(
     ):
         if f"this->requestedState = FRONT_END_REQUESTED_STATE_{name};" not in controller:
             fail(f"FrontEnd coordinator lost named publication for {name}")
+
+    dismiss = "TITLE_ANM_INTERRUPT_DISMISS_FOR_GAMEPLAY"
+    publications = re.findall(
+        rf"SetInterrupt\(\s*this->vmIds\[locals\.(\w+)\],\s*{dismiss}\);", controller
+    )
+    if (not re.search(rf"\b{dismiss}\s*=\s*1\s*[,}}]", controller) or
+            publications != ["gameInterruptIndex", "replayInterruptIndex"]):
+        fail("both gameplay handoffs must dismiss the title VM table with label 1")
 
     scene_update = source_without_comments(
         scene_update_text if scene_update_text is not None
@@ -2807,21 +2907,14 @@ def check_supervisor_axis_range(overrides: dict[str, str] | None = None) -> None
     changed = {} if overrides is None else overrides
     def source(name: str) -> str:
         return source_without_comments(changed.get(name, (SRC / name).read_text(encoding="utf-8")))
-    normal_route = source("Main.cpp")
-    normal = source("SupervisorControllerCallback.inl")
-    exact = source("SupervisorControllerCallbackEmission.inl")
+    main = source("Main.cpp")
+    callback = source("SupervisorControllerCallback.inl")
     core = source("SupervisorControllerAxisRange.inl")
-    include = '#include "SupervisorControllerAxisRange.inl"'
-    if (normal_route.count('#include SUPERVISOR_AXIS_CALLBACK_BODY') != 1
-        or '#define SUPERVISOR_AXIS_CALLBACK_BODY "SupervisorControllerCallback.inl"' not in normal_route
-        or '#define SUPERVISOR_AXIS_CALLBACK_BODY "SupervisorControllerCallbackEmission.inl"' not in normal_route
-        or "Supervisor::ControllerCallback(" in normal_route):
-        fail("Main lost its axis callback route")
-    if normal.count(include) != 1 or exact.count(include) != 1:
-        fail("axis callback wrappers lost the shared semantic core")
-    if "callbackContext" in normal or "(void)context;" not in normal:
-        fail("normal axis callback restored unused context storage")
-    if any(profile in normal + exact + core for profile in PROFILE_NAMES):
+    if (main.count('#include "SupervisorControllerCallback.inl"') != 1
+        or "Supervisor::ControllerCallback(" in main
+        or callback.count('#include "SupervisorControllerAxisRange.inl"') != 1):
+        fail("Main lost its shared axis callback route")
+    if any(profile in main + callback + core for profile in PROFILE_NAMES):
         fail("axis callback restored profile-selected semantics")
     expected = """
         if ((object->dwType & DIDFT_AXIS) != 0)
@@ -3495,7 +3588,7 @@ def check_photo_enemy_owner() -> None:
     restored = [name for name in retired_run_views if name in run_surfaces]
     if restored:
         fail(f"RunEcl restored compact-enemy projections: {', '.join(restored)}")
-    if "->eclSchedule.calls[ECL_READ_INT(0)].rawValue =" not in run_surfaces:
+    if "->eclSchedule.subroutineWords[ECL_READ_INT(0)] =" not in run_surfaces:
         fail("ECL opcode 115 must store the complete scheduled call word")
     for marker in (
         "g_PhotoEnemyManager->photoTargets",
@@ -3731,7 +3824,6 @@ def check_photo_camera_state_owner() -> None:
         "PHOTO_CAMERA_VM_COUNT = 11,",
         "AnmVm viewfinderVms[PHOTO_CAMERA_GLYPH_COUNT];",
         "PHOTO_CAMERA_GLYPH_COUNT = 4,",
-        "u32 flags;",
         "u32 scoringTargetPhotographed : 1;",
         "u32 focused : 1;",
         "u32 targetFrameActive : 1;",
@@ -3740,31 +3832,24 @@ def check_photo_camera_state_owner() -> None:
         "u32 targetSoundPlayed : 1;",
         "i32 focusChargeFrames;",
         "offsetof(PhotoCameraState, mode) == 0x000",
-        "offsetof(PhotoCameraState, flags) == 0xbb4",
+        "offsetof(PhotoCameraState, photoLimit) == 0xbb0",
         "offsetof(PhotoCameraState, focusChargeFrames) == 0xbb8",
         "sizeof(PhotoCameraState) == 0xbdc",
     )
     for fact in required_layout:
         if fact not in header:
             fail(f"canonical PhotoCameraState lost fact: {fact}")
-    for retired in ("i32 mode;", "i32 unknownbb8;"):
+    for retired in ("i32 mode;", "i32 unknownbb8;", "u32 flags;"):
         if retired in state_body:
-            fail(f"PhotoCameraState restored profile-specific storage: {retired}")
+            fail(f"PhotoCameraState restored redundant storage: {retired}")
 
     source = (SRC / "PhotoCamera.cpp").read_text(encoding="utf-8")
-    for retired in (
-        "TH095_PHOTO_FOCUS_CHARGE_FRAMES",
-        "camera->chargeUiState",
-    ):
-        if retired in source:
-            fail(f"PhotoCamera restored profile-selected field access: {retired}")
+    if re.search(r"\b(?:camera|this)\s*->\s*flags\b", source):
+        fail("PhotoCamera restored scalar flag-word access")
     required_source = (
-        "#define PHOTO_CAMERA_FOCUSED(flags) (((flags) >> 1) & 1)",
-        "#define PHOTO_CAMERA_TARGET_FRAME_ACTIVE(flags) (((flags) >> 2) & 1)",
-        "#define PHOTO_CAMERA_TARGET_SOUND_PLAYED(flags) (((flags) >> 6) & 1)",
         "this->focusChargeFrames",
-        "PHOTO_CAMERA_CHARGE_UI_FULL << 3",
-        "camera->flags &= ~PHOTO_FLAG_CHARGE_UI_MASK",
+        "camera->chargeUiState = PHOTO_CAMERA_CHARGE_UI_FULL",
+        "camera->chargeUiState = PHOTO_CAMERA_CHARGE_UI_BELOW_FULL",
     )
     for fact in required_source:
         if fact not in source:
@@ -3950,6 +4035,46 @@ def check_ecl_comparison_dispatch() -> None:
             fail(f"{path.relative_to(SRC)} must dispatch all twelve named ECL comparisons")
 
 
+def check_ecl_dispatch_domains() -> None:
+    ecl = SRC / "ecl"
+    definitions = (SRC / "EclInstruction.hpp", ecl / "EclRunLow.inl",
+                   ecl / "EclRunHigh.inl", ecl / "EclShotOpcode.hpp")
+    entries = [entry for path in definitions for entry in re.findall(
+        rf"\b(ECL_(?:OPCODE|COMPARE)_\w+)\s*=\s*({INTEGER_LITERAL})",
+        source_without_comments(path.read_text(encoding="utf-8")),
+    )]
+    names = {name: int(value.rstrip("uUlL"), 0) for name, value in entries}
+    # Retail jump table at 0x0040F843. Explicit no-op 3 also advances.
+    expected = set(range(1, 159)) - {57, 61, 110, 111, 122, 123, 125, 127, 129, 134}
+    if len(entries) != len(names) or sorted(names.values()) != sorted(expected):
+        fail("RunEcl must name each handled opcode and leave its default holes unassigned")
+    dispatch = "\n".join(source_without_comments((ecl / name).read_text(encoding="utf-8"))
+                         for name in ("EclRunLow.inl", "EclRunTargetHigh.inl", "EclRunTargetPhoto.inl"))
+    reject_numeric_cases(dispatch, "RunEcl dispatch")
+    cases = re.findall(r"\bcase\s+(\w+)\s*:", dispatch)
+    if sorted(cases) != sorted(names):
+        fail("RunEcl must dispatch each named opcode exactly once")
+    nop = next(name for name, value in names.items() if value == 3)
+    if not re.search(rf"\bcase\s+{nop}\s*:\s*break\s*;", dispatch):
+        fail("ECL opcode 3 must remain an explicit no-op")
+    run = source_without_comments(function_body(ecl / "EclRun.cpp", "ZunResult PhotoEclManager::RunEcl("))
+    switch = re.search(r"\bswitch\s*\(\s*instruction->opcode\s*\)", run)
+    if switch is None:
+        fail("RunEcl must switch on the instruction opcode")
+    body = braced_body_after(run, switch.end(), "RunEcl opcode dispatch")
+    if not re.search(r"\bdefault\s*:\s*break\s*;", body):
+        fail("RunEcl's unhandled opcodes must use the default instruction advance")
+
+    # Retail timeline table at 0x00416722. The five holes take the default advance.
+    timeline = explicit_enum(SRC / "PhotoEnemyTimelineFormat.hpp", "PhotoEnemyTimelineOpcode",
+                             "TIMELINE_", [0, 1, 2, 3, 4, 5, 8, 10, 11, 12, 15])
+    body = source_without_comments(function_body(SRC / "EnemyManagerUpdate.cpp", "void PhotoEnemyTimeline::Run()"))
+    reject_numeric_cases(body, "ECL timeline dispatch")
+    cases = re.findall(r"\bcase\s+(\w+)\s*:", body)
+    if sorted(cases) != sorted(timeline):
+        fail("ECL timeline must dispatch each named opcode exactly once")
+
+
 def check_ecl_resolver_owner() -> None:
     header = SRC / "ecl" / "EclOperands.hpp"
     explicit_enum(
@@ -3960,10 +4085,8 @@ def check_ecl_resolver_owner() -> None:
                          source_without_comments(header.read_text(encoding="utf-8")))
     names = {name: int(value.rstrip("uUlL"), 0) for name, value in entries}
     readable = set(range(0x2710, 0x2766)) - {0x2728, 0x2729}
-    if len(names) != len(entries) or sorted(names.values()) != sorted(readable - {0x2752}):
-        fail("ECL selector names must cover the observed domain without naming its holes or unresolved word")
-    # Only the readers accept the unresolved word at enemy +0x2C50.
-    names["0x2752"] = 0x2752
+    if len(names) != len(entries) or sorted(names.values()) != sorted(readable):
+        fail("ECL selector names must cover the observed readable domain and leave its holes unassigned")
     int_reads = readable - {*range(0x274e, 0x2752), 0x2765}
     int_writes = {*range(0x2710, 0x2718), *range(0x2724, 0x2728),
                   *range(0x2734, 0x2738), *range(0x273c, 0x2740), 0x2731, 0x2733, 0x275b, 0x275c}
@@ -3975,12 +4098,17 @@ def check_ecl_resolver_owner() -> None:
         ("EclOperandsFloatLValue.cpp", "PhotoEnemy *enemy, f32 *operand", float_writes),
         ("EclOperandsFloat.cpp", "PhotoEnemy::ResolveFloat(f32 operand", readable),
     ):
-        source = (SRC / filename).read_text(encoding="utf-8")
-        if signature not in source:
-            fail(f"{filename} must resolve operands on the compact enemy")
-        cases = re.findall(r"\bcase\s+(?:EclOperands::)?([^:\s]+)\s*:", source_without_comments(source))
+        body = source_without_comments(function_body(SRC / filename, signature))
+        cases = re.findall(r"\bcase\s+(?:EclOperands::)?([^:\s]+)\s*:", body)
         if len(cases) != len(expected) or {names.get(case) for case in cases} != expected:
             fail(f"{filename} must use the target-backed ECL selector subset")
+        if not re.search(r"\bdefault\s*:\s*return\s+operand\s*;", body):
+            fail(f"{filename} must return the unchanged inline operand for an unhandled selector")
+        if "LValue" in filename and not re.search(
+            r"\bif\s*\(\s*flagIndex\s*>=\s*0\s*&&\s*!\(flags\s*&\s*\(1\s*<<\s*flagIndex\)\)\s*\)\s*return\s+operand\s*;",
+            body,
+        ):
+            fail(f"{filename} must keep an unset flagged operand inline while resolving negative flag indices")
     for filename in ("EclRun.cpp", "EclRunHigh.inl"):
         source = (SRC / "ecl" / filename).read_text(encoding="utf-8")
         if "EnemyFloatOperandView" in source or "EnemyFloatOperandEclEmission" in source:
@@ -4564,8 +4692,11 @@ def check_anm_quad_vertices(source_text: dict[str, str] | None = None) -> None:
     direct = draw.split("ZunResult AnmManager::Draw3D", 1)[-1].split("#undef textureMatrix", 1)[0]
     if re.search(r"SetStreamSource\(\s*0,\s*this->quadVertexBuffer,\s*sizeof\(AnmQuadVertex\)\)", direct) is None:
         fail("ANM Draw3D lost its receiver's XYZ/UV stream")
-    if re.search(r"D3DXVec4Transform\(\s*&transformedVertices\[draw.i\],\s*reinterpret_cast<D3DXVECTOR4\s*\*>\(\s*&this->quadVertices\[draw.i\]\)", draw) is None:
+    if re.search(r"D3DXVec4Transform\(\s*&transformedVertices\[draw.i\],\s*D3DX_XYZU_PTR\(\s*&this->quadVertices\[draw.i\]\)", draw) is None:
         fail("ANM DrawMode7 lost its target U-as-W source read")
+    view = source_without_comments(overrides.get("D3dxVectorView.hpp", (SRC / "D3dxVectorView.hpp").read_text(encoding="utf-8")))
+    if re.search(r"^\s*#\s*define\s+D3DX_XYZU_PTR\((\w+)\)\s+reinterpret_cast\s*<\s*D3DXVECTOR4\s*\*\s*>\s*\(\s*\1\s*\)\s*$", view, re.MULTILINE) is None:
+        fail("ANM DrawMode7's XYZU view must pass the original four-float prefix directly")
 
 
 def check_screen_effect_quad_wire(source_text: str | None = None) -> None:
@@ -4597,6 +4728,7 @@ def main() -> int:
         return 0
     check_anm_opcode_protocol()
     check_anm_resource_slots()
+    check_anm_texture_upload_formats()
     check_anm_vm_draw_modes()
     check_anm_vm_draw_layers()
     check_background_protocol()
@@ -4632,7 +4764,7 @@ def main() -> int:
     check_scene_select_best_shot_record_access()
     check_scene_select_color_interpolation_owner()
     check_scene_select_cursor_count_owner()
-    check_front_end_transition_vm_owner()
+    check_front_end_version_badge_owner()
     check_front_end_requested_state_owner()
     check_front_end_flags_owner()
     check_front_end_scene_queue_owner()
@@ -4655,6 +4787,7 @@ def main() -> int:
     check_photo_camera_state_owner()
     check_ecl_photo_player_owner()
     check_ecl_comparison_dispatch()
+    check_ecl_dispatch_domains()
     check_ecl_resolver_owner()
     check_photo_straight_laser_packet()
     check_photo_rotating_laser_packet()

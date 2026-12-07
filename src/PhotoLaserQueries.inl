@@ -7,6 +7,8 @@
 #define minimumTarget commandCursorLocal02
 #define sampleTarget soundIndexLocal01
 #define stepTarget restartCommandProcessingLocal05
+#define sampleDistance bufferLocal04
+#define halfSizeThenMaximum jLocal00
 i32 TH095_PHOTO_LASER_TYPE::CountPhotoTargets(
     Float3 *position, Float3 *size, i32 capture)
 {
@@ -19,24 +21,24 @@ i32 TH095_PHOTO_LASER_TYPE::CountPhotoTargets(
     countTarget = 0;
     indexTarget = 0;
     {
-        f32 bufferLocal04 = 6.0f;
-        Float3 jLocal00;
+        f32 sampleDistance = PHOTO_LASER_SAMPLE_HALF_SPACING;
+        Float3 halfSizeThenMaximum;
 
-        jLocal00 = *size / 2.0f;
-        minimumTarget = *position - jLocal00;
-        jLocal00 = *position + jLocal00;
+        halfSizeThenMaximum = *size / 2.0f;
+        minimumTarget = *position - halfSizeThenMaximum;
+        halfSizeThenMaximum = *position + halfSizeThenMaximum;
         stepTarget.z = 0.0f;
-        stepTarget.FromAngleMagnitude(this->angle, 6.0f);
+        stepTarget.FromAngleMagnitude(this->angle, PHOTO_LASER_SAMPLE_HALF_SPACING);
         sampleTarget =
             this->position + stepTarget;
         stepTarget += stepTarget;
 
-        while (bufferLocal04 + 6.0f < this->length)
+        while (sampleDistance + PHOTO_LASER_SAMPLE_HALF_SPACING < this->length)
         {
             if (sampleTarget.x < minimumTarget.x ||
-                sampleTarget.x > jLocal00.x ||
+                sampleTarget.x > halfSizeThenMaximum.x ||
                 sampleTarget.y < minimumTarget.y ||
-                sampleTarget.y > jLocal00.y)
+                sampleTarget.y > halfSizeThenMaximum.y)
             {
             }
             else
@@ -44,12 +46,14 @@ i32 TH095_PHOTO_LASER_TYPE::CountPhotoTargets(
                 countTarget++;
             }
             sampleTarget += stepTarget;
-            bufferLocal04 += 12.0f;
+            sampleDistance += PHOTO_LASER_SAMPLE_SPACING;
             indexTarget++;
         }
     }
     return countTarget;
 }
+#undef halfSizeThenMaximum
+#undef sampleDistance
 #undef stepTarget
 #undef sampleTarget
 #undef minimumTarget

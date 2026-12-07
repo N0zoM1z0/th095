@@ -2,6 +2,7 @@
 #include "AnmResourceSlot.hpp"
 #include "AnmVmId.hpp"
 #include "PhotoBulletAnmInterrupt.hpp"
+#include "PhotoBulletAnmScript.hpp"
 #include "PhotoBulletManager.hpp"
 #include "PhotoItemManager.hpp"
 #include "SoundPlayer.hpp"
@@ -381,7 +382,7 @@ void PhotoBullet::AdvanceTransformProgram()
     PhotoBulletTransformRecord *record;
 
 nextRecord:
-    if (this->transformIndex >= 18)
+    if (this->transformIndex >= PHOTO_BULLET_TRANSFORM_PROGRAM_CAPACITY)
         return;
 
     record = &this->transforms[this->transformIndex];
@@ -399,23 +400,24 @@ nextRecord:
     {
     case PHOTO_BULLET_TRANSFORM_DECELERATE:
         this->activeTransformFlags |= PHOTO_BULLET_TRANSFORM_DECELERATE;
-        this->exStates[0].timer = 0;
-        this->exStates[0].vector.z = 0.0f;
+        this->transformStates[PHOTO_BULLET_SLOT_DECELERATION].timer = 0;
+        this->transformStates[PHOTO_BULLET_SLOT_DECELERATION].vector.z = 0.0f;
         break;
 
     case PHOTO_BULLET_TRANSFORM_ACCELERATE_VECTOR:
         this->activeTransformFlags |= PHOTO_BULLET_TRANSFORM_ACCELERATE_VECTOR;
-        this->exStates[1].accelerationMagnitude =
+        this->transformStates[PHOTO_BULLET_SLOT_VECTOR_ACCELERATION].accelerationMagnitude =
             record->payload.accelerationMagnitude;
-        this->exStates[1].accelerationAngle =
+        this->transformStates[PHOTO_BULLET_SLOT_VECTOR_ACCELERATION].accelerationAngle =
             record->payload.accelerationAngle > -990.0f
                 ? record->payload.accelerationAngle
                 : this->angle;
-        this->exStates[1].timer = 0;
-        this->exStates[1].durationFrames = record->payload.durationFrames;
-        this->exStates[1].vector.FromAngleMagnitude(
-            this->exStates[1].accelerationAngle,
-            this->exStates[1].accelerationMagnitude);
+        this->transformStates[PHOTO_BULLET_SLOT_VECTOR_ACCELERATION].timer = 0;
+        this->transformStates[PHOTO_BULLET_SLOT_VECTOR_ACCELERATION].durationFrames =
+            record->payload.durationFrames;
+        this->transformStates[PHOTO_BULLET_SLOT_VECTOR_ACCELERATION].vector.FromAngleMagnitude(
+            this->transformStates[PHOTO_BULLET_SLOT_VECTOR_ACCELERATION].accelerationAngle,
+            this->transformStates[PHOTO_BULLET_SLOT_VECTOR_ACCELERATION].accelerationMagnitude);
         if (this->transformIndex != 0 && this->transformSound >= 0)
             g_SoundPlayer.PlaySoundByIdx(
                 static_cast<SoundIdx>(this->transformSound), 0);
@@ -423,10 +425,13 @@ nextRecord:
 
     case PHOTO_BULLET_TRANSFORM_ACCELERATE_POLAR:
         this->activeTransformFlags |= PHOTO_BULLET_TRANSFORM_ACCELERATE_POLAR;
-        this->exStates[2].speedDelta = record->payload.speedDelta;
-        this->exStates[2].angleDelta = record->payload.angleDelta;
-        this->exStates[2].timer = 0;
-        this->exStates[2].durationFrames = record->payload.durationFrames;
+        this->transformStates[PHOTO_BULLET_SLOT_POLAR_ACCELERATION].speedDelta =
+            record->payload.speedDelta;
+        this->transformStates[PHOTO_BULLET_SLOT_POLAR_ACCELERATION].angleDelta =
+            record->payload.angleDelta;
+        this->transformStates[PHOTO_BULLET_SLOT_POLAR_ACCELERATION].timer = 0;
+        this->transformStates[PHOTO_BULLET_SLOT_POLAR_ACCELERATION].durationFrames =
+            record->payload.durationFrames;
         if (this->transformIndex != 0 && this->transformSound >= 0)
             g_SoundPlayer.PlaySoundByIdx(
                 static_cast<SoundIdx>(this->transformSound), 0);
@@ -436,44 +441,46 @@ nextRecord:
     case PHOTO_BULLET_TRANSFORM_CHANGE_DIRECTION_AIMED:
     case PHOTO_BULLET_TRANSFORM_CHANGE_DIRECTION_ABSOLUTE:
         this->activeTransformFlags |= record->kind;
-        this->exStates[3].directionChangeAngle =
+        this->transformStates[PHOTO_BULLET_SLOT_DIRECTION_CHANGE].directionChangeAngle =
             record->payload.directionChangeAngle;
-        this->exStates[3].directionChangeSpeed =
+        this->transformStates[PHOTO_BULLET_SLOT_DIRECTION_CHANGE].directionChangeSpeed =
             record->payload.directionChangeSpeed > -999.0f
                 ? record->payload.directionChangeSpeed
                 : this->speed;
-        this->exStates[3].timer = 0;
-        this->exStates[3].directionChangeIntervalFrames =
+        this->transformStates[PHOTO_BULLET_SLOT_DIRECTION_CHANGE].timer = 0;
+        this->transformStates[PHOTO_BULLET_SLOT_DIRECTION_CHANGE].directionChangeIntervalFrames =
             record->payload.directionChangeIntervalFrames;
-        this->exStates[3].directionChangeRepeatCount =
+        this->transformStates[PHOTO_BULLET_SLOT_DIRECTION_CHANGE].directionChangeRepeatCount =
             record->payload.directionChangeRepeatCount;
-        this->exStates[3].directionChangesCompleted = 0;
+        this->transformStates[PHOTO_BULLET_SLOT_DIRECTION_CHANGE].directionChangesCompleted = 0;
         break;
 
     case PHOTO_BULLET_TRANSFORM_BOUNCE_ALL_EDGES:
     case PHOTO_BULLET_TRANSFORM_BOUNCE_EXCEPT_BOTTOM:
         this->activeTransformFlags |= record->kind;
         if (record->payload.bounceSpeed >= 0.0f)
-            this->exStates[4].bounceSpeed = record->payload.bounceSpeed;
+            this->transformStates[PHOTO_BULLET_SLOT_BOUNDARY_BOUNCE].bounceSpeed =
+                record->payload.bounceSpeed;
         else
-            this->exStates[4].bounceSpeed = this->speed;
-        this->exStates[4].bounceLimit = record->payload.bounceLimit;
-        this->exStates[4].bouncesCompleted = 0;
+            this->transformStates[PHOTO_BULLET_SLOT_BOUNDARY_BOUNCE].bounceSpeed = this->speed;
+        this->transformStates[PHOTO_BULLET_SLOT_BOUNDARY_BOUNCE].bounceLimit =
+            record->payload.bounceLimit;
+        this->transformStates[PHOTO_BULLET_SLOT_BOUNDARY_BOUNCE].bouncesCompleted = 0;
         break;
 
     case PHOTO_BULLET_TRANSFORM_WRAP_X:
         this->activeTransformFlags |= record->kind;
-        this->exStates[6].timer = record->payload.durationFrames;
+        this->transformStates[PHOTO_BULLET_SLOT_WRAP].timer = record->payload.durationFrames;
         break;
 
     case PHOTO_BULLET_TRANSFORM_WRAP_Y:
         this->activeTransformFlags |= record->kind;
-        this->exStates[6].timer = record->payload.durationFrames;
+        this->transformStates[PHOTO_BULLET_SLOT_WRAP].timer = record->payload.durationFrames;
         break;
 
     case PHOTO_BULLET_TRANSFORM_WAIT:
         this->activeTransformFlags |= record->kind;
-        this->exStates[5].timer = record->payload.durationFrames;
+        this->transformStates[PHOTO_BULLET_SLOT_WAIT].timer = record->payload.durationFrames;
         break;
 
     case PHOTO_BULLET_TRANSFORM_SET_CULL_DELAY:
@@ -484,8 +491,8 @@ nextRecord:
     case PHOTO_BULLET_TRANSFORM_SET_SPRITE:
         g_PhotoBulletManager->bulletAnm->InitializeVm(
             &this->vm,
-            g_PhotoBulletScriptBases[record->payload.int0] +
-                record->payload.int1);
+            g_PhotoBulletScriptBases[record->payload.spriteBulletType] +
+                record->payload.spriteScriptOffset);
         ++this->transformIndex;
         goto nextRecord;
 
@@ -526,8 +533,8 @@ nextRecord:
             ++this->transformIndex;
             pattern.count2 = static_cast<i16>(record->payload.childCount2);
             pattern.transformFlags = record->payload.childTransformFlags;
-            pattern.angle = record->payload.float0;
-            pattern.angleStep = record->payload.float1;
+            pattern.angle = record->payload.childAngle;
+            pattern.angleStep = record->payload.childAngleStep;
             memcpy(pattern.transforms, this->transforms,
                    sizeof(pattern.transforms));
             g_PhotoBulletManager->SpawnBulletPattern(&pattern);
@@ -547,7 +554,7 @@ nextRecord:
         goto nextRecord;
 
     case PHOTO_BULLET_TRANSFORM_JUMP:
-        this->transformIndex = record->payload.int0;
+        this->transformIndex = record->payload.jumpTargetIndex;
         goto nextRecord;
 
     default:
@@ -632,10 +639,11 @@ void PhotoBullet::UpdateDeceleration()
 {
     f32 magnitude;
 
-    if (this->exStates[0].timer <= 16)
+    if (this->transformStates[PHOTO_BULLET_SLOT_DECELERATION].timer <= 16)
     {
         magnitude =
-            5.0f - (5.0f * (f32)this->exStates[0].timer) / 16.0f;
+            5.0f - (5.0f * (f32)this->transformStates[PHOTO_BULLET_SLOT_DECELERATION].timer) /
+            16.0f;
         this->velocity.FromAngleMagnitude(
             this->angle, magnitude + this->speed);
     }
@@ -644,14 +652,15 @@ void PhotoBullet::UpdateDeceleration()
         this->activeTransformFlags ^= PHOTO_BULLET_TRANSFORM_DECELERATE;
     }
 
-    this->exStates[0].timer++;
+    this->transformStates[PHOTO_BULLET_SLOT_DECELERATION].timer++;
 }
 
 // FUNCTION: TH095 0x00406E20; TH08 0x004322B0 is the adjacent source oracle.
 #pragma var_order(delta, this)
 void PhotoBullet::UpdateVectorAcceleration()
 {
-    if (this->exStates[1].timer >= this->exStates[1].durationFrames)
+    if (this->transformStates[PHOTO_BULLET_SLOT_VECTOR_ACCELERATION].timer >=
+        this->transformStates[PHOTO_BULLET_SLOT_VECTOR_ACCELERATION].durationFrames)
     {
         this->activeTransformFlags &=
             ~PHOTO_BULLET_TRANSFORM_ACCELERATE_VECTOR;
@@ -659,8 +668,10 @@ void PhotoBullet::UpdateVectorAcceleration()
     else
     {
         this->speed +=
-            g_AnmGameSpeed * this->exStates[1].accelerationMagnitude;
-        this->velocity += this->exStates[1].vector * g_AnmGameSpeed;
+            g_AnmGameSpeed *
+                this->transformStates[PHOTO_BULLET_SLOT_VECTOR_ACCELERATION].accelerationMagnitude;
+        this->velocity +=
+            this->transformStates[PHOTO_BULLET_SLOT_VECTOR_ACCELERATION].vector * g_AnmGameSpeed;
 
         if (fabsf(this->velocity.x) > 0.0001f ||
             fabsf(this->velocity.y) > 0.0001f)
@@ -670,13 +681,14 @@ void PhotoBullet::UpdateVectorAcceleration()
         }
     }
 
-    this->exStates[1].timer++;
+    this->transformStates[PHOTO_BULLET_SLOT_VECTOR_ACCELERATION].timer++;
 }
 
 // FUNCTION: TH095 0x00406F90; TH08 0x00432390 is the adjacent source oracle.
 void PhotoBullet::UpdatePolarAcceleration()
 {
-    if (this->exStates[2].timer >= this->exStates[2].durationFrames)
+    if (this->transformStates[PHOTO_BULLET_SLOT_POLAR_ACCELERATION].timer >=
+        this->transformStates[PHOTO_BULLET_SLOT_POLAR_ACCELERATION].durationFrames)
     {
         this->activeTransformFlags &=
             ~PHOTO_BULLET_TRANSFORM_ACCELERATE_POLAR;
@@ -684,12 +696,14 @@ void PhotoBullet::UpdatePolarAcceleration()
     else
     {
         this->angle = AddNormalizeAngle(
-            this->angle, g_AnmGameSpeed * this->exStates[2].angleDelta);
-        this->speed += g_AnmGameSpeed * this->exStates[2].speedDelta;
+            this->angle, g_AnmGameSpeed *
+                this->transformStates[PHOTO_BULLET_SLOT_POLAR_ACCELERATION].angleDelta);
+        this->speed +=
+            g_AnmGameSpeed * this->transformStates[PHOTO_BULLET_SLOT_POLAR_ACCELERATION].speedDelta;
         this->velocity.FromAngleMagnitude(this->angle, this->speed);
     }
 
-    this->exStates[2].timer++;
+    this->transformStates[PHOTO_BULLET_SLOT_POLAR_ACCELERATION].timer++;
 }
 
 // FUNCTION: TH095 0x00407050; TH08 0x00432460 is the adjacent source oracle.
@@ -698,34 +712,37 @@ void PhotoBullet::UpdateRelativeDirectionChange()
 {
     f32 magnitude;
 
-    if (this->exStates[3].timer >=
-        this->exStates[3].directionChangeIntervalFrames)
+    if (this->transformStates[PHOTO_BULLET_SLOT_DIRECTION_CHANGE].timer >=
+        this->transformStates[PHOTO_BULLET_SLOT_DIRECTION_CHANGE].directionChangeIntervalFrames)
     {
         if (this->transformSound >= 0)
             g_SoundPlayer.PlaySoundByIdx(
                 static_cast<SoundIdx>(this->transformSound), 0);
-        this->exStates[3].directionChangesCompleted += 1;
-        if (this->exStates[3].directionChangesCompleted >=
-            this->exStates[3].directionChangeRepeatCount)
+        this->transformStates[PHOTO_BULLET_SLOT_DIRECTION_CHANGE].directionChangesCompleted += 1;
+        if (this->transformStates[PHOTO_BULLET_SLOT_DIRECTION_CHANGE].directionChangesCompleted >=
+            this->transformStates[PHOTO_BULLET_SLOT_DIRECTION_CHANGE].directionChangeRepeatCount)
         {
             this->activeTransformFlags &=
                 ~PHOTO_BULLET_TRANSFORM_CHANGE_DIRECTION_RELATIVE;
         }
-        this->angle += this->exStates[3].directionChangeAngle;
-        memcpy(&this->speed, &this->exStates[3].directionChangeSpeed, sizeof(this->speed));
+        this->angle +=
+            this->transformStates[PHOTO_BULLET_SLOT_DIRECTION_CHANGE].directionChangeAngle;
+        memcpy(&this->speed,
+               &this->transformStates[PHOTO_BULLET_SLOT_DIRECTION_CHANGE].directionChangeSpeed,
+               sizeof(this->speed));
         magnitude = this->speed;
-        this->exStates[3].timer = 0;
+        this->transformStates[PHOTO_BULLET_SLOT_DIRECTION_CHANGE].timer = 0;
     }
     else
     {
         magnitude =
             this->speed -
-            ((f32)this->exStates[3].timer * this->speed) /
-                this->exStates[3].directionChangeIntervalFrames;
+            ((f32)this->transformStates[PHOTO_BULLET_SLOT_DIRECTION_CHANGE].timer * this->speed) /
+                this->transformStates[PHOTO_BULLET_SLOT_DIRECTION_CHANGE].directionChangeIntervalFrames;
     }
 
     this->velocity.FromAngleMagnitude(this->angle, magnitude);
-    this->exStates[3].timer++;
+    this->transformStates[PHOTO_BULLET_SLOT_DIRECTION_CHANGE].timer++;
 }
 
 // FUNCTION: TH095 0x004071A0; TH08 0x004325A0 is the adjacent source oracle.
@@ -734,34 +751,38 @@ void PhotoBullet::UpdateAbsoluteDirectionChange()
 {
     f32 magnitude;
 
-    if (this->exStates[3].timer >=
-        this->exStates[3].directionChangeIntervalFrames)
+    if (this->transformStates[PHOTO_BULLET_SLOT_DIRECTION_CHANGE].timer >=
+        this->transformStates[PHOTO_BULLET_SLOT_DIRECTION_CHANGE].directionChangeIntervalFrames)
     {
         if (this->transformSound >= 0)
             g_SoundPlayer.PlaySoundByIdx(
                 static_cast<SoundIdx>(this->transformSound), 0);
-        this->exStates[3].directionChangesCompleted += 1;
-        if (this->exStates[3].directionChangesCompleted >=
-            this->exStates[3].directionChangeRepeatCount)
+        this->transformStates[PHOTO_BULLET_SLOT_DIRECTION_CHANGE].directionChangesCompleted += 1;
+        if (this->transformStates[PHOTO_BULLET_SLOT_DIRECTION_CHANGE].directionChangesCompleted >=
+            this->transformStates[PHOTO_BULLET_SLOT_DIRECTION_CHANGE].directionChangeRepeatCount)
         {
             this->activeTransformFlags &=
                 ~PHOTO_BULLET_TRANSFORM_CHANGE_DIRECTION_ABSOLUTE;
         }
-        memcpy(&this->angle, &this->exStates[3].directionChangeAngle, sizeof(this->angle));
-        memcpy(&this->speed, &this->exStates[3].directionChangeSpeed, sizeof(this->speed));
+        memcpy(&this->angle,
+               &this->transformStates[PHOTO_BULLET_SLOT_DIRECTION_CHANGE].directionChangeAngle,
+               sizeof(this->angle));
+        memcpy(&this->speed,
+               &this->transformStates[PHOTO_BULLET_SLOT_DIRECTION_CHANGE].directionChangeSpeed,
+               sizeof(this->speed));
         magnitude = this->speed;
-        this->exStates[3].timer = 0;
+        this->transformStates[PHOTO_BULLET_SLOT_DIRECTION_CHANGE].timer = 0;
     }
     else
     {
         magnitude =
             this->speed -
-            ((f32)this->exStates[3].timer * this->speed) /
-                this->exStates[3].directionChangeIntervalFrames;
+            ((f32)this->transformStates[PHOTO_BULLET_SLOT_DIRECTION_CHANGE].timer * this->speed) /
+                this->transformStates[PHOTO_BULLET_SLOT_DIRECTION_CHANGE].directionChangeIntervalFrames;
     }
 
     this->velocity.FromAngleMagnitude(this->angle, magnitude);
-    this->exStates[3].timer++;
+    this->transformStates[PHOTO_BULLET_SLOT_DIRECTION_CHANGE].timer++;
 }
 
 // FUNCTION: TH095 0x004072E0; TH08 0x004326E0 is the adjacent source oracle.
@@ -770,36 +791,38 @@ void PhotoBullet::UpdateAimedDirectionChange()
 {
     f32 magnitude;
 
-    if (this->exStates[3].timer >=
-        this->exStates[3].directionChangeIntervalFrames)
+    if (this->transformStates[PHOTO_BULLET_SLOT_DIRECTION_CHANGE].timer >=
+        this->transformStates[PHOTO_BULLET_SLOT_DIRECTION_CHANGE].directionChangeIntervalFrames)
     {
         if (this->transformSound >= 0)
             g_SoundPlayer.PlaySoundByIdx(
                 static_cast<SoundIdx>(this->transformSound), 0);
-        this->exStates[3].directionChangesCompleted += 1;
-        if (this->exStates[3].directionChangesCompleted >=
-            this->exStates[3].directionChangeRepeatCount)
+        this->transformStates[PHOTO_BULLET_SLOT_DIRECTION_CHANGE].directionChangesCompleted += 1;
+        if (this->transformStates[PHOTO_BULLET_SLOT_DIRECTION_CHANGE].directionChangesCompleted >=
+            this->transformStates[PHOTO_BULLET_SLOT_DIRECTION_CHANGE].directionChangeRepeatCount)
         {
             this->activeTransformFlags &=
                 ~PHOTO_BULLET_TRANSFORM_CHANGE_DIRECTION_AIMED;
         }
         this->angle = AddNormalizeAngle(
             g_PhotoPlayer->AngleFromPoint(&this->position),
-            this->exStates[3].directionChangeAngle);
-        memcpy(&this->speed, &this->exStates[3].directionChangeSpeed, sizeof(this->speed));
+            this->transformStates[PHOTO_BULLET_SLOT_DIRECTION_CHANGE].directionChangeAngle);
+        memcpy(&this->speed,
+               &this->transformStates[PHOTO_BULLET_SLOT_DIRECTION_CHANGE].directionChangeSpeed,
+               sizeof(this->speed));
         magnitude = this->speed;
-        this->exStates[3].timer = 0;
+        this->transformStates[PHOTO_BULLET_SLOT_DIRECTION_CHANGE].timer = 0;
     }
     else
     {
         magnitude =
             this->speed -
-            ((f32)this->exStates[3].timer * this->speed) /
-                this->exStates[3].directionChangeIntervalFrames;
+            ((f32)this->transformStates[PHOTO_BULLET_SLOT_DIRECTION_CHANGE].timer * this->speed) /
+                this->transformStates[PHOTO_BULLET_SLOT_DIRECTION_CHANGE].directionChangeIntervalFrames;
     }
 
     this->velocity.FromAngleMagnitude(this->angle, magnitude);
-    this->exStates[3].timer++;
+    this->transformStates[PHOTO_BULLET_SLOT_DIRECTION_CHANGE].timer++;
 }
 
 // FUNCTION: TH095 0x00407440; TH08 0x00432830 is the adjacent source oracle.
@@ -835,13 +858,14 @@ void PhotoBullet::UpdateBoundaryBounce()
             this->angle = -this->angle;
         }
 
-        memcpy(&publication.bounceSpeedBits, &this->exStates[4].bounceSpeed,
+        memcpy(&publication.bounceSpeedBits,
+               &this->transformStates[PHOTO_BULLET_SLOT_BOUNDARY_BOUNCE].bounceSpeed,
                sizeof(publication.bounceSpeedBits));
         publication.magnitudeBits = publication.bounceSpeedBits;
         this->velocity.FromAngleMagnitude(this->angle, publication.magnitude);
-        this->exStates[4].bouncesCompleted += 1;
-        if (this->exStates[4].bouncesCompleted >=
-            this->exStates[4].bounceLimit)
+        this->transformStates[PHOTO_BULLET_SLOT_BOUNDARY_BOUNCE].bouncesCompleted += 1;
+        if (this->transformStates[PHOTO_BULLET_SLOT_BOUNDARY_BOUNCE].bouncesCompleted >=
+            this->transformStates[PHOTO_BULLET_SLOT_BOUNDARY_BOUNCE].bounceLimit)
         {
             this->activeTransformFlags &=
                 ~(PHOTO_BULLET_TRANSFORM_BOUNCE_ALL_EDGES |
@@ -858,10 +882,10 @@ void PhotoBullet::UpdateHorizontalWrap()
     else if (this->position.x > 192.0f)
         this->position.x -= 384.0f;
 
-    if (this->exStates[6].timer <= 0)
+    if (this->transformStates[PHOTO_BULLET_SLOT_WRAP].timer <= 0)
         this->activeTransformFlags ^= PHOTO_BULLET_TRANSFORM_WRAP_X;
     else
-        this->exStates[6].timer--;
+        this->transformStates[PHOTO_BULLET_SLOT_WRAP].timer--;
 }
 
 // FUNCTION: TH095 0x004076E0; TH08 0x00432AA0 is the adjacent source oracle.
@@ -872,10 +896,10 @@ void PhotoBullet::UpdateVerticalWrap()
     else if (this->position.y > 448.0f)
         this->position.y -= 448.0f;
 
-    if (this->exStates[6].timer <= 0)
+    if (this->transformStates[PHOTO_BULLET_SLOT_WRAP].timer <= 0)
         this->activeTransformFlags ^= PHOTO_BULLET_TRANSFORM_WRAP_Y;
     else
-        this->exStates[6].timer--;
+        this->transformStates[PHOTO_BULLET_SLOT_WRAP].timer--;
 }
 
 // FUNCTION: TH095 0x00407820.
@@ -999,7 +1023,8 @@ i32 PhotoBulletManager::ClearCapturedBullets()
 
         PhotoBulletCapturedDeactivatePhase(bullet);
         captureVm = g_AnmManager->GetVm(
-            this->bulletAnm->CreateVmAtWorld(0x126, &bullet->position));
+            this->bulletAnm->CreateVmAtWorld(
+                BULLET_ANM_SCRIPT_PROJECTILE_REMOVAL_PARTICLE, &bullet->position));
         if (bullet->vm.loadedSprite != NULL)
         {
             if (bullet->vm.loadedSprite->widthPx <= 16.0f)
@@ -1247,10 +1272,10 @@ ChainCallbackResult PhotoBulletManager::Update()
                     bullet->UpdateVerticalWrap();
                 if ((bullet->activeTransformFlags & PHOTO_BULLET_TRANSFORM_WAIT) != 0)
                 {
-                    if (bullet->exStates[5].timer <= 0)
+                    if (bullet->transformStates[PHOTO_BULLET_SLOT_WAIT].timer <= 0)
                         bullet->activeTransformFlags ^= PHOTO_BULLET_TRANSFORM_WAIT;
                     else
-                        bullet->exStates[5].timer--;
+                        bullet->transformStates[PHOTO_BULLET_SLOT_WAIT].timer--;
                 }
             }
 

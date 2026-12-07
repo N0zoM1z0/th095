@@ -27,13 +27,13 @@
             &enemy->bulletSpawnDescriptor.transforms[ECL_READ_INT(0)];
         slot->kind = ECL_READ_INT(1);
         slot->allowWhileActive = ECL_READ_INT(2);
-        slot->payload.int0 = ECL_READ_INT(3);
-        slot->payload.int1 = ECL_READ_INT(4);
-        slot->payload.float0 =
+        slot->payload.firstIntegerOperand = ECL_READ_INT(3);
+        slot->payload.secondIntegerOperand = ECL_READ_INT(4);
+        slot->payload.firstFloatOperand =
             (instruction->operandFlags & (1U << 5))
                 ? TH095_ECL_RESOLVE_FLOAT(enemy, instruction->operands[5])
                 : instruction->operands[5].asFloat;
-        slot->payload.float1 =
+        slot->payload.secondFloatOperand =
             (instruction->operandFlags & (1U << 6))
                 ? TH095_ECL_RESOLVE_FLOAT(enemy, instruction->operands[6])
                 : instruction->operands[6].asFloat;
@@ -159,16 +159,14 @@ enter_registered_subroutine:
     case ECL_OPCODE_SCHEDULE_CALL_AT_PHOTO_INDEX:
         enemy->eclSchedule.photoIndices[ECL_READ_INT(0)] =
             ECL_READ_INT(1);
-        enemy->eclSchedule.calls[ECL_READ_INT(0)].rawValue =
+        enemy->eclSchedule.subroutineWords[ECL_READ_INT(0)] =
             ECL_READ_INT(2);
         break;
 
     case ECL_OPCODE_STORE_PAIR_AND_RESET_ECL_TIMER:
     {
-        // No reader of the two stored words has been established in TH095.
-        enemy->pendingCallbackFrame = ECL_READ_INT(0);
-        enemy->unknown2ca8 =
-            ECL_READ_INT(1);
+        enemy->eclTimerResetWords.first = ECL_READ_INT(0);
+        enemy->eclTimerResetWords.second = ECL_READ_INT(1);
         InitializeEclTargetTimer(&enemy->eclTimer);
         break;
     }
@@ -299,8 +297,7 @@ enter_registered_subroutine:
 
     case ECL_OPCODE_COPY_CAPTURE_ID_AND_RESET_ECL_TIMER:
     {
-        enemy->unknown2ca8 =
-            enemy->photoCaptureEclSubroutineId;
+        enemy->eclTimerResetWords.second = enemy->photoCaptureEclSubroutineId;
         InitializeEclTargetTimer(&enemy->eclTimer);
         break;
     }
@@ -432,8 +429,8 @@ enter_registered_subroutine:
         g_SoundPlayer.PlaySoundByIdx(SOUND_PHOTO_CARD_START, 0);
 
         enemy->attachedVmId =
-            g_PhotoBulletManager->bulletAnm->CreateVmAtWorld(0xd2,
-                &enemy->position);
+            g_PhotoBulletManager->bulletAnm->CreateVmAtWorld(
+                BULLET_ANM_SCRIPT_PHOTO_CARD_TIMER, &enemy->position);
         g_AnmManager->GetVm(
             enemy->attachedVmId)
             ->counterVar0 = Th095PreserveI32(g_ActivePhotoGameTask->completion.timer.current);
@@ -462,8 +459,8 @@ enter_registered_subroutine:
         enemy->photoPulseDurationTimer =
             ECL_READ_INT(0);
         enemy->photoPulseVmId =
-            g_PhotoBulletManager->bulletAnm->CreateVmAtWorld(0x125,
-                &enemy->position);
+            g_PhotoBulletManager->bulletAnm->CreateVmAtWorld(
+                BULLET_ANM_SCRIPT_PHOTO_PULSE, &enemy->position);
         g_SoundPlayer.PlaySoundByIdx(SOUND_PHOTO_PULSE, 0);
         break;
     }

@@ -38,6 +38,15 @@ enum BoundaryMoveMargin
     BOUNDARY_MOVE_HORIZONTAL_MARGIN = 96,
     BOUNDARY_MOVE_VERTICAL_MARGIN = 48,
 };
+
+// VC7.1 emits the retail float FST but leaves the wider trig result in ST(0).
+// Clang rounds a float cast. Keep the wide result so the x87 precision
+// mode set by D3D8 rounds the multiply, not the trig result.
+#if defined(_MSC_VER) && _MSC_VER == 1310 && !defined(__clang__)
+typedef f32 BoundaryPolarTrigResult;
+#else
+typedef f64 BoundaryPolarTrigResult;
+#endif
 }
 
 #pragma var_order(end, start)
@@ -48,10 +57,12 @@ void __fastcall StartTimedPolarDisplacement(
 {
     // Each component resolves speed and duration again, before the timer read.
     enemy->movementInterpolationDelta.x =
-        cosf(angle) * DEP_READ_FLOAT(enemy, instruction, BOUNDARY_MOVE_SPEED) *
+        static_cast<BoundaryPolarTrigResult>(cos(static_cast<f64>(angle))) *
+        DEP_READ_FLOAT(enemy, instruction, BOUNDARY_MOVE_SPEED) *
         DEP_READ_INT(enemy, instruction, BOUNDARY_MOVE_DURATION);
     enemy->movementInterpolationDelta.y =
-        sinf(angle) * DEP_READ_FLOAT(enemy, instruction, BOUNDARY_MOVE_SPEED) *
+        static_cast<BoundaryPolarTrigResult>(sin(static_cast<f64>(angle))) *
+        DEP_READ_FLOAT(enemy, instruction, BOUNDARY_MOVE_SPEED) *
         DEP_READ_INT(enemy, instruction, BOUNDARY_MOVE_DURATION);
     enemy->movementInterpolationDelta.z = 0.0f;
     enemy->movementInterpolationOrigin = enemy->worldPosition;

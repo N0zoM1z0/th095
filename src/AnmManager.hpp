@@ -83,22 +83,15 @@ struct AnmLoadedSprite
     f32 height;
     f32 width;
     Float2 uvStart;
-    union
-    {
-        Float2 uvEnd;
-        struct
-        {
-            f32 uvEndX;
-            f32 uvEndY;
-        };
-    };
+    Float2 uvEnd;
     f32 heightPx;
     f32 widthPx;
     Float2 scaleFactor;
     u32 unknown40;
 };
 
-typedef char AnmLoadedSpriteSizeIs44[(sizeof(AnmLoadedSprite) == 0x44) ? 1 : -1];
+typedef char AnmLoadedSpriteLayout[
+    (sizeof(AnmLoadedSprite) == 0x44 && offsetof(AnmLoadedSprite, uvEnd) == 0x28) ? 1 : -1];
 
 struct AnmTextureEntry;
 
@@ -143,15 +136,7 @@ struct AnmVmBase
     Float3 angleVel;                // +0x024
     Float2 scale;                   // +0x030
     Float2 scaleGrowth;             // +0x038
-    union
-    {
-        Float2 spriteSize;          // +0x040
-        struct
-        {
-            f32 spriteWidth;
-            f32 spriteHeight;
-        };
-    };
+    Float2 spriteSize;              // +0x040
     Float2 uvScrollPos;             // +0x048
     ZunTimer currentTimeInScript;   // +0x050
     ZunTimer waitTimer;             // +0x05c
@@ -179,8 +164,8 @@ struct AnmVmBase
     ZunColor color2;                // +0x224
     union
     {
-        u16 flags;
-        u32 flagsWord;              // +0x228
+        // Initialize() publishes the default low half in one 16-bit store.
+        u16 initialFlags;           // +0x228
         struct
         {
             u32 visible : 1;
@@ -222,7 +207,8 @@ struct AnmVmBase
 
 };
 
-typedef char AnmVmBaseSizeIs248[(sizeof(AnmVmBase) == 0x248) ? 1 : -1];
+typedef char AnmVmBaseLayout[
+    (sizeof(AnmVmBase) == 0x248 && offsetof(AnmVmBase, spriteSize) == 0x40) ? 1 : -1];
 
 struct AnmVm : AnmVmBase
 {
@@ -251,16 +237,9 @@ struct AnmVm : AnmVmBase
     ZunResult (__fastcall *drawCallback)(AnmVm *); // +0x2ac
     Float3 alternatePosition;       // +0x2b0
     i32 timeOfLastSpriteSet;        // +0x2bc
-    union
-    {
-        u8 unknown2c0[0x0c];
-        struct
-        {
-            u8 glyphWidth;
-            u8 glyphHeight;
-            u8 unknownGlyph2c2[0x0a];
-        };
-    };
+    u8 glyphWidth;                  // +0x2c0
+    u8 glyphHeight;                 // +0x2c1
+    u8 unknownGlyph2c2[0x0a];
 
     AnmVm()
     {
@@ -299,7 +278,7 @@ typedef char AnmVmIntVar0At118[(offsetof(AnmVm, intVar0) == 0x118) ? 1 : -1];
 typedef char AnmVmPositionAt148[(offsetof(AnmVm, position) == 0x148) ? 1 : -1];
 typedef char AnmVmMatrix1At160[(offsetof(AnmVm, matrix1) == 0x160) ? 1 : -1];
 typedef char AnmVmColor1At220[(offsetof(AnmVm, color1) == 0x220) ? 1 : -1];
-typedef char AnmVmFlagsAt228[(offsetof(AnmVm, flagsWord) == 0x228) ? 1 : -1];
+typedef char AnmVmFlagsAt228[(offsetof(AnmVm, initialFlags) == 0x228) ? 1 : -1];
 typedef char AnmVmAnmFileAt230[(offsetof(AnmVm, anmFile) == 0x230) ? 1 : -1];
 typedef char AnmVmCurrentInstructionAt240[(offsetof(AnmVm, currentInstruction) == 0x240) ? 1 : -1];
 typedef char AnmVmLoadedSpriteAt244[(offsetof(AnmVm, loadedSprite) == 0x244) ? 1 : -1];
@@ -307,6 +286,8 @@ typedef char AnmVmColor1InterpolationEndpoints[
     (offsetof(AnmVm, color1Initial) == 0x298 &&
      offsetof(AnmVm, color1Final) == 0x29c) ? 1 : -1];
 typedef char AnmVmSizeIs2CC[(sizeof(AnmVm) == 0x2cc) ? 1 : -1];
+typedef char AnmVmGlyphDimensionsLayout[
+    (offsetof(AnmVm, glyphWidth) == 0x2c0 && offsetof(AnmVm, glyphHeight) == 0x2c1) ? 1 : -1];
 typedef char AnmVmNextAt0[(offsetof(AnmVm, next) == 0x0) ? 1 : -1];
 typedef char AnmVmNextInDrawLayerAt4[
     (offsetof(AnmVm, nextInDrawLayer) == 0x4) ? 1 : -1];
@@ -379,15 +360,8 @@ enum AnmScriptResult
 
 struct AnmManager
 {
-    union
-    {
-        u8 unknown000[8];
-        struct
-        {
-            ZunColor color;
-            i32 useMixColor;
-        };
-    };
+    ZunColor color;                         // +0x0000: mix color.
+    i32 useMixColor;                        // +0x0004
     i32 captureSurfaceIdx;                  // +0x000008
     i32 captureAnmIdx;                      // +0x00000c
     i32 scriptsStartedThisFrame;            // +0x000010
@@ -600,6 +574,8 @@ typedef char AnmManagerVmsProcessedAt28[
 typedef char AnmManagerNextVmIdAt383148[
     (offsetof(AnmManager, nextVmId) == 0x383148) ? 1 : -1];
 typedef char AnmManagerSizeIs38314C[(sizeof(AnmManager) == 0x38314c) ? 1 : -1];
+typedef char AnmManagerMixColorLayout[
+    (offsetof(AnmManager, color) == 0 && offsetof(AnmManager, useMixColor) == 4) ? 1 : -1];
 
 extern AnmVertex g_AnmTexturedVertices[4];
 extern VertexTex1Xyzrhw g_AnmTexturedVerticesNoDiffuse[4];

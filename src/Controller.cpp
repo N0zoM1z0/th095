@@ -1,4 +1,5 @@
 #include "Controller.hpp"
+#include "GameConfigWireValues.hpp"
 #include "Global.hpp"
 #include "Main.hpp"
 
@@ -486,26 +487,30 @@ u16 __fastcall GetInput(i32 inputIndex)
         }
     }
 
-    if (inputIndex >= 2)
+    if (inputIndex >= CONTROLLER_INPUT_SLOT_COMBINED)
     {
-        if (g_Supervisor.config.controllerAssignments[0] == 0 ||
-            g_Supervisor.config.controllerAssignments[0] == 1)
+        if (g_Supervisor.config.controllerAssignments[CONTROLLER_INPUT_SLOT_PRIMARY] == GAME_CONFIG_CONTROLLER_DEVICE_0 ||
+            g_Supervisor.config.controllerAssignments[CONTROLLER_INPUT_SLOT_PRIMARY] == GAME_CONFIG_CONTROLLER_DEVICE_1)
         {
             inputButtons = GetControllerInput(
-                0, g_Supervisor.config.controllerAssignments[0] != 0, inputButtons);
+                CONTROLLER_INPUT_SLOT_PRIMARY,
+                g_Supervisor.config.controllerAssignments[CONTROLLER_INPUT_SLOT_PRIMARY] != GAME_CONFIG_CONTROLLER_DEVICE_0,
+                inputButtons);
         }
-        if (g_Supervisor.config.controllerAssignments[1] == 0 ||
-            g_Supervisor.config.controllerAssignments[1] == 1)
+        if (g_Supervisor.config.controllerAssignments[CONTROLLER_INPUT_SLOT_SECONDARY] == GAME_CONFIG_CONTROLLER_DEVICE_0 ||
+            g_Supervisor.config.controllerAssignments[CONTROLLER_INPUT_SLOT_SECONDARY] == GAME_CONFIG_CONTROLLER_DEVICE_1)
         {
             inputButtons = GetControllerInput(
-                1, g_Supervisor.config.controllerAssignments[1] != 0, inputButtons);
+                CONTROLLER_INPUT_SLOT_SECONDARY,
+                g_Supervisor.config.controllerAssignments[CONTROLLER_INPUT_SLOT_SECONDARY] != GAME_CONFIG_CONTROLLER_DEVICE_0,
+                inputButtons);
         }
     }
-    else if (g_Supervisor.config.controllerAssignments[inputIndex] == 0 ||
-             g_Supervisor.config.controllerAssignments[inputIndex] == 1)
+    else if (g_Supervisor.config.controllerAssignments[inputIndex] == GAME_CONFIG_CONTROLLER_DEVICE_0 ||
+             g_Supervisor.config.controllerAssignments[inputIndex] == GAME_CONFIG_CONTROLLER_DEVICE_1)
     {
         inputButtons = GetControllerInput(
-            inputIndex, g_Supervisor.config.controllerAssignments[inputIndex] != 0,
+            inputIndex, g_Supervisor.config.controllerAssignments[inputIndex] != GAME_CONFIG_CONTROLLER_DEVICE_0,
             inputButtons);
     }
 
