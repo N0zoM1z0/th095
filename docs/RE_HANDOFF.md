@@ -1,7 +1,7 @@
 # TH095 reconstruction handoff
 
 The [TH08-method authored semantic and protocol audit](SEMANTIC_HISTORY.md#th08-method-authored-semantic-closeout)
-is complete on `gpt-6.2-sol/semantic-th08`. The last source checkpoints name
+is complete for the authored source. The last source checkpoints name
 [ANM upload formats](SEMANTIC_HISTORY.md#sem-740--name-anm-upload-formats-and-the-embedded-source-argument),
 [score row delays](SEMANTIC_HISTORY.md#sem-741--name-the-score-breakdown-row-delay),
 and [MIDI file metadata](SEMANTIC_HISTORY.md#sem-742--separate-midi-file-metadata-from-wire-status).
@@ -60,10 +60,11 @@ retiring that alias.
   Public CI covers portable components, not the ELF. Native MIDI,
   64-bit ports and packaging are still open.
 - The [replay load publication window](RUNTIME_ISSUES.md#replay-load-publication-can-split-a-calc-pass)
-  is present in retail. A native rotation completed demos 0 and 2 but
-  started demo 1 one player update ahead and returned early. A focused run
-  of demo 1 on the identical ELF matched all sampled gameplay rows at the
-  original indices and returned to title.
+  is present in retail. On the same native ELF, a controlled publication
+  between calc callbacks reproduced demo 1's early death and return to
+  title. Publishing before the replay callback preserved the full demo.
+  The separate standalone run matched all sampled fields at the original
+  indices; the failed rotation is not counted as a pass.
 - If future replay traces disagree during an update,
   `.analysis/bullet-control-word/trace-boundary.py` samples after the calc chain.
 

@@ -84,8 +84,8 @@ included.
 | Whole-program build | **Verified with VC7.1** | The tagged production graph cold-built into a runnable Windows PE32 executable. Later changes use affected comparisons and link checks. |
 | Windows i386 runtime | **Playable** | A full manual endurance pass and separate normal death, retry, menu, save, and replay tests completed successfully. |
 | Windows i386 link-time position independence | **Verified** | Regular and reversed links pass the [relocation, storage and replay checks](docs/POSITION_INDEPENDENCE.md). |
-| Semantic reconstruction | **Incomplete** | The [handoff](docs/RE_HANDOFF.md) tracks the remaining source and runtime validation. |
-| Native Linux i386 | **Experimental preview** | The repository build runs all three archive demos with matching sampled gameplay. |
+| Authored semantic reconstruction | **Complete** | The [semantic audit](docs/SEMANTIC_HISTORY.md#th08-method-authored-semantic-closeout) records the protocol review, retained compiler boundaries, and independent build and runtime checks. |
+| Native Linux i386 | **Experimental preview** | All three demos matched sampled retail gameplay in the passing runs. A [load-order window](docs/RUNTIME_ISSUES.md#replay-load-publication-can-split-a-calc-pass) can still end demo 1 early. |
 | Windows x86-64, Linux x86-64, and Web/WASM | **Planned** | Modern products remain separate from the exact VC7.1 build. |
 | Whole-executable byte identity | **Not claimed** | Exactness remains governed by the reproducible function/object match ledger. |
 
@@ -96,12 +96,10 @@ See the [owner audit](docs/OWNER_AUDIT.md) for lifetime evidence and the
 [runtime issue ledger](docs/RUNTIME_ISSUES.md) for issue status.
 
 The frozen playable baseline is tagged `v0.1.0-windows-i386`. The
-[current phase](docs/SEMANTIC_RECONSTRUCTION.md) is semantic reconstruction:
-turning raw offsets, anonymous fields, magic protocol values, and target-facing
-views into evidence-backed C++ while preserving exact bytes and playable
-behavior. It supplies the shared source for the ports tracked in the
-[roadmap](docs/ROADMAP.md). The Linux i386 preview already builds at the
-original pointer width while that work continues.
+[authored semantic pass](docs/SEMANTIC_RECONSTRUCTION.md) established the
+shared types, owners, and protocols while preserving exact bytes and the
+playable baseline. The [roadmap](docs/ROADMAP.md) tracks the remaining port
+work. The Linux i386 preview still uses the original pointer width.
 
 Generated `docs/PROGRESS.md` and `scripts/report-reconstruction-status.py`
 remain the canonical live totals. Mapping, origin, source presence,

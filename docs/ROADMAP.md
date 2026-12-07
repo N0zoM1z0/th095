@@ -16,7 +16,7 @@ whole production graph builds.
 | --- | --- | --- |
 | VC7.1 Windows i386 reconstruction | **Playable** | Preserve the tagged cold-build, link, exact-unit, and exercised runtime baseline. |
 | Authored exact comparisons | **Complete** | Preserve canonical matches as shared source evolves. |
-| Semantic reconstruction | **Active, incomplete** | Replace layout-shaped source with evidence-backed types, names, protocols, and canonical owners while preserving exactness and the tagged playable baseline. |
+| Authored semantic reconstruction | **Complete** | Preserve the [audited shared source](SEMANTIC_HISTORY.md#th08-method-authored-semantic-closeout) and keep evidence-bounded unknowns explicit. |
 | Portable runtime foundation | **Proven on two 32-bit builds** | Maintain representative Win32 and Linux runtime checks behind explicit platform interfaces, then close the 64-bit boundary. |
 | Windows x86-64 game port | **Planned after the portable boundary** | A native 64-bit Windows build meets the playable acceptance criteria below. |
 | Native Linux i386 preview | **Experimental build available** | Validate the shared runtime at the original pointer width while developing the maintained native backend. |
@@ -53,17 +53,11 @@ absolute field views, magic values, and unjustified opaque storage with
 evidence-backed C++ types and names. Preserve explicit unknowns, every accepted
 VC7 comparison, and the playable Windows i386 behavior.
 
-- [x] Add and baseline a semantic-debt candidate router.
-- [ ] Recover canonical aggregate owners and typed field families.
-- [ ] Name target-proven interpreter, state, flag, resource, audio, save, and
-  replay protocols without guessing visually ambiguous values.
-- [ ] Separate fixed-width persistent/wire layouts from runtime object state.
-- [ ] Audit pointer-width, fixed-address, platform-ABI, and exact-only x87
-  boundaries that would otherwise leak into ports.
-- [ ] Close subsystem milestones with target evidence, affected exact-unit
-  replay, the whole Windows i386 build, and relevant runtime transitions.
-- [ ] Meet the qualitative port-readiness exit criteria; never publish a raw
-  candidate count as a semantic-completion percentage.
+The [authored audit](SEMANTIC_HISTORY.md#th08-method-authored-semantic-closeout)
+closed the canonical owner and named-protocol review with affected exact
+comparisons, independent builds, and runtime checks. This gives the ports a
+shared source baseline, not a 64-bit ABI: the pointer-width, fixed-address,
+platform ABI, and x87 work remains in the port lanes below.
 
 ## Phase 2: portable build boundary
 
