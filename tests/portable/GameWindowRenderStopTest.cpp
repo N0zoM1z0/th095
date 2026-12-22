@@ -63,7 +63,7 @@ static void Publish(ScenePreviewDataQueue *queue,u8 **value) {
 static void TH095_FASTCALL StagedAsset(void *argument) {
     RENDER_CHECK(argument==model && model->releases.load()==1);
     model->stagedBuffer=new u8[8];model->stagedBuffer[0]=0x22;
-    struct {View *view;} locals={&model->view};
+    View *view=&model->view;
 #define Sleep RenderFixtureSleep
 #include "ScenePreviewDataWait.inl"
 #undef Sleep

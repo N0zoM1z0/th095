@@ -1648,7 +1648,7 @@ def check_screenshot_bitmap_header_owner() -> None:
         'this->screenshotFileHeader.type = *(u16 *)"BM";',
         "this->screenshotFileHeader.offBits = sizeof(BITMAPFILEHEADER) + sizeof(BITMAPINFOHEADER);",
         "this->screenshotFileHeader.size = this->screenshotFileHeader.offBits;",
-        "this->screenshotFileHeader.size += locals.widthBytes * SCREENSHOT_HEIGHT;",
+        "this->screenshotFileHeader.size += widthBytes * SCREENSHOT_HEIGHT;",
     )
     consumer_facts = (
         "FileSystem::WriteToOpenFile(&g_Supervisor.screenshotFileHeader,",
@@ -2562,10 +2562,10 @@ def check_front_end_requested_state_owner(
 
     dismiss = "TITLE_ANM_INTERRUPT_DISMISS_FOR_GAMEPLAY"
     publications = re.findall(
-        rf"SetInterrupt\(\s*this->vmIds\[locals\.(\w+)\],\s*{dismiss}\);", controller
+        rf"SetInterrupt\(\s*this->vmIds\[(\w+)\],\s*{dismiss}\);", controller
     )
     if (not re.search(rf"\b{dismiss}\s*=\s*1\s*[,}}]", controller) or
-            publications != ["gameInterruptIndex", "replayInterruptIndex"]):
+            publications != ["gameVm", "replayVm"]):
         fail("both gameplay handoffs must dismiss the title VM table with label 1")
 
     scene_update = source_without_comments(
@@ -3005,8 +3005,8 @@ def check_supervisor_fps_boundary(overrides: dict[str, str] | None = None) -> No
     if any(name in sampler for name in PROFILE_NAMES) or re.search(
             r"(?:\.|->)(?:fpsClockAnomalyCount|lastFpsTimestamp)\b", sampler):
         fail("FPS sampler restored a selected body or false parent member")
-    for fact in ("if (g_LastFpsTimestamp > locals.currentTime)",
-                 "if (locals.currentTime - g_LastFpsTimestamp >= 0.5)",
+    for fact in ("if (g_LastFpsTimestamp > currentTime)",
+                 "if (currentTime - g_LastFpsTimestamp >= 0.5)",
                  "if (this->currentFps > 65.0f)",
                  "if (g_FpsClockAnomalyCount == 2)",
                  "else if (g_FpsClockAnomalyCount == 4)",
@@ -3224,14 +3224,14 @@ def check_scene_asset_wait_protocol(cancel_text: str | None = None) -> None:
     )
     expected = """
         if (SceneSelectionAssetsSupervisorStopRequested() != 0) { break; }
-        if (locals.view->flagBits.assetLoadStopRequested != 0) { break; }
+        if (view->flagBits.assetLoadStopRequested != 0) { break; }
         if (SceneSelectionAssetsExitRequested() != 0) { break; }
     """
     if re.sub(r"\s+", "", cancel) != re.sub(r"\s+", "", expected):
         fail("asset wait lost ordered exit-only breaks into publication")
     wait = source_without_comments((SRC / "ScenePreviewDataWait.inl").read_text(encoding="utf-8"))
     expected_wait = '''
-        while (AssetQueueSize(&locals.view->groupPreviewDataQueue) != 0) {
+        while (AssetQueueSize(&view->groupPreviewDataQueue) != 0) {
             Sleep(10);
             #include "SceneSelectionAssetWaitCancellation.inl"
         }
@@ -4274,10 +4274,10 @@ def check_photo_rotating_laser_packet() -> None:
         if '#include "PhotoRotatingLaser.hpp"' not in consumer:
             fail(f"{name} must consume the shared rotating-laser owner")
     for fact in (
-        "PhotoRotatingLaserSpawnArgs args;",
-        "locals.args.maximumLength",
-        "locals.args.followPhotoTarget",
-        "effect->tailVm.drawEnabled = 0;",
+        "PhotoRotatingLaserSpawnArgs laserParams;",
+        "laserParams.maximumLength",
+        "laserParams.followPhotoTarget",
+        "laser->tailVm.drawEnabled = 0;",
     ):
         if fact not in extended:
             fail(f"EclExtended lost canonical rotating packet producer/owner: {fact}")
@@ -4666,7 +4666,7 @@ def check_anm_quad_vertices(source_text: dict[str, str] | None = None) -> None:
     direct = draw.split("ZunResult AnmManager::Draw3D", 1)[-1].split("#undef textureMatrix", 1)[0]
     if re.search(r"SetStreamSource\(\s*0,\s*this->quadVertexBuffer,\s*sizeof\(AnmQuadVertex\)\)", direct) is None:
         fail("ANM Draw3D lost its receiver's XYZ/UV stream")
-    if re.search(r"D3DXVec4Transform\(\s*&transformedVertices\[draw.i\],\s*D3DX_XYZU_PTR\(\s*&this->quadVertices\[draw.i\]\)", draw) is None:
+    if re.search(r"D3DXVec4Transform\(\s*&transformedVertices\[vertex\],\s*D3DX_XYZU_PTR\(\s*&this->quadVertices\[vertex\]\)", draw) is None:
         fail("ANM DrawMode7 lost its target U-as-W source read")
     view = source_without_comments(overrides.get("D3dxVectorView.hpp", (SRC / "D3dxVectorView.hpp").read_text(encoding="utf-8")))
     if re.search(r"^\s*#\s*define\s+D3DX_XYZU_PTR\((\w+)\)\s+reinterpret_cast\s*<\s*D3DXVECTOR4\s*\*\s*>\s*\(\s*\1\s*\)\s*$", view, re.MULTILINE) is None:

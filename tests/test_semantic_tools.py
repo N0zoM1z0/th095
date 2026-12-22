@@ -148,7 +148,7 @@ class SemanticProtocolGuardTests(unittest.TestCase):
         self.assertIn("g_PhotoEnemyManager->photoTargets", camera)
         self.assertIn("int PhotoEnemyManager::CountPhotoTargets(", runtime)
         self.assertIn("&this->enemyPool[0]", runtime)
-        self.assertIn("locals.i < PHOTO_ENEMY_POOL_CAPACITY", runtime)
+        self.assertIn("slot < PHOTO_ENEMY_POOL_CAPACITY", runtime)
         self.assertIn(
             "?g_PhotoEnemyManager@th095@@3PAUPhotoEnemyManager@1@A", manifest
         )
@@ -1158,10 +1158,10 @@ class SemanticProtocolGuardTests(unittest.TestCase):
 
     def test_worker_signal_guard_rejects_raw_reads_and_weakened_order(self) -> None:
         for name, before, after in (
-            ("SupervisorOnUpdate.inl", "ReadWorkerSignal(locals.replayScanActive, SUPERVISOR_ARGUMENT->replayScanWorker.active);",
-             "locals.replayScanActive = SUPERVISOR_ARGUMENT->replayScanWorker.active;"),
-            ("AnmPreload.cpp", "ReadWorkerSignal(state.finalStopRequested, g_Supervisor.replayScanWorker.exitSignal);",
-             "state.finalStopRequested = g_Supervisor.replayScanWorker.exitSignal;"),
+            ("SupervisorOnUpdate.inl", "ReadWorkerSignal(scanActive, SUPERVISOR_ARGUMENT->replayScanWorker.active);",
+             "scanActive = SUPERVISOR_ARGUMENT->replayScanWorker.active;"),
+            ("AnmPreload.cpp", "ReadWorkerSignal(finalStop, g_Supervisor.replayScanWorker.exitSignal);",
+             "finalStop = g_Supervisor.replayScanWorker.exitSignal;"),
             ("WorkerSignalAccess.hpp", "__ATOMIC_ACQUIRE", "__ATOMIC_RELAXED"),
             ("WorkerSignalAccess.hpp", "__ATOMIC_RELEASE", "__ATOMIC_RELAXED"),
         ):
