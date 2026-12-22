@@ -20,8 +20,8 @@ i32 __fastcall GetPhotoBulletScriptBase(i32 bulletType);
 
 namespace EclExtended
 {
-void __fastcall EnablePhotoTransition(Enemy *, EclRawInstruction *);
-void __fastcall DisablePhotoTransition(Enemy *, EclRawInstruction *);
+void __fastcall EnablePhotoTransition(PhotoEnemy *, EclRawInstruction *);
+void __fastcall DisablePhotoTransition(PhotoEnemy *, EclRawInstruction *);
 }
 
 GogaiSakuyaTelemetry g_GogaiSakuyaTelemetry;
@@ -90,13 +90,12 @@ void UpdateGhosts(float elapsed)
 
 void LeaveAfterimage(PhotoEnemy *actor, gogai::Point oldPosition)
 {
-    PhotoEnemyManager *manager = TH095_RUNTIME_GLOBAL_PTR(
-        PhotoEnemyManager, g_RuntimeEnemyManagerOwner);
+    PhotoEnemyManager *manager = g_PhotoEnemyManager;
     if (manager == NULL || manager->enemyAnm == NULL) return;
     Ghost &ghost = ghosts[nextGhost];
     ClearGhost(ghost);
     Float3 position(oldPosition.x, oldPosition.y, 0.0f);
-    ghost.id = manager->enemyAnm->CreateVmAtWorld(actor->idleAnmScript, &position);
+    ghost.id =AnmVmId(manager->enemyAnm->CreateVmAtWorld(actor->anmScripts.idleInitial, &position));
     ghost.remaining = 18.0f;
     nextGhost = (nextGhost + 1) % 16;
     AnmVm *vm = g_AnmManager->GetVm(ghost.id);
@@ -132,7 +131,7 @@ void UpdateChargeKnives(PhotoEnemy *actor)
 {
     if(!g_GogaiSakuyaTelemetry.chargeActive)
     { ClearChargeKnives(); return; }
-    PhotoBulletManager *manager=TH095_RUNTIME_GLOBAL_PTR(PhotoBulletManager,g_RuntimeBulletManagerOwner);
+    PhotoBulletManager *manager=g_PhotoBulletManager;
     if(manager==NULL || manager->bulletAnm==NULL) return;
     float progress=g_GogaiSakuyaTelemetry.chargeProgress;
     float time=g_GogaiSakuyaTelemetry.ticks+accumulatedTime;
@@ -142,7 +141,7 @@ void UpdateChargeKnives(PhotoEnemy *actor)
         if(chargeKnives[i].value==0)
         {
             Float3 position(actor->position.x,actor->position.y,0);
-            chargeKnives[i]=manager->bulletAnm->CreateVmAtWorld(GetPhotoBulletScriptBase(14)+3,&position);
+            chargeKnives[i]=AnmVmId(manager->bulletAnm->CreateVmAtWorld(GetPhotoBulletScriptBase(14)+3,&position));
             AnmVm *created=g_AnmManager->GetVm(chargeKnives[i]);
             if(created!=NULL)
             {
@@ -174,7 +173,7 @@ void UpdateChargeKnives(PhotoEnemy *actor)
 
 void SetPose(PhotoEnemy *actor,const gogai::Frame &frame)
 {
-    PhotoEnemyManager *manager=TH095_RUNTIME_GLOBAL_PTR(PhotoEnemyManager,g_RuntimeEnemyManagerOwner);
+    PhotoEnemyManager *manager=g_PhotoEnemyManager;
     if(manager==NULL || manager->enemyAnm==NULL) return;
     int pose=frame.pose, facing=frame.facing;
     bool gesture=frame.handSprite>=6;
@@ -230,8 +229,7 @@ u32 WriteFlight(PhotoBulletTransformRecord *records,const gogai::KnifeBatch &bat
 
 void SpawnKnives(const gogai::KnifeBatch &batch)
 {
-    PhotoBulletManager *manager = TH095_RUNTIME_GLOBAL_PTR(
-        PhotoBulletManager, g_RuntimeBulletManagerOwner);
+    PhotoBulletManager *manager = g_PhotoBulletManager;
     if (manager == NULL) return;
     PhotoBulletSpawnDescriptor shot;
     shot.bulletType = static_cast<i16>(batch.type);
@@ -271,8 +269,7 @@ void SpawnKnives(const gogai::KnifeBatch &batch)
 void BeginRewrite(int role)
 {
     frozenKnifeCount = 0;
-    PhotoBulletManager *manager = TH095_RUNTIME_GLOBAL_PTR(
-        PhotoBulletManager, g_RuntimeBulletManagerOwner);
+    PhotoBulletManager *manager = g_PhotoBulletManager;
     if (manager == NULL) return;
     for (int i = 0; i < 0x640 && frozenKnifeCount < 512; ++i)
     {
@@ -355,7 +352,7 @@ void ReleaseKnives(int role)
     g_GogaiSakuyaTelemetry.activeRedirects = 0;
 }
 
-void ApplyFrame(Enemy *opaque, PhotoEnemy *actor, const gogai::Frame &frame)
+void ApplyFrame(PhotoEnemy *opaque, PhotoEnemy *actor, const gogai::Frame &frame)
 {
     if (frame.freezeBegin)
     {
@@ -387,12 +384,12 @@ void ApplyFrame(Enemy *opaque, PhotoEnemy *actor, const gogai::Frame &frame)
     if(frame.burst) ++g_GogaiSakuyaTelemetry.bursts;
     if(frame.rotary) ++g_GogaiSakuyaTelemetry.spinTicks;
     targetLean = frame.lean;
-    actor->movementMode = 0;
+    actor->control.movementMode = 0;
     actor->velocity = Float3(0.0f, 0.0f, 0.0f);
     actor->position.x = actor->worldPosition.x = frame.subject.x;
     actor->position.y = actor->worldPosition.y = frame.subject.y;
     actor->position.z = actor->worldPosition.z = 0.0f;
-    actor->collidable = frame.frozen ? 0 : 1;
+    actor->control.collidable = frame.frozen ? 0 : 1;
     for (int i = 0; i < frame.batches; ++i)
         SpawnKnives(frame.knives[i]);
     if (frame.redirectRelease) ReleaseKnives(frame.redirectRole);
@@ -404,7 +401,7 @@ void ApplyFrame(Enemy *opaque, PhotoEnemy *actor, const gogai::Frame &frame)
 }
 }
 
-void __fastcall GogaiSakuyaReset(Enemy *, EclRawInstruction *)
+void __fastcall GogaiSakuyaReset(PhotoEnemy *, EclRawInstruction *)
 {
     if (ownsFreeze && g_ActivePhotoGameTask != NULL && g_Background != NULL)
         EclExtended::DisablePhotoTransition(NULL, NULL);
@@ -423,14 +420,13 @@ void __fastcall GogaiSakuyaReset(Enemy *, EclRawInstruction *)
     g_GogaiSakuyaTelemetry.freezeFrame = -1;
 }
 
-void __fastcall GogaiSakuyaTick(Enemy *opaque, EclRawInstruction *)
+void __fastcall GogaiSakuyaTick(PhotoEnemy *opaque, EclRawInstruction *)
 {
     if (g_SelectedScene == NULL || g_SelectedScene->group != 11 ||
         g_SelectedScene->scene < 0 || g_SelectedScene->scene > 7)
         return;
     PhotoEnemy *actor = reinterpret_cast<PhotoEnemy *>(opaque);
-    PhotoPlayer *player = TH095_RUNTIME_GLOBAL_PTR(
-        PhotoPlayer, g_PhotoPlayer);
+    PhotoPlayer *player = g_PhotoPlayer;
     if (player == NULL || actor == NULL) return;
     if (subject != actor)
     {
@@ -446,7 +442,7 @@ void __fastcall GogaiSakuyaTick(Enemy *opaque, EclRawInstruction *)
                                player->camera.viewfinderPosition.y);
     input.width = player->camera.viewfinderSize.x;
     input.height = player->camera.viewfinderSize.y;
-    input.containsSubject = input.aiming && actor->showPhotoMarker == 0 &&
+    input.containsSubject = input.aiming && actor->secondaryControl.showPhotoMarker == 0 &&
         reinterpret_cast<PhotoCameraState *>(&player->camera)->CountPhotoTargets(NULL, NULL) != 0;
 
     // Camera reaction is immediate even during native aiming slowdown.

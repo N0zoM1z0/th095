@@ -127,7 +127,7 @@
      }
 --- a/src/SceneSelectAssets.cpp
 +++ b/src/SceneSelectAssets.cpp
-@@ -227,16 +227,21 @@
+@@ -234,16 +234,21 @@
                                 &queueValue);
                  if (queueValue >= 0)
                  {
@@ -144,21 +144,21 @@
 -                        sprintf(path, "mission%.3d.anm",
 -                                AssetQueueFront(
 -                                    &view->scenePreviewQueue) +
--                                    100);
+-                                    SCENE_PREVIEW_ARCHIVE_INDEX_OFFSET);
 +                        if (queueValue >= 30 && queueValue < 38)
 +                            sprintf(path, "gogai-count%02d.anm", queueValue - 30);
 +                        else
 +                            sprintf(path, "mission%.3d.anm",
 +                                    AssetQueueFront(
 +                                        &view->scenePreviewQueue) +
-+                                        100);
++                                        SCENE_PREVIEW_ARCHIVE_INDEX_OFFSET);
                          overlayImage = FileSystem::OpenFile(
                              path, &overlaySize, FileSystem::FILE_OPEN_ARCHIVE_ENTRY);
  #include "ScenePreviewDataWait.inl"
 --- a/src/SceneSelectController.cpp
 +++ b/src/SceneSelectController.cpp
-@@ -148,7 +148,7 @@
-                 columnIndex, 0x62, SCENE_PREVIEW_LOCKED));                              \
+@@ -170,7 +170,7 @@
+                 columnIndex, SCENE_TEXT_MESSAGE_GROUP, SCENE_PREVIEW_LOCKED));                              \
      }                                                                                   \
      else if (g_ResultSaveData->scoreEntries[g_SelectedScene->scoreEntryIndex]           \
 -                 .score == 0)                                                           \
@@ -168,7 +168,7 @@
                  .captureTime == 0)                                                      \
 --- a/src/SceneSelectUpdate.cpp
 +++ b/src/SceneSelectUpdate.cpp
-@@ -23,7 +23,7 @@
+@@ -41,7 +41,7 @@
  u32 g_SceneGroupColors[SCENE_GROUP_COUNT] = {
      0xffffc0c0, 0xffc0d0ff, 0xffbfffff, 0xffffffc0,
      0xffffc0c0, 0xffc0ffd0, 0xffffb0b0, 0xffe0c0ff,
@@ -177,7 +177,7 @@
  u32 g_SceneLockedInitialColor = 0xffffffff;
  
  // Keep the lookup expression at each call site: wrapping it in an inline
-@@ -278,6 +278,8 @@
+@@ -298,6 +298,8 @@
                  SCENE_GROUP_COUNT <= g_ResultSaveData->FindHighestUnlockedSceneGroup() + 2
                      ? SCENE_GROUP_COUNT : g_ResultSaveData->FindHighestUnlockedSceneGroup() + 2);
          }
@@ -186,10 +186,10 @@
          this->groupCursor.wraps = 1;
          this->state = SCENE_SELECT_STATE_ACTIVE;
          this->flagBits.sceneDetailsVisible = 1;
-@@ -610,7 +612,7 @@
+@@ -630,7 +632,7 @@
              {
                  backgroundVm->SetColor1Interpolation(
-                     60, ANM_INTERP_LINEAR, backgroundVm->color1.color,
+                     SCENE_GROUP_TINT_FRAMES, ANM_INTERP_LINEAR, backgroundVm->color1.color,
 -                    g_SceneGroupColors[SCENE_GROUP_COUNT - 1]);
 +                    0xff8080ff);
              }
