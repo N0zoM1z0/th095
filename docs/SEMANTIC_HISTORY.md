@@ -25596,7 +25596,29 @@ Three padding members that SEM-743 missed are gone. `UpdateReplayHistory` and
 padding stood in for, and `ReplayInputUpdate.cpp` is folded into its caller.
 The third was alignment beside `DIJOYSTATE2`.
 
-The fan overlay patch under `expansions/gogai/` applies to the current source
-again, so its tests pass. The fan director sources still use type names retired
-before this pass, so `scripts/build-gogai.py` does not compile them yet. The [frame rules](BUILD_MATCHING.md#stack-frames-under-vc71-name-buckets-and-inline-reservations)
+The [frame rules](BUILD_MATCHING.md#stack-frames-under-vc71-name-buckets-and-inline-reservations)
 record the array, `u8` and path-buffer behaviour learned here.
+
+## SEM-745 — Name the UI constants and check the result by playing it
+
+Screen layout, menu timing, text colors, the name-entry keyboard, the HUD timer
+and the scene-text key are now named. Integers use `enum`, which leaves VC7.1
+output unchanged. Floats use `#define`: a `static const f32` is read from
+memory at `/Od` and changes the code. Some frame-placed locals also got clearer
+names, chosen within the buckets their frames require.
+
+Retail and the image relinked from this source played `demo0`, `demo1` and
+`demo2` under Wine, sampled at every replay frame: 8,124 frames with identical
+RNG seed and call count, player position, score, best-shot index, bullet count
+and a digest of every bullet's position and state. Two fields depend on wall
+time. `resetFpsSample` follows the frame-rate sampler. The stage clock waits for
+the front end, which waits for the loader thread, so its first tick moves by a
+few frames between runs of the same executable; when the loads take equal time
+the two builds agree on every field.
+
+Running the game needs a Wine prefix with DirectSound. The compiler prefix has
+no `MMDeviceEnumerator` registration, so the sound queue never drains and the
+loading screen never ends. Use a separate prefix below `build/`.
+
+The fan directors now use the current type names. All five variants build, and
+`sakuya-v5` runs its first scene.
