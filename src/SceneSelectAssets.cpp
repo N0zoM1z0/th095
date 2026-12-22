@@ -9,7 +9,6 @@
 
 enum
 {
-    SCENE_ASSET_POLL_MILLISECONDS = 10,
     // mission%.3d.anm numbers the scene preview this far above the group one.
     SCENE_PREVIEW_ARCHIVE_INDEX_OFFSET = 100,
 };

@@ -3232,7 +3232,7 @@ def check_scene_asset_wait_protocol(cancel_text: str | None = None) -> None:
     wait = source_without_comments((SRC / "ScenePreviewDataWait.inl").read_text(encoding="utf-8"))
     expected_wait = '''
         while (AssetQueueSize(&view->groupPreviewDataQueue) != 0) {
-            Sleep(10);
+            Sleep(SCENE_ASSET_POLL_MILLISECONDS);
             #include "SceneSelectionAssetWaitCancellation.inl"
         }
     '''

@@ -20,6 +20,9 @@ struct ScenePreviewAddressWord
     uintptr_t bits;
 };
 
+// How long the scene asset worker sleeps while a consumer catches up.
+enum { SCENE_ASSET_POLL_MILLISECONDS = 10 };
+
 struct ScenePreviewDataQueue
 {
     // Keep metadata in the same real-word array: the target copies word 16
