@@ -24,6 +24,35 @@ exact units separately.
 
 ## Current Windows i386 link audit
 
+Rebuild the normal product, then run the audit:
+
+```bash
+python3 scripts/build-whole.py
+python3 scripts/audit-link-layout.py
+```
+
+The script reverses the game objects for a second link and follows every
+game relocation in both images. It also solves each symbol's address from the
+retail code that the normal objects reproduce. One symbol with two retail
+addresses, two writable objects over the same retail storage, or different
+initial data fails the audit.
+
+The two links alone cannot find a variable that should not exist, because it
+moves correctly in both. The first run of the retail comparison found:
+
+- `Controller::GetInput` tested a private `g_ControllerInputEnabled`, always
+  one. The operand at `0x004C45F0` is `g_GameWindow.windowIsActive`, which
+  `CreateGameWindow` and `WM_ACTIVATEAPP` write. Retail skips keyboard polling
+  while the window is inactive.
+- `g_AnmGameSpeed` started at one instead of zero.
+- `PhotoPlayer::LoadSht` called `cos`; retail calls `sin`. The ledger had
+  recorded `__CIcos` at the address of `__CIsin`, so the unit still compared as
+  exact. Both give `0x3F3504F3` after the float store. `validate-tracking.py`
+  now rejects a symbol with two destinations.
+
+The rest of this section records the earlier SEM-680 audit, which also covered
+the library members.
+
 The SEM-680 audit uses the same 88 game objects and 270 archive members in
 both links. The second link reverses the game objects and preserves library
 order. The comparison checks all 908 game code sections, 843 initialized
@@ -151,8 +180,8 @@ and libraries in their original order. The two maps show these moves:
 The 126 checked DIR32 operands in eleven functions resolve to their map symbols
 and COFF addends in both links. The file lock relocation uses the array base
 at +0x664 and the code selects element 2. The count uses +0x70E directly.
-ANM speed and controller input enable initialize to one, and the shared file
-handle starts at `INVALID_HANDLE_VALUE`.
+The shared file handle starts at `INVALID_HANDLE_VALUE`. ANM speed starts at
+zero and Supervisor startup sets it to one.
 
 The file-lock client opens and writes a file, reads it back and checks the
 lock count and its neighbors in both layouts. The reordered ANM alignment
