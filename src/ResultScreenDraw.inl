@@ -1,3 +1,44 @@
+// Result screen text layout, in 640x480 screen coordinates.
+#define RESULT_STATS_X 230.0f
+#define RESULT_SCORE_Y 40.0f
+#define RESULT_HIGH_SCORE_Y 54.0f
+#define RESULT_TOTAL_SCORE_Y 68.0f
+#define RESULT_SLOW_RATE_Y 82.0f
+#define RESULT_SHOT_SCORE_Y 290.0f
+#define RESULT_MESSAGE_X 212.0f
+#define RESULT_MESSAGE_Y 224.0f
+#define RESULT_TITLE_X 160.0f
+#define RESULT_TITLE_Y 32.0f
+#define RESULT_LIST_X 144.0f
+#define RESULT_LIST_Y 64.0f
+#define RESULT_LIST_LINE_HEIGHT 18.0f
+#define RESULT_NAME_ROW_Y 128.0f
+#define RESULT_NAME_CURSOR_X 198.0f
+#define RESULT_NAME_CHAR_WIDTH 9
+#define RESULT_KEYBOARD_X 208.0f
+#define RESULT_KEYBOARD_Y 320.0f
+#define RESULT_KEY_SPACING_X 12.0f
+#define RESULT_KEY_SPACING_Y 16.0f
+// The selected key pulses between these scales and is shifted to stay centred.
+#define RESULT_KEY_PULSE_MIN_SCALE 1.2f
+#define RESULT_KEY_PULSE_MAX_SCALE 2.0f
+#define RESULT_KEY_PULSE_RANGE 0.8f
+#define RESULT_KEY_PULSE_HALF_FRAMES 16
+#define RESULT_KEY_PULSE_HALF_FRAMES_F 16.0f
+#define RESULT_KEY_CENTRING 8.0f
+
+enum
+{
+    RESULT_STATS_FADE_FRAMES = 30,
+    RESULT_STATS_FADE_DIVISOR = 32,
+    RESULT_SLOW_RATE_COLOR = 0xffd0d0e0,
+    RESULT_NOTICE_COLOR = 0xffffff00,
+    RESULT_UNSELECTED_SLOT_COLOR = 0xff404040,
+    RESULT_NAME_CURSOR_COLOR = 0xa0ffffc0,
+    RESULT_SELECTED_KEY_COLOR = 0xffffffc0,
+    RESULT_KEY_COLOR = 0xc0c0c0c0,
+};
+
 static __forceinline void DrawResultTotalScore(Float3 *position)
 {
     i32 totalScore = 0;
@@ -5,8 +46,8 @@ static __forceinline void DrawResultTotalScore(Float3 *position)
     {
         totalScore += g_ResultSaveData->scoreEntries[scoreIndex].score;
     }
-    position->x = 230.0f;
-    position->y = 68.0f;
+    position->x = RESULT_STATS_X;
+    position->y = RESULT_TOTAL_SCORE_Y;
     position->z = 0.0f;
     g_AsciiManager.AddFormatText(position, "Total Score %.8d", totalScore);
 }
@@ -15,8 +56,8 @@ static __forceinline void DrawResultBestShotLine(
     ResultScreen *resultScreen, Float3 *position)
 {
     i32 photoIndex = resultScreen->photoCursor.GetCurrent();
-    position->x = 230.0f;
-    position->y = 290.0f;
+    position->x = RESULT_STATS_X;
+    position->y = RESULT_SHOT_SCORE_Y;
     position->z = 0.0f;
     g_AsciiManager.AddFormatText(
         position, "  Best Shot   %.6d",
@@ -27,8 +68,8 @@ static __forceinline void DrawResultShotLine(
     ResultScreen *resultScreen, Float3 *position)
 {
     i32 photoIndex = resultScreen->photoCursor.GetCurrent();
-    position->x = 230.0f;
-    position->y = 290.0f;
+    position->x = RESULT_STATS_X;
+    position->y = RESULT_SHOT_SCORE_Y;
     position->z = 0.0f;
     g_AsciiManager.AddFormatText(
         position, "       Shot   %.6d",
@@ -82,11 +123,11 @@ ChainCallbackResult ResultScreen::Draw()
 
     case RESULT_SCREEN_PHOTO_RESULT_MENU:
     {
-        if (this->stateTimer.GetCurrent() < 30)
+        if (this->stateTimer.GetCurrent() < RESULT_STATS_FADE_FRAMES)
         {
             g_AsciiManager.color.color =
-                (((this->stateTimer.GetCurrent() * 255) / 32) << 24) |
-                0x00ffffff;
+                (((this->stateTimer.GetCurrent() * 255) / RESULT_STATS_FADE_DIVISOR) << 24) |
+                COLOR_RGB_MASK;
         }
 
         if (this->photoCursor.GetCurrent() == g_PhotoStage->FindBestShot())
@@ -98,15 +139,15 @@ ChainCallbackResult ResultScreen::Draw()
             DrawResultShotLine(this, &shotPosition);
         }
 
-        currentScorePosition.x = 230.0f;
-        currentScorePosition.y = 40.0f;
+        currentScorePosition.x = RESULT_STATS_X;
+        currentScorePosition.y = RESULT_SCORE_Y;
         currentScorePosition.z = 0.0f;
         g_AsciiManager.AddFormatText(
             &currentScorePosition, "      Score  %.7d",
             g_ActivePhotoGameTask->score);
 
-        highPointsPosition.x = 230.0f;
-        highPointsPosition.y = 54.0f;
+        highPointsPosition.x = RESULT_STATS_X;
+        highPointsPosition.y = RESULT_HIGH_SCORE_Y;
         highPointsPosition.z = 0.0f;
         g_AsciiManager.AddFormatText(
             &highPointsPosition, " High Score  %.7d",
@@ -116,35 +157,35 @@ ChainCallbackResult ResultScreen::Draw()
 
         DrawResultTotalScore(&totalScoreTextPosition);
 
-        if (this->stateTimer.GetCurrent() < 30)
+        if (this->stateTimer.GetCurrent() < RESULT_STATS_FADE_FRAMES)
         {
             g_AsciiManager.color.color =
-                (((this->stateTimer.GetCurrent() * 255) / 32) << 24) |
-                0x00d0d0e0;
+                (((this->stateTimer.GetCurrent() * 255) / RESULT_STATS_FADE_DIVISOR) << 24) |
+                COLOR_RGB(RESULT_SLOW_RATE_COLOR);
         }
         else
         {
-            g_AsciiManager.color.color = 0xffd0d0e0;
+            g_AsciiManager.color.color = RESULT_SLOW_RATE_COLOR;
         }
-        slowRatePosition.x = 230.0f;
-        slowRatePosition.y = 82.0f;
+        slowRatePosition.x = RESULT_STATS_X;
+        slowRatePosition.y = RESULT_SLOW_RATE_Y;
         slowRatePosition.z = 0.0f;
         g_AsciiManager.AddFormatText(
             &slowRatePosition, "  Slow Rate      %2.0f%%",
             g_ResultSaveData
                 ->scoreEntries[g_ActivePhotoGameTask->bestShotIndex]
                 .highScoreSlowRate);
-        g_AsciiManager.color.color = 0xffffffff;
+        g_AsciiManager.color.color = COLOR_WHITE;
 
         if (this->notificationTimer > 0)
         {
-            g_AsciiManager.color.color = 0xffffff00;
-            messagePosition.x = 212.0f;
-            messagePosition.y = 224.0f;
+            g_AsciiManager.color.color = RESULT_NOTICE_COLOR;
+            messagePosition.x = RESULT_MESSAGE_X;
+            messagePosition.y = RESULT_MESSAGE_Y;
             messagePosition.z = 0.0f;
             g_AsciiManager.AddFormatText(
                 &messagePosition, "BestShot was overwrited!");
-            g_AsciiManager.color.color = 0xffffffff;
+            g_AsciiManager.color.color = COLOR_WHITE;
             this->notificationTimer--;
         }
         break;
@@ -152,24 +193,24 @@ ChainCallbackResult ResultScreen::Draw()
 
     case RESULT_SCREEN_REPLAY_SLOT_SELECT:
     {
-        replayTitlePosition.x = 160.0f;
-        replayTitlePosition.y = 32.0f;
+        replayTitlePosition.x = RESULT_TITLE_X;
+        replayTitlePosition.y = RESULT_TITLE_Y;
         replayTitlePosition.z = 0.0f;
         g_AsciiManager.AddFormatText(
             &replayTitlePosition, "Select Replay Number");
 
-        replayListPosition.x = 144.0f;
-        replayListPosition.y = 64.0f;
+        replayListPosition.x = RESULT_LIST_X;
+        replayListPosition.y = RESULT_LIST_Y;
         replayListPosition.z = 0.0f;
         for (replayIdx = 0; replayIdx < REPLAY_NUMBERED_SLOT_COUNT; replayIdx++)
         {
             if (this->replayCursor.GetCurrent() == replayIdx)
             {
-                g_AsciiManager.color.color = 0xffffffff;
+                g_AsciiManager.color.color = COLOR_WHITE;
             }
             else
             {
-                g_AsciiManager.color.color = 0xff404040;
+                g_AsciiManager.color.color = RESULT_UNSELECTED_SLOT_COLOR;
             }
 
             if (this->replays[replayIdx] == NULL ||
@@ -209,30 +250,31 @@ ChainCallbackResult ResultScreen::Draw()
                     slotTime->tm_min,
                     this->replays[replayIdx]->activeInputData->score);
             }
-            replayListPosition.y += 18.0f;
+            replayListPosition.y += RESULT_LIST_LINE_HEIGHT;
         }
-        g_AsciiManager.color.color = 0xffffffff;
+        g_AsciiManager.color.color = COLOR_WHITE;
         break;
     }
 
     case RESULT_SCREEN_REPLAY_NAME_ENTRY:
     {
-        nameEntryTitlePosition.x = 160.0f;
-        nameEntryTitlePosition.y = 32.0f;
+        nameEntryTitlePosition.x = RESULT_TITLE_X;
+        nameEntryTitlePosition.y = RESULT_TITLE_Y;
         nameEntryTitlePosition.z = 0.0f;
         g_AsciiManager.AddFormatText(
             &nameEntryTitlePosition, "Replay Name Regist");
 
-        namePosition.x = 144.0f;
-        namePosition.y = 128.0f;
+        namePosition.x = RESULT_LIST_X;
+        namePosition.y = RESULT_NAME_ROW_Y;
         namePosition.z = 0.0f;
-        g_AsciiManager.color.color = 0xa0ffffc0;
+        g_AsciiManager.color.color = RESULT_NAME_CURSOR_COLOR;
         namePosition.x =
-            (f32)(this->replayNameCursor * 9) + 198.0f;
+            (f32)(this->replayNameCursor * RESULT_NAME_CHAR_WIDTH) +
+            RESULT_NAME_CURSOR_X;
         g_AsciiManager.AddFormatText(&namePosition, "_");
 
-        namePosition.x = 144.0f;
-        g_AsciiManager.color.color = 0xffffffff;
+        namePosition.x = RESULT_LIST_X;
+        g_AsciiManager.color.color = COLOR_WHITE;
         chosenReplay = this->replayCursor.current;
         replayNameTimestamp = LocalTimeFromStoredTimestamp(
             &g_ReplayManager->activeInputData->timestamp);
@@ -255,39 +297,46 @@ ChainCallbackResult ResultScreen::Draw()
             replayNameTimestamp->tm_min,
             g_ActivePhotoGameTask->score);
 
-        lineY = 320.0f;
+        lineY = RESULT_KEYBOARD_Y;
         textDepth = 0.0f;
-        for (scoreIndex = 0; scoreIndex < 6; scoreIndex++)
+        for (scoreIndex = 0; scoreIndex < RESULT_KEYBOARD_ROWS; scoreIndex++)
         {
-            columnX = 208.0f;
-            for (keyboardCol = 0; keyboardCol < 16; keyboardCol++)
+            columnX = RESULT_KEYBOARD_X;
+            for (keyboardCol = 0; keyboardCol < RESULT_KEYBOARD_COLUMNS; keyboardCol++)
             {
-                columnX += 12.0f;
+                columnX += RESULT_KEY_SPACING_X;
                 keyOffsetY = 0.0f;
                 keyOffsetX = 0.0f;
-                if (this->keyboardSelection == scoreIndex * 16 + keyboardCol)
+                if (this->keyboardSelection ==
+                    scoreIndex * RESULT_KEYBOARD_COLUMNS + keyboardCol)
                 {
-                    g_AsciiManager.color.color = 0xffffffc0;
-                    if (this->stateTimer.current % 32 < 16)
+                    g_AsciiManager.color.color = RESULT_SELECTED_KEY_COLOR;
+                    if (this->stateTimer.current %
+                            (RESULT_KEY_PULSE_HALF_FRAMES * 2) <
+                        RESULT_KEY_PULSE_HALF_FRAMES)
                     {
-                        keyOffsetY = (this->stateTimer.current % 16) *
-                                      0.8f / 16.0f +
-                                  1.2f;
+                        keyOffsetY = (this->stateTimer.current %
+                                      RESULT_KEY_PULSE_HALF_FRAMES) *
+                                         RESULT_KEY_PULSE_RANGE /
+                                         RESULT_KEY_PULSE_HALF_FRAMES_F +
+                                     RESULT_KEY_PULSE_MIN_SCALE;
                     }
                     else
                     {
-                        keyOffsetY = 2.0f -
-                                  (this->stateTimer.current % 16) *
-                                      0.8f / 16.0f;
+                        keyOffsetY = RESULT_KEY_PULSE_MAX_SCALE -
+                                     (this->stateTimer.current %
+                                      RESULT_KEY_PULSE_HALF_FRAMES) *
+                                         RESULT_KEY_PULSE_RANGE /
+                                         RESULT_KEY_PULSE_HALF_FRAMES_F;
                     }
                     g_AsciiManager.scaleX = keyOffsetY;
                     g_AsciiManager.scaleY = keyOffsetY;
-                    keyOffsetY = -(keyOffsetY - 1.0f) * 8.0f;
+                    keyOffsetY = -(keyOffsetY - 1.0f) * RESULT_KEY_CENTRING;
                     keyOffsetX = keyOffsetY;
                 }
                 else
                 {
-                    g_AsciiManager.color.color = 0xc0c0c0c0;
+                    g_AsciiManager.color.color = RESULT_KEY_COLOR;
                     g_AsciiManager.scaleX = 1.0f;
                     g_AsciiManager.scaleY = 1.0f;
                 }
@@ -297,27 +346,31 @@ ChainCallbackResult ResultScreen::Draw()
                 keyCapPosition.z = textDepth;
 
                 key[0] =
-                    g_ResultAlphabet[scoreIndex * 16 + keyboardCol];
+                    g_ResultAlphabet
+                        [scoreIndex * RESULT_KEYBOARD_COLUMNS + keyboardCol];
                 key[1] = '\0';
-                if (scoreIndex == 5)
+                if (scoreIndex == RESULT_KEYBOARD_ROWS - 1)
                 {
-                    if (keyboardCol == 14)
+                    if (keyboardCol ==
+                        RESULT_KEY_BACKSPACE % RESULT_KEYBOARD_COLUMNS)
                     {
-                        key[0] = 0x7f;
+                        key[0] = RESULT_GLYPH_BACKSPACE;
                     }
-                    else if (keyboardCol == 15)
+                    else if (keyboardCol ==
+                             RESULT_KEY_END % RESULT_KEYBOARD_COLUMNS)
                     {
-                        key[0] = (char)0x80;
+                        key[0] = (char)RESULT_GLYPH_END;
                     }
-                    else if (keyboardCol == 13)
+                    else if (keyboardCol ==
+                             RESULT_KEY_SPACE % RESULT_KEYBOARD_COLUMNS)
                     {
-                        key[0] = (char)0x81;
+                        key[0] = (char)RESULT_GLYPH_SPACE;
                     }
                 }
                 g_AsciiManager.AddString(
                     &keyCapPosition, key);
             }
-            lineY += 16.0f;
+            lineY += RESULT_KEY_SPACING_Y;
         }
         g_AsciiManager.scaleX = 1.0f;
         g_AsciiManager.scaleY = 1.0f;

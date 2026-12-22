@@ -10,6 +10,7 @@
 #include "ControllerInputSlot.hpp"
 #include "SceneData.hpp"
 #include "SoundPlayer.hpp"
+#include "ZunColor.hpp"
 #include "ZunMath.hpp"
 #include "SupervisorRuntime.hpp"
 #include "AsciiManager.hpp"
@@ -81,6 +82,38 @@ DIFFABLE_STATIC_ASSIGN(const char *, g_ResultAlphabet) =
     "ABCDEFGHIJKLMNOPQRSTUVWXYZ.,:;_@"
     "abcdefghijklmnopqrstuvwxyz+-/*=%"
     "0123456789#!?'\"$(){}[]<>&\\|~^ --";
+
+// The name-entry keyboard shows g_ResultAlphabet row by row. Its last three
+// keys insert a space, delete a character and finish the name; the ASCII font
+// has dedicated glyphs for them.
+enum
+{
+    RESULT_KEYBOARD_COLUMNS = 16,
+    RESULT_KEYBOARD_ROWS = 6,
+    RESULT_KEY_COUNT = RESULT_KEYBOARD_COLUMNS * RESULT_KEYBOARD_ROWS,
+    RESULT_KEY_SPACE = RESULT_KEY_COUNT - 3,
+    RESULT_KEY_BACKSPACE = RESULT_KEY_COUNT - 2,
+    RESULT_KEY_END = RESULT_KEY_COUNT - 1,
+    RESULT_GLYPH_BACKSPACE = 0x7f,
+    RESULT_GLYPH_END = 0x80,
+    RESULT_GLYPH_SPACE = 0x81,
+    RESULT_NAME_LENGTH = 8,
+};
+
+enum
+{
+    // Frames a result menu ignores input while it appears, and frames it keeps
+    // running after a choice before acting on it.
+    RESULT_MENU_INPUT_DELAY_FRAMES = 10,
+    RESULT_MENU_EXIT_FRAMES = 8,
+    RESULT_PAUSE_CAPTURE_SIZE = 128,
+    RESULT_LABEL_GLYPH_SIZE = 18,
+    RESULT_LABEL_TEXT_COLOR = 0xffe0c0,
+    RESULT_LABEL_SHADOW_COLOR = 0x300000,
+    RESULT_DISABLED_ITEM_COLOR = 0x80000000,
+};
+
+#define RESULT_PHOTO_TEXTURE_SIZE 256.0f
 
 extern void __fastcall InitializeGameResultScreen(ResultScreen *resultScreen);
 extern void __fastcall InitializePhotoResultScreen(ResultScreen *resultScreen);
@@ -334,7 +367,8 @@ void __fastcall InitializeGameResultScreen(ResultScreen *resultScreen)
 
     g_AnmManager->RequestTextureCapture(
         ANM_RESOURCE_SLOT_PAUSE_AND_RESULTS, PLAYFIELD_SCREEN_LEFT, PLAYFIELD_SCREEN_TOP,
-        (i32)PLAYFIELD_WIDTH, (i32)PLAYFIELD_HEIGHT, 0, 0, 0x80, 0x80, 0);
+        (i32)PLAYFIELD_WIDTH, (i32)PLAYFIELD_HEIGHT, 0, 0,
+        RESULT_PAUSE_CAPTURE_SIZE, RESULT_PAUSE_CAPTURE_SIZE, 0);
 
     resultScreen->InitializeMenuVm(RESULT_VM_PAUSE_CAPTURE);
     resultScreen->InitializeMenuVm(RESULT_VM_PAUSE_TITLE);
@@ -369,7 +403,8 @@ void __fastcall InitializeReplayResultScreen(ResultScreen *resultScreen)
 
     g_AnmManager->RequestTextureCapture(
         ANM_RESOURCE_SLOT_PAUSE_AND_RESULTS, PLAYFIELD_SCREEN_LEFT, PLAYFIELD_SCREEN_TOP,
-        (i32)PLAYFIELD_WIDTH, (i32)PLAYFIELD_HEIGHT, 0, 0, 0x80, 0x80, 0);
+        (i32)PLAYFIELD_WIDTH, (i32)PLAYFIELD_HEIGHT, 0, 0,
+        RESULT_PAUSE_CAPTURE_SIZE, RESULT_PAUSE_CAPTURE_SIZE, 0);
 
     resultScreen->InitializeMenuVm(RESULT_VM_FAILED_CAPTURE);
     resultScreen->InitializeMenuVm(RESULT_VM_FAILED_TITLE);
@@ -389,21 +424,21 @@ void __fastcall InitializeReplayResultScreen(ResultScreen *resultScreen)
             &resultScreen->auxiliaryVms[0], TEXT_ANM_SCRIPT_REPLAY_LABEL_TOP);
         g_Supervisor.textAnm->InitializeVm(
             &resultScreen->auxiliaryVms[1], TEXT_ANM_SCRIPT_REPLAY_LABEL_BOTTOM);
-        resultScreen->auxiliaryVms[0].glyphWidth = 0x12;
-        resultScreen->auxiliaryVms[0].glyphHeight = 0x12;
-        resultScreen->auxiliaryVms[1].glyphWidth = 0x12;
-        resultScreen->auxiliaryVms[1].glyphHeight = 0x12;
+        resultScreen->auxiliaryVms[0].glyphWidth = RESULT_LABEL_GLYPH_SIZE;
+        resultScreen->auxiliaryVms[0].glyphHeight = RESULT_LABEL_GLYPH_SIZE;
+        resultScreen->auxiliaryVms[1].glyphWidth = RESULT_LABEL_GLYPH_SIZE;
+        resultScreen->auxiliaryVms[1].glyphHeight = RESULT_LABEL_GLYPH_SIZE;
 
         // The cursors address bytes, including the low bytes of the RNG fill.
         g_AnmManager->DrawTextLeft(
             &resultScreen->auxiliaryVms[0],
-            0xffe0c0, 0x300000,
+            RESULT_LABEL_TEXT_COLOR, RESULT_LABEL_SHADOW_COLOR,
             resultScreen->sceneLabels[resultScreen->selectedGroup]
                 [reinterpret_cast<u8 *>(&g_ResultSaveData->profile.replayLabels)
                     [resultScreen->selectedGroup]].firstLine);
         g_AnmManager->DrawTextLeft(
             &resultScreen->auxiliaryVms[1],
-            0xffe0c0, 0x300000,
+            RESULT_LABEL_TEXT_COLOR, RESULT_LABEL_SHADOW_COLOR,
             resultScreen->sceneLabels[resultScreen->selectedGroup]
                 [reinterpret_cast<u8 *>(&g_ResultSaveData->profile.replayLabels)
                     [resultScreen->selectedGroup]].secondLine);
@@ -435,16 +470,16 @@ void __fastcall InitializeReplayResultScreen(ResultScreen *resultScreen)
             &resultScreen->auxiliaryVms[0], TEXT_ANM_SCRIPT_REPLAY_LABEL_TOP);
         g_Supervisor.textAnm->InitializeVm(
             &resultScreen->auxiliaryVms[1], TEXT_ANM_SCRIPT_REPLAY_LABEL_BOTTOM);
-        resultScreen->auxiliaryVms[0].glyphWidth = 0x12;
-        resultScreen->auxiliaryVms[0].glyphHeight = 0x12;
-        resultScreen->auxiliaryVms[1].glyphWidth = 0x12;
-        resultScreen->auxiliaryVms[1].glyphHeight = 0x12;
+        resultScreen->auxiliaryVms[0].glyphWidth = RESULT_LABEL_GLYPH_SIZE;
+        resultScreen->auxiliaryVms[0].glyphHeight = RESULT_LABEL_GLYPH_SIZE;
+        resultScreen->auxiliaryVms[1].glyphWidth = RESULT_LABEL_GLYPH_SIZE;
+        resultScreen->auxiliaryVms[1].glyphHeight = RESULT_LABEL_GLYPH_SIZE;
         g_AnmManager->DrawTextLeft(
             &resultScreen->auxiliaryVms[0],
-            0xffe0c0, 0x300000, " ");
+            RESULT_LABEL_TEXT_COLOR, RESULT_LABEL_SHADOW_COLOR, " ");
         g_AnmManager->DrawTextLeft(
             &resultScreen->auxiliaryVms[1],
-            0xffe0c0, 0x300000, " ");
+            RESULT_LABEL_TEXT_COLOR, RESULT_LABEL_SHADOW_COLOR, " ");
     }
     resultScreen->replayCursor.SetWraps(1);
 }
@@ -459,7 +494,8 @@ void __fastcall InitializePhotoResultScreen(ResultScreen *resultScreen)
 
     g_AnmManager->RequestTextureCapture(
         ANM_RESOURCE_SLOT_PAUSE_AND_RESULTS, PLAYFIELD_SCREEN_LEFT, PLAYFIELD_SCREEN_TOP,
-        (i32)PLAYFIELD_WIDTH, (i32)PLAYFIELD_HEIGHT, 0, 0, 0x80, 0x80, 0);
+        (i32)PLAYFIELD_WIDTH, (i32)PLAYFIELD_HEIGHT, 0, 0,
+        RESULT_PAUSE_CAPTURE_SIZE, RESULT_PAUSE_CAPTURE_SIZE, 0);
 
     resultScreen->InitializeMenuVm(RESULT_VM_SUCCESS_CAPTURE);
     resultScreen->InitializeMenuVm(RESULT_VM_SUCCESS_TITLE);
@@ -477,7 +513,7 @@ void __fastcall InitializePhotoResultScreen(ResultScreen *resultScreen)
             g_SceneGroupCounts[g_SelectedScene->group] - 1)
         {
             resultScreen->replayCursor.Disable(RESULT_PHOTO_NEXT_SCENE);
-            resultScreen->vms[RESULT_VM_SUCCESS_NEXT_SCENE].color1.color = 0x80000000;
+            resultScreen->vms[RESULT_VM_SUCCESS_NEXT_SCENE].color1.color = RESULT_DISABLED_ITEM_COLOR;
         }
 
         SceneScoreRecord *scoreEntry =
@@ -521,8 +557,8 @@ void ResultScreen::PrepareBestShot()
             bestShot * PHOTO_ANM_CAPTURE_DISPLAY_SCRIPT_STRIDE + PHOTO_ANM_CAPTURE_RESULT_SCRIPT_OFFSET);
 
         AnmVm *vm = &this->photoVm;
-        vm->spriteSize.x = vm->loadedSprite->uvEnd.x * 256.0f;
-        vm->spriteSize.y = vm->loadedSprite->uvEnd.y * 256.0f;
+        vm->spriteSize.x = vm->loadedSprite->uvEnd.x * RESULT_PHOTO_TEXTURE_SIZE;
+        vm->spriteSize.y = vm->loadedSprite->uvEnd.y * RESULT_PHOTO_TEXTURE_SIZE;
 
         g_PhotoStage->capturedPhotoVms[bestShot].SetInterrupt(PHOTO_CAPTURE_DISPLAY_PULSE);
         this->photoCursor.Set(bestShot);
@@ -575,8 +611,8 @@ void __fastcall UpdatePhotoResultScreen(ResultScreen *resultScreen)
             resultScreen->photoVm.SetInterrupt((direction > 0) + static_cast<i32>(PHOTO_RESULT_PREVIEW_ENTER_FROM_LEFT));
 
             vm = &resultScreen->photoVm;
-            vm->spriteSize.x = vm->loadedSprite->uvEnd.x * 256.0f;
-            vm->spriteSize.y = vm->loadedSprite->uvEnd.y * 256.0f;
+            vm->spriteSize.x = vm->loadedSprite->uvEnd.x * RESULT_PHOTO_TEXTURE_SIZE;
+            vm->spriteSize.y = vm->loadedSprite->uvEnd.y * RESULT_PHOTO_TEXTURE_SIZE;
 
             g_PhotoStage->capturedPhotoVms[resultScreen->photoCursor.GetPrevious()].SetInterrupt(PHOTO_CAPTURE_DISPLAY_RESTORE);
             g_PhotoStage->capturedPhotoVms[photoIndex].SetInterrupt(PHOTO_CAPTURE_DISPLAY_PULSE);
@@ -642,11 +678,11 @@ void __fastcall UpdatePhotoResultScreen(ResultScreen *resultScreen)
 i32 ResultScreen::UpdateCursor(i32 firstVm)
 {
     // The menu scripts brighten on label 2 and dim on the next label, 3.
-    if (this->stateTimer < 10)
+    if (this->stateTimer < RESULT_MENU_INPUT_DELAY_FRAMES)
     {
         return 1;
     }
-    if (this->stateTimer == 10)
+    if (this->stateTimer == RESULT_MENU_INPUT_DELAY_FRAMES)
     {
         for (i32 i = 0; i < this->replayCursor.GetCount(); i++)
         {
@@ -737,7 +773,7 @@ ChainCallbackResult ResultScreen::Update()
         break;
 
     case RESULT_SCREEN_GAME_RESULT_EXIT:
-        if (this->stateTimer >= 8)
+        if (this->stateTimer >= RESULT_MENU_EXIT_FRAMES)
         {
             g_AnmGameSpeed = this->savedGameSpeed;
             this->state = RESULT_SCREEN_INACTIVE;
@@ -796,7 +832,7 @@ ChainCallbackResult ResultScreen::Update()
         break;
 
     case RESULT_SCREEN_GAME_RESULT_NON_RECORD_EXIT:
-        if (this->stateTimer >= 8)
+        if (this->stateTimer >= RESULT_MENU_EXIT_FRAMES)
         {
             g_AnmGameSpeed = this->savedGameSpeed;
             this->state = RESULT_SCREEN_INACTIVE;
@@ -846,7 +882,7 @@ ChainCallbackResult ResultScreen::Update()
         break;
 
     case RESULT_SCREEN_REPLAY_RESULT_EXIT:
-        if (this->stateTimer >= 8)
+        if (this->stateTimer >= RESULT_MENU_EXIT_FRAMES)
         {
             g_AnmGameSpeed = 1.0f;
             this->state = RESULT_SCREEN_INACTIVE;
@@ -898,7 +934,7 @@ ChainCallbackResult ResultScreen::Update()
         break;
 
     case RESULT_SCREEN_PHOTO_RESULT_EXIT:
-        if (this->stateTimer >= 8)
+        if (this->stateTimer >= RESULT_MENU_EXIT_FRAMES)
         {
             g_AnmGameSpeed = 1.0f;
             this->state = RESULT_SCREEN_INACTIVE;
@@ -953,7 +989,7 @@ ChainCallbackResult ResultScreen::Update()
 
     case RESULT_SCREEN_NON_RECORD_EXIT:
     case RESULT_SCREEN_STATE_10:
-        if (this->stateTimer >= 8)
+        if (this->stateTimer >= RESULT_MENU_EXIT_FRAMES)
         {
             g_AnmGameSpeed = 1.0f;
             this->state = RESULT_SCREEN_INACTIVE;
@@ -992,7 +1028,7 @@ ChainCallbackResult ResultScreen::Update()
             strcpy(this->replayName, g_ResultSaveData->profile.replayName);
             if (strcmp(this->replayName, "        ") != 0)
             {
-                this->keyboardSelection = 95;
+                this->keyboardSelection = RESULT_KEY_END;
             }
             this->replayCursor.Push();
             goto updateResultVms;
@@ -1028,7 +1064,7 @@ ChainCallbackResult ResultScreen::Update()
                     g_SceneGroupCounts[g_SelectedScene->group] - 1)
                 {
                     this->replayCursor.Disable(RESULT_PHOTO_NEXT_SCENE);
-                    this->vms[RESULT_VM_SUCCESS_NEXT_SCENE].color1.color = 0x80000000;
+                    this->vms[RESULT_VM_SUCCESS_NEXT_SCENE].color1.color = RESULT_DISABLED_ITEM_COLOR;
                 }
                 this->PrepareBestShot();
                 this->replayCursor.SetCount(RESULT_PHOTO_CHOICE_COUNT);
@@ -1041,25 +1077,25 @@ ChainCallbackResult ResultScreen::Update()
     case RESULT_SCREEN_REPLAY_NAME_ENTRY:
         if (IsResultMenuInputPressed(TH_BUTTON_UP))
         {
-            this->keyboardSelection -= 16;
+            this->keyboardSelection -= RESULT_KEYBOARD_COLUMNS;
             if (this->keyboardSelection < 0)
             {
-                this->keyboardSelection += 96;
+                this->keyboardSelection += RESULT_KEY_COUNT;
             }
         }
         if (IsResultMenuInputPressed(TH_BUTTON_DOWN))
         {
-            this->keyboardSelection += 16;
-            if (this->keyboardSelection >= 96)
+            this->keyboardSelection += RESULT_KEYBOARD_COLUMNS;
+            if (this->keyboardSelection >= RESULT_KEY_COUNT)
             {
-                this->keyboardSelection -= 96;
+                this->keyboardSelection -= RESULT_KEY_COUNT;
             }
         }
         if (IsResultMenuInputPressed(TH_BUTTON_LEFT))
         {
-            if (this->keyboardSelection % 16 == 0)
+            if (this->keyboardSelection % RESULT_KEYBOARD_COLUMNS == 0)
             {
-                this->keyboardSelection += 15;
+                this->keyboardSelection += RESULT_KEYBOARD_COLUMNS - 1;
             }
             else
             {
@@ -1069,25 +1105,26 @@ ChainCallbackResult ResultScreen::Update()
         if (IsResultMenuInputPressed(TH_BUTTON_RIGHT))
         {
             this->keyboardSelection++;
-            if (this->keyboardSelection % 16 == 0)
+            if (this->keyboardSelection % RESULT_KEYBOARD_COLUMNS == 0)
             {
-                this->keyboardSelection -= 16;
+                this->keyboardSelection -= RESULT_KEYBOARD_COLUMNS;
             }
         }
 
         if (GetPressedButtons(TH_BUTTON_MENU_CONFIRM) != 0)
         {
-            if (this->keyboardSelection == 95)
+            if (this->keyboardSelection == RESULT_KEY_END)
             {
                 g_SoundPlayer.PlaySoundByIdx(SOUND_SELECT, 0);
                 this->SetState(RESULT_SCREEN_REPLAY_WRITE);
             }
-            else if (this->keyboardSelection == 94)
+            else if (this->keyboardSelection == RESULT_KEY_BACKSPACE)
             {
                 g_SoundPlayer.PlaySoundByIdx(SOUND_BACK, 0);
-                if (this->replayNameCursor == 7 && this->replayName[7] != ' ')
+                if (this->replayNameCursor == RESULT_NAME_LENGTH - 1 &&
+                    this->replayName[RESULT_NAME_LENGTH - 1] != ' ')
                 {
-                    this->replayName[7] = ' ';
+                    this->replayName[RESULT_NAME_LENGTH - 1] = ' ';
                 }
                 else
                 {
@@ -1105,10 +1142,10 @@ ChainCallbackResult ResultScreen::Update()
                 this->replayName[this->replayNameCursor] =
                     g_ResultAlphabet[this->keyboardSelection];
                 this->replayNameCursor++;
-                if (this->replayNameCursor >= 8)
+                if (this->replayNameCursor >= RESULT_NAME_LENGTH)
                 {
-                    this->replayNameCursor = 7;
-                    this->keyboardSelection = 95;
+                    this->replayNameCursor = RESULT_NAME_LENGTH - 1;
+                    this->keyboardSelection = RESULT_KEY_END;
                 }
             }
         }
