@@ -417,132 +417,128 @@ void __fastcall RunPhotoTransition(
     }
 }
 
-struct ExtendedEffectCallbackLocals
+// The callbacks search the last issued ID, not the return value. At capacity,
+// Spawn returns zero without advancing that ID.
+static __forceinline PhotoRotatingLaser *FindSpawnedLaser()
 {
-    PhotoRotatingLaserSpawnArgs args;
-    PhotoRotatingLaser *effect;
-    PhotoEffectId spawnResult;
-    __forceinline void DisableTailDraw()
-    {
-        // Entries 10/14/17 independently repeat this target tail class.
-        // VC7.1 places the callback fastcall homes after this inline phase;
-        // 0x28/0x30 controls leave them one dword shallow/deep.
-        this->effect->tailVm.drawEnabled = 0;
-    }
-};
-typedef char ExtendedEffectCallbackLocalsSize50[(sizeof(ExtendedEffectCallbackLocals) == 0x50) ? 1 : -1];
-
-static __forceinline void FindSpawnedExtendedEffect(ExtendedEffectCallbackLocals *locals)
-{
-    // The callbacks search the last issued ID, not the return value. At
-    // capacity, Spawn returns zero without advancing that ID.
     PhotoEffect *cursor;
     cursor = g_PhotoEffectManager->listRoot.next;
     while (cursor != NULL)
     {
         if (cursor->id == g_PhotoEffectManager->lastIssuedId)
         {
-            locals->effect = static_cast<PhotoRotatingLaser *>(cursor);
-            return;
+            return static_cast<PhotoRotatingLaser *>(cursor);
         }
         cursor = cursor->next;
     }
-    locals->effect = NULL;
+    return NULL;
+}
+
+// The inlined tail write also places the callback fastcall homes.
+static __forceinline void DisableLaserTail(PhotoRotatingLaser *laser)
+{
+    laser->tailVm.drawEnabled = 0;
 }
 
 // ECL extended callback table entry 10 @ 0x00413DF0.
 void __fastcall SpawnEnemyScriptLaserSustain40(PhotoEnemy *enemy, EclRawInstruction *instruction)
 {
-    ExtendedEffectCallbackLocals locals;
+    PhotoRotatingLaserSpawnArgs laserParams;
+    PhotoRotatingLaser *effect;
+    PhotoEffectId effectId;
 
-    memset(&locals.args, 0, sizeof(locals.args));
-    locals.args.speed = 8.0f;
-    locals.args.position = enemy->worldPosition + enemy->shootOffset;
-    locals.args.type = 0;
-    locals.args.color = 0;
-    locals.args.angle = enemy->activeEclContext->scriptState.extraFloatVariables[2];
-    locals.args.maximumLength = enemy->activeEclContext->scriptState.extraFloatVariables[3];
-    locals.args.initialLength = locals.args.maximumLength;
-    locals.args.maximumWidth = 16.0f;
-    locals.args.startupDuration = 1;
-    locals.args.growthDuration = 15;
-    locals.args.sustainDuration = 40;
-    locals.args.fadeDuration = 6;
-    locals.args.angularVelocity = 0.0f;
-    locals.args.followPhotoTarget = 0;
+    memset(&laserParams, 0, sizeof(laserParams));
+    laserParams.speed = 8.0f;
+    laserParams.position = enemy->worldPosition + enemy->shootOffset;
+    laserParams.type = 0;
+    laserParams.color = 0;
+    laserParams.angle = enemy->activeEclContext->scriptState.extraFloatVariables[2];
+    laserParams.maximumLength = enemy->activeEclContext->scriptState.extraFloatVariables[3];
+    laserParams.initialLength = laserParams.maximumLength;
+    laserParams.maximumWidth = 16.0f;
+    laserParams.startupDuration = 1;
+    laserParams.growthDuration = 15;
+    laserParams.sustainDuration = 40;
+    laserParams.fadeDuration = 6;
+    laserParams.angularVelocity = 0.0f;
+    laserParams.followPhotoTarget = 0;
 
-    locals.spawnResult = g_PhotoEffectManager->Spawn(
-        PHOTO_EFFECT_SPAWN_ROTATING_LASER, &locals.args);
-    FindSpawnedExtendedEffect(&locals);
+    effectId = g_PhotoEffectManager->Spawn(
+        PHOTO_EFFECT_SPAWN_ROTATING_LASER, &laserParams);
+    effect = FindSpawnedLaser();
 
     g_PhotoEnemyManager->enemyAnm->InitializeVm(
-        &locals.effect->bodyVm,
+        &effect->bodyVm,
         enemy->activeEclContext->scriptState.extraIntVariables[2]);
-    locals.DisableTailDraw();
+    DisableLaserTail(effect);
 }
 
 
 // ECL extended callback table entry 14 @ 0x00414090.
 void __fastcall SpawnEnemyScriptLaserSustain300(PhotoEnemy *enemy, EclRawInstruction *instruction)
 {
-    ExtendedEffectCallbackLocals locals;
+    PhotoRotatingLaserSpawnArgs laserParams;
+    PhotoRotatingLaser *effect;
+    PhotoEffectId effectId;
 
-    memset(&locals.args, 0, sizeof(locals.args));
-    locals.args.speed = 8.0f;
-    locals.args.position = enemy->worldPosition + enemy->shootOffset;
-    locals.args.type = 0;
-    locals.args.color = 0;
-    locals.args.angle = enemy->activeEclContext->scriptState.extraFloatVariables[2];
-    locals.args.maximumLength = enemy->activeEclContext->scriptState.extraFloatVariables[3];
-    locals.args.initialLength = locals.args.maximumLength;
-    locals.args.maximumWidth = 16.0f;
-    locals.args.startupDuration = 1;
-    locals.args.growthDuration = 15;
-    locals.args.sustainDuration = 300;
-    locals.args.fadeDuration = 6;
-    locals.args.angularVelocity = 0.0f;
-    locals.args.followPhotoTarget = 0;
+    memset(&laserParams, 0, sizeof(laserParams));
+    laserParams.speed = 8.0f;
+    laserParams.position = enemy->worldPosition + enemy->shootOffset;
+    laserParams.type = 0;
+    laserParams.color = 0;
+    laserParams.angle = enemy->activeEclContext->scriptState.extraFloatVariables[2];
+    laserParams.maximumLength = enemy->activeEclContext->scriptState.extraFloatVariables[3];
+    laserParams.initialLength = laserParams.maximumLength;
+    laserParams.maximumWidth = 16.0f;
+    laserParams.startupDuration = 1;
+    laserParams.growthDuration = 15;
+    laserParams.sustainDuration = 300;
+    laserParams.fadeDuration = 6;
+    laserParams.angularVelocity = 0.0f;
+    laserParams.followPhotoTarget = 0;
 
-    locals.spawnResult = g_PhotoEffectManager->Spawn(
-        PHOTO_EFFECT_SPAWN_ROTATING_LASER, &locals.args);
-    FindSpawnedExtendedEffect(&locals);
+    effectId = g_PhotoEffectManager->Spawn(
+        PHOTO_EFFECT_SPAWN_ROTATING_LASER, &laserParams);
+    effect = FindSpawnedLaser();
 
     g_PhotoEnemyManager->enemyAnm->InitializeVm(
-        &locals.effect->bodyVm,
+        &effect->bodyVm,
         enemy->activeEclContext->scriptState.extraIntVariables[2]);
-    locals.DisableTailDraw();
+    DisableLaserTail(effect);
 }
 
 
 // ECL extended callback table entry 17 @ 0x00414290.
 void __fastcall SpawnEnemyScriptLaserSustain120(PhotoEnemy *enemy, EclRawInstruction *instruction)
 {
-    ExtendedEffectCallbackLocals locals;
+    PhotoRotatingLaserSpawnArgs laserParams;
+    PhotoRotatingLaser *effect;
+    PhotoEffectId effectId;
 
-    memset(&locals.args, 0, sizeof(locals.args));
-    locals.args.speed = 8.0f;
-    locals.args.position = enemy->worldPosition + enemy->shootOffset;
-    locals.args.type = 0;
-    locals.args.color = 0;
-    locals.args.angle = enemy->activeEclContext->scriptState.extraFloatVariables[2];
-    locals.args.maximumLength = enemy->activeEclContext->scriptState.extraFloatVariables[3];
-    locals.args.initialLength = locals.args.maximumLength;
-    locals.args.maximumWidth = 16.0f;
-    locals.args.startupDuration = 1;
-    locals.args.growthDuration = 15;
-    locals.args.sustainDuration = 120;
-    locals.args.fadeDuration = 6;
-    locals.args.angularVelocity = 0.0f;
-    locals.args.followPhotoTarget = 0;
+    memset(&laserParams, 0, sizeof(laserParams));
+    laserParams.speed = 8.0f;
+    laserParams.position = enemy->worldPosition + enemy->shootOffset;
+    laserParams.type = 0;
+    laserParams.color = 0;
+    laserParams.angle = enemy->activeEclContext->scriptState.extraFloatVariables[2];
+    laserParams.maximumLength = enemy->activeEclContext->scriptState.extraFloatVariables[3];
+    laserParams.initialLength = laserParams.maximumLength;
+    laserParams.maximumWidth = 16.0f;
+    laserParams.startupDuration = 1;
+    laserParams.growthDuration = 15;
+    laserParams.sustainDuration = 120;
+    laserParams.fadeDuration = 6;
+    laserParams.angularVelocity = 0.0f;
+    laserParams.followPhotoTarget = 0;
 
-    locals.spawnResult = g_PhotoEffectManager->Spawn(
-        PHOTO_EFFECT_SPAWN_ROTATING_LASER, &locals.args);
-    FindSpawnedExtendedEffect(&locals);
+    effectId = g_PhotoEffectManager->Spawn(
+        PHOTO_EFFECT_SPAWN_ROTATING_LASER, &laserParams);
+    effect = FindSpawnedLaser();
 
     g_PhotoEnemyManager->enemyAnm->InitializeVm(
-        &locals.effect->bodyVm,
+        &effect->bodyVm,
         enemy->activeEclContext->scriptState.extraIntVariables[2]);
-    locals.DisableTailDraw();
+    DisableLaserTail(effect);
 }
 
 
