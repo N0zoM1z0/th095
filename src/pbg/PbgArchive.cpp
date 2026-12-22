@@ -60,10 +60,9 @@ struct PbgParseLocals
 };
 typedef char PbgParseLocalsSizeIs20[(sizeof(PbgParseLocals) == 0x20) ? 1 : -1];
 
-// Keeping the free argument inside a force-inlined ownership helper places
-// its real parameter home in the same call-site allocation phase as the TH095
-// target. A function-scope pointer instead steals the shallow delete-expression
-// home used by the compiler-generated array cleanup.
+// Freeing through a forced-inline helper puts the pointer where the retail
+// frame has it. A function-scope local would take the slot of the array
+// cleanup temporary.
 static __forceinline void FreeArchiveFilename(char *ownedArchiveName)
 {
     free(ownedArchiveName);

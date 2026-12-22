@@ -8,11 +8,8 @@ namespace th095
 
 u8 g_LzssDictionary[LZSS_DICTSIZE];
 
-// TH08's source records a patched var_order for this decoder. TH095 retains
-// that live-local order, including the otherwise discarded input checksum.
-// Stock VC7.1 reproduces it by using identifier buckets already proven by
-// canonical units elsewhere in the target. All aliases below back real locals;
-// there is no padding or inert storage.
+// TH08 records a patched var_order for this decoder; TH095 keeps that local
+// order, including the otherwise discarded input checksum.
 
 #define DECODE_ADVANCE_READ_HEAD                                                                                       \
     inBitMask >>= 1;                                                                                                   \

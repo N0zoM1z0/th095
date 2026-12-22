@@ -139,11 +139,6 @@ static inline u32 GetPhotoStagePixelCount(u32 width, u32 height)
     displayRowDelay += PHOTO_SCORE_ROW_DELAY_STEP;                           \
     displayPosition.y += 12.0f
 
-// Stock VC7.1 hash buckets recovered from the exact ResultScreen::Draw oracle.
-// Both backing objects are fully live; the aliases only select their physical
-// stack rank without changing the semantic names used by Build.
-
-
 void PhotoStageSlot::Build(
     i32 score, Float3 *photoPosition, Float3 *entryPosition,
     const PhotoScoreBreakdown *scoreData)
@@ -398,7 +393,7 @@ struct PhotoStageAlphaPhaseLocals
 };
 typedef char PhotoStageAlphaPhaseLocalsSizeIs10[
     (sizeof(PhotoStageAlphaPhaseLocals) == 0x10) ? 1 : -1];
-static __forceinline void PhotoStageSetDisplayAlphaPhase(AnmVm *vm, u8 finalAlpha)
+static __forceinline void SetPhotoStageDisplayAlpha(AnmVm *vm, u8 finalAlpha)
 {
     PhotoStageAlphaPhaseLocals locals;
     locals.initialAlpha = vm->color1.a;
@@ -842,7 +837,7 @@ ChainCallbackResult PhotoStage::Update()
             {
                 if (oldFadeVm->counterVar1 != PHOTO_SCORE_ROW_ALPHA_TRACKING_OFF)
                 {
-                    PhotoStageSetDisplayAlphaPhase(oldFadeVm, 0x20);
+                    SetPhotoStageDisplayAlpha(oldFadeVm, 0x20);
                 }
             }
         }
@@ -860,7 +855,7 @@ ChainCallbackResult PhotoStage::Update()
         {
             if (fadeOutVm->counterVar1 != PHOTO_SCORE_ROW_ALPHA_TRACKING_OFF)
             {
-                PhotoStageSetDisplayAlphaPhase(fadeOutVm, 0xff);
+                SetPhotoStageDisplayAlpha(fadeOutVm, 0xff);
             }
         }
     }

@@ -921,7 +921,7 @@ static __forceinline void PhotoCameraSetPhotoBlendColor(u32 color)
     background->photoColor.color = color;
 }
 
-static __forceinline void PhotoCameraModeTimerResetPhase(ZunTimer *timer)
+static __forceinline void ResetPhotoCameraModeTimer(ZunTimer *timer)
 {
     timer->current = 0;
     timer->subFrame = 0.0f;
@@ -1335,7 +1335,7 @@ cameraActive:
         if (camera->modeTimer >= 60)
         {
             camera->mode = PHOTO_CAMERA_RECOVERING;
-            PhotoCameraModeTimerResetPhase(&camera->modeTimer);
+            ResetPhotoCameraModeTimer(&camera->modeTimer);
         }
         break;
     }

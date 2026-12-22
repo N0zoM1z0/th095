@@ -8,7 +8,7 @@
 
 namespace th095
 {
-// Keep the TH08 Float3 divide body in this call-site allocation phase.
+// TH08 Float3 divide, forced inline: the retail frame reserves its locals.
 static __forceinline Float3 DividePhotoVector(
     const Float3 &value, f32 scalar)
 {

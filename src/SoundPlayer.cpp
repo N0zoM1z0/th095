@@ -743,9 +743,8 @@ enum BgmReleaseStep
 
 enum { BGM_STOP_RETIRE = 1 };
 
-// Stock VC7.1 allocates locals through identifier hash chains. These scoped
-// backing names reproduce the target order documented by TH08's var_order
-// annotation without replacing the pinned compiler frontend.
+// Names and declaration order give stock VC7.1 the frame order that TH08
+// records with var_order.
 #pragma var_order(restartQueue, combinedPan, queueIndex, currentCommand, sound, inner, preloadBuffer, musicPath,     \
                   bgmIndex, reopenedBuffer, fadeRatio)
 i32 SoundPlayer::ProcessQueues()

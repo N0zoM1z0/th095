@@ -1,4 +1,4 @@
-static __forceinline void DrawResultTotalScorePhase(Float3 *position)
+static __forceinline void DrawResultTotalScore(Float3 *position)
 {
     i32 totalScore = 0;
     for (u32 scoreIndex = 0; scoreIndex < RESULT_SAVE_SLOT_COUNT; scoreIndex++)
@@ -11,7 +11,7 @@ static __forceinline void DrawResultTotalScorePhase(Float3 *position)
     g_AsciiManager.AddFormatText(position, "Total Score %.8d", totalScore);
 }
 
-static __forceinline void DrawResultBestShotLinePhase(
+static __forceinline void DrawResultBestShotLine(
     ResultScreen *resultScreen, Float3 *position)
 {
     i32 photoIndex = resultScreen->photoCursor.GetCurrent();
@@ -23,7 +23,7 @@ static __forceinline void DrawResultBestShotLinePhase(
         g_PhotoStage->slots[photoIndex].score);
 }
 
-static __forceinline void DrawResultShotLinePhase(
+static __forceinline void DrawResultShotLine(
     ResultScreen *resultScreen, Float3 *position)
 {
     i32 photoIndex = resultScreen->photoCursor.GetCurrent();
@@ -91,11 +91,11 @@ ChainCallbackResult ResultScreen::Draw()
 
         if (this->photoCursor.GetCurrent() == g_PhotoStage->FindBestShot())
         {
-            DrawResultBestShotLinePhase(this, &bestPhotoPosition);
+            DrawResultBestShotLine(this, &bestPhotoPosition);
         }
         else
         {
-            DrawResultShotLinePhase(this, &shotPosition);
+            DrawResultShotLine(this, &shotPosition);
         }
 
         currentScorePosition.x = 230.0f;
@@ -114,7 +114,7 @@ ChainCallbackResult ResultScreen::Draw()
                 ->scoreEntries[g_ActivePhotoGameTask->bestShotIndex]
                 .score);
 
-        DrawResultTotalScorePhase(&totalScoreTextPosition);
+        DrawResultTotalScore(&totalScoreTextPosition);
 
         if (this->stateTimer.GetCurrent() < 30)
         {

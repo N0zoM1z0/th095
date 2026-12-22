@@ -142,10 +142,7 @@ void __fastcall InterpolateLinear(PhotoEnemy *enemy, EnemyEclInterpolationSlot *
         (end - start) * t + start;
 }
 
-// Stock VC7.1 lacks the patched TH08 var_order frontend. These scoped aliases
-// map the eight real Hermite locals to target-proven identifier buckets; no
-// padding or inactive storage is introduced.
-
+// The local names give stock VC7.1 the retail frame order.
 #pragma var_order(hermiteWeight3, hermiteParameter3, targetWeight, startTangentTime, hermiteParameter1, weight2, startWeight, t0)
 // FUNCTION: TH095 0x00411600; TH08 0x00421180 is the source-shape oracle.
 void __fastcall InterpolateHermite(PhotoEnemy *enemy, EnemyEclInterpolationSlot *slot, f32 t)

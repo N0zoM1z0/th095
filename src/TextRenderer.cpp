@@ -298,10 +298,8 @@ struct TextAlphaCaseLocals
 typedef char TextAlphaCaseLocalsSizeIs38[
     (sizeof(TextAlphaCaseLocals) == 0x38) ? 1 : -1];
 
-// The TH095 target keeps the two 0x1C pixel-format records contiguous at
-// EBP-0x48..EBP-0x14. The remaining scalar locals follow VC7.1 identifier-hash
-// chains. These backing identifiers reproduce the target's real local order;
-// no padding or inactive scratch storage is involved.
+// The two 0x1c pixel-format records are contiguous at EBP-0x48..EBP-0x14; the
+// scalar local names give VC7.1 their retail order around them.
 bool TextRenderBuffer::ApplyAlphaBleed(i32 rowCount)
 {
     i32 textWidth;

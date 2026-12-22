@@ -782,7 +782,7 @@ static __forceinline void BackgroundInitializeStageTimer(ZunTimer *timer)
     timer->previous = ZUN_TIMER_NO_PREVIOUS;
 }
 
-static __forceinline i32 BackgroundStageTimePhase(Background *background)
+static __forceinline i32 GetBackgroundStageTime(Background *background)
 {
     i32 stageTime = background->stageScriptTimer.current;
     return stageTime;
@@ -795,7 +795,7 @@ i32 Background::RunStageScript()
     f32 interpolationTime;
 
 read_instruction:
-    if (this->stageInstruction->time <= BackgroundStageTimePhase(this))
+    if (this->stageInstruction->time <= GetBackgroundStageTime(this))
     {
         switch (this->stageInstruction->opcode)
         {

@@ -44,9 +44,8 @@ namespace th095
     }
 
 // FUNCTION: TH095 0x00455E10; TH08 Lzss::Encode is the semantic oracle.
-// TH08 records the local order below through a patched var_order.  Stock VC7.1
-// reproduces the same physical order with the target-proven backing identifiers
-// above plus one real nested allocation phase for bitfieldMask.
+// TH08 records the local order below through a patched var_order. With stock
+// VC7.1 the names, declaration order and the nested bitfieldMask produce it.
 #pragma var_order(currentByte, compressed, writeCursor, copyOffset, i, bytesToCopy, outputBitfield, inCursor, matchSize,       \
                   checksum, longestLength, nextByte, head, bitfieldMask)
 u8 *__fastcall CompressData(u8 *in, i32 inSize, i32 *outSize)
