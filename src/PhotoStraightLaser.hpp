@@ -23,7 +23,9 @@ struct PhotoStraightLaser : PhotoEffect
     AnmVm bodyVm;                            // +0x078
     AnmVm tailVm;                            // +0x344
 
-    PhotoStraightLaser();
+    PhotoStraightLaser()
+    {
+    }
     i32 Initialize(void *args);
     i32 Update();
     i32 Draw();

@@ -3,32 +3,18 @@
 
 namespace th095
 {
-#define outBitMask refreshDisplayStateLocal01
-#define outBits restartCommandProcessingLocal05
-#define out averagedPanLocal12
-#define outCursor iLocal11
-#define matchOffset commandCursorLocal02
-#define i soundIndexLocal01
-#define bytesToCopyToDict jLocal00
-#define inCursor preloadBufferLocal03
-#define matchLength bufferLocal04
-#define checksum bgmPathLocal18
-#define maxMatchLength bgmFormatIndexLocal05
-#define dictValue reopenedBufferLocal01
-#define dictHead volumeScaleLocal00
-#define bitfieldMask encoderBitfieldMaskLocal017
 
 /**
  * \brief Advance the write head forward by one bit.
  */
 #define ENCODE_ADVANCE_WRITE_HEAD                                                                                      \
-    outBitMask >>= 1;                                                                                                  \
-    if (outBitMask == 0)                                                                                               \
+    outputBitfield >>= 1;                                                                                                  \
+    if (outputBitfield == 0)                                                                                               \
     {                                                                                                                  \
-        *outCursor++ = outBits;                                                                                        \
-        checksum += outBits;                                                                                           \
-        outBits = 0;                                                                                                   \
-        outBitMask = 0x80;                                                                                             \
+        *writeCursor++ = currentByte;                                                                                        \
+        checksum += currentByte;                                                                                           \
+        currentByte = 0;                                                                                                   \
+        outputBitfield = 0x80;                                                                                             \
     }
 
 /**
@@ -38,7 +24,7 @@ namespace th095
 #define ENCODE_PACK_BIT(bit)                                                                                           \
     if (bit)                                                                                                           \
     {                                                                                                                  \
-        outBits |= outBitMask;                                                                                         \
+        currentByte |= outputBitfield;                                                                                         \
     }                                                                                                                  \
     ENCODE_ADVANCE_WRITE_HEAD;
 
@@ -52,7 +38,7 @@ namespace th095
     while (bitfieldMask != 0)                                                                                          \
     {                                                                                                                  \
         if (writeOneIf)                                                                                                \
-            outBits |= outBitMask;                                                                                     \
+            currentByte |= outputBitfield;                                                                                     \
         ENCODE_ADVANCE_WRITE_HEAD;                                                                                     \
         bitfieldMask >>= 1;                                                                                            \
     }
@@ -61,40 +47,40 @@ namespace th095
 // TH08 records the local order below through a patched var_order.  Stock VC7.1
 // reproduces the same physical order with the target-proven backing identifiers
 // above plus one real nested allocation phase for bitfieldMask.
-#pragma var_order(outBits, out, outCursor, matchOffset, i, bytesToCopyToDict, outBitMask, inCursor, matchLength,       \
-                  checksum, maxMatchLength, dictValue, dictHead, bitfieldMask)
+#pragma var_order(currentByte, compressed, writeCursor, copyOffset, i, bytesToCopy, outputBitfield, inCursor, matchSize,       \
+                  checksum, longestLength, nextByte, head, bitfieldMask)
 u8 *__fastcall CompressData(u8 *in, i32 inSize, i32 *outSize)
 {
-    u8 outBitMask;
-    u32 outBits;
+    u8 *inCursor;
+    u8 outputBitfield;
+    u32 currentByte;
     // NOTE: For some reason, this value is discarded after encoding is complete instead of being returned
     u32 checksum;
-    u8 *out;
-    i32 matchLength;
-    u8 *outCursor;
-    u32 dictHead;
+    i32 copyOffset;
+    i32 matchSize;
+    u8 *writeCursor;
+    u32 head;
     i32 i;
-    i32 maxMatchLength;
-    u8 *inCursor;
-    i32 matchOffset;
-    i32 bytesToCopyToDict;
-    i32 dictValue;
+    i32 nextByte;
+    u8 *compressed;
+    i32 bytesToCopy;
+    i32 longestLength;
 
-    outBitMask = 0x80;
-    outBits = 0;
+    outputBitfield = 0x80;
+    currentByte = 0;
     checksum = 0;
 
-    out = (u8 *)malloc(inSize * 2);
-    if (out == NULL)
+    compressed = (u8 *)malloc(inSize * 2);
+    if (compressed == NULL)
     {
         return NULL;
     }
 
     inCursor = in;
-    outCursor = out;
+    writeCursor = compressed;
     *outSize = 0;
     Lzss::InitEncoderState();
-    dictHead = 1;
+    head = 1;
 
     for (i = 0; i < LZSS_LOOKAHEAD_MAX; i++)
     {
@@ -102,93 +88,93 @@ u8 *__fastcall CompressData(u8 *in, i32 inSize, i32 *outSize)
         if (inCursor - in >= inSize)
         {
             // Signal value to mark end of input data
-            dictValue = -1;
+            nextByte = -1;
         }
         else
         {
-            dictValue = *inCursor++;
+            nextByte = *inCursor++;
         }
 
         // If past the end of the input data
-        if (dictValue == -1)
+        if (nextByte == -1)
         {
             break;
         }
 
-        g_LzssDictionary[dictHead + i] = dictValue;
+        g_LzssDictionary[head + i] = nextByte;
     }
 
-    maxMatchLength = i;
-    Lzss::InitTree(dictHead);
+    longestLength = i;
+    Lzss::InitTree(head);
 
-    matchLength = 0;
-    matchOffset = 0;
+    matchSize = 0;
+    copyOffset = 0;
 
     // bitfieldMask is live only for the token-writing phase.  Keeping that
-    // authored lifetime in one nested block places it after outer dictHead at
+    // authored lifetime in one nested block places it after outer head at
     // EBP-0x38 without manufacturing storage.
     {
         u32 bitfieldMask;
 
-        while (maxMatchLength > 0)
+        while (longestLength > 0)
     {
         // Ensure match length does not go past the end of the input data
-        if (matchLength > maxMatchLength)
+        if (matchSize > longestLength)
         {
-            matchLength = maxMatchLength;
+            matchSize = longestLength;
         }
 
         // If current match length does not at least break even, encode byte literal
-        if (matchLength <= LZSS_BREAKEVEN - 1)
+        if (matchSize <= LZSS_BREAKEVEN - 1)
         {
-            bytesToCopyToDict = 1;
+            bytesToCopy = 1;
 
             ENCODE_PACK_BIT(1);
-            ENCODE_PACK_BITS(8, (bitfieldMask & g_LzssDictionary[dictHead]) != 0);
+            ENCODE_PACK_BITS(8, (bitfieldMask & g_LzssDictionary[head]) != 0);
         }
         // Otherwise, encode length/offset pair
         else
         {
             ENCODE_PACK_BIT(0);
-            ENCODE_PACK_BITS(LZSS_OFFSET_BITS, (bitfieldMask & matchOffset) != 0);
-            ENCODE_PACK_BITS(LZSS_LENGTH_BITS, (bitfieldMask & (matchLength - LZSS_BREAKEVEN)) != 0);
+            ENCODE_PACK_BITS(LZSS_OFFSET_BITS, (bitfieldMask & copyOffset) != 0);
+            ENCODE_PACK_BITS(LZSS_LENGTH_BITS, (bitfieldMask & (matchSize - LZSS_BREAKEVEN)) != 0);
 
-            bytesToCopyToDict = matchLength;
+            bytesToCopy = matchSize;
         }
 
         // Copy data to dictionary
-        for (i = 0; i < bytesToCopyToDict; i++)
+        for (i = 0; i < bytesToCopy; i++)
         {
-            Lzss::DeleteString(LZSS_DICTPOS_MOD(dictHead, LZSS_LOOKAHEAD_MAX));
+            Lzss::DeleteString(LZSS_DICTPOS_MOD(head, LZSS_LOOKAHEAD_MAX));
 
             // If past the end of the input data
             if (inCursor - in >= inSize)
             {
                 // Signal value to mark end of input data
-                dictValue = -1;
+                nextByte = -1;
             }
             else
             {
-                dictValue = *inCursor++;
+                nextByte = *inCursor++;
             }
 
             // If past the end of the input data, decrement maximum match length
-            if (dictValue == -1)
+            if (nextByte == -1)
             {
-                maxMatchLength--;
+                longestLength--;
             }
             // Else, copy previous byte in input data to the dictionary
             else
             {
-                g_LzssDictionary[LZSS_DICTPOS_MOD(dictHead, LZSS_LOOKAHEAD_MAX)] = dictValue;
+                g_LzssDictionary[LZSS_DICTPOS_MOD(head, LZSS_LOOKAHEAD_MAX)] = nextByte;
             }
 
-            dictHead = LZSS_DICTPOS_MOD(dictHead, 1);
+            head = LZSS_DICTPOS_MOD(head, 1);
 
             // If input data not fully encoded
-            if (maxMatchLength != 0)
+            if (longestLength != 0)
             {
-                matchLength = Lzss::AddString(dictHead, &matchOffset);
+                matchSize = Lzss::AddString(head, &copyOffset);
             }
         }
     }
@@ -197,8 +183,8 @@ u8 *__fastcall CompressData(u8 *in, i32 inSize, i32 *outSize)
         ENCODE_PACK_BITS(LZSS_OFFSET_BITS, false);
     }
 
-    *outSize = outCursor - out;
-    return out;
+    *outSize = writeCursor - compressed;
+    return compressed;
 
 #undef ENCODE_ADVANCE_WRITE_HEAD
 #undef ENCODE_PACK_BIT
@@ -206,19 +192,5 @@ u8 *__fastcall CompressData(u8 *in, i32 inSize, i32 *outSize)
 }
 
 
-#undef outBits
-#undef out
-#undef outCursor
-#undef matchOffset
-#undef i
-#undef bytesToCopyToDict
-#undef inCursor
-#undef matchLength
-#undef checksum
-#undef maxMatchLength
-#undef dictValue
-#undef dictHead
-#undef bitfieldMask
 } // namespace th095
 
-#undef outBitMask

@@ -40,8 +40,6 @@ typedef char EnemyEclInterpolationSlotAffectedVariableOffset[
 // The main context, call stack and allocated child contexts share this layout.
 struct EnemyEclContext
 {
-    EnemyEclContext();
-
     EclRawInstruction *currentInstr;
     ZunTimer time;
     EclExtendedCallback perFrameCallback;

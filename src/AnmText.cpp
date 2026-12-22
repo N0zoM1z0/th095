@@ -30,23 +30,16 @@ void AnmManager::DrawTextInner(
     }
 }
 
-// TH08 documents #pragma var_order(buf, fontWidth) for all three formatted
-// text helpers. Stock VC7.1 ignores that patched pragma, so use target-proven
-// identifier hash buckets for the same real locals. The unlisted x local in
-// the right/centered helpers must sort ahead of the ordered buffer/font pair.
-#define textBuffer restartCommandProcessingLocal05
-#define textGlyphWidth averagedPanLocal12
-#define textX textXLocal00
-#pragma var_order(textBuffer, textGlyphWidth)
+#pragma var_order(textBuffer, glyphWidth)
 void AnmManager::DrawTextLeft(AnmVm *vm, COLORREF textColor,
                                      COLORREF shadowColor,
                                      const char *format, ...)
 {
     char textBuffer[128];
-    i32 textGlyphWidth;
+    i32 glyphWidth;
     va_list args;
 
-    textGlyphWidth = vm->glyphWidth;
+    glyphWidth = vm->glyphWidth;
     va_start(args, format);
     vsprintf(textBuffer, format, args);
     va_end(args);
@@ -57,7 +50,7 @@ void AnmManager::DrawTextLeft(AnmVm *vm, COLORREF textColor,
         vm->loadedSprite->startPixelInclusive.y,
         vm->loadedSprite->width,
         vm->loadedSprite->height,
-        textGlyphWidth,
+        glyphWidth,
         vm->glyphHeight,
         textColor,
         shadowColor,
@@ -68,69 +61,66 @@ void AnmManager::DrawTextLeft(AnmVm *vm, COLORREF textColor,
     vm->visible = 1;
 }
 
-#pragma var_order(textBuffer, textGlyphWidth)
+#pragma var_order(textBuffer, glyphWidth)
 void AnmManager::DrawTextRight(AnmVm *vm,
                                        COLORREF textColor,
                                        COLORREF shadowColor,
                                        const char *format, ...)
 {
     char textBuffer[128];
-    i32 textX;
-    i32 textGlyphWidth;
+    i32 x;
+    i32 glyphWidth;
     va_list args;
 
-    textGlyphWidth = vm->glyphWidth <= 0 ? 15 : vm->glyphWidth;
+    glyphWidth = vm->glyphWidth <= 0 ? 15 : vm->glyphWidth;
     va_start(args, format);
     vsprintf(textBuffer, format, args);
     va_end(args);
 
-    textX = vm->loadedSprite->startPixelInclusive.x +
+    x = vm->loadedSprite->startPixelInclusive.x +
         vm->loadedSprite->widthPx * vm->loadedSprite->scaleFactor.x -
-        (f32)strlen(textBuffer) * textGlyphWidth *
+        (f32)strlen(textBuffer) * glyphWidth *
             vm->loadedSprite->scaleFactor.x / 2.0f;
     this->DrawTextInner(
-        vm->loadedSprite->texture, textX,
+        vm->loadedSprite->texture, x,
         vm->loadedSprite->startPixelInclusive.y,
         vm->loadedSprite->width, vm->loadedSprite->height,
-        textGlyphWidth, vm->glyphHeight, textColor, shadowColor, textBuffer,
+        glyphWidth, vm->glyphHeight, textColor, shadowColor, textBuffer,
         vm->loadedSprite->scaleFactor.x,
         vm->loadedSprite->scaleFactor.y);
 
     vm->visible = 1;
 }
 
-#pragma var_order(textBuffer, textGlyphWidth)
+#pragma var_order(textBuffer, glyphWidth)
 void AnmManager::DrawTextCentered(AnmVm *vm,
                                           COLORREF textColor,
                                           COLORREF shadowColor,
                                           const char *format, ...)
 {
     char textBuffer[72];
-    i32 textX;
-    i32 textGlyphWidth;
+    i32 x;
+    i32 glyphWidth;
     va_list args;
 
-    textGlyphWidth = vm->glyphWidth <= 0 ? 15 : vm->glyphWidth;
+    glyphWidth = vm->glyphWidth <= 0 ? 15 : vm->glyphWidth;
     va_start(args, format);
     vsprintf(textBuffer, format, args);
     va_end(args);
 
-    textX = vm->loadedSprite->startPixelInclusive.x +
+    x = vm->loadedSprite->startPixelInclusive.x +
         vm->loadedSprite->widthPx * vm->loadedSprite->scaleFactor.x / 2.0f -
-        (f32)strlen(textBuffer) * textGlyphWidth *
+        (f32)strlen(textBuffer) * glyphWidth *
             vm->loadedSprite->scaleFactor.x / 4.0f;
     this->DrawTextInner(
-        vm->loadedSprite->texture, textX,
+        vm->loadedSprite->texture, x,
         vm->loadedSprite->startPixelInclusive.y,
         vm->loadedSprite->width, vm->loadedSprite->height,
-        textGlyphWidth, vm->glyphHeight, textColor, shadowColor, textBuffer,
+        glyphWidth, vm->glyphHeight, textColor, shadowColor, textBuffer,
         vm->loadedSprite->scaleFactor.x,
         vm->loadedSprite->scaleFactor.y);
 
     vm->visible = 1;
 }
-#undef textBuffer
-#undef textGlyphWidth
-#undef textX
 
 } // namespace th095

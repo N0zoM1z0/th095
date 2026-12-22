@@ -78,7 +78,6 @@ struct PhotoCameraState
     Float3 viewfinderPosition;        // +0xbc4
     Float3 viewfinderSize;            // +0xbd0
 
-    PhotoCameraState();
     ~PhotoCameraState() {}
     void Initialize();
     void BeginCapture();
@@ -94,6 +93,7 @@ struct PhotoCameraState
 
     // VC7.1 materializes these return values in the ECL operand readers.
     i32 GetPhotoIndex() const { return this->photoIndex; }
+    i32 GetPhotoLimit() const { return this->photoLimit; }
     i32 GetPhotosTaken() const { return this->photosTaken; }
 };
 

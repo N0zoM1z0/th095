@@ -29,10 +29,6 @@ CPbgFile::~CPbgFile()
 // Stock VC7.1 ignores TH08's patched var_order pragma.  These aliases back
 // only the four real Open locals and reproduce the target shallow-to-deep
 // chronology: curMode, goToEnd, filePathBuffer, creationDisposition.
-#define pbgOpenCurMode restartCommandProcessingLocal05
-#define pbgOpenGoToEnd averagedPanLocal12
-#define pbgOpenFilePathBuffer iLocal11
-#define pbgOpenCreationDisposition commandCursorLocal02
 bool CPbgFile::Open(const char *filename, char *mode)
 {
     DWORD pbgOpenCreationDisposition;
@@ -81,10 +77,6 @@ bool CPbgFile::Open(const char *filename, char *mode)
         SetFilePointer(m_hFile, 0, NULL, FILE_END);
     return true;
 }
-#undef pbgOpenCreationDisposition
-#undef pbgOpenFilePathBuffer
-#undef pbgOpenGoToEnd
-#undef pbgOpenCurMode
 
 // FUNCTION: TH095 0x00455A70; TH08 0x004738E0 is the source-shape oracle.
 void CPbgFile::Close()

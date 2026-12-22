@@ -33,59 +33,48 @@ static __forceinline i32 FrontEndDrawSnapshot(i32 value)
     return value;
 }
 
-// All eight aliases below back live scene-summary locals. Stock VC7.1 orders
-// them by identifier hash; these target-proven buckets recover the original
-// six Float3 + two scalar physical chronology without padding.
-#define totalScorePosition restartCommandProcessingLocal05
-#define capturedPosition averagedPanLocal12
-#define highScorePosition iLocal11
-#define slowRatePosition commandCursorLocal02
-#define bestShotSlowRatePosition soundIndexLocal01
-#define markerPosition jLocal00
-#define totalScore preloadBufferLocal03
-#define i bufferLocal04
 static __forceinline void FrontEndDrawSceneSummary(
     FrontEndController *view)
 {
-    Float3 totalScorePosition;
-    Float3 capturedPosition;
-    Float3 highScorePosition;
-    Float3 slowRatePosition;
-    Float3 bestShotSlowRatePosition;
-    Float3 markerPosition;
-    u32 i;
+    Float3 totalPosition;
+    Float3 slowTextPosition;
+    Float3 highScoreTextPosition;
+    Float3 photoCountPosition;
+    Float3 photoSlowPosition;
+    u32 sceneIndex;
     i32 totalScore;
+    Float3 markerPosition;
         totalScore = 0;
-        for (i = 0; i < RESULT_SAVE_SLOT_COUNT; i++)
+        for (sceneIndex = 0; sceneIndex < RESULT_SAVE_SLOT_COUNT; sceneIndex++)
         {
-            totalScore += g_ResultSaveData->scoreEntries[i].score;
+            totalScore += g_ResultSaveData->scoreEntries[sceneIndex].score;
         }
 
-        totalScorePosition.x = 516.0f;
-        totalScorePosition.y = 34.0f;
-        totalScorePosition.z = 0.0f;
+        totalPosition.x = 516.0f;
+        totalPosition.y = 34.0f;
+        totalPosition.z = 0.0f;
         g_AsciiManager.AddFormatText(
-            &totalScorePosition, "%.8d\n", totalScore);
+            &totalPosition, "%.8d\n", totalScore);
 
-        capturedPosition.x = 468.0f;
-        capturedPosition.y = 48.0f;
-        capturedPosition.z = 0.0f;
+        photoCountPosition.x = 468.0f;
+        photoCountPosition.y = 48.0f;
+        photoCountPosition.z = 0.0f;
         g_AsciiManager.AddFormatText(
-            &capturedPosition, "%2d Scene Success\n",
+            &photoCountPosition, "%2d Scene Success\n",
             g_ResultSaveData->CountCapturedScenes());
 
-        highScorePosition.x = 242.0f;
-        highScorePosition.y = 332.0f;
-        highScorePosition.z = 0.0f;
+        highScoreTextPosition.x = 242.0f;
+        highScoreTextPosition.y = 332.0f;
+        highScoreTextPosition.z = 0.0f;
         g_AsciiManager.AddFormatText(
-            &highScorePosition, "High Score %.6d", g_ResultSaveData->scoreEntries[view->selectedScoreEntryIndex].score);
+            &highScoreTextPosition, "High Score %.6d", g_ResultSaveData->scoreEntries[view->selectedScoreEntryIndex].score);
 
         g_AsciiManager.color.color = 0xff80d0d0;
-        slowRatePosition.x = 242.0f;
-        slowRatePosition.y = 346.0f;
-        slowRatePosition.z = 0.0f;
+        slowTextPosition.x = 242.0f;
+        slowTextPosition.y = 346.0f;
+        slowTextPosition.z = 0.0f;
         g_AsciiManager.AddFormatText(
-            &slowRatePosition, "Slow Rate  %2.0f%%", g_ResultSaveData->scoreEntries[view->selectedScoreEntryIndex].highScoreSlowRate);
+            &slowTextPosition, "Slow Rate  %2.0f%%", g_ResultSaveData->scoreEntries[view->selectedScoreEntryIndex].highScoreSlowRate);
         g_AsciiManager.color.color = 0xffffffff;
 
         if (view->flagBits.showRates)
@@ -93,11 +82,11 @@ static __forceinline void FrontEndDrawSceneSummary(
             g_AsciiManager.color.color = 0xffc0e0e0;
             g_AsciiManager.scaleX = 0.75f;
             g_AsciiManager.scaleY = 0.75f;
-            bestShotSlowRatePosition.x = 382.0f;
-            bestShotSlowRatePosition.y = 285.0f;
-            bestShotSlowRatePosition.z = 0.0f;
+            photoSlowPosition.x = 382.0f;
+            photoSlowPosition.y = 285.0f;
+            photoSlowPosition.z = 0.0f;
             g_AsciiManager.AddFormatText(
-                &bestShotSlowRatePosition, "%2.0f%%", g_ResultSaveData->scoreEntries[view->selectedScoreEntryIndex].bestShotSlowRate);
+                &photoSlowPosition, "%2.0f%%", g_ResultSaveData->scoreEntries[view->selectedScoreEntryIndex].bestShotSlowRate);
             g_AsciiManager.scaleX = 1.0f;
             g_AsciiManager.scaleY = 1.0f;
             g_AsciiManager.color.color = 0xffffffff;
@@ -120,22 +109,8 @@ static __forceinline void FrontEndDrawSceneSummary(
 
 }
 
-#undef totalScorePosition
-#undef capturedPosition
-#undef highScorePosition
-#undef slowRatePosition
-#undef bestShotSlowRatePosition
-#undef markerPosition
-#undef totalScore
-#undef i
 
 // The replay renderer reuses one scene, user-id, and level buffer across both
-// mutually exclusive formatting branches. These four live locals use the same
-// proven hash buckets to reproduce the target's shallow replay-frame order.
-#define sceneText restartCommandProcessingLocal05
-#define userId averagedPanLocal12
-#define levelText iLocal11
-#define position commandCursorLocal02
 ChainCallbackResult FrontEndController::Draw()
 {
     switch (this->requestedState)
@@ -145,10 +120,10 @@ ChainCallbackResult FrontEndController::Draw()
         break;
     case FRONT_END_REQUESTED_STATE_REPLAY_BROWSER:
     {
-        char sceneText[8];
         char userId[5];
+        char sceneLabel[8];
         char levelText[8];
-        Float3 position(104.0f, 88.0f, 0.0f);
+        Float3 linePosition(104.0f, 88.0f, 0.0f);
 
         g_Supervisor.EnterCriticalSectionWrapper(SUPERVISOR_LOCK_FRONT_END_DATA);
         g_Supervisor.criticalSectionLockCounts[SUPERVISOR_LOCK_FRONT_END_DATA]++;
@@ -170,7 +145,7 @@ ChainCallbackResult FrontEndController::Draw()
                 if (this->replays[replayIndex] == NULL || this->replays[replayIndex]->activeInputData == NULL)
                 {
                     g_AsciiManager.AddFormatText(
-                        &position,
+                        &linePosition,
                         "No.%.2d --------  *-* --/--/-- --:-- ------ --%%",
                         replayIndex + 1);
                 }
@@ -188,12 +163,12 @@ ChainCallbackResult FrontEndController::Draw()
                     {
                         sprintf(levelText, "%2d", this->replays[replayIndex]->activeInputData->sceneGroup + 1);
                     }
-                    sprintf(sceneText, "%d", this->replays[replayIndex]->activeInputData->sceneIndex + 1);
+                    sprintf(sceneLabel, "%d", this->replays[replayIndex]->activeInputData->sceneIndex + 1);
                     g_AsciiManager.AddFormatText(
-                        &position,
+                        &linePosition,
                         "No.%.2d %s %s-%s %.2d/%.2d/%.2d %.2d:%.2d %6d %2.0f%%",
                         replayIndex + 1, this->replays[replayIndex]->activeInputData->replayName, levelText,
-                        sceneText, timestamp->tm_year % 100,
+                        sceneLabel, timestamp->tm_year % 100,
                         timestamp->tm_mon + 1, timestamp->tm_mday,
                         timestamp->tm_hour, timestamp->tm_min, this->replays[replayIndex]->activeInputData->score,
                         this->replays[replayIndex]->activeInputData->slowRate);
@@ -202,7 +177,7 @@ ChainCallbackResult FrontEndController::Draw()
             else if (this->replays[replayIndex] == NULL || this->replays[replayIndex]->activeInputData == NULL)
             {
                     g_AsciiManager.AddFormatText(
-                    &position,
+                    &linePosition,
                     "User---- --------  *-* --/--/-- --:-- ------ --.-%%");
             }
             else
@@ -219,18 +194,18 @@ ChainCallbackResult FrontEndController::Draw()
                 {
                     sprintf(levelText, "%2d", this->replays[replayIndex]->activeInputData->sceneGroup + 1);
                 }
-                sprintf(sceneText, "%d", this->replays[replayIndex]->activeInputData->sceneIndex + 1);
+                sprintf(sceneLabel, "%d", this->replays[replayIndex]->activeInputData->sceneIndex + 1);
                 memcpy(userId, this->replays[replayIndex]->path + 7, sizeof(userId) - 1);
                 userId[sizeof(userId) - 1] = '\0';
                 g_AsciiManager.AddFormatText(
-                    &position,
+                    &linePosition,
                     "User%.4s %s %s-%s %.2d/%.2d/%.2d %.2d:%.2d %6d %2.0f%%",
-                    userId, this->replays[replayIndex]->activeInputData->replayName, levelText, sceneText,
+                    userId, this->replays[replayIndex]->activeInputData->replayName, levelText, sceneLabel,
                     timestamp->tm_year % 100, timestamp->tm_mon + 1,
                     timestamp->tm_mday, timestamp->tm_hour,
                     timestamp->tm_min, this->replays[replayIndex]->activeInputData->score, this->replays[replayIndex]->activeInputData->slowRate);
             }
-            position.y += 18.0f;
+            linePosition.y += 18.0f;
         }
         g_Supervisor.LeaveCriticalSectionWrapper(SUPERVISOR_LOCK_FRONT_END_DATA);
         g_Supervisor.criticalSectionLockCounts[SUPERVISOR_LOCK_FRONT_END_DATA]--;
@@ -242,10 +217,6 @@ ChainCallbackResult FrontEndController::Draw()
     return CHAIN_CALLBACK_RESULT_CONTINUE;
 }
 
-#undef sceneText
-#undef userId
-#undef levelText
-#undef position
 
 ChainCallbackResult __fastcall FrontEndController::OnDraw(void *controller)
 {

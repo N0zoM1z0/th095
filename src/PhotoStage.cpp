@@ -55,21 +55,6 @@ struct PhotoStageCaptureLocals
 
 Float3 *__fastcall PhotoToScreen(Float3 *output, const Float3 *position);
 
-// VC7.1 preserves the camera-limit read temporary through this inline call.
-static inline i32 ReadPhotoLimit(const PhotoCameraState *camera)
-{
-    return camera->photoLimit;
-}
-
-static __forceinline void PhotoStageInterruptCurrentEntryPhase(
-    PhotoStage *state, i32 &entryIndex)
-{
-    u8 compilerStorage[8];
-    entryIndex = g_PhotoPlayer->camera.GetPhotoIndex() - 1;
-    g_AnmManager->SetInterrupt(
-        state->capture.entryVms[entryIndex], PHOTO_FRONT_STAR_FADE_OUT);
-}
-
 static inline SceneScoreRecord *GetPhotoStageScoreEntry(i32 index)
 {
     return &g_ResultSaveData->scoreEntries[index];
@@ -111,8 +96,6 @@ enum PhotoScoreRowAlphaTracking
 void __fastcall InitializePhotoStageDisplayVm(
     AnmVm *vm, const Float3 *position, i32 spriteIndex, i32 rowDelay)
 {
-    u8 unknownStack[0x2c];
-
     g_PhotoStage->anm->InitializeVm(vm, PHOTO_ANM_SCRIPT_SCORE_BREAKDOWN);
     g_PhotoStage->anm->SetSprite(vm, spriteIndex);
     vm->positionOffset = *position;
@@ -128,7 +111,7 @@ static inline u32 GetPhotoStagePixelCount(u32 width, u32 height)
 #define ADD_PHOTO_STAGE_DISPLAY_VM(spriteIndex)                              \
     {                                                                        \
         InitializePhotoStageDisplayVm(                                      \
-            &g_PhotoStage->displayVms[displayVmCount++],                \
+            &g_PhotoStage->displayVms[displayedVmCount++],                \
             &displayPosition, (spriteIndex), displayRowDelay);               \
     }
 
@@ -159,15 +142,13 @@ static inline u32 GetPhotoStagePixelCount(u32 width, u32 height)
 // Both backing objects are fully live; the aliases only select their physical
 // stack rank without changing the semantic names used by Build.
 
-#define digitPosition resultDrawBacking000
-#define displayVmCount resultDrawBacking022
 
 void PhotoStageSlot::Build(
     i32 score, Float3 *photoPosition, Float3 *entryPosition,
     const PhotoScoreBreakdown *scoreData)
 {
     Float3 displayPosition = *photoPosition;
-    Float3 digitPosition;
+    Float3 digitCoords;
     Float3 photoPositionCopy = displayPosition;
     this->score = score;
     if (scoreData != NULL)
@@ -177,7 +158,7 @@ void PhotoStageSlot::Build(
 
     if (entryPosition != NULL)
     {
-        digitPosition = *entryPosition;
+        digitCoords = *entryPosition;
         i32 digit = score / 100000;
         i32 leadingDigitVisible;
 
@@ -189,8 +170,8 @@ void PhotoStageSlot::Build(
                 &this->overlayVms[0], digit + PHOTO_ANM_SPRITE_DIGIT_ZERO);
             leadingDigitVisible = 1;
         }
-        this->overlayVms[0].positionOffset = digitPosition;
-        digitPosition.x += 9.0f;
+        this->overlayVms[0].positionOffset = digitCoords;
+        digitCoords.x += 9.0f;
 
         digit = (score / 10000) % 10;
         if (digit != 0 || leadingDigitVisible != 0)
@@ -200,8 +181,8 @@ void PhotoStageSlot::Build(
                 &this->overlayVms[1], digit + PHOTO_ANM_SPRITE_DIGIT_ZERO);
             leadingDigitVisible = 1;
         }
-        this->overlayVms[1].positionOffset = digitPosition;
-        digitPosition.x += 9.0f;
+        this->overlayVms[1].positionOffset = digitCoords;
+        digitCoords.x += 9.0f;
 
         digit = (score / 1000) % 10;
         if (digit != 0 || leadingDigitVisible != 0)
@@ -211,8 +192,8 @@ void PhotoStageSlot::Build(
                 &this->overlayVms[2], digit + PHOTO_ANM_SPRITE_DIGIT_ZERO);
             leadingDigitVisible = 1;
         }
-        this->overlayVms[2].positionOffset = digitPosition;
-        digitPosition.x += 9.0f;
+        this->overlayVms[2].positionOffset = digitCoords;
+        digitCoords.x += 9.0f;
 
         digit = (score / 100) % 10;
         if (digit != 0 || leadingDigitVisible != 0)
@@ -222,47 +203,37 @@ void PhotoStageSlot::Build(
                 &this->overlayVms[3], digit + PHOTO_ANM_SPRITE_DIGIT_ZERO);
             leadingDigitVisible = 1;
         }
-        this->overlayVms[3].positionOffset = digitPosition;
-        digitPosition.x += 9.0f;
+        this->overlayVms[3].positionOffset = digitCoords;
+        digitCoords.x += 9.0f;
 
         digit = (score / 10) % 10;
         g_PhotoStage->anm->InitializeVm(&this->overlayVms[4], PHOTO_ANM_SCRIPT_CAPTURE_SCORE_DIGIT);
         g_PhotoStage->anm->SetSprite(
             &this->overlayVms[4], digit + PHOTO_ANM_SPRITE_DIGIT_ZERO);
-        this->overlayVms[4].positionOffset = digitPosition;
-        digitPosition.x += 9.0f;
+        this->overlayVms[4].positionOffset = digitCoords;
+        digitCoords.x += 9.0f;
 
         digit = score % 10;
         g_PhotoStage->anm->InitializeVm(&this->overlayVms[5], PHOTO_ANM_SCRIPT_CAPTURE_SCORE_DIGIT);
         g_PhotoStage->anm->SetSprite(
             &this->overlayVms[5], digit + PHOTO_ANM_SPRITE_DIGIT_ZERO);
-        this->overlayVms[5].positionOffset = digitPosition;
+        this->overlayVms[5].positionOffset = digitCoords;
     }
 
     i32 displayRowDelay = PHOTO_SCORE_ROW_DELAY_STEP;
     displayPosition = photoPositionCopy;
     displayPosition.y += 16.0f;
-    i32 displayVmCount = 0;
+    i32 displayedVmCount = 0;
     memset(
         g_PhotoStage->displayVms, 0,
         sizeof(g_PhotoStage->displayVms));
     g_PhotoStage->playerPassed = 0;
 
+    if ((scoreData->flagBits.showGeometric != 0))
     {
-        // PhotoFrontManager::Initialize independently proves the same
-        // target 0x108 shallow-to-hidden-this allocation phase on the first
-        // direct display-VM initialization.  In this larger body VC7.1 needs
-        // the phase split into two source allocation classes: a single
-        // 0x108/0x104 block rotates this behind the 92 compiler value temps,
-        // while 0x100+4 gives the target this -> tv chronology exactly.
-        u8 compilerStorage[0x100];
-        u8 compilerStorage4[4];
-        if ((scoreData->flagBits.showGeometric != 0))
-        {
-            ADD_PHOTO_STAGE_DISPLAY_VM(PHOTO_ANM_SPRITE_GEOMETRIC);
-            displayRowDelay += PHOTO_SCORE_ROW_DELAY_STEP;
-            displayPosition.y += 12.0f;
-        }
+        ADD_PHOTO_STAGE_DISPLAY_VM(PHOTO_ANM_SPRITE_GEOMETRIC);
+        displayRowDelay += PHOTO_SCORE_ROW_DELAY_STEP;
+        displayPosition.y += 12.0f;
     }
     if ((scoreData->flagBits.red != 0))
     {
@@ -379,7 +350,7 @@ void PhotoStageSlot::Build(
         ADD_PHOTO_STAGE_DISPLAY_VM(PHOTO_ANM_SPRITE_DECIMAL_POINT);
         displayPosition.x += 9.0f;
         InitializePhotoStageDisplayVm(
-            &g_PhotoStage->displayVms[displayVmCount++],
+            &g_PhotoStage->displayVms[displayedVmCount++],
             &displayPosition,
             (i32)(scoreData->bossRateMultiplier * 10.0f) %
                     10 +
@@ -393,12 +364,9 @@ void PhotoStageSlot::Build(
     g_PhotoStage->displayBoundary = displayPosition;
 }
 
-#undef digitPosition
-#undef displayVmCount
 #undef ADD_PHOTO_STAGE_SCORE_ROW
 #undef ADD_PHOTO_STAGE_DISPLAY_VM
 
-#include "PhotoStageCaptureRequest.inl"
 
 static __forceinline void PhotoStageAccumulateCapturedScore(PhotoStage *state)
 {
@@ -481,74 +449,51 @@ static __forceinline void PhotoStageInitializeFinalEntryOffset(Float3 *position,
     position->z = 0.0f;
 }
 
-// The pinned compiler uses local identifier buckets when allocating this frame.
-#define i resultDrawBacking157
-#define j resultDrawBacking153
-#define k resultDrawBacking146
-#define rawTop resultDrawBacking142
-#define rawLeft resultDrawBacking096
-#define top resultDrawBacking092
-#define captureVm resultDrawBacking026
-#define bottom resultDrawBacking022
-#define captureScreenPosition resultDrawBacking139
-#define right resultDrawBacking135
-#define sourceLeft resultDrawBacking131
-#define captureSurface resultDrawBacking119
-#define interruptedEntryIndex resultDrawBacking115
-#define finishedCaptureVm resultDrawBacking111
-#define entryIndex resultDrawBacking089
-#define finishedEntryPosition resultDrawBacking085
-#define fadeVm1 resultDrawBacking081
-#define fadeIndex1 resultDrawBacking017
-#define fadeVm2 resultDrawBacking013
-#define fadeIndex2 resultDrawBacking127
-#define executeVmIndex resultDrawBacking123
-#define entryPosition resultDrawBacking107
 ChainCallbackResult PhotoStage::Update()
 {
-    Float3 entryPosition;
-    i32 executeVmIndex;
-    i32 fadeIndex2;
-    AnmVm *fadeVm2;
-    i32 fadeIndex1;
-    AnmVm *fadeVm1;
-    Float3 finishedEntryPosition;
-    i32 entryIndex;
-    AnmVm *finishedCaptureVm;
-    i32 interruptedEntryIndex;
-    PhotoStageTextureClearLocalsOracle captureSurface;
+    Float3 entryTarget;
+    i32 executeIndex;
+    i32 entryFadeIndex;
+    AnmVm *fadeOutVm;
+    i32 photoFadeIndex;
+    AnmVm *oldFadeVm;
+    Float3 slotPosition;
+    i32 entryIdx;
+    AnmVm *completedVm;
+    i32 closingEntryIndex;
+    PhotoStageTextureClearLocalsOracle photoTexture;
     i32 sourceLeft;
     i32 right;
     Float3 captureScreenPosition;
-    i32 bottom;
-    AnmVm *captureVm;
-    i32 top;
+    i32 copyBottom;
+    AnmVm *previewVm;
+    i32 topRow;
     i32 rawLeft;
-    i32 rawTop;
-    i32 k;
-    i32 j;
+    i32 unclampedTop;
+    i32 index;
+    i32 vmIndex;
     i32 i;
 
     for (i = 0; i < PHOTO_STAGE_CAPTURE_SLOT_COUNT; i++)
     {
-        for (j = 0; j < 6; j++)
+        for (vmIndex = 0; vmIndex < 6; vmIndex++)
         {
-            AnmManager::ExecuteScript(&this->slots[i].primaryVms[j]);
-            AnmManager::ExecuteScript(&this->slots[i].overlayVms[j]);
+            AnmManager::ExecuteScript(&this->slots[i].primaryVms[vmIndex]);
+            AnmManager::ExecuteScript(&this->slots[i].overlayVms[vmIndex]);
         }
     }
 
     if (PhotoStageEntryVmIsZero(this->capture.entryVms[0]) &&
-        ReadPhotoLimit(&g_PhotoPlayer->camera) > 0)
+        g_PhotoPlayer->camera.GetPhotoLimit() > 0)
     {
-        for (k = 0; k < ReadPhotoLimit(&g_PhotoPlayer->camera); k++)
+        for (index = 0; index < g_PhotoPlayer->camera.GetPhotoLimit(); index++)
         {
-            entryPosition.x = PhotoStageEntryXValue(k);
-            entryPosition.y = 400.0f - (f32)(k % 5) * 80.0f;
-            entryPosition.z = 0.0f;
-            this->capture.entryVms[k] =
+            entryTarget.x = PhotoStageEntryXValue(index);
+            entryTarget.y = 400.0f - (f32)(index % 5) * 80.0f;
+            entryTarget.z = 0.0f;
+            this->capture.entryVms[index] =
                 g_PhotoFrontManager->frontAnm->CreateVmAtScreen(
-                    PHOTO_FRONT_SCRIPT_EMPTY_STAR, &entryPosition);
+                    PHOTO_FRONT_SCRIPT_EMPTY_STAR, &entryTarget);
         }
     }
 
@@ -574,26 +519,27 @@ ChainCallbackResult PhotoStage::Update()
                     right = 511;
                 }
 
-                top = (i32)captureScreenPosition.y -
+                topRow = (i32)captureScreenPosition.y -
                     (this->capture.height - 6) / 2;
-                rawTop = top;
-                bottom = top - 6 + this->capture.height;
+                unclampedTop = topRow;
+                copyBottom = topRow - 6 + this->capture.height;
 
-                if ((f32)top < 16.0f)
+                if ((f32)topRow < 16.0f)
                 {
-                    top = 16;
+                    topRow = 16;
                 }
-                if ((f32)bottom >= 464.0f)
+                if ((f32)copyBottom >= 464.0f)
                 {
-                    bottom = 463;
+                    copyBottom = 463;
                 }
 
                 this->capture.width = right - sourceLeft + 6;
-                this->capture.height = bottom - top + 6;
+                this->capture.height = copyBottom - topRow + 6;
 
-                PhotoStagePublishCaptureRequestArgs(
-                    g_AnmManager, this->capture.slot,
-                    sourceLeft, right, top, bottom);
+                g_AnmManager->RequestTextureCapture(
+                    ANM_RESOURCE_SLOT_PHOTO_OVERLAY,
+                    sourceLeft, topRow, right - sourceLeft, copyBottom - topRow,
+                    3, 3, right - sourceLeft, copyBottom - topRow, this->capture.slot);
 
                 // The capture texture needs a draw even when frameskip is enabled.
                 g_GameWindow.framesSinceRedraw = 99;
@@ -607,58 +553,58 @@ ChainCallbackResult PhotoStage::Update()
                 this->blankCapture = 1;
             }
 
-            captureSurface.surface = NULL;
+            photoTexture.surface = NULL;
             this->anm->textures
                 [this->capture.slot]
-                .texture->GetSurfaceLevel(0, &captureSurface.surface);
-            captureSurface.surface->LockRect(&captureSurface.lockedRect, NULL, 0);
+                .texture->GetSurfaceLevel(0, &photoTexture.surface);
+            photoTexture.surface->LockRect(&photoTexture.lockedRect, NULL, 0);
 
-            for (captureSurface.y = 0; captureSurface.y < this->capture.height; captureSurface.y++)
+            for (photoTexture.y = 0; photoTexture.y < this->capture.height; photoTexture.y++)
             {
-                captureSurface.row = reinterpret_cast<u8 *>(captureSurface.lockedRect.pBits) +
-                    captureSurface.y * captureSurface.lockedRect.Pitch;
+                photoTexture.row = reinterpret_cast<u8 *>(photoTexture.lockedRect.pBits) +
+                    photoTexture.y * photoTexture.lockedRect.Pitch;
                 memset(
-                    captureSurface.row,
+                    photoTexture.row,
                     0,
                     this->capture.width *
                         this->anm->textures[this->capture.slot]
                             .bytesPerPixel);
             }
-            for (captureSurface.y = 0; captureSurface.y < 3; captureSurface.y++)
+            for (photoTexture.y = 0; photoTexture.y < 3; photoTexture.y++)
             {
-                captureSurface.row = reinterpret_cast<u8 *>(captureSurface.lockedRect.pBits) +
-                    captureSurface.y * captureSurface.lockedRect.Pitch;
+                photoTexture.row = reinterpret_cast<u8 *>(photoTexture.lockedRect.pBits) +
+                    photoTexture.y * photoTexture.lockedRect.Pitch;
                 memset(
-                    captureSurface.row,
+                    photoTexture.row,
                     0xff,
                     this->capture.width *
                         this->anm->textures[this->capture.slot]
                             .bytesPerPixel);
             }
-            for (captureSurface.y = this->capture.height - 3;
-                 captureSurface.y < this->capture.height;
-                 captureSurface.y++)
+            for (photoTexture.y = this->capture.height - 3;
+                 photoTexture.y < this->capture.height;
+                 photoTexture.y++)
             {
-                captureSurface.row = reinterpret_cast<u8 *>(captureSurface.lockedRect.pBits) +
-                    captureSurface.y * captureSurface.lockedRect.Pitch;
+                photoTexture.row = reinterpret_cast<u8 *>(photoTexture.lockedRect.pBits) +
+                    photoTexture.y * photoTexture.lockedRect.Pitch;
                 memset(
-                    captureSurface.row,
+                    photoTexture.row,
                     0xff,
                     this->capture.width *
                         this->anm->textures[this->capture.slot]
                             .bytesPerPixel);
             }
-            for (captureSurface.y = 3; captureSurface.y < this->capture.height - 3; captureSurface.y++)
+            for (photoTexture.y = 3; photoTexture.y < this->capture.height - 3; photoTexture.y++)
             {
-                captureSurface.row = reinterpret_cast<u8 *>(captureSurface.lockedRect.pBits) +
-                    captureSurface.y * captureSurface.lockedRect.Pitch;
+                photoTexture.row = reinterpret_cast<u8 *>(photoTexture.lockedRect.pBits) +
+                    photoTexture.y * photoTexture.lockedRect.Pitch;
                 memset(
-                    captureSurface.row, 0xff,
+                    photoTexture.row, 0xff,
                     this->anm->textures[this->capture.slot]
                             .bytesPerPixel *
                         3);
                 memset(
-                    captureSurface.row + (this->capture.width - 3) *
+                    photoTexture.row + (this->capture.width - 3) *
                         this->anm->textures[this->capture.slot]
                             .bytesPerPixel,
                     0xff,
@@ -667,8 +613,8 @@ ChainCallbackResult PhotoStage::Update()
                         3);
             }
 
-            captureSurface.surface->UnlockRect();
-            captureSurface.surface->Release();
+            photoTexture.surface->UnlockRect();
+            photoTexture.surface->Release();
 
             if (ReadStoredPhotoVmId(&this->capturedPhotoVms[this->capture.slot]) != 0)
             {
@@ -680,14 +626,14 @@ ChainCallbackResult PhotoStage::Update()
                     this->capture.slot * PHOTO_ANM_CAPTURE_DISPLAY_SCRIPT_STRIDE,
                     ANM_DRAW_LAYER_BEFORE_LOW_BACKGROUND);
 
-            captureVm = g_AnmManager->GetVm(
+            previewVm = g_AnmManager->GetVm(
                 this->capturedPhotoVms[this->capture.slot]);
-            captureVm->loadedSprite->uvEnd.x =
+            previewVm->loadedSprite->uvEnd.x =
                 (f32)this->capture.width / 256.0f;
-            captureVm->loadedSprite->uvEnd.y =
+            previewVm->loadedSprite->uvEnd.y =
                 (f32)this->capture.height / 256.0f;
-            captureVm->spriteSize.x = (f32)this->capture.width;
-            captureVm->spriteSize.y = (f32)this->capture.height;
+            previewVm->spriteSize.x = (f32)this->capture.width;
+            previewVm->spriteSize.y = (f32)this->capture.height;
             g_AnmManager->SetPosition(
                 this->capturedPhotoVms[this->capture.slot], &captureScreenPosition);
 
@@ -835,8 +781,9 @@ ChainCallbackResult PhotoStage::Update()
             if (this->blankCapture == 0 &&
                 this->capture.slot != PHOTO_STAGE_UNNUMBERED_CAPTURE_SLOT)
             {
-                PhotoStageInterruptCurrentEntryPhase(
-                    this, interruptedEntryIndex);
+                closingEntryIndex = g_PhotoPlayer->camera.GetPhotoIndex() - 1;
+                g_AnmManager->SetInterrupt(
+                    this->capture.entryVms[closingEntryIndex], PHOTO_FRONT_STAR_FADE_OUT);
             }
         }
         else if (this->captureFrame == PHOTO_CAPTURE_FINISH_FRAME)
@@ -844,23 +791,23 @@ ChainCallbackResult PhotoStage::Update()
             if (this->blankCapture == 0 &&
                 this->capture.slot != PHOTO_STAGE_UNNUMBERED_CAPTURE_SLOT)
             {
-                entryIndex = g_PhotoPlayer->camera.GetPhotoIndex() - 1;
+                entryIdx = g_PhotoPlayer->camera.GetPhotoIndex() - 1;
                 g_AnmManager->SetInterrupt(
-                    this->capture.entryVms[entryIndex], PHOTO_FRONT_STAR_FADE_OUT);
+                    this->capture.entryVms[entryIdx], PHOTO_FRONT_STAR_FADE_OUT);
 
-                finishedCaptureVm = g_AnmManager->GetVm(
+                completedVm = g_AnmManager->GetVm(
                     this->capturedPhotoVms[this->capture.slot]);
                 PhotoStageInitializeFinalEntryOffset(
-                    &finishedEntryPosition,
-                    (-finishedCaptureVm->spriteSize.y * 0.4f) / 2.0f);
-                Rotate(&finishedEntryPosition, &finishedEntryPosition, finishedCaptureVm->rotation.z);
-                finishedEntryPosition += finishedCaptureVm->position;
-                this->capture.entryVms[entryIndex] =
+                    &slotPosition,
+                    (-completedVm->spriteSize.y * 0.4f) / 2.0f);
+                Rotate(&slotPosition, &slotPosition, completedVm->rotation.z);
+                slotPosition += completedVm->position;
+                this->capture.entryVms[entryIdx] =
                     g_PhotoFrontManager->frontAnm->CreateVmAtScreen(
-                        PHOTO_FRONT_SCRIPT_CAPTURED_STAR, &finishedEntryPosition);
-                finishedEntryPosition.y -= 6.0f;
+                        PHOTO_FRONT_SCRIPT_CAPTURED_STAR, &slotPosition);
+                slotPosition.y -= 6.0f;
                 g_PhotoFrontManager->frontAnm->CreateVmAtScreen(
-                    PHOTO_FRONT_SCRIPT_CAPTURE_STAR_GLINT, &finishedEntryPosition);
+                    PHOTO_FRONT_SCRIPT_CAPTURE_STAR_GLINT, &slotPosition);
             }
 
             ClearPhotoStageGlobalCapturedPhotoActive(
@@ -889,12 +836,12 @@ ChainCallbackResult PhotoStage::Update()
               g_PhotoPlayer->playerPosition.x >= 0.0f)))
         {
             this->playerPassed = 1;
-            fadeVm1 = this->displayVms;
-            for (fadeIndex1 = 0; fadeIndex1 < 80; fadeIndex1++, fadeVm1++)
+            oldFadeVm = this->displayVms;
+            for (photoFadeIndex = 0; photoFadeIndex < 80; photoFadeIndex++, oldFadeVm++)
             {
-                if (fadeVm1->counterVar1 != PHOTO_SCORE_ROW_ALPHA_TRACKING_OFF)
+                if (oldFadeVm->counterVar1 != PHOTO_SCORE_ROW_ALPHA_TRACKING_OFF)
                 {
-                    PhotoStageSetDisplayAlphaPhase(fadeVm1, 0x20);
+                    PhotoStageSetDisplayAlphaPhase(oldFadeVm, 0x20);
                 }
             }
         }
@@ -907,46 +854,24 @@ ChainCallbackResult PhotoStage::Update()
                  g_PhotoPlayer->playerPosition.x >= 0.0f))))
     {
         this->playerPassed = 0;
-        fadeVm2 = this->displayVms;
-        for (fadeIndex2 = 0; fadeIndex2 < 80; fadeIndex2++, fadeVm2++)
+        fadeOutVm = this->displayVms;
+        for (entryFadeIndex = 0; entryFadeIndex < 80; entryFadeIndex++, fadeOutVm++)
         {
-            if (fadeVm2->counterVar1 != PHOTO_SCORE_ROW_ALPHA_TRACKING_OFF)
+            if (fadeOutVm->counterVar1 != PHOTO_SCORE_ROW_ALPHA_TRACKING_OFF)
             {
-                PhotoStageSetDisplayAlphaPhase(fadeVm2, 0xff);
+                PhotoStageSetDisplayAlphaPhase(fadeOutVm, 0xff);
             }
         }
     }
 
-    for (executeVmIndex = 0; executeVmIndex < 80; executeVmIndex++)
+    for (executeIndex = 0; executeIndex < 80; executeIndex++)
     {
-        AnmManager::ExecuteScript(&this->displayVms[executeVmIndex]);
+        AnmManager::ExecuteScript(&this->displayVms[executeIndex]);
     }
 
     return CHAIN_CALLBACK_RESULT_CONTINUE;
 }
 
-#undef i
-#undef j
-#undef k
-#undef rawTop
-#undef rawLeft
-#undef top
-#undef captureVm
-#undef bottom
-#undef captureScreenPosition
-#undef right
-#undef sourceLeft
-#undef captureSurface
-#undef interruptedEntryIndex
-#undef finishedCaptureVm
-#undef entryIndex
-#undef finishedEntryPosition
-#undef fadeVm1
-#undef fadeIndex1
-#undef fadeVm2
-#undef fadeIndex2
-#undef executeVmIndex
-#undef entryPosition
 
 ChainCallbackResult __fastcall PhotoStage::OnUpdate(void *argument)
 {

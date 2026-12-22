@@ -58,6 +58,8 @@ struct ResultScreen
     static ResultScreen *Create();
     void Destroy();
     i32 UpdateCursor(i32 firstVm);
+    void InitializeMenuVm(i32 index); // Menu slots use the same script number.
+    void FadeOutMenu();
     void PrepareBestShot();
     ZunResult LoadReplays();
     ChainCallbackResult Update();

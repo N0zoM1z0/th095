@@ -118,12 +118,6 @@ static __forceinline void FrontEndFreePoppedValue(void *block)
     free(block);
 }
 
-static __forceinline void FrontEndDrainQueueValue(ScenePreviewDataQueue *queue)
-{
-    u32 compilerStorage;
-    FrontEndFreePoppedValue(reinterpret_cast<void *>(queue->Pop()));
-}
-
 static __forceinline void FrontEndCreateSceneVm(
     FrontEndController *controller,
     i32 scriptIndex)
@@ -606,11 +600,11 @@ ChainCallbackResult FrontEndController::UpdateMainMenu()
             }
             while (this->groupPreviewDataQueue.Size() != 0)
             {
-                FrontEndDrainQueueValue(&this->groupPreviewDataQueue);
+                FrontEndFreePoppedValue(reinterpret_cast<void *>(this->groupPreviewDataQueue.Pop()));
             }
             while (this->scenePreviewDataQueue.Size() != 0)
             {
-                FrontEndDrainQueueValue(&this->scenePreviewDataQueue);
+                FrontEndFreePoppedValue(reinterpret_cast<void *>(this->scenePreviewDataQueue.Pop()));
             }
             WriteSceneQueueWord32(this->groupPreviewSizeQueue.words[SCENE_QUEUE_COUNT_WORD].value, 0);
             WriteSceneQueueWord32(this->scenePreviewSizeQueue.words[SCENE_QUEUE_COUNT_WORD].value, 0);

@@ -96,7 +96,6 @@ static inline i32 PhotoRectangleContains(
 
 static inline f32 PhotoRatio(volatile f32 denominator, volatile f32 numerator)
 {
-    f32 unused;
     return numerator / denominator;
 }
 
@@ -672,75 +671,72 @@ score_flag_done:
 
 i32 PhotoCameraState::CountPhotoTargets(f32 *closestDistance, f32 *bossRate)
 {
-    struct PhotoTargetLocals
-    {
-        u32 enemyIndex;
-        f32 nearestTarget;
-        i32 targetCount;
-        volatile f32 currentValue;
-        f32 highestBossRate;
-    } locals;
+    u32 enemyIndex;
+    f32 nearestDistance;
+    i32 count;
+    volatile f32 value;
+    f32 highestRate;
 
-    locals.targetCount = 0;
-    locals.nearestTarget = 998001.0f;
-    locals.highestBossRate = 0.0f;
-    for (locals.enemyIndex = 0; locals.enemyIndex < 8;
-         locals.enemyIndex++)
+    count = 0;
+    nearestDistance = 998001.0f;
+    highestRate = 0.0f;
+    for (enemyIndex = 0; enemyIndex < 8;
+         enemyIndex++)
     {
-        if (g_PhotoEnemyManager->photoTargets[locals.enemyIndex] == NULL)
+        if (g_PhotoEnemyManager->photoTargets[enemyIndex] == NULL)
         {
             continue;
         }
-        if (g_PhotoEnemyManager->photoTargets[locals.enemyIndex]
+        if (g_PhotoEnemyManager->photoTargets[enemyIndex]
                     ->control.hiddenFromDrawGroups != 0 ||
-            g_PhotoEnemyManager->photoTargets[locals.enemyIndex]
+            g_PhotoEnemyManager->photoTargets[enemyIndex]
                     ->control.excludedFromPhotoTargetChecks != 0 ||
-            g_PhotoEnemyManager->photoTargets[locals.enemyIndex]
+            g_PhotoEnemyManager->photoTargets[enemyIndex]
                     ->secondaryControl.showPhotoMarker != 0)
         {
             continue;
         }
 
         if (!PhotoEnemyIsOffscreen(
-                &g_PhotoEnemyManager->photoTargets[locals.enemyIndex]->position))
+                &g_PhotoEnemyManager->photoTargets[enemyIndex]->position))
         {
             if (PhotoRectangleContains(
-                    &g_PhotoEnemyManager->photoTargets[locals.enemyIndex]->position,
+                    &g_PhotoEnemyManager->photoTargets[enemyIndex]->position,
                     8.0f, 8.0f, &this->viewfinderPosition,
                     this->viewfinderSize.x, this->viewfinderSize.y))
             {
-                locals.currentValue = PhotoDistance2D(
-                    &g_PhotoEnemyManager->photoTargets[locals.enemyIndex]->position,
+                value = PhotoDistance2D(
+                    &g_PhotoEnemyManager->photoTargets[enemyIndex]->position,
                     &this->viewfinderPosition);
-                if (locals.currentValue < locals.nearestTarget)
+                if (value < nearestDistance)
                 {
-                    locals.nearestTarget = locals.currentValue;
+                    nearestDistance = value;
                 }
-                if (g_PhotoEnemyManager->photoTargets[locals.enemyIndex]
+                if (g_PhotoEnemyManager->photoTargets[enemyIndex]
                             ->HasActivePhotoPulse() &&
-                    (locals.currentValue = PhotoRatio(
-                         g_PhotoEnemyManager->photoTargets[locals.enemyIndex]
+                    (value = PhotoRatio(
+                         g_PhotoEnemyManager->photoTargets[enemyIndex]
                              ->photoPulseDurationTimer.subFrame,
-                         g_PhotoEnemyManager->photoTargets[locals.enemyIndex]
+                         g_PhotoEnemyManager->photoTargets[enemyIndex]
                              ->photoPulseTimer.subFrame),
-                     locals.currentValue > locals.highestBossRate))
+                     value > highestRate))
                 {
-                    locals.highestBossRate = locals.currentValue;
+                    highestRate = value;
                 }
-                locals.targetCount++;
+                count++;
             }
         }
     }
 
     if (closestDistance != NULL)
     {
-        *closestDistance = locals.nearestTarget;
+        *closestDistance = nearestDistance;
     }
     if (bossRate != NULL)
     {
-        *bossRate = locals.highestBossRate;
+        *bossRate = highestRate;
     }
-    return locals.targetCount;
+    return count;
 }
 
 void PhotoCameraState::UpdateCharge()
@@ -891,7 +887,7 @@ void PhotoCameraState::Draw()
     }
 }
 
-f32 __fastcall PhotoDistance2D(const Float3 *left, const Float3 *right)
+inline f32 __fastcall PhotoDistance2D(const Float3 *left, const Float3 *right)
 {
     return sqrtf(
         (left->x - right->x) * (left->x - right->x) +
@@ -901,12 +897,6 @@ f32 __fastcall PhotoDistance2D(const Float3 *left, const Float3 *right)
 static inline i32 PhotoTimerAdvancedTo(ZunTimer *timer, i32 frame)
 {
     return timer->current != timer->previous && timer->current == frame;
-}
-
-static __forceinline Float3 PhotoCameraTrackingDifference(const Float3 &left, const Float3 &right)
-{
-    u8 compilerStorage[8];
-    return left - right;
 }
 
 static __forceinline void NormalizeAndScalePhotoOffset(
@@ -927,7 +917,6 @@ static __forceinline void PhotoCameraSetPhotoBlendColor(u32 color)
 
 static __forceinline void PhotoCameraModeTimerResetPhase(ZunTimer *timer)
 {
-    u8 compilerStorage[0x2c];
     timer->current = 0;
     timer->subFrame = 0.0f;
     timer->previous = -999999;
@@ -1014,9 +1003,9 @@ void __fastcall UpdatePhotoCamera(PhotoCameraState *camera)
                     PHOTO_PLAYER_CAMERA_TRACKING_FREE)
                 {
                     // Reuse the goal slot for the relative direction until the origin is added.
-                    camera->trackingGoal = PhotoCameraTrackingDifference(
-                        g_PhotoEnemyManager->photoTargets[0]->position,
-                        g_PhotoPlayer->playerPosition);
+                    camera->trackingGoal =
+                        g_PhotoEnemyManager->photoTargets[0]->position -
+                        g_PhotoPlayer->playerPosition;
                     NormalizeAndScalePhotoOffset(
                         camera->trackingGoal,
                         &camera->trackingGoal,

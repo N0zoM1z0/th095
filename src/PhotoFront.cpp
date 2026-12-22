@@ -71,14 +71,6 @@ PhotoFrontManager::~PhotoFrontManager()
     g_PhotoFrontManager = NULL;
 }
 
-static __forceinline void PhotoFrontInitializeFirstVmPhase(PhotoFrontManager *front)
-{
-    u8 compilerStorage[0x108];
-    front->frontAnm->InitializeVm(
-        &front->timerVms[PHOTO_FRONT_TIMER_HUNDREDS],
-        PHOTO_FRONT_SCRIPT_TIMER_HUNDREDS);
-}
-
 i32 PhotoFrontManager::Initialize()
 {
     AnmVmIdStorage vmIds[4];
@@ -121,7 +113,9 @@ i32 PhotoFrontManager::Initialize()
         this->frontAnm->CreateVm(PHOTO_FRONT_SCRIPT_DEMO_PLAY, ANM_DRAW_LAYER_FIRST_FULL_WINDOW);
     }
 
-    PhotoFrontInitializeFirstVmPhase(this);
+    this->frontAnm->InitializeVm(
+        &this->timerVms[PHOTO_FRONT_TIMER_HUNDREDS],
+        PHOTO_FRONT_SCRIPT_TIMER_HUNDREDS);
     this->frontAnm->InitializeVm(
         &this->timerVms[PHOTO_FRONT_TIMER_TENS],
         PHOTO_FRONT_SCRIPT_TIMER_TENS);

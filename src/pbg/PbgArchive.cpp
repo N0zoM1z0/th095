@@ -146,14 +146,6 @@ PbgArchive::~PbgArchive()
 }
 
 // ReadDecompressEntry extends TH08's source shape with TH095's filename
-// checksum-selected decrypt profile. The local aliases below use identifier
-// buckets already proven by exact VC7.1 units; every backing local is live.
-#define pbgReadEntry restartCommandProcessingLocal05
-#define pbgReadDecompressedSize averagedPanLocal12
-#define pbgReadDecompressedData iLocal11
-#define pbgReadCompressedData commandCursorLocal02
-#define pbgReadCompressedSize soundIndexLocal01
-#define pbgReadProfileIndex profileIndexLocal08
 
 // FUNCTION: TH095 0x004550F0.
 LPBYTE PbgArchive::ReadDecompressEntry(LPCSTR filename, LPBYTE outBuffer)
@@ -163,21 +155,21 @@ LPBYTE PbgArchive::ReadDecompressEntry(LPCSTR filename, LPBYTE outBuffer)
     if (m_FileAbstraction == NULL)
         return NULL;
 
-    PbgArchiveEntry *pbgReadEntry = FindEntry(filename);
-    if (pbgReadEntry == NULL)
+    PbgArchiveEntry *archiveEntry = FindEntry(filename);
+    if (archiveEntry == NULL)
         goto entry_read_error;
 
     // The shared error path may be entered before these scalars are assigned.
-    i32 pbgReadCompressedSize;
+    i32 packedSize;
     u32 pbgReadDecompressedSize;
-    pbgReadCompressedSize =
-        pbgReadEntry[1].dataOffset - pbgReadEntry->dataOffset;
-    pbgReadDecompressedSize = pbgReadEntry->decompressedSize;
+    packedSize =
+        archiveEntry[1].dataOffset - archiveEntry->dataOffset;
+    pbgReadDecompressedSize = archiveEntry->decompressedSize;
 
-    if (pbgReadCompressedSize != (i32)pbgReadDecompressedSize ||
+    if (packedSize != (i32)pbgReadDecompressedSize ||
         outBuffer == NULL)
     {
-        pbgReadCompressedData = (LPBYTE)malloc(pbgReadCompressedSize);
+        pbgReadCompressedData = (LPBYTE)malloc(packedSize);
         if (pbgReadCompressedData == NULL)
             goto entry_read_error;
     }
@@ -186,35 +178,35 @@ LPBYTE PbgArchive::ReadDecompressEntry(LPCSTR filename, LPBYTE outBuffer)
         pbgReadCompressedData = outBuffer;
     }
 
-    if (!m_FileAbstraction->Seek(pbgReadEntry->dataOffset,
+    if (!m_FileAbstraction->Seek(archiveEntry->dataOffset,
                                  g_PbgFileSeekModes[0]))
         goto entry_read_error;
     if (m_FileAbstraction->Read(pbgReadCompressedData,
-                                pbgReadCompressedSize) == 0)
+                                packedSize) == 0)
         goto entry_read_error;
 
     u8 pbgReadProfileIndex;
     pbgReadProfileIndex =
-        CalculateByteChecksum((u8 *)pbgReadEntry->filename,
-                              (i32)strlen(pbgReadEntry->filename)) % THA1_ENTRY_PROFILE_COUNT;
+        CalculateByteChecksum((u8 *)archiveEntry->filename,
+                              (i32)strlen(archiveEntry->filename)) % THA1_ENTRY_PROFILE_COUNT;
     FileSystem::Decrypt(
-        pbgReadCompressedData, pbgReadCompressedSize,
+        pbgReadCompressedData, packedSize,
         g_PbgDecryptProfiles[pbgReadProfileIndex].xorValue,
         g_PbgDecryptProfiles[pbgReadProfileIndex].xorValueIncrement,
         g_PbgDecryptProfiles[pbgReadProfileIndex].chunkSize,
         g_PbgDecryptProfiles[pbgReadProfileIndex].maxBytes);
 
-    LPBYTE pbgReadDecompressedData;
-    if (pbgReadCompressedSize != (i32)pbgReadDecompressedSize)
-        pbgReadDecompressedData = DecompressData(
-            pbgReadCompressedData, pbgReadCompressedSize, outBuffer,
+    LPBYTE decompressedData;
+    if (packedSize != (i32)pbgReadDecompressedSize)
+        decompressedData = DecompressData(
+            pbgReadCompressedData, packedSize, outBuffer,
             pbgReadDecompressedSize);
     else
-        pbgReadDecompressedData = pbgReadCompressedData;
+        decompressedData = pbgReadCompressedData;
 
     if (pbgReadCompressedData != outBuffer && pbgReadCompressedData != NULL)
         free(pbgReadCompressedData);
-    return pbgReadDecompressedData;
+    return decompressedData;
 
 entry_read_error:
     utils::DebugPrint("info : %s error\r\n", m_Filename);
@@ -223,12 +215,6 @@ entry_read_error:
     return NULL;
 }
 
-#undef pbgReadEntry
-#undef pbgReadDecompressedSize
-#undef pbgReadDecompressedData
-#undef pbgReadCompressedData
-#undef pbgReadCompressedSize
-#undef pbgReadProfileIndex
 
 // TH08 calls SeekPastString here. Keeping its filename-size scalar inside a
 // bounded inline helper moves the real scalar into the target late allocation

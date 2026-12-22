@@ -90,72 +90,63 @@ bool TextRenderBuffer::AllocateBufferWithFallback(
 typedef char TextBitmapInfoSizeIs6C[
     (sizeof(BITMAPV4HEADER) == 0x6c) ? 1 : -1];
 
-// VC7.1 places the DC state at EBP-0x0C..-0x04 with this local spelling.
-// A direct dcState name shifts the other homes and emits 466 instead of 490 bytes.
-#define dcState averagedPanLocal12
 bool TextRenderBuffer::TryAllocateBuffer(i32 width, i32 height,
                                          D3DFORMAT format)
 {
-    struct TextRenderShallowLocals
-    {
-        HGDIOBJ originalBitmapObj;
-        HDC deviceContext;
-        i32 imageWidthInBytes;
-    } dcState;
-    struct TextRenderDeepLocals
-    {
-        u8 *bitmapData;
-        HBITMAP bitmapObj;
-        TextRenderFormatInfo *formatInfo;
-    } deep;
+    // The names and declaration order fix the VC7.1 stack layout.
+    u8 *imageData;
+    HBITMAP bitmapObj;
+    TextRenderFormatInfo *formatInfo;
     BITMAPV4HEADER bitmapInfo;
+    HGDIOBJ previousObject;
+    HDC compatibleDc;
+    i32 pitch;
 
     this->ReleaseBuffer();
     memset(&bitmapInfo, 0, sizeof(bitmapInfo));
-    deep.formatInfo = this->GetFormatInfo(format);
-    if (deep.formatInfo == NULL)
+    formatInfo = this->GetFormatInfo(format);
+    if (formatInfo == NULL)
     {
         return false;
     }
-    dcState.imageWidthInBytes =
-        ((((width * deep.formatInfo->bitCount) / 8) + 3) / 4) * 4;
+    pitch =
+        ((((width * formatInfo->bitCount) / 8) + 3) / 4) * 4;
     bitmapInfo.bV4Size = sizeof(bitmapInfo);
     bitmapInfo.bV4Width = width;
     bitmapInfo.bV4Height = -(height + 1);
     bitmapInfo.bV4Planes = 1;
-    bitmapInfo.bV4BitCount = deep.formatInfo->bitCount;
-    bitmapInfo.bV4SizeImage = height * dcState.imageWidthInBytes;
+    bitmapInfo.bV4BitCount = formatInfo->bitCount;
+    bitmapInfo.bV4SizeImage = height * pitch;
     if (format != D3DFMT_X1R5G5B5 && format != D3DFMT_X8R8G8B8)
     {
         bitmapInfo.bV4V4Compression = BI_BITFIELDS;
-        bitmapInfo.bV4RedMask = deep.formatInfo->redMask;
-        bitmapInfo.bV4GreenMask = deep.formatInfo->greenMask;
-        bitmapInfo.bV4BlueMask = deep.formatInfo->blueMask;
-        bitmapInfo.bV4AlphaMask = deep.formatInfo->alphaMask;
+        bitmapInfo.bV4RedMask = formatInfo->redMask;
+        bitmapInfo.bV4GreenMask = formatInfo->greenMask;
+        bitmapInfo.bV4BlueMask = formatInfo->blueMask;
+        bitmapInfo.bV4AlphaMask = formatInfo->alphaMask;
     }
-    deep.bitmapObj = CreateDIBSection(
+    bitmapObj = CreateDIBSection(
         NULL, reinterpret_cast<BITMAPINFO *>(&bitmapInfo), DIB_RGB_COLORS,
-        reinterpret_cast<void **>(&deep.bitmapData), NULL, 0);
-    if (deep.bitmapObj == NULL)
+        reinterpret_cast<void **>(&imageData), NULL, 0);
+    if (bitmapObj == NULL)
     {
         return false;
     }
-    memset(deep.bitmapData, 0, bitmapInfo.bV4SizeImage);
-    dcState.deviceContext = CreateCompatibleDC(NULL);
-    dcState.originalBitmapObj =
-        SelectObject(dcState.deviceContext, deep.bitmapObj);
-    this->hdc = dcState.deviceContext;
-    this->ownedBitmap = deep.bitmapObj;
-    this->bitmapBits = deep.bitmapData;
+    memset(imageData, 0, bitmapInfo.bV4SizeImage);
+    compatibleDc = CreateCompatibleDC(NULL);
+    previousObject =
+        SelectObject(compatibleDc, bitmapObj);
+    this->hdc = compatibleDc;
+    this->ownedBitmap = bitmapObj;
+    this->bitmapBits = imageData;
     this->imageSizeInBytes = bitmapInfo.bV4SizeImage;
-    this->previousSelectedBitmap = dcState.originalBitmapObj;
+    this->previousSelectedBitmap = previousObject;
     this->width = width;
     this->height = height;
     this->format = format;
-    this->imageWidthInBytes = dcState.imageWidthInBytes;
+    this->imageWidthInBytes = pitch;
     return true;
 }
-#undef dcState
 
 TextRenderFormatInfo *TextRenderBuffer::GetFormatInfo(D3DFORMAT format)
 {
@@ -311,34 +302,26 @@ typedef char TextAlphaCaseLocalsSizeIs38[
 // EBP-0x48..EBP-0x14. The remaining scalar locals follow VC7.1 identifier-hash
 // chains. These backing identifiers reproduce the target's real local order;
 // no padding or inactive scratch storage is involved.
-#define bleedImageWidth textImageWidthLocal06
-#define bleedRegionBytes bufferRegion
-#define bleedBuffer restartCommandProcessingLocal05
-#define bleedUnusedFlag averagedPanLocal12
-#define bleedArgb8888UpperPitch regionByteCount
-#define bleedArgb8888LowerPitch argb4444LowerPitch
-#define bleedArgb4444UpperPitch textArgb4444UpperLocal005
-#define bleedArgb4444LowerPitch argb8888LowerPitch
 bool TextRenderBuffer::ApplyAlphaBleed(i32 rowCount)
 {
-    i32 bleedImageWidth;
-    i32 bleedRegionBytes;
-    u8 *bleedBuffer;
+    i32 textWidth;
+    i32 bufferBytes;
+    u8 *regionCopy;
     TextRenderBuffer *self;
     bool bleedUnusedFlag;
-    i32 bleedArgb8888UpperPitch;
-    i32 bleedArgb8888LowerPitch;
-    i32 bleedArgb4444UpperPitch;
-    i32 bleedArgb4444LowerPitch;
+    i32 argb4444UpperPitch;
+    i32 lowerPitch;
+    i32 argb8888PitchAbove;
+    i32 argb4444LowerPitch;
     TextAlphaCaseLocals cases;
 
-    bleedImageWidth = this->imageWidthInBytes;
-    bleedRegionBytes = bleedImageWidth * rowCount;
-    bleedBuffer = this->bitmapBits;
+    textWidth = this->imageWidthInBytes;
+    bufferBytes = textWidth * rowCount;
+    regionCopy = this->bitmapBits;
     self = this;
     bleedUnusedFlag = false;
-    (void)bleedRegionBytes;
-    (void)bleedBuffer;
+    (void)bufferBytes;
+    (void)regionCopy;
     (void)self;
     (void)bleedUnusedFlag;
 
@@ -377,23 +360,23 @@ bool TextRenderBuffer::ApplyAlphaBleed(i32 rowCount)
                     }
                     if (cases.argb8888.y > 0)
                     {
-                        bleedArgb8888UpperPitch = this->imageWidthInBytes;
+                        argb8888PitchAbove = this->imageWidthInBytes;
                         AccumulateArgb8888Neighbor(
                             cases.argb8888.sums,
                             reinterpret_cast<u8 *>(
                                 cases.argb8888.pixel +
-                                (-bleedArgb8888UpperPitch) / 4),
+                                (-argb8888PitchAbove) / 4),
                             &cases.argb8888.neighborCount);
                     }
                     if (cases.argb8888.y <
                         static_cast<u32>(this->height - 1))
                     {
-                        bleedArgb8888LowerPitch = this->imageWidthInBytes;
+                        lowerPitch = this->imageWidthInBytes;
                         AccumulateArgb8888Neighbor(
                             cases.argb8888.sums,
                             reinterpret_cast<u8 *>(
                                 cases.argb8888.pixel +
-                                bleedArgb8888LowerPitch / 4),
+                                lowerPitch / 4),
                             &cases.argb8888.neighborCount);
                     }
                     if (cases.argb8888.neighborCount > 1)
@@ -449,21 +432,21 @@ bool TextRenderBuffer::ApplyAlphaBleed(i32 rowCount)
                     }
                     if (cases.argb4444.y > 0)
                     {
-                        bleedArgb4444UpperPitch = this->imageWidthInBytes;
+                        argb4444UpperPitch = this->imageWidthInBytes;
                         AccumulateArgb4444Neighbor(
                             cases.argb4444.sums,
                             cases.argb4444.pixel +
-                                (-bleedArgb4444UpperPitch) / 2,
+                                (-argb4444UpperPitch) / 2,
                             &cases.argb4444.neighborCount);
                     }
                     if (cases.argb4444.y <
                         static_cast<u32>(this->height - 1))
                     {
-                        bleedArgb4444LowerPitch = this->imageWidthInBytes;
+                        argb4444LowerPitch = this->imageWidthInBytes;
                         AccumulateArgb4444Neighbor(
                             cases.argb4444.sums,
                             cases.argb4444.pixel +
-                                bleedArgb4444LowerPitch / 2,
+                                argb4444LowerPitch / 2,
                             &cases.argb4444.neighborCount);
                     }
                     if (cases.argb4444.neighborCount > 1)
@@ -489,14 +472,6 @@ bool TextRenderBuffer::ApplyAlphaBleed(i32 rowCount)
     }
     return true;
 }
-#undef bleedImageWidth
-#undef bleedRegionBytes
-#undef bleedBuffer
-#undef bleedUnusedFlag
-#undef bleedArgb8888UpperPitch
-#undef bleedArgb8888LowerPitch
-#undef bleedArgb4444UpperPitch
-#undef bleedArgb4444LowerPitch
 
 struct TextBoldUploadLocals
 {

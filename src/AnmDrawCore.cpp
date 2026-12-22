@@ -37,32 +37,6 @@ struct AnmRotatedSpriteLayout
 // Fully live camera-facing locals in target memory order. Grouping the values
 // that remain adjacent in the recovered source lifetime keeps stock VC7.1 from
 // hashing each scalar/array into an unrelated home.
-struct AnmCameraFacingDeepLocals
-{
-    f32 vertexX[4];
-    f32 vertexY[4];
-    Float3 origin;
-    f32 cosine;
-    Float3 delta;
-    Float3 projectedPosition;
-    Float3 projectedReference;
-    f32 rotation;
-};
-
-struct AnmCameraFacingShallowLocals
-{
-    f32 sine;
-    f32 xOffset;
-    f32 yOffset;
-    f32 spriteHalfHeight;
-    f32 spriteHalfWidth;
-};
-
-typedef char AnmCameraFacingDeepLocalsSizeIs58[
-    (sizeof(AnmCameraFacingDeepLocals) == 0x58) ? 1 : -1];
-typedef char AnmCameraFacingShallowLocalsSizeIs14[
-    (sizeof(AnmCameraFacingShallowLocals) == 0x14) ? 1 : -1];
-
 struct AnmPhotoBlendDrawLocals
 {
     Float3 cameraDelta;
@@ -188,23 +162,14 @@ void AnmManager::SetRenderStateForVm(AnmVm *vm)
     this->renderStateChangesThisFrame++;
 }
 
-// TH08 records the original shallow-to-deep order as triangleY1, triangleY2,
-// triangleX2, triangleX1, color. Stock VC7.1 ignores patched var_order, so map
-// those five genuine locals to already calibrated identifier buckets. This
-// changes only their compiler-selected homes; it adds no padding or dead state.
-#define triangleY1 restartCommandProcessingLocal05
-#define triangleY2 averagedPanLocal12
-#define triangleX2 iLocal11
-#define triangleX1 commandCursorLocal02
-#pragma var_order(triangleY1, triangleY2, triangleX2, triangleX1, color)
 // FUNCTION: TH095 0x0043ECD0.
 ZunResult AnmManager::DrawInner(AnmVm *vm, i32 flags)
 {
-    ZunColor soundIndexLocal01;
-    f32 triangleX1;
-    f32 triangleX2;
-    f32 triangleY1;
-    f32 triangleY2;
+    ZunColor diffuse;
+    f32 right;
+    f32 left;
+    f32 bottom;
+    f32 topY;
 
     g_AnmTexturedVertices[0].position.x += this->screenShakeOffset.x;
     g_AnmTexturedVertices[0].position.y += this->screenShakeOffset.y;
@@ -261,22 +226,22 @@ ZunResult AnmManager::DrawInner(AnmVm *vm, i32 flags)
             fstp dword ptr g_AnmTexturedVertices[2 * AnmQuadVertexStride + AnmQuadPositionX]
         }
 #else
-        triangleX1 = RoundAnmCoordinateToNearestEven(
+        right = RoundAnmCoordinateToNearestEven(
                          g_AnmTexturedVertices[0].position.x) - g_AnmHalfPixel;
-        triangleX2 = RoundAnmCoordinateToNearestEven(
+        left = RoundAnmCoordinateToNearestEven(
                          g_AnmTexturedVertices[1].position.x) - g_AnmHalfPixel;
-        triangleY1 = RoundAnmCoordinateToNearestEven(
+        bottom = RoundAnmCoordinateToNearestEven(
                          g_AnmTexturedVertices[0].position.y) - g_AnmHalfPixel;
-        triangleY2 = RoundAnmCoordinateToNearestEven(
+        topY = RoundAnmCoordinateToNearestEven(
                          g_AnmTexturedVertices[2].position.y) - g_AnmHalfPixel;
         g_AnmTexturedVertices[2].position.y =
-            g_AnmTexturedVertices[3].position.y = triangleY2;
+            g_AnmTexturedVertices[3].position.y = topY;
         g_AnmTexturedVertices[0].position.y =
-            g_AnmTexturedVertices[1].position.y = triangleY1;
+            g_AnmTexturedVertices[1].position.y = bottom;
         g_AnmTexturedVertices[1].position.x =
-            g_AnmTexturedVertices[3].position.x = triangleX2;
+            g_AnmTexturedVertices[3].position.x = left;
         g_AnmTexturedVertices[0].position.x =
-            g_AnmTexturedVertices[2].position.x = triangleX1;
+            g_AnmTexturedVertices[2].position.x = right;
 #endif
     }
 
@@ -289,51 +254,51 @@ ZunResult AnmManager::DrawInner(AnmVm *vm, i32 flags)
     g_AnmTexturedVertices[2].uv.y = g_AnmTexturedVertices[3].uv.y =
         vm->loadedSprite->uvEnd.y + vm->uvScrollPos.y;
 
-    triangleX1 = g_AnmTexturedVertices[0].position.x > g_AnmTexturedVertices[1].position.x
+    right = g_AnmTexturedVertices[0].position.x > g_AnmTexturedVertices[1].position.x
                      ? g_AnmTexturedVertices[0].position.x
                      : g_AnmTexturedVertices[1].position.x;
-    triangleX1 = g_AnmTexturedVertices[2].position.x > triangleX1
+    right = g_AnmTexturedVertices[2].position.x > right
                      ? g_AnmTexturedVertices[2].position.x
-                     : triangleX1;
-    triangleX1 = g_AnmTexturedVertices[3].position.x > triangleX1
+                     : right;
+    right = g_AnmTexturedVertices[3].position.x > right
                      ? g_AnmTexturedVertices[3].position.x
-                     : triangleX1;
+                     : right;
 
-    triangleY1 = g_AnmTexturedVertices[0].position.y > g_AnmTexturedVertices[1].position.y
+    bottom = g_AnmTexturedVertices[0].position.y > g_AnmTexturedVertices[1].position.y
                      ? g_AnmTexturedVertices[0].position.y
                      : g_AnmTexturedVertices[1].position.y;
-    triangleY1 = g_AnmTexturedVertices[2].position.y > triangleY1
+    bottom = g_AnmTexturedVertices[2].position.y > bottom
                      ? g_AnmTexturedVertices[2].position.y
-                     : triangleY1;
-    triangleY1 = g_AnmTexturedVertices[3].position.y > triangleY1
+                     : bottom;
+    bottom = g_AnmTexturedVertices[3].position.y > bottom
                      ? g_AnmTexturedVertices[3].position.y
-                     : triangleY1;
+                     : bottom;
 
-    triangleX2 = g_AnmTexturedVertices[0].position.x < g_AnmTexturedVertices[1].position.x
+    left = g_AnmTexturedVertices[0].position.x < g_AnmTexturedVertices[1].position.x
                      ? g_AnmTexturedVertices[0].position.x
                      : g_AnmTexturedVertices[1].position.x;
-    triangleX2 = g_AnmTexturedVertices[2].position.x < triangleX2
+    left = g_AnmTexturedVertices[2].position.x < left
                      ? g_AnmTexturedVertices[2].position.x
-                     : triangleX2;
-    triangleX2 = g_AnmTexturedVertices[3].position.x < triangleX2
+                     : left;
+    left = g_AnmTexturedVertices[3].position.x < left
                      ? g_AnmTexturedVertices[3].position.x
-                     : triangleX2;
+                     : left;
 
-    triangleY2 = g_AnmTexturedVertices[0].position.y < g_AnmTexturedVertices[1].position.y
+    topY = g_AnmTexturedVertices[0].position.y < g_AnmTexturedVertices[1].position.y
                      ? g_AnmTexturedVertices[0].position.y
                      : g_AnmTexturedVertices[1].position.y;
-    triangleY2 = g_AnmTexturedVertices[2].position.y < triangleY2
+    topY = g_AnmTexturedVertices[2].position.y < topY
                      ? g_AnmTexturedVertices[2].position.y
-                     : triangleY2;
-    triangleY2 = g_AnmTexturedVertices[3].position.y < triangleY2
+                     : topY;
+    topY = g_AnmTexturedVertices[3].position.y < topY
                      ? g_AnmTexturedVertices[3].position.y
-                     : triangleY2;
+                     : topY;
 
-    if (triangleX1 < g_Supervisor.currentViewportConfiguration->viewport.X ||
-        triangleY1 < g_Supervisor.currentViewportConfiguration->viewport.Y ||
-        triangleX2 > g_Supervisor.currentViewportConfiguration->viewport.X +
+    if (right < g_Supervisor.currentViewportConfiguration->viewport.X ||
+        bottom < g_Supervisor.currentViewportConfiguration->viewport.Y ||
+        left > g_Supervisor.currentViewportConfiguration->viewport.X +
                          g_Supervisor.currentViewportConfiguration->viewport.Width ||
-        triangleY2 > g_Supervisor.currentViewportConfiguration->viewport.Y +
+        topY > g_Supervisor.currentViewportConfiguration->viewport.Y +
                          g_Supervisor.currentViewportConfiguration->viewport.Height)
         return ZUN_SUCCESS;
 
@@ -352,34 +317,30 @@ ZunResult AnmManager::DrawInner(AnmVm *vm, i32 flags)
 
     if ((flags & ANM_DRAW_INNER_PRESERVE_VERTEX_DIFFUSE) == 0)
     {
-        soundIndexLocal01.color =
+        diffuse.color =
             vm->useSecondaryColor ? vm->color2.color : vm->color1.color;
         if (this->useMixColor)
         {
-            soundIndexLocal01.r =
-                MixAnmColor(soundIndexLocal01.r, this->color.r);
-            soundIndexLocal01.g =
-                MixAnmColor(soundIndexLocal01.g, this->color.g);
-            soundIndexLocal01.b =
-                MixAnmColor(soundIndexLocal01.b, this->color.b);
-            soundIndexLocal01.a =
-                MixAnmColor(soundIndexLocal01.a, this->color.a);
+            diffuse.r =
+                MixAnmColor(diffuse.r, this->color.r);
+            diffuse.g =
+                MixAnmColor(diffuse.g, this->color.g);
+            diffuse.b =
+                MixAnmColor(diffuse.b, this->color.b);
+            diffuse.a =
+                MixAnmColor(diffuse.a, this->color.a);
         }
 
-        g_AnmTexturedVertices[0].diffuse.color = soundIndexLocal01.color;
-        g_AnmTexturedVertices[1].diffuse.color = soundIndexLocal01.color;
-        g_AnmTexturedVertices[2].diffuse.color = soundIndexLocal01.color;
-        g_AnmTexturedVertices[3].diffuse.color = soundIndexLocal01.color;
+        g_AnmTexturedVertices[0].diffuse.color = diffuse.color;
+        g_AnmTexturedVertices[1].diffuse.color = diffuse.color;
+        g_AnmTexturedVertices[2].diffuse.color = diffuse.color;
+        g_AnmTexturedVertices[3].diffuse.color = diffuse.color;
     }
 
     this->SetRenderStateForVm(vm);
     this->AddSpriteToDrawBuffer(g_AnmTexturedVertices);
     return ZUN_SUCCESS;
 }
-#undef triangleY1
-#undef triangleY2
-#undef triangleX2
-#undef triangleX1
 
 // FUNCTION: TH095 0x0043F4A0.
 ZunResult AnmManager::DrawNoRotation(AnmVm *vm)
@@ -589,29 +550,25 @@ ZunResult AnmManager::Draw2D(AnmVm *vm)
     return this->DrawInner(vm, ANM_DRAW_INNER_DEFAULT);
 }
 
-// TH08's source orders the camera-facing locals shallow-to-deep as half width,
-// half height, Y/X offsets, sine, matrix, rotation, projected reference,
-// projected position, delta, cosine, and origin. TH095 then owns two real
-// four-float alignment arrays and the loop index. The target also reuses the
-// X-offset home for the now-dead projected scale. Stock VC7.1 ignores TH08's
-// patched var_order pragma, so keep the two naturally contiguous lifetime
-// groups intact and rank only those real groups, the matrix, and the loop index
-// through established identifier buckets. No padding, inert field, or fake
-// lifetime is introduced; every aggregate field is used by the algorithm.
-#define cameraShallow restartCommandProcessingLocal05
-#define worldMatrix averagedPanLocal12
-#define cameraDeep iLocal11
-#define i commandCursorLocal02
-#pragma var_order(cameraShallow, worldMatrix, cameraDeep, i, this)
 // FUNCTION: TH095 0x0043FC60.
 ZunResult AnmManager::ProjectCameraFacingQuad(AnmVm *vm)
 {
-    AnmCameraFacingShallowLocals cameraShallow;
-    D3DXMATRIX worldMatrix;
-    AnmCameraFacingDeepLocals cameraDeep;
-    i32 i;
+    // VC7.1 places these by identifier bucket. TH08's names for the same
+    // values do not give the retail order.
+    D3DXMATRIX objectMatrix;
+    Float3 offsetVector;
+    Float3 projectedOrigin;
+    Float3 projectedAxis;
+    Float3 origin;
+    f32 angleZ;
+    f32 cosAngle;
+    f32 sinAngle;
+    f32 screenX; // Holds the pixel scale until the quad is placed.
+    f32 screenY;
+    f32 h;
+    f32 w;
 
-    cameraDeep.rotation = vm->rotation.z;
+    angleZ = vm->rotation.z;
 
 #if defined(_MSC_VER) && defined(_M_IX86)
     // Reconstruction decision: this first ProjectCameraFacingQuad sin/cos pair
@@ -622,54 +579,54 @@ ZunResult AnmManager::ProjectCameraFacingQuad(AnmVm *vm)
     // and this target-observed site.
     __asm
     {
-        fld cameraDeep.rotation
+        fld angleZ
         fsincos
-        fstp cameraDeep.cosine
-        fstp cameraShallow.sine
+        fstp cosAngle
+        fstp sinAngle
     }
 #else
-    cameraDeep.cosine = (f32)cos(cameraDeep.rotation);
-    cameraShallow.sine = (f32)sin(cameraDeep.rotation);
+    cosAngle = (f32)cos(angleZ);
+    sinAngle = (f32)sin(angleZ);
 #endif
 
-    cameraDeep.origin.x = 0.0f;
-    cameraDeep.origin.y = 0.0f;
-    cameraDeep.origin.z = 0.0f;
+    origin.x = 0.0f;
+    origin.y = 0.0f;
+    origin.z = 0.0f;
 
-    D3DXMatrixIdentity(&worldMatrix);
-    worldMatrix._41 = vm->position.x + vm->positionOffset.x;
-    worldMatrix._42 = vm->position.y + vm->positionOffset.y;
-    worldMatrix._43 = vm->position.z + vm->positionOffset.z;
+    D3DXMatrixIdentity(&objectMatrix);
+    objectMatrix._41 = vm->position.x + vm->positionOffset.x;
+    objectMatrix._42 = vm->position.y + vm->positionOffset.y;
+    objectMatrix._43 = vm->position.z + vm->positionOffset.z;
 
     D3DXVec3Project(
-        D3DXVECTOR3_PTR(&cameraDeep.projectedPosition),
-        D3DXVECTOR3_PTR(&cameraDeep.origin),
+        D3DXVECTOR3_PTR(&projectedOrigin),
+        D3DXVECTOR3_PTR(&origin),
         &g_CurrentBackgroundViewport->viewport,
         &g_CurrentBackgroundViewport->projectionMatrix,
-        &g_CurrentBackgroundViewport->viewMatrix, &worldMatrix);
-    if (cameraDeep.projectedPosition.z < 0.0f ||
-        cameraDeep.projectedPosition.z > 1.0f)
+        &g_CurrentBackgroundViewport->viewMatrix, &objectMatrix);
+    if (projectedOrigin.z < 0.0f ||
+        projectedOrigin.z > 1.0f)
         return ZUN_ERROR;
 
     D3DXVec3Project(
-        D3DXVECTOR3_PTR(&cameraDeep.projectedReference),
+        D3DXVECTOR3_PTR(&projectedAxis),
         D3DXVECTOR3_PTR(
             &g_CurrentBackgroundViewport->cameraRight),
         &g_CurrentBackgroundViewport->viewport,
         &g_CurrentBackgroundViewport->projectionMatrix,
-        &g_CurrentBackgroundViewport->viewMatrix, &worldMatrix);
+        &g_CurrentBackgroundViewport->viewMatrix, &objectMatrix);
 
-    cameraDeep.delta =
-        cameraDeep.projectedReference - cameraDeep.projectedPosition;
-    cameraShallow.xOffset =
+    offsetVector =
+        projectedAxis - projectedOrigin;
+    screenX =
         D3DXVec3Length(
-            D3DXVECTOR3_PTR(&cameraDeep.delta)) * 0.5f;
-    cameraShallow.spriteHalfWidth =
-        cameraShallow.xOffset * vm->spriteSize.x * vm->scale.x;
-    cameraShallow.spriteHalfHeight =
-        cameraShallow.xOffset * vm->spriteSize.y * vm->scale.y;
-    cameraShallow.xOffset = cameraDeep.projectedPosition.x;
-    cameraShallow.yOffset = cameraDeep.projectedPosition.y;
+            D3DXVECTOR3_PTR(&offsetVector)) * 0.5f;
+    w =
+        screenX * vm->spriteSize.x * vm->scale.x;
+    h =
+        screenX * vm->spriteSize.y * vm->scale.y;
+    screenX = projectedOrigin.x;
+    screenY = projectedOrigin.y;
 
 #if defined(_MSC_VER) && defined(_M_IX86)
     // Reconstruction decision: retain the target's second, intentionally
@@ -681,62 +638,67 @@ ZunResult AnmManager::ProjectCameraFacingQuad(AnmVm *vm)
     // observable recomputation without inline assembly.
     __asm
     {
-        fld cameraDeep.rotation
+        fld angleZ
         fsincos
-        fstp cameraDeep.cosine
-        fstp cameraShallow.sine
+        fstp cosAngle
+        fstp sinAngle
     }
 #else
-    cameraDeep.cosine = (f32)cos(cameraDeep.rotation);
-    cameraShallow.sine = (f32)sin(cameraDeep.rotation);
+    cosAngle = (f32)cos(angleZ);
+    sinAngle = (f32)sin(angleZ);
 #endif
 
-    switch (vm->alignmentX)
     {
-    case ANM_ALIGNMENT_START:
-        cameraDeep.vertexX[0] = cameraDeep.vertexX[2] = 0.0f;
-        cameraDeep.vertexX[1] =
-            cameraDeep.vertexX[3] = cameraShallow.spriteHalfWidth;
-        break;
-    case ANM_ALIGNMENT_CENTER:
-        cameraDeep.vertexX[0] = cameraDeep.vertexX[2] =
-            -cameraShallow.spriteHalfWidth * 0.5f;
-        cameraDeep.vertexX[1] = cameraDeep.vertexX[3] =
-            cameraShallow.spriteHalfWidth * 0.5f;
-        break;
-    case ANM_ALIGNMENT_END:
-        cameraDeep.vertexX[0] = cameraDeep.vertexX[2] =
-            -cameraShallow.spriteHalfWidth;
-        cameraDeep.vertexX[1] = cameraDeep.vertexX[3] = 0.0f;
-        break;
-    }
+        f32 cornerOffsetY[4];
+        f32 cornerOffsetX[4];
 
-    switch (vm->alignmentY)
-    {
-    case ANM_ALIGNMENT_START:
-        cameraDeep.vertexY[0] = cameraDeep.vertexY[1] = 0.0f;
-        cameraDeep.vertexY[2] =
-            cameraDeep.vertexY[3] = cameraShallow.spriteHalfHeight;
-        break;
-    case ANM_ALIGNMENT_CENTER:
-        cameraDeep.vertexY[0] = cameraDeep.vertexY[1] =
-            -cameraShallow.spriteHalfHeight * 0.5f;
-        cameraDeep.vertexY[2] = cameraDeep.vertexY[3] =
-            cameraShallow.spriteHalfHeight * 0.5f;
-        break;
-    case ANM_ALIGNMENT_END:
-        cameraDeep.vertexY[0] = cameraDeep.vertexY[1] =
-            -cameraShallow.spriteHalfHeight;
-        cameraDeep.vertexY[2] = cameraDeep.vertexY[3] = 0.0f;
-        break;
-    }
+        switch (vm->alignmentX)
+        {
+        case ANM_ALIGNMENT_START:
+            cornerOffsetX[0] = cornerOffsetX[2] = 0.0f;
+            cornerOffsetX[1] =
+                cornerOffsetX[3] = w;
+            break;
+        case ANM_ALIGNMENT_CENTER:
+            cornerOffsetX[0] = cornerOffsetX[2] =
+                -w * 0.5f;
+            cornerOffsetX[1] = cornerOffsetX[3] =
+                w * 0.5f;
+            break;
+        case ANM_ALIGNMENT_END:
+            cornerOffsetX[0] = cornerOffsetX[2] =
+                -w;
+            cornerOffsetX[1] = cornerOffsetX[3] = 0.0f;
+            break;
+        }
 
-    for (i = 0; i < 4; i++)
-    {
-        this->TranslateRotation(
-            &g_AnmTexturedVertices[i], cameraDeep.vertexX[i],
-            cameraDeep.vertexY[i], cameraShallow.sine, cameraDeep.cosine,
-            cameraShallow.xOffset, cameraShallow.yOffset);
+        switch (vm->alignmentY)
+        {
+        case ANM_ALIGNMENT_START:
+            cornerOffsetY[0] = cornerOffsetY[1] = 0.0f;
+            cornerOffsetY[2] =
+                cornerOffsetY[3] = h;
+            break;
+        case ANM_ALIGNMENT_CENTER:
+            cornerOffsetY[0] = cornerOffsetY[1] =
+                -h * 0.5f;
+            cornerOffsetY[2] = cornerOffsetY[3] =
+                h * 0.5f;
+            break;
+        case ANM_ALIGNMENT_END:
+            cornerOffsetY[0] = cornerOffsetY[1] =
+                -h;
+            cornerOffsetY[2] = cornerOffsetY[3] = 0.0f;
+            break;
+        }
+
+        for (i32 i = 0; i < 4; i++)
+        {
+            this->TranslateRotation(
+                &g_AnmTexturedVertices[i], cornerOffsetX[i],
+                cornerOffsetY[i], sinAngle, cosAngle,
+                screenX, screenY);
+        }
     }
 
     g_AnmTexturedVertices[0].position.z = g_AnmTexturedVertices[1].position.z =
@@ -744,10 +706,6 @@ ZunResult AnmManager::ProjectCameraFacingQuad(AnmVm *vm)
             vm->position.z;
     return ZUN_SUCCESS;
 }
-#undef cameraShallow
-#undef worldMatrix
-#undef cameraDeep
-#undef i
 
 // FUNCTION: TH095 0x004400F0.
 ZunResult AnmManager::DrawCameraFacingQuad(AnmVm *vm)
@@ -822,13 +780,8 @@ ZunResult AnmManager::DrawMode6(AnmVm *vm)
 // FUNCTION: TH095 0x00440440.
 ZunResult AnmManager::Project3DQuad(AnmVm *vm)
 {
-    // Stock VC7.1 allocates these compiler-facing identifiers in the inverse
-    // order used by the original patched var_order frontend. Both matrices
-    // remain live; the aliases only restore the target's stack-slot order.
-    D3DXMATRIX rotationMatrix;
-    D3DXMATRIX worldTransformMatrix;
-#define projectedRotationMatrix worldTransformMatrix
-#define projectedWorldTransformMatrix rotationMatrix
+    D3DXMATRIX axisRotation;
+    D3DXMATRIX worldTransform;
 
     if (!vm->unknownFlag14 && (vm->updateScale || vm->updateRotation))
     {
@@ -839,31 +792,31 @@ ZunResult AnmManager::Project3DQuad(AnmVm *vm)
 
         if (vm->rotation.x != 0.0)
         {
-            D3DXMatrixRotationX(&projectedRotationMatrix, vm->rotation.x);
+            D3DXMatrixRotationX(&axisRotation, vm->rotation.x);
             D3DXMatrixMultiply(
-                &vm->matrix2, &vm->matrix2, &projectedRotationMatrix);
+                &vm->matrix2, &vm->matrix2, &axisRotation);
         }
         if (vm->rotation.y != 0.0)
         {
-            D3DXMatrixRotationY(&projectedRotationMatrix, vm->rotation.y);
+            D3DXMatrixRotationY(&axisRotation, vm->rotation.y);
             D3DXMatrixMultiply(
-                &vm->matrix2, &vm->matrix2, &projectedRotationMatrix);
+                &vm->matrix2, &vm->matrix2, &axisRotation);
         }
         if (vm->rotation.z != 0.0)
         {
-            D3DXMatrixRotationZ(&projectedRotationMatrix, vm->rotation.z);
+            D3DXMatrixRotationZ(&axisRotation, vm->rotation.z);
             D3DXMatrixMultiply(
-                &vm->matrix2, &vm->matrix2, &projectedRotationMatrix);
+                &vm->matrix2, &vm->matrix2, &axisRotation);
         }
         vm->updateRotation = false;
     }
 
-    projectedWorldTransformMatrix = vm->matrix2;
-    projectedWorldTransformMatrix._41 +=
+    worldTransform = vm->matrix2;
+    worldTransform._41 +=
         vm->positionOffset.x + vm->position.x;
-    projectedWorldTransformMatrix._42 +=
+    worldTransform._42 +=
         vm->positionOffset.y + vm->position.y;
-    projectedWorldTransformMatrix._43 = vm->position.z;
+    worldTransform._43 = vm->position.z;
 
     Float3 vertices[4];
 
@@ -908,32 +861,30 @@ ZunResult AnmManager::Project3DQuad(AnmVm *vm)
         &g_CurrentBackgroundViewport->viewport,
         &g_CurrentBackgroundViewport->projectionMatrix,
         &g_CurrentBackgroundViewport->viewMatrix,
-        &projectedWorldTransformMatrix);
+        &worldTransform);
     D3DXVec3Project(
         D3DXVECTOR3_PTR(&g_AnmTexturedVertices[1]),
         D3DXVECTOR3_PTR(&vertices[1]),
         &g_CurrentBackgroundViewport->viewport,
         &g_CurrentBackgroundViewport->projectionMatrix,
         &g_CurrentBackgroundViewport->viewMatrix,
-        &projectedWorldTransformMatrix);
+        &worldTransform);
     D3DXVec3Project(
         D3DXVECTOR3_PTR(&g_AnmTexturedVertices[2]),
         D3DXVECTOR3_PTR(&vertices[2]),
         &g_CurrentBackgroundViewport->viewport,
         &g_CurrentBackgroundViewport->projectionMatrix,
         &g_CurrentBackgroundViewport->viewMatrix,
-        &projectedWorldTransformMatrix);
+        &worldTransform);
     D3DXVec3Project(
         D3DXVECTOR3_PTR(&g_AnmTexturedVertices[3]),
         D3DXVECTOR3_PTR(&vertices[3]),
         &g_CurrentBackgroundViewport->viewport,
         &g_CurrentBackgroundViewport->projectionMatrix,
         &g_CurrentBackgroundViewport->viewMatrix,
-        &projectedWorldTransformMatrix);
+        &worldTransform);
 
-    this->cachedWorldMatrix = projectedWorldTransformMatrix;
-#undef projectedWorldTransformMatrix
-#undef projectedRotationMatrix
+    this->cachedWorldMatrix = worldTransform;
     return ZUN_SUCCESS;
 }
 
@@ -1025,18 +976,12 @@ ZunResult AnmManager::DrawMode7(AnmVm *vm)
 }
 
 // FUNCTION: TH095 0x00440C10.
-// Stock VC7.1 allocates locals through identifier hash chains. Reuse the
-// target-proven backing buckets that reproduce TH08's documented patched
-// var_order without depending on that non-stock frontend.
-#define textureMatrix restartCommandProcessingLocal05
-#define rotationMatrix averagedPanLocal12
-#define worldTransformMatrix iLocal11
-#pragma var_order(textureMatrix, rotationMatrix, worldTransformMatrix, this)
+#pragma var_order(textureMatrix, rotationMatrix, worldMatrix, this)
 ZunResult AnmManager::Draw3D(AnmVm *vm)
 {
     D3DMATRIX textureMatrix;
     D3DXMATRIX rotationMatrix;
-    D3DXMATRIX worldTransformMatrix;
+    D3DXMATRIX worldMatrix;
 
     if (!vm->visible)
         return ZUN_ERROR;
@@ -1075,19 +1020,19 @@ ZunResult AnmManager::Draw3D(AnmVm *vm)
 
     // Direct 3D keeps its distinct -/+fabs(half-size) translation table.
     // Unhandled alignment preserves the copied matrix translation.
-    worldTransformMatrix = vm->matrix2;
+    worldMatrix = vm->matrix2;
     switch (vm->alignmentX)
     {
     case ANM_ALIGNMENT_START:
-        worldTransformMatrix._41 =
+        worldMatrix._41 =
             vm->position.x + vm->positionOffset.x -
             (f32)fabs(vm->spriteSize.x * vm->scale.x / 2.0f);
         break;
     case ANM_ALIGNMENT_CENTER:
-        worldTransformMatrix._41 = vm->position.x + vm->positionOffset.x;
+        worldMatrix._41 = vm->position.x + vm->positionOffset.x;
         break;
     case ANM_ALIGNMENT_END:
-        worldTransformMatrix._41 =
+        worldMatrix._41 =
             vm->position.x + vm->positionOffset.x +
             (f32)fabs(vm->spriteSize.x * vm->scale.x / 2.0f);
         break;
@@ -1096,24 +1041,24 @@ ZunResult AnmManager::Draw3D(AnmVm *vm)
     switch (vm->alignmentY)
     {
     case ANM_ALIGNMENT_START:
-        worldTransformMatrix._42 =
+        worldMatrix._42 =
             vm->position.y + vm->positionOffset.y -
             (f32)fabs(vm->spriteSize.y * vm->scale.y / 2.0f);
         break;
     case ANM_ALIGNMENT_CENTER:
-        worldTransformMatrix._42 = vm->position.y + vm->positionOffset.y;
+        worldMatrix._42 = vm->position.y + vm->positionOffset.y;
         break;
     case ANM_ALIGNMENT_END:
-        worldTransformMatrix._42 =
+        worldMatrix._42 =
             vm->position.y + vm->positionOffset.y +
             (f32)fabs(vm->spriteSize.y * vm->scale.y / 2.0f);
         break;
     }
 
-    worldTransformMatrix._43 = vm->position.z + vm->positionOffset.z;
+    worldMatrix._43 = vm->position.z + vm->positionOffset.z;
     this->SetRenderStateForVm3D(vm);
-    worldTransformMatrix._43 = vm->position.z + vm->positionOffset.z;
-    g_Supervisor.d3dDevice->SetTransform(D3DTS_WORLD, &worldTransformMatrix);
+    worldMatrix._43 = vm->position.z + vm->positionOffset.z;
+    g_Supervisor.d3dDevice->SetTransform(D3DTS_WORLD, &worldMatrix);
 
     // Retail tests the X scroll component twice. Y alone does not refresh
     // the texture matrix if the sprite has not changed.
@@ -1148,70 +1093,53 @@ ZunResult AnmManager::Draw3D(AnmVm *vm)
     g_Supervisor.d3dDevice->DrawPrimitive(D3DPT_TRIANGLESTRIP, 0, 2);
     return ZUN_SUCCESS;
 }
-#undef textureMatrix
-#undef rotationMatrix
-#undef worldTransformMatrix
 
 // FUNCTION: TH095 0x004411D0.
-#define stripY restartCommandProcessingLocal05
-#define stripI averagedPanLocal12
-#define stripVertex iLocal11
-#define stripX commandCursorLocal02
-#define stripCurrentX soundIndexLocal01
-#define stripStep jLocal00
-#define stripXSpan preloadBufferLocal03
-#pragma var_order(stripY, stripI, stripVertex, stripX, stripCurrentX, stripStep, stripXSpan)
+#pragma var_order(v, i, outputVertex, uvStart, currentU, uvStep, span)
 ZunResult AnmManager::InitializeHorizontalTextureStrip(
     AnmVm *vm, AnmVertex *vertices, i32 vertexCount)
 {
-    f32 stripY;
-    i32 stripI;
-    AnmVertex *stripVertex;
-    f32 stripX;
-    f32 stripCurrentX;
-    f32 stripStep;
-    f32 stripXSpan;
+    f32 v;
+    i32 i;
+    AnmVertex *outputVertex;
+    f32 uvStart;
+    f32 currentU;
+    f32 uvStep;
+    f32 span;
 
     if (vertexCount < 3)
         return ZUN_ERROR;
 
-    stripX = vm->loadedSprite->uvEnd.x + vm->uvScrollPos.x;
-    stripXSpan = vm->loadedSprite->uvEnd.x - vm->loadedSprite->uvStart.x;
-    stripY = vm->loadedSprite->uvStart.y + vm->uvScrollPos.y;
-    stripVertex = vertices;
-    stripStep = stripXSpan / ((vertexCount + 1) / 2 - 1);
-    stripI = 0;
-    stripCurrentX = stripX;
-    for (; stripI < vertexCount; stripI += 2, stripVertex += 2,
-           stripCurrentX -= stripStep)
+    uvStart = vm->loadedSprite->uvEnd.x + vm->uvScrollPos.x;
+    span = vm->loadedSprite->uvEnd.x - vm->loadedSprite->uvStart.x;
+    v = vm->loadedSprite->uvStart.y + vm->uvScrollPos.y;
+    outputVertex = vertices;
+    uvStep = span / ((vertexCount + 1) / 2 - 1);
+    i = 0;
+    currentU = uvStart;
+    for (; i < vertexCount; i += 2, outputVertex += 2,
+           currentU -= uvStep)
     {
-        stripVertex->uv.x = stripCurrentX;
-        stripVertex->uv.y = stripY;
-        stripVertex->diffuse.color = vm->color1.color;
-        stripVertex->rhw = 1.0f;
+        outputVertex->uv.x = currentU;
+        outputVertex->uv.y = v;
+        outputVertex->diffuse.color = vm->color1.color;
+        outputVertex->rhw = 1.0f;
     }
 
-    stripY = vm->loadedSprite->uvEnd.y + vm->uvScrollPos.y;
-    stripVertex = vertices + 1;
-    stripI = 1;
-    stripCurrentX = stripX;
-    for (; stripI < vertexCount; stripI += 2, stripVertex += 2,
-           stripCurrentX -= stripStep)
+    v = vm->loadedSprite->uvEnd.y + vm->uvScrollPos.y;
+    outputVertex = vertices + 1;
+    i = 1;
+    currentU = uvStart;
+    for (; i < vertexCount; i += 2, outputVertex += 2,
+           currentU -= uvStep)
     {
-        stripVertex->uv.x = stripCurrentX;
-        stripVertex->uv.y = stripY;
-        stripVertex->diffuse.color = vm->color1.color;
-        stripVertex->rhw = 1.0f;
+        outputVertex->uv.x = currentU;
+        outputVertex->uv.y = v;
+        outputVertex->diffuse.color = vm->color1.color;
+        outputVertex->rhw = 1.0f;
     }
     return ZUN_SUCCESS;
 }
-#undef stripY
-#undef stripI
-#undef stripVertex
-#undef stripX
-#undef stripCurrentX
-#undef stripStep
-#undef stripXSpan
 
 // FUNCTION: TH095 0x00441330.
 ZunResult AnmManager::DrawVertices(

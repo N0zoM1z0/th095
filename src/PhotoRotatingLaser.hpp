@@ -25,7 +25,9 @@ struct PhotoRotatingLaser : PhotoEffect
     AnmVm bodyVm;                            // +0x098
     AnmVm tailVm;                            // +0x364
 
-    PhotoRotatingLaser();
+    PhotoRotatingLaser()
+    {
+    }
     i32 Initialize(void *args);
     i32 Update();
     i32 Draw();

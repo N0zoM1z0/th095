@@ -344,42 +344,35 @@ i32 AnmManager::LoadTexture(AnmTextureEntry *entry, u8 *data,
     return 0;
 }
 
-#define regionSurface restartCommandProcessingLocal05
-#define regionFileDestinationRect averagedPanLocal12
-#define regionDescription iLocal11
-#define regionSourceRect commandCursorLocal02
-#define regionDataDestinationRect soundIndexLocal01
-#define regionHeader jLocal00
-#define regionRawEntry preloadBufferLocal03
-#pragma var_order(regionSurface, regionFileDestinationRect, regionDescription, \
-                  regionSourceRect, regionDataDestinationRect, regionHeader, \
+#pragma var_order(textureSurface, imageRect, desc, \
+                  bitmapRect, dataRect, regionHeader, \
                   regionRawEntry, this)
 i32 AnmManager::LoadTextureRegion(AnmTextureEntry *entry,
                                   u8 *data, i32 size, i32 format,
                                   i32, i32 hasData, i32 top)
 {
-    IDirect3DSurface8 *regionSurface;
-    RECT regionFileDestinationRect;
-    D3DSURFACE_DESC regionDescription;
-    RECT regionSourceRect;
-    RECT regionDataDestinationRect;
+    RECT imageRect;
+    IDirect3DSurface8 *textureSurface;
+    D3DSURFACE_DESC desc;
+    RECT dataRect;
+    RECT bitmapRect;
     AnmTextureHeader *regionHeader;
     AnmFileEntryV4 *regionRawEntry;
 
     format = GetAnmFormat(format);
     entry->sourceByteCount = size;
 
-    regionSurface = NULL;
-    entry->texture->GetSurfaceLevel(0, &regionSurface);
+    textureSurface = NULL;
+    entry->texture->GetSurfaceLevel(0, &textureSurface);
     if (hasData == ANM_TEXTURE_UPLOAD_IMAGE_FILE)
     {
-        regionSurface->GetDesc(&regionDescription);
-        regionFileDestinationRect.left = 0;
-        regionFileDestinationRect.top = top;
-        regionFileDestinationRect.right = regionDescription.Width;
-        regionFileDestinationRect.bottom = regionDescription.Height;
+        textureSurface->GetDesc(&desc);
+        imageRect.left = 0;
+        imageRect.top = top;
+        imageRect.right = desc.Width;
+        imageRect.bottom = desc.Height;
         D3DXLoadSurfaceFromFileInMemory(
-            regionSurface, NULL, &regionFileDestinationRect, data, size, NULL,
+            textureSurface, NULL, &imageRect, data, size, NULL,
             D3DX_FILTER_NONE, 0, NULL);
     }
     else
@@ -388,35 +381,28 @@ i32 AnmManager::LoadTextureRegion(AnmTextureEntry *entry,
         regionHeader = reinterpret_cast<AnmTextureHeader *>(
             reinterpret_cast<u8 *>(regionRawEntry) +
             regionRawEntry->textureOffset);
-        regionSourceRect.left = 0;
-        regionSourceRect.top = 0;
-        regionSourceRect.right = regionHeader->width;
-        regionSourceRect.bottom = regionHeader->height;
-        regionDataDestinationRect.left = 0;
-        regionDataDestinationRect.top = top;
-        regionDataDestinationRect.right = regionHeader->width;
-        regionDataDestinationRect.bottom = regionHeader->height + top;
+        bitmapRect.left = 0;
+        bitmapRect.top = 0;
+        bitmapRect.right = regionHeader->width;
+        bitmapRect.bottom = regionHeader->height;
+        dataRect.left = 0;
+        dataRect.top = top;
+        dataRect.right = regionHeader->width;
+        dataRect.bottom = regionHeader->height + top;
         D3DXLoadSurfaceFromMemory(
-            regionSurface, NULL, &regionDataDestinationRect,
+            textureSurface, NULL, &dataRect,
             reinterpret_cast<u8 *>(regionRawEntry) +
                 regionRawEntry->textureOffset + sizeof(AnmTextureHeader),
             g_TextureFormatD3D8Mapping[regionHeader->format],
             g_TextureFormatBytesPerPixel[regionHeader->format] *
                 regionHeader->width,
-            NULL, &regionSourceRect, D3DX_FILTER_NONE, 0);
+            NULL, &bitmapRect, D3DX_FILTER_NONE, 0);
     }
-    regionSurface->Release();
+    textureSurface->Release();
     this->ApplyTextureAlphaBleed(entry);
     entry->bytesPerPixel = g_TextureFormatBytesPerPixel[format];
     return 0;
 }
-#undef regionSurface
-#undef regionFileDestinationRect
-#undef regionDescription
-#undef regionSourceRect
-#undef regionDataDestinationRect
-#undef regionHeader
-#undef regionRawEntry
 
 
 struct SceneTextureClearLocals

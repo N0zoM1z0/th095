@@ -68,17 +68,6 @@ AsciiManager::~AsciiManager()
 {
 }
 
-// Both Reset call sites retain the same VC7.1 inline phase (ASCII Reset
-// oracle in BUILD_MATCHING.md); the receiver is the real loaded ANM.
-static __forceinline void AsciiInitializeAndSetSpritePhase(
-    AnmLoaded *anm, AnmVm *vm, i32 spriteIndex)
-{
-    u8 compilerStorage[8];
-    vm->Initialize();
-    vm->anmFile = anm;
-    anm->SetSprite(vm, spriteIndex);
-}
-
 // FUNCTION: TH095 0x004010F0.
 void AsciiManager::Reset()
 {
@@ -100,8 +89,8 @@ void AsciiManager::Reset()
     this->scaleX = 1.0f;
     this->scaleY = 1.0f;
 
-    AsciiInitializeAndSetSpritePhase(this->asciiAnm, &this->smallText, 0);
-    AsciiInitializeAndSetSpritePhase(this->asciiAnm, &this->largeText, 32);
+    this->asciiAnm->InitializeAndSetSprite(&this->smallText, 0);
+    this->asciiAnm->InitializeAndSetSprite(&this->largeText, 32);
     this->smallText.position.z = 0.1f;
     this->isSelected = 0;
     this->spaceWidth = 9;
@@ -246,42 +235,34 @@ int AsciiManager::AddGuiFormatText(Float3 *position, const char *fmt, ...)
 }
 
 // TH08's direct ancestor retains one unused Float3 in this renderer.  TH095
-// preserves the same 12-byte compiler home.  The backing identifiers keep the
-// five live locals and that provenance-backed vector in the target VC7.1 order.
-#define asciiDrawVector jLocal00
-#define asciiDrawSpaceWidth restartCommandProcessingLocal05
-#define asciiDrawIndex averagedPanLocal12
-#define asciiDrawString iLocal11
-#define asciiDrawText commandCursorLocal02
-#define asciiDrawIsGui soundIndexLocal01
 // FUNCTION: TH095 0x00401700.
 void AsciiManager::DrawStrings()
 {
-    Float3 asciiDrawVector;
-    f32 asciiDrawSpaceWidth;
-    i32 asciiDrawIndex;
-    AsciiManagerString *asciiDrawString;
-    u8 *asciiDrawText;
-    i32 asciiDrawIsGui = 1;
+    Float3 unused;
+    f32 advance;
+    i32 index;
+    AsciiManagerString *currentString;
+    u8 *character;
+    i32 isGui = 1;
 
-    asciiDrawString = &this->strings[0];
+    currentString = &this->strings[0];
     this->largeText.visible = true;
     this->largeText.alignmentX = ANM_ALIGNMENT_START;
     this->largeText.alignmentY = ANM_ALIGNMENT_START;
 
-    for (asciiDrawIndex = 0; asciiDrawIndex < this->numStrings; asciiDrawIndex++, asciiDrawString++)
+    for (index = 0; index < this->numStrings; index++, currentString++)
     {
-        this->largeText.position = asciiDrawString->position;
-        asciiDrawText = reinterpret_cast<u8 *>(asciiDrawString->text);
-        this->largeText.scale.x = asciiDrawString->scaleX;
-        this->largeText.scale.y = asciiDrawString->scaleY;
-        asciiDrawSpaceWidth = this->spaceWidth * asciiDrawString->scaleX;
+        this->largeText.position = currentString->position;
+        character = reinterpret_cast<u8 *>(currentString->text);
+        this->largeText.scale.x = currentString->scaleX;
+        this->largeText.scale.y = currentString->scaleY;
+        advance = this->spaceWidth * currentString->scaleX;
 
-        if (asciiDrawIsGui != asciiDrawString->isGui)
+        if (isGui != currentString->isGui)
         {
-            asciiDrawIsGui = asciiDrawString->isGui;
+            isGui = currentString->isGui;
             g_AnmManager->FlushVertexBuffer();
-            if (asciiDrawIsGui != 0)
+            if (isGui != 0)
             {
                 g_Supervisor.ConfigureBackgroundViewport(SUPERVISOR_VIEWPORT_PLAYFIELD);
             }
@@ -291,30 +272,30 @@ void AsciiManager::DrawStrings()
             }
         }
 
-        while (*asciiDrawText != '\0')
+        while (*character != '\0')
         {
-            if (*asciiDrawText == '\n')
+            if (*character == '\n')
             {
-                this->largeText.position.y += 14.0f * asciiDrawString->scaleY;
-                this->largeText.position.x = asciiDrawString->position.x;
+                this->largeText.position.y += 14.0f * currentString->scaleY;
+                this->largeText.position.x = currentString->position.x;
             }
-            else if (*asciiDrawText == ' ')
+            else if (*character == ' ')
             {
-                this->largeText.position.x += asciiDrawSpaceWidth;
+                this->largeText.position.x += advance;
             }
             else
             {
                 this->largeText.loadedSprite =
-                    &this->asciiAnm->sprites[*asciiDrawText - ' '];
-                this->largeText.color1.color = asciiDrawString->color;
+                    &this->asciiAnm->sprites[*character - ' '];
+                this->largeText.color1.color = currentString->color;
                 g_AnmManager->DrawNoRotation(&this->largeText);
-                this->largeText.position.x += asciiDrawSpaceWidth;
+                this->largeText.position.x += advance;
             }
-            asciiDrawText++;
+            character++;
         }
     }
 
-    if (asciiDrawIsGui != 0)
+    if (isGui != 0)
     {
         g_AnmManager->FlushVertexBuffer();
         g_Supervisor.ConfigureBackgroundViewport(SUPERVISOR_VIEWPORT_FULL_WINDOW);
@@ -324,31 +305,31 @@ void AsciiManager::DrawStrings()
 // FUNCTION: TH095 0x00401920.
 void AsciiManager::DrawGuiStrings()
 {
-    Float3 asciiDrawVector;
-    f32 asciiDrawSpaceWidth;
-    i32 asciiDrawIndex;
-    AsciiManagerString *asciiDrawString;
-    u8 *asciiDrawText;
-    i32 asciiDrawIsGui = 1;
+    Float3 unused;
+    f32 advance;
+    i32 index;
+    AsciiManagerString *currentString;
+    u8 *character;
+    i32 isGui = 1;
 
-    asciiDrawString = &this->guiStrings[0];
+    currentString = &this->guiStrings[0];
     this->largeText.visible = true;
     this->largeText.alignmentX = ANM_ALIGNMENT_START;
     this->largeText.alignmentY = ANM_ALIGNMENT_START;
 
-    for (asciiDrawIndex = 0; asciiDrawIndex < this->numGuiStrings; asciiDrawIndex++, asciiDrawString++)
+    for (index = 0; index < this->numGuiStrings; index++, currentString++)
     {
-        this->largeText.position = asciiDrawString->position;
-        asciiDrawText = reinterpret_cast<u8 *>(asciiDrawString->text);
-        this->largeText.scale.x = asciiDrawString->scaleX;
-        this->largeText.scale.y = asciiDrawString->scaleY;
-        asciiDrawSpaceWidth = this->spaceWidth * asciiDrawString->scaleX;
+        this->largeText.position = currentString->position;
+        character = reinterpret_cast<u8 *>(currentString->text);
+        this->largeText.scale.x = currentString->scaleX;
+        this->largeText.scale.y = currentString->scaleY;
+        advance = this->spaceWidth * currentString->scaleX;
 
-        if (asciiDrawIsGui != asciiDrawString->isGui)
+        if (isGui != currentString->isGui)
         {
-            asciiDrawIsGui = asciiDrawString->isGui;
+            isGui = currentString->isGui;
             g_AnmManager->FlushVertexBuffer();
-            if (asciiDrawIsGui != 0)
+            if (isGui != 0)
             {
                 g_Supervisor.ConfigureBackgroundViewport(SUPERVISOR_VIEWPORT_PLAYFIELD);
             }
@@ -358,22 +339,22 @@ void AsciiManager::DrawGuiStrings()
             }
         }
 
-        while (*asciiDrawText != '\0')
+        while (*character != '\0')
         {
-            if (*asciiDrawText == '\n')
+            if (*character == '\n')
             {
-                this->largeText.position.y += 14.0f * asciiDrawString->scaleY;
-                this->largeText.position.x = asciiDrawString->position.x;
+                this->largeText.position.y += 14.0f * currentString->scaleY;
+                this->largeText.position.x = currentString->position.x;
             }
-            else if (*asciiDrawText == ' ')
+            else if (*character == ' ')
             {
-                this->largeText.position.x += asciiDrawSpaceWidth;
+                this->largeText.position.x += advance;
             }
             else
             {
                 this->largeText.loadedSprite =
-                    &this->asciiAnm->sprites[*asciiDrawText - ' '];
-                this->largeText.color1.color = asciiDrawString->color;
+                    &this->asciiAnm->sprites[*character - ' '];
+                this->largeText.color1.color = currentString->color;
                 if (this->largeText.scale.x != 1.0f)
                 {
                     g_AnmManager->DrawNoRotationNoRound(&this->largeText);
@@ -382,24 +363,18 @@ void AsciiManager::DrawGuiStrings()
                 {
                     g_AnmManager->DrawNoRotation(&this->largeText);
                 }
-                this->largeText.position.x += asciiDrawSpaceWidth;
+                this->largeText.position.x += advance;
             }
-            asciiDrawText++;
+            character++;
         }
     }
 
-    if (asciiDrawIsGui != 0)
+    if (isGui != 0)
     {
         g_AnmManager->FlushVertexBuffer();
         g_Supervisor.ConfigureBackgroundViewport(SUPERVISOR_VIEWPORT_FULL_WINDOW);
     }
 }
 
-#undef asciiDrawIsGui
-#undef asciiDrawText
-#undef asciiDrawString
-#undef asciiDrawIndex
-#undef asciiDrawSpaceWidth
-#undef asciiDrawVector
 
 } // namespace th095

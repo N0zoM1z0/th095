@@ -110,20 +110,6 @@ static __forceinline i32 SceneSelectionAssetsExitRequested()
     return value;
 }
 
-static __forceinline i32 SceneSelectionGroupPreviewSizePhase(
-    SceneValueQueue *queue)
-{
-    u8 compilerStorage[4];
-    return queue->Size();
-}
-
-static __forceinline void SceneSelectionFinishPhase()
-{
-    u8 compilerStorage[8];
-    WriteWorkerSignal(g_Supervisor.replayScanWorker.active, 0);
-    WriteWorkerSignal(g_Supervisor.replayScanWorker.exitSignal, 1);
-}
-
 void __fastcall LoadSceneSelectionAssets(void *threadParameter)
 {
     SceneSelectionAssetLoadLocals locals;
@@ -248,7 +234,7 @@ void __fastcall LoadSceneSelectionAssets(void *threadParameter)
                 g_Supervisor.LeaveCriticalSectionWrapper(SUPERVISOR_LOCK_FRONT_END_DATA);
                 g_Supervisor.criticalSectionLockCounts[SUPERVISOR_LOCK_FRONT_END_DATA]--;
             }
-            else if (SceneSelectionGroupPreviewSizePhase(&locals.view->groupPreviewQueue) != 0)
+            else if (locals.view->groupPreviewQueue.Size() != 0)
             {
                 AssetQueueRead(&locals.view->groupPreviewQueue,
                                &locals.queueValue);
@@ -322,7 +308,8 @@ void __fastcall LoadSceneSelectionAssets(void *threadParameter)
         }
     }
 
-    SceneSelectionFinishPhase();
+    WriteWorkerSignal(g_Supervisor.replayScanWorker.active, 0);
+    WriteWorkerSignal(g_Supervisor.replayScanWorker.exitSignal, 1);
 }
 
 } // namespace th095

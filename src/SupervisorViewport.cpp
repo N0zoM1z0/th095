@@ -47,40 +47,35 @@ void Supervisor::InitializeViewports()
 }
 
 // FUNCTION: TH095 0x00425910.
-#define cameraDistance soundIndexLocal01
-#define viewportMiddleHeight jLocal00
-#define viewportMiddleWidth preloadBufferLocal03
-#define aspectRatio bgmPathLocal18
-#define fov bgmFormatIndexLocal05
-#pragma var_order(cameraDistance, viewportMiddleHeight, viewportMiddleWidth, aspectRatio, fov, this)
+#pragma var_order(viewLength, halfHeight, middleWidth, viewAspect, fov, this)
 void Supervisor::ApplyGameplayViewport(
     SupervisorViewportConfiguration *configuration)
 {
     f32 fov;
-    f32 aspectRatio;
-    f32 viewportMiddleWidth;
-    f32 viewportMiddleHeight;
-    f32 cameraDistance;
+    f32 viewAspect;
+    f32 middleWidth;
+    f32 halfHeight;
+    f32 viewLength;
 
     if (g_AnmManager != NULL)
         g_AnmManager->FlushVertexBuffer();
 
-    viewportMiddleWidth = (f32)configuration->viewport.Width / 2.0f;
-    viewportMiddleHeight = (f32)configuration->viewport.Height / 2.0f;
-    aspectRatio = (f32)configuration->viewport.Width /
+    middleWidth = (f32)configuration->viewport.Width / 2.0f;
+    halfHeight = (f32)configuration->viewport.Height / 2.0f;
+    viewAspect = (f32)configuration->viewport.Width /
                   (f32)configuration->viewport.Height;
     fov = ZUN_PI / 10.0f;
-    cameraDistance = viewportMiddleHeight / (f32)tan(fov / 2.0f);
+    viewLength = halfHeight / (f32)tan(fov / 2.0f);
 
     D3DXMatrixLookAtLH(
         &configuration->viewMatrix,
         &static_cast<const D3DXVECTOR3 &>(
-            D3DXVECTOR3(viewportMiddleWidth, viewportMiddleHeight, cameraDistance)),
+            D3DXVECTOR3(middleWidth, halfHeight, viewLength)),
         &static_cast<const D3DXVECTOR3 &>(
-            D3DXVECTOR3(viewportMiddleWidth, viewportMiddleHeight, 0.0f)),
+            D3DXVECTOR3(middleWidth, halfHeight, 0.0f)),
         &static_cast<const D3DXVECTOR3 &>(D3DXVECTOR3(0.0f, -1.0f, 0.0f)));
     D3DXMatrixPerspectiveFovLH(
-        &configuration->projectionMatrix, fov, aspectRatio, 1.0f, 10000.0f);
+        &configuration->projectionMatrix, fov, viewAspect, 1.0f, 10000.0f);
     g_Supervisor.d3dDevice->SetTransform(
         D3DTS_VIEW, &configuration->viewMatrix);
     g_Supervisor.d3dDevice->SetTransform(
@@ -97,11 +92,6 @@ void Supervisor::ApplyGameplayViewport(
         g_AnmManager->screenShakeOffset.y = configuration->screenShakeOffset.y;
     }
 }
-#undef cameraDistance
-#undef viewportMiddleHeight
-#undef viewportMiddleWidth
-#undef aspectRatio
-#undef fov
 
 // FUNCTION: TH095 0x00404B10.
 void Supervisor::ConfigureGameplayViewport(i32 index)

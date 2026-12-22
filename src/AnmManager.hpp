@@ -2,6 +2,7 @@
 #define TH095_ANM_MANAGER_HPP
 
 #include "Main.hpp"
+#include "utils.hpp"
 #include "AnmQuadVertex.hpp"
 #include "AnmDrawPath.hpp"
 #include "AnmBlendMode.hpp"
@@ -107,6 +108,7 @@ struct AnmLoaded
 
     void LoadSprite(i32 spriteIdx, AnmLoadedSprite *loadedSprite);
     ZunResult SetSprite(struct AnmVm *vm, i32 spriteIdx);
+    void InitializeAndSetSprite(struct AnmVm *vm, i32 spriteIdx);
     AnmVmIdStorage CreateVm(i32 scriptIndex, i32 drawLayer);
     void InitializeVm(struct AnmVm *vm, i32 scriptIndex);
     AnmVmIdStorage CreateVmAtScreen(i32 scriptIndex, const Float3 *position);
@@ -212,15 +214,6 @@ typedef char AnmVmBaseLayout[
 
 struct AnmVm : AnmVmBase
 {
-    // VC7.1 keeps a distinct allocation-owner phase for the three scalar
-    // CreateVm new-expressions.  Keeping it on the class allocator preserves
-    // the native operator-new/EH path while restoring the target stack homes.
-    static __forceinline void *operator new(size_t size)
-    {
-        u8 compilerStorage[0x14];
-        return ::operator new(size);
-    }
-
     ZunTimer interruptReturnTime;   // +0x248
     AnmRawInstr *interruptReturnInstruction; // +0x254
     Float3 positionInitial;         // +0x258
@@ -258,6 +251,7 @@ struct AnmVm : AnmVmBase
 
     void Initialize();
     void Draw();
+    void Hide() { this->visible = false; }
     // Configures the RGB channel; alpha has its own timer and endpoints.
     void SetColor1Interpolation(i32 duration, u8 mode, u32 initial, u32 final);
     ZunResult InitializePulsingRadialTrail();
@@ -294,6 +288,36 @@ typedef char AnmVmNextInDrawLayerAt4[
 typedef char AnmVmPreviousAt8[(offsetof(AnmVm, previous) == 0x8) ? 1 : -1];
 typedef char AnmVmDrawLayerAtC[(offsetof(AnmVm, drawLayer) == 0xc) ? 1 : -1];
 typedef char AnmVmIdAt10[(offsetof(AnmVm, id) == 0x10) ? 1 : -1];
+
+inline void AnmVm::Initialize()
+{
+    memset(this, 0, sizeof(AnmVm));
+    this->scale.x = 1.0f;
+    this->scale.y = 1.0f;
+    this->color1.color = 0xffffffff;
+    D3DXMatrixIdentity(&this->matrix1);
+    this->initialFlags = 7; // visible, drawEnabled, updateRotation
+    this->currentTimeInScript.Initialize();
+}
+
+inline void AnmLoaded::InitializeVm(AnmVm *vm, i32 scriptIndex)
+{
+    vm->Initialize();
+    vm->scriptIndex = (i16)scriptIndex;
+    vm->positionOffset = Float3(0.0f, 0.0f, 0.0f);
+    vm->position = Float3(0.0f, 0.0f, 0.0f);
+    vm->alternatePosition = Float3(0.0f, 0.0f, 0.0f);
+    vm->glyphHeight = 0x0f;
+    vm->glyphWidth = 0x0f;
+    this->SetAndExecuteScript(vm, this->scripts[scriptIndex]);
+}
+
+inline void AnmLoaded::InitializeAndSetSprite(AnmVm *vm, i32 spriteIdx)
+{
+    vm->Initialize();
+    vm->anmFile = this;
+    this->SetSprite(vm, spriteIdx);
+}
 
 inline void AnmLoaded::SetAndExecuteScriptIdx(
     AnmVm *vm, i32 scriptIndex)
@@ -471,11 +495,35 @@ struct AnmManager
     i32 RemoveVm(AnmVm *vm);
     AnmVm *GetVm(AnmVmIdStorage id);
     void SetInterrupt(AnmVmIdStorage id, i32 interrupt);
+
+    // Queue one backbuffer copy into a loaded ANM texture. A pending request wins.
+    void RequestTextureCapture(
+        i32 anmSlot, i32 sourceX, i32 sourceY, i32 sourceWidth, i32 sourceHeight,
+        i32 destinationX, i32 destinationY, i32 destinationWidth, i32 destinationHeight,
+        i32 textureIndex)
+    {
+        if (this->captureAnmIdx >= 0)
+        {
+            return;
+        }
+        this->captureAnmIdx = anmSlot;
+        this->captureSourceX = sourceX;
+        this->captureSourceY = sourceY;
+        this->captureSourceWidth = sourceWidth;
+        this->captureSourceHeight = sourceHeight;
+        this->captureDestinationX = destinationX;
+        this->captureDestinationY = destinationY;
+        this->captureDestinationWidth = destinationWidth;
+        this->captureDestinationHeight = destinationHeight;
+        this->textureCaptureEntryIndex = textureIndex;
+    }
+
     void MarkVmForDeletion(AnmVmIdStorage id);
     void SetPosition(AnmVmIdStorage id, const Float3 *position);
     Float3 *GetPosition(AnmVmIdStorage id);
     void MarkVmsForDeletion(AnmLoaded *anmFile);
     static AnmScriptResult __fastcall ExecuteScript(AnmVm *vm);
+    void RunScript(AnmVm *vm) { ExecuteScript(vm); }
     ZunResult Draw(AnmVm *vm);
     ZunResult DrawNoRotation(AnmVm *vm);
     ZunResult DrawNoRotationNoRound(AnmVm *vm);
@@ -524,8 +572,66 @@ struct AnmManager
     void ClearTexture() { this->currentTexture = NULL; }
     void InvalidateSpriteTextureTransform() { this->cachedTextureMatrixSprite = NULL; }
     void ClearZWrite() { this->disableZWrite = 0xff; }
+    void SetCameraMode(i32 mode) { this->cameraMode = (u8)mode; }
     void ClearCameraSettings() { this->cameraMode = 0xff; }
 };
+
+inline void AnmVm::SetColor1Interpolation(i32 duration, u8 mode, u32 initial, u32 final)
+{
+    this->interpCurrentTimers[ANM_INTERP_COLOR1].SetCurrent(0);
+    this->interpEndTimers[ANM_INTERP_COLOR1].SetCurrent(duration);
+    this->interpModes[ANM_INTERP_COLOR1] = mode;
+    this->color1Initial.r = (u8)((initial >> 16) & 0xff);
+    this->color1Initial.g = (u8)((initial >> 8) & 0xff);
+    this->color1Initial.b = (u8)(initial & 0xff);
+    this->color1Final.r = (u8)((final >> 16) & 0xff);
+    this->color1Final.g = (u8)((final >> 8) & 0xff);
+    this->color1Final.b = (u8)(final & 0xff);
+}
+
+inline void AnmManager::ReleaseSurfaces()
+{
+    for (i32 i = 0; i < ARRAY_SIZE_SIGNED(this->surfaces); i++)
+    {
+        if (this->surfaces[i] != NULL)
+        {
+            this->surfaces[i]->Release();
+            this->surfaces[i] = NULL;
+        }
+    }
+}
+
+inline void AnmManager::TakeScreenshots()
+{
+    if (this->captureAnmIdx >= 0)
+    {
+        this->CaptureToTexture(
+            this->captureAnmIdx, this->textureCaptureEntryIndex,
+            this->captureSourceX,
+            this->captureSourceY,
+            this->captureSourceWidth,
+            this->captureSourceHeight,
+            this->captureDestinationX,
+            this->captureDestinationY,
+            this->captureDestinationWidth,
+            this->captureDestinationHeight);
+        this->captureAnmIdx = -1;
+    }
+
+    if (this->captureSurfaceIdx >= 0)
+    {
+        this->CaptureToSurface(
+            this->captureSurfaceIdx, this->surfaceCaptureSourceX,
+            this->surfaceCaptureSourceY,
+            this->surfaceCaptureSourceWidth,
+            this->surfaceCaptureSourceHeight,
+            this->surfaceCaptureDestinationX,
+            this->surfaceCaptureDestinationY,
+            this->surfaceCaptureDestinationWidth,
+            this->surfaceCaptureDestinationHeight);
+        this->captureSurfaceIdx = -1;
+    }
+}
 
 typedef char VertexTex1XyzrhwSizeIs18[(sizeof(VertexTex1Xyzrhw) == 0x18) ? 1 : -1];
 typedef char AnmManagerPrimaryVmAtF0C[(offsetof(AnmManager, primaryVm) == 0xf0c) ? 1 : -1];

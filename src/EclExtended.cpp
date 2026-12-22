@@ -30,7 +30,6 @@ static __forceinline void ReinitializeExtendedBullet(
     PhotoBullet *bullet, i32 scriptBankOffset)
 {
     // Keep the existing InitializeVm frame reservation in callbacks 2-4.
-    u8 compilerStorage[0x2c];
     g_PhotoBulletManager->bulletAnm->InitializeVm(
         &bullet->vm,
         GetPhotoBulletScriptBase(bullet->bulletType) + scriptBankOffset + bullet->color);
@@ -437,7 +436,6 @@ struct ExtendedEffectCallbackLocals
         // Entries 10/14/17 independently repeat this target tail class.
         // VC7.1 places the callback fastcall homes after this inline phase;
         // 0x28/0x30 controls leave them one dword shallow/deep.
-        u8 compilerStorage[0x2c];
         this->effect->tailVm.drawEnabled = 0;
     }
 };

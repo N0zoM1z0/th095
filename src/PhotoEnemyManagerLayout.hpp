@@ -24,7 +24,6 @@ struct PhotoEnemyTimeline
     ZunTimer timer;
     const PhotoEnemyTimelineInstruction *instruction;
 
-    PhotoEnemyTimeline();
     void Run();
 };
 

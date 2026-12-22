@@ -145,47 +145,31 @@ void __fastcall InterpolateLinear(PhotoEnemy *enemy, EnemyEclInterpolationSlot *
 // Stock VC7.1 lacks the patched TH08 var_order frontend. These scoped aliases
 // map the eight real Hermite locals to target-proven identifier buckets; no
 // padding or inactive storage is introduced.
-#define hermiteWeight3 restartCommandProcessingLocal05
-#define hermiteParameter3 averagedPanLocal12
-#define hermiteWeight1 iLocal11
-#define hermiteParameter2 commandCursorLocal02
-#define hermiteParameter1 soundIndexLocal01
-#define hermiteWeight2 jLocal00
-#define hermiteWeight0 preloadBufferLocal03
-#define hermiteParameter0 bufferLocal04
 
-#pragma var_order(hermiteWeight3, hermiteParameter3, hermiteWeight1, hermiteParameter2, hermiteParameter1, hermiteWeight2, hermiteWeight0, hermiteParameter0)
+#pragma var_order(hermiteWeight3, hermiteParameter3, targetWeight, startTangentTime, hermiteParameter1, weight2, startWeight, t0)
 // FUNCTION: TH095 0x00411600; TH08 0x00421180 is the source-shape oracle.
 void __fastcall InterpolateHermite(PhotoEnemy *enemy, EnemyEclInterpolationSlot *slot, f32 t)
 {
-    f32 hermiteParameter0;
+    f32 t0;
+    f32 weight2;
     f32 hermiteParameter1;
-    f32 hermiteParameter2;
     f32 hermiteParameter3;
-    f32 hermiteWeight0;
-    f32 hermiteWeight1;
-    f32 hermiteWeight2;
+    f32 startWeight;
+    f32 targetWeight;
+    f32 startTangentTime;
     f32 hermiteWeight3;
-    hermiteParameter0 = enemy->ResolveFloat(slot->parameters[0]);
+    t0 = enemy->ResolveFloat(slot->parameters[0]);
     hermiteParameter1 = enemy->ResolveFloat(slot->parameters[1]);
-    hermiteParameter2 = enemy->ResolveFloat(slot->parameters[2]);
+    startTangentTime = enemy->ResolveFloat(slot->parameters[2]);
     hermiteParameter3 = enemy->ResolveFloat(slot->parameters[3]);
-    hermiteWeight0 = (t - 1.0f) * (t - 1.0f) * (2.0f * t + 1.0f);
-    hermiteWeight1 = t * t * (3.0f - 2.0f * t);
-    hermiteWeight2 = (1.0f - t) * (1.0f - t) * t;
+    startWeight = (t - 1.0f) * (t - 1.0f) * (2.0f * t + 1.0f);
+    targetWeight = t * t * (3.0f - 2.0f * t);
+    weight2 = (1.0f - t) * (1.0f - t) * t;
     hermiteWeight3 = (t - 1.0f) * t * t;
     *EclOperands::ResolveFloatLValue(enemy, &slot->affectedVariable, 0, -1) =
-        hermiteWeight0 * hermiteParameter0 + hermiteWeight1 * hermiteParameter1 + hermiteWeight2 * hermiteParameter2 + hermiteWeight3 * hermiteParameter3;
+        startWeight * t0 + targetWeight * hermiteParameter1 + weight2 * startTangentTime + hermiteWeight3 * hermiteParameter3;
 }
 
-#undef hermiteWeight3
-#undef hermiteParameter3
-#undef hermiteWeight1
-#undef hermiteParameter2
-#undef hermiteParameter1
-#undef hermiteWeight2
-#undef hermiteWeight0
-#undef hermiteParameter0
 
 // Target 0x004A4250 contains seven linear interpolation entries followed by
 // the single Hermite callback.  Bind named reconstructed functions so the

@@ -332,37 +332,4 @@ out:
     }
 }
 
-// FUNCTION: TH095 0x00421D00.
-void AnmManager::TakeScreenshots()
-{
-    if (this->captureAnmIdx >= 0)
-    {
-        this->CaptureToTexture(
-            this->captureAnmIdx, this->textureCaptureEntryIndex,
-            this->captureSourceX,
-            this->captureSourceY,
-            this->captureSourceWidth,
-            this->captureSourceHeight,
-            this->captureDestinationX,
-            this->captureDestinationY,
-            this->captureDestinationWidth,
-            this->captureDestinationHeight);
-        this->captureAnmIdx = -1;
-    }
-
-    if (this->captureSurfaceIdx >= 0)
-    {
-        this->CaptureToSurface(
-            this->captureSurfaceIdx, this->surfaceCaptureSourceX,
-            this->surfaceCaptureSourceY,
-            this->surfaceCaptureSourceWidth,
-            this->surfaceCaptureSourceHeight,
-            this->surfaceCaptureDestinationX,
-            this->surfaceCaptureDestinationY,
-            this->surfaceCaptureDestinationWidth,
-            this->surfaceCaptureDestinationHeight);
-        this->captureSurfaceIdx = -1;
-    }
-}
-
 } // namespace th095

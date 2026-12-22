@@ -97,9 +97,22 @@ inline u16 IsResultMenuInputPressed(u16 buttons)
 
 enum { RESULT_VM_COUNT = sizeof(((ResultScreen *)0)->vms) / sizeof(AnmVm) };
 
-inline AnmVm *GetResultVm(ResultScreen *resultScreen, i32 index)
+inline ResultBestShotRecord &GetActiveBestShotRecord()
 {
-    return &resultScreen->vms[index];
+    return g_ResultSaveData->bestShotRecords[g_ActivePhotoGameTask->bestShotIndex];
+}
+
+inline void ResultScreen::InitializeMenuVm(i32 index)
+{
+    this->anm->InitializeVm(&this->vms[index], index);
+}
+
+inline void ResultScreen::FadeOutMenu()
+{
+    for (i32 i = 0; i < RESULT_VM_COUNT; i++)
+    {
+        this->vms[i].SetInterrupt(PAUSE_INTERRUPT_FADE_OUT);
+    }
 }
 
 struct ResultScreenInitializeLocals
@@ -313,55 +326,6 @@ ZunResult ResultScreen::LoadReplays()
     return ZUN_SUCCESS;
 }
 
-i32 PhotoStage::FindBestShot()
-{
-    i32 bestShot;
-
-    bestShot = -1;
-    {
-        i32 bestScore;
-        bestScore = -1;
-
-        for (i32 i = 0; i < PHOTO_STAGE_CAPTURE_SLOT_COUNT; i++)
-        {
-            if (this->slots[i].score > bestScore)
-            {
-                bestScore = this->slots[i].score;
-                bestShot = i;
-            }
-        }
-    }
-    return bestShot;
-}
-
-void ResultSaveData::ResetBestShotRecord(i32 index)
-{
-    if (this->bestShotRecords[index].rawFileData != NULL)
-    {
-        ZunMemory::Free(
-            this->bestShotRecords[index].rawFileData);
-    }
-    this->bestShotRecords[index].rawFileData = NULL;
-
-    if (this->bestShotRecords[index].pixelData != NULL)
-    {
-        ZunMemory::Free(
-            this->bestShotRecords[index].pixelData);
-    }
-    this->bestShotRecords[index].pixelData = NULL;
-    this->bestShotRecords[index].componentsLoaded = 0;
-    this->bestShotRecords[index].valid = 0;
-}
-
-#include "ResultScreenCapture.inl"
-
-static __forceinline void InitializeGameReplayCursorPhase(
-    ResultScreenReplayCursor *cursor)
-{
-    u8 compilerStorage[0x90];
-    cursor->Set(RESULT_PAUSE_RESUME);
-}
-
 void __fastcall InitializeGameResultScreen(ResultScreen *resultScreen)
 {
     g_SoundPlayer.PlaySoundByIdx(SOUND_PAUSE, 0);
@@ -372,69 +336,31 @@ void __fastcall InitializeGameResultScreen(ResultScreen *resultScreen)
     g_ActivePhotoGameTask->resultScreenActive = 1;
     g_ActivePhotoGameTask->resetFpsSample = 1;
 
-    InitializeResultCapturePhase();
+    g_AnmManager->RequestTextureCapture(
+        ANM_RESOURCE_SLOT_PAUSE_AND_RESULTS, 0x80, 0x10, 0x180, 0x1c0, 0, 0, 0x80, 0x80, 0);
 
-    resultScreen->anm->InitializeVm(
-        GetResultVm(resultScreen, RESULT_VM_PAUSE_CAPTURE), PAUSE_SCRIPT_PAUSE_CAPTURE);
-    resultScreen->anm->InitializeVm(
-        GetResultVm(resultScreen, RESULT_VM_PAUSE_TITLE), PAUSE_SCRIPT_PAUSE_TITLE);
+    resultScreen->InitializeMenuVm(RESULT_VM_PAUSE_CAPTURE);
+    resultScreen->InitializeMenuVm(RESULT_VM_PAUSE_TITLE);
     if (g_ActivePhotoGameTask->replayMode == REPLAY_MANAGER_RECORD)
     {
         resultScreen->state = RESULT_SCREEN_GAME_RESULT_MENU;
-        resultScreen->anm->InitializeVm(
-            GetResultVm(resultScreen, RESULT_VM_PAUSE_RESUME), PAUSE_SCRIPT_PAUSE_RESUME);
-        resultScreen->anm->InitializeVm(
-            GetResultVm(resultScreen, RESULT_VM_PAUSE_QUIT), PAUSE_SCRIPT_PAUSE_QUIT);
-        resultScreen->anm->InitializeVm(
-            GetResultVm(resultScreen, RESULT_VM_PAUSE_RETRY), PAUSE_SCRIPT_PAUSE_RETRY);
+        resultScreen->InitializeMenuVm(RESULT_VM_PAUSE_RESUME);
+        resultScreen->InitializeMenuVm(RESULT_VM_PAUSE_QUIT);
+        resultScreen->InitializeMenuVm(RESULT_VM_PAUSE_RETRY);
     }
     else
     {
         resultScreen->state = RESULT_SCREEN_GAME_RESULT_NON_RECORD_MENU;
-        resultScreen->anm->InitializeVm(
-            GetResultVm(resultScreen, RESULT_VM_PLAYBACK_PAUSE_RESUME), PAUSE_SCRIPT_PLAYBACK_PAUSE_RESUME);
-        resultScreen->anm->InitializeVm(
-            GetResultVm(resultScreen, RESULT_VM_PLAYBACK_PAUSE_REPLAY), PAUSE_SCRIPT_PLAYBACK_PAUSE_REPLAY);
-        resultScreen->anm->InitializeVm(
-            GetResultVm(resultScreen, RESULT_VM_PLAYBACK_PAUSE_END), PAUSE_SCRIPT_PLAYBACK_PAUSE_END);
+        resultScreen->InitializeMenuVm(RESULT_VM_PLAYBACK_PAUSE_RESUME);
+        resultScreen->InitializeMenuVm(RESULT_VM_PLAYBACK_PAUSE_REPLAY);
+        resultScreen->InitializeMenuVm(RESULT_VM_PLAYBACK_PAUSE_END);
     }
 
-    InitializeGameReplayCursorPhase(&resultScreen->replayCursor);
-    resultScreen->replayCursor.count = RESULT_PAUSE_CHOICE_COUNT;
-    resultScreen->replayCursor.wraps = 1;
+    resultScreen->replayCursor.Set(RESULT_PAUSE_RESUME);
+    resultScreen->replayCursor.SetCount(RESULT_PAUSE_CHOICE_COUNT);
+    resultScreen->replayCursor.SetWraps(1);
 }
 
-
-static __forceinline void InitializeReplayNormalTailPhase()
-{
-    u8 compilerStorage[0xa0];
-    StoreCurrentTimestamp(&g_ReplayManager->activeInputData->timestamp);
-    g_ReplayManager->activeInputData->score =
-        g_ActivePhotoGameTask->score;
-}
-
-static __forceinline void InitializeReplayExtraTailPhase(
-    ResultScreen *resultScreen)
-{
-    u8 compilerStorage[0x58];
-    resultScreen->replayCursor.count = RESULT_NON_RECORD_CHOICE_COUNT;
-    // Target 0x00428B1C/0x00428B36 read the same Supervisor::textAnm owner
-    // used by the normal replay-label path below.
-    g_Supervisor.textAnm->InitializeVm(
-        &resultScreen->auxiliaryVms[0], TEXT_ANM_SCRIPT_REPLAY_LABEL_TOP);
-    g_Supervisor.textAnm->InitializeVm(
-        &resultScreen->auxiliaryVms[1], TEXT_ANM_SCRIPT_REPLAY_LABEL_BOTTOM);
-    resultScreen->auxiliaryVms[0].glyphWidth = 0x12;
-    resultScreen->auxiliaryVms[0].glyphHeight = 0x12;
-    resultScreen->auxiliaryVms[1].glyphWidth = 0x12;
-    resultScreen->auxiliaryVms[1].glyphHeight = 0x12;
-    g_AnmManager->DrawTextLeft(
-        &resultScreen->auxiliaryVms[0],
-        0xffe0c0, 0x300000, " ");
-    g_AnmManager->DrawTextLeft(
-        &resultScreen->auxiliaryVms[1],
-        0xffe0c0, 0x300000, " ");
-}
 
 void __fastcall InitializeReplayResultScreen(ResultScreen *resultScreen)
 {
@@ -444,23 +370,19 @@ void __fastcall InitializeReplayResultScreen(ResultScreen *resultScreen)
     g_ActivePhotoGameTask->resultScreenActive = 1;
     g_ActivePhotoGameTask->resetFpsSample = 1;
 
-    InitializeResultCapturePhase();
+    g_AnmManager->RequestTextureCapture(
+        ANM_RESOURCE_SLOT_PAUSE_AND_RESULTS, 0x80, 0x10, 0x180, 0x1c0, 0, 0, 0x80, 0x80, 0);
 
-    resultScreen->anm->InitializeVm(
-        GetResultVm(resultScreen, RESULT_VM_FAILED_CAPTURE), PAUSE_SCRIPT_FAILED_CAPTURE);
-    resultScreen->anm->InitializeVm(
-        GetResultVm(resultScreen, RESULT_VM_FAILED_TITLE), PAUSE_SCRIPT_FAILED_TITLE);
+    resultScreen->InitializeMenuVm(RESULT_VM_FAILED_CAPTURE);
+    resultScreen->InitializeMenuVm(RESULT_VM_FAILED_TITLE);
     if (g_ActivePhotoGameTask->replayMode == REPLAY_MANAGER_RECORD)
     {
         resultScreen->state = RESULT_SCREEN_REPLAY_RESULT_MENU;
-        resultScreen->anm->InitializeVm(
-            GetResultVm(resultScreen, RESULT_VM_FAILED_QUIT), PAUSE_SCRIPT_FAILED_QUIT);
-        resultScreen->anm->InitializeVm(
-            GetResultVm(resultScreen, RESULT_VM_FAILED_SAVE_REPLAY), PAUSE_SCRIPT_FAILED_SAVE_REPLAY);
-        resultScreen->anm->InitializeVm(
-            GetResultVm(resultScreen, RESULT_VM_FAILED_RETRY), PAUSE_SCRIPT_FAILED_RETRY);
+        resultScreen->InitializeMenuVm(RESULT_VM_FAILED_QUIT);
+        resultScreen->InitializeMenuVm(RESULT_VM_FAILED_SAVE_REPLAY);
+        resultScreen->InitializeMenuVm(RESULT_VM_FAILED_RETRY);
         resultScreen->replayCursor.Set(RESULT_DEATH_RESTART);
-        resultScreen->replayCursor.count = RESULT_DEATH_CHOICE_COUNT;
+        resultScreen->replayCursor.SetCount(RESULT_DEATH_CHOICE_COUNT);
 
         // Exact relocations at 0x00428DC0/0x00428DD9 read target
         // 0x004C4AAC, Supervisor::textAnm.  These two VMs render writable
@@ -498,32 +420,35 @@ void __fastcall InitializeReplayResultScreen(ResultScreen *resultScreen)
                 [resultScreen->selectedGroup] = 0;
         }
 
-        InitializeReplayNormalTailPhase();
+        StoreCurrentTimestamp(&g_ReplayManager->activeInputData->timestamp);
+        g_ReplayManager->activeInputData->score =
+            g_ActivePhotoGameTask->score;
     }
     else
     {
         resultScreen->state = RESULT_SCREEN_NON_RECORD_DEATH_MENU;
-        resultScreen->anm->InitializeVm(
-            GetResultVm(resultScreen, RESULT_VM_PLAYBACK_RESULT_REPLAY), PAUSE_SCRIPT_PLAYBACK_RESULT_REPLAY);
-        resultScreen->anm->InitializeVm(
-            GetResultVm(resultScreen, RESULT_VM_PLAYBACK_RESULT_END), PAUSE_SCRIPT_PLAYBACK_RESULT_END);
+        resultScreen->InitializeMenuVm(RESULT_VM_PLAYBACK_RESULT_REPLAY);
+        resultScreen->InitializeMenuVm(RESULT_VM_PLAYBACK_RESULT_END);
         resultScreen->replayCursor.Set(RESULT_NON_RECORD_FRONT_END);
-        InitializeReplayExtraTailPhase(resultScreen);
+        resultScreen->replayCursor.SetCount(RESULT_NON_RECORD_CHOICE_COUNT);
+        // Target 0x00428B1C/0x00428B36 read the same Supervisor::textAnm owner
+        // used by the normal replay-label path below.
+        g_Supervisor.textAnm->InitializeVm(
+            &resultScreen->auxiliaryVms[0], TEXT_ANM_SCRIPT_REPLAY_LABEL_TOP);
+        g_Supervisor.textAnm->InitializeVm(
+            &resultScreen->auxiliaryVms[1], TEXT_ANM_SCRIPT_REPLAY_LABEL_BOTTOM);
+        resultScreen->auxiliaryVms[0].glyphWidth = 0x12;
+        resultScreen->auxiliaryVms[0].glyphHeight = 0x12;
+        resultScreen->auxiliaryVms[1].glyphWidth = 0x12;
+        resultScreen->auxiliaryVms[1].glyphHeight = 0x12;
+        g_AnmManager->DrawTextLeft(
+            &resultScreen->auxiliaryVms[0],
+            0xffe0c0, 0x300000, " ");
+        g_AnmManager->DrawTextLeft(
+            &resultScreen->auxiliaryVms[1],
+            0xffe0c0, 0x300000, " ");
     }
-    resultScreen->replayCursor.wraps = 1;
-}
-
-static __forceinline void InitializePhotoDisableCursorPhase(
-    ResultScreenReplayCursor *cursor)
-{
-    cursor->disabledEntries[cursor->disabledEntryCount++] = RESULT_PHOTO_NEXT_SCENE;
-}
-
-static __forceinline void InitializePhotoExtraCursorPhase(
-    ResultScreenReplayCursor *cursor)
-{
-    u8 compilerStorage[0x48];
-    cursor->Set(RESULT_NON_RECORD_FRONT_END);
+    resultScreen->replayCursor.SetWraps(1);
 }
 
 void __fastcall InitializePhotoResultScreen(ResultScreen *resultScreen)
@@ -534,30 +459,25 @@ void __fastcall InitializePhotoResultScreen(ResultScreen *resultScreen)
     g_ActivePhotoGameTask->resultScreenActive = 1;
     g_ActivePhotoGameTask->resetFpsSample = 1;
 
-    InitializeResultCapturePhase();
+    g_AnmManager->RequestTextureCapture(
+        ANM_RESOURCE_SLOT_PAUSE_AND_RESULTS, 0x80, 0x10, 0x180, 0x1c0, 0, 0, 0x80, 0x80, 0);
 
-    resultScreen->anm->InitializeVm(
-        GetResultVm(resultScreen, RESULT_VM_SUCCESS_CAPTURE), PAUSE_SCRIPT_SUCCESS_CAPTURE);
-    resultScreen->anm->InitializeVm(
-        GetResultVm(resultScreen, RESULT_VM_SUCCESS_TITLE), PAUSE_SCRIPT_SUCCESS_TITLE);
+    resultScreen->InitializeMenuVm(RESULT_VM_SUCCESS_CAPTURE);
+    resultScreen->InitializeMenuVm(RESULT_VM_SUCCESS_TITLE);
     if (g_ActivePhotoGameTask->replayMode == REPLAY_MANAGER_RECORD)
     {
         resultScreen->state = RESULT_SCREEN_PHOTO_RESULT_MENU;
-        resultScreen->anm->InitializeVm(
-            GetResultVm(resultScreen, RESULT_VM_SUCCESS_RETURN), PAUSE_SCRIPT_SUCCESS_RETURN);
-        resultScreen->anm->InitializeVm(
-            GetResultVm(resultScreen, RESULT_VM_SUCCESS_SAVE_REPLAY), PAUSE_SCRIPT_SUCCESS_SAVE_REPLAY);
-        resultScreen->anm->InitializeVm(
-            GetResultVm(resultScreen, RESULT_VM_SUCCESS_RETRY), PAUSE_SCRIPT_SUCCESS_RETRY);
-        resultScreen->anm->InitializeVm(
-            GetResultVm(resultScreen, RESULT_VM_SUCCESS_NEXT_SCENE), PAUSE_SCRIPT_SUCCESS_NEXT_SCENE);
+        resultScreen->InitializeMenuVm(RESULT_VM_SUCCESS_RETURN);
+        resultScreen->InitializeMenuVm(RESULT_VM_SUCCESS_SAVE_REPLAY);
+        resultScreen->InitializeMenuVm(RESULT_VM_SUCCESS_RETRY);
+        resultScreen->InitializeMenuVm(RESULT_VM_SUCCESS_NEXT_SCENE);
         resultScreen->replayCursor.Set(RESULT_PHOTO_FRONT_END);
-        resultScreen->replayCursor.count = RESULT_PHOTO_CHOICE_COUNT;
+        resultScreen->replayCursor.SetCount(RESULT_PHOTO_CHOICE_COUNT);
 
         if (g_SelectedScene->scene >=
             g_SceneGroupCounts[g_SelectedScene->group] - 1)
         {
-            InitializePhotoDisableCursorPhase(&resultScreen->replayCursor);
+            resultScreen->replayCursor.Disable(RESULT_PHOTO_NEXT_SCENE);
             resultScreen->vms[RESULT_VM_SUCCESS_NEXT_SCENE].color1.color = 0x80000000;
         }
 
@@ -580,25 +500,16 @@ void __fastcall InitializePhotoResultScreen(ResultScreen *resultScreen)
     else
     {
         resultScreen->state = RESULT_SCREEN_NON_RECORD_PHOTO_MENU;
-        resultScreen->anm->InitializeVm(
-            GetResultVm(resultScreen, RESULT_VM_PLAYBACK_RESULT_REPLAY), PAUSE_SCRIPT_PLAYBACK_RESULT_REPLAY);
-        resultScreen->anm->InitializeVm(
-            GetResultVm(resultScreen, RESULT_VM_PLAYBACK_RESULT_END), PAUSE_SCRIPT_PLAYBACK_RESULT_END);
-        InitializePhotoExtraCursorPhase(&resultScreen->replayCursor);
-        resultScreen->replayCursor.count = RESULT_NON_RECORD_CHOICE_COUNT;
+        resultScreen->InitializeMenuVm(RESULT_VM_PLAYBACK_RESULT_REPLAY);
+        resultScreen->InitializeMenuVm(RESULT_VM_PLAYBACK_RESULT_END);
+        resultScreen->replayCursor.Set(RESULT_NON_RECORD_FRONT_END);
+        resultScreen->replayCursor.SetCount(RESULT_NON_RECORD_CHOICE_COUNT);
     }
-    resultScreen->replayCursor.wraps = 1;
+    resultScreen->replayCursor.SetWraps(1);
     resultScreen->PrepareBestShot();
     StoreCurrentTimestamp(&g_ReplayManager->activeInputData->timestamp);
     g_ReplayManager->activeInputData->score =
         g_ActivePhotoGameTask->score;
-}
-
-static __forceinline void PrepareBestShotCursorSetPhase(
-    ResultScreenReplayCursor *cursor, i32 bestShot)
-{
-    u8 compilerStorage[0x38];
-    cursor->Set(bestShot);
 }
 
 void ResultScreen::PrepareBestShot()
@@ -615,34 +526,21 @@ void ResultScreen::PrepareBestShot()
         vm->spriteSize.y = vm->loadedSprite->uvEnd.y * 256.0f;
 
         g_PhotoStage->capturedPhotoVms[bestShot].SetInterrupt(PHOTO_CAPTURE_DISPLAY_PULSE);
-        PrepareBestShotCursorSetPhase(&this->photoCursor, bestShot);
+        this->photoCursor.Set(bestShot);
 
-        if (bestShot < ReadResultPhotoLimit(&g_PhotoPlayer->camera))
+        if (bestShot < g_PhotoPlayer->camera.GetPhotoLimit())
         {
             this->photoCursor.count =
-                ReadResultPhotoLimit(&g_PhotoPlayer->camera);
-            this->photoCursor.wraps = 1;
+                g_PhotoPlayer->camera.GetPhotoLimit();
+            this->photoCursor.SetWraps(1);
             for (i32 i = 0;
-                 i < ReadResultPhotoLimit(&g_PhotoPlayer->camera);
+                 i < g_PhotoPlayer->camera.GetPhotoLimit();
                  i++)
             {
                 g_PhotoStage->capturedPhotoVms[i].GetVm()->bypassPhotoGameSuppression = true;
             }
         }
     }
-}
-
-static __forceinline void ResultPhotoInterruptPreviousPhase(
-    ResultScreen *resultScreen)
-{
-    u8 compilerStorage[0x24];
-    g_PhotoStage->capturedPhotoVms[resultScreen->photoCursor.GetPrevious()].SetInterrupt(PHOTO_CAPTURE_DISPLAY_RESTORE);
-}
-
-static __forceinline void ResultPhotoInterruptCurrentPhase(i32 photoIndex)
-{
-    u8 compilerStorage[8];
-    g_PhotoStage->capturedPhotoVms[photoIndex].SetInterrupt(PHOTO_CAPTURE_DISPLAY_PULSE);
 }
 
 void __fastcall UpdatePhotoResultScreen(ResultScreen *resultScreen)
@@ -652,7 +550,7 @@ void __fastcall UpdatePhotoResultScreen(ResultScreen *resultScreen)
 
     direction = 0;
     if (resultScreen->photoCursor.GetCurrent() <
-        ReadResultPhotoLimit(&g_PhotoPlayer->camera))
+        g_PhotoPlayer->camera.GetPhotoLimit())
     {
         resultScreen->photoCursor.SaveCurrent();
         if (IsResultMenuInputPressed(TH_BUTTON_LEFT))
@@ -681,8 +579,8 @@ void __fastcall UpdatePhotoResultScreen(ResultScreen *resultScreen)
             vm->spriteSize.x = vm->loadedSprite->uvEnd.x * 256.0f;
             vm->spriteSize.y = vm->loadedSprite->uvEnd.y * 256.0f;
 
-            ResultPhotoInterruptPreviousPhase(resultScreen);
-            ResultPhotoInterruptCurrentPhase(photoIndex);
+            g_PhotoStage->capturedPhotoVms[resultScreen->photoCursor.GetPrevious()].SetInterrupt(PHOTO_CAPTURE_DISPLAY_RESTORE);
+            g_PhotoStage->capturedPhotoVms[photoIndex].SetInterrupt(PHOTO_CAPTURE_DISPLAY_PULSE);
             g_SoundPlayer.PlaySoundByIdx(SOUND_MOVE_MENU, 0);
         }
     }
@@ -698,36 +596,26 @@ void __fastcall UpdatePhotoResultScreen(ResultScreen *resultScreen)
         g_ResultSaveData->ResetBestShotRecord(
             g_ActivePhotoGameTask->bestShotIndex);
 
-        g_ResultSaveData
-            ->bestShotRecords[g_ActivePhotoGameTask->bestShotIndex]
+        GetActiveBestShotRecord()
             .valid = 1;
-        g_ResultSaveData
-            ->bestShotRecords[g_ActivePhotoGameTask->bestShotIndex]
+        GetActiveBestShotRecord()
             .magic = RESULT_BEST_SHOT_FILE_MAGIC;
-        g_ResultSaveData
-            ->bestShotRecords[g_ActivePhotoGameTask->bestShotIndex]
+        GetActiveBestShotRecord()
             .width = static_cast<u16>(g_PhotoStage->slots[photoIndex].width);
-        g_ResultSaveData
-            ->bestShotRecords[g_ActivePhotoGameTask->bestShotIndex]
+        GetActiveBestShotRecord()
             .height = static_cast<u16>(g_PhotoStage->slots[photoIndex].height);
-        g_ResultSaveData
-            ->bestShotRecords[g_ActivePhotoGameTask->bestShotIndex]
+        GetActiveBestShotRecord()
             .score = g_PhotoStage->slots[photoIndex].score;
-        g_ResultSaveData
-            ->bestShotRecords[g_ActivePhotoGameTask->bestShotIndex]
+        GetActiveBestShotRecord()
             .group = (u16)(g_SelectedScene->group + 1);
-        g_ResultSaveData
-            ->bestShotRecords[g_ActivePhotoGameTask->bestShotIndex]
+        GetActiveBestShotRecord()
             .scene = (u16)(g_SelectedScene->scene + 1);
-        g_ResultSaveData
-            ->bestShotRecords[g_ActivePhotoGameTask->bestShotIndex]
+        GetActiveBestShotRecord()
             .payloadFormat =
             RESULT_BEST_SHOT_PAYLOAD_COMMENT_AND_COMPRESSED_PIXELS;
-        g_ResultSaveData
-            ->bestShotRecords[g_ActivePhotoGameTask->bestShotIndex]
+        GetActiveBestShotRecord()
             .writerGameVersion = RESULT_BEST_SHOT_WRITER_GAME_VERSION_102A;
-        g_ResultSaveData
-            ->bestShotRecords[g_ActivePhotoGameTask->bestShotIndex]
+        GetActiveBestShotRecord()
             .bytesPerPixel =
             (u8)((g_PhotoStage->anm->textures[photoIndex].bytesPerPixel == 4) +
                  RESULT_BEST_SHOT_A4R4G4B4_BYTES);
@@ -738,12 +626,10 @@ void __fastcall UpdatePhotoResultScreen(ResultScreen *resultScreen)
             ->scoreEntries[g_ActivePhotoGameTask->bestShotIndex]
             .captureTime = g_PhotoStage->slots[photoIndex].timestamp;
         strcpy(
-            g_ResultSaveData
-                ->bestShotRecords[g_ActivePhotoGameTask->bestShotIndex]
+            GetActiveBestShotRecord()
                 .comment,
             g_PhotoStage->slots[photoIndex].comment);
-        g_ResultSaveData
-            ->bestShotRecords[g_ActivePhotoGameTask->bestShotIndex]
+        GetActiveBestShotRecord()
             .photoIndex = photoIndex;
 
         g_ResultSaveData->WriteBestShotData();
@@ -792,29 +678,6 @@ i32 ResultScreen::UpdateCursor(i32 firstVm)
     return 0;
 }
 
-static __forceinline void ResultUpdatePhotoSetStatePhase(
-    ResultScreen *resultScreen, i32 value)
-{
-    u8 compilerStorage[0xb0];
-    resultScreen->state = value;
-    FrontEndResetTimer(&resultScreen->stateTimer);
-}
-
-static __forceinline void ResultUpdateReplayDisablePhase(
-    ResultScreenReplayCursor *cursor, i32 value)
-{
-    u8 compilerStorage[0xdc];
-    cursor->Disable(value);
-}
-
-static __forceinline void ResultUpdateInterruptFirstPhase(ResultScreen *resultScreen)
-{
-    for (i32 index = 0; index < RESULT_VM_COUNT; index++)
-    {
-        resultScreen->vms[index].SetInterrupt(PAUSE_INTERRUPT_FADE_OUT);
-    }
-}
-
 ChainCallbackResult ResultScreen::Update()
 {
     char path[0x100];
@@ -850,7 +713,7 @@ ChainCallbackResult ResultScreen::Update()
             this->state = RESULT_SCREEN_GAME_RESULT_EXIT;
             this->replayCursor.Set(RESULT_PAUSE_RESUME);
             FrontEndResetTimer(&this->stateTimer);
-            ResultUpdateInterruptFirstPhase(this);
+            this->FadeOutMenu();
             this->photoVm.SetInterrupt(PHOTO_RESULT_PREVIEW_DISMISS);
             break;
         }
@@ -860,7 +723,7 @@ ChainCallbackResult ResultScreen::Update()
             switch (this->replayCursor.GetCurrent())
             {
             case RESULT_PAUSE_RESUME:
-                ResultUpdateInterruptFirstPhase(this);
+                this->FadeOutMenu();
                 this->photoVm.SetInterrupt(PHOTO_RESULT_PREVIEW_DISMISS);
                 g_SoundPlayer.PlaySoundByIdx(SOUND_BACK, 0);
                 break;
@@ -909,7 +772,7 @@ ChainCallbackResult ResultScreen::Update()
             this->state = RESULT_SCREEN_GAME_RESULT_NON_RECORD_EXIT;
             this->replayCursor.Set(RESULT_PAUSE_RESUME);
             FrontEndResetTimer(&this->stateTimer);
-            ResultUpdateInterruptFirstPhase(this);
+            this->FadeOutMenu();
             this->photoVm.SetInterrupt(PHOTO_RESULT_PREVIEW_DISMISS);
             break;
         }
@@ -920,7 +783,7 @@ ChainCallbackResult ResultScreen::Update()
             {
             case RESULT_PAUSE_RESUME:
                 g_SoundPlayer.PlaySoundByIdx(SOUND_BACK, 0);
-                ResultUpdateInterruptFirstPhase(this);
+                this->FadeOutMenu();
                 this->photoVm.SetInterrupt(PHOTO_RESULT_PREVIEW_DISMISS);
                 break;
             case RESULT_PAUSE_RESTART:
@@ -995,7 +858,7 @@ ChainCallbackResult ResultScreen::Update()
                 break;
             case RESULT_DEATH_SAVE_REPLAY:
                 this->replayCursor.Push();
-                this->replayCursor.count = REPLAY_NUMBERED_SLOT_COUNT;
+                this->replayCursor.SetCount(REPLAY_NUMBERED_SLOT_COUNT);
                 this->state = RESULT_SCREEN_REPLAY_SLOT_SELECT;
                 this->LoadReplays();
                 FrontEndResetTimer(&this->stateTimer);
@@ -1045,7 +908,7 @@ ChainCallbackResult ResultScreen::Update()
             {
             case RESULT_PHOTO_SAVE_REPLAY:
                 this->replayCursor.Push();
-                this->replayCursor.count = REPLAY_NUMBERED_SLOT_COUNT;
+                this->replayCursor.SetCount(REPLAY_NUMBERED_SLOT_COUNT);
                 this->state = RESULT_SCREEN_REPLAY_SLOT_SELECT;
                 this->LoadReplays();
                 FrontEndResetTimer(&this->stateTimer);
@@ -1141,45 +1004,36 @@ ChainCallbackResult ResultScreen::Update()
             if (g_ActivePhotoGameTask->playerDeathTransitionComplete != 0)
             {
                 FrontEndResetTimer(&this->stateTimer);
-                this->anm->InitializeVm(
-                    GetResultVm(this, RESULT_VM_FAILED_TITLE), PAUSE_SCRIPT_FAILED_TITLE);
+                this->InitializeMenuVm(RESULT_VM_FAILED_TITLE);
                 this->state = RESULT_SCREEN_REPLAY_RESULT_MENU;
-                this->anm->InitializeVm(
-                    GetResultVm(this, RESULT_VM_FAILED_QUIT), PAUSE_SCRIPT_FAILED_QUIT);
-                this->anm->InitializeVm(
-                    GetResultVm(this, RESULT_VM_FAILED_SAVE_REPLAY), PAUSE_SCRIPT_FAILED_SAVE_REPLAY);
-                this->anm->InitializeVm(
-                    GetResultVm(this, RESULT_VM_FAILED_RETRY), PAUSE_SCRIPT_FAILED_RETRY);
+                this->InitializeMenuVm(RESULT_VM_FAILED_QUIT);
+                this->InitializeMenuVm(RESULT_VM_FAILED_SAVE_REPLAY);
+                this->InitializeMenuVm(RESULT_VM_FAILED_RETRY);
                 this->replayCursor.Pop();
-                this->replayCursor.count = RESULT_DEATH_CHOICE_COUNT;
-                this->replayCursor.wraps = 1;
+                this->replayCursor.SetCount(RESULT_DEATH_CHOICE_COUNT);
+                this->replayCursor.SetWraps(1);
                 this->replayNameCursor = 0;
                 goto updateResultVms;
             }
             else if (g_ActivePhotoGameTask->photoLimitTransitionComplete != 0)
             {
-                ResultUpdatePhotoSetStatePhase(this, RESULT_SCREEN_PHOTO_RESULT_MENU);
-                this->anm->InitializeVm(
-                    GetResultVm(this, RESULT_VM_SUCCESS_TITLE), PAUSE_SCRIPT_SUCCESS_TITLE);
+                this->SetState(RESULT_SCREEN_PHOTO_RESULT_MENU);
+                this->InitializeMenuVm(RESULT_VM_SUCCESS_TITLE);
                 this->state = RESULT_SCREEN_PHOTO_RESULT_MENU;
-                this->anm->InitializeVm(
-                    GetResultVm(this, RESULT_VM_SUCCESS_RETURN), PAUSE_SCRIPT_SUCCESS_RETURN);
-                this->anm->InitializeVm(
-                    GetResultVm(this, RESULT_VM_SUCCESS_SAVE_REPLAY), PAUSE_SCRIPT_SUCCESS_SAVE_REPLAY);
-                this->anm->InitializeVm(
-                    GetResultVm(this, RESULT_VM_SUCCESS_RETRY), PAUSE_SCRIPT_SUCCESS_RETRY);
-                this->anm->InitializeVm(
-                    GetResultVm(this, RESULT_VM_SUCCESS_NEXT_SCENE), PAUSE_SCRIPT_SUCCESS_NEXT_SCENE);
+                this->InitializeMenuVm(RESULT_VM_SUCCESS_RETURN);
+                this->InitializeMenuVm(RESULT_VM_SUCCESS_SAVE_REPLAY);
+                this->InitializeMenuVm(RESULT_VM_SUCCESS_RETRY);
+                this->InitializeMenuVm(RESULT_VM_SUCCESS_NEXT_SCENE);
                 this->replayCursor.Pop();
                 if (g_SelectedScene->scene >=
                     g_SceneGroupCounts[g_SelectedScene->group] - 1)
                 {
-                    ResultUpdateReplayDisablePhase(&this->replayCursor, RESULT_PHOTO_NEXT_SCENE);
+                    this->replayCursor.Disable(RESULT_PHOTO_NEXT_SCENE);
                     this->vms[RESULT_VM_SUCCESS_NEXT_SCENE].color1.color = 0x80000000;
                 }
                 this->PrepareBestShot();
-                this->replayCursor.count = RESULT_PHOTO_CHOICE_COUNT;
-                this->replayCursor.wraps = 1;
+                this->replayCursor.SetCount(RESULT_PHOTO_CHOICE_COUNT);
+                this->replayCursor.SetWraps(1);
                 break;
             }
         }

@@ -8196,8 +8196,8 @@ relocations = [
 ]
 
 [units.anm-vm-set-color1-interpolation]
-source = "src/AnmVmInterpolation.cpp"
-object = "build/matching/AnmVmInterpolation.obj"
+source = "src/SceneSelectUpdate.cpp"
+object = "build/matching/SceneSelectUpdate.obj"
 profile = ["/MT", "/EHsc", "/Gs", "/DNDEBUG", "/Zi", "/Gy", "/GF", "/Oi", "/Gr", "/Od", "/Ob1", "/I", "src"]
 functions = ["th095::AnmVm::SetColor1Interpolation"]
 symbol = "?SetColor1Interpolation@AnmVm@th095@@QAEXHEII@Z"
@@ -8216,8 +8216,8 @@ size = 0x4E
 relocations = []
 
 [units.scene-value-queue-pop]
-source = "src/SceneSelectController.cpp"
-object = "build/matching/SceneSelectController.obj"
+source = "src/SceneSelectUpdate.cpp"
+object = "build/matching/SceneSelectUpdate.obj"
 profile = ["/MT", "/EHsc", "/Gs", "/DNDEBUG", "/Zi", "/Gy", "/GF", "/Oi", "/Gr", "/Od", "/Ob1", "/I", "src"]
 functions = ["th095::SceneValueQueue::Pop"]
 symbol = "?Pop@SceneValueQueue@th095@@QAEHXZ"
@@ -13984,8 +13984,8 @@ relocations = [
 ]
 
 [units.anm-take-screenshots]
-source = "src/AnmSurface.cpp"
-object = "build/matching/AnmSurface.obj"
+source = "src/Main.cpp"
+object = "build/matching/Main.obj"
 profile = ["/MT", "/EHsc", "/Gs", "/DNDEBUG", "/Zi", "/Gy", "/GF", "/Oi", "/Gr", "/Od", "/Ob1", "/I", "src"]
 functions = ["th095::AnmManager::TakeScreenshots"]
 symbol = "?TakeScreenshots@AnmManager@th095@@QAEXXZ"
@@ -18306,8 +18306,8 @@ relocations = [
 ]
 
 [units.game-error-context-flush]
-source = "src/GameErrorContext.cpp"
-object = "build/matching/GameErrorContext.obj"
+source = "src/Main.cpp"
+object = "build/matching/Main.obj"
 profile = ["/MT", "/EHsc", "/Gs", "/DNDEBUG", "/Zi", "/Gy", "/GF", "/Oi", "/Gr", "/Od", "/Ob1", "/I", "src"]
 functions = ["th095::GameErrorContext::Flush"]
 symbol = "?Flush@GameErrorContext@th095@@QAEXXZ"
@@ -19334,8 +19334,8 @@ relocations = [
 
 
 [units.anm-loaded-initialize-vm]
-source = "src/AnmLoaded.cpp"
-object = "build/matching/AnmLoaded.obj"
+source = "src/Background.cpp"
+object = "build/matching/Background.obj"
 profile = ["/MT", "/EHsc", "/Gs", "/DNDEBUG", "/Zi", "/Gy", "/GF", "/Oi", "/Gr", "/Od", "/Ob1", "/I", "src"]
 functions = ["th095::AnmLoaded::InitializeVm"]
 symbol = "?InitializeVm@AnmLoaded@th095@@QAEXPAUAnmVm@2@H@Z"
@@ -21743,8 +21743,8 @@ relocations = [
 # SEM-330: second source instance of the same inventoried 0x00450F60 word
 # operation for address payloads. It adds no target function or authored credit.
 [units.scene-preview-address-queue-pop]
-source = "src/SceneSelectController.cpp"
-object = "build/matching/SceneSelectController.obj"
+source = "src/SceneSelectUpdate.cpp"
+object = "build/matching/SceneSelectUpdate.obj"
 profile = ["/MT", "/EHsc", "/Gs", "/DNDEBUG", "/Zi", "/Gy", "/GF", "/Oi", "/Gr", "/Od", "/Ob1", "/I", "src"]
 functions = ["th095::ScenePreviewDataQueue::Pop"]
 symbol = "?Pop@ScenePreviewDataQueue@th095@@QAEIXZ"

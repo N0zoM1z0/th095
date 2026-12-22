@@ -437,51 +437,42 @@ u8 *__fastcall GetControllerState(i32 deviceIndex)
     return g_ControllerButtons;
 }
 
-// Stock VC7.1 ranks these six real locals by identifier hash rather than source
-// declaration order.  Keep readable semantic aliases while using the
-// target-proven backing buckets; this gives GetInput all 212 observed EBP homes
-// exactly without changing the input logic or adding storage.
-#define inputButtons repeatMask
-#define inputStateSlot buttons
-#define inputResult bitIndex
-#define inputBitIndex currentBits
-#define inputCurrentBits result
-#define inputRepeatMask inputSlot
 u16 __fastcall GetInput(i32 inputIndex)
 {
+    // Declaration order matters inside one VC7.1 name bucket.
+    u16 polledButtons;
     u8 keyboardState[256];
-    u16 inputButtons;
-    ControllerInputSlot *inputStateSlot;
-    HRESULT inputResult;
-    i32 inputBitIndex;
-    u16 inputCurrentBits;
+    HRESULT readResult;
+    ControllerInputSlot *stateSlot;
+    i32 bitIndex;
+    u16 currentBits;
     u16 inputRepeatMask;
 
-    inputButtons = 0;
-    inputStateSlot = g_ControllerInputSlots + inputIndex;
+    polledButtons = 0;
+    stateSlot = g_ControllerInputSlots + inputIndex;
     if (g_GameWindow.windowIsActive != 0)
     {
         if (g_Supervisor.flags.keyboardAvailable == 0)
         {
             GetKeyboardState(keyboardState);
-            MergeDigitalInput<Win32KeyboardLayout>(&inputButtons, keyboardState);
+            MergeDigitalInput<Win32KeyboardLayout>(&polledButtons, keyboardState);
         }
         else
         {
-            inputResult = g_Supervisor.keyboard->GetDeviceState(
+            readResult = g_Supervisor.keyboard->GetDeviceState(
                 sizeof(keyboardState), keyboardState);
-            inputButtons = 0;
-            if (inputResult == DIERR_INPUTLOST)
+            polledButtons = 0;
+            if (readResult == DIERR_INPUTLOST)
             {
                 g_Supervisor.keyboard->Acquire();
             }
-            else if (inputResult != S_OK)
+            else if (readResult != S_OK)
             {
                 g_Supervisor.keyboard->Acquire();
             }
             else
             {
-                MergeDigitalInput<DirectInputKeyboardLayout>(&inputButtons, keyboardState);
+                MergeDigitalInput<DirectInputKeyboardLayout>(&polledButtons, keyboardState);
             }
         }
     }
@@ -491,62 +482,56 @@ u16 __fastcall GetInput(i32 inputIndex)
         if (g_Supervisor.config.controllerAssignments[CONTROLLER_INPUT_SLOT_PRIMARY] == GAME_CONFIG_CONTROLLER_DEVICE_0 ||
             g_Supervisor.config.controllerAssignments[CONTROLLER_INPUT_SLOT_PRIMARY] == GAME_CONFIG_CONTROLLER_DEVICE_1)
         {
-            inputButtons = GetControllerInput(
+            polledButtons = GetControllerInput(
                 CONTROLLER_INPUT_SLOT_PRIMARY,
                 g_Supervisor.config.controllerAssignments[CONTROLLER_INPUT_SLOT_PRIMARY] != GAME_CONFIG_CONTROLLER_DEVICE_0,
-                inputButtons);
+                polledButtons);
         }
         if (g_Supervisor.config.controllerAssignments[CONTROLLER_INPUT_SLOT_SECONDARY] == GAME_CONFIG_CONTROLLER_DEVICE_0 ||
             g_Supervisor.config.controllerAssignments[CONTROLLER_INPUT_SLOT_SECONDARY] == GAME_CONFIG_CONTROLLER_DEVICE_1)
         {
-            inputButtons = GetControllerInput(
+            polledButtons = GetControllerInput(
                 CONTROLLER_INPUT_SLOT_SECONDARY,
                 g_Supervisor.config.controllerAssignments[CONTROLLER_INPUT_SLOT_SECONDARY] != GAME_CONFIG_CONTROLLER_DEVICE_0,
-                inputButtons);
+                polledButtons);
         }
     }
     else if (g_Supervisor.config.controllerAssignments[inputIndex] == GAME_CONFIG_CONTROLLER_DEVICE_0 ||
              g_Supervisor.config.controllerAssignments[inputIndex] == GAME_CONFIG_CONTROLLER_DEVICE_1)
     {
-        inputButtons = GetControllerInput(
+        polledButtons = GetControllerInput(
             inputIndex, g_Supervisor.config.controllerAssignments[inputIndex] != GAME_CONFIG_CONTROLLER_DEVICE_0,
-            inputButtons);
+            polledButtons);
     }
 
-    inputStateSlot->previous = inputStateSlot->current;
-    inputStateSlot->current = inputButtons;
+    stateSlot->previous = stateSlot->current;
+    stateSlot->current = polledButtons;
     inputRepeatMask = 1;
-    inputCurrentBits = inputButtons;
-    inputStateSlot->repeat = 0;
-    for (inputBitIndex = 0; inputBitIndex < 16;
-         inputBitIndex++, inputCurrentBits >>= 1, inputRepeatMask <<= 1)
+    currentBits = polledButtons;
+    stateSlot->repeat = 0;
+    for (bitIndex = 0; bitIndex < 16;
+         bitIndex++, currentBits >>= 1, inputRepeatMask <<= 1)
     {
-        if ((inputCurrentBits & 1) != 0)
+        if ((currentBits & 1) != 0)
         {
-            inputStateSlot->heldFrames[inputBitIndex]++;
-            if (inputStateSlot->heldFrames[inputBitIndex] >= 26)
+            stateSlot->heldFrames[bitIndex]++;
+            if (stateSlot->heldFrames[bitIndex] >= 26)
             {
-                inputStateSlot->repeat |= inputRepeatMask;
-                inputStateSlot->heldFrames[inputBitIndex] -= 8;
+                stateSlot->repeat |= inputRepeatMask;
+                stateSlot->heldFrames[bitIndex] -= 8;
             }
         }
         else
         {
-            inputStateSlot->heldFrames[inputBitIndex] = 0;
+            stateSlot->heldFrames[bitIndex] = 0;
         }
     }
-    inputStateSlot->pressed =
-        (inputStateSlot->current ^ inputStateSlot->previous) & inputStateSlot->current;
-    inputStateSlot->released =
-        (inputStateSlot->current ^ inputStateSlot->previous) & ~inputStateSlot->current;
-    return inputButtons;
+    stateSlot->pressed =
+        (stateSlot->current ^ stateSlot->previous) & stateSlot->current;
+    stateSlot->released =
+        (stateSlot->current ^ stateSlot->previous) & ~stateSlot->current;
+    return polledButtons;
 }
-#undef inputRepeatMask
-#undef inputCurrentBits
-#undef inputBitIndex
-#undef inputResult
-#undef inputStateSlot
-#undef inputButtons
 
 void __fastcall ResetKeyboard()
 {

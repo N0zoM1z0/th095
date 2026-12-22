@@ -130,12 +130,6 @@ i32 PhotoStraightLaser::Update()
     return 0;
 }
 
-static __forceinline void PhotoEffectSetAdditivePhase(AnmVm *vm)
-{
-    u8 compilerStorage[0x2c];
-    vm->SetBlendModeAdditive();
-}
-
 i32 PhotoStraightLaser::Initialize(void *args)
 {
     static_cast<PhotoStraightLaserSpawnArgs &>(this->spawn) =
@@ -147,7 +141,7 @@ i32 PhotoStraightLaser::Initialize(void *args)
         GetPhotoBulletScriptBase(this->spawn.type) + this->spawn.color);
     this->bodyVm.pendingInterrupt = PHOTO_BULLET_ANM_INTERRUPT_ACTIVATE;
     AnmManager::ExecuteScript(&this->bodyVm);
-    PhotoEffectSetAdditivePhase(&this->bodyVm);
+    this->bodyVm.SetBlendModeAdditive();
     this->bodyVm.renderModeBits = ANM_VM_DRAW_MODE_2D;
     this->bodyVm.alignmentX = ANM_ALIGNMENT_CENTER;
     this->bodyVm.alignmentY = ANM_ALIGNMENT_END;
@@ -158,7 +152,7 @@ i32 PhotoStraightLaser::Initialize(void *args)
     // request as for the body and let the VM handle the missing label.
     this->tailVm.pendingInterrupt = PHOTO_BULLET_ANM_INTERRUPT_ACTIVATE;
     AnmManager::ExecuteScript(&this->tailVm);
-    PhotoEffectSetAdditivePhase(&this->tailVm);
+    this->tailVm.SetBlendModeAdditive();
     this->tailVm.renderModeBits = ANM_VM_DRAW_MODE_2D;
 
     memcpy(&this->position, &this->spawn.position, sizeof(this->position));
@@ -313,7 +307,7 @@ i32 PhotoRotatingLaser::Initialize(void *args)
         GetPhotoBulletScriptBase(this->spawn.type) + this->spawn.color);
     this->bodyVm.pendingInterrupt = PHOTO_BULLET_ANM_INTERRUPT_ACTIVATE;
     AnmManager::ExecuteScript(&this->bodyVm);
-    PhotoEffectSetAdditivePhase(&this->bodyVm);
+    this->bodyVm.SetBlendModeAdditive();
     this->bodyVm.renderModeBits = ANM_VM_DRAW_MODE_2D;
     this->bodyVm.alignmentX = ANM_ALIGNMENT_CENTER;
     this->bodyVm.alignmentY = ANM_ALIGNMENT_END;
@@ -322,7 +316,7 @@ i32 PhotoRotatingLaser::Initialize(void *args)
         &this->tailVm, this->spawn.color + BULLET_ANM_SCRIPT_LASER_TAIL_BASE);
     this->tailVm.pendingInterrupt = PHOTO_BULLET_ANM_INTERRUPT_ACTIVATE;
     AnmManager::ExecuteScript(&this->tailVm);
-    PhotoEffectSetAdditivePhase(&this->tailVm);
+    this->tailVm.SetBlendModeAdditive();
     this->tailVm.renderModeBits = ANM_VM_DRAW_MODE_2D;
 
     memcpy(&this->position, &this->spawn.position, sizeof(this->position));
@@ -354,94 +348,72 @@ i32 PhotoRotatingLaser::Draw()
 #define PHOTO_LASER_SAMPLE_HALF_SPACING 6.0f
 
 // The straight and rotating despawn paths share the same target-proven
-// VC7.1 local hash order. Hoisting the real VM pointer keeps all six live
-// locals in one allocation lane; no scratch or padding locals are used.
-#define secondaryStep restartCommandProcessingLocal05
-#define secondaryCount averagedPanLocal12
-#define secondaryPosition iLocal11
-#define secondaryDistance commandCursorLocal02
-#define secondaryVm soundIndexLocal01
-#define secondaryStartPosition jLocal00
 i32 PhotoStraightLaser::DespawnWithParticles()
 {
-    i32 secondaryCount = 0;
-    f32 secondaryDistance = PHOTO_LASER_SAMPLE_HALF_SPACING;
-    AnmVm *secondaryVm;
-    Float3 secondaryStep;
-    secondaryStep.FromAngleMagnitude(this->angle, PHOTO_LASER_SAMPLE_HALF_SPACING);
-    Float3 secondaryStartPosition =
-        this->position + secondaryStep;
-    Float3 secondaryPosition = secondaryStartPosition;
-    secondaryStep += secondaryStep;
+    i32 count = 0;
+    f32 distance = PHOTO_LASER_SAMPLE_HALF_SPACING;
+    AnmVm *vm;
+    Float3 particleStep;
+    particleStep.FromAngleMagnitude(this->angle, PHOTO_LASER_SAMPLE_HALF_SPACING);
+    Float3 beamStartPosition =
+        this->position + particleStep;
+    Float3 position = beamStartPosition;
+    particleStep += particleStep;
 
-    while (secondaryDistance + PHOTO_LASER_SAMPLE_HALF_SPACING < this->length)
+    while (distance + PHOTO_LASER_SAMPLE_HALF_SPACING < this->length)
     {
-        secondaryCount++;
-        secondaryVm = g_AnmManager->GetVm(
+        count++;
+        vm = g_AnmManager->GetVm(
             g_PhotoEffectManager->anm->CreateVmAtWorld(
-                BULLET_ANM_SCRIPT_PROJECTILE_REMOVAL_PARTICLE, &secondaryPosition));
-        secondaryVm->color1.color = g_PhotoEffectColors[this->spawn.color];
-        secondaryPosition += secondaryStep;
-        secondaryDistance += PHOTO_LASER_SAMPLE_SPACING;
+                BULLET_ANM_SCRIPT_PROJECTILE_REMOVAL_PARTICLE, &position));
+        vm->color1.color = g_PhotoEffectColors[this->spawn.color];
+        position += particleStep;
+        distance += PHOTO_LASER_SAMPLE_SPACING;
     }
     this->state = PHOTO_EFFECT_STATE_RETIRED;
-    return secondaryCount;
+    return count;
 }
 
 i32 PhotoRotatingLaser::DespawnWithParticles()
 {
-    i32 secondaryCount = 0;
-    f32 secondaryDistance = PHOTO_LASER_SAMPLE_HALF_SPACING;
-    AnmVm *secondaryVm;
-    Float3 secondaryStep;
-    secondaryStep.FromAngleMagnitude(this->angle, PHOTO_LASER_SAMPLE_HALF_SPACING);
-    Float3 secondaryStartPosition =
-        this->position + secondaryStep;
-    Float3 secondaryPosition = secondaryStartPosition;
-    secondaryStep += secondaryStep;
+    i32 count = 0;
+    f32 distance = PHOTO_LASER_SAMPLE_HALF_SPACING;
+    AnmVm *vm;
+    Float3 particleStep;
+    particleStep.FromAngleMagnitude(this->angle, PHOTO_LASER_SAMPLE_HALF_SPACING);
+    Float3 beamStartPosition =
+        this->position + particleStep;
+    Float3 position = beamStartPosition;
+    particleStep += particleStep;
 
-    while (secondaryDistance + PHOTO_LASER_SAMPLE_HALF_SPACING < this->length)
+    while (distance + PHOTO_LASER_SAMPLE_HALF_SPACING < this->length)
     {
-        secondaryCount++;
-        secondaryVm = g_AnmManager->GetVm(
+        count++;
+        vm = g_AnmManager->GetVm(
             g_PhotoEffectManager->anm->CreateVmAtWorld(
-                BULLET_ANM_SCRIPT_PROJECTILE_REMOVAL_PARTICLE, &secondaryPosition));
-        secondaryVm->color1.color = g_PhotoEffectColors[this->spawn.color];
-        secondaryPosition += secondaryStep;
-        secondaryDistance += PHOTO_LASER_SAMPLE_SPACING;
+                BULLET_ANM_SCRIPT_PROJECTILE_REMOVAL_PARTICLE, &position));
+        vm->color1.color = g_PhotoEffectColors[this->spawn.color];
+        position += particleStep;
+        distance += PHOTO_LASER_SAMPLE_SPACING;
     }
     this->state = PHOTO_EFFECT_STATE_RETIRED;
-    return secondaryCount;
+    return count;
 }
-#undef secondaryStep
-#undef secondaryCount
-#undef secondaryPosition
-#undef secondaryDistance
-#undef secondaryVm
-#undef secondaryStartPosition
 
 static __forceinline Float3 CollisionScaleStep(const Float3 &value, f32 scalar)
 {
     return Float3(scalar * value.x, scalar * value.y, scalar * value.z);
 }
 
-#define step restartCommandProcessingLocal05
-#define sampleCount averagedPanLocal12
-#define hitCount iLocal11
-#define minimum commandCursorLocal02
-#define sample soundIndexLocal01
-#define sampleDistance bufferLocal04
-#define originalBeamOrigin preloadBufferLocal03
-#define halfSizeThenMaximum jLocal00
 i32 PhotoStraightLaser::CheckCollision(
     Float3 *position, Float3 *size, i32 capture)
 {
     Float3 step;
     i32 sampleCount;
-    i32 hitCount;
+    i32 collisionCount;
     Float3 minimum;
-    Float3 sample;
-    hitCount = 0;
+    Float3 samplePosition;
+    collisionCount = 0;
     sampleCount = 0;
     {
     f32 sampleDistance;
@@ -457,41 +429,41 @@ i32 PhotoStraightLaser::CheckCollision(
     halfSizeThenMaximum = *position + halfSizeThenMaximum;
     step.z = 0.0f;
     step.FromAngleMagnitude(this->angle, PHOTO_LASER_SAMPLE_HALF_SPACING);
-    sample =
+    samplePosition =
         this->position + step;
     step += step;
 
     while (sampleDistance + PHOTO_LASER_SAMPLE_HALF_SPACING < this->length)
     {
-        if (sample.x < minimum.x || sample.x > halfSizeThenMaximum.x ||
-            sample.y < minimum.y || sample.y > halfSizeThenMaximum.y)
+        if (samplePosition.x < minimum.x || samplePosition.x > halfSizeThenMaximum.x ||
+            samplePosition.y < minimum.y || samplePosition.y > halfSizeThenMaximum.y)
         {
         }
         else
         {
             hits[sampleCount] = 1;
-            hitCount++;
+            collisionCount++;
             AnmVm *vm = g_AnmManager->GetVm(
                 g_PhotoEffectManager->anm->CreateVmAtWorld(
-                    BULLET_ANM_SCRIPT_PROJECTILE_REMOVAL_PARTICLE, &sample));
+                    BULLET_ANM_SCRIPT_PROJECTILE_REMOVAL_PARTICLE, &samplePosition));
             vm->color1.color = g_PhotoEffectColors[this->spawn.color];
             if (capture != 0)
             {
                 g_PhotoItemManager->Spawn(
-                    0, &sample, vm->color1.color);
+                    0, &samplePosition, vm->color1.color);
             }
         }
-        sample += step;
+        samplePosition += step;
         sampleDistance += PHOTO_LASER_SAMPLE_SPACING;
         sampleCount++;
     }
 
-    if (hitCount != 0)
+    if (collisionCount != 0)
     {
-        if (hitCount >= sampleCount)
+        if (collisionCount >= sampleCount)
         {
             this->deletionCounter = 1;
-            return hitCount;
+            return collisionCount;
         }
 
         struct GapScanState
@@ -563,38 +535,22 @@ i32 PhotoStraightLaser::CheckCollision(
         }
     }
 collisionDone:
-    return hitCount;
+    return collisionCount;
 #undef sampleIndex
 #undef gapStart
 #undef gapLength
     }
 }
-#undef halfSizeThenMaximum
-#undef originalBeamOrigin
-#undef sampleDistance
-#undef sample
-#undef minimum
-#undef hitCount
-#undef sampleCount
-#undef step
 
-#define step restartCommandProcessingLocal05
-#define sampleCount averagedPanLocal12
-#define hitCount iLocal11
-#define minimum commandCursorLocal02
-#define sample soundIndexLocal01
-#define sampleDistance bufferLocal04
-#define originalBeamOrigin preloadBufferLocal03
-#define halfSizeThenMaximum jLocal00
 i32 PhotoRotatingLaser::CheckCollision(
     Float3 *position, Float3 *size, i32 capture)
 {
     Float3 step;
     i32 sampleCount;
-    i32 hitCount;
+    i32 collisionCount;
     Float3 minimum;
-    Float3 sample;
-    hitCount = 0;
+    Float3 samplePosition;
+    collisionCount = 0;
     sampleCount = 0;
     {
     f32 sampleDistance;
@@ -610,36 +566,36 @@ i32 PhotoRotatingLaser::CheckCollision(
     halfSizeThenMaximum = *position + halfSizeThenMaximum;
     step.z = 0.0f;
     step.FromAngleMagnitude(this->angle, PHOTO_LASER_SAMPLE_HALF_SPACING);
-    sample =
+    samplePosition =
         this->position + step;
     step += step;
 
     while (sampleDistance + PHOTO_LASER_SAMPLE_HALF_SPACING < this->length)
     {
-        if (sample.x < minimum.x || sample.x > halfSizeThenMaximum.x ||
-            sample.y < minimum.y || sample.y > halfSizeThenMaximum.y)
+        if (samplePosition.x < minimum.x || samplePosition.x > halfSizeThenMaximum.x ||
+            samplePosition.y < minimum.y || samplePosition.y > halfSizeThenMaximum.y)
         {
         }
         else
         {
             hits[sampleCount] = 1;
-            hitCount++;
+            collisionCount++;
             AnmVm *vm = g_AnmManager->GetVm(
                 g_PhotoEffectManager->anm->CreateVmAtWorld(
-                    BULLET_ANM_SCRIPT_PROJECTILE_REMOVAL_PARTICLE, &sample));
+                    BULLET_ANM_SCRIPT_PROJECTILE_REMOVAL_PARTICLE, &samplePosition));
             vm->color1.color = g_PhotoEffectColors[this->spawn.color];
             if (capture != 0)
             {
                 g_PhotoItemManager->Spawn(
-                    0, &sample, vm->color1.color);
+                    0, &samplePosition, vm->color1.color);
             }
         }
-        sample += step;
+        samplePosition += step;
         sampleDistance += PHOTO_LASER_SAMPLE_SPACING;
         sampleCount++;
     }
 
-    if (hitCount != 0)
+    if (collisionCount != 0)
     {
         struct GapScanState
         {
@@ -714,20 +670,12 @@ scan_more:
         }
     }
 finish:
-    return hitCount;
+    return collisionCount;
 #undef sampleIndex
 #undef gapStart
 #undef gapLength
     }
 }
-#undef halfSizeThenMaximum
-#undef originalBeamOrigin
-#undef sampleDistance
-#undef sample
-#undef minimum
-#undef hitCount
-#undef sampleCount
-#undef step
 
 i32 PhotoEffect::Initialize(void *args)
 {
@@ -981,20 +929,6 @@ ChainCallbackResult __fastcall PhotoEffectManager::OnDraw(void *argument)
     return Draw(static_cast<PhotoEffectManager *>(argument));
 }
 
-static __forceinline void PhotoEffectAppendStraightPhase(
-    PhotoEffectManager *manager, PhotoEffect *effect)
-{
-    u8 compilerStorage[8];
-    manager->Append(effect);
-}
-
-static __forceinline void PhotoEffectAppendRotatingPhase(
-    PhotoEffectManager *manager, PhotoEffect *effect)
-{
-    u8 compilerStorage[0x0c];
-    manager->Append(effect);
-}
-
 enum { PHOTO_EFFECT_CAPACITY = 256 };
 
 PhotoEffectId PhotoEffectManager::Spawn(i32 kind, void *args)
@@ -1017,8 +951,8 @@ PhotoEffectId PhotoEffectManager::Spawn(i32 kind, void *args)
     {
         PhotoStraightLaser *effect = new PhotoStraightLaser;
         effect->id = this->lastIssuedId;
-        PhotoEffectAppendStraightPhase(this, effect);
-        this->effectCount++;
+        this->Append(effect);
+        this->IncrementEffectCount();
         effect->Initialize(args);
         break;
     }
@@ -1026,8 +960,8 @@ PhotoEffectId PhotoEffectManager::Spawn(i32 kind, void *args)
     {
         PhotoRotatingLaser *effect = new PhotoRotatingLaser;
         effect->id = this->lastIssuedId;
-        PhotoEffectAppendRotatingPhase(this, effect);
-        this->effectCount++;
+        this->Append(effect);
+        this->IncrementEffectCount();
         effect->Initialize(args);
         break;
     }
@@ -1106,14 +1040,6 @@ i32 PhotoEffectManager::CountNearbyTargets(
         effect = next;
     }
     return count;
-}
-
-PhotoStraightLaser::PhotoStraightLaser()
-{
-}
-
-PhotoRotatingLaser::PhotoRotatingLaser()
-{
 }
 
 // Both target vtables use the same two query bodies.

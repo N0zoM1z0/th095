@@ -139,17 +139,6 @@ i32 *AnmVm::GetIntVarPtr(i32 *varPtr, u16 varMask, u32 variableNumber)
     }
 }
 
-void AnmVm::Initialize()
-{
-    memset(this, 0, sizeof(AnmVm));
-    this->scale.x = 1.0f;
-    this->scale.y = 1.0f;
-    this->color1.color = 0xffffffff;
-    D3DXMatrixIdentity(&this->matrix1);
-    this->initialFlags = 7; // visible, drawEnabled, updateRotation
-    this->currentTimeInScript.Initialize();
-}
-
 ZunResult AnmLoaded::SetSprite(AnmVm *vm, i32 spriteIdx)
 {
     if (this->rawData == NULL || this->postloadEntryNumber != 0)
@@ -182,19 +171,8 @@ ZunResult AnmLoaded::SetSprite(AnmVm *vm, i32 spriteIdx)
     return ZUN_SUCCESS;
 }
 
-// These scoped backing identifiers preserve the target's VC7.1 local hash
-// order while keeping the recovered source-level roles explicit.
-#define managerScratch1 restartCommandProcessingLocal05
-#define managerScratch2 averagedPanLocal12
-#define timerScratch iLocal11
-#define anmManager commandCursorLocal02
 void AnmLoaded::SetAndExecuteScript(AnmVm *vm, AnmRawInstr *beginningOfScript)
 {
-    AnmManager *managerScratch1;
-    AnmManager *managerScratch2;
-    ZunTimer *timerScratch;
-    AnmManager *anmManager;
-
     if (beginningOfScript == NULL || this->postloadEntryNumber != 0)
     {
         memset(vm, 0, sizeof(AnmVm));
@@ -207,19 +185,12 @@ void AnmLoaded::SetAndExecuteScript(AnmVm *vm, AnmRawInstr *beginningOfScript)
         vm->flip = 0;
         vm->beginningOfScript = beginningOfScript;
         vm->currentInstruction = vm->beginningOfScript;
-        timerScratch = &vm->currentTimeInScript;
-        timerScratch->SetCurrent(0);
+        vm->currentTimeInScript = 0;
         vm->visible = false;
-        anmManager = g_AnmManager;
-        anmManager->ExecuteScript(vm);
+        g_AnmManager->RunScript(vm);
         g_AnmManager->scriptsStartedThisFrame++;
     }
 }
-#undef managerScratch1
-#undef managerScratch2
-#undef timerScratch
-#undef anmManager
-
 AnmScriptResult __fastcall AnmManager::ExecuteScript(AnmVm *vm)
 {
     f32 interp;

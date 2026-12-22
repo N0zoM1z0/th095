@@ -42,19 +42,6 @@ static inline u16 PhotoGameInputMask(u16 input, u16 mask)
     return input & mask;
 }
 
-PhotoCameraState::PhotoCameraState()
-{
-}
-
-static __forceinline void PhotoCameraInitializeViewfinderPhase(AnmVm *vm)
-{
-    // Exact PhotoItem/Bullet InitializeVm frontends independently prove this
-    // 0x2C VC7.1 allocation phase.  A single live VM pointer is essential:
-    // extra explicit parameters add a non-target dword to each inline phase.
-    u8 compilerStorage[0x2c];
-    g_PhotoStage->anm->InitializeVm(vm, PHOTO_ANM_SCRIPT_CHARGE_GLYPH);
-}
-
 void PhotoCameraState::Initialize()
 {
     memset(this, 0, sizeof(*this));
@@ -71,10 +58,14 @@ void PhotoCameraState::Initialize()
     this->captureRequested = 1;
     this->trackingRadius = PHOTO_CAMERA_DEFAULT_TRACKING_RADIUS;
 
-    PhotoCameraInitializeViewfinderPhase(&this->viewfinderVms[PHOTO_CAMERA_GLYPH_HUNDREDS]);
-    PhotoCameraInitializeViewfinderPhase(&this->viewfinderVms[PHOTO_CAMERA_GLYPH_TENS]);
-    PhotoCameraInitializeViewfinderPhase(&this->viewfinderVms[PHOTO_CAMERA_GLYPH_ONES]);
-    PhotoCameraInitializeViewfinderPhase(&this->viewfinderVms[PHOTO_CAMERA_GLYPH_SUFFIX]);
+    g_PhotoStage->anm->InitializeVm(
+        &this->viewfinderVms[PHOTO_CAMERA_GLYPH_HUNDREDS], PHOTO_ANM_SCRIPT_CHARGE_GLYPH);
+    g_PhotoStage->anm->InitializeVm(
+        &this->viewfinderVms[PHOTO_CAMERA_GLYPH_TENS], PHOTO_ANM_SCRIPT_CHARGE_GLYPH);
+    g_PhotoStage->anm->InitializeVm(
+        &this->viewfinderVms[PHOTO_CAMERA_GLYPH_ONES], PHOTO_ANM_SCRIPT_CHARGE_GLYPH);
+    g_PhotoStage->anm->InitializeVm(
+        &this->viewfinderVms[PHOTO_CAMERA_GLYPH_SUFFIX], PHOTO_ANM_SCRIPT_CHARGE_GLYPH);
     g_PhotoStage->anm->SetSprite(&this->viewfinderVms[PHOTO_CAMERA_GLYPH_HUNDREDS], PHOTO_ANM_SPRITE_DIGIT_ZERO + 1);
     g_PhotoStage->anm->SetSprite(&this->viewfinderVms[PHOTO_CAMERA_GLYPH_TENS], PHOTO_ANM_SPRITE_DIGIT_ZERO);
     g_PhotoStage->anm->SetSprite(&this->viewfinderVms[PHOTO_CAMERA_GLYPH_ONES], PHOTO_ANM_SPRITE_DIGIT_ZERO);
@@ -87,18 +78,11 @@ void PhotoCameraState::Initialize()
     this->trackingAngle = -1.5707964f;
 }
 
-static __forceinline void PhotoGameConstructorBodyPhase(
-    PhotoPlayer *view)
-{
-    u8 compilerStorage[0x0c];
-    utils::DebugPrint("initialize PlayerInf\n");
-    memset(view, 0, sizeof(*view));
-    g_PhotoPlayer = view;
-}
-
 PhotoPlayer::PhotoPlayer()
 {
-    PhotoGameConstructorBodyPhase(this);
+    utils::DebugPrint("initialize PlayerInf\n");
+    memset(this, 0, sizeof(*this));
+    g_PhotoPlayer = this;
 }
 
 PhotoPlayer::~PhotoPlayer()
@@ -114,12 +98,6 @@ PhotoPlayer::~PhotoPlayer()
         PhotoShtFile *shotFile = this->shotFile;
         free(shotFile);
     }
-}
-
-static __forceinline void PhotoGameSetStateTimerPhase(ZunTimer *timer)
-{
-    u8 compilerStorage[0x2c];
-    *timer = -1;
 }
 
 ZunResult PhotoPlayer::Initialize()
@@ -151,7 +129,7 @@ ZunResult PhotoPlayer::Initialize()
     this->effectAnm->InitializeVm(&this->effectVm, PHOTO_PLAYER_SCRIPT_IDLE);
     this->playerPosition.x = 0.0f;
     this->playerPosition.y = 400.0f;
-    PhotoGameSetStateTimerPhase(&this->stateTimer);
+    this->stateTimer = -1;
     this->hurtboxHalfSize.x =
         this->hurtboxHalfSize.y = this->shotFile->hurtboxSize / 2.0f;
     this->hurtboxHalfSize.z = 5.0f;

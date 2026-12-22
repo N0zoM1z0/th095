@@ -18,6 +18,7 @@
 #include "GameConfiguration.hpp"
 #include "SupervisorMemberConstruction.hpp"
 #include "ReplayScanWorker.hpp"
+#include "SupervisorLockSlot.hpp"
 #include "ScreenshotBitmapFileHeader.hpp"
 #include "SupervisorFlags.hpp"
 #include "SupervisorState.hpp"
@@ -145,7 +146,6 @@ struct Supervisor
     i32 EnableFog();
     i32 DisableFog();
     void SetRenderState(D3DRENDERSTATETYPE state, i32 value);
-    void ThreadClose();
     i32 TakeScreenshot(char *path);
     static void __fastcall ScreenshotThread(void *unused);
 
@@ -168,6 +168,24 @@ struct Supervisor
     void LeaveCriticalSectionWrapper(i32 id)
     {
         LeaveCriticalSection(&this->criticalSections[id]);
+    }
+
+    // Close the replay-scan thread handle and mark the worker idle.
+    void ThreadClose()
+    {
+        ReplayScanWorker *worker;
+
+        this->EnterCriticalSectionWrapper(SUPERVISOR_LOCK_RESOURCE_WORKER);
+        this->criticalSectionLockCounts[SUPERVISOR_LOCK_RESOURCE_WORKER]++;
+        worker = &this->replayScanWorker;
+        if (worker->threadHandle != NULL)
+        {
+            CloseHandle((HANDLE)worker->threadHandle);
+            worker->threadHandle = 0;
+            WriteWorkerSignal(worker->active, 0);
+        }
+        this->LeaveCriticalSectionWrapper(SUPERVISOR_LOCK_RESOURCE_WORKER);
+        this->criticalSectionLockCounts[SUPERVISOR_LOCK_RESOURCE_WORKER]--;
     }
 
     __forceinline bool IsWindowed() const

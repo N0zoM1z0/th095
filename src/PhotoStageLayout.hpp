@@ -122,6 +122,22 @@ struct PhotoStage
     i32 FindBestShot();
 };
 
+inline i32 PhotoStage::FindBestShot()
+{
+    i32 bestShotIndex = -1;
+    i32 bestScore = -1;
+
+    for (i32 i = 0; i < PHOTO_STAGE_CAPTURE_SLOT_COUNT; i++)
+    {
+        if (this->slots[i].score > bestScore)
+        {
+            bestScore = this->slots[i].score;
+            bestShotIndex = i;
+        }
+    }
+    return bestShotIndex;
+}
+
 typedef char PhotoStageStateSizeIs25730[
     (sizeof(PhotoStage) == 0x25730) ? 1 : -1];
 typedef char PhotoStageSlotsAt44[

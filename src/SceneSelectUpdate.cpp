@@ -26,41 +26,6 @@ u32 g_SceneGroupColors[SCENE_GROUP_COUNT] = {
     0xffffc0e0, 0xffffb0ff, 0xff808080, 0xff8080ff};
 u32 g_SceneLockedInitialColor = 0xffffffff;
 
-/*
- * The target keeps these eighteen simultaneously live values in one
- * contiguous shallow stack band (EBP-48h through EBP-4).  Reverse field
- * order reflects the downward-growing x86 frame while retaining semantic
- * names at each use site.
- */
-struct SceneSelectShallowLocals
-{
-    void *pendingSecondaryFree;
-    void *pendingPrimaryFree;
-    AnmVm *previewVm;
-    i32 menuExitVmIndex;
-    i32 menuExitSceneIndex;
-    i32 gameExitVmIndex;
-    i32 selected;
-    i32 selectionIndex;
-    AnmVm *transitionGroupVm;
-    i32 newGroupIndex;
-    i32 previousGroupIndex;
-    i32 initialSelectionIndex;
-    AnmVm *initialGroupVm;
-    i32 initialVmIndex;
-    i32 initialSceneIndex;
-    i32 initialCursorIndex;
-    i32 groupDirection;
-    i32 i;
-};
-
-/*
- * Queue paths intentionally keep their pointer/value pairs as independent
- * semantic locals.  Stock VC7.1 identifier buckets reproduce the target
- * physical order; a single 92-byte aggregate creates a non-target alignment
- * hole before the shallow selector locals.
- */
-
 // Keep the lookup expression at each call site: wrapping it in an inline
 // function changes VC7.1 temporary allocation. The POD call returns the
 // canonical VM, so the rest of this update uses AnmVm directly.
@@ -86,29 +51,6 @@ static __forceinline u16 SceneNextInputMask()
     return TH_BUTTON_DOWN;
 }
 
-static __forceinline i32 SceneQueueSize(const SceneValueQueue *queue)
-{
-    return ReadSceneQueueWord32(queue->words[SCENE_QUEUE_COUNT_WORD].value);
-}
-
-static __forceinline i32 SceneQueueFront(const SceneValueQueue *queue)
-{
-    if (ReadSceneQueueWord32(queue->words[SCENE_QUEUE_COUNT_WORD].value) > 0)
-    {
-        AcquireSceneQueuePayload();
-        return ReadSceneQueueWord32(queue->words[0].value);
-    }
-    return 0;
-}
-
-template <typename Queue>
-static __forceinline void SceneSelectQueuePopPhase(Queue *queue)
-{
-    u32 compilerStorage;
-    queue->Pop();
-}
-
-
 #define SET_SCENE_VM_VISIBILITY(view, vmIndex, condition)      \
     if (!(condition))                                          \
     {                                                          \
@@ -118,26 +60,6 @@ static __forceinline void SceneSelectQueuePopPhase(Queue *queue)
     {                                                          \
         SCENE_MENU_VM(view->vmIds[vmIndex])->drawEnabled = 1;  \
     }
-
-static __forceinline void SceneSelectInitialTimerViewPhase(FrontEndController *view)
-{
-    u8 compilerStorage[4];
-    FrontEndResetTimer(&view->stateTimer);
-}
-
-static __forceinline i32 SceneSelectInitialSelectionGroupPhase(
-    FrontEndController *view)
-{
-    u8 compilerStorage[0x10];
-    return view->groupCursor.GetCurrent();
-}
-
-static __forceinline i32 SceneSelectPostTransitionGroupPhase(
-    FrontEndController *view)
-{
-    u8 compilerStorage[0x10];
-    return view->groupCursor.GetCurrent();
-}
 
 static __forceinline void SceneSelectClearPreviewVmPhase(FrontEndController *view)
 {
@@ -175,11 +97,6 @@ static __forceinline void SceneSelectInitialSceneVmPhase(FrontEndController *vie
         SCENE_MENU_VM(view->vmIds[initialSceneIndex * SCENE_ROW_SCRIPT_STRIDE + SCENE_ROW_NUMBER_FIRST])->drawEnabled = 0;
         SCENE_MENU_VM(view->vmIds[initialSceneIndex * SCENE_ROW_SCRIPT_STRIDE + SCENE_ROW_SCORED_MARK_FIRST])->drawEnabled = 0;
     }
-}
-
-static __forceinline void SceneSelectInitialVmCreatePhase(FrontEndController *view, i32 initialVmIndex)
-{
-    SceneSelectCreateIndexedVm(view, SCENE_DETAIL_MONTH_TENS + initialVmIndex);
 }
 
 static __forceinline void SceneSelectNewGroupSceneVmPhase(FrontEndController *view, i32 newGroupIndex, i32 groupDirection)
@@ -228,127 +145,12 @@ static __forceinline SceneScoreRecordFlagBits *SceneSelectScoreFlagsAt(
     return &saveData->scoreEntries[scoreIndex].flagBits;
 }
 
-static __forceinline i32 SceneSelectDrainedQueueSizePhase(SceneValueQueue *queue)
-{
-    u8 compilerStorage[4];
-    return queue->Size();
-}
-
-#define loadedSceneSize0 resultDrawBacking157
-#define loadedSceneSize1 resultDrawBacking153
-#define loadedSceneConditionQueue resultDrawBacking146
-#define loadedSceneConditionValue resultDrawBacking142
-#define loadedSceneLoadQueue resultDrawBacking096
-#define loadedSceneLoadValue resultDrawBacking092
-static __forceinline void SceneSelectProcessLoadedSceneQueue(
-    FrontEndController *view)
-{
-    i32 loadedSceneLoadValue;
-    SceneValueQueue *loadedSceneLoadQueue;
-    i32 loadedSceneConditionValue;
-    SceneValueQueue *loadedSceneConditionQueue;
-    i32 loadedSceneSize1;
-    i32 loadedSceneSize0;
-    loadedSceneSize0 = ReadSceneQueueWord32(view->loadedSceneQueue.words[SCENE_QUEUE_COUNT_WORD].value);
-    if (loadedSceneSize0 != 0)
-    {
-        loadedSceneSize1 = ReadSceneQueueWord32(view->loadedSceneQueue.words[SCENE_QUEUE_COUNT_WORD].value);
-        if (loadedSceneSize1 == 1)
-        {
-            loadedSceneConditionQueue = &view->loadedSceneQueue;
-            if (ReadSceneQueueWord32(loadedSceneConditionQueue->words[SCENE_QUEUE_COUNT_WORD].value) > 0)
-            {
-                AcquireSceneQueuePayload();
-                loadedSceneConditionValue = ReadSceneQueueWord32(loadedSceneConditionQueue->words[0].value);
-            }
-            else
-                loadedSceneConditionValue = 0;
-            if (loadedSceneConditionValue >= 0)
-            {
-                loadedSceneLoadQueue = &view->loadedSceneQueue;
-                if (ReadSceneQueueWord32(loadedSceneLoadQueue->words[SCENE_QUEUE_COUNT_WORD].value) > 0)
-                {
-                    AcquireSceneQueuePayload();
-                    loadedSceneLoadValue = ReadSceneQueueWord32(loadedSceneLoadQueue->words[0].value);
-                }
-                else
-                    loadedSceneLoadValue = 0;
-                // The exact scene update still uses the older ANM method
-                // declarations. The preview consumes the actual loaded ANM.
-                g_ResultSaveData->LoadScenePreviewTexture(
-                    view->sceneAnm,
-                    SCENE_SELECT_ANM_TEXTURE_BEST_SHOT, loadedSceneLoadValue);
-                view->vmIds.SetInterrupt(SCENE_SELECT_ANM_SCRIPT_BEST_SHOT_COMMENT,
-                                         SCENE_SELECT_ANM_DISMISS_BEST_SHOT_COMMENT);
-                SceneSelectCreateVmAt(view, SCENE_SELECT_ANM_SCRIPT_BEST_SHOT_COMMENT);
-                g_AnmManager->DrawTextCentered(
-                    SCENE_MENU_VM(view->vmIds.values[SCENE_SELECT_ANM_SCRIPT_BEST_SHOT_COMMENT]),
-                    0x00efcfcf, 0,
-                    g_ResultSaveData->bestShotRecords[
-                        (&view->loadedSceneQueue)->Front()].comment);
-            }
-        }
-        g_Supervisor.EnterCriticalSectionWrapper(SUPERVISOR_LOCK_FRONT_END_DATA);
-        g_Supervisor.criticalSectionLockCounts[SUPERVISOR_LOCK_FRONT_END_DATA]++;
-        view->loadedSceneQueue.Pop();
-        g_Supervisor.LeaveCriticalSectionWrapper(SUPERVISOR_LOCK_FRONT_END_DATA);
-        g_Supervisor.criticalSectionLockCounts[SUPERVISOR_LOCK_FRONT_END_DATA]--;
-        view->UpdateSelectedSceneDetails();
-    }
-}
-#undef loadedSceneSize0
-#undef loadedSceneSize1
-#undef loadedSceneConditionQueue
-#undef loadedSceneConditionValue
-#undef loadedSceneLoadQueue
-#undef loadedSceneLoadValue
-
-#define loadedGroupSize0 resultDrawBacking157
-#define loadedGroupFrontQueue resultDrawBacking153
-#define loadedGroupFrontValue resultDrawBacking146
-#define loadedGroupSize1 resultDrawBacking142
-#define groupPreviewSizePositiveQueue resultDrawBacking096
-#define groupPreviewSizePositiveValue resultDrawBacking092
-#define groupPreviewDataPositiveQueue resultDrawBacking026
-#define groupPreviewDataPositiveValue resultDrawBacking022
-#define scenePreviewSizePositiveQueue resultDrawBacking139
-#define scenePreviewSizePositiveValue resultDrawBacking135
-#define scenePreviewDataPositiveQueue resultDrawBacking131
-#define scenePreviewDataPositiveValue resultDrawBacking119
-#define groupPreviewDataPositiveFreeQueue resultDrawBacking115
-#define groupPreviewDataPositiveFreeValue resultDrawBacking111
-#define scenePreviewDataPositiveFreeQueue resultDrawBacking089
-#define scenePreviewDataPositiveFreeValue resultDrawBacking085
-#define loadedGroupNegativeSize resultDrawBacking081
-#define groupPreviewSizeNegativeQueue resultDrawBacking017
-#define groupPreviewSizeNegativeValue resultDrawBacking013
-#define groupPreviewDataNegativeQueue resultDrawBacking127
-#define groupPreviewDataNegativeValue resultDrawBacking123
-#define groupPreviewDataNegativeFreeQueue resultDrawBacking107
-#define groupPreviewDataNegativeFreeValue resultDrawBacking103
 ChainCallbackResult FrontEndController::UpdateSceneSelect()
 {
-#define activeSceneCursor                                                   \
-    (this->sceneCursors[this->groupCursor.GetCurrent()])
-    SceneSelectShallowLocals shallow;
-#define i shallow.i
-#define groupDirection shallow.groupDirection
-#define initialCursorIndex shallow.initialCursorIndex
-#define initialSceneIndex shallow.initialSceneIndex
-#define initialVmIndex shallow.initialVmIndex
-#define initialGroupVm shallow.initialGroupVm
-#define initialSelectionIndex shallow.initialSelectionIndex
-#define previousGroupIndex shallow.previousGroupIndex
-#define newGroupIndex shallow.newGroupIndex
-#define transitionGroupVm shallow.transitionGroupVm
-#define selectionIndex shallow.selectionIndex
-#define selected shallow.selected
-#define gameExitVmIndex shallow.gameExitVmIndex
-#define menuExitSceneIndex shallow.menuExitSceneIndex
-#define menuExitVmIndex shallow.menuExitVmIndex
-#define previewVm shallow.previewVm
-#define pendingPrimaryFree shallow.pendingPrimaryFree
-#define pendingSecondaryFree shallow.pendingSecondaryFree
+    // The scene cursor remembers one selection per group.
+#define activeSceneCursor (this->sceneCursors[this->groupCursor.GetCurrent()])
+    i32 i;
+    i32 groupDirection;
 
     /* Consume pending texture uploads before the asynchronous queues. */
     if (this->pendingTextures.count != 0)
@@ -368,11 +170,9 @@ ChainCallbackResult FrontEndController::UpdateSceneSelect()
                 ANM_TEXTURE_FORMAT_A8R8G8B8, 0, ANM_TEXTURE_UPLOAD_EMBEDDED);
             this->sceneAnm->textures[SCENE_SELECT_ANM_TEXTURE_PORTRAIT_LOWER].texture->PreLoad();
         }
-        pendingPrimaryFree = this->pendingTextures.primaryData[0];
-        free(pendingPrimaryFree);
+        FreeSceneOwned(this->pendingTextures.primaryData[0]);
         this->pendingTextures.primaryData[0] = 0;
-        pendingSecondaryFree = this->pendingTextures.secondaryData[0];
-        free(pendingSecondaryFree);
+        FreeSceneOwned(this->pendingTextures.secondaryData[0]);
         this->pendingTextures.secondaryData[0] = 0;
 
         g_Supervisor.EnterCriticalSectionWrapper(SUPERVISOR_LOCK_FRONT_END_DATA);
@@ -389,211 +189,72 @@ ChainCallbackResult FrontEndController::UpdateSceneSelect()
     }
     else
     {
-        u8 *groupPreviewDataNegativeFreeValue;
-        ScenePreviewDataQueue *groupPreviewDataNegativeFreeQueue;
-        u8 *groupPreviewDataNegativeValue;
-        ScenePreviewDataQueue *groupPreviewDataNegativeQueue;
-        i32 groupPreviewSizeNegativeValue;
-        SceneValueQueue *groupPreviewSizeNegativeQueue;
-        i32 loadedGroupNegativeSize;
-        u8 *scenePreviewDataPositiveFreeValue;
-        ScenePreviewDataQueue *scenePreviewDataPositiveFreeQueue;
-        u8 *groupPreviewDataPositiveFreeValue;
-        ScenePreviewDataQueue *groupPreviewDataPositiveFreeQueue;
-        u8 *scenePreviewDataPositiveValue;
-        ScenePreviewDataQueue *scenePreviewDataPositiveQueue;
-        i32 scenePreviewSizePositiveValue;
-        SceneValueQueue *scenePreviewSizePositiveQueue;
-        u8 *groupPreviewDataPositiveValue;
-        ScenePreviewDataQueue *groupPreviewDataPositiveQueue;
-        i32 groupPreviewSizePositiveValue;
-        SceneValueQueue *groupPreviewSizePositiveQueue;
-        i32 loadedGroupSize1;
-        i32 loadedGroupFrontValue;
-        SceneValueQueue *loadedGroupFrontQueue;
-        i32 loadedGroupSize0;
-        loadedGroupSize0 = ReadSceneQueueWord32(this->loadedGroupQueue.words[SCENE_QUEUE_COUNT_WORD].value);
-        if (loadedGroupSize0 != 0)
+        if (this->loadedGroupQueue.Size() != 0)
         {
-            loadedGroupFrontQueue = &this->loadedGroupQueue;
-            if (ReadSceneQueueWord32(loadedGroupFrontQueue->words[SCENE_QUEUE_COUNT_WORD].value) > 0)
+            // A negative entry reports a group preview without a scene part.
+            if (this->loadedGroupQueue.Front() >= 0)
             {
-                AcquireSceneQueuePayload();
-                loadedGroupFrontValue =
-                    ReadSceneQueueWord32(loadedGroupFrontQueue->words[0].value);
-            }
-            else
-            {
-                loadedGroupFrontValue = 0;
-            }
-            if (loadedGroupFrontValue >= 0)
-            {
-                loadedGroupSize1 =
-                    ReadSceneQueueWord32(this->loadedGroupQueue.words[SCENE_QUEUE_COUNT_WORD].value);
-                if (loadedGroupSize1 == 1)
+                if (this->loadedGroupQueue.Size() == 1)
                 {
-                    groupPreviewSizePositiveQueue =
-                        &this->groupPreviewSizeQueue;
-                    if (ReadSceneQueueWord32(groupPreviewSizePositiveQueue->words[SCENE_QUEUE_COUNT_WORD].value) > 0)
-                    {
-                        AcquireSceneQueuePayload();
-                        groupPreviewSizePositiveValue =
-                            ReadSceneQueueWord32(groupPreviewSizePositiveQueue
-                                ->words[0].value);
-                    }
-                    else
-                    {
-                        groupPreviewSizePositiveValue = 0;
-                    }
-                    groupPreviewDataPositiveQueue =
-                        &this->groupPreviewDataQueue;
-                    if (static_cast<i32>(ReadSceneQueueAddressWord(groupPreviewDataPositiveQueue->words[SCENE_QUEUE_COUNT_WORD].bits)) > 0)
-                    {
-                        AcquireSceneQueuePayload();
-                        groupPreviewDataPositiveValue =
-                            reinterpret_cast<u8 *>(ReadSceneQueueAddressWord(groupPreviewDataPositiveQueue->words[0].bits));
-                    }
-                    else
-                    {
-                        groupPreviewDataPositiveValue = 0;
-                    }
                     g_AnmManager->LoadTexture(
                         &this->sceneAnm->textures[SCENE_SELECT_ANM_TEXTURE_MISSION_CARD],
-                        groupPreviewDataPositiveValue,
-                        groupPreviewSizePositiveValue,
+                        this->groupPreviewDataQueue.Front(), this->groupPreviewSizeQueue.Front(),
                         ANM_TEXTURE_FORMAT_A4R4G4B4, 0, ANM_TEXTURE_UPLOAD_EMBEDDED);
-
-                    scenePreviewSizePositiveQueue =
-                        &this->scenePreviewSizeQueue;
-                    if (ReadSceneQueueWord32(scenePreviewSizePositiveQueue->words[SCENE_QUEUE_COUNT_WORD].value) > 0)
-                    {
-                        AcquireSceneQueuePayload();
-                        scenePreviewSizePositiveValue =
-                            ReadSceneQueueWord32(scenePreviewSizePositiveQueue
-                                ->words[0].value);
-                    }
-                    else
-                    {
-                        scenePreviewSizePositiveValue = 0;
-                    }
-                    scenePreviewDataPositiveQueue =
-                        &this->scenePreviewDataQueue;
-                    if (static_cast<i32>(ReadSceneQueueAddressWord(scenePreviewDataPositiveQueue->words[SCENE_QUEUE_COUNT_WORD].bits)) > 0)
-                    {
-                        AcquireSceneQueuePayload();
-                        scenePreviewDataPositiveValue =
-                            reinterpret_cast<u8 *>(ReadSceneQueueAddressWord(scenePreviewDataPositiveQueue->words[0].bits));
-                    }
-                    else
-                    {
-                        scenePreviewDataPositiveValue = 0;
-                    }
                     g_AnmManager->LoadTextureRegion(
                         &this->sceneAnm->textures[SCENE_SELECT_ANM_TEXTURE_MISSION_CARD],
-                        scenePreviewDataPositiveValue,
-                        scenePreviewSizePositiveValue,
+                        this->scenePreviewDataQueue.Front(), this->scenePreviewSizeQueue.Front(),
                         ANM_TEXTURE_FORMAT_A4R4G4B4, 0, ANM_TEXTURE_UPLOAD_EMBEDDED,
                         SCENE_SELECT_MISSION_OBJECTIVE_Y);
                     this->sceneAnm->textures[SCENE_SELECT_ANM_TEXTURE_MISSION_CARD].texture->PreLoad();
                 }
-
-                groupPreviewDataPositiveFreeQueue =
-                    &this->groupPreviewDataQueue;
-                if (static_cast<i32>(ReadSceneQueueAddressWord(groupPreviewDataPositiveFreeQueue->words[SCENE_QUEUE_COUNT_WORD].bits)) > 0)
-                {
-                    AcquireSceneQueuePayload();
-                    groupPreviewDataPositiveFreeValue =
-                        reinterpret_cast<u8 *>(ReadSceneQueueAddressWord(groupPreviewDataPositiveFreeQueue->words[0].bits));
-                }
-                else
-                {
-                    groupPreviewDataPositiveFreeValue = 0;
-                }
-                FreeSceneOwned(groupPreviewDataPositiveFreeValue);
-
-                scenePreviewDataPositiveFreeQueue =
-                    &this->scenePreviewDataQueue;
-                if (static_cast<i32>(ReadSceneQueueAddressWord(scenePreviewDataPositiveFreeQueue->words[SCENE_QUEUE_COUNT_WORD].bits)) > 0)
-                {
-                    AcquireSceneQueuePayload();
-                    scenePreviewDataPositiveFreeValue =
-                        reinterpret_cast<u8 *>(ReadSceneQueueAddressWord(scenePreviewDataPositiveFreeQueue->words[0].bits));
-                }
-                else
-                {
-                    scenePreviewDataPositiveFreeValue = 0;
-                }
-                FreeSceneOwned(scenePreviewDataPositiveFreeValue);
+                FreeSceneOwned(this->groupPreviewDataQueue.Front());
+                FreeSceneOwned(this->scenePreviewDataQueue.Front());
             }
             else
             {
-                loadedGroupNegativeSize =
-                    ReadSceneQueueWord32(this->loadedGroupQueue.words[SCENE_QUEUE_COUNT_WORD].value);
-                if (loadedGroupNegativeSize == 1)
+                if (this->loadedGroupQueue.Size() == 1)
                 {
-                    groupPreviewSizeNegativeQueue =
-                        &this->groupPreviewSizeQueue;
-                    if (ReadSceneQueueWord32(groupPreviewSizeNegativeQueue->words[SCENE_QUEUE_COUNT_WORD].value) > 0)
-                    {
-                        AcquireSceneQueuePayload();
-                        groupPreviewSizeNegativeValue =
-                            ReadSceneQueueWord32(groupPreviewSizeNegativeQueue
-                                ->words[0].value);
-                    }
-                    else
-                    {
-                        groupPreviewSizeNegativeValue = 0;
-                    }
-                    groupPreviewDataNegativeQueue =
-                        &this->groupPreviewDataQueue;
-                    if (static_cast<i32>(ReadSceneQueueAddressWord(groupPreviewDataNegativeQueue->words[SCENE_QUEUE_COUNT_WORD].bits)) > 0)
-                    {
-                        AcquireSceneQueuePayload();
-                        groupPreviewDataNegativeValue =
-                            reinterpret_cast<u8 *>(ReadSceneQueueAddressWord(groupPreviewDataNegativeQueue->words[0].bits));
-                    }
-                    else
-                    {
-                        groupPreviewDataNegativeValue = 0;
-                    }
                     g_AnmManager->LoadTexture(
                         &this->sceneAnm->textures[SCENE_SELECT_ANM_TEXTURE_MISSION_CARD],
-                        groupPreviewDataNegativeValue,
-                        groupPreviewSizeNegativeValue,
+                        this->groupPreviewDataQueue.Front(), this->groupPreviewSizeQueue.Front(),
                         ANM_TEXTURE_FORMAT_A4R4G4B4, 0, ANM_TEXTURE_UPLOAD_EMBEDDED);
                     this->sceneAnm->textures[SCENE_SELECT_ANM_TEXTURE_MISSION_CARD].texture->PreLoad();
                 }
-
-                groupPreviewDataNegativeFreeQueue =
-                    &this->groupPreviewDataQueue;
-                if (static_cast<i32>(ReadSceneQueueAddressWord(groupPreviewDataNegativeFreeQueue->words[SCENE_QUEUE_COUNT_WORD].bits)) > 0)
-                {
-                    AcquireSceneQueuePayload();
-                    groupPreviewDataNegativeFreeValue =
-                        reinterpret_cast<u8 *>(ReadSceneQueueAddressWord(groupPreviewDataNegativeFreeQueue->words[0].bits));
-                }
-                else
-                {
-                    groupPreviewDataNegativeFreeValue = 0;
-                }
-                FreeSceneOwned(groupPreviewDataNegativeFreeValue);
+                FreeSceneOwned(this->groupPreviewDataQueue.Front());
             }
 
             g_Supervisor.EnterCriticalSectionWrapper(SUPERVISOR_LOCK_FRONT_END_DATA);
             g_Supervisor.criticalSectionLockCounts[SUPERVISOR_LOCK_FRONT_END_DATA]++;
             this->loadedGroupQueue.Pop();
-            SceneSelectQueuePopPhase(&this->groupPreviewDataQueue);
-            SceneSelectQueuePopPhase(&this->scenePreviewDataQueue);
-            SceneSelectQueuePopPhase(&this->groupPreviewSizeQueue);
-            SceneSelectQueuePopPhase(&this->scenePreviewSizeQueue);
+            this->groupPreviewDataQueue.Pop();
+            this->scenePreviewDataQueue.Pop();
+            this->groupPreviewSizeQueue.Pop();
+            this->scenePreviewSizeQueue.Pop();
             g_Supervisor.LeaveCriticalSectionWrapper(SUPERVISOR_LOCK_FRONT_END_DATA);
             g_Supervisor.criticalSectionLockCounts[SUPERVISOR_LOCK_FRONT_END_DATA]--;
-            if (SceneSelectDrainedQueueSizePhase(&this->loadedGroupQueue) == 0)
+            if (this->loadedGroupQueue.Size() == 0)
                 this->vmIds.SetInterrupt(SCENE_SELECT_ANM_SCRIPT_MISSION_CARD, SCENE_SELECT_ANM_REVEAL_ASSET);
         }
-        else
+        else if (this->loadedSceneQueue.Size() != 0)
         {
-            SceneSelectProcessLoadedSceneQueue(this);
+            if (this->loadedSceneQueue.Size() == 1 && this->loadedSceneQueue.Front() >= 0)
+            {
+                g_ResultSaveData->LoadScenePreviewTexture(
+                    this->sceneAnm, SCENE_SELECT_ANM_TEXTURE_BEST_SHOT, this->loadedSceneQueue.Front());
+                this->vmIds.SetInterrupt(SCENE_SELECT_ANM_SCRIPT_BEST_SHOT_COMMENT,
+                                         SCENE_SELECT_ANM_DISMISS_BEST_SHOT_COMMENT);
+                SceneSelectCreateVmAt(this, SCENE_SELECT_ANM_SCRIPT_BEST_SHOT_COMMENT);
+                g_AnmManager->DrawTextCentered(
+                    SCENE_MENU_VM(this->vmIds.values[SCENE_SELECT_ANM_SCRIPT_BEST_SHOT_COMMENT]),
+                    0x00efcfcf, 0,
+                    g_ResultSaveData->bestShotRecords[this->loadedSceneQueue.Front()].comment);
+            }
+            g_Supervisor.EnterCriticalSectionWrapper(SUPERVISOR_LOCK_FRONT_END_DATA);
+            g_Supervisor.criticalSectionLockCounts[SUPERVISOR_LOCK_FRONT_END_DATA]++;
+            this->loadedSceneQueue.Pop();
+            g_Supervisor.LeaveCriticalSectionWrapper(SUPERVISOR_LOCK_FRONT_END_DATA);
+            g_Supervisor.criticalSectionLockCounts[SUPERVISOR_LOCK_FRONT_END_DATA]--;
+            this->UpdateSelectedSceneDetails();
         }
     }
 
@@ -605,7 +266,7 @@ ChainCallbackResult FrontEndController::UpdateSceneSelect()
     {
         g_Supervisor.StopReplayScan();
         g_Supervisor.textAnm->textures[0].Clear();
-        SceneSelectInitialTimerViewPhase(this);
+        FrontEndResetTimer(&this->stateTimer);
         this->groupCursor.Push();
 
         if (g_ResultSaveData->FindHighestUnlockedSceneGroup() < 2)
@@ -627,7 +288,7 @@ ChainCallbackResult FrontEndController::UpdateSceneSelect()
         this->flagBits.sceneDetailsVisible = 1;
         this->selectedScoreEntryIndex = 0;
 
-        for (initialCursorIndex = 0; initialCursorIndex < SCENE_GROUP_COUNT;
+        for (i32 initialCursorIndex = 0; initialCursorIndex < SCENE_GROUP_COUNT;
              initialCursorIndex++)
         {
             this->sceneCursors[initialCursorIndex].SetCount(
@@ -681,7 +342,7 @@ ChainCallbackResult FrontEndController::UpdateSceneSelect()
         SceneSelectCreateVmAt(this, SCENE_SELECT_ANM_SCRIPT_DETAILS_BACKDROP);
         SceneSelectCreateVmAt(this, SCENE_SELECT_ANM_SCRIPT_CONTROLS_HINT);
 
-        for (initialSceneIndex = 0;
+        for (i32 initialSceneIndex = 0;
              initialSceneIndex <
                  g_SceneGroupCounts[this->groupCursor.GetCurrent()];
              initialSceneIndex++)
@@ -720,9 +381,9 @@ ChainCallbackResult FrontEndController::UpdateSceneSelect()
             SCENE_MENU_VM(this->vmIds[SCENE_DETAIL_SCENE_NUMBER]),
             this->sceneCursors[this->groupCursor.GetCurrent()].GetCurrent() + SCENE_DETAIL_ORANGE_ONE);
 
-        for (initialVmIndex = 0; initialVmIndex < SCENE_DETAIL_CAPTURE_STRIP_COUNT; initialVmIndex++)
+        for (i32 initialVmIndex = 0; initialVmIndex < SCENE_DETAIL_CAPTURE_STRIP_COUNT; initialVmIndex++)
         {
-            SceneSelectInitialVmCreatePhase(this, initialVmIndex);
+            SceneSelectCreateVmAt(this, SCENE_DETAIL_MONTH_TENS + initialVmIndex);
         }
         SceneSelectCreateVmAt(this, SCENE_DETAIL_ATTEMPTS_CAPTION);
         SceneSelectCreateVmAt(this, SCENE_DETAIL_ATTEMPTS_UNIT);
@@ -733,20 +394,22 @@ ChainCallbackResult FrontEndController::UpdateSceneSelect()
         SceneSelectCreateVmAt(this, SCENE_DETAIL_ATTEMPTS_10);
         SceneSelectCreateVmAt(this, SCENE_DETAIL_ATTEMPTS_1);
 
-        initialGroupVm =
-            this->vmIds.values[TITLE_ANM_SCRIPT_SUBMENU_BACKGROUND_LEFT].GetVm();
-        if (g_ResultSaveData->IsSceneGroupUnlocked(
-                this->groupCursor.GetCurrent()) != 0)
         {
-            initialGroupVm->SetColor1Interpolation(
-                60, ANM_INTERP_LINEAR, initialGroupVm->color1.color,
-                g_SceneGroupColors[this->groupCursor.GetCurrent()]);
-        }
-        else
-        {
-            initialGroupVm->SetColor1Interpolation(
-                60, ANM_INTERP_LINEAR, initialGroupVm->color1.color,
-                g_SceneLockedInitialColor);
+            AnmVm *backgroundVm =
+                this->vmIds.values[TITLE_ANM_SCRIPT_SUBMENU_BACKGROUND_LEFT].GetVm();
+            if (g_ResultSaveData->IsSceneGroupUnlocked(
+                    this->groupCursor.GetCurrent()) != 0)
+            {
+                backgroundVm->SetColor1Interpolation(
+                    60, ANM_INTERP_LINEAR, backgroundVm->color1.color,
+                    g_SceneGroupColors[this->groupCursor.GetCurrent()]);
+            }
+            else
+            {
+                backgroundVm->SetColor1Interpolation(
+                    60, ANM_INTERP_LINEAR, backgroundVm->color1.color,
+                    g_SceneLockedInitialColor);
+            }
         }
         this->UpdateSelectedSceneDetails();
     }
@@ -760,9 +423,9 @@ ChainCallbackResult FrontEndController::UpdateSceneSelect()
     }
     if ((this->stateTimer.current == 30) != 0)
     {
-        for (initialSelectionIndex = 0;
+        for (i32 initialSelectionIndex = 0;
              initialSelectionIndex <
-                 g_SceneGroupCounts[SceneSelectInitialSelectionGroupPhase(this)];
+                 g_SceneGroupCounts[this->groupCursor.GetCurrent()];
              initialSelectionIndex++)
         {
             if (this->sceneCursors[this->groupCursor.GetCurrent()].GetCurrent() ==
@@ -881,7 +544,7 @@ ChainCallbackResult FrontEndController::UpdateSceneSelect()
                           [activeSceneCursor.GetCurrent()];
         this->selectedScoreEntryIndex = g_SelectedScene->scoreEntryIndex;
 
-        for (previousGroupIndex = 0;
+        for (i32 previousGroupIndex = 0;
              previousGroupIndex <
                  g_SceneGroupCounts[this->groupCursor.GetPrevious()];
              previousGroupIndex++)
@@ -896,7 +559,7 @@ ChainCallbackResult FrontEndController::UpdateSceneSelect()
                 previousGroupIndex * SCENE_ROW_SCRIPT_STRIDE + SCENE_ROW_SCORED_MARK_FIRST,
                 groupDirection <= 0 ? SCENE_ROW_SLIDE_OUT_RIGHT : SCENE_ROW_SLIDE_OUT_LEFT);
         }
-        for (newGroupIndex = 0;
+        for (i32 newGroupIndex = 0;
              newGroupIndex < g_SceneGroupCounts[this->groupCursor.GetCurrent()];
              newGroupIndex++)
         {
@@ -938,26 +601,28 @@ ChainCallbackResult FrontEndController::UpdateSceneSelect()
             this, SCENE_SELECT_ANM_SCRIPT_NEXT_LEVEL_ARROW,
             this->groupCursor.GetCurrent() != this->groupCursor.GetCount() - 1);
 
-        transitionGroupVm =
-            this->vmIds.values[TITLE_ANM_SCRIPT_SUBMENU_BACKGROUND_LEFT].GetVm();
-        if (g_ResultSaveData->IsSceneGroupUnlocked(
-                this->groupCursor.GetCurrent()) != 0)
         {
-            transitionGroupVm->SetColor1Interpolation(
-                60, ANM_INTERP_LINEAR, transitionGroupVm->color1.color,
-                g_SceneGroupColors[this->groupCursor.GetCurrent()]);
-        }
-        else
-        {
-            transitionGroupVm->SetColor1Interpolation(
-                60, ANM_INTERP_LINEAR, transitionGroupVm->color1.color,
-                g_SceneGroupColors[SCENE_GROUP_COUNT - 1]);
+            AnmVm *backgroundVm =
+                this->vmIds.values[TITLE_ANM_SCRIPT_SUBMENU_BACKGROUND_LEFT].GetVm();
+            if (g_ResultSaveData->IsSceneGroupUnlocked(
+                    this->groupCursor.GetCurrent()) != 0)
+            {
+                backgroundVm->SetColor1Interpolation(
+                    60, ANM_INTERP_LINEAR, backgroundVm->color1.color,
+                    g_SceneGroupColors[this->groupCursor.GetCurrent()]);
+            }
+            else
+            {
+                backgroundVm->SetColor1Interpolation(
+                    60, ANM_INTERP_LINEAR, backgroundVm->color1.color,
+                    g_SceneGroupColors[SCENE_GROUP_COUNT - 1]);
+            }
         }
     }
     else
     {
         if (g_ResultSaveData->IsSceneGroupUnlocked(
-                SceneSelectPostTransitionGroupPhase(this)) != 0)
+                this->groupCursor.GetCurrent()) != 0)
         {
             activeSceneCursor.SaveCurrent();
             if ((u16)(SceneInputAnd(g_ControllerInputSlots[0].pressed, TH_BUTTON_UP) != 0 ||
@@ -978,7 +643,7 @@ ChainCallbackResult FrontEndController::UpdateSceneSelect()
                                   [activeSceneCursor.GetCurrent()];
                 this->selectedScoreEntryIndex =
                     g_SelectedScene->scoreEntryIndex;
-                for (selectionIndex = 0;
+                for (i32 selectionIndex = 0;
                      selectionIndex <
                          g_SceneGroupCounts[this->groupCursor.GetCurrent()];
                      selectionIndex++)
@@ -1043,7 +708,7 @@ ChainCallbackResult FrontEndController::UpdateSceneSelect()
                     this->previewTextVmIds[1]);
                 g_AnmManager->MarkVmForDeletion(
                     this->previewTextVmIds[2]);
-                selected = activeSceneCursor.GetCurrent();
+                i32 selected = activeSceneCursor.GetCurrent();
                 this->vmIds.SetInterrupt(
                     selected * SCENE_ROW_SCRIPT_STRIDE + SCENE_ROW_CAPTION_FIRST, SCENE_ROW_FLASH_ON_START);
                 this->vmIds.SetInterrupt(
@@ -1067,7 +732,7 @@ ChainCallbackResult FrontEndController::UpdateSceneSelect()
                 this->vmIds.SetInterrupt(SCENE_DETAIL_LEVEL_NUMBER, SCENE_DETAIL_DISMISS);
                 this->vmIds.SetInterrupt(SCENE_DETAIL_LEVEL_SCENE_DASH, SCENE_DETAIL_DISMISS);
                 this->vmIds.SetInterrupt(SCENE_DETAIL_SCENE_NUMBER, SCENE_DETAIL_DISMISS);
-                for (gameExitVmIndex = 0; gameExitVmIndex < SCENE_DETAIL_CAPTURE_STRIP_COUNT;
+                for (i32 gameExitVmIndex = 0; gameExitVmIndex < SCENE_DETAIL_CAPTURE_STRIP_COUNT;
                      gameExitVmIndex++)
                 {
                     this->vmIds.SetInterrupt(SCENE_DETAIL_MONTH_TENS + gameExitVmIndex, SCENE_DETAIL_DISMISS);
@@ -1118,7 +783,7 @@ ChainCallbackResult FrontEndController::UpdateSceneSelect()
             this->vmIds.SetInterrupt(SCENE_SELECT_ANM_SCRIPT_PORTRAIT_LOWER, SCENE_SELECT_ANM_DISMISS_DETAIL);
             this->vmIds.SetInterrupt(SCENE_SELECT_ANM_SCRIPT_DETAILS_BACKDROP, SCENE_SELECT_ANM_DISMISS_DETAIL);
             this->vmIds.SetInterrupt(SCENE_SELECT_ANM_SCRIPT_CONTROLS_HINT, SCENE_SELECT_ANM_DISMISS_HEADING);
-            for (menuExitSceneIndex = 0; menuExitSceneIndex < SCENE_ROW_COUNT;
+            for (i32 menuExitSceneIndex = 0; menuExitSceneIndex < SCENE_ROW_COUNT;
                  menuExitSceneIndex++)
             {
                 this->vmIds.SetInterrupt(
@@ -1136,7 +801,7 @@ ChainCallbackResult FrontEndController::UpdateSceneSelect()
             this->vmIds.SetInterrupt(SCENE_DETAIL_LEVEL_NUMBER, SCENE_DETAIL_DISMISS);
             this->vmIds.SetInterrupt(SCENE_DETAIL_LEVEL_SCENE_DASH, SCENE_DETAIL_DISMISS);
             this->vmIds.SetInterrupt(SCENE_DETAIL_SCENE_NUMBER, SCENE_DETAIL_DISMISS);
-            for (menuExitVmIndex = 0; menuExitVmIndex < SCENE_DETAIL_CAPTURE_STRIP_COUNT;
+            for (i32 menuExitVmIndex = 0; menuExitVmIndex < SCENE_DETAIL_CAPTURE_STRIP_COUNT;
                  menuExitVmIndex++)
             {
                 this->vmIds.SetInterrupt(SCENE_DETAIL_MONTH_TENS + menuExitVmIndex, SCENE_DETAIL_DISMISS);
@@ -1160,8 +825,8 @@ ChainCallbackResult FrontEndController::UpdateSceneSelect()
         }
     }
 update_preview_text:
-    if (SceneQueueSize(&this->selectionQueue) != 0 ||
-        SceneQueueSize(&this->loadedSceneQueue) != 0)
+    if (this->selectionQueue.Size() != 0 ||
+        this->loadedSceneQueue.Size() != 0)
     {
         if (this->flagBits.previewPending == 0)
         {
@@ -1174,7 +839,7 @@ update_preview_text:
     {
         if (this->flagBits.previewPending != 0)
         {
-            previewVm =
+            AnmVm *previewVm =
                 SCENE_MENU_VM(this->vmIds.values[SCENE_SELECT_ANM_SCRIPT_BEST_SHOT_IMAGE]);
             if (g_ResultSaveData->bestShotRecords[
                     this->selectedScoreEntryIndex].componentsLoaded != 0)
@@ -1207,48 +872,7 @@ update_preview_text:
 
     this->BuildScenePreviewText();
     return CHAIN_CALLBACK_RESULT_CONTINUE;
-#undef pendingSecondaryFree
 #undef activeSceneCursor
-#undef pendingPrimaryFree
-#undef previewVm
-#undef menuExitVmIndex
-#undef menuExitSceneIndex
-#undef gameExitVmIndex
-#undef selected
-#undef selectionIndex
-#undef transitionGroupVm
-#undef newGroupIndex
-#undef previousGroupIndex
-#undef initialSelectionIndex
-#undef initialGroupVm
-#undef initialVmIndex
-#undef initialSceneIndex
-#undef initialCursorIndex
-#undef groupDirection
-#undef i
-#undef loadedGroupSize0
-#undef loadedGroupFrontQueue
-#undef loadedGroupFrontValue
-#undef loadedGroupSize1
-#undef groupPreviewSizePositiveQueue
-#undef groupPreviewSizePositiveValue
-#undef groupPreviewDataPositiveQueue
-#undef groupPreviewDataPositiveValue
-#undef scenePreviewSizePositiveQueue
-#undef scenePreviewSizePositiveValue
-#undef scenePreviewDataPositiveQueue
-#undef scenePreviewDataPositiveValue
-#undef groupPreviewDataPositiveFreeQueue
-#undef groupPreviewDataPositiveFreeValue
-#undef scenePreviewDataPositiveFreeQueue
-#undef scenePreviewDataPositiveFreeValue
-#undef loadedGroupNegativeSize
-#undef groupPreviewSizeNegativeQueue
-#undef groupPreviewSizeNegativeValue
-#undef groupPreviewDataNegativeQueue
-#undef groupPreviewDataNegativeValue
-#undef groupPreviewDataNegativeFreeQueue
-#undef groupPreviewDataNegativeFreeValue
 }
 
 #undef SET_SCENE_VM_VISIBILITY

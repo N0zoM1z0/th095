@@ -58,6 +58,37 @@ struct SceneValueQueue
     }
 };
 
+// Capacity is 1..16 and count is nonnegative. Push replaces the newest entry
+// when the queue is full; other producers drop the new value instead.
+inline i32 SceneValueQueue::Push(i32 value)
+{
+    if (ReadSceneQueueWord32(this->words[SCENE_QUEUE_COUNT_WORD].value) >=
+        ReadSceneQueueWord32(this->words[SCENE_QUEUE_CAPACITY_WORD].value))
+    {
+        WriteSceneQueueWord32(this->words[SCENE_QUEUE_COUNT_WORD].value,
+            ReadSceneQueueWord32(this->words[SCENE_QUEUE_CAPACITY_WORD].value) - 1);
+    }
+    WriteSceneQueueWord32(this->words[ReadSceneQueueWord32(this->words[SCENE_QUEUE_COUNT_WORD].value)].value, value);
+    IncrementSceneQueueCount32(this->words[SCENE_QUEUE_COUNT_WORD].value);
+    return ReadSceneQueueWord32(this->words[SCENE_QUEUE_COUNT_WORD].value);
+}
+
+// Shifts all sixteen payload words, so slot 15 receives the new count.
+inline i32 SceneValueQueue::Pop()
+{
+    if (ReadSceneQueueWord32(this->words[SCENE_QUEUE_COUNT_WORD].value) > 0)
+    {
+        AcquireSceneQueuePayload();
+        DecrementSceneQueueCount32(this->words[SCENE_QUEUE_COUNT_WORD].value);
+        for (i32 i = 0; i < SCENE_QUEUE_DATA_WORD_COUNT; i++)
+        {
+            CopySceneQueueWord32(this->words[i], this->words[i + 1]);
+        }
+        return ReadSceneQueueWord32(this->words[0].value);
+    }
+    return 0;
+}
+
 typedef char SceneQueueWordSizeIs4[(sizeof(SceneQueueWord) == 4) ? 1 : -1];
 typedef char SceneValueQueueSizeIs48[(sizeof(SceneValueQueue) == 0x48) ? 1 : -1];
 typedef char SceneQueueMetadataLayout[

@@ -139,6 +139,13 @@ struct PhotoBullet
     void UpdateVerticalWrap();
 };
 
+inline void PhotoBullet::Deactivate()
+{
+    this->state = PHOTO_BULLET_STATE_INACTIVE;
+    this->stateTimer = 0;
+    this->activeTimer = 0;
+}
+
 typedef char PhotoBulletSizeIs65C[
     (sizeof(PhotoBullet) == 0x65c) ? 1 : -1];
 typedef char PhotoBulletControlAt0[

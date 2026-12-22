@@ -464,7 +464,7 @@ def check_background_protocol() -> None:
     opcodes = explicit_enum(source, "BackgroundStageObjectOpcode", "BACKGROUND_OBJECT_", [0])
     render = source_without_comments(function_body(source, "i32 Background::RenderObjects("))
     cases = re.findall(r"\bcase\s+(\w+)\s*:", render)
-    if cases != opcodes or not re.search(r"\bdefault\s*:\s*goto\s+nextInstruction\s*;", render):
+    if cases != opcodes or re.search(r"\bdefault\s*:", render):
         fail("Background object rendering must draw only opcode 0 and skip other records")
     for method, cursor in (("LoadStageDataInner", "instruction"), ("UpdateStageObjectVms", "instruction"),
                            ("RenderObjects", "objectInstruction")):
@@ -1056,7 +1056,7 @@ def check_file_system_api_owner() -> None:
     )
     main_identities = {
         "?OpenFile@FileSystem@th095@@YIPAEPBDPAHH@Z": 2,
-        "?WriteDataToFile@FileSystem@th095@@YIHPBDPAXI@Z": 2,
+        "?WriteDataToFile@FileSystem@th095@@YIHPBDPAXI@Z": 3,
         "?CheckIfFileAlreadyExists@FileSystem@th095@@YIHPBD@Z": 2,
         "?OpenWriteFile@FileSystem@th095@@YIHPAD@Z": 1,
         "?WriteToOpenFile@FileSystem@th095@@YIHPAXI@Z": 3,
@@ -2380,8 +2380,7 @@ def check_scene_select_front_end_prefix_owner(
     )
     if "SceneSelectUpdateView" in update:
         fail("Scene Select restored a separate update layout")
-    if (update.count("FrontEndResetTimer(&view->stateTimer);") != 1 or
-        update.count("FrontEndResetTimer(&this->stateTimer);") != 2 or
+    if (update.count("FrontEndResetTimer(&this->stateTimer);") != 3 or
         "stateTimer.Reset();" in update):
         fail("Scene Select lost its shared state-timer reset")
 
@@ -2732,9 +2731,9 @@ def check_front_end_scene_queue_owner(controller_text: str | None = None) -> Non
         fail("FrontEnd restored raw controller offsets")
     sequence = (
         "this->groupPreviewDataQueue.Size()",
-        "FrontEndDrainQueueValue(&this->groupPreviewDataQueue);",
+        "this->groupPreviewDataQueue.Pop()",
         "this->scenePreviewDataQueue.Size()",
-        "FrontEndDrainQueueValue(&this->scenePreviewDataQueue);",
+        "this->scenePreviewDataQueue.Pop()",
         "WriteSceneQueueWord32(this->groupPreviewSizeQueue.words[SCENE_QUEUE_COUNT_WORD].value, 0);",
         "WriteSceneQueueWord32(this->scenePreviewSizeQueue.words[SCENE_QUEUE_COUNT_WORD].value, 0);",
         "WriteSceneQueueWord32(this->groupPreviewQueue.words[SCENE_QUEUE_COUNT_WORD].value, 0);",
@@ -2796,12 +2795,9 @@ def check_scene_value_queue_owner(
     owner = source_without_comments((SRC / "FrontEndController.hpp").read_text(encoding="utf-8"))
     if '#include "SceneValueQueue.hpp"' not in owner:
         fail("FrontEnd controller lost the canonical raw queue include")
-    source = source_without_comments((SRC / "SceneSelectController.cpp").read_text(encoding="utf-8"))
-    if source.count('#include "SceneValueQueue.inl"') != 1:
-        fail("Scene Select lost the shared Push/Pop implementation")
     body = source_without_comments(
         body_text if body_text is not None
-        else (SRC / "SceneValueQueue.inl").read_text(encoding="utf-8")
+        else (SRC / "SceneValueQueue.hpp").read_text(encoding="utf-8")
     )
     if "CopySceneQueueWord32(this->words[i], this->words[i + 1]);" not in body:
         fail("raw queue lost its real-word copy through metadata word 16")
@@ -2827,9 +2823,6 @@ def check_scene_preview_data_queue_owner(header_text: str | None = None) -> None
     for field in ("groupPreviewDataQueue", "scenePreviewDataQueue"):
         if f"ScenePreviewDataQueue {field};" not in owner:
             fail(f"FrontEnd controller lost the native address channel {field}")
-    source = (SRC / "SceneSelectController.cpp").read_text(encoding="utf-8")
-    if '#include "ScenePreviewDataQueue.inl"' not in source:
-        fail("Scene Select lost the shared address-word Pop")
     source = (SRC / "SceneSelectAssets.cpp").read_text(encoding="utf-8")
     for fragment in ("ScenePreviewDataPublish.inl", "ScenePreviewDataPublishNull.inl"):
         if f'#include "{fragment}"' not in source:
@@ -2837,7 +2830,7 @@ def check_scene_preview_data_queue_owner(header_text: str | None = None) -> None
     publish = (SRC / "ScenePreviewDataPublish.inl").read_text(encoding="utf-8")
     if "reinterpret_cast<uintptr_t>(*value)" not in publish:
         fail("preview address publication truncates its file buffer")
-    body = (SRC / "ScenePreviewDataQueue.inl").read_text(encoding="utf-8")
+    body = (SRC / "ScenePreviewDataQueue.hpp").read_text(encoding="utf-8")
     if ("static_cast<i32>(ReadSceneQueueAddressWord(this->words[SCENE_QUEUE_COUNT_WORD].bits)) > 0" not in body
         or "CopySceneQueueAddressWord(this->words[i], this->words[i + 1]);" not in body
         or "i < SCENE_QUEUE_DATA_WORD_COUNT" not in body):
@@ -2870,8 +2863,8 @@ def check_scene_queue_word_access(overrides: dict[str, str] | None = None) -> No
                      r"IncrementSceneQueueCount32|DecrementSceneQueueCount32|"
                      r"IncrementSceneQueueAddressCount|DecrementSceneQueueAddressCount|"
                      r"CopySceneQueueWord32|CopySceneQueueAddressWord)\s*\(")
-    for name in ("SceneValueQueue.hpp", "SceneValueQueue.inl", "ScenePreviewDataQueue.hpp",
-                 "ScenePreviewDataQueue.inl", "ScenePreviewDataPublish.inl", "ScenePreviewDataPublishNull.inl",
+    for name in ("SceneValueQueue.hpp", "ScenePreviewDataQueue.hpp",
+                 "ScenePreviewDataPublish.inl", "ScenePreviewDataPublishNull.inl",
                  "SceneSelectAssets.cpp", "SceneSelectController.cpp",
                  "SceneSelectUpdate.cpp", "FrontEndController.cpp"):
         text = source(name)
@@ -4386,7 +4379,7 @@ def check_background_anm_owner(source_text: dict[str, str] | None = None) -> Non
     for method in ("SetMixColor", "SetMixColorDefault"):
         if len(re.findall(r"\bg_AnmManager\s*->\s*" + method + r"\(", background)) != 2:
             fail(f"Background must publish {method} through the canonical ANM receiver")
-    if re.search(r"BackgroundSetCameraModePhase\(\s*AnmManager\s*\*anmManager\s*,\s*i32 mode\)", background) is None:
+    if "g_AnmManager->SetCameraMode(1);" not in background:
         fail("Background's legacy-byte publication must use the canonical ANM owner")
     if ("offsetof(AnmManager, cameraMode) == 0x1768" not in owner or
             "sizeof(((AnmManager *)0)->cameraMode) == 1" not in owner):

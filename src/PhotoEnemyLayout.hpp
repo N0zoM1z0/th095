@@ -162,7 +162,6 @@ struct PhotoEnemy
         return this->photoPulseTimer.current > 0;
     }
 
-    PhotoEnemy();
     ~PhotoEnemy()
     {
     }

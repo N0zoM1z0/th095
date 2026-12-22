@@ -247,13 +247,6 @@ ChainCallbackResult __fastcall PhotoItemManager::OnDraw(void *argument)
     return static_cast<PhotoItemManager *>(argument)->Draw();
 }
 
-static __forceinline void PhotoItemSpawnVmSetupPhase(PhotoChargeItem *item, u32 color)
-{
-    u8 compilerStorage[0x2c];
-    g_PhotoBulletManager->bulletAnm->InitializeVm(&item->vm, BULLET_ANM_SCRIPT_CHARGE_ITEM);
-    item->vm.color1.color = color;
-}
-
 i32 PhotoItemManager::Spawn(i32 /*unused*/, Float3 *position, u32 color)
 {
     struct
@@ -283,7 +276,9 @@ checkSlot:
         locals.item->velocity.z = 0.0f;
         locals.item->timer = 0;
         locals.item->homingSpeed = 0.0f;
-        PhotoItemSpawnVmSetupPhase(locals.item, color);
+        g_PhotoBulletManager->bulletAnm->InitializeVm(
+            &locals.item->vm, BULLET_ANM_SCRIPT_CHARGE_ITEM);
+        locals.item->vm.color1.color = color;
     }
 finished:
     return 0;

@@ -13,18 +13,6 @@ u8 g_LzssDictionary[LZSS_DICTSIZE];
 // Stock VC7.1 reproduces it by using identifier buckets already proven by
 // canonical units elsewhere in the target. All aliases below back real locals;
 // there is no padding or inert storage.
-#define currByte restartCommandProcessingLocal05
-#define outCursor averagedPanLocal12
-#define matchOffset iLocal11
-#define i commandCursorLocal02
-#define inCursor soundIndexLocal01
-#define inBits jLocal00
-#define size preloadBufferLocal03
-#define matchLength bufferLocal04
-#define checksum bgmPathLocal18
-#define dictValue bgmFormatIndexLocal05
-#define outBitMask reopenedBufferLocal01
-#define dictHead volumeScaleLocal00
 
 #define DECODE_ADVANCE_READ_HEAD                                                                                       \
     inBitMask >>= 1;                                                                                                   \
@@ -34,62 +22,62 @@ u8 g_LzssDictionary[LZSS_DICTSIZE];
     }
 
 #define DECODE_WRITE_BYTE(data)                                                                                        \
-    *outCursor++ = (u8)(data);                                                                                         \
-    g_LzssDictionary[dictHead] = (u8)(data);                                                                        \
-    dictHead = LZSS_DICTPOS_MOD(dictHead, 1);
+    *outPosition++ = (u8)(data);                                                                                         \
+    g_LzssDictionary[dictPosition] = (u8)(data);                                                                        \
+    dictPosition = LZSS_DICTPOS_MOD(dictPosition, 1);
 
 #define DECODE_HANDLE_FETCH                                                                                            \
     if (inBitMask == 0x80)                                                                                             \
     {                                                                                                                  \
-        currByte = *inCursor;                                                                                          \
+        currentByte = *inCursor;                                                                                          \
         if (inCursor - in >= size)                                                                                     \
         {                                                                                                              \
-            currByte = 0;                                                                                              \
+            currentByte = 0;                                                                                              \
         }                                                                                                              \
         else                                                                                                           \
         {                                                                                                              \
             inCursor++;                                                                                                \
         }                                                                                                              \
-        checksum += currByte;                                                                                          \
+        checksum += currentByte;                                                                                          \
     }
 
 #define DECODE_UNPACK_BIT                                                                                              \
     DECODE_HANDLE_FETCH;                                                                                               \
-    inBits = currByte & inBitMask;                                                                                     \
+    bits = currentByte & inBitMask;                                                                                     \
     DECODE_ADVANCE_READ_HEAD;
 
 #define DECODE_UNPACK_BITS(bitCount)                                                                                   \
-    outBitMask = 0x1 << ((bitCount) - 1);                                                                              \
-    inBits = 0;                                                                                                        \
-    while (outBitMask != 0)                                                                                            \
+    outputBitMask = 0x1 << ((bitCount) - 1);                                                                              \
+    bits = 0;                                                                                                        \
+    while (outputBitMask != 0)                                                                                            \
     {                                                                                                                  \
         DECODE_HANDLE_FETCH;                                                                                           \
-        if ((currByte & inBitMask) != 0)                                                                               \
-            inBits |= outBitMask;                                                                                      \
-        outBitMask >>= 1;                                                                                              \
+        if ((currentByte & inBitMask) != 0)                                                                               \
+            bits |= outputBitMask;                                                                                      \
+        outputBitMask >>= 1;                                                                                              \
         DECODE_ADVANCE_READ_HEAD;                                                                                      \
     }
 
 // FUNCTION: TH095 0x00456220; TH08 Lzss::Decode is the source-shape oracle.
 u8 *__fastcall DecompressData(u8 *in, i32 inSize, u8 *out, size_t outSize)
 {
+    // Declaration order matters inside one VC7.1 name bucket.
     u8 inBitMask;
-    u32 currByte;
-    u32 checksum;
-    // Declaration order is codegen-significant under stock VC7.1: the target
-    // puts matchLength one dword deeper than the copied input size.
-    i32 matchLength;
-    u8 *inCursor, *outCursor;
-    u32 dictHead;
-    u32 inBits;
-    i32 matchOffset;
-    i32 size;
-    i32 i;
+    u8 *outPosition;
+    u32 currentByte;
+    i32 currentMatchLength;
+    u8 *inCursor;
+    u32 dictPosition;
+    u32 outputBitMask;
     u32 dictValue;
-    u32 outBitMask;
+    u32 checksum;
+    i32 size;
+    u32 bits;
+    i32 copyOffset;
+    i32 i;
 
     inBitMask = 0x80;
-    currByte = 0;
+    currentByte = 0;
     checksum = 0;
     size = inSize;
 
@@ -101,29 +89,29 @@ u8 *__fastcall DecompressData(u8 *in, i32 inSize, u8 *out, size_t outSize)
     }
 
     inCursor = in;
-    outCursor = out;
-    dictHead = 1;
+    outPosition = out;
+    dictPosition = 1;
 
     for (;;)
     {
         DECODE_UNPACK_BIT;
-        if (inBits != 0)
+        if (bits != 0)
         {
             DECODE_UNPACK_BITS(8);
-            DECODE_WRITE_BYTE(inBits);
+            DECODE_WRITE_BYTE(bits);
         }
         else
         {
             DECODE_UNPACK_BITS(LZSS_OFFSET_BITS);
-            matchOffset = inBits;
-            if (matchOffset == 0)
+            copyOffset = bits;
+            if (copyOffset == 0)
                 break;
 
             DECODE_UNPACK_BITS(LZSS_LENGTH_BITS);
-            matchLength = inBits + (LZSS_BREAKEVEN - 1);
-            for (i = 0; i <= matchLength; i++)
+            currentMatchLength = bits + (LZSS_BREAKEVEN - 1);
+            for (i = 0; i <= currentMatchLength; i++)
             {
-                dictValue = g_LzssDictionary[LZSS_DICTPOS_MOD(matchOffset, i)];
+                dictValue = g_LzssDictionary[LZSS_DICTPOS_MOD(copyOffset, i)];
                 DECODE_WRITE_BYTE(dictValue);
             }
         }
@@ -143,17 +131,5 @@ u8 *__fastcall DecompressData(u8 *in, i32 inSize, u8 *out, size_t outSize)
 #undef DECODE_HANDLE_FETCH
 #undef DECODE_UNPACK_BIT
 #undef DECODE_UNPACK_BITS
-#undef currByte
-#undef outCursor
-#undef matchOffset
-#undef i
-#undef inCursor
-#undef inBits
-#undef size
-#undef matchLength
-#undef checksum
-#undef dictValue
-#undef outBitMask
-#undef dictHead
 
 } // namespace th095

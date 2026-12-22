@@ -11,15 +11,6 @@ static __forceinline void DrawResultTotalScorePhase(Float3 *position)
     g_AsciiManager.AddFormatText(position, "Total Score %.8d", totalScore);
 }
 
-static __forceinline i32 ResultFindBestShotPhase()
-{
-    // TH095 Draw assigns a 12-byte compiler allocation phase to this
-    // best-shot frontend. 0/4/8/16-byte controls and moving the same 12
-    // bytes to the total-score or ordinary-shot phases do not replay exact.
-    u8 compilerStorage[12];
-    return g_PhotoStage->FindBestShot();
-}
-
 static __forceinline void DrawResultBestShotLinePhase(
     ResultScreen *resultScreen, Float3 *position)
 {
@@ -44,72 +35,40 @@ static __forceinline void DrawResultShotLinePhase(
         g_PhotoStage->slots[photoIndex].score);
 }
 
-// TH08's patched #pragma var_order is used only as a local-order oracle here.
-// Stock VC7.1 ignores that pragma, so these target-proven identifier buckets
-// reproduce the same physical order for the 28 real Draw locals. Keep the
-// semantic aliases readable and change the backing rank only with a full replay.
-#define i resultDrawBacking157
-#define replayListSceneText resultDrawBacking153
-#define replayListLevelText resultDrawBacking146
-#define replayListPosition resultDrawBacking142
-#define replayListIndex resultDrawBacking096
-#define replayListTimestamp resultDrawBacking092
-#define replayIndex resultDrawBacking026
-#define replayNameSceneText resultDrawBacking022
-#define replayNameLevelText resultDrawBacking139
-#define replayNamePosition resultDrawBacking135
-#define replayNameTimestamp resultDrawBacking131
-#define characterPosition resultDrawBacking119
-#define offsetY resultDrawBacking115
-#define offsetX resultDrawBacking111
-#define characterText resultDrawBacking089
-#define keyboardColumn resultDrawBacking085
-#define positionZ resultDrawBacking081
-#define rowY resultDrawBacking017
-#define characterX resultDrawBacking013
-#define bestShotPosition resultDrawBacking127
-#define shotPosition resultDrawBacking123
-#define scorePosition resultDrawBacking107
-#define highScorePosition resultDrawBacking103
-#define totalScorePosition resultDrawBacking077
-#define slowRatePosition resultDrawBacking073
-#define notificationPosition resultDrawBacking066
-#define replayListTitlePosition resultDrawBacking062
-#define replayNameTitlePosition resultDrawBacking057
 ChainCallbackResult ResultScreen::Draw()
 {
-    Float3 replayNameTitlePosition;
-    Float3 replayListTitlePosition;
-    Float3 notificationPosition;
+    Float3 nameEntryTitlePosition;
+    Float3 replayTitlePosition;
+    Float3 messagePosition;
     Float3 slowRatePosition;
-    Float3 totalScorePosition;
-    Float3 highScorePosition;
-    Float3 scorePosition;
+    Float3 totalScoreTextPosition;
+    Float3 highPointsPosition;
+    Float3 currentScorePosition;
     Float3 shotPosition;
-    Float3 bestShotPosition;
-    f32 characterX;
-    f32 rowY;
-    f32 positionZ;
-    i32 keyboardColumn;
-    char characterText[16];
-    f32 offsetX;
-    f32 offsetY;
-    Float3 characterPosition;
+    Float3 bestPhotoPosition;
+    f32 columnX;
+    f32 lineY;
+    f32 textDepth;
+    i32 keyboardCol;
+    char key[16];
+    f32 keyOffsetX;
+    f32 keyOffsetY;
+    Float3 keyCapPosition;
     tm *replayNameTimestamp;
-    Float3 replayNamePosition;
-    char replayNameLevelText[8];
-    char replayNameSceneText[8];
-    i32 replayIndex;
-    tm *replayListTimestamp;
-    i32 replayListIndex;
+    Float3 namePosition;
+    char entryLevelText[8];
+    char nameScene[8];
+    i32 chosenReplay;
+    tm *slotTime;
+    i32 replayIdx;
     Float3 replayListPosition;
-    char replayListLevelText[8];
-    char replayListSceneText[8];
-    i32 i;
+    char listLevel[8];
+    char replayListStageText[8];
+    i32 scoreIndex;
 
-    for (i = 0; i < RESULT_VM_COUNT; i++)
+    for (scoreIndex = 0; scoreIndex < RESULT_VM_COUNT; scoreIndex++)
     {
-        this->vms[i].Draw();
+        this->vms[scoreIndex].Draw();
     }
     this->photoVm.Draw();
     this->photoTransitionVm.Draw();
@@ -130,32 +89,32 @@ ChainCallbackResult ResultScreen::Draw()
                 0x00ffffff;
         }
 
-        if (this->photoCursor.GetCurrent() == ResultFindBestShotPhase())
+        if (this->photoCursor.GetCurrent() == g_PhotoStage->FindBestShot())
         {
-            DrawResultBestShotLinePhase(this, &bestShotPosition);
+            DrawResultBestShotLinePhase(this, &bestPhotoPosition);
         }
         else
         {
             DrawResultShotLinePhase(this, &shotPosition);
         }
 
-        scorePosition.x = 230.0f;
-        scorePosition.y = 40.0f;
-        scorePosition.z = 0.0f;
+        currentScorePosition.x = 230.0f;
+        currentScorePosition.y = 40.0f;
+        currentScorePosition.z = 0.0f;
         g_AsciiManager.AddFormatText(
-            &scorePosition, "      Score  %.7d",
+            &currentScorePosition, "      Score  %.7d",
             g_ActivePhotoGameTask->score);
 
-        highScorePosition.x = 230.0f;
-        highScorePosition.y = 54.0f;
-        highScorePosition.z = 0.0f;
+        highPointsPosition.x = 230.0f;
+        highPointsPosition.y = 54.0f;
+        highPointsPosition.z = 0.0f;
         g_AsciiManager.AddFormatText(
-            &highScorePosition, " High Score  %.7d",
+            &highPointsPosition, " High Score  %.7d",
             g_ResultSaveData
                 ->scoreEntries[g_ActivePhotoGameTask->bestShotIndex]
                 .score);
 
-        DrawResultTotalScorePhase(&totalScorePosition);
+        DrawResultTotalScorePhase(&totalScoreTextPosition);
 
         if (this->stateTimer.GetCurrent() < 30)
         {
@@ -180,11 +139,11 @@ ChainCallbackResult ResultScreen::Draw()
         if (this->notificationTimer > 0)
         {
             g_AsciiManager.color.color = 0xffffff00;
-            notificationPosition.x = 212.0f;
-            notificationPosition.y = 224.0f;
-            notificationPosition.z = 0.0f;
+            messagePosition.x = 212.0f;
+            messagePosition.y = 224.0f;
+            messagePosition.z = 0.0f;
             g_AsciiManager.AddFormatText(
-                &notificationPosition, "BestShot was overwrited!");
+                &messagePosition, "BestShot was overwrited!");
             g_AsciiManager.color.color = 0xffffffff;
             this->notificationTimer--;
         }
@@ -193,18 +152,18 @@ ChainCallbackResult ResultScreen::Draw()
 
     case RESULT_SCREEN_REPLAY_SLOT_SELECT:
     {
-        replayListTitlePosition.x = 160.0f;
-        replayListTitlePosition.y = 32.0f;
-        replayListTitlePosition.z = 0.0f;
+        replayTitlePosition.x = 160.0f;
+        replayTitlePosition.y = 32.0f;
+        replayTitlePosition.z = 0.0f;
         g_AsciiManager.AddFormatText(
-            &replayListTitlePosition, "Select Replay Number");
+            &replayTitlePosition, "Select Replay Number");
 
         replayListPosition.x = 144.0f;
         replayListPosition.y = 64.0f;
         replayListPosition.z = 0.0f;
-        for (replayListIndex = 0; replayListIndex < REPLAY_NUMBERED_SLOT_COUNT; replayListIndex++)
+        for (replayIdx = 0; replayIdx < REPLAY_NUMBERED_SLOT_COUNT; replayIdx++)
         {
-            if (this->replayCursor.GetCurrent() == replayListIndex)
+            if (this->replayCursor.GetCurrent() == replayIdx)
             {
                 g_AsciiManager.color.color = 0xffffffff;
             }
@@ -213,42 +172,42 @@ ChainCallbackResult ResultScreen::Draw()
                 g_AsciiManager.color.color = 0xff404040;
             }
 
-            if (this->replays[replayListIndex] == NULL ||
-                this->replays[replayListIndex]->activeInputData == NULL)
+            if (this->replays[replayIdx] == NULL ||
+                this->replays[replayIdx]->activeInputData == NULL)
             {
                 g_AsciiManager.AddFormatText(
                     &replayListPosition, "No.%.2d %s %s-%s %s ------",
-                    replayListIndex + 1, "--------", "--", "-", "--/-- --:--");
+                    replayIdx + 1, "--------", "--", "-", "--/-- --:--");
             }
             else
             {
-                replayListTimestamp = LocalTimeFromStoredTimestamp(
-                    &this->replays[replayListIndex]
+                slotTime = LocalTimeFromStoredTimestamp(
+                    &this->replays[replayIdx]
                         ->activeInputData->timestamp);
 
-                if (this->replays[replayListIndex]->activeInputData->sceneGroup == SCENE_EXTRA_GROUP)
+                if (this->replays[replayIdx]->activeInputData->sceneGroup == SCENE_EXTRA_GROUP)
                 {
-                    strcpy(replayListLevelText, "EX");
+                    strcpy(listLevel, "EX");
                 }
                 else
                 {
-                    sprintf(replayListLevelText, "%2d",
-                            this->replays[replayListIndex]
+                    sprintf(listLevel, "%2d",
+                            this->replays[replayIdx]
                                     ->activeInputData->sceneGroup +
                                 1);
                 }
-                sprintf(replayListSceneText, "%d",
-                        this->replays[replayListIndex]->activeInputData->sceneIndex + 1);
+                sprintf(replayListStageText, "%d",
+                        this->replays[replayIdx]->activeInputData->sceneIndex + 1);
                 g_AsciiManager.AddFormatText(
                     &replayListPosition,
                     "No.%.2d %s %s-%s %.2d/%.2d %.2d:%.2d %6d",
-                    replayListIndex + 1,
-                    this->replays[replayListIndex]->activeInputData->replayName,
-                    replayListLevelText, replayListSceneText,
-                    replayListTimestamp->tm_mon + 1,
-                    replayListTimestamp->tm_mday, replayListTimestamp->tm_hour,
-                    replayListTimestamp->tm_min,
-                    this->replays[replayListIndex]->activeInputData->score);
+                    replayIdx + 1,
+                    this->replays[replayIdx]->activeInputData->replayName,
+                    listLevel, replayListStageText,
+                    slotTime->tm_mon + 1,
+                    slotTime->tm_mday, slotTime->tm_hour,
+                    slotTime->tm_min,
+                    this->replays[replayIdx]->activeInputData->score);
             }
             replayListPosition.y += 18.0f;
         }
@@ -258,73 +217,73 @@ ChainCallbackResult ResultScreen::Draw()
 
     case RESULT_SCREEN_REPLAY_NAME_ENTRY:
     {
-        replayNameTitlePosition.x = 160.0f;
-        replayNameTitlePosition.y = 32.0f;
-        replayNameTitlePosition.z = 0.0f;
+        nameEntryTitlePosition.x = 160.0f;
+        nameEntryTitlePosition.y = 32.0f;
+        nameEntryTitlePosition.z = 0.0f;
         g_AsciiManager.AddFormatText(
-            &replayNameTitlePosition, "Replay Name Regist");
+            &nameEntryTitlePosition, "Replay Name Regist");
 
-        replayNamePosition.x = 144.0f;
-        replayNamePosition.y = 128.0f;
-        replayNamePosition.z = 0.0f;
+        namePosition.x = 144.0f;
+        namePosition.y = 128.0f;
+        namePosition.z = 0.0f;
         g_AsciiManager.color.color = 0xa0ffffc0;
-        replayNamePosition.x =
+        namePosition.x =
             (f32)(this->replayNameCursor * 9) + 198.0f;
-        g_AsciiManager.AddFormatText(&replayNamePosition, "_");
+        g_AsciiManager.AddFormatText(&namePosition, "_");
 
-        replayNamePosition.x = 144.0f;
+        namePosition.x = 144.0f;
         g_AsciiManager.color.color = 0xffffffff;
-        replayIndex = this->replayCursor.current;
+        chosenReplay = this->replayCursor.current;
         replayNameTimestamp = LocalTimeFromStoredTimestamp(
             &g_ReplayManager->activeInputData->timestamp);
         if (g_SelectedScene->group == SCENE_EXTRA_GROUP)
         {
-            strcpy(replayNameLevelText, "EX");
+            strcpy(entryLevelText, "EX");
         }
         else
         {
-            sprintf(replayNameLevelText, " %d",
+            sprintf(entryLevelText, " %d",
                     g_SelectedScene->group + 1);
         }
-        sprintf(replayNameSceneText, "%d", g_SelectedScene->scene + 1);
+        sprintf(nameScene, "%d", g_SelectedScene->scene + 1);
         g_AsciiManager.AddFormatText(
-            &replayNamePosition,
+            &namePosition,
             "No.%.2d %s %s-%s %.2d/%.2d %.2d:%.2d %6d",
-            replayIndex + 1, this->replayName, replayNameLevelText,
-            replayNameSceneText, replayNameTimestamp->tm_mon + 1,
+            chosenReplay + 1, this->replayName, entryLevelText,
+            nameScene, replayNameTimestamp->tm_mon + 1,
             replayNameTimestamp->tm_mday, replayNameTimestamp->tm_hour,
             replayNameTimestamp->tm_min,
             g_ActivePhotoGameTask->score);
 
-        rowY = 320.0f;
-        positionZ = 0.0f;
-        for (i = 0; i < 6; i++)
+        lineY = 320.0f;
+        textDepth = 0.0f;
+        for (scoreIndex = 0; scoreIndex < 6; scoreIndex++)
         {
-            characterX = 208.0f;
-            for (keyboardColumn = 0; keyboardColumn < 16; keyboardColumn++)
+            columnX = 208.0f;
+            for (keyboardCol = 0; keyboardCol < 16; keyboardCol++)
             {
-                characterX += 12.0f;
-                offsetY = 0.0f;
-                offsetX = 0.0f;
-                if (this->keyboardSelection == i * 16 + keyboardColumn)
+                columnX += 12.0f;
+                keyOffsetY = 0.0f;
+                keyOffsetX = 0.0f;
+                if (this->keyboardSelection == scoreIndex * 16 + keyboardCol)
                 {
                     g_AsciiManager.color.color = 0xffffffc0;
                     if (this->stateTimer.current % 32 < 16)
                     {
-                        offsetY = (this->stateTimer.current % 16) *
+                        keyOffsetY = (this->stateTimer.current % 16) *
                                       0.8f / 16.0f +
                                   1.2f;
                     }
                     else
                     {
-                        offsetY = 2.0f -
+                        keyOffsetY = 2.0f -
                                   (this->stateTimer.current % 16) *
                                       0.8f / 16.0f;
                     }
-                    g_AsciiManager.scaleX = offsetY;
-                    g_AsciiManager.scaleY = offsetY;
-                    offsetY = -(offsetY - 1.0f) * 8.0f;
-                    offsetX = offsetY;
+                    g_AsciiManager.scaleX = keyOffsetY;
+                    g_AsciiManager.scaleY = keyOffsetY;
+                    keyOffsetY = -(keyOffsetY - 1.0f) * 8.0f;
+                    keyOffsetX = keyOffsetY;
                 }
                 else
                 {
@@ -333,32 +292,32 @@ ChainCallbackResult ResultScreen::Draw()
                     g_AsciiManager.scaleY = 1.0f;
                 }
 
-                characterPosition.x = characterX + offsetY;
-                characterPosition.y = rowY + offsetX;
-                characterPosition.z = positionZ;
+                keyCapPosition.x = columnX + keyOffsetY;
+                keyCapPosition.y = lineY + keyOffsetX;
+                keyCapPosition.z = textDepth;
 
-                characterText[0] =
-                    g_ResultAlphabet[i * 16 + keyboardColumn];
-                characterText[1] = '\0';
-                if (i == 5)
+                key[0] =
+                    g_ResultAlphabet[scoreIndex * 16 + keyboardCol];
+                key[1] = '\0';
+                if (scoreIndex == 5)
                 {
-                    if (keyboardColumn == 14)
+                    if (keyboardCol == 14)
                     {
-                        characterText[0] = 0x7f;
+                        key[0] = 0x7f;
                     }
-                    else if (keyboardColumn == 15)
+                    else if (keyboardCol == 15)
                     {
-                        characterText[0] = (char)0x80;
+                        key[0] = (char)0x80;
                     }
-                    else if (keyboardColumn == 13)
+                    else if (keyboardCol == 13)
                     {
-                        characterText[0] = (char)0x81;
+                        key[0] = (char)0x81;
                     }
                 }
                 g_AsciiManager.AddString(
-                    &characterPosition, characterText);
+                    &keyCapPosition, key);
             }
-            rowY += 16.0f;
+            lineY += 16.0f;
         }
         g_AsciiManager.scaleX = 1.0f;
         g_AsciiManager.scaleY = 1.0f;
@@ -367,31 +326,3 @@ ChainCallbackResult ResultScreen::Draw()
     }
     return CHAIN_CALLBACK_RESULT_CONTINUE;
 }
-#undef replayNameTitlePosition
-#undef replayListTitlePosition
-#undef notificationPosition
-#undef slowRatePosition
-#undef totalScorePosition
-#undef highScorePosition
-#undef scorePosition
-#undef shotPosition
-#undef bestShotPosition
-#undef characterX
-#undef rowY
-#undef positionZ
-#undef keyboardColumn
-#undef characterText
-#undef offsetX
-#undef offsetY
-#undef characterPosition
-#undef replayNameTimestamp
-#undef replayNamePosition
-#undef replayNameLevelText
-#undef replayNameSceneText
-#undef replayIndex
-#undef replayListTimestamp
-#undef replayListIndex
-#undef replayListPosition
-#undef replayListLevelText
-#undef replayListSceneText
-#undef i

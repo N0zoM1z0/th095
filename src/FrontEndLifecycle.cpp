@@ -239,18 +239,6 @@ static __forceinline void FrontEndFreePoppedValue(void *data)
 {
     free(data);
 }
-static __forceinline void FrontEndFreeGroupQueuePop(FrontEndController *view)
-{
-    u32 compilerStorage;
-    FrontEndFreePoppedValue(
-        reinterpret_cast<void *>(view->groupPreviewDataQueue.Pop()));
-}
-static __forceinline void FrontEndFreeSceneQueuePop(FrontEndController *view)
-{
-    u32 compilerStorage;
-    FrontEndFreePoppedValue(
-        reinterpret_cast<void *>(view->scenePreviewDataQueue.Pop()));
-}
 static __forceinline void FrontEndFreePendingPrimary(FrontEndController *view, i32 index)
 {
     if (view->pendingTextures.primaryData[index] != NULL)
@@ -294,11 +282,11 @@ FrontEndController::~FrontEndController()
 
     while (this->groupPreviewDataQueue.Size() != 0)
     {
-        FrontEndFreeGroupQueuePop(this);
+        FrontEndFreePoppedValue(reinterpret_cast<void *>(this->groupPreviewDataQueue.Pop()));
     }
     while (this->scenePreviewDataQueue.Size() != 0)
     {
-        FrontEndFreeSceneQueuePop(this);
+        FrontEndFreePoppedValue(reinterpret_cast<void *>(this->scenePreviewDataQueue.Pop()));
     }
 
     for (pendingIndex = 0; pendingIndex < 3; pendingIndex++)
