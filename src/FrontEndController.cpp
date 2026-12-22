@@ -95,7 +95,7 @@ ChainCallbackResult FrontEndController::Update()
     i32 gameVm;
     u8 *pixel16;
     i32 column16;
-    i32 rgb16Y;
+    i32 line16;
     u8 *pixel32;
     i32 col32;
     i32 y32;
@@ -142,12 +142,12 @@ ChainCallbackResult FrontEndController::Update()
         }
         else
         {
-            for (rgb16Y = 0; rgb16Y < 192;
-                 rgb16Y++)
+            for (line16 = 0; line16 < 192;
+                 line16++)
             {
                 pixel16 =
                     reinterpret_cast<u8 *>(lockInfo.pBits) +
-                    rgb16Y * lockInfo.Pitch;
+                    line16 * lockInfo.Pitch;
                 for (column16 = 0; column16 < 256;
                      column16++)
                 {

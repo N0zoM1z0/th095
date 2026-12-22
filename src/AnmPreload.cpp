@@ -156,11 +156,11 @@ AnmLoaded *AnmManager::ReadAnmEntries(
     i32 stopRequested;
     AnmFileEntryV4 *currentEntry;
     i32 scripts;
-    i32 error;
-    AnmFileEntryV4 *chunk;
-    AnmPreloadSlot *bank;
+    i32 loadStatus;
+    AnmFileEntryV4 *rawData;
+    AnmPreloadSlot *fileSlot;
     i32 entryCount;
-    i32 sprites;
+    i32 spriteCount;
     i32 i;
 
     utils::DebugPrint("::preloadAnim : %s\n", filename);
@@ -185,25 +185,25 @@ AnmLoaded *AnmManager::ReadAnmEntries(
         }
     }
 
-    chunk = reinterpret_cast<AnmFileEntryV4 *>(
+    rawData = reinterpret_cast<AnmFileEntryV4 *>(
         FileSystem::OpenFile(const_cast<char *>(filename), NULL, FileSystem::FILE_OPEN_ARCHIVE_ENTRY));
     entryCount = 0;
     scripts = 0;
-    sprites = 0;
+    spriteCount = 0;
     i = 0;
-    bank = &this->slots[anmIdx];
-    if (chunk == NULL)
+    fileSlot = &this->slots[anmIdx];
+    if (rawData == NULL)
         return NULL;
 
-    bank->loaded.anmIdx = anmIdx;
-    bank->loaded.rawData = chunk;
-    strcpy(bank->path, filename);
-    currentEntry = chunk;
+    fileSlot->loaded.anmIdx = anmIdx;
+    fileSlot->loaded.rawData = rawData;
+    strcpy(fileSlot->path, filename);
+    currentEntry = rawData;
     while (true)
     {
         entryCount++;
         scripts += currentEntry->numScripts;
-        sprites += currentEntry->numSprites;
+        spriteCount += currentEntry->numSprites;
         if (currentEntry->nextOffset == 0)
             break;
         currentEntry = reinterpret_cast<AnmFileEntryV4 *>(
@@ -211,26 +211,26 @@ AnmLoaded *AnmManager::ReadAnmEntries(
             currentEntry->nextOffset);
     }
 
-    bank->loaded.totalEntries = entryCount;
-    bank->loaded.textures = reinterpret_cast<AnmTextureEntry *>(
+    fileSlot->loaded.totalEntries = entryCount;
+    fileSlot->loaded.textures = reinterpret_cast<AnmTextureEntry *>(
         malloc(entryCount * sizeof(AnmTextureEntry)));
-    memset(bank->loaded.textures, 0,
+    memset(fileSlot->loaded.textures, 0,
            entryCount * sizeof(AnmTextureEntry));
-    bank->loaded.sprites = reinterpret_cast<AnmLoadedSprite *>(
-        AllocateAnmArray(sprites * sizeof(AnmLoadedSprite)));
-    bank->loaded.scripts = reinterpret_cast<AnmRawInstr **>(
+    fileSlot->loaded.sprites = reinterpret_cast<AnmLoadedSprite *>(
+        AllocateAnmArray(spriteCount * sizeof(AnmLoadedSprite)));
+    fileSlot->loaded.scripts = reinterpret_cast<AnmRawInstr **>(
         AllocateAnmArray(scripts * sizeof(AnmRawInstr *)));
 
-    currentEntry = chunk;
+    currentEntry = rawData;
     entryCount = 0;
-    sprites = 0;
+    spriteCount = 0;
     scripts = 0;
     while (true)
     {
-        error = this->LoadExternalTextureData(
-            &bank->loaded, i, &sprites,
+        loadStatus = this->LoadExternalTextureData(
+            &fileSlot->loaded, i, &spriteCount,
             &scripts, currentEntry);
-        if (error < ZUN_SUCCESS)
+        if (loadStatus < ZUN_SUCCESS)
             return NULL;
 
         i++;
@@ -240,7 +240,7 @@ AnmLoaded *AnmManager::ReadAnmEntries(
             reinterpret_cast<u8 *>(currentEntry) +
             currentEntry->nextOffset);
     }
-    return &bank->loaded;
+    return &fileSlot->loaded;
 }
 
 // FUNCTION: TH095 0x004432E0.
@@ -366,9 +366,9 @@ i32 AnmManager::LoadTextureData(
     const char *name;
     D3DSURFACE_DESC surfaceInfo;
     AnmFileEntryV4 *entryStart;
-    i32 check;
+    i32 rc;
 
-    check = 0;
+    rc = 0;
 
     if (rawEntry == NULL)
     {
@@ -480,7 +480,7 @@ i32 AnmManager::LoadTextureData(
         currentScriptNumber++;
     }
 
-    return check + 1;
+    return rc + 1;
 }
 
 // FUNCTION: TH095 0x00443480.

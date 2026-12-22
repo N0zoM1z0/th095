@@ -513,35 +513,35 @@ void MidiOutput::ProcessMsg(MidiTrack *track)
     // declarations run from the deepest retail slot to the shallowest.
     MidiTrack *resetCursor;
     MidiTrack *checkpointTrack;
-    i32 quarterNotesPerMinute;
-    u8 metaType;
-    LPMIDIHDR hdr;
+    i32 currentTempo;
+    u8 metaEventType;
+    LPMIDIHDR newHeader;
     i32 eventDataLength;
     u8 eventData1;
-    u8 rawStatus;
-    u8 statusNibble;
+    u8 statusValue;
+    u8 eventKind;
     u8 channel;
-    i32 newVolume;
+    i32 outputVolume;
     u8 dataByte2;
     i32 i;
     i32 nextEventDeltaTicks;
 
-    rawStatus = *track->cursor;
-    if (rawStatus < MIDI_OPCODE_NOTE_OFF)
+    statusValue = *track->cursor;
+    if (statusValue < MIDI_OPCODE_NOTE_OFF)
     {
-        rawStatus = track->runningStatus;
+        statusValue = track->runningStatus;
     }
     else
     {
         track->cursor += 1;
     }
-    statusNibble = rawStatus & MIDI_STATUS_TYPE_MASK;
-    channel = rawStatus & MIDI_STATUS_CHANNEL_MASK;
+    eventKind = statusValue & MIDI_STATUS_TYPE_MASK;
+    channel = statusValue & MIDI_STATUS_CHANNEL_MASK;
 
-    switch (statusNibble)
+    switch (eventKind)
     {
     case MIDI_STATUS_SYSTEM_GROUP:
-        if (rawStatus == MIDI_OPCODE_SYSTEM_EXCLUSIVE)
+        if (statusValue == MIDI_OPCODE_SYSTEM_EXCLUSIVE)
         {
             if (this->pendingLongMessageHeaders[this->pendingLongMessageHeaderCursor] != NULL)
             {
@@ -549,44 +549,44 @@ void MidiOutput::ProcessMsg(MidiTrack *track)
             }
 
             size_t headerAllocationSize = sizeof(MIDIHDR);
-            hdr = this->pendingLongMessageHeaders[this->pendingLongMessageHeaderCursor] =
+            newHeader = this->pendingLongMessageHeaders[this->pendingLongMessageHeaderCursor] =
                 (LPMIDIHDR)malloc(headerAllocationSize);
             eventDataLength = MidiOutput::SkipVariableLength(&track->cursor);
-            memset(hdr, 0, sizeof(MIDIHDR));
-            hdr->lpData = (LPSTR)malloc(eventDataLength + 1);
-            hdr->lpData[0] = MIDI_OPCODE_SYSTEM_EXCLUSIVE;
-            hdr->dwFlags = 0;
-            hdr->dwBufferLength = eventDataLength + 1;
+            memset(newHeader, 0, sizeof(MIDIHDR));
+            newHeader->lpData = (LPSTR)malloc(eventDataLength + 1);
+            newHeader->lpData[0] = MIDI_OPCODE_SYSTEM_EXCLUSIVE;
+            newHeader->dwFlags = 0;
+            newHeader->dwBufferLength = eventDataLength + 1;
             for (i = 0; i < eventDataLength; i++)
             {
-                hdr->lpData[i + 1] = *track->cursor;
+                newHeader->lpData[i + 1] = *track->cursor;
                 track->cursor++;
             }
-            if (this->outputDevice.SendLongMsg(hdr))
+            if (this->outputDevice.SendLongMsg(newHeader))
             {
-                void *longMessageData = hdr->lpData;
+                void *longMessageData = newHeader->lpData;
                 free(longMessageData);
-                free(hdr);
+                free(newHeader);
                 this->pendingLongMessageHeaders[this->pendingLongMessageHeaderCursor] = NULL;
             }
             this->pendingLongMessageHeaderCursor += 1;
             this->pendingLongMessageHeaderCursor = this->pendingLongMessageHeaderCursor % 32;
         }
-        else if (rawStatus == MIDI_FILE_META_EVENT_PREFIX)
+        else if (statusValue == MIDI_FILE_META_EVENT_PREFIX)
         {
             // In a standard MIDI file, 0xff introduces a meta-event.
             // It is not a system reset to send to the MIDI device.
-            metaType = *track->cursor;
+            metaEventType = *track->cursor;
             track->cursor += 1;
             eventDataLength = MidiOutput::SkipVariableLength(&track->cursor);
             // End of Track meta-event.
-            if (metaType == MIDI_META_END_OF_TRACK)
+            if (metaEventType == MIDI_META_END_OF_TRACK)
             {
                 track->trackPlaying = 0;
                 return;
             }
             // Set Tempo meta-event.
-            if (metaType == MIDI_META_SET_TEMPO)
+            if (metaEventType == MIDI_META_SET_TEMPO)
             {
                 this->elapsedTicksBeforeTempoChange +=
                     (this->elapsedMillisecondsAtCurrentTempo * this->ticksPerQuarterNote * 1000 /
@@ -599,7 +599,7 @@ void MidiOutput::ProcessMsg(MidiTrack *track)
                         this->microsecondsPerQuarterNote * 0x100 + *track->cursor;
                     track->cursor += 1;
                 }
-                quarterNotesPerMinute = 60000000 / this->microsecondsPerQuarterNote;
+                currentTempo = 60000000 / this->microsecondsPerQuarterNote;
                 break;
             }
             track->cursor = track->cursor + eventDataLength;
@@ -622,7 +622,7 @@ void MidiOutput::ProcessMsg(MidiTrack *track)
         dataByte2 = 0;
         break;
     }
-    switch (statusNibble)
+    switch (eventKind)
     {
     case MIDI_OPCODE_NOTE_ON:
         if (dataByte2 != 0)
@@ -649,16 +649,16 @@ void MidiOutput::ProcessMsg(MidiTrack *track)
         case MIDI_CONTROLLER_CHANNEL_VOLUME:
             // Channel Volume
             this->channels[channel].channelVolume = dataByte2;
-            newVolume = (f32)dataByte2 * this->fadeOutVolumeMultiplier;
-            if (newVolume < 0)
+            outputVolume = (f32)dataByte2 * this->fadeOutVolumeMultiplier;
+            if (outputVolume < 0)
             {
-                newVolume = 0;
+                outputVolume = 0;
             }
-            else if (0x7f < newVolume)
+            else if (0x7f < outputVolume)
             {
-                newVolume = 0x7f;
+                outputVolume = 0x7f;
             }
-            dataByte2 = this->channels[channel].modifiedVolume = newVolume;
+            dataByte2 = this->channels[channel].modifiedVolume = outputVolume;
             break;
         case MIDI_CONTROLLER_EFFECT_ONE_DEPTH:
             // Effects 1 Depth
@@ -700,11 +700,11 @@ void MidiOutput::ProcessMsg(MidiTrack *track)
         }
         break;
     }
-    if (rawStatus < MIDI_STATUS_SYSTEM_GROUP)
+    if (statusValue < MIDI_STATUS_SYSTEM_GROUP)
     {
-        this->outputDevice.SendShortMsg(rawStatus, eventData1, dataByte2);
+        this->outputDevice.SendShortMsg(statusValue, eventData1, dataByte2);
     }
-    track->runningStatus = rawStatus;
+    track->runningStatus = statusValue;
     nextEventDeltaTicks = MidiOutput::SkipVariableLength(&track->cursor);
     track->nextEventTick = track->nextEventTick + nextEventDeltaTicks;
 }

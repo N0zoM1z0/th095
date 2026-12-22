@@ -442,8 +442,8 @@ ZunResult AnmManager::Draw2D(AnmVm *vm)
 {
     f32 xOffset;
     f32 yOffset;
-    f32 cornerX[4];
-    f32 ys[4];
+    f32 pointXs[4];
+    f32 pointYs[4];
     f32 spriteHeight;
     f32 width;
     f32 cosAngle;
@@ -482,39 +482,39 @@ ZunResult AnmManager::Draw2D(AnmVm *vm)
     switch (vm->alignmentX)
     {
     case ANM_ALIGNMENT_START:
-        cornerX[0] = cornerX[2] = 0.0f;
-        cornerX[1] = cornerX[3] = width;
+        pointXs[0] = pointXs[2] = 0.0f;
+        pointXs[1] = pointXs[3] = width;
         break;
     case ANM_ALIGNMENT_CENTER:
-        cornerX[0] = cornerX[2] = -width * 0.5f;
-        cornerX[1] = cornerX[3] = width * 0.5f;
+        pointXs[0] = pointXs[2] = -width * 0.5f;
+        pointXs[1] = pointXs[3] = width * 0.5f;
         break;
     case ANM_ALIGNMENT_END:
-        cornerX[0] = cornerX[2] = -width;
-        cornerX[1] = cornerX[3] = 0.0f;
+        pointXs[0] = pointXs[2] = -width;
+        pointXs[1] = pointXs[3] = 0.0f;
         break;
     }
 
     switch (vm->alignmentY)
     {
     case ANM_ALIGNMENT_START:
-        ys[0] = ys[1] = 0.0f;
-        ys[2] = ys[3] = spriteHeight;
+        pointYs[0] = pointYs[1] = 0.0f;
+        pointYs[2] = pointYs[3] = spriteHeight;
         break;
     case ANM_ALIGNMENT_CENTER:
-        ys[0] = ys[1] = -spriteHeight * 0.5f;
-        ys[2] = ys[3] = spriteHeight * 0.5f;
+        pointYs[0] = pointYs[1] = -spriteHeight * 0.5f;
+        pointYs[2] = pointYs[3] = spriteHeight * 0.5f;
         break;
     case ANM_ALIGNMENT_END:
-        ys[0] = ys[1] = -spriteHeight;
-        ys[2] = ys[3] = 0.0f;
+        pointYs[0] = pointYs[1] = -spriteHeight;
+        pointYs[2] = pointYs[3] = 0.0f;
         break;
     }
 
     for (i32 i = 0; i < 4; i++)
     {
-        this->TranslateRotation(&g_AnmTexturedVertices[i], cornerX[i],
-                                ys[i], sinAngle, cosAngle,
+        this->TranslateRotation(&g_AnmTexturedVertices[i], pointXs[i],
+                                pointYs[i], sinAngle, cosAngle,
                                 xOffset, yOffset);
     }
 

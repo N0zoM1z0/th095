@@ -278,17 +278,17 @@ bool TextRenderBuffer::ApplyAlphaBleed(i32 rowCount)
     i32 lowerPitch;
     i32 argb8888PitchAbove;
     i32 textWidth;
-    u32 argb4444Totals[3];
+    u32 totals16[3];
     PixelArgb4444 *pixel16;
-    u32 neighbors4444;
+    u32 sampleCount16;
     u32 column16;
-    u32 argb4444Y;
-    u32 accum8888[3];
-    u32 *rgbTexel;
-    u32 neighbors8888;
-    u32 x32;
-    u32 rgbY;
-    TextRenderBuffer *renderer;
+    u32 texelY16;
+    u32 colorTotals32[3];
+    u32 *output32;
+    u32 neighborCount32;
+    u32 destX32;
+    u32 pixelY32;
+    TextRenderBuffer *renderTarget;
     i32 bufferBytes;
     bool bleedUnusedFlag;
     u8 *regionCopy;
@@ -296,84 +296,84 @@ bool TextRenderBuffer::ApplyAlphaBleed(i32 rowCount)
     textWidth = this->imageWidthInBytes;
     bufferBytes = textWidth * rowCount;
     regionCopy = this->bitmapBits;
-    renderer = this;
+    renderTarget = this;
     bleedUnusedFlag = false;
     (void)bufferBytes;
     (void)regionCopy;
-    (void)renderer;
+    (void)renderTarget;
     (void)bleedUnusedFlag;
 
     switch (this->format)
     {
     case D3DFMT_A8R8G8B8:
-        rgbTexel = reinterpret_cast<u32 *>(this->bitmapBits);
-        for (rgbY = 0;
-             rgbY < static_cast<u32>(rowCount);
-             rgbY++)
+        output32 = reinterpret_cast<u32 *>(this->bitmapBits);
+        for (pixelY32 = 0;
+             pixelY32 < static_cast<u32>(rowCount);
+             pixelY32++)
         {
-            for (x32 = 0;
-                 x32 < static_cast<u32>(this->width);
-                 x32++)
+            for (destX32 = 0;
+                 destX32 < static_cast<u32>(this->width);
+                 destX32++)
             {
-                if (reinterpret_cast<u8 *>(rgbTexel)[3] == 0)
+                if (reinterpret_cast<u8 *>(output32)[3] == 0)
                 {
-                    accum8888[2] = 0;
-                    accum8888[1] = accum8888[2];
-                    accum8888[0] = accum8888[1];
-                    neighbors8888 = 0;
-                    if (x32 > 0)
+                    colorTotals32[2] = 0;
+                    colorTotals32[1] = colorTotals32[2];
+                    colorTotals32[0] = colorTotals32[1];
+                    neighborCount32 = 0;
+                    if (destX32 > 0)
                     {
                         AccumulateArgb8888Neighbor(
-                            accum8888,
-                            reinterpret_cast<u8 *>(rgbTexel - 1),
-                            &neighbors8888);
+                            colorTotals32,
+                            reinterpret_cast<u8 *>(output32 - 1),
+                            &neighborCount32);
                     }
-                    if (x32 <
+                    if (destX32 <
                         static_cast<u32>(this->width - 1))
                     {
                         AccumulateArgb8888Neighbor(
-                            accum8888,
-                            reinterpret_cast<u8 *>(rgbTexel + 1),
-                            &neighbors8888);
+                            colorTotals32,
+                            reinterpret_cast<u8 *>(output32 + 1),
+                            &neighborCount32);
                     }
-                    if (rgbY > 0)
+                    if (pixelY32 > 0)
                     {
                         argb8888PitchAbove = this->imageWidthInBytes;
                         AccumulateArgb8888Neighbor(
-                            accum8888,
+                            colorTotals32,
                             reinterpret_cast<u8 *>(
-                                rgbTexel +
+                                output32 +
                                 (-argb8888PitchAbove) / 4),
-                            &neighbors8888);
+                            &neighborCount32);
                     }
-                    if (rgbY <
+                    if (pixelY32 <
                         static_cast<u32>(this->height - 1))
                     {
                         lowerPitch = this->imageWidthInBytes;
                         AccumulateArgb8888Neighbor(
-                            accum8888,
+                            colorTotals32,
                             reinterpret_cast<u8 *>(
-                                rgbTexel +
+                                output32 +
                                 lowerPitch / 4),
-                            &neighbors8888);
+                            &neighborCount32);
                     }
-                    if (neighbors8888 > 1)
+                    if (neighborCount32 > 1)
                     {
-                        accum8888[0] /=
-                            neighbors8888;
-                        accum8888[1] /=
-                            neighbors8888;
-                        accum8888[2] /=
-                            neighbors8888;
+                        colorTotals32[0] /=
+                            neighborCount32;
+                        colorTotals32[1] /=
+                            neighborCount32;
+                        colorTotals32[2] /=
+                            neighborCount32;
                     }
-                    reinterpret_cast<u8 *>(rgbTexel)[2] =
-                        static_cast<u8>(accum8888[0]);
-                    reinterpret_cast<u8 *>(rgbTexel)[1] =
-                        static_cast<u8>(accum8888[1]);
-                    reinterpret_cast<u8 *>(rgbTexel)[0] =
-                        static_cast<u8>(accum8888[2]);
+                    reinterpret_cast<u8 *>(output32)[2] =
+                        static_cast<u8>(colorTotals32[0]);
+                    reinterpret_cast<u8 *>(output32)[1] =
+                        static_cast<u8>(colorTotals32[1]);
+                    reinterpret_cast<u8 *>(output32)[0] =
+                        static_cast<u8>(colorTotals32[2]);
                 }
-                rgbTexel++;
+                output32++;
             }
         }
         break;
@@ -381,9 +381,9 @@ bool TextRenderBuffer::ApplyAlphaBleed(i32 rowCount)
     case D3DFMT_A4R4G4B4:
         pixel16 =
             reinterpret_cast<PixelArgb4444 *>(this->bitmapBits);
-        for (argb4444Y = 0;
-             argb4444Y < static_cast<u32>(rowCount);
-             argb4444Y++)
+        for (texelY16 = 0;
+             texelY16 < static_cast<u32>(rowCount);
+             texelY16++)
         {
             for (column16 = 0;
                  column16 < static_cast<u32>(this->width);
@@ -391,57 +391,57 @@ bool TextRenderBuffer::ApplyAlphaBleed(i32 rowCount)
             {
                 if (pixel16->alpha == 0)
                 {
-                    argb4444Totals[2] = 0;
-                    argb4444Totals[1] = argb4444Totals[2];
-                    argb4444Totals[0] = argb4444Totals[1];
-                    neighbors4444 = 0;
+                    totals16[2] = 0;
+                    totals16[1] = totals16[2];
+                    totals16[0] = totals16[1];
+                    sampleCount16 = 0;
                     if (column16 > 0)
                     {
                         AccumulateArgb4444Neighbor(
-                            argb4444Totals, pixel16 - 1,
-                            &neighbors4444);
+                            totals16, pixel16 - 1,
+                            &sampleCount16);
                     }
                     if (column16 <
                         static_cast<u32>(this->width - 1))
                     {
                         AccumulateArgb4444Neighbor(
-                            argb4444Totals, pixel16 + 1,
-                            &neighbors4444);
+                            totals16, pixel16 + 1,
+                            &sampleCount16);
                     }
-                    if (argb4444Y > 0)
+                    if (texelY16 > 0)
                     {
                         argb4444UpperPitch = this->imageWidthInBytes;
                         AccumulateArgb4444Neighbor(
-                            argb4444Totals,
+                            totals16,
                             pixel16 +
                                 (-argb4444UpperPitch) / 2,
-                            &neighbors4444);
+                            &sampleCount16);
                     }
-                    if (argb4444Y <
+                    if (texelY16 <
                         static_cast<u32>(this->height - 1))
                     {
                         argb4444LowerPitch = this->imageWidthInBytes;
                         AccumulateArgb4444Neighbor(
-                            argb4444Totals,
+                            totals16,
                             pixel16 +
                                 argb4444LowerPitch / 2,
-                            &neighbors4444);
+                            &sampleCount16);
                     }
-                    if (neighbors4444 > 1)
+                    if (sampleCount16 > 1)
                     {
-                        argb4444Totals[0] /=
-                            neighbors4444;
-                        argb4444Totals[1] /=
-                            neighbors4444;
-                        argb4444Totals[2] /=
-                            neighbors4444;
+                        totals16[0] /=
+                            sampleCount16;
+                        totals16[1] /=
+                            sampleCount16;
+                        totals16[2] /=
+                            sampleCount16;
                     }
                     pixel16->red =
-                        static_cast<u8>(argb4444Totals[0]);
+                        static_cast<u8>(totals16[0]);
                     pixel16->green =
-                        static_cast<u8>(argb4444Totals[1]);
+                        static_cast<u8>(totals16[1]);
                     pixel16->blue =
-                        static_cast<u8>(argb4444Totals[2]);
+                        static_cast<u8>(totals16[2]);
                 }
                 pixel16++;
             }
