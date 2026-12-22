@@ -533,6 +533,56 @@ not a generic 264-byte filler. The independent Build target corroborates the
 phase boundary but does not by itself license inserting storage into Build; its
 source placement must still achieve zero-byte replay.
 
+### Stack frames under VC7.1: name buckets and inline reservations
+
+Two compiler rules explain every local-variable layout and every unreferenced
+frame hole recovered so far. Use them before trying any other source shape.
+
+**Locals are placed by name.** VC7.1 build 3077 has no `#pragma var_order`.
+Within one scope it hashes each identifier into one of sixteen buckets; a
+lower bucket gets the shallower home, and inside a bucket the later
+declaration is shallower. Declaration order matters only inside a bucket.
+Nested scopes, including the scope of a `for (i32 i = 0; ...)` counter, follow
+the enclosing scope's locals in source order. A wrong order therefore means a
+different original name or a different scope. Rename the local or declare it
+where it is used; do not group locals in a struct or hide the name behind a
+macro. `#pragma var_order` lines are kept only as TH08 cross-references.
+
+**Inline functions reserve frame space.** An expanded inline function gets its
+receiver, arguments and locals after the caller's named locals, in order of
+appearance. A function that is *defined* inline but not expanded still leaves
+that space reserved and unreferenced. A frame hole is therefore evidence that
+the caller calls a header-inline function:
+
+- A constant argument reserves nothing. `SetColor1Interpolation(60, 0, a, b)`
+  leaves eight bytes, one dword each for `a` and `b`.
+- The definition must be visible to the compiler, but its position relative
+  to the caller did not matter in the `PhotoDistance2D` control.
+- Plain `inline` calls draw on a per-function budget; `__forceinline` calls do
+  not. Once the budget is spent, earlier call sites lose their reservation.
+- The retail address is an independent check. An out-of-line copy of an inline
+  function sits in the first using object, not beside its class. For example,
+  `SetColor1Interpolation @ 0x00452D70` closes the front-end object and
+  `GameErrorContext::Flush @ 0x00421C00` sits with `Main`.
+- An implicit constructor behaves like an inline one. Declaring an empty
+  constructor changes the reservation.
+
+The holes earlier notes called "allocation phases", with sizes such as `0x2C`,
+`0x28`, `0x14` or 8, are these reservations:
+
+| Retail hole | Inline function behind it |
+| --- | --- |
+| `0x2C` after VM setup, the timer reset, Background stage VMs | `AnmLoaded::InitializeVm`, `InitializeAndSetSprite` |
+| `0x28` in the enemy-manager constructor | implicit `PhotoEnemyTimeline` constructor |
+| 8 in `Supervisor::StartupThread` | two `ThreadClose` calls |
+| 8 in `UpdatePhotoCamera`, 4 in `CountPhotoTargets` | `PhotoDistance2D` |
+| two `0x10` holes in `UpdateSceneSelect` | `AnmVm::SetColor1Interpolation` |
+| 4 in `WinMain` | `AnmManager::ReleaseSurfaces` |
+| 8 and 12 in `PhotoEffectManager::Spawn` | laser constructors and `IncrementEffectCount` |
+
+Sections below that attach a storage-only local to an operation record how the
+sizes were measured. Their proposed sources are superseded.
+
 ### VC7 x87 compare source-shape trap in ECL shot dispatch
 
 For TH095 `0x00412670`, logically equivalent float predicates are not codegen-equivalent under the pinned VC7.1 `/Od /Ob1` profile. The target keeps the accumulated squared-distance value on x87 and compares it directly with `fcomp dword ptr [enemy+0x2C4C]`; several natural rewrites (`distance >= minimum`, negated `<`, nested early return) instead load the RHS and use `fcompp`, changing size/branches. Treat this as a compiler-source-shape problem. Structural proximity is not exact proof, and no asm/padding workaround is acceptable.
