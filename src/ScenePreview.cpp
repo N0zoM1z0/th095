@@ -8,6 +8,8 @@ namespace th095
 
 enum
 {
+    SCENE_PREVIEW_ALPHA_OPAQUE = 0xff,
+    SCENE_PREVIEW_ALPHA_HIGH_NIBBLE = 0xf0,
     SCENE_PREVIEW_WIDTH = 256,
     SCENE_PREVIEW_HEIGHT = 192,
 };
@@ -61,7 +63,7 @@ ZunResult ResultSaveData::LoadScenePreviewTexture(
             {
                 for (column = 0; column < SCENE_PREVIEW_WIDTH; column++)
                 {
-                    output[3] = 0xff;
+                    output[3] = SCENE_PREVIEW_ALPHA_OPAQUE;
                     output += 4;
                 }
             }
@@ -69,7 +71,7 @@ ZunResult ResultSaveData::LoadScenePreviewTexture(
             {
                 for (column = 0; column < SCENE_PREVIEW_WIDTH; column++)
                 {
-                    output[3] |= 0xf0;
+                    output[3] |= SCENE_PREVIEW_ALPHA_HIGH_NIBBLE;
                     output += 4;
                 }
             }

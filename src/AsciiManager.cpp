@@ -11,6 +11,15 @@
 namespace th095
 {
 
+// The large font's sprites start after the small ones; both fonts begin at ' '.
+enum
+{
+    ASCII_LARGE_FIRST_SPRITE = 32,
+    ASCII_SPACE_WIDTH = 9,
+};
+
+#define ASCII_LINE_HEIGHT 14.0f
+
 DIFFABLE_STATIC(AsciiManager, g_AsciiManager);
 DIFFABLE_STATIC(ChainElem, g_AsciiManagerCalcChain);
 DIFFABLE_STATIC(ChainElem, g_AsciiManagerDrawChainLowPrio);
@@ -90,10 +99,10 @@ void AsciiManager::Reset()
     this->scaleY = 1.0f;
 
     this->asciiAnm->InitializeAndSetSprite(&this->smallText, 0);
-    this->asciiAnm->InitializeAndSetSprite(&this->largeText, 32);
+    this->asciiAnm->InitializeAndSetSprite(&this->largeText, ASCII_LARGE_FIRST_SPRITE);
     this->smallText.position.z = 0.1f;
     this->isSelected = 0;
-    this->spaceWidth = 9;
+    this->spaceWidth = ASCII_SPACE_WIDTH;
 }
 
 // FUNCTION: TH095 0x00401280.
@@ -276,7 +285,7 @@ void AsciiManager::DrawStrings()
         {
             if (*character == '\n')
             {
-                this->largeText.position.y += 14.0f * currentString->scaleY;
+                this->largeText.position.y += ASCII_LINE_HEIGHT * currentString->scaleY;
                 this->largeText.position.x = currentString->position.x;
             }
             else if (*character == ' ')
@@ -343,7 +352,7 @@ void AsciiManager::DrawGuiStrings()
         {
             if (*character == '\n')
             {
-                this->largeText.position.y += 14.0f * currentString->scaleY;
+                this->largeText.position.y += ASCII_LINE_HEIGHT * currentString->scaleY;
                 this->largeText.position.x = currentString->position.x;
             }
             else if (*character == ' ')

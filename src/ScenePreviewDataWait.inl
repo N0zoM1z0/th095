@@ -4,6 +4,6 @@
 // original expressions/lifetimes, without extra parameters or profile bodies.
 while (AssetQueueSize(&view->groupPreviewDataQueue) != 0)
 {
-    Sleep(10);
+    Sleep(SCENE_ASSET_POLL_MILLISECONDS);
 #include "SceneSelectionAssetWaitCancellation.inl"
 }

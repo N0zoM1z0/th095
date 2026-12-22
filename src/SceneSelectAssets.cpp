@@ -7,6 +7,13 @@
 
 #include <stdio.h>
 
+enum
+{
+    SCENE_ASSET_POLL_MILLISECONDS = 10,
+    // mission%.3d.anm numbers the scene preview this far above the group one.
+    SCENE_PREVIEW_ARCHIVE_INDEX_OFFSET = 100,
+};
+
 namespace th095
 {
 
@@ -182,12 +189,12 @@ void __fastcall LoadSceneSelectionAssets(void *threadParameter)
                                &queueValue);
 
                 if (g_ResultSaveData->LoadBestShotForScene(
-                        queueValue >> 8,
-                        queueValue & 0xff) == ZUN_SUCCESS)
+                        queueValue >> SCENE_SELECTION_GROUP_SHIFT,
+                        queueValue & SCENE_SELECTION_SCENE_MASK) == ZUN_SUCCESS)
                 {
                     while (AssetQueueSize(&view->loadedSceneQueue) != 0)
                     {
-                        Sleep(10);
+                        Sleep(SCENE_ASSET_POLL_MILLISECONDS);
 #include "SceneSelectionAssetWaitCancellation.inl"
                     }
 
@@ -195,8 +202,8 @@ void __fastcall LoadSceneSelectionAssets(void *threadParameter)
                     g_Supervisor.criticalSectionLockCounts[SUPERVISOR_LOCK_FRONT_END_DATA]++;
                     AssetQueuePush(
                         &view->loadedSceneQueue,
-                        g_SceneGroups[queueValue >> 8]
-                                     [queueValue & 0xff]
+                        g_SceneGroups[queueValue >> SCENE_SELECTION_GROUP_SHIFT]
+                                     [queueValue & SCENE_SELECTION_SCENE_MASK]
                             .scoreEntryIndex);
                     g_Supervisor.LeaveCriticalSectionWrapper(SUPERVISOR_LOCK_FRONT_END_DATA);
                     g_Supervisor.criticalSectionLockCounts[SUPERVISOR_LOCK_FRONT_END_DATA]--;
@@ -205,7 +212,7 @@ void __fastcall LoadSceneSelectionAssets(void *threadParameter)
                 {
                     while (AssetQueueSize(&view->loadedSceneQueue) != 0)
                     {
-                        Sleep(10);
+                        Sleep(SCENE_ASSET_POLL_MILLISECONDS);
 #include "SceneSelectionAssetWaitCancellation.inl"
                     }
 
@@ -236,7 +243,7 @@ void __fastcall LoadSceneSelectionAssets(void *threadParameter)
                         sprintf(path, "mission%.3d.anm",
                                 AssetQueueFront(
                                     &view->scenePreviewQueue) +
-                                    100);
+                                    SCENE_PREVIEW_ARCHIVE_INDEX_OFFSET);
                         overlayImage = FileSystem::OpenFile(
                             path, &overlaySize, FileSystem::FILE_OPEN_ARCHIVE_ENTRY);
 #include "ScenePreviewDataWait.inl"

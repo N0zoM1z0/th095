@@ -9,13 +9,15 @@ namespace th095
 
 // Shared by ResultScreen, Scene Select and Replay Browser. These are runtime
 // selection indices and counts, never pointers or serialized file offsets.
+enum { RESULT_CURSOR_STACK_DEPTH = 16 };
+
 struct ResultScreenReplayCursor
 {
     i32 current;
     i32 previous;
     i32 count;
-    i32 savedCurrent[16];
-    i32 savedCount[16];
+    i32 savedCurrent[RESULT_CURSOR_STACK_DEPTH];
+    i32 savedCount[RESULT_CURSOR_STACK_DEPTH];
     i32 saveDepth;
     i32 disabledEntries[16];
     i32 wraps;

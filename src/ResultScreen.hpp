@@ -16,10 +16,12 @@ namespace th095
 
 enum { RESULT_NOTIFICATION_FRAMES = 120 };
 
+enum { RESULT_LABEL_LINE_BYTES = 0x2c };
+
 struct ResultScreenSceneLabel
 {
-    char firstLine[0x2c];
-    char secondLine[0x2c];
+    char firstLine[RESULT_LABEL_LINE_BYTES];
+    char secondLine[RESULT_LABEL_LINE_BYTES];
 };
 
 typedef char ResultScreenSceneLabelSizeIs58[

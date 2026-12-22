@@ -286,7 +286,8 @@ FrontEndController::~FrontEndController()
         FrontEndFreePoppedValue(reinterpret_cast<void *>(this->scenePreviewDataQueue.Pop()));
     }
 
-    for (pendingIndex = 0; pendingIndex < 3; pendingIndex++)
+    for (pendingIndex = 0; pendingIndex < ARRAY_SIZE_SIGNED(this->pendingTextures.primaryData);
+         pendingIndex++)
     {
         FrontEndFreePendingPrimary(this, pendingIndex);
         FrontEndFreePendingSecondary(this, pendingIndex);

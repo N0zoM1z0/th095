@@ -19,6 +19,8 @@ namespace th095
 {
 
 // Replay Browser scripts in title.anm. Each handle is stored by script index.
+enum { REPLAY_BROWSER_OPEN_FRAMES = 30 };
+
 enum ReplayBrowserAnmScript
 {
     REPLAY_BROWSER_ANM_SCRIPT_HEADING = 0x1f,
@@ -102,7 +104,7 @@ ChainCallbackResult FrontEndController::UpdateReplayBrowser()
         g_ReplayBrowserSelection = 0;
 
     case REPLAY_BROWSER_STATE_BROWSE:
-        if (this->stateTimer < 30)
+        if (this->stateTimer < REPLAY_BROWSER_OPEN_FRAMES)
         {
             return CHAIN_CALLBACK_RESULT_CONTINUE;
         }

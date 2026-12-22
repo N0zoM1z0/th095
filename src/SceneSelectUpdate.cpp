@@ -18,6 +18,24 @@
 namespace th095
 {
 
+enum
+{
+    // The list shows the first three groups, then six, and afterwards grows
+    // with the highest unlocked group.
+    SCENE_SELECT_FIRST_PAGE_GROUPS = 3,
+    SCENE_SELECT_SECOND_PAGE_GROUPS = 6,
+    SCENE_SELECT_OPEN_FRAMES = 30,
+    // Changing group rewinds the state timer to here, which blocks input for
+    // the remaining frames of the slide.
+    SCENE_SELECT_GROUP_SWITCH_FRAME = 20,
+    SCENE_GROUP_TINT_FRAMES = 60,
+    SCENE_PREVIEW_QUEUE_CAPACITY = 5,
+    SCENE_LOAD_QUEUE_CAPACITY = 16,
+    SCENE_COMMENT_TEXT_COLOR = 0x00efcfcf,
+};
+
+#define SCENE_BEST_SHOT_TEXTURE_SIZE 256.0f
+
 // The last group and a transition into any locked group share the word
 // at 0x004A588C. Initial entry into a locked group uses a separate tint.
 u32 g_SceneGroupColors[SCENE_GROUP_COUNT] = {
@@ -241,7 +259,7 @@ ChainCallbackResult FrontEndController::UpdateSceneSelect()
                 SceneSelectCreateVm(this, SCENE_SELECT_ANM_SCRIPT_BEST_SHOT_COMMENT);
                 g_AnmManager->DrawTextCentered(
                     SCENE_MENU_VM(this->vmIds.values[SCENE_SELECT_ANM_SCRIPT_BEST_SHOT_COMMENT]),
-                    0x00efcfcf, 0,
+                    SCENE_COMMENT_TEXT_COLOR, 0,
                     g_ResultSaveData->bestShotRecords[this->loadedSceneQueue.Front()].comment);
             }
             g_Supervisor.EnterCriticalSectionWrapper(SUPERVISOR_LOCK_FRONT_END_DATA);
@@ -264,13 +282,15 @@ ChainCallbackResult FrontEndController::UpdateSceneSelect()
         FrontEndResetTimer(&this->stateTimer);
         this->groupCursor.Push();
 
-        if (g_ResultSaveData->FindHighestUnlockedSceneGroup() < 2)
+        if (g_ResultSaveData->FindHighestUnlockedSceneGroup() <
+            SCENE_SELECT_FIRST_PAGE_GROUPS - 1)
         {
-            this->groupCursor.count = 3;
+            this->groupCursor.count = SCENE_SELECT_FIRST_PAGE_GROUPS;
         }
-        else if (g_ResultSaveData->FindHighestUnlockedSceneGroup() < 5)
+        else if (g_ResultSaveData->FindHighestUnlockedSceneGroup() <
+                 SCENE_SELECT_SECOND_PAGE_GROUPS - 1)
         {
-            this->groupCursor.count = 6;
+            this->groupCursor.count = SCENE_SELECT_SECOND_PAGE_GROUPS;
         }
         else
         {
@@ -345,16 +365,16 @@ ChainCallbackResult FrontEndController::UpdateSceneSelect()
             SceneSelectCreateInitialSceneVm(this, initialSceneIndex);
         }
 
-        WriteSceneQueueWord32(this->groupPreviewQueue.words[SCENE_QUEUE_CAPACITY_WORD].value, 5);
-        WriteSceneQueueWord32(this->scenePreviewQueue.words[SCENE_QUEUE_CAPACITY_WORD].value, 5);
-        WriteSceneQueueWord32(this->loadedGroupQueue.words[SCENE_QUEUE_CAPACITY_WORD].value, 16);
-        WriteSceneQueueAddressWord(this->groupPreviewDataQueue.words[SCENE_QUEUE_CAPACITY_WORD].bits, 16);
-        WriteSceneQueueWord32(this->groupPreviewSizeQueue.words[SCENE_QUEUE_CAPACITY_WORD].value, 16);
-        WriteSceneQueueAddressWord(this->scenePreviewDataQueue.words[SCENE_QUEUE_CAPACITY_WORD].bits, 16);
-        WriteSceneQueueWord32(this->scenePreviewSizeQueue.words[SCENE_QUEUE_CAPACITY_WORD].value, 16);
-        WriteSceneQueueWord32(this->loadedGroupQueue.words[SCENE_QUEUE_CAPACITY_WORD].value, 16);
-        WriteSceneQueueWord32(this->selectionQueue.words[SCENE_QUEUE_CAPACITY_WORD].value, 5);
-        WriteSceneQueueWord32(this->loadedSceneQueue.words[SCENE_QUEUE_CAPACITY_WORD].value, 16);
+        WriteSceneQueueWord32(this->groupPreviewQueue.words[SCENE_QUEUE_CAPACITY_WORD].value, SCENE_PREVIEW_QUEUE_CAPACITY);
+        WriteSceneQueueWord32(this->scenePreviewQueue.words[SCENE_QUEUE_CAPACITY_WORD].value, SCENE_PREVIEW_QUEUE_CAPACITY);
+        WriteSceneQueueWord32(this->loadedGroupQueue.words[SCENE_QUEUE_CAPACITY_WORD].value, SCENE_LOAD_QUEUE_CAPACITY);
+        WriteSceneQueueAddressWord(this->groupPreviewDataQueue.words[SCENE_QUEUE_CAPACITY_WORD].bits, SCENE_LOAD_QUEUE_CAPACITY);
+        WriteSceneQueueWord32(this->groupPreviewSizeQueue.words[SCENE_QUEUE_CAPACITY_WORD].value, SCENE_LOAD_QUEUE_CAPACITY);
+        WriteSceneQueueAddressWord(this->scenePreviewDataQueue.words[SCENE_QUEUE_CAPACITY_WORD].bits, SCENE_LOAD_QUEUE_CAPACITY);
+        WriteSceneQueueWord32(this->scenePreviewSizeQueue.words[SCENE_QUEUE_CAPACITY_WORD].value, SCENE_LOAD_QUEUE_CAPACITY);
+        WriteSceneQueueWord32(this->loadedGroupQueue.words[SCENE_QUEUE_CAPACITY_WORD].value, SCENE_LOAD_QUEUE_CAPACITY);
+        WriteSceneQueueWord32(this->selectionQueue.words[SCENE_QUEUE_CAPACITY_WORD].value, SCENE_PREVIEW_QUEUE_CAPACITY);
+        WriteSceneQueueWord32(this->loadedSceneQueue.words[SCENE_QUEUE_CAPACITY_WORD].value, SCENE_LOAD_QUEUE_CAPACITY);
         this->flagBits.assetLoadStopRequested = 0;
 
         g_Supervisor.StartReplayScan(LoadSceneSelectionAssets, NULL);
@@ -396,13 +416,13 @@ ChainCallbackResult FrontEndController::UpdateSceneSelect()
                     this->groupCursor.GetCurrent()) != 0)
             {
                 backgroundVm->SetColor1Interpolation(
-                    60, ANM_INTERP_LINEAR, backgroundVm->color1.color,
+                    SCENE_GROUP_TINT_FRAMES, ANM_INTERP_LINEAR, backgroundVm->color1.color,
                     g_SceneGroupColors[this->groupCursor.GetCurrent()]);
             }
             else
             {
                 backgroundVm->SetColor1Interpolation(
-                    60, ANM_INTERP_LINEAR, backgroundVm->color1.color,
+                    SCENE_GROUP_TINT_FRAMES, ANM_INTERP_LINEAR, backgroundVm->color1.color,
                     g_SceneLockedInitialColor);
             }
         }
@@ -412,11 +432,11 @@ ChainCallbackResult FrontEndController::UpdateSceneSelect()
         break;
     }
 
-    if ((this->stateTimer.current < 30) != 0)
+    if ((this->stateTimer.current < SCENE_SELECT_OPEN_FRAMES) != 0)
     {
         return CHAIN_CALLBACK_RESULT_CONTINUE;
     }
-    if ((this->stateTimer.current == 30) != 0)
+    if ((this->stateTimer.current == SCENE_SELECT_OPEN_FRAMES) != 0)
     {
         for (i32 initialSelectionIndex = 0;
              initialSelectionIndex <
@@ -571,7 +591,7 @@ ChainCallbackResult FrontEndController::UpdateSceneSelect()
                                  groupDirection > 0 ? SCENE_SELECT_BEST_SHOT_SLIDE_IN_FROM_RIGHT
                                                     : SCENE_SELECT_BEST_SHOT_SLIDE_IN_FROM_LEFT);
         this->vmIds.SetInterrupt(SCENE_SELECT_ANM_SCRIPT_MISSION_CARD, SCENE_SELECT_ANM_HIDE_STALE_ASSET);
-        this->stateTimer.Set(20);
+        this->stateTimer.Set(SCENE_SELECT_GROUP_SWITCH_FRAME);
         this->sceneAnm->SetSprite(
             SCENE_MENU_VM(this->vmIds[SCENE_DETAIL_LEVEL_NUMBER]),
             (this->groupCursor.GetCurrent() >= SCENE_EXTRA_GROUP + 1
@@ -603,13 +623,13 @@ ChainCallbackResult FrontEndController::UpdateSceneSelect()
                     this->groupCursor.GetCurrent()) != 0)
             {
                 backgroundVm->SetColor1Interpolation(
-                    60, ANM_INTERP_LINEAR, backgroundVm->color1.color,
+                    SCENE_GROUP_TINT_FRAMES, ANM_INTERP_LINEAR, backgroundVm->color1.color,
                     g_SceneGroupColors[this->groupCursor.GetCurrent()]);
             }
             else
             {
                 backgroundVm->SetColor1Interpolation(
-                    60, ANM_INTERP_LINEAR, backgroundVm->color1.color,
+                    SCENE_GROUP_TINT_FRAMES, ANM_INTERP_LINEAR, backgroundVm->color1.color,
                     g_SceneGroupColors[SCENE_GROUP_COUNT - 1]);
             }
         }
@@ -842,11 +862,11 @@ update_preview_text:
                 previewVm->loadedSprite->uvEnd.x =
                     (f32)g_ResultSaveData->bestShotRecords[
                         this->selectedScoreEntryIndex].width /
-                    256.0f;
+                    SCENE_BEST_SHOT_TEXTURE_SIZE;
                 previewVm->loadedSprite->uvEnd.y =
                     (f32)g_ResultSaveData->bestShotRecords[
                         this->selectedScoreEntryIndex].height /
-                    256.0f;
+                    SCENE_BEST_SHOT_TEXTURE_SIZE;
                 previewVm->spriteSize.x =
                     (f32)g_ResultSaveData->bestShotRecords[
                         this->selectedScoreEntryIndex].width;

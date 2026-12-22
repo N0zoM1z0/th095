@@ -26,6 +26,13 @@ enum FrontEndEntryMode
     FRONT_END_ENTRY_REPLAY_BROWSER = 2,
 };
 
+// The selection queue packs a scene as (group << 8) | scene.
+enum
+{
+    SCENE_SELECTION_GROUP_SHIFT = 8,
+    SCENE_SELECTION_SCENE_MASK = 0xff,
+};
+
 struct FrontEndController
 {
     AnmLoaded *sceneAnm;

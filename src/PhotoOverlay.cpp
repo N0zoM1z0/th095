@@ -13,6 +13,14 @@
 namespace th095
 {
 
+// The best-scoring photo is tinted, and more strongly when it beats the record.
+enum
+{
+    PHOTO_OVERLAY_COLOR = 0xffffffff,
+    PHOTO_OVERLAY_RECORD_COLOR = 0xffffff00,
+    PHOTO_OVERLAY_BEST_COLOR = 0xffffe080,
+};
+
 PhotoStage *g_PhotoStage;
 
 namespace utils
@@ -86,28 +94,28 @@ ChainCallbackResult PhotoStage::Draw()
         }
     }
 
-    for (shownIndex = 0; shownIndex < 80;
+    for (shownIndex = 0; shownIndex < PHOTO_STAGE_DISPLAY_VM_COUNT;
          ++shownIndex)
         this->displayVms[shownIndex].Draw();
 
     for (photo = 0; photo < PHOTO_STAGE_CAPTURE_SLOT_COUNT; ++photo)
     {
-        for (slot = 0; slot < 6; ++slot)
+        for (slot = 0; slot < PHOTO_STAGE_SLOT_LAYER_COUNT; ++slot)
         {
             if (bestSlot != photo)
                 this->slots[photo]
                     .overlayVms[slot].color1.color =
-                    0xffffffff;
+                    PHOTO_OVERLAY_COLOR;
             else if (this->slots[photo].score >=
                      g_ResultSaveData->scoreEntries[
                          g_ActivePhotoGameTask->bestShotIndex].scoreBreakdown.finalScore)
                 this->slots[photo]
                     .overlayVms[slot].color1.color =
-                    0xffffff00;
+                    PHOTO_OVERLAY_RECORD_COLOR;
             else
                 this->slots[photo]
                     .overlayVms[slot].color1.color =
-                    0xffffe080;
+                    PHOTO_OVERLAY_BEST_COLOR;
 
             // Target source keeps the repeated indexed expression. Hoisting a
             // VM pointer shortens the body and creates a seventh local.

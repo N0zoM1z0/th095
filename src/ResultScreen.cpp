@@ -265,7 +265,7 @@ ZunResult ResultScreen::Initialize()
                 reinterpret_cast<char *>(
                     &this->sceneLabels[sceneLevel]
                          [this->sceneCounts[sceneLevel] - 1]) +
-                    index * 0x2c,
+                    index * RESULT_LABEL_LINE_BYTES,
                 line);
             index++;
         }

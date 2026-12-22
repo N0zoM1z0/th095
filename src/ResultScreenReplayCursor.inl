@@ -46,9 +46,9 @@ void ResultScreenReplayCursor::Push()
     this->savedCurrent[this->saveDepth] = this->current;
     this->savedCount[this->saveDepth] = this->count;
     this->saveDepth++;
-    if (this->saveDepth >= 16)
+    if (this->saveDepth >= RESULT_CURSOR_STACK_DEPTH)
     {
-        this->saveDepth = 15;
+        this->saveDepth = RESULT_CURSOR_STACK_DEPTH - 1;
     }
     this->disabledEntryCount = 0;
 }
