@@ -4,11 +4,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <thread>
-
-namespace th095 {
-#include "SceneValueQueue.inl"
-#include "ScenePreviewDataQueue.inl"
-}
 using namespace th095;
 static void Check(bool ok, int line)
 {

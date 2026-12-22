@@ -3187,7 +3187,7 @@ def check_primary_worker_signal_bindings(overrides: dict[str, str] | None = None
         fail("front-end reads a different primary-worker signal")
     # Only this closed field family is covered. This is a regression guard,
     # not C++ alias analysis or proof that the entire game is race-free.
-    word = r"(?:\b(?:this|worker)->(?:exitSignal|active)\b|(?:g_Supervisor|supervisor->)\.?replayScanWorker\.(?:exitSignal|active)\b)"
+    word = r"(?:\b(?:this|worker)->(?:exitSignal|active)\b|(?:g_Supervisor\.|supervisor->|SUPERVISOR_ARGUMENT->)replayScanWorker\.(?:exitSignal|active)\b)"
     read = re.compile(r"ReadWorkerSignal\(\s*[\w.]+\s*,\s*" + word + r"\s*\)")
     write = re.compile(r"WriteWorkerSignal\(\s*" + word + r"\s*,\s*[01]\s*\)")
     for name in ("ReplayScanWorkerBehavior.inl", "Main.cpp", "SupervisorOnUpdate.inl",

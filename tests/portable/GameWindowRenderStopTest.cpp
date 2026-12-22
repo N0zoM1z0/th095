@@ -54,7 +54,6 @@ void RenderFixtureSleep(u32 delay) {
 #define Sleep RenderFixtureSleep
 #include "ReplayScanWorkerBehavior.inl"
 #undef Sleep
-#include "ScenePreviewDataQueue.inl"
 static i32 AssetQueueSize(ScenePreviewDataQueue *queue) {return queue->Size();}
 static u32 SceneSelectionAssetsSupervisorStopRequested() {return 0;}
 static i32 SceneSelectionAssetsExitRequested() {i32 value;ReadWorkerSignal(value,g_Supervisor.replayScanWorker.exitSignal);return value;}

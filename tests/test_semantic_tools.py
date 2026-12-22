@@ -504,7 +504,8 @@ class SemanticProtocolGuardTests(unittest.TestCase):
             ("AnmManager.hpp", "this->color.color = 0x80808080;", "this->color.color = 0;"),
             ("AnmManager.hpp", "this->useMixColor = 1;", "this->useMixColor = 0;"),
             ("AnmManager.hpp", "offsetof(AnmManager, cameraMode) == 0x1768", "offsetof(AnmManager, cameraMode) == 0x1767"),
-            ("Background.cpp", "AnmManager *anmManager, i32 mode", "BackgroundAnmManagerView *anmManager, i32 mode"),
+            ("Background.cpp", "g_AnmManager->SetCameraMode(1);",
+             "reinterpret_cast<BackgroundAnmManagerView *>(g_AnmManager)->SetCameraMode(1);"),
             ("Background.cpp", "g_AnmManager->SetMixColor(", "reinterpret_cast<BackgroundAnmManagerView *>(g_AnmManager)->SetMixColor("),
         ]
         for name, before, after in mutations:
@@ -630,9 +631,9 @@ class SemanticProtocolGuardTests(unittest.TestCase):
         source = (ROOT / "src/AnmDrawCore.cpp").read_text(encoding="utf-8")
         mutations = [
             source + "\nstruct AnmBackgroundViewportView {};\n",
-            source.replace("g_Supervisor.currentViewportConfiguration", "g_IndependentViewport", 1),
+            source.replace("g_Supervisor.currentViewportConfiguration->cameraRight", "g_IndependentViewport->cameraRight", 1),
             source.replace("SUPERVISOR_VIEWPORT_PLAYFIELD", "SUPERVISOR_VIEWPORT_FULL_WINDOW", 1),
-            source.replace("#define g_CurrentBackgroundViewport", "#ifdef TH095_MATCH_EXACT\n#define g_CurrentBackgroundViewport", 1).replace("static __forceinline u8 MixAnmColor", "#endif\nstatic __forceinline u8 MixAnmColor", 1),
+            source.replace("#define PLAYFIELD_VIEWPORT", "#ifdef TH095_MATCH_EXACT\n#define PLAYFIELD_VIEWPORT", 1).replace("static __forceinline u8 MixAnmColor", "#endif\nstatic __forceinline u8 MixAnmColor", 1),
         ]
         for changed in mutations:
             self.assertNotEqual(source, changed)
@@ -643,9 +644,11 @@ class SemanticProtocolGuardTests(unittest.TestCase):
     def test_anm_viewport_guard_rejects_consumer_selection_regression(self) -> None:
         source = (ROOT / "src/AnmDrawCore.cpp").read_text(encoding="utf-8")
         for before, after in (
-            ("g_CurrentBackgroundViewport->cameraRight", "g_CurrentBackgroundViewport->cameraUp"),
-            ("g_CurrentBackgroundViewport->projectionMatrix", "g_Supervisor.viewportConfigurations[0].projectionMatrix"),
-            ("- g_BackgroundCameraPosition;", "- g_Supervisor.currentViewportConfiguration->cameraPosition;"),
+            ("g_Supervisor.currentViewportConfiguration->cameraRight",
+             "g_Supervisor.currentViewportConfiguration->cameraUp"),
+            ("g_Supervisor.currentViewportConfiguration->projectionMatrix",
+             "g_Supervisor.viewportConfigurations[0].projectionMatrix"),
+            ("- PLAYFIELD_VIEWPORT.cameraPosition;", "- g_Supervisor.currentViewportConfiguration->cameraPosition;"),
         ):
             self.assertIn(before, source)
             with contextlib.redirect_stderr(io.StringIO()):
@@ -779,7 +782,7 @@ class SemanticProtocolGuardTests(unittest.TestCase):
         )
         self.assertLess(
             reset.index("timer->subFrame = 0.0f;"),
-            reset.index("timer->previous = -999999;"),
+            reset.index("timer->previous = ZUN_TIMER_NO_PREVIOUS;"),
         )
 
     def test_scene_select_prefix_guard_rejects_legacy_view_and_reset(self) -> None:
@@ -830,8 +833,8 @@ class SemanticProtocolGuardTests(unittest.TestCase):
         with self.assertRaises(SystemExit):
             GUARD.check_scene_select_color_interpolation_owner(
                 update.replace(
-                    "initialGroupVm->SetColor1Interpolation(",
-                    "reinterpret_cast<AnmVmColorInterpolationView *>(initialGroupVm)"
+                    "backgroundVm->SetColor1Interpolation(",
+                    "reinterpret_cast<AnmVmColorInterpolationView *>(backgroundVm)"
                     "->SetColor1Interpolation(",
                     1,
                 )
@@ -970,7 +973,7 @@ class SemanticProtocolGuardTests(unittest.TestCase):
         for name, before, after in (
             ("SceneSelectAssets.cpp", "return ReadSceneQueueWord32(queue->words[SCENE_QUEUE_COUNT_WORD].value);",
              "return queue->words[SCENE_QUEUE_COUNT_WORD].value;"),
-            ("SceneValueQueue.inl", "CopySceneQueueWord32(this->words[i], this->words[i + 1]);",
+            ("SceneValueQueue.hpp", "CopySceneQueueWord32(this->words[i], this->words[i + 1]);",
              "this->words[i] = this->words[i + 1];"),
         ):
             source = (ROOT / "src" / name).read_text(encoding="utf-8")
@@ -981,7 +984,7 @@ class SemanticProtocolGuardTests(unittest.TestCase):
 
     def test_queue_word_guard_rejects_missing_publication_order(self) -> None:
         for name, before, after in (
-            ("SceneSelectUpdate.cpp", "AcquireSceneQueuePayload();", ""),
+            ("SceneValueQueue.hpp", "AcquireSceneQueuePayload();", ""),
             ("SceneQueueWordAccess.hpp", "__atomic_thread_fence(__ATOMIC_ACQUIRE)",
              "__atomic_thread_fence(__ATOMIC_RELAXED)"),
             ("SceneQueueWordAccess.hpp", "__atomic_store_n(static_cast<volatile i32 *>(&(word)), (value), __ATOMIC_RELEASE)",
@@ -1159,8 +1162,8 @@ class SemanticProtocolGuardTests(unittest.TestCase):
 
     def test_worker_signal_guard_rejects_raw_reads_and_weakened_order(self) -> None:
         for name, before, after in (
-            ("SupervisorOnUpdate.inl", "ReadWorkerSignal(locals.replayScanActive, supervisor->replayScanWorker.active);",
-             "locals.replayScanActive = supervisor->replayScanWorker.active;"),
+            ("SupervisorOnUpdate.inl", "ReadWorkerSignal(locals.replayScanActive, SUPERVISOR_ARGUMENT->replayScanWorker.active);",
+             "locals.replayScanActive = SUPERVISOR_ARGUMENT->replayScanWorker.active;"),
             ("AnmPreload.cpp", "ReadWorkerSignal(state.finalStopRequested, g_Supervisor.replayScanWorker.exitSignal);",
              "state.finalStopRequested = g_Supervisor.replayScanWorker.exitSignal;"),
             ("WorkerSignalAccess.hpp", "__ATOMIC_ACQUIRE", "__ATOMIC_RELAXED"),
@@ -1199,7 +1202,7 @@ class SemanticProtocolGuardTests(unittest.TestCase):
                 with contextlib.redirect_stderr(io.StringIO()):
                     with self.assertRaises(SystemExit):
                         GUARD.check_scene_value_queue_owner(header.replace(old, new, 1))
-        body = (ROOT / "src" / "SceneValueQueue.inl").read_text(encoding="utf-8")
+        body = (ROOT / "src" / "SceneValueQueue.hpp").read_text(encoding="utf-8")
         with contextlib.redirect_stderr(io.StringIO()):
             with self.assertRaises(SystemExit):
                 GUARD.check_scene_value_queue_owner(

@@ -5,10 +5,6 @@
 #include <stdlib.h>
 #include <type_traits>
 #include <vector>
-
-namespace th095 {
-#include "ScenePreviewDataQueue.inl"
-}
 using th095::ScenePreviewDataQueue;
 typedef std::array<uintptr_t, 18> Words;
 static_assert(sizeof(void *) == 8, "Require native x86-64 addresses");

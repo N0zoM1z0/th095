@@ -8,10 +8,6 @@
 #include <stdlib.h>
 #include <string.h>
 #include <vector>
-
-namespace th095 {
-#include "ScenePreviewDataQueue.inl"
-}
 using namespace th095;
 static_assert(sizeof(void *) == 8, "Require native x86-64 addresses");
 
