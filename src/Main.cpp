@@ -966,22 +966,13 @@ i32 Supervisor::TakeScreenshot(char *path)
         IDirect3DSurface8 *backbuffer;
     } locals;
 
-#define allocationSize locals.allocationSize
-#define lockedRect locals.lockedRect
-#define destinationRow locals.destinationRow
-#define x locals.x
-#define y locals.y
-#define destination locals.destination
-#define source locals.source
-#define widthBytes locals.widthBytes
-#define backbuffer locals.backbuffer
 
     while (ReadScreenshotWorkerToken(this) != 0)
         Sleep(10);
 
-    backbuffer = NULL;
+    locals.backbuffer = NULL;
     utils::DebugPrint("SnapShot! %s\n", path);
-    this->d3dDevice->GetBackBuffer(0, D3DBACKBUFFER_TYPE_MONO, &backbuffer);
+    this->d3dDevice->GetBackBuffer(0, D3DBACKBUFFER_TYPE_MONO, &locals.backbuffer);
 
     memset(&this->screenshotFileHeader, 0,
            sizeof(this->screenshotFileHeader));
@@ -1000,9 +991,9 @@ i32 Supervisor::TakeScreenshot(char *path)
         goto cleanup;
 
     case D3DFMT_X8R8G8B8:
-        allocationSize = 0x2c;
+        locals.allocationSize = 0x2c;
         this->screenshotInfoHeader =
-            (BITMAPINFOHEADER *)malloc(allocationSize);
+            (BITMAPINFOHEADER *)malloc(locals.allocationSize);
         if (this->screenshotInfoHeader == NULL)
         {
             g_GameErrorContext.Log(
@@ -1011,8 +1002,8 @@ i32 Supervisor::TakeScreenshot(char *path)
         }
         memset(this->screenshotInfoHeader, 0, 0x2c);
 
-        widthBytes = 0x780;
-        this->screenshotPixels = (u8 *)malloc(widthBytes * 0x1e0);
+        locals.widthBytes = 0x780;
+        this->screenshotPixels = (u8 *)malloc(locals.widthBytes * 0x1e0);
         if (this->screenshotPixels == NULL)
         {
             g_GameErrorContext.Log(
@@ -1020,7 +1011,7 @@ i32 Supervisor::TakeScreenshot(char *path)
             goto cleanup;
         }
 
-        this->screenshotFileHeader.size += widthBytes * 0x1e0;
+        this->screenshotFileHeader.size += locals.widthBytes * 0x1e0;
         this->screenshotInfoHeader->biBitCount = 0x18;
         this->screenshotInfoHeader->biSize = 0x28;
         this->screenshotInfoHeader->biWidth = 0x280;
@@ -1028,21 +1019,21 @@ i32 Supervisor::TakeScreenshot(char *path)
         this->screenshotInfoHeader->biPlanes = 1;
         this->screenshotInfoHeader->biCompression = 0;
 
-        backbuffer->LockRect(&lockedRect, NULL, 0);
-        destinationRow = 0;
-        for (y = 0x1df; y > -1; y--, destinationRow++)
+        locals.backbuffer->LockRect(&locals.lockedRect, NULL, 0);
+        locals.destinationRow = 0;
+        for (locals.y = 0x1df; locals.y > -1; locals.y--, locals.destinationRow++)
         {
-            destination = this->screenshotPixels + widthBytes * destinationRow;
-            source = (u8 *)lockedRect.pBits + lockedRect.Pitch * y;
-            for (x = 0; x < 0x280; x++)
+            locals.destination = this->screenshotPixels + locals.widthBytes * locals.destinationRow;
+            locals.source = (u8 *)locals.lockedRect.pBits + locals.lockedRect.Pitch * locals.y;
+            for (locals.x = 0; locals.x < 0x280; locals.x++)
             {
-                *(u16 *)destination = *(u16 *)source;
-                destination[2] = source[2];
-                source += 4;
-                destination += 3;
+                *(u16 *)locals.destination = *(u16 *)locals.source;
+                locals.destination[2] = locals.source[2];
+                locals.source += 4;
+                locals.destination += 3;
             }
         }
-        backbuffer->UnlockRect();
+        locals.backbuffer->UnlockRect();
         BeginScreenshotWorker();
         goto cleanup;
 
@@ -1052,20 +1043,11 @@ i32 Supervisor::TakeScreenshot(char *path)
     }
 
 cleanup:
-    if (backbuffer != NULL)
+    if (locals.backbuffer != NULL)
     {
-        backbuffer->Release();
-        backbuffer = NULL;
+        locals.backbuffer->Release();
+        locals.backbuffer = NULL;
     }
-#undef allocationSize
-#undef lockedRect
-#undef destinationRow
-#undef x
-#undef y
-#undef destination
-#undef source
-#undef widthBytes
-#undef backbuffer
     return 0;
 }
 #undef ReadScreenshotWorkerToken
@@ -1247,8 +1229,6 @@ i32 Supervisor::LoadMusic(i32 preloadSlot, const char *path)
         char *extension;
     } locals;
 
-#define wavPath locals.wavPath
-#define extension locals.extension
 
     if (g_Supervisor.config.musicMode == GAME_MUSIC_MODE_MIDI)
     {
@@ -1258,15 +1238,13 @@ i32 Supervisor::LoadMusic(i32 preloadSlot, const char *path)
     }
     else if (g_Supervisor.config.musicMode == GAME_MUSIC_MODE_WAV)
     {
-        strcpy(wavPath, path);
-        extension = strrchr(wavPath, '.');
-        extension[1] = 'w';
-        extension[2] = 'a';
-        extension[3] = 'v';
-        g_SoundPlayer.QueueCommand(SOUNDPLAYER_COMMAND_PRELOAD_BGM, preloadSlot, wavPath);
+        strcpy(locals.wavPath, path);
+        locals.extension = strrchr(locals.wavPath, '.');
+        locals.extension[1] = 'w';
+        locals.extension[2] = 'a';
+        locals.extension[3] = 'v';
+        g_SoundPlayer.QueueCommand(SOUNDPLAYER_COMMAND_PRELOAD_BGM, preloadSlot, locals.wavPath);
     }
-#undef wavPath
-#undef extension
     return 1;
 }
 

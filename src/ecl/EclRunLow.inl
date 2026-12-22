@@ -206,7 +206,7 @@ EclRawInstruction *__fastcall CompareOperands(
         return ZUN_ERROR;
 
     case ECL_OPCODE_SET_SECONDARY_TIME:
-        context->secondaryTime = ReadInt(enemy, instruction, 0);
+        ECL_CONTEXT->secondaryTime = ReadInt(enemy, instruction, 0);
         break;
 
     case ECL_OPCODE_NOP:
@@ -219,7 +219,7 @@ EclRawInstruction *__fastcall CompareOperands(
         // A positive counter takes the same raw time and byte displacement as JUMP.
 
     case ECL_OPCODE_JUMP:
-        context->time =
+        ECL_CONTEXT->time =
             reinterpret_cast<const EclJumpInstruction *>(instruction)->target.time;
         instruction = reinterpret_cast<EclRawInstruction *>(
             reinterpret_cast<u8 *>(instruction) +

@@ -444,7 +444,7 @@ def check_background_protocol() -> None:
         list(range(15)),
     )
     body = function_body(SRC / "Background.cpp", "i32 Background::RunStageScript()")
-    switch_start = body.find("switch (instruction->opcode)")
+    switch_start = body.find("switch (this->stageInstruction->opcode)")
     if switch_start < 0:
         fail("could not find Background stage opcode switch")
     dispatch_body = braced_body_after(body, switch_start, "Background stage opcode switch")
@@ -1648,7 +1648,7 @@ def check_screenshot_bitmap_header_owner() -> None:
         'this->screenshotFileHeader.type = *(u16 *)"BM";',
         "this->screenshotFileHeader.offBits = 0x36;",
         "this->screenshotFileHeader.size = this->screenshotFileHeader.offBits;",
-        "this->screenshotFileHeader.size += widthBytes * 0x1e0;",
+        "this->screenshotFileHeader.size += locals.widthBytes * 0x1e0;",
     )
     consumer_facts = (
         "FileSystem::WriteToOpenFile(&g_Supervisor.screenshotFileHeader,",
@@ -1904,7 +1904,7 @@ def check_anm_viewport_owner(overrides: dict[str, str] | None = None) -> None:
     for retired in ("AnmBackgroundViewportView", "AnmCurrentBackgroundViewport"):
         if retired in source:
             fail(f"ANM viewport restored retired owner/getter {retired}")
-    start = source.find("#define g_CurrentBackgroundViewport")
+    start = source.find("#define PLAYFIELD_VIEWPORT")
     end = source.find("static __forceinline u8 MixAnmColor", start)
     if start < 0 or end < 0 or any(profile in source[start:end] for profile in PROFILE_NAMES):
         fail("ANM viewport/camera aliases became profile-selected")
@@ -1922,12 +1922,8 @@ def check_anm_viewport_owner(overrides: dict[str, str] | None = None) -> None:
     if any(groups):
         fail("ANM viewport/camera aliases became profile-selected")
     block = re.sub(r"[\s\\]+", "", source[start:end])
-    for binding in (
-        "#defineg_CurrentBackgroundViewportg_Supervisor.currentViewportConfiguration",
-        "#defineg_BackgroundCameraPosition(g_Supervisor.viewportConfigurations[SUPERVISOR_VIEWPORT_PLAYFIELD].cameraPosition)",
-    ):
-        if binding not in block:
-            fail("ANM lost its active pointer or fixed PLAYFIELD camera binding")
+    if "#definePLAYFIELD_VIEWPORT(g_Supervisor.viewportConfigurations[SUPERVISOR_VIEWPORT_PLAYFIELD])" not in block:
+        fail("ANM lost its fixed PLAYFIELD camera binding")
     if re.search(r"(?:extern|DIFFABLE_STATIC)[^;]*(?:g_CurrentBackgroundViewport|g_BackgroundCameraPosition)", source):
         fail("ANM restored independent viewport/camera storage")
     for name, counts in (
@@ -1938,12 +1934,12 @@ def check_anm_viewport_owner(overrides: dict[str, str] | None = None) -> None:
         if source.count(spelling) != 1:
             fail(f"ANM lost canonical projection consumer {name}")
         body = braced_body_after(source, source.index(spelling), name)
-        if any(body.count("g_CurrentBackgroundViewport->" + field) != count for field, count in counts.items()):
+        if any(body.count("g_Supervisor.currentViewportConfiguration->" + field) != count for field, count in counts.items()):
             fail(f"ANM {name} lost active canonical viewport fields")
     for name, count in (("DrawMode6", 1), ("DrawMode7", 3)):
         spelling = f"ZunResult AnmManager::{name}("
         body = braced_body_after(source, source.index(spelling), name)
-        if body.count("g_BackgroundCameraPosition") != count or "currentViewportConfiguration->cameraPosition" in body:
+        if body.count("PLAYFIELD_VIEWPORT.cameraPosition") != count or "currentViewportConfiguration->cameraPosition" in body:
             fail(f"ANM {name} lost its fixed PLAYFIELD distance origin")
 
 
@@ -1990,7 +1986,7 @@ def check_background_viewport_owner(overrides: dict[str, str] | None = None) -> 
             fail(f"Background viewport restored retired owner/alias {retired}")
     if '#include "SupervisorRuntime.hpp"' not in source or "void ApplyBackgroundViewport(SupervisorViewportConfiguration *configuration);" not in owner:
         fail("Background viewport lost its canonical Supervisor declaration/API")
-    start = source.find("#define TH095_BACKGROUND_VIEWPORT0")
+    start = source.find("#define PLAYFIELD_VIEWPORT")
     end = source.find("f32 __stdcall CubicHermiteInterpolate", start)
     if start < 0 or end < 0 or any(profile in source[start:end] for profile in PROFILE_NAMES):
         fail("Background camera/current-pointer aliases became profile-selected")
@@ -2011,26 +2007,11 @@ def check_background_viewport_owner(overrides: dict[str, str] | None = None) -> 
             groups.pop()
     if any(groups):
         fail("Background camera/current-pointer aliases became profile-selected")
-    aliases = {
-        "g_BackgroundCameraPosition": "cameraPosition",
-        "g_BackgroundCameraLookAt": "cameraLookAtOffset",
-        "g_BackgroundCameraForward": "cameraForward",
-        "g_BackgroundCameraUp": "cameraUp",
-        "g_BackgroundCameraValue0": "cameraUp.x",
-        "g_BackgroundCameraValue1": "cameraUp.y",
-        "g_BackgroundCameraValue2": "cameraUp.z",
-        "g_BackgroundWaveX": "cameraPositionOffset.x",
-        "g_BackgroundWaveY": "cameraPositionOffset.z",
-        "g_BackgroundFieldOfView": "fieldOfView",
-    }
-    for alias, field in aliases.items():
-        if f"#define {alias} (TH095_BACKGROUND_VIEWPORT0.{field})" not in source[start:end]:
-            fail(f"Background lost canonical camera field binding: {alias}")
-    if "g_Supervisor.viewportConfigurations[SUPERVISOR_VIEWPORT_PLAYFIELD]" not in source[start:end] or "g_Supervisor.currentViewportConfiguration" not in source[start:end]:
+    if "g_Supervisor.viewportConfigurations[SUPERVISOR_VIEWPORT_PLAYFIELD]" not in source[start:end] or "g_Supervisor.currentViewportConfiguration" not in source:
         fail("Background lost its fixed camera slot or shared current pointer")
     if re.search(r"(?:DIFFABLE_STATIC|extern)[^;]*(?:g_BackgroundCamera|g_BackgroundWave|g_BackgroundFieldOfView|g_CurrentBackgroundViewport)", source):
         fail("Background restored independent camera/current-pointer storage")
-    if "g_BackgroundFieldOfView = instruction->args[0].asFloat;" not in source:
+    if "PLAYFIELD_VIEWPORT.fieldOfView = this->stageInstruction->args[0].asFloat;" not in source:
         fail("Background FOV producer lost typed serialized-float publication")
     bodies = {}
     for name in ("ApplyBackgroundViewport", "ConfigureBackgroundViewport"):

@@ -201,31 +201,10 @@ DIFFABLE_STATIC(Background *, g_Background);
 DIFFABLE_STATIC(u8 *, g_OwnedBackgroundStageDataCache);
 DIFFABLE_STATIC(i32, g_BackgroundStageDataCacheSize);
 
-// These lvalue aliases refer to the one real Supervisor configuration in every
-// profile. Target camera writes at 0x004C4854/60/6C/78 and 0x004C4890/98/9C
-// are fields of viewportConfigurations[PLAYFIELD], not independent globals.
-// Keeping separate runtime statics previously split script animation from the
-// viewport actually rendered. The pinned common-alias control preserves all
-// twenty exact units with reviewed Supervisor-base/addend relocations.
-#define TH095_BACKGROUND_VIEWPORT0 \
+// The script camera writes fields of the playfield viewport configuration
+// inside g_Supervisor; they are not independent globals.
+#define PLAYFIELD_VIEWPORT \
     (g_Supervisor.viewportConfigurations[SUPERVISOR_VIEWPORT_PLAYFIELD])
-#define g_BackgroundCameraPosition (TH095_BACKGROUND_VIEWPORT0.cameraPosition)
-#define g_BackgroundCameraLookAt (TH095_BACKGROUND_VIEWPORT0.cameraLookAtOffset)
-#define g_BackgroundCameraForward (TH095_BACKGROUND_VIEWPORT0.cameraForward)
-#define g_BackgroundCameraUp (TH095_BACKGROUND_VIEWPORT0.cameraUp)
-#define g_BackgroundCameraValue0 (TH095_BACKGROUND_VIEWPORT0.cameraUp.x)
-#define g_BackgroundCameraValue1 (TH095_BACKGROUND_VIEWPORT0.cameraUp.y)
-#define g_BackgroundCameraValue2 (TH095_BACKGROUND_VIEWPORT0.cameraUp.z)
-#define g_BackgroundWaveX (TH095_BACKGROUND_VIEWPORT0.cameraPositionOffset.x)
-#define g_BackgroundWaveY (TH095_BACKGROUND_VIEWPORT0.cameraPositionOffset.z)
-#define g_BackgroundFieldOfView (TH095_BACKGROUND_VIEWPORT0.fieldOfView)
-// The target address named g_CurrentBackgroundViewport is not an independent
-// global.  It is the active-view pointer embedded at g_Supervisor + 0x3c4.
-// ConfigureBackgroundViewport publishes that field after selecting one of the
-// two 0xf0-byte configurations, so production consumers must share the same
-// owner instead of creating a zero-initialized duplicate pointer.
-#define g_CurrentBackgroundViewport                                      \
-    g_Supervisor.currentViewportConfiguration
 
 f32 __stdcall CubicHermiteInterpolate(
     f32 startValue, f32 endValue, f32 startTangent, f32 endTangent, f32 time);
@@ -344,9 +323,9 @@ i32 Background::Initialize()
         return -1;
     }
 
-    g_BackgroundCameraPosition = Float3(0.0f, 0.0f, -600.0f);
-    g_BackgroundCameraLookAt = Float3(0.0f, 300.0f, 600.0f);
-    g_BackgroundCameraUp = Float3(0.0f, 1.0f, 0.0f);
+    PLAYFIELD_VIEWPORT.cameraPosition = Float3(0.0f, 0.0f, -600.0f);
+    PLAYFIELD_VIEWPORT.cameraLookAtOffset = Float3(0.0f, 300.0f, 600.0f);
+    PLAYFIELD_VIEWPORT.cameraUp = Float3(0.0f, 1.0f, 0.0f);
     this->cullingDistanceSq =
         2100.0f * 2100.0f;
     return 0;
@@ -359,8 +338,8 @@ ChainCallbackResult Background::Update()
     f32 savedGameSpeed;
 
     D3DXVec3Normalize(
-        D3DXVECTOR3_PTR(&g_BackgroundCameraForward),
-        D3DXVECTOR3_PTR(&g_BackgroundCameraLookAt));
+        D3DXVECTOR3_PTR(&PLAYFIELD_VIEWPORT.cameraForward),
+        D3DXVECTOR3_PTR(&PLAYFIELD_VIEWPORT.cameraLookAtOffset));
     this->photoColor.color = 0;
     this->UpdateStageObjectVms();
     this->RunStageScript();
@@ -547,8 +526,8 @@ inline ZunBool BackgroundStageObject::IsCulled(
     Float3 objectCenter = objectPosition + halfExtents;
     Float3 relativeCenter = objectCenter;
     Float3 cameraPosition =
-        g_CurrentBackgroundViewport->cameraPosition +
-        g_CurrentBackgroundViewport->cameraPositionOffset;
+        g_Supervisor.currentViewportConfiguration->cameraPosition +
+        g_Supervisor.currentViewportConfiguration->cameraPositionOffset;
     relativeCenter = relativeCenter - cameraPosition;
 
     if (D3DXVec3LengthSq(D3DXVECTOR3_PTR(&relativeCenter)) >
@@ -557,7 +536,7 @@ inline ZunBool BackgroundStageObject::IsCulled(
 
     f32 distance = D3DXVec3Dot(
         D3DXVECTOR3_PTR(&relativeCenter),
-        D3DXVECTOR3_PTR(&g_BackgroundCameraForward));
+        D3DXVECTOR3_PTR(&PLAYFIELD_VIEWPORT.cameraForward));
     f32 radius =
         D3DXVec3Length(D3DXVECTOR3_PTR(&this->size)) / 2.0f +
         1280.0f;
@@ -802,171 +781,170 @@ static __forceinline i32 BackgroundStageTimePhase(Background *background)
 
 i32 Background::RunStageScript()
 {
-#define instruction (this->stageInstruction)
     i32 slotIndex;
     i32 channelIndex;
     f32 interpolationTime;
 
 read_instruction:
-    if (instruction->time <= BackgroundStageTimePhase(this))
+    if (this->stageInstruction->time <= BackgroundStageTimePhase(this))
     {
-        switch (instruction->opcode)
+        switch (this->stageInstruction->opcode)
         {
         case BACKGROUND_STAGE_OPCODE_HALT:
             goto interpolate;
 
         case BACKGROUND_STAGE_OPCODE_JUMP:
-            this->stageScriptTimer = instruction->args[1].asInt;
+            this->stageScriptTimer = this->stageInstruction->args[1].asInt;
             this->stageInstruction =
                 reinterpret_cast<BackgroundStageInstruction *>(
-                    this->stageScript + instruction->args[0].asInt);
+                    this->stageScript + this->stageInstruction->args[0].asInt);
             goto read_instruction;
 
         case BACKGROUND_STAGE_OPCODE_SET_CAMERA_POSITION:
-            g_BackgroundCameraPosition.x = instruction->args[0].asFloat;
-            g_BackgroundCameraPosition.y = instruction->args[1].asFloat;
-            g_BackgroundCameraPosition.z = instruction->args[2].asFloat;
+            PLAYFIELD_VIEWPORT.cameraPosition.x = this->stageInstruction->args[0].asFloat;
+            PLAYFIELD_VIEWPORT.cameraPosition.y = this->stageInstruction->args[1].asFloat;
+            PLAYFIELD_VIEWPORT.cameraPosition.z = this->stageInstruction->args[2].asFloat;
             break;
 
         case BACKGROUND_STAGE_OPCODE_INTERPOLATE_CAMERA_POSITION:
             BackgroundInitializeStageTimer(&this->interpolationCurrentTimers[BACKGROUND_TIMER_CAMERA_POSITION]);
-            this->interpolationEndTimers[BACKGROUND_TIMER_CAMERA_POSITION] = instruction->args[0].asInt;
-            this->interpolationModes[BACKGROUND_TIMER_CAMERA_POSITION] = instruction->args[1].asInt;
-            this->cameraPositionInitial = g_BackgroundCameraPosition;
-            this->cameraPositionFinal.x = instruction->args[2].asFloat;
-            this->cameraPositionFinal.y = instruction->args[3].asFloat;
-            this->cameraPositionFinal.z = instruction->args[4].asFloat;
+            this->interpolationEndTimers[BACKGROUND_TIMER_CAMERA_POSITION] = this->stageInstruction->args[0].asInt;
+            this->interpolationModes[BACKGROUND_TIMER_CAMERA_POSITION] = this->stageInstruction->args[1].asInt;
+            this->cameraPositionInitial = PLAYFIELD_VIEWPORT.cameraPosition;
+            this->cameraPositionFinal.x = this->stageInstruction->args[2].asFloat;
+            this->cameraPositionFinal.y = this->stageInstruction->args[3].asFloat;
+            this->cameraPositionFinal.z = this->stageInstruction->args[4].asFloat;
             break;
 
         case BACKGROUND_STAGE_OPCODE_SET_CAMERA_LOOK_AT:
-            g_BackgroundCameraLookAt.x = instruction->args[0].asFloat;
-            g_BackgroundCameraLookAt.y = instruction->args[1].asFloat;
-            g_BackgroundCameraLookAt.z = instruction->args[2].asFloat;
+            PLAYFIELD_VIEWPORT.cameraLookAtOffset.x = this->stageInstruction->args[0].asFloat;
+            PLAYFIELD_VIEWPORT.cameraLookAtOffset.y = this->stageInstruction->args[1].asFloat;
+            PLAYFIELD_VIEWPORT.cameraLookAtOffset.z = this->stageInstruction->args[2].asFloat;
             break;
 
         case BACKGROUND_STAGE_OPCODE_INTERPOLATE_CAMERA_LOOK_AT:
             BackgroundInitializeStageTimer(&this->interpolationCurrentTimers[BACKGROUND_TIMER_LOOK_AT]);
-            this->interpolationEndTimers[BACKGROUND_TIMER_LOOK_AT] = instruction->args[0].asInt;
-            this->interpolationModes[BACKGROUND_TIMER_LOOK_AT] = instruction->args[1].asInt;
-            this->cameraLookAtInitial = g_BackgroundCameraLookAt;
-            this->cameraLookAtFinal.x = instruction->args[2].asFloat;
-            this->cameraLookAtFinal.y = instruction->args[3].asFloat;
-            this->cameraLookAtFinal.z = instruction->args[4].asFloat;
+            this->interpolationEndTimers[BACKGROUND_TIMER_LOOK_AT] = this->stageInstruction->args[0].asInt;
+            this->interpolationModes[BACKGROUND_TIMER_LOOK_AT] = this->stageInstruction->args[1].asInt;
+            this->cameraLookAtInitial = PLAYFIELD_VIEWPORT.cameraLookAtOffset;
+            this->cameraLookAtFinal.x = this->stageInstruction->args[2].asFloat;
+            this->cameraLookAtFinal.y = this->stageInstruction->args[3].asFloat;
+            this->cameraLookAtFinal.z = this->stageInstruction->args[4].asFloat;
             break;
 
         case BACKGROUND_STAGE_OPCODE_SET_CAMERA_UP:
-            g_BackgroundCameraValue0 =
-                instruction->args[0].asFloat;
-            g_BackgroundCameraValue1 =
-                instruction->args[1].asFloat;
-            g_BackgroundCameraValue2 =
-                instruction->args[2].asFloat;
+            PLAYFIELD_VIEWPORT.cameraUp.x =
+                this->stageInstruction->args[0].asFloat;
+            PLAYFIELD_VIEWPORT.cameraUp.y =
+                this->stageInstruction->args[1].asFloat;
+            PLAYFIELD_VIEWPORT.cameraUp.z =
+                this->stageInstruction->args[2].asFloat;
             break;
 
         case BACKGROUND_STAGE_OPCODE_SET_FIELD_OF_VIEW:
-            g_BackgroundFieldOfView = instruction->args[0].asFloat;
+            PLAYFIELD_VIEWPORT.fieldOfView = this->stageInstruction->args[0].asFloat;
             break;
 
         case BACKGROUND_STAGE_OPCODE_SET_PHOTO_BLEND:
-            this->photoBlendCurrent.color.color = instruction->args[0].asInt;
+            this->photoBlendCurrent.color.color = this->stageInstruction->args[0].asInt;
             this->photoBlendCurrent.nearDistance =
-                instruction->args[1].asFloat;
+                this->stageInstruction->args[1].asFloat;
             this->photoBlendCurrent.farDistance =
-                instruction->args[2].asFloat;
+                this->stageInstruction->args[2].asFloat;
             this->photoBlendFinal = this->photoBlendCurrent;
             g_Supervisor.backbufferClearColor = this->photoBlendCurrent.color.color;
             break;
 
         case BACKGROUND_STAGE_OPCODE_INTERPOLATE_PHOTO_BLEND:
             BackgroundInitializeStageTimer(&this->interpolationCurrentTimers[BACKGROUND_TIMER_PHOTO_BLEND]);
-            this->interpolationEndTimers[BACKGROUND_TIMER_PHOTO_BLEND] = instruction->args[0].asInt;
-            this->interpolationModes[BACKGROUND_TIMER_PHOTO_BLEND] = instruction->args[1].asInt;
+            this->interpolationEndTimers[BACKGROUND_TIMER_PHOTO_BLEND] = this->stageInstruction->args[0].asInt;
+            this->interpolationModes[BACKGROUND_TIMER_PHOTO_BLEND] = this->stageInstruction->args[1].asInt;
             this->photoBlendInitial = this->photoBlendCurrent;
-            this->photoBlendFinal.color.color = instruction->args[2].asInt;
+            this->photoBlendFinal.color.color = this->stageInstruction->args[2].asInt;
             this->photoBlendFinal.nearDistance =
-                instruction->args[3].asFloat;
+                this->stageInstruction->args[3].asFloat;
             this->photoBlendFinal.farDistance =
-                instruction->args[4].asFloat;
+                this->stageInstruction->args[4].asFloat;
             break;
 
         case BACKGROUND_STAGE_OPCODE_INTERPOLATE_CAMERA_POSITION_HERMITE:
             BackgroundInitializeStageTimer(&this->interpolationCurrentTimers[BACKGROUND_TIMER_CAMERA_POSITION]);
-            this->interpolationEndTimers[BACKGROUND_TIMER_CAMERA_POSITION] = instruction->args[0].asInt;
+            this->interpolationEndTimers[BACKGROUND_TIMER_CAMERA_POSITION] = this->stageInstruction->args[0].asInt;
             this->interpolationModes[BACKGROUND_TIMER_CAMERA_POSITION] =
-                instruction->args[1].asInt | BACKGROUND_INTERPOLATION_CUBIC_HERMITE_PATH;
-            this->cameraPositionInitial = g_BackgroundCameraPosition;
+                this->stageInstruction->args[1].asInt | BACKGROUND_INTERPOLATION_CUBIC_HERMITE_PATH;
+            this->cameraPositionInitial = PLAYFIELD_VIEWPORT.cameraPosition;
             this->cameraPositionTangentInitial.x =
-                instruction->args[2].asFloat;
+                this->stageInstruction->args[2].asFloat;
             this->cameraPositionTangentInitial.y =
-                instruction->args[3].asFloat;
+                this->stageInstruction->args[3].asFloat;
             this->cameraPositionTangentInitial.z =
-                instruction->args[4].asFloat;
+                this->stageInstruction->args[4].asFloat;
             this->cameraPositionFinal.x =
-                instruction->args[5].asFloat;
+                this->stageInstruction->args[5].asFloat;
             this->cameraPositionFinal.y =
-                instruction->args[6].asFloat;
+                this->stageInstruction->args[6].asFloat;
             this->cameraPositionFinal.z =
-                instruction->args[7].asFloat;
+                this->stageInstruction->args[7].asFloat;
             this->cameraPositionTangentFinal.x =
-                instruction->args[8].asFloat;
+                this->stageInstruction->args[8].asFloat;
             this->cameraPositionTangentFinal.y =
-                instruction->args[9].asFloat;
+                this->stageInstruction->args[9].asFloat;
             this->cameraPositionTangentFinal.z =
-                instruction->args[10].asFloat;
+                this->stageInstruction->args[10].asFloat;
             break;
 
         case BACKGROUND_STAGE_OPCODE_INTERPOLATE_CAMERA_LOOK_AT_HERMITE:
             BackgroundInitializeStageTimer(&this->interpolationCurrentTimers[BACKGROUND_TIMER_LOOK_AT]);
-            this->interpolationEndTimers[BACKGROUND_TIMER_LOOK_AT] = instruction->args[0].asInt;
+            this->interpolationEndTimers[BACKGROUND_TIMER_LOOK_AT] = this->stageInstruction->args[0].asInt;
             this->interpolationModes[BACKGROUND_TIMER_LOOK_AT] =
-                instruction->args[1].asInt | BACKGROUND_INTERPOLATION_CUBIC_HERMITE_PATH;
-            this->cameraLookAtInitial = g_BackgroundCameraLookAt;
+                this->stageInstruction->args[1].asInt | BACKGROUND_INTERPOLATION_CUBIC_HERMITE_PATH;
+            this->cameraLookAtInitial = PLAYFIELD_VIEWPORT.cameraLookAtOffset;
             this->cameraLookAtTangentInitial.x =
-                instruction->args[2].asFloat;
+                this->stageInstruction->args[2].asFloat;
             this->cameraLookAtTangentInitial.y =
-                instruction->args[3].asFloat;
+                this->stageInstruction->args[3].asFloat;
             this->cameraLookAtTangentInitial.z =
-                instruction->args[4].asFloat;
+                this->stageInstruction->args[4].asFloat;
             this->cameraLookAtFinal.x =
-                instruction->args[5].asFloat;
+                this->stageInstruction->args[5].asFloat;
             this->cameraLookAtFinal.y =
-                instruction->args[6].asFloat;
+                this->stageInstruction->args[6].asFloat;
             this->cameraLookAtFinal.z =
-                instruction->args[7].asFloat;
+                this->stageInstruction->args[7].asFloat;
             this->cameraLookAtTangentFinal.x =
-                instruction->args[8].asFloat;
+                this->stageInstruction->args[8].asFloat;
             this->cameraLookAtTangentFinal.y =
-                instruction->args[9].asFloat;
+                this->stageInstruction->args[9].asFloat;
             this->cameraLookAtTangentFinal.z =
-                instruction->args[10].asFloat;
+                this->stageInstruction->args[10].asFloat;
             break;
 
         case BACKGROUND_STAGE_OPCODE_SET_CAMERA_MOTION_MODE:
             this->cameraMotionMode =
-                instruction->args[0].lowByte;
+                this->stageInstruction->args[0].lowByte;
             break;
 
         case BACKGROUND_STAGE_OPCODE_SET_BACKBUFFER_CLEAR_COLOR:
-            g_Supervisor.backbufferClearColor = instruction->args[0].asInt;
+            g_Supervisor.backbufferClearColor = this->stageInstruction->args[0].asInt;
             break;
 
         case BACKGROUND_STAGE_OPCODE_CONFIGURE_STAGE_VM:
-            if (instruction->args[1].asInt >= 0)
+            if (this->stageInstruction->args[1].asInt >= 0)
             {
                 this->anm->InitializeVm(
-                    &this->stageVms[instruction->args[0].asInt],
-                    instruction->args[1].asInt);
+                    &this->stageVms[this->stageInstruction->args[0].asInt],
+                    this->stageInstruction->args[1].asInt);
             }
             else
             {
-                this->stageVms[instruction->args[0].asInt].Hide();
+                this->stageVms[this->stageInstruction->args[0].asInt].Hide();
             }
             break;
         }
 
         this->stageInstruction =
             reinterpret_cast<BackgroundStageInstruction *>(
-                reinterpret_cast<u8 *>(instruction) + instruction->size);
+                reinterpret_cast<u8 *>(this->stageInstruction) + this->stageInstruction->size);
         goto read_instruction;
     }
 
@@ -1029,14 +1007,14 @@ interpolate:
                 switch (slotIndex)
                 {
                 case BACKGROUND_TIMER_CAMERA_POSITION:
-                    g_BackgroundCameraPosition =
+                    PLAYFIELD_VIEWPORT.cameraPosition =
                         (this->cameraPositionFinal -
                          this->cameraPositionInitial) *
                             interpolationTime +
                         this->cameraPositionInitial;
                     break;
                 case BACKGROUND_TIMER_LOOK_AT:
-                    g_BackgroundCameraLookAt =
+                    PLAYFIELD_VIEWPORT.cameraLookAtOffset =
                         (this->cameraLookAtFinal -
                          this->cameraLookAtInitial) *
                             interpolationTime +
@@ -1079,7 +1057,7 @@ interpolate:
                 {
                 case BACKGROUND_TIMER_CAMERA_POSITION:
                 {
-                    Float3 *out = &g_BackgroundCameraPosition;
+                    Float3 *out = &PLAYFIELD_VIEWPORT.cameraPosition;
                     out->x = CubicHermiteInterpolate(
                     this->cameraPositionInitial.x,
                     this->cameraPositionFinal.x,
@@ -1102,7 +1080,7 @@ interpolate:
                 }
                 case BACKGROUND_TIMER_LOOK_AT:
                 {
-                    Float3 *out = &g_BackgroundCameraLookAt;
+                    Float3 *out = &PLAYFIELD_VIEWPORT.cameraLookAtOffset;
                     out->x = CubicHermiteInterpolate(
                     this->cameraLookAtInitial.x,
                     this->cameraLookAtFinal.x,
@@ -1137,7 +1115,7 @@ interpolate:
             f32 angle = (f32)this->interpolationCurrentTimers[BACKGROUND_TIMER_CAMERA_MOTION] *
                             3.1415927f * 2.0f / 480.0f -
                         3.1415927f;
-            g_BackgroundWaveX = sinf(angle) * 40.0f;
+            PLAYFIELD_VIEWPORT.cameraPositionOffset.x = sinf(angle) * 40.0f;
             this->interpolationCurrentTimers[BACKGROUND_TIMER_CAMERA_MOTION].Tick();
             if (this->interpolationCurrentTimers[BACKGROUND_TIMER_CAMERA_MOTION] >= 480)
                 BackgroundInitializeStageTimer(&this->interpolationCurrentTimers[BACKGROUND_TIMER_CAMERA_MOTION]);
@@ -1148,8 +1126,8 @@ interpolate:
             f32 angle = (f32)this->interpolationCurrentTimers[BACKGROUND_TIMER_CAMERA_MOTION] *
                             3.1415927f * 2.0f / 480.0f -
                         3.1415927f;
-            g_BackgroundWaveX = sinf(angle) * 70.0f;
-            g_BackgroundCameraValue0 = -sinf(angle) * 0.1f;
+            PLAYFIELD_VIEWPORT.cameraPositionOffset.x = sinf(angle) * 70.0f;
+            PLAYFIELD_VIEWPORT.cameraUp.x = -sinf(angle) * 0.1f;
             this->interpolationCurrentTimers[BACKGROUND_TIMER_CAMERA_MOTION].Tick();
             if (this->interpolationCurrentTimers[BACKGROUND_TIMER_CAMERA_MOTION] >= 480)
                 BackgroundInitializeStageTimer(&this->interpolationCurrentTimers[BACKGROUND_TIMER_CAMERA_MOTION]);
@@ -1160,9 +1138,9 @@ interpolate:
             f32 angle = (f32)this->interpolationCurrentTimers[BACKGROUND_TIMER_CAMERA_MOTION] *
                             3.1415927f * 2.0f / 2048.0f -
                         3.1415927f;
-            g_BackgroundWaveX = sinf(angle) * 30.0f;
-            g_BackgroundWaveY = cosf(angle) * 30.0f;
-            g_BackgroundCameraValue0 = -sinf(angle) * 0.1f;
+            PLAYFIELD_VIEWPORT.cameraPositionOffset.x = sinf(angle) * 30.0f;
+            PLAYFIELD_VIEWPORT.cameraPositionOffset.z = cosf(angle) * 30.0f;
+            PLAYFIELD_VIEWPORT.cameraUp.x = -sinf(angle) * 0.1f;
             this->interpolationCurrentTimers[BACKGROUND_TIMER_CAMERA_MOTION].Tick();
             if (this->interpolationCurrentTimers[BACKGROUND_TIMER_CAMERA_MOTION] >= 2048)
                 BackgroundInitializeStageTimer(&this->interpolationCurrentTimers[BACKGROUND_TIMER_CAMERA_MOTION]);
@@ -1173,8 +1151,8 @@ interpolate:
             f32 angle = (f32)this->interpolationCurrentTimers[BACKGROUND_TIMER_CAMERA_MOTION] *
                             3.1415927f * 2.0f / 4800.0f -
                         3.1415927f;
-            g_BackgroundCameraValue0 = sinf(angle) * 1.0f;
-            g_BackgroundCameraValue2 = cosf(angle) * 1.0f;
+            PLAYFIELD_VIEWPORT.cameraUp.x = sinf(angle) * 1.0f;
+            PLAYFIELD_VIEWPORT.cameraUp.z = cosf(angle) * 1.0f;
             this->interpolationCurrentTimers[BACKGROUND_TIMER_CAMERA_MOTION].Tick();
             if (this->interpolationCurrentTimers[BACKGROUND_TIMER_CAMERA_MOTION] >= 4800)
                 BackgroundInitializeStageTimer(&this->interpolationCurrentTimers[BACKGROUND_TIMER_CAMERA_MOTION]);

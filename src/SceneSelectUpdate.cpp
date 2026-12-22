@@ -148,7 +148,7 @@ static __forceinline SceneScoreRecordFlagBits *SceneSelectScoreFlagsAt(
 ChainCallbackResult FrontEndController::UpdateSceneSelect()
 {
     // The scene cursor remembers one selection per group.
-#define activeSceneCursor (this->sceneCursors[this->groupCursor.GetCurrent()])
+#define ACTIVE_SCENE_CURSOR (this->sceneCursors[this->groupCursor.GetCurrent()])
     i32 i;
     i32 groupDirection;
 
@@ -541,7 +541,7 @@ ChainCallbackResult FrontEndController::UpdateSceneSelect()
 
         g_SelectedScene =
             &g_SceneGroups[this->groupCursor.GetCurrent()]
-                          [activeSceneCursor.GetCurrent()];
+                          [ACTIVE_SCENE_CURSOR.GetCurrent()];
         this->selectedScoreEntryIndex = g_SelectedScene->scoreEntryIndex;
 
         for (i32 previousGroupIndex = 0;
@@ -585,7 +585,7 @@ ChainCallbackResult FrontEndController::UpdateSceneSelect()
                 SCENE_DETAIL_ORANGE_ONE);
         this->sceneAnm->SetSprite(
             SCENE_MENU_VM(this->vmIds[SCENE_DETAIL_SCENE_NUMBER]),
-            activeSceneCursor.GetCurrent() + SCENE_DETAIL_ORANGE_ONE);
+            ACTIVE_SCENE_CURSOR.GetCurrent() + SCENE_DETAIL_ORANGE_ONE);
         this->vmIds.SetInterrupt(SCENE_DETAIL_LEVEL_NUMBER, SCENE_DETAIL_REVEAL_SELECTION_NUMBER);
         this->vmIds.SetInterrupt(SCENE_DETAIL_LEVEL_SCENE_DASH, SCENE_DETAIL_REVEAL_SELECTION_NUMBER);
         this->vmIds.SetInterrupt(SCENE_DETAIL_SCENE_NUMBER, SCENE_DETAIL_REVEAL_SELECTION_NUMBER);
@@ -593,7 +593,7 @@ ChainCallbackResult FrontEndController::UpdateSceneSelect()
         g_ResultSaveData->profile.lastSelectedGroup =
             (i16)this->groupCursor.GetCurrent();
         g_ResultSaveData->profile.lastSelectedScene =
-            (i16)activeSceneCursor.GetCurrent();
+            (i16)ACTIVE_SCENE_CURSOR.GetCurrent();
 
         SET_SCENE_VM_VISIBILITY(
             this, SCENE_SELECT_ANM_SCRIPT_PREVIOUS_LEVEL_ARROW, this->groupCursor.GetCurrent() != 0);
@@ -624,23 +624,23 @@ ChainCallbackResult FrontEndController::UpdateSceneSelect()
         if (g_ResultSaveData->IsSceneGroupUnlocked(
                 this->groupCursor.GetCurrent()) != 0)
         {
-            activeSceneCursor.SaveCurrent();
+            ACTIVE_SCENE_CURSOR.SaveCurrent();
             if ((u16)(SceneInputAnd(g_ControllerInputSlots[0].pressed, TH_BUTTON_UP) != 0 ||
                       (g_ControllerInputSlots[0].repeat & ScenePreviousInputMask()) != 0) != 0)
             {
-                activeSceneCursor.Move(-1);
+                ACTIVE_SCENE_CURSOR.Move(-1);
             }
             if ((u16)(SceneInputAnd(g_ControllerInputSlots[0].pressed, TH_BUTTON_DOWN) != 0 ||
                       (g_ControllerInputSlots[0].repeat & SceneNextInputMask()) != 0) != 0)
             {
-                activeSceneCursor.Move(1);
+                ACTIVE_SCENE_CURSOR.Move(1);
             }
 
-            if (activeSceneCursor.HasChanged())
+            if (ACTIVE_SCENE_CURSOR.HasChanged())
             {
                 g_SelectedScene =
                     &g_SceneGroups[this->groupCursor.GetCurrent()]
-                                  [activeSceneCursor.GetCurrent()];
+                                  [ACTIVE_SCENE_CURSOR.GetCurrent()];
                 this->selectedScoreEntryIndex =
                     g_SelectedScene->scoreEntryIndex;
                 for (i32 selectionIndex = 0;
@@ -648,7 +648,7 @@ ChainCallbackResult FrontEndController::UpdateSceneSelect()
                          g_SceneGroupCounts[this->groupCursor.GetCurrent()];
                      selectionIndex++)
                 {
-                    if (activeSceneCursor.GetCurrent() == selectionIndex)
+                    if (ACTIVE_SCENE_CURSOR.GetCurrent() == selectionIndex)
                     {
                         this->vmIds.SetInterrupt(
                             selectionIndex * SCENE_ROW_SCRIPT_STRIDE + SCENE_ROW_CAPTION_FIRST, SCENE_ROW_HIGHLIGHT);
@@ -681,13 +681,13 @@ ChainCallbackResult FrontEndController::UpdateSceneSelect()
                         SCENE_DETAIL_ORANGE_ONE);
                 this->sceneAnm->SetSprite(
                     SCENE_MENU_VM(this->vmIds[SCENE_DETAIL_SCENE_NUMBER]),
-                    activeSceneCursor.GetCurrent() + SCENE_DETAIL_ORANGE_ONE);
+                    ACTIVE_SCENE_CURSOR.GetCurrent() + SCENE_DETAIL_ORANGE_ONE);
                 this->vmIds.SetInterrupt(SCENE_DETAIL_LEVEL_NUMBER, SCENE_DETAIL_REVEAL_SELECTION_NUMBER);
                 this->vmIds.SetInterrupt(SCENE_DETAIL_LEVEL_SCENE_DASH, SCENE_DETAIL_REVEAL_SELECTION_NUMBER);
                 this->vmIds.SetInterrupt(SCENE_DETAIL_SCENE_NUMBER, SCENE_DETAIL_REVEAL_SELECTION_NUMBER);
                 this->UpdateSelectedSceneDetails();
                 g_ResultSaveData->profile.lastSelectedScene =
-                    (i16)activeSceneCursor.GetCurrent();
+                    (i16)ACTIVE_SCENE_CURSOR.GetCurrent();
                 goto update_preview_text;
             }
 
@@ -696,7 +696,7 @@ ChainCallbackResult FrontEndController::UpdateSceneSelect()
                 g_SoundPlayer.PlaySoundByIdx(SOUND_SELECT, 0);
                 g_SelectedScene =
                     &g_SceneGroups[this->groupCursor.GetCurrent()]
-                                  [activeSceneCursor.GetCurrent()];
+                                  [ACTIVE_SCENE_CURSOR.GetCurrent()];
                 this->requestedState = FRONT_END_REQUESTED_STATE_START_GAME;
                 this->state = SCENE_SELECT_STATE_INITIALIZE;
                 FrontEndResetTimer(&this->stateTimer);
@@ -708,7 +708,7 @@ ChainCallbackResult FrontEndController::UpdateSceneSelect()
                     this->previewTextVmIds[1]);
                 g_AnmManager->MarkVmForDeletion(
                     this->previewTextVmIds[2]);
-                i32 selected = activeSceneCursor.GetCurrent();
+                i32 selected = ACTIVE_SCENE_CURSOR.GetCurrent();
                 this->vmIds.SetInterrupt(
                     selected * SCENE_ROW_SCRIPT_STRIDE + SCENE_ROW_CAPTION_FIRST, SCENE_ROW_FLASH_ON_START);
                 this->vmIds.SetInterrupt(
@@ -872,7 +872,7 @@ update_preview_text:
 
     this->BuildScenePreviewText();
     return CHAIN_CALLBACK_RESULT_CONTINUE;
-#undef activeSceneCursor
+#undef ACTIVE_SCENE_CURSOR
 }
 
 #undef SET_SCENE_VM_VISIBILITY

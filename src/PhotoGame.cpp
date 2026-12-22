@@ -349,15 +349,10 @@ i32 PhotoPlayer::UpdateMainState()
         i32 oldDirection;
     } locals;
 
-#define historyIndex locals.historyIndex
-#define screenPosition locals.screenPosition
-#define horizontalSpeed locals.horizontalSpeed
-#define verticalSpeed locals.verticalSpeed
-#define oldDirection locals.oldDirection
 
-    horizontalSpeed = 0.0f;
-    verticalSpeed = 0.0f;
-    oldDirection = this->movementState;
+    locals.horizontalSpeed = 0.0f;
+    locals.verticalSpeed = 0.0f;
+    locals.oldDirection = this->movementState;
 
     if (this->camera.mode != PHOTO_CAMERA_CHARGING)
     {
@@ -417,32 +412,32 @@ i32 PhotoPlayer::UpdateMainState()
         switch (this->movementState)
         {
         case PHOTO_PLAYER_DIRECTION_RIGHT:
-            horizontalSpeed = this->shotFile->focusedAxisSpeed;
+            locals.horizontalSpeed = this->shotFile->focusedAxisSpeed;
             break;
         case PHOTO_PLAYER_DIRECTION_LEFT:
-            horizontalSpeed = -this->shotFile->focusedAxisSpeed;
+            locals.horizontalSpeed = -this->shotFile->focusedAxisSpeed;
             break;
         case PHOTO_PLAYER_DIRECTION_UP:
-            verticalSpeed = -this->shotFile->focusedAxisSpeed;
+            locals.verticalSpeed = -this->shotFile->focusedAxisSpeed;
             break;
         case PHOTO_PLAYER_DIRECTION_DOWN:
-            verticalSpeed = this->shotFile->focusedAxisSpeed;
+            locals.verticalSpeed = this->shotFile->focusedAxisSpeed;
             break;
         case PHOTO_PLAYER_DIRECTION_UP_LEFT:
-            horizontalSpeed = -this->shotFile->focusedDiagonalSpeed;
-            verticalSpeed = horizontalSpeed;
+            locals.horizontalSpeed = -this->shotFile->focusedDiagonalSpeed;
+            locals.verticalSpeed = locals.horizontalSpeed;
             break;
         case PHOTO_PLAYER_DIRECTION_DOWN_LEFT:
-            verticalSpeed = this->shotFile->focusedDiagonalSpeed;
-            horizontalSpeed = -verticalSpeed;
+            locals.verticalSpeed = this->shotFile->focusedDiagonalSpeed;
+            locals.horizontalSpeed = -locals.verticalSpeed;
             break;
         case PHOTO_PLAYER_DIRECTION_UP_RIGHT:
-            horizontalSpeed = this->shotFile->focusedDiagonalSpeed;
-            verticalSpeed = -horizontalSpeed;
+            locals.horizontalSpeed = this->shotFile->focusedDiagonalSpeed;
+            locals.verticalSpeed = -locals.horizontalSpeed;
             break;
         case PHOTO_PLAYER_DIRECTION_DOWN_RIGHT:
-            horizontalSpeed = this->shotFile->focusedDiagonalSpeed;
-            verticalSpeed = horizontalSpeed;
+            locals.horizontalSpeed = this->shotFile->focusedDiagonalSpeed;
+            locals.verticalSpeed = locals.horizontalSpeed;
             break;
         default:
             break;
@@ -450,8 +445,8 @@ i32 PhotoPlayer::UpdateMainState()
 
         if (PhotoGameInputMask(g_ControllerInputSlots[0].replayHistory.current, TH_BUTTON_PHOTO) != 0)
         {
-            verticalSpeed *= 0.22f;
-            horizontalSpeed *= 0.22f;
+            locals.verticalSpeed *= 0.22f;
+            locals.horizontalSpeed *= 0.22f;
             this->cameraTrackingMode = PHOTO_PLAYER_CAMERA_TRACKING_TARGET_SLOW;
         }
     }
@@ -466,59 +461,59 @@ i32 PhotoPlayer::UpdateMainState()
         switch (this->movementState)
         {
         case PHOTO_PLAYER_DIRECTION_RIGHT:
-            horizontalSpeed = this->shotFile->normalAxisSpeed;
+            locals.horizontalSpeed = this->shotFile->normalAxisSpeed;
             break;
         case PHOTO_PLAYER_DIRECTION_LEFT:
-            horizontalSpeed = -this->shotFile->normalAxisSpeed;
+            locals.horizontalSpeed = -this->shotFile->normalAxisSpeed;
             break;
         case PHOTO_PLAYER_DIRECTION_UP:
-            verticalSpeed = -this->shotFile->normalAxisSpeed;
+            locals.verticalSpeed = -this->shotFile->normalAxisSpeed;
             break;
         case PHOTO_PLAYER_DIRECTION_DOWN:
-            verticalSpeed = this->shotFile->normalAxisSpeed;
+            locals.verticalSpeed = this->shotFile->normalAxisSpeed;
             break;
         case PHOTO_PLAYER_DIRECTION_UP_LEFT:
-            horizontalSpeed = -this->shotFile->normalDiagonalSpeed;
-            verticalSpeed = horizontalSpeed;
+            locals.horizontalSpeed = -this->shotFile->normalDiagonalSpeed;
+            locals.verticalSpeed = locals.horizontalSpeed;
             break;
         case PHOTO_PLAYER_DIRECTION_DOWN_LEFT:
-            verticalSpeed = this->shotFile->normalDiagonalSpeed;
-            horizontalSpeed = -verticalSpeed;
+            locals.verticalSpeed = this->shotFile->normalDiagonalSpeed;
+            locals.horizontalSpeed = -locals.verticalSpeed;
             break;
         case PHOTO_PLAYER_DIRECTION_UP_RIGHT:
-            horizontalSpeed = this->shotFile->normalDiagonalSpeed;
-            verticalSpeed = -horizontalSpeed;
+            locals.horizontalSpeed = this->shotFile->normalDiagonalSpeed;
+            locals.verticalSpeed = -locals.horizontalSpeed;
             break;
         case PHOTO_PLAYER_DIRECTION_DOWN_RIGHT:
-            horizontalSpeed = this->shotFile->normalDiagonalSpeed;
-            verticalSpeed = horizontalSpeed;
+            locals.horizontalSpeed = this->shotFile->normalDiagonalSpeed;
+            locals.verticalSpeed = locals.horizontalSpeed;
             break;
         default:
             break;
         }
     }
 
-    horizontalSpeed *= this->movementScale;
-    verticalSpeed *= this->movementScale;
+    locals.horizontalSpeed *= this->movementScale;
+    locals.verticalSpeed *= this->movementScale;
 
 #define SET_PHOTO_PLAYER_SCRIPT(idx)                                            \
     this->effectAnm->SetAndExecuteScriptIdx(&this->effectVm, (idx))
 
-    if (horizontalSpeed < 0.0f && this->currentHorizontalSpeed >= 0.0f)
+    if (locals.horizontalSpeed < 0.0f && this->currentHorizontalSpeed >= 0.0f)
         SET_PHOTO_PLAYER_SCRIPT(PHOTO_PLAYER_SCRIPT_MOVE_LEFT);
-    else if (horizontalSpeed == 0.0f && this->currentHorizontalSpeed < 0.0f)
+    else if (locals.horizontalSpeed == 0.0f && this->currentHorizontalSpeed < 0.0f)
         SET_PHOTO_PLAYER_SCRIPT(PHOTO_PLAYER_SCRIPT_RETURN_FROM_LEFT);
-    if (horizontalSpeed > 0.0f && this->currentHorizontalSpeed <= 0.0f)
+    if (locals.horizontalSpeed > 0.0f && this->currentHorizontalSpeed <= 0.0f)
         SET_PHOTO_PLAYER_SCRIPT(PHOTO_PLAYER_SCRIPT_MOVE_RIGHT);
-    else if (horizontalSpeed == 0.0f && this->currentHorizontalSpeed > 0.0f)
+    else if (locals.horizontalSpeed == 0.0f && this->currentHorizontalSpeed > 0.0f)
         SET_PHOTO_PLAYER_SCRIPT(PHOTO_PLAYER_SCRIPT_RETURN_FROM_RIGHT);
 
 #undef SET_PHOTO_PLAYER_SCRIPT
 
-    this->currentHorizontalSpeed = horizontalSpeed;
-    this->currentVerticalSpeed = verticalSpeed;
-    this->velocity.x = horizontalSpeed * g_AnmGameSpeed;
-    this->velocity.y = verticalSpeed * g_AnmGameSpeed;
+    this->currentHorizontalSpeed = locals.horizontalSpeed;
+    this->currentVerticalSpeed = locals.verticalSpeed;
+    this->velocity.x = locals.horizontalSpeed * g_AnmGameSpeed;
+    this->velocity.y = locals.verticalSpeed * g_AnmGameSpeed;
     this->playerPosition.operator f32 *()[0] += this->velocity.x;
     this->playerPosition.operator f32 *()[1] += this->velocity.y;
 
@@ -547,23 +542,18 @@ i32 PhotoPlayer::UpdateMainState()
 
     if (ReadStoredPhotoVmId(&this->focusVm) != 0)
     {
-        PhotoToScreen(&screenPosition, &this->playerPosition);
-        g_AnmManager->SetPosition(this->focusVm, &screenPosition);
+        PhotoToScreen(&locals.screenPosition, &this->playerPosition);
+        g_AnmManager->SetPosition(this->focusVm, &locals.screenPosition);
     }
 
-    if (verticalSpeed != 0.0f || horizontalSpeed != 0.0f)
+    if (locals.verticalSpeed != 0.0f || locals.horizontalSpeed != 0.0f)
     {
-        for (historyIndex = 15; historyIndex > 0; --historyIndex)
-            this->positionHistory[historyIndex] =
-                this->positionHistory[historyIndex - 1];
+        for (locals.historyIndex = 15; locals.historyIndex > 0; --locals.historyIndex)
+            this->positionHistory[locals.historyIndex] =
+                this->positionHistory[locals.historyIndex - 1];
         this->positionHistory[0] = this->playerPosition;
     }
 
-#undef oldDirection
-#undef verticalSpeed
-#undef horizontalSpeed
-#undef screenPosition
-#undef historyIndex
 
     return 0;
 }

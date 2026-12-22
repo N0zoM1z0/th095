@@ -15,10 +15,10 @@ ChainCallbackResult __fastcall Supervisor::OnUpdate(void *arg)
         ChainCallbackResult result;
     } locals;
 
-#define supervisor reinterpret_cast<Supervisor *>(arg)
-    if (supervisor->flags.receivedCloseMsg)
+#define SUPERVISOR_ARGUMENT reinterpret_cast<Supervisor *>(arg)
+    if (SUPERVISOR_ARGUMENT->flags.receivedCloseMsg)
     {
-        ReadWorkerSignal(locals.replayScanActive, supervisor->replayScanWorker.active);
+        ReadWorkerSignal(locals.replayScanActive, SUPERVISOR_ARGUMENT->replayScanWorker.active);
         if (locals.replayScanActive == 0)
             return CHAIN_CALLBACK_RESULT_EXIT_GAME_SUCCESS;
     }
@@ -41,16 +41,16 @@ ChainCallbackResult __fastcall Supervisor::OnUpdate(void *arg)
         return CHAIN_CALLBACK_RESULT_EXIT_GAME_SUCCESS;
 
     g_AnmManager->InvalidateDrawPath();
-    if (supervisor->startupThreadState != SUPERVISOR_STARTUP_PHASE_IDLE)
+    if (SUPERVISOR_ARGUMENT->startupThreadState != SUPERVISOR_STARTUP_PHASE_IDLE)
     {
-        if (supervisor->startupThreadState == SUPERVISOR_STARTUP_PHASE_FAILED)
+        if (SUPERVISOR_ARGUMENT->startupThreadState == SUPERVISOR_STARTUP_PHASE_FAILED)
             return CHAIN_CALLBACK_RESULT_EXIT_GAME_SUCCESS;
         return CHAIN_CALLBACK_RESULT_CONTINUE;
     }
 
-    locals.result = supervisor->UpdateSceneState();
+    locals.result = SUPERVISOR_ARGUMENT->UpdateSceneState();
     if (locals.result != CHAIN_CALLBACK_RESULT_CONTINUE)
         return locals.result;
     return CHAIN_CALLBACK_RESULT_CONTINUE;
-#undef supervisor
+#undef SUPERVISOR_ARGUMENT
 }

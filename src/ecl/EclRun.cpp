@@ -82,7 +82,7 @@ low_redispatch_instruction:
         if (enemy->activeEclContext->time == instruction->time)
         {
             {
-#define context (enemy->activeEclContext)
+#define ECL_CONTEXT (enemy->activeEclContext)
 #define TH095_ECL_RUN_LOW_BODY
 #define TH095_ECL_RUN_SHARED_SWITCH
             switch (instruction->opcode)
@@ -98,7 +98,7 @@ low_redispatch_instruction:
             }
 #undef TH095_ECL_RUN_SHARED_SWITCH
 #undef TH095_ECL_RUN_LOW_BODY
-#undef context
+#undef ECL_CONTEXT
             }
 
 low_advance_instruction:

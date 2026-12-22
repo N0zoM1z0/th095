@@ -55,19 +55,10 @@ struct AnmProjectedPhotoBlendDrawLocals
     f32 distance;
 };
 
-// The active pointer is Supervisor +0x3c4 in every profile. Both projection
-// consumers use the selected canonical element; it is not separate storage.
-// Target 0x0043FC60/0x00440440 reads that pointer seven/twelve times. The
-// pinned shared-alias control preserves all eighteen exact units and every
-// normal function's bytes. Only proved Supervisor-base/addend relocation
-// mappings change; neither the fieldless derived type nor the cast getter is
-// required for emission.
-#define g_CurrentBackgroundViewport g_Supervisor.currentViewportConfiguration
-// Photo-blend distance uses the fixed PLAYFIELD camera, independent of which
-// element is active. Target 0x004C4854 is Supervisor +0x1e4.
-#define g_BackgroundCameraPosition                                      \
-    (g_Supervisor.viewportConfigurations[SUPERVISOR_VIEWPORT_PLAYFIELD] \
-         .cameraPosition)
+// Both projection consumers use the active viewport published in
+// g_Supervisor; the photo-blend distance always uses the playfield camera.
+#define PLAYFIELD_VIEWPORT \
+    (g_Supervisor.viewportConfigurations[SUPERVISOR_VIEWPORT_PLAYFIELD])
 
 static __forceinline u8 MixAnmColor(u8 first, u8 second)
 {
@@ -601,9 +592,9 @@ ZunResult AnmManager::ProjectCameraFacingQuad(AnmVm *vm)
     D3DXVec3Project(
         D3DXVECTOR3_PTR(&projectedOrigin),
         D3DXVECTOR3_PTR(&origin),
-        &g_CurrentBackgroundViewport->viewport,
-        &g_CurrentBackgroundViewport->projectionMatrix,
-        &g_CurrentBackgroundViewport->viewMatrix, &objectMatrix);
+        &g_Supervisor.currentViewportConfiguration->viewport,
+        &g_Supervisor.currentViewportConfiguration->projectionMatrix,
+        &g_Supervisor.currentViewportConfiguration->viewMatrix, &objectMatrix);
     if (projectedOrigin.z < 0.0f ||
         projectedOrigin.z > 1.0f)
         return ZUN_ERROR;
@@ -611,10 +602,10 @@ ZunResult AnmManager::ProjectCameraFacingQuad(AnmVm *vm)
     D3DXVec3Project(
         D3DXVECTOR3_PTR(&projectedAxis),
         D3DXVECTOR3_PTR(
-            &g_CurrentBackgroundViewport->cameraRight),
-        &g_CurrentBackgroundViewport->viewport,
-        &g_CurrentBackgroundViewport->projectionMatrix,
-        &g_CurrentBackgroundViewport->viewMatrix, &objectMatrix);
+            &g_Supervisor.currentViewportConfiguration->cameraRight),
+        &g_Supervisor.currentViewportConfiguration->viewport,
+        &g_Supervisor.currentViewportConfiguration->projectionMatrix,
+        &g_Supervisor.currentViewportConfiguration->viewMatrix, &objectMatrix);
 
     offsetVector =
         projectedAxis - projectedOrigin;
@@ -728,7 +719,7 @@ ZunResult AnmManager::DrawMode6(AnmVm *vm)
         g_Background->photoBlendCurrent.farDistance;
     draw.color.color = vm->useSecondaryColor ? vm->color2.color : vm->color1.color;
     draw.cameraDelta =
-        vm->position + vm->positionOffset - g_BackgroundCameraPosition;
+        vm->position + vm->positionOffset - PLAYFIELD_VIEWPORT.cameraPosition;
     draw.distance = D3DXVec3Length(
         D3DXVECTOR3_PTR(&draw.cameraDelta));
 
@@ -858,30 +849,30 @@ ZunResult AnmManager::Project3DQuad(AnmVm *vm)
     D3DXVec3Project(
         D3DXVECTOR3_PTR(&g_AnmTexturedVertices[0]),
         D3DXVECTOR3_PTR(&vertices[0]),
-        &g_CurrentBackgroundViewport->viewport,
-        &g_CurrentBackgroundViewport->projectionMatrix,
-        &g_CurrentBackgroundViewport->viewMatrix,
+        &g_Supervisor.currentViewportConfiguration->viewport,
+        &g_Supervisor.currentViewportConfiguration->projectionMatrix,
+        &g_Supervisor.currentViewportConfiguration->viewMatrix,
         &worldTransform);
     D3DXVec3Project(
         D3DXVECTOR3_PTR(&g_AnmTexturedVertices[1]),
         D3DXVECTOR3_PTR(&vertices[1]),
-        &g_CurrentBackgroundViewport->viewport,
-        &g_CurrentBackgroundViewport->projectionMatrix,
-        &g_CurrentBackgroundViewport->viewMatrix,
+        &g_Supervisor.currentViewportConfiguration->viewport,
+        &g_Supervisor.currentViewportConfiguration->projectionMatrix,
+        &g_Supervisor.currentViewportConfiguration->viewMatrix,
         &worldTransform);
     D3DXVec3Project(
         D3DXVECTOR3_PTR(&g_AnmTexturedVertices[2]),
         D3DXVECTOR3_PTR(&vertices[2]),
-        &g_CurrentBackgroundViewport->viewport,
-        &g_CurrentBackgroundViewport->projectionMatrix,
-        &g_CurrentBackgroundViewport->viewMatrix,
+        &g_Supervisor.currentViewportConfiguration->viewport,
+        &g_Supervisor.currentViewportConfiguration->projectionMatrix,
+        &g_Supervisor.currentViewportConfiguration->viewMatrix,
         &worldTransform);
     D3DXVec3Project(
         D3DXVECTOR3_PTR(&g_AnmTexturedVertices[3]),
         D3DXVECTOR3_PTR(&vertices[3]),
-        &g_CurrentBackgroundViewport->viewport,
-        &g_CurrentBackgroundViewport->projectionMatrix,
-        &g_CurrentBackgroundViewport->viewMatrix,
+        &g_Supervisor.currentViewportConfiguration->viewport,
+        &g_Supervisor.currentViewportConfiguration->projectionMatrix,
+        &g_Supervisor.currentViewportConfiguration->viewMatrix,
         &worldTransform);
 
     this->cachedWorldMatrix = worldTransform;
@@ -924,11 +915,11 @@ ZunResult AnmManager::DrawMode7(AnmVm *vm)
                 &this->quadVertices[draw.i]),
             &this->cachedWorldMatrix);
         draw.cameraDelta.x =
-            transformedVertices[draw.i].x - g_BackgroundCameraPosition.x;
+            transformedVertices[draw.i].x - PLAYFIELD_VIEWPORT.cameraPosition.x;
         draw.cameraDelta.y =
-            transformedVertices[draw.i].y - g_BackgroundCameraPosition.y;
+            transformedVertices[draw.i].y - PLAYFIELD_VIEWPORT.cameraPosition.y;
         draw.cameraDelta.z =
-            transformedVertices[draw.i].z - g_BackgroundCameraPosition.z;
+            transformedVertices[draw.i].z - PLAYFIELD_VIEWPORT.cameraPosition.z;
         draw.distance = D3DXVec3Length(
             D3DXVECTOR3_PTR(&draw.cameraDelta));
 
