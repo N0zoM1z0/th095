@@ -16,6 +16,9 @@
 namespace th095
 {
 
+// x of a trail sample that has not been recorded yet.
+#define PHOTO_ENEMY_TRAIL_UNSET_X -999.0f
+
 enum
 {
     PHOTO_ENEMY_SCHEDULE_SLOT_COUNT = 10,

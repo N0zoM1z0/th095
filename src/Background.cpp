@@ -143,6 +143,14 @@ enum BackgroundCameraMotionModeValue
 
 // Slots 0–2 publish interpolated values. Slot 3's current timer drives the
 // periodic camera motion, but the interpolation loop still visits all four.
+// Periods of the looping camera motions.
+enum
+{
+    BACKGROUND_SWAY_PERIOD_FRAMES = 480,
+    BACKGROUND_ORBIT_PERIOD_FRAMES = 2048,
+    BACKGROUND_ROLL_PERIOD_FRAMES = 4800,
+};
+
 enum BackgroundStageTimerSlot
 {
     BACKGROUND_TIMER_CAMERA_POSITION = 0,
@@ -345,7 +353,7 @@ ChainCallbackResult Background::Update()
     this->UpdateStageObjectVms();
     this->RunStageScript();
 
-    for (vmIndex = 0; vmIndex < 8; vmIndex++)
+    for (vmIndex = 0; vmIndex < BACKGROUND_STAGE_VM_COUNT; vmIndex++)
         AnmManager::ExecuteScript(
             &this->stageVms[vmIndex]);
 
@@ -395,7 +403,7 @@ ChainCallbackResult Background::DrawHighPrio()
             this->photoColor.color);
     }
 
-    if (this->spellBackgroundFrameCounter < 60)
+    if (this->spellBackgroundFrameCounter < BACKGROUND_SPELL_FADE_FRAMES)
     {
         if (this
                 ->stageVms[0]
@@ -405,7 +413,7 @@ ChainCallbackResult Background::DrawHighPrio()
             g_Supervisor.DisableFog();
             g_AnmManager->FlushVertexBuffer();
             g_Supervisor.SetRenderState(D3DRS_ZWRITEENABLE, FALSE);
-            for (vmIndex = 0; vmIndex < 8; vmIndex++)
+            for (vmIndex = 0; vmIndex < BACKGROUND_STAGE_VM_COUNT; vmIndex++)
             {
                 if (this
                         ->stageVms[vmIndex]
@@ -1114,48 +1122,48 @@ interpolate:
         case BACKGROUND_CAMERA_MOTION_POSITION_X:
         {
             f32 angle = (f32)this->interpolationCurrentTimers[BACKGROUND_TIMER_CAMERA_MOTION] *
-                            3.1415927f * 2.0f / 480.0f -
+                            3.1415927f * 2.0f / (f32)BACKGROUND_SWAY_PERIOD_FRAMES -
                         3.1415927f;
             PLAYFIELD_VIEWPORT.cameraPositionOffset.x = sinf(angle) * 40.0f;
             this->interpolationCurrentTimers[BACKGROUND_TIMER_CAMERA_MOTION].Tick();
-            if (this->interpolationCurrentTimers[BACKGROUND_TIMER_CAMERA_MOTION] >= 480)
+            if (this->interpolationCurrentTimers[BACKGROUND_TIMER_CAMERA_MOTION] >= BACKGROUND_SWAY_PERIOD_FRAMES)
                 BackgroundInitializeStageTimer(&this->interpolationCurrentTimers[BACKGROUND_TIMER_CAMERA_MOTION]);
             break;
         }
         case BACKGROUND_CAMERA_MOTION_POSITION_X_WITH_UP_X:
         {
             f32 angle = (f32)this->interpolationCurrentTimers[BACKGROUND_TIMER_CAMERA_MOTION] *
-                            3.1415927f * 2.0f / 480.0f -
+                            3.1415927f * 2.0f / (f32)BACKGROUND_SWAY_PERIOD_FRAMES -
                         3.1415927f;
             PLAYFIELD_VIEWPORT.cameraPositionOffset.x = sinf(angle) * 70.0f;
             PLAYFIELD_VIEWPORT.cameraUp.x = -sinf(angle) * 0.1f;
             this->interpolationCurrentTimers[BACKGROUND_TIMER_CAMERA_MOTION].Tick();
-            if (this->interpolationCurrentTimers[BACKGROUND_TIMER_CAMERA_MOTION] >= 480)
+            if (this->interpolationCurrentTimers[BACKGROUND_TIMER_CAMERA_MOTION] >= BACKGROUND_SWAY_PERIOD_FRAMES)
                 BackgroundInitializeStageTimer(&this->interpolationCurrentTimers[BACKGROUND_TIMER_CAMERA_MOTION]);
             break;
         }
         case BACKGROUND_CAMERA_MOTION_POSITION_XZ_WITH_UP_X:
         {
             f32 angle = (f32)this->interpolationCurrentTimers[BACKGROUND_TIMER_CAMERA_MOTION] *
-                            3.1415927f * 2.0f / 2048.0f -
+                            3.1415927f * 2.0f / (f32)BACKGROUND_ORBIT_PERIOD_FRAMES -
                         3.1415927f;
             PLAYFIELD_VIEWPORT.cameraPositionOffset.x = sinf(angle) * 30.0f;
             PLAYFIELD_VIEWPORT.cameraPositionOffset.z = cosf(angle) * 30.0f;
             PLAYFIELD_VIEWPORT.cameraUp.x = -sinf(angle) * 0.1f;
             this->interpolationCurrentTimers[BACKGROUND_TIMER_CAMERA_MOTION].Tick();
-            if (this->interpolationCurrentTimers[BACKGROUND_TIMER_CAMERA_MOTION] >= 2048)
+            if (this->interpolationCurrentTimers[BACKGROUND_TIMER_CAMERA_MOTION] >= BACKGROUND_ORBIT_PERIOD_FRAMES)
                 BackgroundInitializeStageTimer(&this->interpolationCurrentTimers[BACKGROUND_TIMER_CAMERA_MOTION]);
             break;
         }
         case BACKGROUND_CAMERA_MOTION_UP_XZ:
         {
             f32 angle = (f32)this->interpolationCurrentTimers[BACKGROUND_TIMER_CAMERA_MOTION] *
-                            3.1415927f * 2.0f / 4800.0f -
+                            3.1415927f * 2.0f / (f32)BACKGROUND_ROLL_PERIOD_FRAMES -
                         3.1415927f;
             PLAYFIELD_VIEWPORT.cameraUp.x = sinf(angle) * 1.0f;
             PLAYFIELD_VIEWPORT.cameraUp.z = cosf(angle) * 1.0f;
             this->interpolationCurrentTimers[BACKGROUND_TIMER_CAMERA_MOTION].Tick();
-            if (this->interpolationCurrentTimers[BACKGROUND_TIMER_CAMERA_MOTION] >= 4800)
+            if (this->interpolationCurrentTimers[BACKGROUND_TIMER_CAMERA_MOTION] >= BACKGROUND_ROLL_PERIOD_FRAMES)
                 BackgroundInitializeStageTimer(&this->interpolationCurrentTimers[BACKGROUND_TIMER_CAMERA_MOTION]);
             break;
         }

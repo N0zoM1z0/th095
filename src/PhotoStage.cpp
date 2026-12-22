@@ -477,7 +477,7 @@ ChainCallbackResult PhotoStage::Update()
 
     for (i = 0; i < PHOTO_STAGE_CAPTURE_SLOT_COUNT; i++)
     {
-        for (vmIndex = 0; vmIndex < 6; vmIndex++)
+        for (vmIndex = 0; vmIndex < PHOTO_STAGE_SLOT_LAYER_COUNT; vmIndex++)
         {
             AnmManager::ExecuteScript(&this->slots[i].primaryVms[vmIndex]);
             AnmManager::ExecuteScript(&this->slots[i].overlayVms[vmIndex]);

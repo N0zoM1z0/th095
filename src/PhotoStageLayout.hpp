@@ -10,6 +10,9 @@
 namespace th095
 {
 
+// Each photo slot animates one image VM and one overlay VM per layer.
+enum { PHOTO_STAGE_SLOT_LAYER_COUNT = 6 };
+
 enum { PHOTO_STAGE_DISPLAY_VM_COUNT = 80 };
 
 // Numbered captures use 0–9. The last slot shows an unnumbered or
@@ -31,8 +34,8 @@ struct PhotoStageCapture
 
 struct PhotoStageSlot
 {
-    AnmVm primaryVms[6];
-    AnmVm overlayVms[6];
+    AnmVm primaryVms[PHOTO_STAGE_SLOT_LAYER_COUNT];
+    AnmVm overlayVms[PHOTO_STAGE_SLOT_LAYER_COUNT];
     PhotoScoreBreakdown scoreBreakdown;
     i32 score;
 

@@ -22,6 +22,9 @@ typedef ZunResult SoundPlayerResult;
 // These IDs index g_SoundBufferIdxVol, not the wave list. Wave-based names
 // identify entries whose gameplay role is not established. Entries sharing a
 // wave can select different attenuation and metadata.
+// Wave files loaded into sound buffers.
+enum { SOUND_BUFFER_COUNT = 37 };
+
 enum SoundIdx
 {
     NO_SOUND = -1,
@@ -82,7 +85,7 @@ struct SoundBufferIdxVolume
 };
 C_ASSERT(sizeof(SoundBufferIdxVolume) == 0x8);
 DIFFABLE_EXTERN_ARRAY(SoundBufferIdxVolume, 47, g_SoundBufferIdxVol)
-DIFFABLE_EXTERN_ARRAY(char *, 37, g_SFXList)
+DIFFABLE_EXTERN_ARRAY(char *, SOUND_BUFFER_COUNT, g_SFXList)
 
 struct SoundPlayerCommand
 {
@@ -223,7 +226,7 @@ class SoundPlayer
     i32 workerStopRequest;
     HWND initializationWindow;
     i32 initializationComplete;
-    void *ownedMusicMetadata[37];
+    void *ownedMusicMetadata[SOUND_BUFFER_COUNT];
     i32 bgmVolume;
     i32 sfxVolume;
     i32 unconsumedBgmAttenuation;

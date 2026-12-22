@@ -36,7 +36,7 @@ SoundBufferIdxVolume g_SoundBufferIdxVol[47] = {
     {34, -300, 100}, {35, -500, 100}, {36, -500, 100}};
 
 // Target 0x004A45F8: the 37 pointer entries are in sound-buffer index order.
-char *g_SFXList[37] = {
+char *g_SFXList[SOUND_BUFFER_COUNT] = {
     "se_plst00.wav",   "se_enep00.wav",   "se_pldead00.wav",
     "se_power0.wav",   "se_power1.wav",   "se_tan00.wav",
     "se_tan01.wav",    "se_tan02.wav",    "se_ok00.wav",
@@ -1114,7 +1114,7 @@ SoundPlayerResult SoundPlayer::Release()
             this->soundBuffers[i] = NULL;
         }
     }
-    for (i = 0; i < 37; i++)
+    for (i = 0; i < SOUND_BUFFER_COUNT; i++)
     {
         if (this->ownedMusicMetadata[i] != NULL)
         {

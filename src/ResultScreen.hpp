@@ -14,6 +14,8 @@
 namespace th095
 {
 
+enum { RESULT_NOTIFICATION_FRAMES = 120 };
+
 struct ResultScreenSceneLabel
 {
     char firstLine[0x2c];

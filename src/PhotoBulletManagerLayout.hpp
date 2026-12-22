@@ -11,6 +11,10 @@
 namespace th095
 {
 
+// Transform arguments at or below these keep the bullet's current value.
+#define PHOTO_BULLET_KEEP_ANGLE -990.0f
+#define PHOTO_BULLET_KEEP_SPEED -999.0f
+
 class ChainElem;
 
 enum PhotoBulletPoolDimensions

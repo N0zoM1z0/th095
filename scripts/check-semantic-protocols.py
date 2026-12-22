@@ -1646,9 +1646,9 @@ def check_screenshot_bitmap_header_owner() -> None:
 
     producer_facts = (
         'this->screenshotFileHeader.type = *(u16 *)"BM";',
-        "this->screenshotFileHeader.offBits = 0x36;",
+        "this->screenshotFileHeader.offBits = sizeof(BITMAPFILEHEADER) + sizeof(BITMAPINFOHEADER);",
         "this->screenshotFileHeader.size = this->screenshotFileHeader.offBits;",
-        "this->screenshotFileHeader.size += locals.widthBytes * 0x1e0;",
+        "this->screenshotFileHeader.size += locals.widthBytes * SCREENSHOT_HEIGHT;",
     )
     consumer_facts = (
         "FileSystem::WriteToOpenFile(&g_Supervisor.screenshotFileHeader,",
@@ -2319,7 +2319,7 @@ def check_front_end_timer_owner() -> None:
     reset_statements = (
         "timer->current = 0;",
         "timer->subFrame = 0.0f;",
-        "timer->previous = -999999;",
+        "timer->previous = ZUN_TIMER_NO_PREVIOUS;",
     )
     reset_positions = [reset_body.find(statement) for statement in reset_statements]
     if any(position < 0 for position in reset_positions):

@@ -11,6 +11,12 @@
 namespace th095
 {
 
+enum
+{
+    BACKGROUND_STAGE_VM_COUNT = 8,
+    BACKGROUND_SPELL_FADE_FRAMES = 60, // The stage is hidden once the spell background is opaque.
+};
+
 struct BackgroundStageHeader;
 struct BackgroundStageObjectInstance;
 struct BackgroundStageInstruction;
@@ -72,7 +78,7 @@ struct Background
     u8 unknown00e9[7];
     AnmLoaded *anm;                                     // +0x00f0
     AnmVm *stageObjectVms;                              // +0x00f4
-    AnmVm stageVms[8];                                  // +0x00f8
+    AnmVm stageVms[BACKGROUND_STAGE_VM_COUNT];                                  // +0x00f8
     f32 cullingDistanceSq;                              // +0x1758
     i32 spellBackgroundFrameCounter;                   // +0x175c
     ZunColor photoColor;                                // +0x1760

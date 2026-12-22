@@ -1,3 +1,4 @@
+#include "Playfield.hpp"
 #include "ResultScreen.hpp"
 #include "ResultScreenAnm.hpp"
 #include "PhotoAnmScript.hpp"
@@ -337,7 +338,8 @@ void __fastcall InitializeGameResultScreen(ResultScreen *resultScreen)
     g_ActivePhotoGameTask->resetFpsSample = 1;
 
     g_AnmManager->RequestTextureCapture(
-        ANM_RESOURCE_SLOT_PAUSE_AND_RESULTS, 0x80, 0x10, 0x180, 0x1c0, 0, 0, 0x80, 0x80, 0);
+        ANM_RESOURCE_SLOT_PAUSE_AND_RESULTS, PLAYFIELD_SCREEN_LEFT, PLAYFIELD_SCREEN_TOP,
+        (i32)PLAYFIELD_WIDTH, (i32)PLAYFIELD_HEIGHT, 0, 0, 0x80, 0x80, 0);
 
     resultScreen->InitializeMenuVm(RESULT_VM_PAUSE_CAPTURE);
     resultScreen->InitializeMenuVm(RESULT_VM_PAUSE_TITLE);
@@ -371,7 +373,8 @@ void __fastcall InitializeReplayResultScreen(ResultScreen *resultScreen)
     g_ActivePhotoGameTask->resetFpsSample = 1;
 
     g_AnmManager->RequestTextureCapture(
-        ANM_RESOURCE_SLOT_PAUSE_AND_RESULTS, 0x80, 0x10, 0x180, 0x1c0, 0, 0, 0x80, 0x80, 0);
+        ANM_RESOURCE_SLOT_PAUSE_AND_RESULTS, PLAYFIELD_SCREEN_LEFT, PLAYFIELD_SCREEN_TOP,
+        (i32)PLAYFIELD_WIDTH, (i32)PLAYFIELD_HEIGHT, 0, 0, 0x80, 0x80, 0);
 
     resultScreen->InitializeMenuVm(RESULT_VM_FAILED_CAPTURE);
     resultScreen->InitializeMenuVm(RESULT_VM_FAILED_TITLE);
@@ -460,7 +463,8 @@ void __fastcall InitializePhotoResultScreen(ResultScreen *resultScreen)
     g_ActivePhotoGameTask->resetFpsSample = 1;
 
     g_AnmManager->RequestTextureCapture(
-        ANM_RESOURCE_SLOT_PAUSE_AND_RESULTS, 0x80, 0x10, 0x180, 0x1c0, 0, 0, 0x80, 0x80, 0);
+        ANM_RESOURCE_SLOT_PAUSE_AND_RESULTS, PLAYFIELD_SCREEN_LEFT, PLAYFIELD_SCREEN_TOP,
+        (i32)PLAYFIELD_WIDTH, (i32)PLAYFIELD_HEIGHT, 0, 0, 0x80, 0x80, 0);
 
     resultScreen->InitializeMenuVm(RESULT_VM_SUCCESS_CAPTURE);
     resultScreen->InitializeMenuVm(RESULT_VM_SUCCESS_TITLE);
@@ -634,7 +638,7 @@ void __fastcall UpdatePhotoResultScreen(ResultScreen *resultScreen)
 
         g_ResultSaveData->WriteBestShotData();
         g_SoundPlayer.PlaySoundByIdx(SOUND_TAKE_PHOTO, 0);
-        resultScreen->notificationTimer = 120;
+        resultScreen->notificationTimer = RESULT_NOTIFICATION_FRAMES;
     }
 }
 

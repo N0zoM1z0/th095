@@ -388,7 +388,7 @@ nextRecord:
         this->transformStates[PHOTO_BULLET_SLOT_VECTOR_ACCELERATION].accelerationMagnitude =
             record->payload.accelerationMagnitude;
         this->transformStates[PHOTO_BULLET_SLOT_VECTOR_ACCELERATION].accelerationAngle =
-            record->payload.accelerationAngle > -990.0f
+            record->payload.accelerationAngle > PHOTO_BULLET_KEEP_ANGLE
                 ? record->payload.accelerationAngle
                 : this->angle;
         this->transformStates[PHOTO_BULLET_SLOT_VECTOR_ACCELERATION].timer = 0;
@@ -423,7 +423,7 @@ nextRecord:
         this->transformStates[PHOTO_BULLET_SLOT_DIRECTION_CHANGE].directionChangeAngle =
             record->payload.directionChangeAngle;
         this->transformStates[PHOTO_BULLET_SLOT_DIRECTION_CHANGE].directionChangeSpeed =
-            record->payload.directionChangeSpeed > -999.0f
+            record->payload.directionChangeSpeed > PHOTO_BULLET_KEEP_SPEED
                 ? record->payload.directionChangeSpeed
                 : this->speed;
         this->transformStates[PHOTO_BULLET_SLOT_DIRECTION_CHANGE].timer = 0;

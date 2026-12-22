@@ -679,7 +679,7 @@ void __fastcall TurnTaggedBullets(PhotoEnemy *enemy, EclRawInstruction *instruct
             memcpy(&index->vm.rotation.z, &originalRotationBits, sizeof(originalRotationBits));
             index->velocity.FromAngleMagnitude(enemy->activeEclContext->scriptState.extraFloatVariables[2] +
                     index->angle,
-                enemy->activeEclContext->scriptState.extraFloatVariables[3] > -999.0f
+                enemy->activeEclContext->scriptState.extraFloatVariables[3] > PHOTO_BULLET_KEEP_SPEED
                     ? enemy->activeEclContext->scriptState.extraFloatVariables[3]
                     : index->speed);
             index->control.collidable = 0;

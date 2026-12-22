@@ -106,7 +106,7 @@ PhotoEnemyManager::PhotoEnemyManager()
     memset(enemy, 0, sizeof(*enemy));
     for (i = 0; i < PhotoEnemy::TRAIL_SAMPLE_COUNT; ++i)
     {
-        enemy->trailSamples[i].x = -999.0f;
+        enemy->trailSamples[i].x = PHOTO_ENEMY_TRAIL_UNSET_X;
     }
 
     enemy->control.active = 1;

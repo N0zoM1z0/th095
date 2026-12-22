@@ -930,6 +930,15 @@ void Supervisor::StartInputWorker()
 
 #include "SupervisorScreenshotWorker.inl"
 
+// Screenshots are bottom-up 24-bit bitmaps of the whole window.
+enum
+{
+    SCREENSHOT_WIDTH = 640,
+    SCREENSHOT_HEIGHT = 480,
+    SCREENSHOT_ROW_BYTES = SCREENSHOT_WIDTH * 3,
+    SCREENSHOT_PIXEL_BYTES = SCREENSHOT_ROW_BYTES * SCREENSHOT_HEIGHT,
+};
+
 // FUNCTION: TH095 0x00424980.
 void __fastcall Supervisor::ScreenshotThread(void *unused)
 {
@@ -941,7 +950,7 @@ void __fastcall Supervisor::ScreenshotThread(void *unused)
                                 sizeof(g_Supervisor.screenshotFileHeader));
     FileSystem::WriteToOpenFile(g_Supervisor.screenshotInfoHeader,
                                 sizeof(BITMAPINFOHEADER));
-    FileSystem::WriteToOpenFile(g_Supervisor.screenshotPixels, 0xe1000);
+    FileSystem::WriteToOpenFile(g_Supervisor.screenshotPixels, SCREENSHOT_PIXEL_BYTES);
     FileSystem::CloseWriteFile();
     infoHeader = g_Supervisor.screenshotInfoHeader;
     free(infoHeader);
@@ -977,7 +986,7 @@ i32 Supervisor::TakeScreenshot(char *path)
     memset(&this->screenshotFileHeader, 0,
            sizeof(this->screenshotFileHeader));
     this->screenshotFileHeader.type = *(u16 *)"BM";
-    this->screenshotFileHeader.offBits = 0x36;
+    this->screenshotFileHeader.offBits = sizeof(BITMAPFILEHEADER) + sizeof(BITMAPINFOHEADER);
     this->screenshotFileHeader.size = this->screenshotFileHeader.offBits;
     strcpy(this->screenshotPath, path);
 
@@ -991,7 +1000,7 @@ i32 Supervisor::TakeScreenshot(char *path)
         goto cleanup;
 
     case D3DFMT_X8R8G8B8:
-        locals.allocationSize = 0x2c;
+        locals.allocationSize = sizeof(BITMAPINFO);
         this->screenshotInfoHeader =
             (BITMAPINFOHEADER *)malloc(locals.allocationSize);
         if (this->screenshotInfoHeader == NULL)
@@ -1000,10 +1009,10 @@ i32 Supervisor::TakeScreenshot(char *path)
                 "snapShotScreen : \x8a\x6d\x95\xdb\x82\xb5\x82\xad\x82\xe8\r\n");
             goto cleanup;
         }
-        memset(this->screenshotInfoHeader, 0, 0x2c);
+        memset(this->screenshotInfoHeader, 0, sizeof(BITMAPINFO));
 
-        locals.widthBytes = 0x780;
-        this->screenshotPixels = (u8 *)malloc(locals.widthBytes * 0x1e0);
+        locals.widthBytes = SCREENSHOT_ROW_BYTES;
+        this->screenshotPixels = (u8 *)malloc(locals.widthBytes * SCREENSHOT_HEIGHT);
         if (this->screenshotPixels == NULL)
         {
             g_GameErrorContext.Log(
@@ -1011,21 +1020,21 @@ i32 Supervisor::TakeScreenshot(char *path)
             goto cleanup;
         }
 
-        this->screenshotFileHeader.size += locals.widthBytes * 0x1e0;
-        this->screenshotInfoHeader->biBitCount = 0x18;
-        this->screenshotInfoHeader->biSize = 0x28;
-        this->screenshotInfoHeader->biWidth = 0x280;
-        this->screenshotInfoHeader->biHeight = 0x1e0;
+        this->screenshotFileHeader.size += locals.widthBytes * SCREENSHOT_HEIGHT;
+        this->screenshotInfoHeader->biBitCount = 24;
+        this->screenshotInfoHeader->biSize = sizeof(BITMAPINFOHEADER);
+        this->screenshotInfoHeader->biWidth = SCREENSHOT_WIDTH;
+        this->screenshotInfoHeader->biHeight = SCREENSHOT_HEIGHT;
         this->screenshotInfoHeader->biPlanes = 1;
-        this->screenshotInfoHeader->biCompression = 0;
+        this->screenshotInfoHeader->biCompression = BI_RGB;
 
         locals.backbuffer->LockRect(&locals.lockedRect, NULL, 0);
         locals.destinationRow = 0;
-        for (locals.y = 0x1df; locals.y > -1; locals.y--, locals.destinationRow++)
+        for (locals.y = SCREENSHOT_HEIGHT - 1; locals.y > -1; locals.y--, locals.destinationRow++)
         {
             locals.destination = this->screenshotPixels + locals.widthBytes * locals.destinationRow;
             locals.source = (u8 *)locals.lockedRect.pBits + locals.lockedRect.Pitch * locals.y;
-            for (locals.x = 0; locals.x < 0x280; locals.x++)
+            for (locals.x = 0; locals.x < SCREENSHOT_WIDTH; locals.x++)
             {
                 *(u16 *)locals.destination = *(u16 *)locals.source;
                 locals.destination[2] = locals.source[2];
