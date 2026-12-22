@@ -244,21 +244,21 @@ void PhotoCameraState::UpdateViewfinder()
     this->viewfinderPosition.x += locals.offsetX;
     this->viewfinderPosition.y += locals.offsetY;
 
-    if (this->viewfinderPosition.x < -184.0)
+    if (this->viewfinderPosition.x < -(f64)PLAYFIELD_MOVE_LIMIT_X)
     {
-        this->viewfinderPosition.x = -184.0f;
+        this->viewfinderPosition.x = -PLAYFIELD_MOVE_LIMIT_X;
     }
-    else if (this->viewfinderPosition.x > 184.0)
+    else if (this->viewfinderPosition.x > (f64)PLAYFIELD_MOVE_LIMIT_X)
     {
-        this->viewfinderPosition.x = 184.0f;
+        this->viewfinderPosition.x = PLAYFIELD_MOVE_LIMIT_X;
     }
-    if (this->viewfinderPosition.y < 32.0f)
+    if (this->viewfinderPosition.y < PLAYFIELD_MOVE_LIMIT_TOP)
     {
-        this->viewfinderPosition.y = 32.0f;
+        this->viewfinderPosition.y = PLAYFIELD_MOVE_LIMIT_TOP;
     }
-    else if (this->viewfinderPosition.y > 436.0f)
+    else if (this->viewfinderPosition.y > PLAYFIELD_MOVE_LIMIT_BOTTOM)
     {
-        this->viewfinderPosition.y = 436.0f;
+        this->viewfinderPosition.y = PLAYFIELD_MOVE_LIMIT_BOTTOM;
     }
 
     this->viewfinderSize.x = this->charge * 160.0f + 96.0f;

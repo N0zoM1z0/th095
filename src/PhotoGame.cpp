@@ -1,3 +1,4 @@
+#include "Playfield.hpp"
 #include "ControllerInputSlot.hpp"
 #include "AnmDrawLayer.hpp"
 #include "FileOpenSource.hpp"
@@ -522,14 +523,14 @@ i32 PhotoPlayer::UpdateMainState()
     this->playerPosition.y =
         static_cast<f32>(floor(this->playerPosition.y * 100.0f) / 100.0f);
 
-    if (this->playerPosition.x < -184.0)
-        this->playerPosition.x = -184.0f;
-    else if (this->playerPosition.x > 184.0)
-        this->playerPosition.x = 184.0f;
-    if (this->playerPosition.y < 32.0f)
-        this->playerPosition.y = 32.0f;
-    else if (this->playerPosition.y > 436.0f)
-        this->playerPosition.y = 436.0f;
+    if (this->playerPosition.x < -(f64)PLAYFIELD_MOVE_LIMIT_X)
+        this->playerPosition.x = -PLAYFIELD_MOVE_LIMIT_X;
+    else if (this->playerPosition.x > (f64)PLAYFIELD_MOVE_LIMIT_X)
+        this->playerPosition.x = PLAYFIELD_MOVE_LIMIT_X;
+    if (this->playerPosition.y < PLAYFIELD_MOVE_LIMIT_TOP)
+        this->playerPosition.y = PLAYFIELD_MOVE_LIMIT_TOP;
+    else if (this->playerPosition.y > PLAYFIELD_MOVE_LIMIT_BOTTOM)
+        this->playerPosition.y = PLAYFIELD_MOVE_LIMIT_BOTTOM;
 
     this->hurtboxBoundsMin = this->playerPosition - this->hurtboxHalfSize;
     this->hurtboxBoundsMax = this->playerPosition + this->hurtboxHalfSize;

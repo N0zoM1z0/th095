@@ -10,6 +10,14 @@
 namespace th095
 {
 
+enum
+{
+    DIRECTINPUT_ACQUIRE_ATTEMPTS = 400,
+    // A held button repeats after this delay, then at this interval.
+    INPUT_REPEAT_DELAY_FRAMES = 26,
+    INPUT_REPEAT_INTERVAL_FRAMES = 8,
+};
+
 DIFFABLE_STATIC_ARRAY(u8, 128, g_ControllerButtons);
 DIFFABLE_STATIC_ARRAY(JOYCAPSA, 2, g_JoystickCaps);
 DIFFABLE_STATIC_ARRAY(ControllerInputSlot, 3, g_ControllerInputSlots);
@@ -337,7 +345,7 @@ u16 __fastcall GetControllerInput(i32 controllerIndex, i32 joystickIndex, u16 bu
             utils::DebugPrint(
                 "error : DIERR_INPUTLOST %d\r\n", acquireAttempts);
             acquireAttempts++;
-            if (acquireAttempts >= 400)
+            if (acquireAttempts >= DIRECTINPUT_ACQUIRE_ATTEMPTS)
             {
                 return buttons;
             }
@@ -416,7 +424,7 @@ u8 *__fastcall GetControllerState(i32 deviceIndex)
         {
             locals.result = g_Supervisor.controllerDevices[deviceIndex]->Acquire();
             acquireAttempts++;
-            if (acquireAttempts >= 400)
+            if (acquireAttempts >= DIRECTINPUT_ACQUIRE_ATTEMPTS)
             {
                 utils::DebugPrint(
                     "error : DIERR_INPUTLOST %d\r\n", acquireAttempts);
@@ -515,10 +523,10 @@ u16 __fastcall GetInput(i32 inputIndex)
         if ((currentBits & 1) != 0)
         {
             stateSlot->heldFrames[bitIndex]++;
-            if (stateSlot->heldFrames[bitIndex] >= 26)
+            if (stateSlot->heldFrames[bitIndex] >= INPUT_REPEAT_DELAY_FRAMES)
             {
                 stateSlot->repeat |= inputRepeatMask;
-                stateSlot->heldFrames[bitIndex] -= 8;
+                stateSlot->heldFrames[bitIndex] -= INPUT_REPEAT_INTERVAL_FRAMES;
             }
         }
         else
