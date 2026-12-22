@@ -403,6 +403,10 @@ i32 PhotoCameraState::CalculatePhotoScore(
     PhotoBullet *bulletTargets, PhotoScoreBreakdown *scoreData,
     i32 runtimeTargets, i32 stageTargets)
 {
+    Float3 *playerCenter;
+    f32 coreBoxHalfWidth;
+    f32 coreBoxHalfHeight;
+    Float3 *frameCenter;
     f32 viewfinderHalfWidth;
     f32 viewfinderHalfHeight;
     i32 rainbowGroup;
@@ -481,32 +485,25 @@ i32 PhotoCameraState::CalculatePhotoScore(
             ? 1.5f
             : bonusRate * 0.3f / 0.8f + 1.2f;
 
-    struct PhotoScoreBoundsLocals
-    {
-        Float3 *playerPosition;
-        f32 playerHalfWidth;
-        f32 playerHalfHeight;
-        Float3 *viewfinderPosition;
-    } bounds;
     viewfinderHalfHeight = this->viewfinderSize.y;
     viewfinderHalfWidth = this->viewfinderSize.x;
-    bounds.viewfinderPosition = &this->viewfinderPosition;
-    bounds.playerHalfHeight = 16.0f;
-    bounds.playerHalfWidth = 16.0f;
-    bounds.playerPosition =
+    frameCenter = &this->viewfinderPosition;
+    coreBoxHalfHeight = 16.0f;
+    coreBoxHalfWidth = 16.0f;
+    playerCenter =
         &g_PhotoPlayer->playerPosition;
-    bounds.playerHalfWidth *= 0.5f;
-    bounds.playerHalfHeight *= 0.5f;
+    coreBoxHalfWidth *= 0.5f;
+    coreBoxHalfHeight *= 0.5f;
     viewfinderHalfWidth *= 0.5f;
     viewfinderHalfHeight *= 0.5f;
-    if ((bounds.playerPosition->x - bounds.playerHalfWidth >=
-            bounds.viewfinderPosition->x - viewfinderHalfWidth &&
-        bounds.playerPosition->x + bounds.playerHalfWidth <=
-            bounds.viewfinderPosition->x + viewfinderHalfWidth &&
-        bounds.playerPosition->y - bounds.playerHalfHeight >=
-            bounds.viewfinderPosition->y - viewfinderHalfHeight &&
-        bounds.playerPosition->y + bounds.playerHalfHeight <=
-            bounds.viewfinderPosition->y + viewfinderHalfHeight) ? 1 : 0)
+    if ((playerCenter->x - coreBoxHalfWidth >=
+            frameCenter->x - viewfinderHalfWidth &&
+        playerCenter->x + coreBoxHalfWidth <=
+            frameCenter->x + viewfinderHalfWidth &&
+        playerCenter->y - coreBoxHalfHeight >=
+            frameCenter->y - viewfinderHalfHeight &&
+        playerCenter->y + coreBoxHalfHeight <=
+            frameCenter->y + viewfinderHalfHeight) ? 1 : 0)
     {
         scoreData->flagBits.selfPhotographed = 1;
     }
