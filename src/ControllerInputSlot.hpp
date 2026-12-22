@@ -53,6 +53,41 @@ typedef char ReplayInputHistoryLayout[
      offsetof(ReplayInputHistory, heldFrames) == 0x0c &&
      sizeof(ReplayInputHistory) == 0x2c) ? 1 : -1];
 
+// FUNCTION: TH095 0x004353B0.
+inline void ControllerInputSlot::UpdateReplayHistory()
+{
+    u16 currentBits;
+    i32 bitIndex;
+
+    currentBits = this->replayHistory.current;
+    // The replay update clears the live repeat mask before advancing its history.
+    this->repeat = 0;
+    for (bitIndex = 0; bitIndex < 16;
+         ++bitIndex, currentBits >>= 1)
+    {
+        if ((currentBits & 1) != 0)
+        {
+            this->replayHistory.heldFrames[bitIndex]++;
+            if (this->replayHistory.heldFrames[bitIndex] >= 26)
+            {
+                // Target behavior: this internal repeat field receives bit 0,
+                // even when a higher button is the one reaching the threshold.
+                this->replayHistory.repeat |= 1;
+                this->replayHistory.heldFrames[bitIndex] -= 8;
+            }
+        }
+        else
+        {
+            this->replayHistory.heldFrames[bitIndex] = 0;
+        }
+    }
+
+    this->replayHistory.pressed =
+        (this->replayHistory.current ^ this->replayHistory.previous) & this->replayHistory.current;
+    this->replayHistory.released =
+        (this->replayHistory.current ^ this->replayHistory.previous) & ~this->replayHistory.current;
+}
+
 DIFFABLE_EXTERN_ARRAY(ControllerInputSlot, 3, g_ControllerInputSlots);
 
 } // namespace th095

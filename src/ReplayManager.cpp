@@ -59,43 +59,6 @@ enum
 static const D3DCOLOR REPLAY_FPS_DISPLAY_LOW_COLOR = 0xff5050ff;
 static const D3DCOLOR REPLAY_FPS_DISPLAY_MID_COLOR = 0xffa0a0ff;
 
-struct ReplayInitializeScratch
-{
-    u16 unused000;
-    u16 rngSeed;
-    u32 fpsSize;
-    u32 inputSize;
-    u32 headerSize;
-
-    ReplayInitializeScratch()
-    {
-    }
-};
-
-struct ReplayLoadLocals
-{
-    u32 allocationSize;
-    i32 fileSize;
-    char fullPath[0x100];
-    ReplayInputData *inputData;
-    u8 *compressedData;
-};
-
-struct ReplayWriteLocals
-{
-    i32 totalStreamSize;
-    tm *localTime;
-    ReplayUserDataHeader *userDataHeader;
-    u8 *userData;
-    char *userDataCursor;
-    i32 i;
-    char fullPath[0x100];
-    ReplayInputData *inputData;
-    i32 compressedSize;
-    u8 *uncompressedData;
-    u8 *compressedData;
-};
-
 ReplayManager::ReplayManager()
 {
     utils::DebugPrint("initialize ReplayInf\n");
@@ -104,18 +67,20 @@ ReplayManager::ReplayManager()
 
 ZunResult ReplayManager::Initialize(i32 mode, char *path)
 {
-    ReplayInitializeScratch scratch;
+    u32 fpsSize;
+    u32 streamSize;
+    u32 headerBytes;
 
     this->mode = static_cast<ReplayManagerMode>(mode);
     if (this->mode == REPLAY_MANAGER_RECORD)
     {
         g_ReplayManager = this;
-        scratch.headerSize = sizeof(ReplayFileHeader);
-        this->ownedFileHeader = (ReplayFileHeader *)malloc(scratch.headerSize);
-        scratch.inputSize = REPLAY_RECORDING_INPUT_ALLOCATION_SIZE;
-        this->ownedInputData = (ReplayInputData *)malloc(scratch.inputSize);
-        scratch.fpsSize = REPLAY_RECORDING_FPS_ALLOCATION_SIZE;
-        this->fpsStreamBase = (u8 *)malloc(scratch.fpsSize);
+        headerBytes = sizeof(ReplayFileHeader);
+        this->ownedFileHeader = (ReplayFileHeader *)malloc(headerBytes);
+        streamSize = REPLAY_RECORDING_INPUT_ALLOCATION_SIZE;
+        this->ownedInputData = (ReplayInputData *)malloc(streamSize);
+        fpsSize = REPLAY_RECORDING_FPS_ALLOCATION_SIZE;
+        this->fpsStreamBase = (u8 *)malloc(fpsSize);
 
         memset(this->ownedFileHeader, 0, sizeof(ReplayFileHeader));
         memset(this->ownedInputData, 0, REPLAY_RECORDING_INPUT_ALLOCATION_SIZE);
@@ -151,8 +116,7 @@ ZunResult ReplayManager::Initialize(i32 mode, char *path)
         this->inputCursor = reinterpret_cast<ReplayInputFrame *>(
             this->activeInputData + 1);
         this->fpsCursor = this->fpsStreamBase;
-        scratch.rngSeed = this->activeInputData->rngSeed;
-        g_Rng.seed = scratch.rngSeed;
+        g_Rng.SetSeed(this->activeInputData->rngSeed);
         g_SelectedScene =
             g_SceneGroups[this->activeInputData->sceneGroup] +
             this->activeInputData->sceneIndex;
@@ -173,217 +137,228 @@ ZunResult ReplayManager::Initialize(i32 mode, char *path)
 
 ZunResult ReplayManager::LoadReplay(char *path)
 {
-    ReplayLoadLocals locals;
+    u32 bufferSize;
+    i32 loadedSize;
+    char name[0x100];
+    ReplayInputData *inputData;
+    u8 *compressedData;
 
-    locals.compressedData = NULL;
+    compressedData = NULL;
     strcpy(this->path, path);
 
     if (g_ReplayUsesArchive == REPLAY_PLAYBACK_SOURCE_LOOSE_FILE)
     {
-        sprintf(locals.fullPath, "replay/%s", path);
-        if (!FileSystem::CheckIfFileAlreadyExists(locals.fullPath))
+        sprintf(name, "replay/%s", path);
+        if (!FileSystem::CheckIfFileAlreadyExists(name))
         {
             return ZUN_ERROR;
         }
-        if (ReplayFile::Open(locals.fullPath) != ZUN_SUCCESS)
+        if (ReplayFile::Open(name) != ZUN_SUCCESS)
         {
             return ZUN_ERROR;
         }
         this->ownedFileHeader =
             (ReplayFileHeader *)ReplayFile::Read(sizeof(ReplayFileHeader));
-        locals.compressedData =
+        compressedData =
             (u8 *)ReplayFile::Read(this->ownedFileHeader->compressedPayloadSize);
         FileSystem::CloseWriteFile();
     }
     else
     {
         this->ownedFileHeader = (ReplayFileHeader *)FileSystem::OpenFile(
-            path, &locals.fileSize, FileSystem::FILE_OPEN_ARCHIVE_ENTRY);
-        locals.compressedData = (u8 *)this->ownedFileHeader + sizeof(ReplayFileHeader);
+            path, &loadedSize, FileSystem::FILE_OPEN_ARCHIVE_ENTRY);
+        compressedData = (u8 *)this->ownedFileHeader + sizeof(ReplayFileHeader);
     }
 
-    locals.allocationSize = this->ownedFileHeader->decompressedPayloadSize;
-    this->ownedInputData = (ReplayInputData *)malloc(locals.allocationSize);
-    FileSystem::Decrypt(locals.compressedData, this->ownedFileHeader->compressedPayloadSize,
+    bufferSize = this->ownedFileHeader->decompressedPayloadSize;
+    this->ownedInputData = (ReplayInputData *)malloc(bufferSize);
+    FileSystem::Decrypt(compressedData, this->ownedFileHeader->compressedPayloadSize,
                         REPLAY_PAYLOAD_OUTER_XOR_INITIAL, REPLAY_PAYLOAD_OUTER_XOR_STEP,
                         REPLAY_PAYLOAD_OUTER_CHUNK_SIZE, this->ownedFileHeader->compressedPayloadSize);
-    FileSystem::Decrypt(locals.compressedData, this->ownedFileHeader->compressedPayloadSize,
+    FileSystem::Decrypt(compressedData, this->ownedFileHeader->compressedPayloadSize,
                         REPLAY_PAYLOAD_INNER_XOR_INITIAL, REPLAY_PAYLOAD_INNER_XOR_STEP,
                         REPLAY_PAYLOAD_INNER_CHUNK_SIZE, this->ownedFileHeader->compressedPayloadSize);
-    DecompressData(locals.compressedData, this->ownedFileHeader->compressedPayloadSize,
+    DecompressData(compressedData, this->ownedFileHeader->compressedPayloadSize,
                        (u8 *)this->ownedInputData,
                        this->ownedFileHeader->decompressedPayloadSize);
 
-    locals.inputData = this->ownedInputData;
+    inputData = this->ownedInputData;
     this->fpsStreamBase =
-        (locals.inputData->inputStreamSize + sizeof(ReplayInputData)) +
+        (inputData->inputStreamSize + sizeof(ReplayInputData)) +
         reinterpret_cast<u8 *>(this->ownedInputData);
     if (g_ReplayUsesArchive == REPLAY_PLAYBACK_SOURCE_LOOSE_FILE)
     {
-        free(locals.compressedData);
+        free(compressedData);
     }
     return ZUN_SUCCESS;
 }
 
 ZunResult ReplayManager::WriteReplay(char *path, char *replayName)
 {
-    i32 userDataAllocationSize;
-    ReplayWriteLocals locals;
+    i32 userSize;
+    i32 byteCount;
+    tm *date;
+    ReplayUserDataHeader *head;
+    u8 *userData;
+    char *infoEnd;
+    i32 k;
+    char name[0x100];
+    ReplayInputData *inputData;
+    i32 written;
+    u8 *uncompressedData;
+    u8 *compressed;
 
-    locals.inputData = this->ownedInputData;
-    strcpy(locals.inputData->replayName, replayName);
-    for (locals.i = strlen(replayName);
-         locals.i < static_cast<i32>(sizeof(locals.inputData->replayName) - 1);
-         locals.i++)
+    inputData = this->ownedInputData;
+    strcpy(inputData->replayName, replayName);
+    for (k = strlen(replayName);
+         k < static_cast<i32>(sizeof(inputData->replayName) - 1);
+         k++)
     {
-        locals.inputData->replayName[locals.i] = ' ';
+        inputData->replayName[k] = ' ';
     }
 
-    locals.inputData->inputStreamSize =
+    inputData->inputStreamSize =
         reinterpret_cast<u8 *>(this->inputCursor) -
-        reinterpret_cast<u8 *>(locals.inputData + 1);
-    locals.inputData->fpsStreamSize = this->fpsCursor - this->fpsStreamBase;
-    locals.inputData->slowRate =
+        reinterpret_cast<u8 *>(inputData + 1);
+    inputData->fpsStreamSize = this->fpsCursor - this->fpsStreamBase;
+    inputData->slowRate =
         100.0f - (f32)(g_Supervisor.lagNumerator / g_Supervisor.lagDenominator) * 100.0f;
 
     _mkdir("replay");
-    sprintf(locals.fullPath, "replay/%s", path);
+    sprintf(name, "replay/%s", path);
 
-    locals.totalStreamSize =
-        sizeof(ReplayInputData) + locals.inputData->inputStreamSize +
-        locals.inputData->fpsStreamSize;
-    locals.uncompressedData = (u8 *)malloc(locals.totalStreamSize);
-    memcpy(locals.uncompressedData, this->ownedInputData,
-           sizeof(ReplayInputData) + locals.inputData->inputStreamSize);
-    memcpy(locals.uncompressedData + sizeof(ReplayInputData) +
-               locals.inputData->inputStreamSize,
-           this->fpsStreamBase, locals.inputData->fpsStreamSize);
+    byteCount =
+        sizeof(ReplayInputData) + inputData->inputStreamSize +
+        inputData->fpsStreamSize;
+    uncompressedData = (u8 *)malloc(byteCount);
+    memcpy(uncompressedData, this->ownedInputData,
+           sizeof(ReplayInputData) + inputData->inputStreamSize);
+    memcpy(uncompressedData + sizeof(ReplayInputData) +
+               inputData->inputStreamSize,
+           this->fpsStreamBase, inputData->fpsStreamSize);
 
-    locals.compressedData = CompressData(
-        locals.uncompressedData,
-        sizeof(ReplayInputData) + locals.inputData->inputStreamSize +
-            locals.inputData->fpsStreamSize,
-        &locals.compressedSize);
-    free(locals.uncompressedData);
+    compressed = CompressData(
+        uncompressedData,
+        sizeof(ReplayInputData) + inputData->inputStreamSize +
+            inputData->fpsStreamSize,
+        &written);
+    free(uncompressedData);
 
-    FileSystem::Encrypt(locals.compressedData, locals.compressedSize,
+    FileSystem::Encrypt(compressed, written,
                         REPLAY_PAYLOAD_INNER_XOR_INITIAL, REPLAY_PAYLOAD_INNER_XOR_STEP,
-                        REPLAY_PAYLOAD_INNER_CHUNK_SIZE, locals.compressedSize);
-    FileSystem::Encrypt(locals.compressedData, locals.compressedSize,
+                        REPLAY_PAYLOAD_INNER_CHUNK_SIZE, written);
+    FileSystem::Encrypt(compressed, written,
                         REPLAY_PAYLOAD_OUTER_XOR_INITIAL, REPLAY_PAYLOAD_OUTER_XOR_STEP,
-                        REPLAY_PAYLOAD_OUTER_CHUNK_SIZE, locals.compressedSize);
+                        REPLAY_PAYLOAD_OUTER_CHUNK_SIZE, written);
 
     this->ownedFileHeader->decompressedPayloadSize =
-        sizeof(ReplayInputData) + locals.inputData->inputStreamSize +
-        locals.inputData->fpsStreamSize;
-    this->ownedFileHeader->compressedPayloadSize = locals.compressedSize;
+        sizeof(ReplayInputData) + inputData->inputStreamSize +
+        inputData->fpsStreamSize;
+    this->ownedFileHeader->compressedPayloadSize = written;
     this->ownedFileHeader->userDataOffset =
         this->ownedFileHeader->compressedPayloadSize + sizeof(ReplayFileHeader);
 
-    FileSystem::OpenWriteFile(locals.fullPath);
+    FileSystem::OpenWriteFile(name);
     FileSystem::WriteToOpenFile(this->ownedFileHeader, sizeof(ReplayFileHeader));
-    FileSystem::WriteToOpenFile(locals.compressedData, locals.compressedSize);
-    free(locals.compressedData);
+    FileSystem::WriteToOpenFile(compressed, written);
+    free(compressed);
 
-    userDataAllocationSize = 0xffff;
-    locals.userData = (u8 *)malloc(userDataAllocationSize);
-    memset(locals.userData, 0, 0xffff);
-    locals.userDataHeader = (ReplayUserDataHeader *)locals.userData;
-    locals.userDataHeader->magic = REPLAY_USER_DATA_MAGIC;
-    locals.userDataHeader->kind = REPLAY_USER_DATA_SUMMARY;
-    locals.userDataCursor = (char *)(locals.userDataHeader + 1);
-    locals.userDataCursor += sprintf(
-        locals.userDataCursor,
+    userSize = 0xffff;
+    userData = (u8 *)malloc(userSize);
+    memset(userData, 0, 0xffff);
+    head = (ReplayUserDataHeader *)userData;
+    head->magic = REPLAY_USER_DATA_MAGIC;
+    head->kind = REPLAY_USER_DATA_SUMMARY;
+    infoEnd = (char *)(head + 1);
+    infoEnd += sprintf(
+        infoEnd,
         "\x93\x8c\x95\xfb\x95\xb6\x89\xd4\x92\x9f\x20\x83\x8a\x83\x76"
         "\x83\x8c\x83\x43\x83\x74\x83\x40\x83\x43\x83\x8b\x8f\xee"
         "\x95\xf1\r\n");
-    locals.userDataCursor +=
-        sprintf(locals.userDataCursor, "Version %s\r\n", "1.02a");
-    locals.userDataCursor += sprintf(locals.userDataCursor, "Name %s\r\n",
-                                     locals.inputData->replayName);
-    if (locals.inputData->sceneGroup == SCENE_EXTRA_GROUP)
+    infoEnd +=
+        sprintf(infoEnd, "Version %s\r\n", "1.02a");
+    infoEnd += sprintf(infoEnd, "Name %s\r\n",
+                                     inputData->replayName);
+    if (inputData->sceneGroup == SCENE_EXTRA_GROUP)
     {
-        locals.userDataCursor +=
-            sprintf(locals.userDataCursor, "Level EX\r\n");
+        infoEnd +=
+            sprintf(infoEnd, "Level EX\r\n");
     }
     else
     {
-        locals.userDataCursor += sprintf(locals.userDataCursor,
+        infoEnd += sprintf(infoEnd,
                                          "Level %d\r\n",
-                                         locals.inputData->sceneGroup + 1);
+                                         inputData->sceneGroup + 1);
     }
-    locals.userDataCursor += sprintf(locals.userDataCursor, "Scene %d\r\n",
-                                     locals.inputData->sceneIndex + 1);
-    locals.localTime = LocalTimeFromStoredTimestamp(&locals.inputData->timestamp);
-    locals.userDataCursor += sprintf(
-        locals.userDataCursor, "Date %.2d/%.2d/%.2d %.2d:%.2d\r\n",
-        locals.localTime->tm_year % 100, locals.localTime->tm_mon + 1,
-        locals.localTime->tm_mday, locals.localTime->tm_hour,
-        locals.localTime->tm_min);
-    locals.userDataCursor += sprintf(locals.userDataCursor, "Score %d\r\n",
-                                     locals.inputData->score);
-    locals.userDataCursor +=
-        sprintf(locals.userDataCursor, "Slow Rate %2.2f\r\n",
-                locals.inputData->slowRate);
-    locals.userDataCursor++;
-    if ((locals.userDataCursor - (char *)locals.userData) % 4 != 0)
+    infoEnd += sprintf(infoEnd, "Scene %d\r\n",
+                                     inputData->sceneIndex + 1);
+    date = LocalTimeFromStoredTimestamp(&inputData->timestamp);
+    infoEnd += sprintf(
+        infoEnd, "Date %.2d/%.2d/%.2d %.2d:%.2d\r\n",
+        date->tm_year % 100, date->tm_mon + 1,
+        date->tm_mday, date->tm_hour,
+        date->tm_min);
+    infoEnd += sprintf(infoEnd, "Score %d\r\n",
+                                     inputData->score);
+    infoEnd +=
+        sprintf(infoEnd, "Slow Rate %2.2f\r\n",
+                inputData->slowRate);
+    infoEnd++;
+    if ((infoEnd - (char *)userData) % 4 != 0)
     {
-        locals.userDataCursor +=
-            4 - (locals.userDataCursor - (char *)locals.userData) % 4;
+        infoEnd +=
+            4 - (infoEnd - (char *)userData) % 4;
     }
-    locals.userDataHeader->chunkSize =
-        locals.userDataCursor - (char *)locals.userData;
-    FileSystem::WriteToOpenFile(locals.userData,
-                      locals.userDataCursor - (char *)locals.userData);
+    head->chunkSize =
+        infoEnd - (char *)userData;
+    FileSystem::WriteToOpenFile(userData,
+                      infoEnd - (char *)userData);
 
-    memset(locals.userData, 0, 0xffff);
-    locals.userDataHeader = (ReplayUserDataHeader *)locals.userData;
-    locals.userDataHeader->magic = REPLAY_USER_DATA_MAGIC;
-    locals.userDataHeader->kind = REPLAY_USER_DATA_COMMENT;
-    locals.userDataCursor = (char *)(locals.userDataHeader + 1);
-    locals.userDataCursor += sprintf(
-        locals.userDataCursor,
+    memset(userData, 0, 0xffff);
+    head = (ReplayUserDataHeader *)userData;
+    head->magic = REPLAY_USER_DATA_MAGIC;
+    head->kind = REPLAY_USER_DATA_COMMENT;
+    infoEnd = (char *)(head + 1);
+    infoEnd += sprintf(
+        infoEnd,
         "\x83\x52\x83\x81\x83\x93\x83\x67\x82\xf0\x8f\x91\x82\xaf"
         "\x82\xdc\x82\xb7");
-    locals.userDataCursor++;
-    if ((locals.userDataCursor - (char *)locals.userData) % 4 != 0)
+    infoEnd++;
+    if ((infoEnd - (char *)userData) % 4 != 0)
     {
-        locals.userDataCursor +=
-            4 - (locals.userDataCursor - (char *)locals.userData) % 4;
+        infoEnd +=
+            4 - (infoEnd - (char *)userData) % 4;
     }
-    locals.userDataHeader->chunkSize =
-        locals.userDataCursor - (char *)locals.userData;
-    FileSystem::WriteToOpenFile(locals.userData,
-                      locals.userDataCursor - (char *)locals.userData);
-    free(locals.userData);
+    head->chunkSize =
+        infoEnd - (char *)userData;
+    FileSystem::WriteToOpenFile(userData,
+                      infoEnd - (char *)userData);
+    free(userData);
     FileSystem::CloseWriteFile();
     return ZUN_SUCCESS;
 }
 
 ReplayManager::~ReplayManager()
 {
-    struct FreeSlots
-    {
-        void *fileHeader;
-        void *recordOwnedFpsData;
-        void *ownedInputData;
-    } freeSlots;
+    void *fileHeader;
+    void *recordOwnedFpsData;
+    void *inputData;
 
     utils::DebugPrint("shitdown ReplayInf\n");
     if (this->ownedInputData != NULL)
     {
-        freeSlots.ownedInputData = this->ownedInputData;
-        free(freeSlots.ownedInputData);
+        inputData = this->ownedInputData;
+        free(inputData);
     }
     if (this->mode == REPLAY_MANAGER_RECORD && this->fpsStreamBase != NULL)
     {
-        freeSlots.recordOwnedFpsData = this->fpsStreamBase;
-        free(freeSlots.recordOwnedFpsData);
+        recordOwnedFpsData = this->fpsStreamBase;
+        free(recordOwnedFpsData);
     }
     if (this->ownedFileHeader != NULL)
     {
-        freeSlots.fileHeader = this->ownedFileHeader;
-        free(freeSlots.fileHeader);
+        fileHeader = this->ownedFileHeader;
+        free(fileHeader);
     }
     g_Chain.Cut(this->calcChain);
     g_Chain.Cut(this->drawChain);
@@ -470,19 +445,8 @@ ChainCallbackResult ReplayManager::DrawFps()
     return CHAIN_CALLBACK_RESULT_CONTINUE;
 }
 
-struct ReplayFrameScratch
-{
-    u32 unused[2];
-
-    ReplayFrameScratch()
-    {
-    }
-};
-
 ChainCallbackResult ReplayManager::ProcessFrame()
 {
-    ReplayFrameScratch conversionScratch;
-
     if (this->mode == REPLAY_MANAGER_RECORD)
     {
         g_ControllerInputSlots[0].replayHistory.previous =

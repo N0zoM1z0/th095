@@ -57,49 +57,12 @@ ControllerInputSlot::ControllerInputSlot()
     this->directInputScanCodeMapping.skipButton = DIK_LCONTROL;
 }
 
-struct ControllerStateLocals
-{
-    DIJOYSTATE2 joystickState;
-    HRESULT result;
-    u32 buttonIndex;
-    u32 buttons;
-    JOYINFOEX joystickInfo;
-};
 
-typedef char ControllerStateLocalsSizeIs150[
-    (sizeof(ControllerStateLocals) == 0x150) ? 1 : -1];
-typedef char ControllerStateJoystickAt00[
-    (offsetof(ControllerStateLocals, joystickState) == 0) ? 1 : -1];
-typedef char ControllerStateResultAt110[
-    (offsetof(ControllerStateLocals, result) == 0x110) ? 1 : -1];
-typedef char ControllerStateJoystickInfoAt11C[
-    (offsetof(ControllerStateLocals, joystickInfo) == 0x11c) ? 1 : -1];
-
-struct ControllerInputLocals
-{
-    DIJOYSTATE2 joystickState;
-    u32 unconsumedJoystickWord; // The target does not read this frame word.
-    HRESULT result;
-    u32 directInputAimPressed;
-    u32 axisDeadzone;
-    JOYINFOEX joystickInfo;
-    ControllerInputSlot *inputSlot;
-};
 
 typedef char ControllerInputJoystickButtonOffsets[
     (offsetof(ControllerButtonMapping, aimButton) == 0x0 &&
      offsetof(ControllerButtonMapping, photoButton) == 0x2 &&
      offsetof(ControllerButtonMapping, menuButton) == 0x6) ? 1 : -1];
-typedef char ControllerInputLocalsSizeIs158[
-    (sizeof(ControllerInputLocals) == 0x158) ? 1 : -1];
-typedef char ControllerInputStateAt00[
-    (offsetof(ControllerInputLocals, joystickState) == 0) ? 1 : -1];
-typedef char ControllerInputResultAt114[
-    (offsetof(ControllerInputLocals, result) == 0x114) ? 1 : -1];
-typedef char ControllerInputInfoAt120[
-    (offsetof(ControllerInputLocals, joystickInfo) == 0x120) ? 1 : -1];
-typedef char ControllerInputSlotAt154[
-    (offsetof(ControllerInputLocals, inputSlot) == 0x154) ? 1 : -1];
 
 namespace Controller
 {
@@ -269,79 +232,84 @@ u32 __fastcall SetButtonFromControllerInputs(u16 *outButtons,
 u16 __fastcall GetControllerInput(i32 controllerIndex, i32 joystickIndex, u16 buttons)
 {
     i32 acquireAttempts;
-    ControllerInputLocals locals;
+    DIJOYSTATE2 joyState;
+    HRESULT hres;
+    u32 directInputAimPressed;
+    u32 deadZone;
+    JOYINFOEX joyInfo;
+    ControllerInputSlot *bindings;
 
-    locals.inputSlot = g_ControllerInputSlots + controllerIndex;
+    bindings = g_ControllerInputSlots + controllerIndex;
     if (g_Supervisor.flags.controllerAvailable == 0)
     {
-        memset(&locals.joystickInfo, 0, sizeof(locals.joystickInfo));
-        locals.joystickInfo.dwSize = sizeof(locals.joystickInfo);
-        locals.joystickInfo.dwFlags = JOY_RETURNALL;
-        if (joyGetPosEx(joystickIndex != 0, &locals.joystickInfo) !=
+        memset(&joyInfo, 0, sizeof(joyInfo));
+        joyInfo.dwSize = sizeof(joyInfo);
+        joyInfo.dwFlags = JOY_RETURNALL;
+        if (joyGetPosEx(joystickIndex != 0, &joyInfo) !=
             JOYERR_NOERROR)
         {
             return buttons;
         }
 
         SetButtonFromControllerInputs(
-            &buttons, locals.inputSlot->joystickMapping.aimButton,
-            TH_BUTTON_AIM, locals.joystickInfo.dwButtons);
+            &buttons, bindings->joystickMapping.aimButton,
+            TH_BUTTON_AIM, joyInfo.dwButtons);
         SetButtonFromControllerInputs(
-            &buttons, locals.inputSlot->joystickMapping.photoButton,
-            TH_BUTTON_PHOTO, locals.joystickInfo.dwButtons);
+            &buttons, bindings->joystickMapping.photoButton,
+            TH_BUTTON_PHOTO, joyInfo.dwButtons);
         SetButtonFromControllerInputs(
-            &buttons, locals.inputSlot->joystickMapping.menuButton,
-            TH_BUTTON_MENU, locals.joystickInfo.dwButtons);
+            &buttons, bindings->joystickMapping.menuButton,
+            TH_BUTTON_MENU, joyInfo.dwButtons);
 
-        locals.axisDeadzone =
+        deadZone =
             (g_JoystickCaps[joystickIndex].wXmax -
              g_JoystickCaps[joystickIndex].wXmin) /
             2 / 2;
-        buttons |= locals.joystickInfo.dwXpos >
+        buttons |= joyInfo.dwXpos >
                            ((g_JoystickCaps[joystickIndex].wXmin +
                              g_JoystickCaps[joystickIndex].wXmax) /
                                 2 +
-                            locals.axisDeadzone)
+                            deadZone)
                        ? TH_BUTTON_RIGHT
                        : 0;
-        buttons |= locals.joystickInfo.dwXpos <
+        buttons |= joyInfo.dwXpos <
                            ((g_JoystickCaps[joystickIndex].wXmin +
                              g_JoystickCaps[joystickIndex].wXmax) /
                                 2 -
-                            locals.axisDeadzone)
+                            deadZone)
                        ? TH_BUTTON_LEFT
                        : 0;
 
-        locals.axisDeadzone =
+        deadZone =
             (g_JoystickCaps[joystickIndex].wYmax -
              g_JoystickCaps[joystickIndex].wYmin) /
             2 / 2;
-        buttons |= locals.joystickInfo.dwYpos >
+        buttons |= joyInfo.dwYpos >
                            ((g_JoystickCaps[joystickIndex].wYmin +
                              g_JoystickCaps[joystickIndex].wYmax) /
                                 2 +
-                            locals.axisDeadzone)
+                            deadZone)
                        ? TH_BUTTON_DOWN
                        : 0;
-        buttons |= locals.joystickInfo.dwYpos <
+        buttons |= joyInfo.dwYpos <
                            ((g_JoystickCaps[joystickIndex].wYmin +
                              g_JoystickCaps[joystickIndex].wYmax) /
                                 2 -
-                            locals.axisDeadzone)
+                            deadZone)
                        ? TH_BUTTON_UP
                        : 0;
         return buttons;
     }
 
-    locals.result = g_Supervisor.controllerDevices[joystickIndex]->Poll();
-    if (locals.result < 0)
+    hres = g_Supervisor.controllerDevices[joystickIndex]->Poll();
+    if (hres < 0)
     {
         acquireAttempts = 0;
         utils::DebugPrint("error : DIERR_INPUTLOST\r\n");
-        locals.result = g_Supervisor.controllerDevices[joystickIndex]->Acquire();
-        while (locals.result == DIERR_INPUTLOST)
+        hres = g_Supervisor.controllerDevices[joystickIndex]->Acquire();
+        while (hres == DIERR_INPUTLOST)
         {
-            locals.result = g_Supervisor.controllerDevices[joystickIndex]->Acquire();
+            hres = g_Supervisor.controllerDevices[joystickIndex]->Acquire();
             utils::DebugPrint(
                 "error : DIERR_INPUTLOST %d\r\n", acquireAttempts);
             acquireAttempts++;
@@ -353,34 +321,34 @@ u16 __fastcall GetControllerInput(i32 controllerIndex, i32 joystickIndex, u16 bu
         return buttons;
     }
 
-    memset(&locals.joystickState, 0, sizeof(locals.joystickState));
-    locals.result = g_Supervisor.controllerDevices[joystickIndex]->GetDeviceState(
-        sizeof(locals.joystickState), &locals.joystickState);
-    if (locals.result < 0)
+    memset(&joyState, 0, sizeof(joyState));
+    hres = g_Supervisor.controllerDevices[joystickIndex]->GetDeviceState(
+        sizeof(joyState), &joyState);
+    if (hres < 0)
     {
         return buttons;
     }
 
-    locals.directInputAimPressed = SetButtonFromDirectInputJoystate(
-        &buttons, locals.inputSlot->joystickMapping.aimButton,
-        TH_BUTTON_AIM, locals.joystickState.rgbButtons);
+    directInputAimPressed = SetButtonFromDirectInputJoystate(
+        &buttons, bindings->joystickMapping.aimButton,
+        TH_BUTTON_AIM, joyState.rgbButtons);
     SetButtonFromDirectInputJoystate(
-        &buttons, locals.inputSlot->joystickMapping.photoButton,
-        TH_BUTTON_PHOTO, locals.joystickState.rgbButtons);
+        &buttons, bindings->joystickMapping.photoButton,
+        TH_BUTTON_PHOTO, joyState.rgbButtons);
     SetButtonFromDirectInputJoystate(
-        &buttons, locals.inputSlot->joystickMapping.menuButton,
-        TH_BUTTON_MENU, locals.joystickState.rgbButtons);
+        &buttons, bindings->joystickMapping.menuButton,
+        TH_BUTTON_MENU, joyState.rgbButtons);
 
-    buttons |= locals.joystickState.lX > g_Supervisor.config.padXAxis
+    buttons |= joyState.lX > g_Supervisor.config.padXAxis
                    ? TH_BUTTON_RIGHT
                    : 0;
-    buttons |= locals.joystickState.lX < -g_Supervisor.config.padXAxis
+    buttons |= joyState.lX < -g_Supervisor.config.padXAxis
                    ? TH_BUTTON_LEFT
                    : 0;
-    buttons |= locals.joystickState.lY > g_Supervisor.config.padYAxis
+    buttons |= joyState.lY > g_Supervisor.config.padYAxis
                    ? TH_BUTTON_DOWN
                    : 0;
-    buttons |= locals.joystickState.lY < -g_Supervisor.config.padYAxis
+    buttons |= joyState.lY < -g_Supervisor.config.padYAxis
                    ? TH_BUTTON_UP
                    : 0;
     return buttons;
@@ -389,40 +357,44 @@ u16 __fastcall GetControllerInput(i32 controllerIndex, i32 joystickIndex, u16 bu
 u8 *__fastcall GetControllerState(i32 deviceIndex)
 {
     i32 acquireAttempts;
-    ControllerStateLocals locals;
+    DIJOYSTATE2 joyState;
+    HRESULT hres;
+    u32 index;
+    u32 pressed;
+    JOYINFOEX joyInfo;
 
     memset(g_ControllerButtons, 0, 128);
     if (g_Supervisor.flags.controllerAvailable == 0)
     {
-        memset(&locals.joystickInfo, 0, sizeof(locals.joystickInfo));
-        locals.joystickInfo.dwSize = sizeof(locals.joystickInfo);
-        locals.joystickInfo.dwFlags = JOY_RETURNALL;
-        if (joyGetPosEx(0, &locals.joystickInfo) != JOYERR_NOERROR)
+        memset(&joyInfo, 0, sizeof(joyInfo));
+        joyInfo.dwSize = sizeof(joyInfo);
+        joyInfo.dwFlags = JOY_RETURNALL;
+        if (joyGetPosEx(0, &joyInfo) != JOYERR_NOERROR)
         {
             return g_ControllerButtons;
         }
 
-        locals.buttons = locals.joystickInfo.dwButtons;
-        for (locals.buttonIndex = 0; locals.buttonIndex < 32;
-             locals.buttonIndex++, locals.buttons >>= 1)
+        pressed = joyInfo.dwButtons;
+        for (index = 0; index < 32;
+             index++, pressed >>= 1)
         {
-            if ((locals.buttons & 1) != 0)
+            if ((pressed & 1) != 0)
             {
-                g_ControllerButtons[locals.buttonIndex] = 0x80;
+                g_ControllerButtons[index] = 0x80;
             }
         }
         return g_ControllerButtons;
     }
 
-    locals.result = g_Supervisor.controllerDevices[deviceIndex]->Poll();
-    if (locals.result < 0)
+    hres = g_Supervisor.controllerDevices[deviceIndex]->Poll();
+    if (hres < 0)
     {
         acquireAttempts = 0;
         utils::DebugPrint("error : DIERR_INPUTLOST\r\n");
-        locals.result = g_Supervisor.controllerDevices[deviceIndex]->Acquire();
-        while (locals.result == DIERR_INPUTLOST)
+        hres = g_Supervisor.controllerDevices[deviceIndex]->Acquire();
+        while (hres == DIERR_INPUTLOST)
         {
-            locals.result = g_Supervisor.controllerDevices[deviceIndex]->Acquire();
+            hres = g_Supervisor.controllerDevices[deviceIndex]->Acquire();
             acquireAttempts++;
             if (acquireAttempts >= DIRECTINPUT_ACQUIRE_ATTEMPTS)
             {
@@ -436,12 +408,12 @@ u8 *__fastcall GetControllerState(i32 deviceIndex)
     }
 
     g_Supervisor.controllerDevices[deviceIndex]->GetDeviceState(
-        sizeof(locals.joystickState), &locals.joystickState);
-    if (locals.result < 0)
+        sizeof(joyState), &joyState);
+    if (hres < 0)
     {
         return g_ControllerButtons;
     }
-    memcpy(g_ControllerButtons, locals.joystickState.rgbButtons, 128);
+    memcpy(g_ControllerButtons, joyState.rgbButtons, 128);
     return g_ControllerButtons;
 }
 

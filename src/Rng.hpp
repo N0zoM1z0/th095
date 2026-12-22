@@ -19,7 +19,10 @@ class Rng
     f32 GetRandomF32Signed();
 
     void ResetGenerationCount();
-    void SetSeed(u16 newSeed);
+    void SetSeed(u16 newSeed)
+    {
+        this->seed = newSeed;
+    }
     u16 GetSeed();
 
     void SaveSeed()

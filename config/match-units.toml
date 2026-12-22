@@ -17540,8 +17540,8 @@ size = 0x108
 relocations = []
 
 [units.replay-input-update]
-source = "src/ReplayInputUpdate.cpp"
-object = "build/matching/ReplayInputUpdate.obj"
+source = "src/ReplayManager.cpp"
+object = "build/matching/ReplayManager.obj"
 profile = ["/MT", "/EHsc", "/Gs", "/DNDEBUG", "/Zi", "/Gy", "/GF", "/Oi", "/Gr", "/Od", "/Ob1", "/I", "src"]
 functions = ["th095::ControllerInputSlot::UpdateReplayHistory"]
 symbol = "?UpdateReplayHistory@ControllerInputSlot@th095@@QAEXXZ"
