@@ -271,10 +271,9 @@ loopExit:
     return updatedCount;
 }
 
-// TH08 proves that the snapshot head and cursor are separate locals. Stock
-// VC7.1 places the real cursor in the target's shallow third pointer bucket
-// when backed by jLocal00; keeping it separate also makes EH unwind destroy the
-// ChainElem head directly instead of synthesizing an aggregate destructor.
+// TH08 shows that the snapshot head and cursor are separate locals; keeping
+// them separate also makes EH unwind destroy the ChainElem head directly instead
+// of synthesizing an aggregate destructor.
 void Chain::ReleaseSingleChain(ChainElem *root)
 {
     ChainElem releaseSnapshotHead;

@@ -369,10 +369,10 @@ static __forceinline void PhotoStageAccumulateCapturedScore(PhotoStage *state)
     if (state->slots[state->capture.slot].scoreBreakdown.flagBits.enemyPhotographed != 0)
     {
         PhotoGameTask *globalState;
-        i32 bgmFormatIndexLocal05 =
+        i32 capturedScore =
             state->slots[state->capture.slot].score;
         globalState = g_ActivePhotoGameTask;
-        globalState->score += bgmFormatIndexLocal05;
+        globalState->score += capturedScore;
     }
 }
 
