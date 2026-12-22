@@ -25583,3 +25583,20 @@ reported them.
 `report-semantic-debt.py` now lists the first two kinds and borrowed
 identifiers. The [frame rules](BUILD_MATCHING.md#stack-frames-under-vc71-name-buckets-and-inline-reservations)
 record what was learned about the compiler.
+
+## SEM-744 — Declare the remaining locals directly
+
+SEM-743 left locals structs in most large functions. They are now ordinary
+locals, declared where stock VC7.1 needs them by name and order. The structs
+that remain describe data: vectors and rectangles, the MIDI short message,
+an ECL operand layout and one bit-pattern union in the bullet bounce path.
+
+Three padding members that SEM-743 missed are gone. `UpdateReplayHistory` and
+`Rng::SetSeed` are header inlines, which accounts for the homes the replay
+padding stood in for, and `ReplayInputUpdate.cpp` is folded into its caller.
+The third was alignment beside `DIJOYSTATE2`.
+
+The fan overlay patch under `expansions/gogai/` applies to the current source
+again, so its tests pass. The fan director sources still use type names retired
+before this pass, so `scripts/build-gogai.py` does not compile them yet. The [frame rules](BUILD_MATCHING.md#stack-frames-under-vc71-name-buckets-and-inline-reservations)
+record the array, `u8` and path-buffer behaviour learned here.

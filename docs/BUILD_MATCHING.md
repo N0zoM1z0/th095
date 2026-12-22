@@ -537,9 +537,7 @@ source placement must still achieve zero-byte replay.
 
 Two compiler rules explain every local-variable layout and every unreferenced
 frame hole recovered so far. Use them before trying any other source shape.
-Where no natural set of names can produce a retail frame (for example
-`CStreamingSound::HandleWaveStreamNotification`), a named locals aggregate
-stands in for `var_order`; address its members directly.
+No function groups its locals into a struct to fix their order.
 
 **Locals are placed by name.** VC7.1 build 3077 has no `#pragma var_order`.
 Within one scope it hashes each identifier into one of sixteen buckets; a
@@ -550,6 +548,15 @@ the enclosing scope's locals in source order. A wrong order therefore means a
 different original name or a different scope. Rename the local or declare it
 where it is used; do not group locals in a struct or hide the name behind a
 macro. `#pragma var_order` lines are kept only as TH08 cross-references.
+
+Arrays follow the same bucket order as scalars. `u8` locals take one byte each
+and pack with their neighbours in that order. Retail path buffers are
+`char[0x100]`; `MAX_PATH` (260) moves the frame.
+
+To replace a locals struct, list the retail homes from deepest to shallowest
+(members of a struct run in that order) and choose names whose buckets never
+increase along the list. Declare equal-bucket names in the same order. Read the
+retail offsets first: a struct can sit where its members' own names would not.
 
 **Inline functions reserve frame space.** An expanded inline function gets its
 receiver, arguments and locals after the caller's named locals, in order of
@@ -581,6 +588,8 @@ The holes earlier notes called "allocation phases", with sizes such as `0x2C`,
 | 8 in `UpdatePhotoCamera`, 4 in `CountPhotoTargets` | `PhotoDistance2D` |
 | two `0x10` holes in `UpdateSceneSelect` | `AnmVm::SetColor1Interpolation` |
 | 4 in `WinMain` | `AnmManager::ReleaseSurfaces` |
+| 8 in the replay frame step | `ControllerInputSlot::UpdateReplayHistory` |
+| the seed copy in replay initialization | `Rng::SetSeed` |
 | 8 and 12 in `PhotoEffectManager::Spawn` | laser constructors and `IncrementEffectCount` |
 
 Sections below that attach a storage-only local to an operation record how the

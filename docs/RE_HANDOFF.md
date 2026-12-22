@@ -10,8 +10,7 @@ Use `scripts/report-reconstruction-status.py --summary` for live coverage.
 The [readability pass](SEMANTIC_HISTORY.md#sem-743--replace-stack-layout-scaffolding-with-ordinary-source)
 is on branch `readability/natural-source`. When a change moves a stack frame,
 follow the [VC7.1 frame rules](BUILD_MATCHING.md#stack-frames-under-vc71-name-buckets-and-inline-reservations)
-instead of adding storage or aliases. Open item: the remaining locals
-aggregates, which stand in for `var_order`.
+instead of adding storage, locals structs or aliases.
 
 ## Start here
 
@@ -34,11 +33,6 @@ aggregates, which stand in for `var_order`.
   the [native preview](../platform/linux-i386/README.md) is `build/native-i386/th095`.
 
 ## Retained compiler and runtime boundaries
-
-The replay initializer's nearest scratch-free frame
-matched 580 of 582 bytes but moved the live seed from `EBP-0x0E` to
-`EBP-0x10` (`.analysis/replay-init-frame/`). Keep the current layout unless
-a natural form preserves the actual stack homes.
 
 The [preload lock and replay scan-worker transport](SOURCE_MAP.md#build-selectors)
 are the two remaining profile seams. The normal postload lock prevents a
