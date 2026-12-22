@@ -16,11 +16,38 @@ ChainCallbackResult __fastcall FrontEndController::OnUpdate(void *argument)
 #include "Main.hpp"
 #include "ReplayManager.hpp"
 #include "ScoreData.hpp"
+#include "ZunColor.hpp"
 #include "ZunMath.hpp"
 
 #include <stdio.h>
 #include <string.h>
 #include <time.h>
+
+// Scene-select summary and replay-browser text layout, in screen coordinates.
+#define SUMMARY_TOTAL_SCORE_X 516.0f
+#define SUMMARY_TOTAL_SCORE_Y 34.0f
+#define SUMMARY_SUCCESS_COUNT_X 468.0f
+#define SUMMARY_SUCCESS_COUNT_Y 48.0f
+#define SUMMARY_SCENE_RECORD_X 242.0f
+#define SUMMARY_HIGH_SCORE_Y 332.0f
+#define SUMMARY_SLOW_RATE_Y 346.0f
+#define SUMMARY_SHOT_SLOW_RATE_X 382.0f
+#define SUMMARY_SHOT_SLOW_RATE_Y 285.0f
+#define SUMMARY_LOCK_MARK_X 435.0f
+#define SUMMARY_LOCK_MARK_Y 124.0f
+#define SUMMARY_SMALL_TEXT_SCALE 0.75f
+#define REPLAY_LIST_X 104.0f
+#define REPLAY_LIST_Y 88.0f
+#define REPLAY_LIST_LINE_HEIGHT 18.0f
+
+enum
+{
+    SUMMARY_SLOW_RATE_COLOR = 0xff80d0d0,
+    SUMMARY_SHOT_NOTE_COLOR = 0xffc0e0e0,
+    REPLAY_LIST_UNSELECTED_COLOR = 0xff404040,
+    // User replay files are named th95_udXXXX.rpy; the list shows XXXX.
+    REPLAY_USER_ID_OFFSET = 7,
+};
 
 namespace th095
 {
@@ -50,61 +77,61 @@ static __forceinline void FrontEndDrawSceneSummary(
             totalScore += g_ResultSaveData->scoreEntries[sceneIndex].score;
         }
 
-        totalPosition.x = 516.0f;
-        totalPosition.y = 34.0f;
+        totalPosition.x = SUMMARY_TOTAL_SCORE_X;
+        totalPosition.y = SUMMARY_TOTAL_SCORE_Y;
         totalPosition.z = 0.0f;
         g_AsciiManager.AddFormatText(
             &totalPosition, "%.8d\n", totalScore);
 
-        photoCountPosition.x = 468.0f;
-        photoCountPosition.y = 48.0f;
+        photoCountPosition.x = SUMMARY_SUCCESS_COUNT_X;
+        photoCountPosition.y = SUMMARY_SUCCESS_COUNT_Y;
         photoCountPosition.z = 0.0f;
         g_AsciiManager.AddFormatText(
             &photoCountPosition, "%2d Scene Success\n",
             g_ResultSaveData->CountCapturedScenes());
 
-        highScoreTextPosition.x = 242.0f;
-        highScoreTextPosition.y = 332.0f;
+        highScoreTextPosition.x = SUMMARY_SCENE_RECORD_X;
+        highScoreTextPosition.y = SUMMARY_HIGH_SCORE_Y;
         highScoreTextPosition.z = 0.0f;
         g_AsciiManager.AddFormatText(
             &highScoreTextPosition, "High Score %.6d", g_ResultSaveData->scoreEntries[view->selectedScoreEntryIndex].score);
 
-        g_AsciiManager.color.color = 0xff80d0d0;
-        slowTextPosition.x = 242.0f;
-        slowTextPosition.y = 346.0f;
+        g_AsciiManager.color.color = SUMMARY_SLOW_RATE_COLOR;
+        slowTextPosition.x = SUMMARY_SCENE_RECORD_X;
+        slowTextPosition.y = SUMMARY_SLOW_RATE_Y;
         slowTextPosition.z = 0.0f;
         g_AsciiManager.AddFormatText(
             &slowTextPosition, "Slow Rate  %2.0f%%", g_ResultSaveData->scoreEntries[view->selectedScoreEntryIndex].highScoreSlowRate);
-        g_AsciiManager.color.color = 0xffffffff;
+        g_AsciiManager.color.color = COLOR_WHITE;
 
         if (view->flagBits.showRates)
         {
-            g_AsciiManager.color.color = 0xffc0e0e0;
-            g_AsciiManager.scaleX = 0.75f;
-            g_AsciiManager.scaleY = 0.75f;
-            photoSlowPosition.x = 382.0f;
-            photoSlowPosition.y = 285.0f;
+            g_AsciiManager.color.color = SUMMARY_SHOT_NOTE_COLOR;
+            g_AsciiManager.scaleX = SUMMARY_SMALL_TEXT_SCALE;
+            g_AsciiManager.scaleY = SUMMARY_SMALL_TEXT_SCALE;
+            photoSlowPosition.x = SUMMARY_SHOT_SLOW_RATE_X;
+            photoSlowPosition.y = SUMMARY_SHOT_SLOW_RATE_Y;
             photoSlowPosition.z = 0.0f;
             g_AsciiManager.AddFormatText(
                 &photoSlowPosition, "%2.0f%%", g_ResultSaveData->scoreEntries[view->selectedScoreEntryIndex].bestShotSlowRate);
             g_AsciiManager.scaleX = 1.0f;
             g_AsciiManager.scaleY = 1.0f;
-            g_AsciiManager.color.color = 0xffffffff;
+            g_AsciiManager.color.color = COLOR_WHITE;
         }
 
         if (g_ResultSaveData->scoreEntries[view->selectedScoreEntryIndex].flagBits.bestShotLocked)
         {
-            g_AsciiManager.color.color = 0xffc0e0e0;
-            g_AsciiManager.scaleX = 0.75f;
-            g_AsciiManager.scaleY = 0.75f;
-            markerPosition.x = 435.0f;
-            markerPosition.y = 124.0f;
+            g_AsciiManager.color.color = SUMMARY_SHOT_NOTE_COLOR;
+            g_AsciiManager.scaleX = SUMMARY_SMALL_TEXT_SCALE;
+            g_AsciiManager.scaleY = SUMMARY_SMALL_TEXT_SCALE;
+            markerPosition.x = SUMMARY_LOCK_MARK_X;
+            markerPosition.y = SUMMARY_LOCK_MARK_Y;
             markerPosition.z = 0.0f;
             g_AsciiManager.AddFormatText(
                 &markerPosition, "L", g_ResultSaveData->scoreEntries[view->selectedScoreEntryIndex].bestShotSlowRate);
             g_AsciiManager.scaleX = 1.0f;
             g_AsciiManager.scaleY = 1.0f;
-            g_AsciiManager.color.color = 0xffffffff;
+            g_AsciiManager.color.color = COLOR_WHITE;
         }
 
 }
@@ -123,7 +150,7 @@ ChainCallbackResult FrontEndController::Draw()
         char userId[5];
         char sceneLabel[8];
         char levelText[8];
-        Float3 linePosition(104.0f, 88.0f, 0.0f);
+        Float3 linePosition(REPLAY_LIST_X, REPLAY_LIST_Y, 0.0f);
 
         g_Supervisor.EnterCriticalSectionWrapper(SUPERVISOR_LOCK_FRONT_END_DATA);
         g_Supervisor.criticalSectionLockCounts[SUPERVISOR_LOCK_FRONT_END_DATA]++;
@@ -133,11 +160,11 @@ ChainCallbackResult FrontEndController::Draw()
         {
             if (FrontEndDrawSnapshot(this->secondaryCursor.current) == replayIndex % REPLAY_BROWSER_ROWS_PER_PAGE)
             {
-                g_AsciiManager.color.color = 0xffffffff;
+                g_AsciiManager.color.color = COLOR_WHITE;
             }
             else
             {
-                g_AsciiManager.color.color = 0xff404040;
+                g_AsciiManager.color.color = REPLAY_LIST_UNSELECTED_COLOR;
             }
 
             if (FrontEndDrawSnapshot(this->groupCursor.current) == REPLAY_BROWSER_NUMBERED_PAGE)
@@ -195,7 +222,7 @@ ChainCallbackResult FrontEndController::Draw()
                     sprintf(levelText, "%2d", this->replays[replayIndex]->activeInputData->sceneGroup + 1);
                 }
                 sprintf(sceneLabel, "%d", this->replays[replayIndex]->activeInputData->sceneIndex + 1);
-                memcpy(userId, this->replays[replayIndex]->path + 7, sizeof(userId) - 1);
+                memcpy(userId, this->replays[replayIndex]->path + REPLAY_USER_ID_OFFSET, sizeof(userId) - 1);
                 userId[sizeof(userId) - 1] = '\0';
                 g_AsciiManager.AddFormatText(
                     &linePosition,
@@ -205,11 +232,11 @@ ChainCallbackResult FrontEndController::Draw()
                     timestamp->tm_mday, timestamp->tm_hour,
                     timestamp->tm_min, this->replays[replayIndex]->activeInputData->score, this->replays[replayIndex]->activeInputData->slowRate);
             }
-            linePosition.y += 18.0f;
+            linePosition.y += REPLAY_LIST_LINE_HEIGHT;
         }
         g_Supervisor.LeaveCriticalSectionWrapper(SUPERVISOR_LOCK_FRONT_END_DATA);
         g_Supervisor.criticalSectionLockCounts[SUPERVISOR_LOCK_FRONT_END_DATA]--;
-        g_AsciiManager.color.color = 0xffffffff;
+        g_AsciiManager.color.color = COLOR_WHITE;
     }
         break;
     }

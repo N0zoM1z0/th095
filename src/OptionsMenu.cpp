@@ -16,6 +16,17 @@ namespace th095
 
 static const i16 OPTIONS_JOYSTICK_BUTTON_COUNT = 32;
 
+enum
+{
+    // Frames the menu animates in before it accepts input.
+    OPTIONS_MENU_OPEN_FRAMES = 30,
+    OPTIONS_VOLUME_MAX = 100,
+    OPTIONS_VOLUME_STEP = 5,
+    // While the SFX volume is selected, a sample plays at this interval.
+    OPTIONS_SFX_PREVIEW_FRAMES = 40,
+    DINPUT_BUTTON_PRESSED_BIT = 0x80,
+};
+
 // Target 0x004A5894 starts at the sentinel immediately beyond the 0..31
 // joystick-button range; Update replaces it after each poll.
 i16 g_OptionsLastJoystickButton = OPTIONS_JOYSTICK_BUTTON_COUNT;
@@ -270,11 +281,11 @@ ChainCallbackResult FrontEndController::UpdateOptionsMenu()
         this->flagBits.showRates = 0;
 
     case OPTIONS_MENU_STATE_ACTIVE:
-    if (this->stateTimer < 30)
+    if (this->stateTimer < OPTIONS_MENU_OPEN_FRAMES)
     {
         return CHAIN_CALLBACK_RESULT_CONTINUE;
     }
-    if (this->stateTimer == 30)
+    if (this->stateTimer == OPTIONS_MENU_OPEN_FRAMES)
     {
         this->UpdateOptionsSelectionSprites();
     }
@@ -309,7 +320,7 @@ ChainCallbackResult FrontEndController::UpdateOptionsMenu()
             case OPTIONS_MENU_ITEM_BGM_VOLUME:
                 if (g_Supervisor.config.musicVolume > 0)
                 {
-                    g_Supervisor.config.musicVolume -= 5;
+                    g_Supervisor.config.musicVolume -= OPTIONS_VOLUME_STEP;
                     if (g_Supervisor.config.musicVolume < 0)
                     {
                         g_Supervisor.config.musicVolume = 0;
@@ -322,7 +333,7 @@ ChainCallbackResult FrontEndController::UpdateOptionsMenu()
             case OPTIONS_MENU_ITEM_SFX_VOLUME:
                 if (g_Supervisor.config.sfxVolume > 0)
                 {
-                    g_Supervisor.config.sfxVolume -= 5;
+                    g_Supervisor.config.sfxVolume -= OPTIONS_VOLUME_STEP;
                     if (g_Supervisor.config.sfxVolume < 0)
                     {
                         g_Supervisor.config.sfxVolume = 0;
@@ -345,12 +356,12 @@ ChainCallbackResult FrontEndController::UpdateOptionsMenu()
                 break;
 
             case OPTIONS_MENU_ITEM_BGM_VOLUME:
-                if (g_Supervisor.config.musicVolume < 100)
+                if (g_Supervisor.config.musicVolume < OPTIONS_VOLUME_MAX)
                 {
-                    g_Supervisor.config.musicVolume += 5;
-                    if (g_Supervisor.config.musicVolume > 100)
+                    g_Supervisor.config.musicVolume += OPTIONS_VOLUME_STEP;
+                    if (g_Supervisor.config.musicVolume > OPTIONS_VOLUME_MAX)
                     {
-                        g_Supervisor.config.musicVolume = 100;
+                        g_Supervisor.config.musicVolume = OPTIONS_VOLUME_MAX;
                     }
                 }
                 raisedBgm = g_Supervisor.config.musicVolume;
@@ -358,12 +369,12 @@ ChainCallbackResult FrontEndController::UpdateOptionsMenu()
                 break;
 
             case OPTIONS_MENU_ITEM_SFX_VOLUME:
-                if (g_Supervisor.config.sfxVolume < 100)
+                if (g_Supervisor.config.sfxVolume < OPTIONS_VOLUME_MAX)
                 {
-                    g_Supervisor.config.sfxVolume += 5;
-                    if (g_Supervisor.config.sfxVolume > 100)
+                    g_Supervisor.config.sfxVolume += OPTIONS_VOLUME_STEP;
+                    if (g_Supervisor.config.sfxVolume > OPTIONS_VOLUME_MAX)
                     {
-                        g_Supervisor.config.sfxVolume = 100;
+                        g_Supervisor.config.sfxVolume = OPTIONS_VOLUME_MAX;
                     }
                 }
                 louderSfx = g_Supervisor.config.sfxVolume;
@@ -374,7 +385,7 @@ ChainCallbackResult FrontEndController::UpdateOptionsMenu()
 
         g_SoundPlayer.bgmVolume = g_Supervisor.config.musicVolume;
         g_SoundPlayer.sfxVolume = g_Supervisor.config.sfxVolume;
-        if (this->groupCursor.GetCurrent() == OPTIONS_MENU_ITEM_SFX_VOLUME && this->animationTimer.current % 40 == 0)
+        if (this->groupCursor.GetCurrent() == OPTIONS_MENU_ITEM_SFX_VOLUME && this->animationTimer.current % OPTIONS_SFX_PREVIEW_FRAMES == 0)
         {
             g_SoundPlayer.PlaySoundByIdx(SOUND_TAKE_PHOTO, 0);
         }
@@ -384,7 +395,7 @@ ChainCallbackResult FrontEndController::UpdateOptionsMenu()
              joystickButton < OPTIONS_JOYSTICK_BUTTON_COUNT;
              joystickButton++)
         {
-            if ((buttonStates[joystickButton] & 0x80) != 0)
+            if ((buttonStates[joystickButton] & DINPUT_BUTTON_PRESSED_BIT) != 0)
             {
                 break;
             }

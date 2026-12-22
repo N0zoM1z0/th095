@@ -16,6 +16,23 @@
 namespace th095
 {
 
+enum
+{
+    // The scene timer counts frames; the HUD shows seconds with two decimals.
+    PHOTO_FRONT_FRAMES_PER_SECOND = 60,
+    PHOTO_FRONT_TIMER_DISPLAY_LIMIT = 999,
+    PHOTO_FRONT_FRACTION_DISPLAY_LIMIT = 99,
+    PHOTO_FRONT_LAST_WARNING_SECONDS = 5,
+    PHOTO_FRONT_FIRST_WARNING_SECONDS = 10,
+    // The HUD timer fades out while the player is near the top of the field.
+    PHOTO_FRONT_TIMER_ALPHA_OPAQUE = 0xff,
+    PHOTO_FRONT_TIMER_ALPHA_FADED = 0x40,
+    PHOTO_FRONT_FADE_BAND_SHIFT = 6,
+};
+
+#define PHOTO_FRONT_FADED_Y 64.0f
+#define PHOTO_FRONT_OPAQUE_Y 128.0f
+
 enum PhotoFrontTimerInterrupt
 {
     PHOTO_FRONT_TIMER_TEN_SECOND_INTERRUPT = 7,
@@ -179,10 +196,11 @@ ChainCallbackResult PhotoFrontManager::Update()
     if (g_ActivePhotoGameTask->completion.hudEnabled != 0)
     {
         clock =
-            static_cast<i32>(g_ActivePhotoGameTask->completion.timer) / 60;
-        if (clock >= 1000)
+            static_cast<i32>(g_ActivePhotoGameTask->completion.timer) /
+            PHOTO_FRONT_FRAMES_PER_SECOND;
+        if (clock >= PHOTO_FRONT_TIMER_DISPLAY_LIMIT + 1)
         {
-            clock = 999;
+            clock = PHOTO_FRONT_TIMER_DISPLAY_LIMIT;
         }
 
         this->frontAnm->SetSprite(
@@ -195,16 +213,16 @@ ChainCallbackResult PhotoFrontManager::Update()
             &this->timerVms[PHOTO_FRONT_TIMER_ONES],
             clock % 10 + PHOTO_FRONT_SPRITE_TIMER_ZERO);
 
-        if (clock >= 1000)
+        if (clock >= PHOTO_FRONT_TIMER_DISPLAY_LIMIT + 1)
         {
-            clock = 99;
+            clock = PHOTO_FRONT_FRACTION_DISPLAY_LIMIT;
         }
         else
         {
             clock = static_cast<i32>(
                 (static_cast<f32>(g_ActivePhotoGameTask->completion.timer) -
-                 clock * 60.0f) *
-                100.0f / 60.0f);
+                 clock * (f32)PHOTO_FRONT_FRAMES_PER_SECOND) *
+                100.0f / (f32)PHOTO_FRONT_FRAMES_PER_SECOND);
         }
 
         this->frontAnm->SetSprite(
@@ -219,17 +237,20 @@ ChainCallbackResult PhotoFrontManager::Update()
             AnmManager::ExecuteScript(&this->timerVms[vmIndex]);
         }
 
-        alpha = 0xff;
-        if (g_PhotoPlayer->playerPosition.y < 64.0f)
+        alpha = PHOTO_FRONT_TIMER_ALPHA_OPAQUE;
+        if (g_PhotoPlayer->playerPosition.y < PHOTO_FRONT_FADED_Y)
         {
-            alpha = 0x40;
+            alpha = PHOTO_FRONT_TIMER_ALPHA_FADED;
         }
-        else if (g_PhotoPlayer->playerPosition.y < 128.0f)
+        else if (g_PhotoPlayer->playerPosition.y < PHOTO_FRONT_OPAQUE_Y)
         {
             alpha =
-                (static_cast<u32>(g_PhotoPlayer->playerPosition.y - 64.0f) *
-                 0xbf >> 6) +
-                0x40;
+                (static_cast<u32>(
+                     g_PhotoPlayer->playerPosition.y - PHOTO_FRONT_FADED_Y) *
+                     (PHOTO_FRONT_TIMER_ALPHA_OPAQUE -
+                      PHOTO_FRONT_TIMER_ALPHA_FADED) >>
+                 PHOTO_FRONT_FADE_BAND_SHIFT) +
+                PHOTO_FRONT_TIMER_ALPHA_FADED;
         }
 
         if (this->timerVms[PHOTO_FRONT_TIMER_HUNDREDS].interpEndTimers[ANM_INTERP_ALPHA1] == 0)
@@ -246,10 +267,11 @@ ChainCallbackResult PhotoFrontManager::Update()
         {
             nextSecond =
                 (static_cast<i32>(g_ActivePhotoGameTask->completion.timer) + 1) /
-                60;
-            if (static_cast<i32>(g_ActivePhotoGameTask->completion.timer) / 60 <
-                    10 &&
-                nextSecond >= 10)
+                PHOTO_FRONT_FRAMES_PER_SECOND;
+            if (static_cast<i32>(g_ActivePhotoGameTask->completion.timer) /
+                        PHOTO_FRONT_FRAMES_PER_SECOND <
+                    PHOTO_FRONT_FIRST_WARNING_SECONDS &&
+                nextSecond >= PHOTO_FRONT_FIRST_WARNING_SECONDS)
             {
                 this->timerVms[PHOTO_FRONT_TIMER_HUNDREDS].pendingInterrupt =
                     PHOTO_FRONT_TIMER_TEN_SECOND_INTERRUPT;
@@ -265,9 +287,10 @@ ChainCallbackResult PhotoFrontManager::Update()
                     PHOTO_FRONT_TIMER_TEN_SECOND_INTERRUPT;
             }
             else if (
-                static_cast<i32>(g_ActivePhotoGameTask->completion.timer) / 60 <
-                    5 &&
-                nextSecond >= 5)
+                static_cast<i32>(g_ActivePhotoGameTask->completion.timer) /
+                        PHOTO_FRONT_FRAMES_PER_SECOND <
+                    PHOTO_FRONT_LAST_WARNING_SECONDS &&
+                nextSecond >= PHOTO_FRONT_LAST_WARNING_SECONDS)
             {
                 this->timerVms[PHOTO_FRONT_TIMER_HUNDREDS].pendingInterrupt =
                     PHOTO_FRONT_TIMER_FIVE_SECOND_INTERRUPT;
