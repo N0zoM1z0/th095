@@ -10,6 +10,8 @@
 namespace th095
 {
 
+enum { PHOTO_STAGE_DISPLAY_VM_COUNT = 80 };
+
 // Numbered captures use 0–9. The last slot shows an unnumbered or
 // cancelled capture without creating a numbered entry VM.
 enum PhotoStageCaptureSlot
@@ -85,7 +87,7 @@ struct PhotoStage
     PhotoStageCapture capture;
     PhotoStageSlot slots[PHOTO_STAGE_CAPTURE_SLOT_COUNT];
     AnmVmIdStorage capturedPhotoVms[PHOTO_STAGE_CAPTURE_SLOT_COUNT];
-    AnmVm displayVms[80];
+    AnmVm displayVms[PHOTO_STAGE_DISPLAY_VM_COUNT];
     Float3 displayBoundary;
     f32 scoreMultiplier;
     AnmLoaded *anm;

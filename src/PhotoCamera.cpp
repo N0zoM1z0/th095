@@ -398,6 +398,9 @@ void PhotoCameraState::CancelCapture()
     PhotoSoundPlayer()->StopSoundByIdx(SOUND_CAMERA_FOCUS);
 }
 
+// Bullet types past this one have no color variants to count.
+enum { PHOTO_LAST_COLORED_BULLET_TYPE = 11 };
+
 i32 PhotoCameraState::CalculatePhotoScore(
     PhotoBullet *bulletTargets, PhotoScoreBreakdown *scoreData,
     i32 runtimeTargets, i32 stageTargets)
@@ -413,7 +416,7 @@ i32 PhotoCameraState::CalculatePhotoScore(
         i32 preservedNearbyTargets;
         PhotoBullet *firstBullet;
         i32 bulletScore;
-        i32 colorCounts[7];
+        i32 colorCounts[PHOTO_COLOR_GROUP_COUNT];
         i32 colorPresenceCount;
         i32 totalScore;
     } locals;
@@ -430,29 +433,29 @@ i32 PhotoCameraState::CalculatePhotoScore(
         if (bulletTargets->vm.loadedSprite == NULL ||
             bulletTargets->vm.loadedSprite->widthPx <= 8.0f)
         {
-            locals.bulletScore = 10;
+            locals.bulletScore = PHOTO_BULLET_SCORE_UP_TO_8PX;
         }
         else if (bulletTargets->vm.loadedSprite->widthPx <= 16.0f)
         {
-            locals.bulletScore = 20;
+            locals.bulletScore = PHOTO_BULLET_SCORE_UP_TO_16PX;
         }
         else if (bulletTargets->vm.loadedSprite->widthPx <= 32.0f)
         {
-            locals.bulletScore = 40;
+            locals.bulletScore = PHOTO_BULLET_SCORE_UP_TO_32PX;
         }
         else if (bulletTargets->vm.loadedSprite->widthPx <= 64.0f)
         {
-            locals.bulletScore = 150;
+            locals.bulletScore = PHOTO_BULLET_SCORE_UP_TO_64PX;
         }
 
-        if (bulletTargets->speed >= 6.0f)
+        if (bulletTargets->speed >= PHOTO_FASTEST_BULLET_SPEED)
         {
             locals.bulletScore *= 4;
         }
-        else if (bulletTargets->speed >= 2.0f)
+        else if (bulletTargets->speed >= PHOTO_FAST_BULLET_SPEED)
         {
             locals.bulletScore += (i32)(
-                (f32)locals.bulletScore * (bulletTargets->speed - 2.0f) *
+                (f32)locals.bulletScore * (bulletTargets->speed - PHOTO_FAST_BULLET_SPEED) *
                 4.0f / 4.0f);
         }
         locals.bulletScore -= locals.bulletScore % 10;
@@ -460,8 +463,8 @@ i32 PhotoCameraState::CalculatePhotoScore(
         bulletTargets = bulletTargets->nextCaptured;
     }
 
-    locals.totalScore += runtimeTargets * 170;
-    locals.totalScore += stageTargets * 10;
+    locals.totalScore += runtimeTargets * PHOTO_LASER_SEGMENT_SCORE;
+    locals.totalScore += stageTargets * PHOTO_STAGE_TARGET_SCORE;
     scoreData->baseScore = locals.totalScore;
 
     this->scoringTargetPhotographed =
@@ -523,7 +526,7 @@ i32 PhotoCameraState::CalculatePhotoScore(
         if (scoreData->capturedBulletCount == 0)
         {
             scoreData->flagBits.noBullets = 1;
-            locals.totalScore += 100;
+            locals.totalScore += PHOTO_BONUS_NO_BULLETS;
         }
     }
     else if ((scoreData->flagBits.selfPhotographed != 0))
@@ -531,7 +534,7 @@ i32 PhotoCameraState::CalculatePhotoScore(
         if (scoreData->capturedBulletCount == 0)
         {
             scoreData->flagBits.noBullets = 1;
-            locals.totalScore += 100;
+            locals.totalScore += PHOTO_BONUS_NO_BULLETS;
         }
     }
     else if (scoreData->capturedBulletCount == 0)
@@ -540,105 +543,107 @@ i32 PhotoCameraState::CalculatePhotoScore(
     }
 score_flag_done:
 
-    if (scoreData->nearbyTargetCount > 2)
+    if (scoreData->nearbyTargetCount > PHOTO_NEARBY_UNREWARDED_BULLETS)
     {
         scoreData->nearbyTargetBonus =
-            scoreData->nearbyTargetCount >= 20 ? 2000 : scoreData->nearbyTargetCount * 100;
+            scoreData->nearbyTargetCount >= PHOTO_NEARBY_BONUS_MAX_BULLETS
+                ? PHOTO_NEARBY_BONUS_MAX_BULLETS * PHOTO_NEARBY_BONUS_PER_BULLET
+                : scoreData->nearbyTargetCount * PHOTO_NEARBY_BONUS_PER_BULLET;
         scoreData->flagBits.nearbyBonus = 1;
     }
 
     bulletTargets = locals.firstBullet;
-    locals.colorCounts[0] = 0;
-    locals.colorCounts[1] = 0;
-    locals.colorCounts[2] = 0;
-    locals.colorCounts[3] = 0;
-    locals.colorCounts[4] = 0;
-    locals.colorCounts[5] = 0;
-    locals.colorCounts[6] = 0;
+    locals.colorCounts[PHOTO_COLOR_GROUP_RED] = 0;
+    locals.colorCounts[PHOTO_COLOR_GROUP_PURPLE] = 0;
+    locals.colorCounts[PHOTO_COLOR_GROUP_BLUE] = 0;
+    locals.colorCounts[PHOTO_COLOR_GROUP_CYAN] = 0;
+    locals.colorCounts[PHOTO_COLOR_GROUP_GREEN] = 0;
+    locals.colorCounts[PHOTO_COLOR_GROUP_YELLOW] = 0;
+    locals.colorCounts[PHOTO_COLOR_GROUP_ORANGE] = 0;
     while (bulletTargets != NULL)
     {
-        if (bulletTargets->bulletType <= 11)
+        if (bulletTargets->bulletType <= PHOTO_LAST_COLORED_BULLET_TYPE)
         {
             if (bulletTargets->color == 1 || bulletTargets->color == 2)
-                locals.colorCounts[0]++;
+                locals.colorCounts[PHOTO_COLOR_GROUP_RED]++;
             else if (bulletTargets->color == 3 || bulletTargets->color == 4)
-                locals.colorCounts[1]++;
+                locals.colorCounts[PHOTO_COLOR_GROUP_PURPLE]++;
             else if (bulletTargets->color == 5 || bulletTargets->color == 6)
-                locals.colorCounts[2]++;
+                locals.colorCounts[PHOTO_COLOR_GROUP_BLUE]++;
             else if (bulletTargets->color == 7 || bulletTargets->color == 8)
-                locals.colorCounts[3]++;
+                locals.colorCounts[PHOTO_COLOR_GROUP_CYAN]++;
             else if (bulletTargets->color == 9 ||
                      bulletTargets->color == 10 ||
                      bulletTargets->color == 11)
-                locals.colorCounts[4]++;
+                locals.colorCounts[PHOTO_COLOR_GROUP_GREEN]++;
             else if (bulletTargets->color == 12 || bulletTargets->color == 13)
-                locals.colorCounts[5]++;
+                locals.colorCounts[PHOTO_COLOR_GROUP_YELLOW]++;
             else if (bulletTargets->color == 14)
-                locals.colorCounts[6]++;
+                locals.colorCounts[PHOTO_COLOR_GROUP_ORANGE]++;
         }
         bulletTargets = bulletTargets->nextCaptured;
     }
 
-    if (locals.colorCounts[0] >= 100)
+    if (locals.colorCounts[PHOTO_COLOR_GROUP_RED] >= PHOTO_COLOR_SHOT_BULLETS)
     {
         scoreData->flagBits.red = 1;
-        locals.totalScore += 300;
+        locals.totalScore += PHOTO_BONUS_COLOR_SHOT;
     }
-    if (locals.colorCounts[1] >= 100)
+    if (locals.colorCounts[PHOTO_COLOR_GROUP_PURPLE] >= PHOTO_COLOR_SHOT_BULLETS)
     {
         scoreData->flagBits.purple = 1;
-        locals.totalScore += 300;
+        locals.totalScore += PHOTO_BONUS_COLOR_SHOT;
     }
-    if (locals.colorCounts[2] >= 100)
+    if (locals.colorCounts[PHOTO_COLOR_GROUP_BLUE] >= PHOTO_COLOR_SHOT_BULLETS)
     {
         scoreData->flagBits.blue = 1;
-        locals.totalScore += 300;
+        locals.totalScore += PHOTO_BONUS_COLOR_SHOT;
     }
-    if (locals.colorCounts[3] >= 100)
+    if (locals.colorCounts[PHOTO_COLOR_GROUP_CYAN] >= PHOTO_COLOR_SHOT_BULLETS)
     {
         scoreData->flagBits.cyan = 1;
-        locals.totalScore += 300;
+        locals.totalScore += PHOTO_BONUS_COLOR_SHOT;
     }
-    if (locals.colorCounts[4] >= 100)
+    if (locals.colorCounts[PHOTO_COLOR_GROUP_GREEN] >= PHOTO_COLOR_SHOT_BULLETS)
     {
         scoreData->flagBits.green = 1;
-        locals.totalScore += 300;
+        locals.totalScore += PHOTO_BONUS_COLOR_SHOT;
     }
-    if (locals.colorCounts[5] >= 100)
+    if (locals.colorCounts[PHOTO_COLOR_GROUP_YELLOW] >= PHOTO_COLOR_SHOT_BULLETS)
     {
         scoreData->flagBits.yellow = 1;
-        locals.totalScore += 300;
+        locals.totalScore += PHOTO_BONUS_COLOR_SHOT;
     }
-    if (locals.colorCounts[6] >= 100)
+    if (locals.colorCounts[PHOTO_COLOR_GROUP_ORANGE] >= PHOTO_COLOR_SHOT_BULLETS)
     {
         scoreData->flagBits.orange = 1;
-        locals.totalScore += 300;
+        locals.totalScore += PHOTO_BONUS_COLOR_SHOT;
     }
 
     locals.colorPresenceCount = 0;
-    for (locals.colorfulIndex = 0; locals.colorfulIndex < 7;
+    for (locals.colorfulIndex = 0; locals.colorfulIndex < PHOTO_COLOR_GROUP_COUNT;
          locals.colorfulIndex++)
     {
-        if (locals.colorCounts[locals.colorfulIndex] >= 20)
+        if (locals.colorCounts[locals.colorfulIndex] >= PHOTO_COLORFUL_GROUP_BULLETS)
             locals.colorPresenceCount++;
     }
-    if (locals.colorPresenceCount >= 3)
+    if (locals.colorPresenceCount >= PHOTO_COLORFUL_GROUPS)
     {
         scoreData->flagBits.colorful = 1;
-        locals.totalScore += 900;
+        locals.totalScore += PHOTO_BONUS_COLORFUL_SHOT;
     }
 
     locals.colorPresenceCount = 0;
-    for (locals.rainbowIndex = 0; locals.rainbowIndex < 7;
+    for (locals.rainbowIndex = 0; locals.rainbowIndex < PHOTO_COLOR_GROUP_COUNT;
          locals.rainbowIndex++)
     {
         if (locals.colorCounts[locals.rainbowIndex] >= 1)
             locals.colorPresenceCount++;
     }
-    if (locals.colorPresenceCount >= 7)
+    if (locals.colorPresenceCount >= PHOTO_COLOR_GROUP_COUNT)
     {
         scoreData->flagBits.rainbow = 1;
-        locals.totalScore += 2100;
+        locals.totalScore += PHOTO_BONUS_RAINBOW_SHOT;
     }
 
     if ((scoreData->flagBits.enemyPhotographed != 0) &&
@@ -647,7 +652,7 @@ score_flag_done:
         scoreData->flagBits.twoShot = 1;
         locals.totalScore = (i32)(
             (f32)locals.totalScore *
-            scoreData->enemyDistanceMultiplier * 1.5f * 1.2f);
+            scoreData->enemyDistanceMultiplier * PHOTO_TWO_SHOT_MULTIPLIER * PHOTO_SELF_SHOT_MULTIPLIER);
     }
     else if ((scoreData->flagBits.enemyPhotographed != 0))
     {
@@ -656,7 +661,7 @@ score_flag_done:
     }
     else if ((scoreData->flagBits.selfPhotographed != 0))
     {
-        locals.totalScore = (i32)((f32)locals.totalScore * 1.2f);
+        locals.totalScore = (i32)((f32)locals.totalScore * PHOTO_SELF_SHOT_MULTIPLIER);
     }
     if ((scoreData->flagBits.bossRateApplied != 0))
     {
@@ -678,9 +683,9 @@ i32 PhotoCameraState::CountPhotoTargets(f32 *closestDistance, f32 *bossRate)
     f32 highestRate;
 
     count = 0;
-    nearestDistance = 998001.0f;
+    nearestDistance = 999.0f * 999.0f; // No target in the viewfinder yet.
     highestRate = 0.0f;
-    for (enemyIndex = 0; enemyIndex < 8;
+    for (enemyIndex = 0; enemyIndex < PHOTO_TARGET_SLOT_COUNT;
          enemyIndex++)
     {
         if (g_PhotoEnemyManager->photoTargets[enemyIndex] == NULL)

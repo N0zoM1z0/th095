@@ -781,7 +781,7 @@ void __fastcall PhotoEnemyManager::ResetNonPhotoTargets(
 void __fastcall PhotoEnemyManager::RestartPhotoTargetEcls(
     PhotoEnemyManager *enemyManager)
 {
-    for (i32 targetIndex = 0; targetIndex < 8; ++targetIndex)
+    for (i32 targetIndex = 0; targetIndex < PHOTO_TARGET_SLOT_COUNT; ++targetIndex)
     {
         if (enemyManager->photoTargets[targetIndex] != NULL)
         {
@@ -801,7 +801,7 @@ void __fastcall PhotoEnemyManager::ResetNonPhotoTargetsAndPhotoTargetEcls(
         }
     }
 
-    for (i32 targetIndex = 0; targetIndex < 8; ++targetIndex)
+    for (i32 targetIndex = 0; targetIndex < PHOTO_TARGET_SLOT_COUNT; ++targetIndex)
     {
         if (enemyManager->photoTargets[targetIndex] != NULL)
         {

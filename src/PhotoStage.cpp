@@ -237,39 +237,39 @@ void PhotoStageSlot::Build(
     }
     if ((scoreData->flagBits.red != 0))
     {
-        ADD_PHOTO_STAGE_SCORE_ROW(PHOTO_ANM_SPRITE_RED_SHOT, 300);
+        ADD_PHOTO_STAGE_SCORE_ROW(PHOTO_ANM_SPRITE_RED_SHOT, PHOTO_BONUS_COLOR_SHOT);
     }
     if ((scoreData->flagBits.purple != 0))
     {
-        ADD_PHOTO_STAGE_SCORE_ROW(PHOTO_ANM_SPRITE_PURPLE_SHOT, 300);
+        ADD_PHOTO_STAGE_SCORE_ROW(PHOTO_ANM_SPRITE_PURPLE_SHOT, PHOTO_BONUS_COLOR_SHOT);
     }
     if ((scoreData->flagBits.blue != 0))
     {
-        ADD_PHOTO_STAGE_SCORE_ROW(PHOTO_ANM_SPRITE_BLUE_SHOT, 300);
+        ADD_PHOTO_STAGE_SCORE_ROW(PHOTO_ANM_SPRITE_BLUE_SHOT, PHOTO_BONUS_COLOR_SHOT);
     }
     if ((scoreData->flagBits.cyan != 0))
     {
-        ADD_PHOTO_STAGE_SCORE_ROW(PHOTO_ANM_SPRITE_CYAN_SHOT, 300);
+        ADD_PHOTO_STAGE_SCORE_ROW(PHOTO_ANM_SPRITE_CYAN_SHOT, PHOTO_BONUS_COLOR_SHOT);
     }
     if ((scoreData->flagBits.green != 0))
     {
-        ADD_PHOTO_STAGE_SCORE_ROW(PHOTO_ANM_SPRITE_GREEN_SHOT, 300);
+        ADD_PHOTO_STAGE_SCORE_ROW(PHOTO_ANM_SPRITE_GREEN_SHOT, PHOTO_BONUS_COLOR_SHOT);
     }
     if ((scoreData->flagBits.yellow != 0))
     {
-        ADD_PHOTO_STAGE_SCORE_ROW(PHOTO_ANM_SPRITE_YELLOW_SHOT, 300);
+        ADD_PHOTO_STAGE_SCORE_ROW(PHOTO_ANM_SPRITE_YELLOW_SHOT, PHOTO_BONUS_COLOR_SHOT);
     }
     if ((scoreData->flagBits.orange != 0))
     {
-        ADD_PHOTO_STAGE_SCORE_ROW(PHOTO_ANM_SPRITE_ORANGE_SHOT, 300);
+        ADD_PHOTO_STAGE_SCORE_ROW(PHOTO_ANM_SPRITE_ORANGE_SHOT, PHOTO_BONUS_COLOR_SHOT);
     }
     if ((scoreData->flagBits.colorful != 0))
     {
-        ADD_PHOTO_STAGE_SCORE_ROW(PHOTO_ANM_SPRITE_COLORFUL_SHOT, 900);
+        ADD_PHOTO_STAGE_SCORE_ROW(PHOTO_ANM_SPRITE_COLORFUL_SHOT, PHOTO_BONUS_COLORFUL_SHOT);
     }
     if ((scoreData->flagBits.rainbow != 0))
     {
-        ADD_PHOTO_STAGE_SCORE_ROW(PHOTO_ANM_SPRITE_RAINBOW_SHOT, 2100);
+        ADD_PHOTO_STAGE_SCORE_ROW(PHOTO_ANM_SPRITE_RAINBOW_SHOT, PHOTO_BONUS_RAINBOW_SHOT);
     }
     if ((scoreData->flagBits.empty != 0))
     {
@@ -277,11 +277,11 @@ void PhotoStageSlot::Build(
     }
     if ((scoreData->flagBits.noBullets != 0))
     {
-        ADD_PHOTO_STAGE_SCORE_ROW(PHOTO_ANM_SPRITE_SOLO_SHOT, 100);
+        ADD_PHOTO_STAGE_SCORE_ROW(PHOTO_ANM_SPRITE_SOLO_SHOT, PHOTO_BONUS_NO_BULLETS);
     }
     if ((scoreData->flagBits.showLonely != 0))
     {
-        ADD_PHOTO_STAGE_SCORE_ROW(PHOTO_ANM_SPRITE_LONELY_SHOT, 100);
+        ADD_PHOTO_STAGE_SCORE_ROW(PHOTO_ANM_SPRITE_LONELY_SHOT, PHOTO_BONUS_NO_BULLETS);
     }
     if ((scoreData->flagBits.showMiss != 0))
     {
@@ -837,7 +837,7 @@ ChainCallbackResult PhotoStage::Update()
         {
             this->playerPassed = 1;
             oldFadeVm = this->displayVms;
-            for (photoFadeIndex = 0; photoFadeIndex < 80; photoFadeIndex++, oldFadeVm++)
+            for (photoFadeIndex = 0; photoFadeIndex < PHOTO_STAGE_DISPLAY_VM_COUNT; photoFadeIndex++, oldFadeVm++)
             {
                 if (oldFadeVm->counterVar1 != PHOTO_SCORE_ROW_ALPHA_TRACKING_OFF)
                 {
@@ -855,7 +855,7 @@ ChainCallbackResult PhotoStage::Update()
     {
         this->playerPassed = 0;
         fadeOutVm = this->displayVms;
-        for (entryFadeIndex = 0; entryFadeIndex < 80; entryFadeIndex++, fadeOutVm++)
+        for (entryFadeIndex = 0; entryFadeIndex < PHOTO_STAGE_DISPLAY_VM_COUNT; entryFadeIndex++, fadeOutVm++)
         {
             if (fadeOutVm->counterVar1 != PHOTO_SCORE_ROW_ALPHA_TRACKING_OFF)
             {
@@ -864,7 +864,7 @@ ChainCallbackResult PhotoStage::Update()
         }
     }
 
-    for (executeIndex = 0; executeIndex < 80; executeIndex++)
+    for (executeIndex = 0; executeIndex < PHOTO_STAGE_DISPLAY_VM_COUNT; executeIndex++)
     {
         AnmManager::ExecuteScript(&this->displayVms[executeIndex]);
     }

@@ -9,6 +9,9 @@
 namespace th095
 {
 
+// Bosses register here so the camera can find and rate them.
+enum { PHOTO_TARGET_SLOT_COUNT = 8 };
+
 class ChainElem;
 struct PhotoCardInfo;
 struct PhotoEclManager;
@@ -44,7 +47,7 @@ struct PhotoEnemyManager
     AnmLoaded *enemyAnm;                       // +0x004df8
     AnmLoaded *unknown4dfc;                  // +0x004dfc
     PhotoEnemy enemyPool[PHOTO_ENEMY_POOL_CAPACITY];             // +0x004e00
-    PhotoEnemy *photoTargets[8];           // +0x26ae00
+    PhotoEnemy *photoTargets[PHOTO_TARGET_SLOT_COUNT];           // +0x26ae00
     ChainElem *calcChain;                      // +0x26ae20
     ChainElem *drawChain;                      // +0x26ae24
     PhotoCardInfo *eclPhotoCardSession;    // +0x26ae28
