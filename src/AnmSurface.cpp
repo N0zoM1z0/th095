@@ -9,12 +9,9 @@ namespace th095
 // FUNCTION: TH095 0x004440F0.
 i32 AnmManager::LoadSurface(i32 surfaceIndex, const char *path)
 {
-    struct LoadSurfaceLocals
-    {
-        u8 *fileData;
-        i32 fileSize;
-        IDirect3DSurface8 *surface;
-    } locals;
+    u8 *data;
+    i32 fileSize;
+    IDirect3DSurface8 *surface;
 
     if (this->surfaces[surfaceIndex] != NULL)
     {
@@ -23,8 +20,8 @@ i32 AnmManager::LoadSurface(i32 surfaceIndex, const char *path)
 
     if (this->deferredSurfaceData[surfaceIndex] == NULL)
     {
-        locals.fileData = FileSystem::OpenFile(path, &locals.fileSize, FileSystem::FILE_OPEN_ARCHIVE_ENTRY);
-        if (locals.fileData == NULL)
+        data = FileSystem::OpenFile(path, &fileSize, FileSystem::FILE_OPEN_ARCHIVE_ENTRY);
+        if (data == NULL)
         {
             g_GameErrorContext.Fatal(
                 "%s\x82\xaa\x93\xc7\x82\xdd\x8d\x9e\x82\xdf\x82\xc8"
@@ -35,20 +32,20 @@ i32 AnmManager::LoadSurface(i32 surfaceIndex, const char *path)
     }
     else
     {
-        locals.fileData = this->deferredSurfaceData[surfaceIndex];
-        locals.fileSize = this->deferredSurfaceDataSizes[surfaceIndex];
+        data = this->deferredSurfaceData[surfaceIndex];
+        fileSize = this->deferredSurfaceDataSizes[surfaceIndex];
         this->deferredSurfaceData[surfaceIndex] = NULL;
     }
 
     if (g_Supervisor.d3dDevice->CreateImageSurface(
             640, 1024, g_Supervisor.presentParameters.BackBufferFormat,
-            &locals.surface) != D3D_OK)
+            &surface) != D3D_OK)
     {
         return ZUN_ERROR;
     }
 
     if (D3DXLoadSurfaceFromFileInMemory(
-            locals.surface, NULL, NULL, locals.fileData, locals.fileSize, NULL, 1, 0,
+            surface, NULL, NULL, data, fileSize, NULL, 1, 0,
             &this->surfaceInfo[surfaceIndex]) != D3D_OK)
     {
         goto error;
@@ -80,34 +77,34 @@ i32 AnmManager::LoadSurface(i32 surfaceIndex, const char *path)
     }
 
     if (D3DXLoadSurfaceFromSurface(
-            this->surfaces[surfaceIndex], NULL, NULL, locals.surface, NULL, NULL,
+            this->surfaces[surfaceIndex], NULL, NULL, surface, NULL, NULL,
             D3DX_FILTER_NONE, 0) != D3D_OK)
     {
         goto error;
     }
 
     if (D3DXLoadSurfaceFromSurface(
-            this->surfaceRestoreCopies[surfaceIndex], NULL, NULL, locals.surface, NULL, NULL,
+            this->surfaceRestoreCopies[surfaceIndex], NULL, NULL, surface, NULL, NULL,
             D3DX_FILTER_NONE, 0) != D3D_OK)
     {
         goto error;
     }
 
-    if (locals.surface != NULL)
+    if (surface != NULL)
     {
-        locals.surface->Release();
-        locals.surface = NULL;
+        surface->Release();
+        surface = NULL;
     }
-    free(locals.fileData);
+    free(data);
     return ZUN_SUCCESS;
 
 error:
-    if (locals.surface != NULL)
+    if (surface != NULL)
     {
-        locals.surface->Release();
-        locals.surface = NULL;
+        surface->Release();
+        surface = NULL;
     }
-    free(locals.fileData);
+    free(data);
     return ZUN_ERROR;
 }
 
@@ -198,13 +195,10 @@ void AnmManager::CaptureToTexture(
     i32 anmIndex, i32 entryIndex, i32 srcX, i32 srcY, i32 srcW, i32 srcH,
     i32 dstX, i32 dstY, i32 dstW, i32 dstH)
 {
-    struct CaptureToTextureLocals
-    {
-        RECT dstRect;
-        IDirect3DSurface8 *backbuffer;
-        IDirect3DSurface8 *textureSurface;
-        RECT srcRect;
-    } locals;
+    RECT destinationRect;
+    IDirect3DSurface8 *backbuffer;
+    IDirect3DSurface8 *destinationSurface;
+    RECT sourceRect;
 
     if (this->slots[anmIndex].loaded.textures[entryIndex].texture == NULL)
     {
@@ -214,38 +208,38 @@ void AnmManager::CaptureToTexture(
     this->FlushVertexBuffer();
 
     if (g_Supervisor.d3dDevice->GetBackBuffer(
-            0, D3DBACKBUFFER_TYPE_MONO, &locals.backbuffer) != D3D_OK)
+            0, D3DBACKBUFFER_TYPE_MONO, &backbuffer) != D3D_OK)
     {
         return;
     }
 
     if (this->slots[anmIndex].loaded.textures[entryIndex]
-            .texture->GetSurfaceLevel(0, &locals.textureSurface) != D3D_OK)
+            .texture->GetSurfaceLevel(0, &destinationSurface) != D3D_OK)
     {
-        locals.backbuffer->Release();
+        backbuffer->Release();
         return;
     }
 
-    locals.srcRect.left = srcX;
-    locals.srcRect.top = srcY;
-    locals.srcRect.right = srcX + srcW;
-    locals.srcRect.bottom = srcY + srcH;
-    locals.dstRect.left = dstX;
-    locals.dstRect.top = dstY;
-    locals.dstRect.right = dstX + dstW;
-    locals.dstRect.bottom = dstY + dstH;
+    sourceRect.left = srcX;
+    sourceRect.top = srcY;
+    sourceRect.right = srcX + srcW;
+    sourceRect.bottom = srcY + srcH;
+    destinationRect.left = dstX;
+    destinationRect.top = dstY;
+    destinationRect.right = dstX + dstW;
+    destinationRect.bottom = dstY + dstH;
 
     if (D3DXLoadSurfaceFromSurface(
-            locals.textureSurface, NULL, &locals.dstRect, locals.backbuffer,
-            NULL, &locals.srcRect, D3DX_FILTER_POINT, 0) != D3D_OK)
+            destinationSurface, NULL, &destinationRect, backbuffer,
+            NULL, &sourceRect, D3DX_FILTER_POINT, 0) != D3D_OK)
     {
-        locals.textureSurface->Release();
-        locals.backbuffer->Release();
+        destinationSurface->Release();
+        backbuffer->Release();
         return;
     }
 
-    locals.textureSurface->Release();
-    locals.backbuffer->Release();
+    destinationSurface->Release();
+    backbuffer->Release();
 }
 
 // FUNCTION: TH095 0x00444760.
@@ -253,12 +247,9 @@ void AnmManager::CaptureToSurface(
     i32 surfaceIndex, i32 srcX, i32 srcY, i32 srcW, i32 srcH, i32 dstX,
     i32 dstY, i32 dstW, i32 dstH)
 {
-    struct CaptureToSurfaceLocals
-    {
-        RECT dstRect;
-        IDirect3DSurface8 *backbuffer;
-        RECT srcRect;
-    } locals;
+    RECT destinationRect;
+    IDirect3DSurface8 *backbuffer;
+    RECT sourceRect;
 
     this->FlushVertexBuffer();
 
@@ -267,17 +258,17 @@ void AnmManager::CaptureToSurface(
         this->ReleaseSurface(surfaceIndex);
     }
 
-    locals.srcRect.left = srcX;
-    locals.srcRect.top = srcY;
-    locals.srcRect.right = srcX + srcW;
-    locals.srcRect.bottom = srcY + srcH;
-    locals.dstRect.left = dstX;
-    locals.dstRect.top = dstY;
-    locals.dstRect.right = dstX + dstW;
-    locals.dstRect.bottom = dstY + dstH;
+    sourceRect.left = srcX;
+    sourceRect.top = srcY;
+    sourceRect.right = srcX + srcW;
+    sourceRect.bottom = srcY + srcH;
+    destinationRect.left = dstX;
+    destinationRect.top = dstY;
+    destinationRect.right = dstX + dstW;
+    destinationRect.bottom = dstY + dstH;
 
     if (g_Supervisor.d3dDevice->GetBackBuffer(
-            0, D3DBACKBUFFER_TYPE_MONO, &locals.backbuffer) != D3D_OK)
+            0, D3DBACKBUFFER_TYPE_MONO, &backbuffer) != D3D_OK)
     {
         return;
     }
@@ -313,7 +304,7 @@ void AnmManager::CaptureToSurface(
 
     if (D3DXLoadSurfaceFromSurface(
             this->surfaces[surfaceIndex], NULL,
-            &locals.dstRect, locals.backbuffer, NULL, &locals.srcRect,
+            &destinationRect, backbuffer, NULL, &sourceRect,
             D3DX_DEFAULT, 0) != D3D_OK)
     {
         goto out;
@@ -325,10 +316,10 @@ void AnmManager::CaptureToSurface(
         NULL, D3DX_DEFAULT, 0);
 
 out:
-    if (locals.backbuffer != NULL)
+    if (backbuffer != NULL)
     {
-        locals.backbuffer->Release();
-        locals.backbuffer = NULL;
+        backbuffer->Release();
+        backbuffer = NULL;
     }
 }
 
