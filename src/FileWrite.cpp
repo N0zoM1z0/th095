@@ -20,44 +20,41 @@ static __forceinline void LeaveFileCriticalSection(i32 id)
 // FUNCTION: TH095 0x0041AC50.
 i32 FileSystem::WriteDataToFile(const char *path, void *data, size_t size)
 {
-    struct WriteLocals
-    {
-        LPSTR errorMessage;
-        HANDLE handle;
-        DWORD bytesWritten;
-    } locals;
+    LPSTR errorMessage;
+    HANDLE file;
+    DWORD written;
 
     EnterFileCriticalSection(SUPERVISOR_LOCK_FILE_IO);
     g_Supervisor.criticalSectionLockCounts[SUPERVISOR_LOCK_FILE_IO]++;
-    locals.handle = CreateFileA(
+    file = CreateFileA(
         path, GENERIC_WRITE, FILE_SHARE_READ, NULL, CREATE_ALWAYS,
         FILE_ATTRIBUTE_NORMAL, NULL);
-    if (locals.handle == INVALID_HANDLE_VALUE)
+    if (file == INVALID_HANDLE_VALUE)
     {
         FormatMessageA(
             FORMAT_MESSAGE_ALLOCATE_BUFFER | FORMAT_MESSAGE_FROM_SYSTEM |
                 FORMAT_MESSAGE_IGNORE_INSERTS,
             NULL, GetLastError(), 0x400,
-            reinterpret_cast<LPSTR>(&locals.errorMessage), 0, NULL);
+            reinterpret_cast<LPSTR>(&errorMessage), 0, NULL);
         utils::DebugPrint(
-            "error : %s write error %s\r\n", path, locals.errorMessage);
-        LocalFree(locals.errorMessage);
+            "error : %s write error %s\r\n", path, errorMessage);
+        LocalFree(errorMessage);
         LeaveFileCriticalSection(SUPERVISOR_LOCK_FILE_IO);
         g_Supervisor.criticalSectionLockCounts[SUPERVISOR_LOCK_FILE_IO]--;
         return -1;
     }
 
-    WriteFile(locals.handle, data, size, &locals.bytesWritten, NULL);
-    if (static_cast<u32>(size) != locals.bytesWritten)
+    WriteFile(file, data, size, &written, NULL);
+    if (static_cast<u32>(size) != written)
     {
-        CloseHandle(locals.handle);
+        CloseHandle(file);
         utils::DebugPrint("error : %s write error\r\n", path);
         LeaveFileCriticalSection(SUPERVISOR_LOCK_FILE_IO);
         g_Supervisor.criticalSectionLockCounts[SUPERVISOR_LOCK_FILE_IO]--;
         return -2;
     }
 
-    CloseHandle(locals.handle);
+    CloseHandle(file);
     utils::DebugPrint("%s write ...\r\n", path);
     LeaveFileCriticalSection(SUPERVISOR_LOCK_FILE_IO);
     g_Supervisor.criticalSectionLockCounts[SUPERVISOR_LOCK_FILE_IO]--;
@@ -127,26 +124,23 @@ i32 Open(char *path)
 // FUNCTION: TH095 0x0041B020.
 void *Read(u32 size)
 {
-    struct ReadLocals
-    {
-        void *data;
-        DWORD bytesRead;
-    } locals;
+    void *data;
+    DWORD read;
 
     if (g_SharedOpenFileHandle == INVALID_HANDLE_VALUE)
         return NULL;
 
-    locals.data = malloc(size);
-    if (locals.data == NULL)
+    data = malloc(size);
+    if (data == NULL)
     {
         CloseHandle(g_SharedOpenFileHandle);
         return NULL;
     }
 
     ReadFile(
-        g_SharedOpenFileHandle, locals.data, size, &locals.bytesRead, NULL);
+        g_SharedOpenFileHandle, data, size, &read, NULL);
     utils::DebugPrint("Read ...\r\n");
-    return locals.data;
+    return data;
 }
 } // namespace ReplayFile
 

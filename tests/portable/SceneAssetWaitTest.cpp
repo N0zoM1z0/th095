@@ -87,7 +87,7 @@ static void Publish(ScenePreviewDataQueue *queue, u8 **value) {
 #include "ScenePreviewDataPublish.inl"
 }
 static void WaitThenPublish(WaitController &controller, u8 *data) {
-    struct { WaitController *view; } locals = {&controller};
+    WaitController *view = &controller;
 #include "ScenePreviewDataWait.inl"
     fixture->events.push_back('P');
     Publish(&controller.groupPreviewDataQueue, &data);

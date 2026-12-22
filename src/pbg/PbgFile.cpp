@@ -138,36 +138,33 @@ bool CPbgFile::Seek(DWORD offset, DWORD seekFrom)
 // FUNCTION: TH095 0x00455BF0; TH08 0x00473A50 is the source-shape oracle.
 HGLOBAL CPbgFile::ReadWholeFile(DWORD maxSize)
 {
-    struct ReadWholeFileState
-    {
-        DWORD oldLocation;
-        DWORD dataLen;
-        HGLOBAL data;
-    } state;
+    DWORD oldLocation;
+    DWORD byteCount;
+    HGLOBAL data;
 
     if (m_DesiredAccess != GENERIC_READ)
         return NULL;
 
-    state.dataLen = GetSize();
-    if (state.dataLen > maxSize)
+    byteCount = GetSize();
+    if (byteCount > maxSize)
         return NULL;
 
-    state.data = (HGLOBAL)malloc(state.dataLen);
-    if (state.data == NULL)
+    data = (HGLOBAL)malloc(byteCount);
+    if (data == NULL)
         return NULL;
 
-    state.oldLocation = Tell();
-    if (Seek(state.oldLocation, g_PbgFileSeekModes[0]) == 0)
+    oldLocation = Tell();
+    if (Seek(oldLocation, g_PbgFileSeekModes[0]) == 0)
         return NULL;
 
-    if (Read(state.data, state.dataLen) == 0)
+    if (Read(data, byteCount) == 0)
     {
-        free(state.data);
+        free(data);
         return NULL;
     }
 
-    Seek(state.oldLocation, g_PbgFileSeekModes[0]);
-    return state.data;
+    Seek(oldLocation, g_PbgFileSeekModes[0]);
+    return data;
 }
 
 // FUNCTION: TH095 0x00455CC0; TH08 0x00473B40 is the source-shape oracle.

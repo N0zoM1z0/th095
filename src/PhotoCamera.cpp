@@ -159,90 +159,87 @@ void PhotoCameraState::BeginCapture()
 
 void PhotoCameraState::UpdateViewfinder()
 {
-    struct ViewfinderLocals
-    {
-        Float3 cornerPosition;
-        Float3 screenPosition;
-        AnmVm *centerVm;
-        PhotoViewfinderDirection direction;
-        f32 offsetX;
-        f32 offsetY;
-    } locals;
+    Float3 frameCorner;
+    Float3 screenPosition;
+    AnmVm *vm;
+    PhotoViewfinderDirection direction;
+    f32 x;
+    f32 y;
 
-    locals.offsetX = 0.0f;
-    locals.offsetY = 0.0f;
+    x = 0.0f;
+    y = 0.0f;
 
     if (PhotoInputMask(g_ControllerInputSlots[0].replayHistory.current, TH_BUTTON_UP_LEFT) == TH_BUTTON_UP_LEFT)
     {
-        locals.direction = PHOTO_DIRECTION_UP_LEFT;
+        direction = PHOTO_DIRECTION_UP_LEFT;
     }
     else if (PhotoInputMask(g_ControllerInputSlots[0].replayHistory.current, TH_BUTTON_DOWN_LEFT) == TH_BUTTON_DOWN_LEFT)
     {
-        locals.direction = PHOTO_DIRECTION_DOWN_LEFT;
+        direction = PHOTO_DIRECTION_DOWN_LEFT;
     }
     else if (PhotoInputMask(g_ControllerInputSlots[0].replayHistory.current, TH_BUTTON_UP_RIGHT) == TH_BUTTON_UP_RIGHT)
     {
-        locals.direction = PHOTO_DIRECTION_UP_RIGHT;
+        direction = PHOTO_DIRECTION_UP_RIGHT;
     }
     else if (PhotoInputMask(g_ControllerInputSlots[0].replayHistory.current, TH_BUTTON_DOWN_RIGHT) == TH_BUTTON_DOWN_RIGHT)
     {
-        locals.direction = PHOTO_DIRECTION_DOWN_RIGHT;
+        direction = PHOTO_DIRECTION_DOWN_RIGHT;
     }
     else if (PhotoInputMask(g_ControllerInputSlots[0].replayHistory.current, TH_BUTTON_DOWN) != 0)
     {
-        locals.direction = PHOTO_DIRECTION_DOWN;
+        direction = PHOTO_DIRECTION_DOWN;
     }
     else if (PhotoInputMask(g_ControllerInputSlots[0].replayHistory.current, TH_BUTTON_UP) != 0)
     {
-        locals.direction = PHOTO_DIRECTION_UP;
+        direction = PHOTO_DIRECTION_UP;
     }
     else if (PhotoInputMask(g_ControllerInputSlots[0].replayHistory.current, TH_BUTTON_LEFT) != 0)
     {
-        locals.direction = PHOTO_DIRECTION_LEFT;
+        direction = PHOTO_DIRECTION_LEFT;
     }
     else if (PhotoInputMask(g_ControllerInputSlots[0].replayHistory.current, TH_BUTTON_RIGHT) != 0)
     {
-        locals.direction = PHOTO_DIRECTION_RIGHT;
+        direction = PHOTO_DIRECTION_RIGHT;
     }
     else
     {
-        locals.direction = PHOTO_DIRECTION_NONE;
+        direction = PHOTO_DIRECTION_NONE;
     }
 
-    switch (locals.direction)
+    switch (direction)
     {
     case PHOTO_DIRECTION_RIGHT:
-        locals.offsetX = 3.3f;
+        x = 3.3f;
         break;
     case PHOTO_DIRECTION_LEFT:
-        locals.offsetX = -3.3f;
+        x = -3.3f;
         break;
     case PHOTO_DIRECTION_UP:
-        locals.offsetY = -3.3f;
+        y = -3.3f;
         break;
     case PHOTO_DIRECTION_DOWN:
-        locals.offsetY = 3.3f;
+        y = 3.3f;
         break;
     case PHOTO_DIRECTION_UP_LEFT:
-        locals.offsetX = -2.3334749f;
-        locals.offsetY = locals.offsetX;
+        x = -2.3334749f;
+        y = x;
         break;
     case PHOTO_DIRECTION_DOWN_LEFT:
-        locals.offsetY = 2.3334749f;
-        locals.offsetX = -locals.offsetY;
+        y = 2.3334749f;
+        x = -y;
         break;
     case PHOTO_DIRECTION_UP_RIGHT:
-        locals.offsetX = 2.3334749f;
-        locals.offsetY = -locals.offsetX;
+        x = 2.3334749f;
+        y = -x;
         break;
     case PHOTO_DIRECTION_DOWN_RIGHT:
-        locals.offsetX = 2.3334749f;
-        locals.offsetY = locals.offsetX;
+        x = 2.3334749f;
+        y = x;
         break;
     }
 
-    this->viewfinderPosition.x += locals.offsetX;
-    this->viewfinderPosition.y += locals.offsetY;
+    this->viewfinderPosition.x += x;
+    this->viewfinderPosition.y += y;
 
     if (this->viewfinderPosition.x < -(f64)PLAYFIELD_MOVE_LIMIT_X)
     {
@@ -266,37 +263,37 @@ void PhotoCameraState::UpdateViewfinder()
         (this->charge * 160.0f + 96.0f) * 0.75f;
     this->viewfinderSize.z = 0.0f;
 
-    PhotoToScreen(&locals.screenPosition, &this->viewfinderPosition);
-    locals.cornerPosition.z = 0.0f;
-    locals.cornerPosition.x =
-        locals.screenPosition.x - this->viewfinderSize.x / 2.0f;
-    locals.cornerPosition.y =
-        locals.screenPosition.y + this->viewfinderSize.y / 2.0f;
-    g_AnmManager->SetPosition(this->vmIds[PHOTO_CAMERA_VM_BOTTOM_LEFT], &locals.cornerPosition);
-    locals.cornerPosition.x =
-        locals.screenPosition.x - this->viewfinderSize.x / 2.0f;
-    locals.cornerPosition.y =
-        locals.screenPosition.y - this->viewfinderSize.y / 2.0f;
-    g_AnmManager->SetPosition(this->vmIds[PHOTO_CAMERA_VM_TOP_LEFT], &locals.cornerPosition);
-    locals.cornerPosition.x =
-        locals.screenPosition.x + this->viewfinderSize.x / 2.0f;
-    locals.cornerPosition.y =
-        locals.screenPosition.y - this->viewfinderSize.y / 2.0f;
-    g_AnmManager->SetPosition(this->vmIds[PHOTO_CAMERA_VM_TOP_RIGHT], &locals.cornerPosition);
-    locals.cornerPosition.x =
-        locals.screenPosition.x + this->viewfinderSize.x / 2.0f;
-    locals.cornerPosition.y =
-        locals.screenPosition.y + this->viewfinderSize.y / 2.0f;
-    g_AnmManager->SetPosition(this->vmIds[PHOTO_CAMERA_VM_BOTTOM_RIGHT], &locals.cornerPosition);
+    PhotoToScreen(&screenPosition, &this->viewfinderPosition);
+    frameCorner.z = 0.0f;
+    frameCorner.x =
+        screenPosition.x - this->viewfinderSize.x / 2.0f;
+    frameCorner.y =
+        screenPosition.y + this->viewfinderSize.y / 2.0f;
+    g_AnmManager->SetPosition(this->vmIds[PHOTO_CAMERA_VM_BOTTOM_LEFT], &frameCorner);
+    frameCorner.x =
+        screenPosition.x - this->viewfinderSize.x / 2.0f;
+    frameCorner.y =
+        screenPosition.y - this->viewfinderSize.y / 2.0f;
+    g_AnmManager->SetPosition(this->vmIds[PHOTO_CAMERA_VM_TOP_LEFT], &frameCorner);
+    frameCorner.x =
+        screenPosition.x + this->viewfinderSize.x / 2.0f;
+    frameCorner.y =
+        screenPosition.y - this->viewfinderSize.y / 2.0f;
+    g_AnmManager->SetPosition(this->vmIds[PHOTO_CAMERA_VM_TOP_RIGHT], &frameCorner);
+    frameCorner.x =
+        screenPosition.x + this->viewfinderSize.x / 2.0f;
+    frameCorner.y =
+        screenPosition.y + this->viewfinderSize.y / 2.0f;
+    g_AnmManager->SetPosition(this->vmIds[PHOTO_CAMERA_VM_BOTTOM_RIGHT], &frameCorner);
 
-    locals.centerVm = g_AnmManager->GetVm(this->vmIds[PHOTO_CAMERA_VM_CENTER]);
-    if (locals.centerVm != NULL)
+    vm = g_AnmManager->GetVm(this->vmIds[PHOTO_CAMERA_VM_CENTER]);
+    if (vm != NULL)
     {
-        locals.centerVm->scale.y = this->charge * 2.0f;
-        locals.centerVm->scale.x = locals.centerVm->scale.y;
+        vm->scale.y = this->charge * 2.0f;
+        vm->scale.x = vm->scale.y;
     }
     g_AnmManager->SetPosition(
-        this->vmIds[PHOTO_CAMERA_VM_CENTER], PhotoToScreen(&locals.screenPosition, &this->viewfinderPosition));
+        this->vmIds[PHOTO_CAMERA_VM_CENTER], PhotoToScreen(&screenPosition, &this->viewfinderPosition));
 }
 #undef TH_BUTTON_DOWN_RIGHT
 #undef TH_BUTTON_UP_RIGHT
@@ -406,27 +403,24 @@ i32 PhotoCameraState::CalculatePhotoScore(
     PhotoBullet *bulletTargets, PhotoScoreBreakdown *scoreData,
     i32 runtimeTargets, i32 stageTargets)
 {
-    struct PhotoScoreLocals
-    {
-        f32 viewfinderHalfWidth;
-        f32 viewfinderHalfHeight;
-        i32 rainbowIndex;
-        i32 colorfulIndex;
-        f32 bossRate;
-        f32 closestDistance;
-        i32 preservedNearbyTargets;
-        PhotoBullet *firstBullet;
-        i32 bulletScore;
-        i32 colorCounts[PHOTO_COLOR_GROUP_COUNT];
-        i32 colorPresenceCount;
-        i32 totalScore;
-    } locals;
+    f32 viewfinderHalfWidth;
+    f32 viewfinderHalfHeight;
+    i32 rainbowGroup;
+    i32 fullGroup;
+    f32 bonusRate;
+    f32 closestDistance;
+    i32 preservedNearbyTargets;
+    PhotoBullet *bulletPool;
+    i32 reward;
+    i32 counts[PHOTO_COLOR_GROUP_COUNT];
+    i32 colorPresenceCount;
+    i32 score;
 
-    locals.preservedNearbyTargets = scoreData->nearbyTargetCount;
+    preservedNearbyTargets = scoreData->nearbyTargetCount;
     memset(scoreData, 0, sizeof(*scoreData));
-    scoreData->nearbyTargetCount = locals.preservedNearbyTargets;
-    locals.totalScore = 0;
-    locals.firstBullet = bulletTargets;
+    scoreData->nearbyTargetCount = preservedNearbyTargets;
+    score = 0;
+    bulletPool = bulletTargets;
     scoreData->capturedBulletCount = 0;
     while (bulletTargets != NULL)
     {
@@ -434,58 +428,58 @@ i32 PhotoCameraState::CalculatePhotoScore(
         if (bulletTargets->vm.loadedSprite == NULL ||
             bulletTargets->vm.loadedSprite->widthPx <= 8.0f)
         {
-            locals.bulletScore = PHOTO_BULLET_SCORE_UP_TO_8PX;
+            reward = PHOTO_BULLET_SCORE_UP_TO_8PX;
         }
         else if (bulletTargets->vm.loadedSprite->widthPx <= 16.0f)
         {
-            locals.bulletScore = PHOTO_BULLET_SCORE_UP_TO_16PX;
+            reward = PHOTO_BULLET_SCORE_UP_TO_16PX;
         }
         else if (bulletTargets->vm.loadedSprite->widthPx <= 32.0f)
         {
-            locals.bulletScore = PHOTO_BULLET_SCORE_UP_TO_32PX;
+            reward = PHOTO_BULLET_SCORE_UP_TO_32PX;
         }
         else if (bulletTargets->vm.loadedSprite->widthPx <= 64.0f)
         {
-            locals.bulletScore = PHOTO_BULLET_SCORE_UP_TO_64PX;
+            reward = PHOTO_BULLET_SCORE_UP_TO_64PX;
         }
 
         if (bulletTargets->speed >= PHOTO_FASTEST_BULLET_SPEED)
         {
-            locals.bulletScore *= 4;
+            reward *= 4;
         }
         else if (bulletTargets->speed >= PHOTO_FAST_BULLET_SPEED)
         {
-            locals.bulletScore += (i32)(
-                (f32)locals.bulletScore * (bulletTargets->speed - PHOTO_FAST_BULLET_SPEED) *
+            reward += (i32)(
+                (f32)reward * (bulletTargets->speed - PHOTO_FAST_BULLET_SPEED) *
                 4.0f / 4.0f);
         }
-        locals.bulletScore -= locals.bulletScore % 10;
-        locals.totalScore += locals.bulletScore;
+        reward -= reward % 10;
+        score += reward;
         bulletTargets = bulletTargets->nextCaptured;
     }
 
-    locals.totalScore += runtimeTargets * PHOTO_LASER_SEGMENT_SCORE;
-    locals.totalScore += stageTargets * PHOTO_STAGE_TARGET_SCORE;
-    scoreData->baseScore = locals.totalScore;
+    score += runtimeTargets * PHOTO_LASER_SEGMENT_SCORE;
+    score += stageTargets * PHOTO_STAGE_TARGET_SCORE;
+    scoreData->baseScore = score;
 
     this->scoringTargetPhotographed =
-        this->CountPhotoTargets(&locals.closestDistance, &locals.bossRate) != 0;
+        this->CountPhotoTargets(&closestDistance, &bonusRate) != 0;
     scoreData->flagBits.enemyPhotographed = this->scoringTargetPhotographed;
 
     scoreData->enemyDistanceMultiplier =
-        locals.closestDistance >= 96.0f
+        closestDistance >= 96.0f
             ? 1.2f
-            : (locals.closestDistance <= 8.0f
+            : (closestDistance <= 8.0f
                    ? 2.0f
                    : 2.0f -
-                         ((locals.closestDistance - 8.0f) / 88.0f) * 0.8f);
+                         ((closestDistance - 8.0f) / 88.0f) * 0.8f);
 
     scoreData->flagBits.bossRateApplied =
-        locals.bossRate > 0.0f;
+        bonusRate > 0.0f;
     scoreData->bossRateMultiplier =
-        locals.bossRate >= 0.8f
+        bonusRate >= 0.8f
             ? 1.5f
-            : locals.bossRate * 0.3f / 0.8f + 1.2f;
+            : bonusRate * 0.3f / 0.8f + 1.2f;
 
     struct PhotoScoreBoundsLocals
     {
@@ -494,8 +488,8 @@ i32 PhotoCameraState::CalculatePhotoScore(
         f32 playerHalfHeight;
         Float3 *viewfinderPosition;
     } bounds;
-    locals.viewfinderHalfHeight = this->viewfinderSize.y;
-    locals.viewfinderHalfWidth = this->viewfinderSize.x;
+    viewfinderHalfHeight = this->viewfinderSize.y;
+    viewfinderHalfWidth = this->viewfinderSize.x;
     bounds.viewfinderPosition = &this->viewfinderPosition;
     bounds.playerHalfHeight = 16.0f;
     bounds.playerHalfWidth = 16.0f;
@@ -503,16 +497,16 @@ i32 PhotoCameraState::CalculatePhotoScore(
         &g_PhotoPlayer->playerPosition;
     bounds.playerHalfWidth *= 0.5f;
     bounds.playerHalfHeight *= 0.5f;
-    locals.viewfinderHalfWidth *= 0.5f;
-    locals.viewfinderHalfHeight *= 0.5f;
+    viewfinderHalfWidth *= 0.5f;
+    viewfinderHalfHeight *= 0.5f;
     if ((bounds.playerPosition->x - bounds.playerHalfWidth >=
-            bounds.viewfinderPosition->x - locals.viewfinderHalfWidth &&
+            bounds.viewfinderPosition->x - viewfinderHalfWidth &&
         bounds.playerPosition->x + bounds.playerHalfWidth <=
-            bounds.viewfinderPosition->x + locals.viewfinderHalfWidth &&
+            bounds.viewfinderPosition->x + viewfinderHalfWidth &&
         bounds.playerPosition->y - bounds.playerHalfHeight >=
-            bounds.viewfinderPosition->y - locals.viewfinderHalfHeight &&
+            bounds.viewfinderPosition->y - viewfinderHalfHeight &&
         bounds.playerPosition->y + bounds.playerHalfHeight <=
-            bounds.viewfinderPosition->y + locals.viewfinderHalfHeight) ? 1 : 0)
+            bounds.viewfinderPosition->y + viewfinderHalfHeight) ? 1 : 0)
     {
         scoreData->flagBits.selfPhotographed = 1;
     }
@@ -527,7 +521,7 @@ i32 PhotoCameraState::CalculatePhotoScore(
         if (scoreData->capturedBulletCount == 0)
         {
             scoreData->flagBits.noBullets = 1;
-            locals.totalScore += PHOTO_BONUS_NO_BULLETS;
+            score += PHOTO_BONUS_NO_BULLETS;
         }
     }
     else if ((scoreData->flagBits.selfPhotographed != 0))
@@ -535,7 +529,7 @@ i32 PhotoCameraState::CalculatePhotoScore(
         if (scoreData->capturedBulletCount == 0)
         {
             scoreData->flagBits.noBullets = 1;
-            locals.totalScore += PHOTO_BONUS_NO_BULLETS;
+            score += PHOTO_BONUS_NO_BULLETS;
         }
     }
     else if (scoreData->capturedBulletCount == 0)
@@ -553,125 +547,125 @@ score_flag_done:
         scoreData->flagBits.nearbyBonus = 1;
     }
 
-    bulletTargets = locals.firstBullet;
-    locals.colorCounts[PHOTO_COLOR_GROUP_RED] = 0;
-    locals.colorCounts[PHOTO_COLOR_GROUP_PURPLE] = 0;
-    locals.colorCounts[PHOTO_COLOR_GROUP_BLUE] = 0;
-    locals.colorCounts[PHOTO_COLOR_GROUP_CYAN] = 0;
-    locals.colorCounts[PHOTO_COLOR_GROUP_GREEN] = 0;
-    locals.colorCounts[PHOTO_COLOR_GROUP_YELLOW] = 0;
-    locals.colorCounts[PHOTO_COLOR_GROUP_ORANGE] = 0;
+    bulletTargets = bulletPool;
+    counts[PHOTO_COLOR_GROUP_RED] = 0;
+    counts[PHOTO_COLOR_GROUP_PURPLE] = 0;
+    counts[PHOTO_COLOR_GROUP_BLUE] = 0;
+    counts[PHOTO_COLOR_GROUP_CYAN] = 0;
+    counts[PHOTO_COLOR_GROUP_GREEN] = 0;
+    counts[PHOTO_COLOR_GROUP_YELLOW] = 0;
+    counts[PHOTO_COLOR_GROUP_ORANGE] = 0;
     while (bulletTargets != NULL)
     {
         if (bulletTargets->bulletType <= PHOTO_LAST_COLORED_BULLET_TYPE)
         {
             if (bulletTargets->color == 1 || bulletTargets->color == 2)
-                locals.colorCounts[PHOTO_COLOR_GROUP_RED]++;
+                counts[PHOTO_COLOR_GROUP_RED]++;
             else if (bulletTargets->color == 3 || bulletTargets->color == 4)
-                locals.colorCounts[PHOTO_COLOR_GROUP_PURPLE]++;
+                counts[PHOTO_COLOR_GROUP_PURPLE]++;
             else if (bulletTargets->color == 5 || bulletTargets->color == 6)
-                locals.colorCounts[PHOTO_COLOR_GROUP_BLUE]++;
+                counts[PHOTO_COLOR_GROUP_BLUE]++;
             else if (bulletTargets->color == 7 || bulletTargets->color == 8)
-                locals.colorCounts[PHOTO_COLOR_GROUP_CYAN]++;
+                counts[PHOTO_COLOR_GROUP_CYAN]++;
             else if (bulletTargets->color == 9 ||
                      bulletTargets->color == 10 ||
                      bulletTargets->color == 11)
-                locals.colorCounts[PHOTO_COLOR_GROUP_GREEN]++;
+                counts[PHOTO_COLOR_GROUP_GREEN]++;
             else if (bulletTargets->color == 12 || bulletTargets->color == 13)
-                locals.colorCounts[PHOTO_COLOR_GROUP_YELLOW]++;
+                counts[PHOTO_COLOR_GROUP_YELLOW]++;
             else if (bulletTargets->color == 14)
-                locals.colorCounts[PHOTO_COLOR_GROUP_ORANGE]++;
+                counts[PHOTO_COLOR_GROUP_ORANGE]++;
         }
         bulletTargets = bulletTargets->nextCaptured;
     }
 
-    if (locals.colorCounts[PHOTO_COLOR_GROUP_RED] >= PHOTO_COLOR_SHOT_BULLETS)
+    if (counts[PHOTO_COLOR_GROUP_RED] >= PHOTO_COLOR_SHOT_BULLETS)
     {
         scoreData->flagBits.red = 1;
-        locals.totalScore += PHOTO_BONUS_COLOR_SHOT;
+        score += PHOTO_BONUS_COLOR_SHOT;
     }
-    if (locals.colorCounts[PHOTO_COLOR_GROUP_PURPLE] >= PHOTO_COLOR_SHOT_BULLETS)
+    if (counts[PHOTO_COLOR_GROUP_PURPLE] >= PHOTO_COLOR_SHOT_BULLETS)
     {
         scoreData->flagBits.purple = 1;
-        locals.totalScore += PHOTO_BONUS_COLOR_SHOT;
+        score += PHOTO_BONUS_COLOR_SHOT;
     }
-    if (locals.colorCounts[PHOTO_COLOR_GROUP_BLUE] >= PHOTO_COLOR_SHOT_BULLETS)
+    if (counts[PHOTO_COLOR_GROUP_BLUE] >= PHOTO_COLOR_SHOT_BULLETS)
     {
         scoreData->flagBits.blue = 1;
-        locals.totalScore += PHOTO_BONUS_COLOR_SHOT;
+        score += PHOTO_BONUS_COLOR_SHOT;
     }
-    if (locals.colorCounts[PHOTO_COLOR_GROUP_CYAN] >= PHOTO_COLOR_SHOT_BULLETS)
+    if (counts[PHOTO_COLOR_GROUP_CYAN] >= PHOTO_COLOR_SHOT_BULLETS)
     {
         scoreData->flagBits.cyan = 1;
-        locals.totalScore += PHOTO_BONUS_COLOR_SHOT;
+        score += PHOTO_BONUS_COLOR_SHOT;
     }
-    if (locals.colorCounts[PHOTO_COLOR_GROUP_GREEN] >= PHOTO_COLOR_SHOT_BULLETS)
+    if (counts[PHOTO_COLOR_GROUP_GREEN] >= PHOTO_COLOR_SHOT_BULLETS)
     {
         scoreData->flagBits.green = 1;
-        locals.totalScore += PHOTO_BONUS_COLOR_SHOT;
+        score += PHOTO_BONUS_COLOR_SHOT;
     }
-    if (locals.colorCounts[PHOTO_COLOR_GROUP_YELLOW] >= PHOTO_COLOR_SHOT_BULLETS)
+    if (counts[PHOTO_COLOR_GROUP_YELLOW] >= PHOTO_COLOR_SHOT_BULLETS)
     {
         scoreData->flagBits.yellow = 1;
-        locals.totalScore += PHOTO_BONUS_COLOR_SHOT;
+        score += PHOTO_BONUS_COLOR_SHOT;
     }
-    if (locals.colorCounts[PHOTO_COLOR_GROUP_ORANGE] >= PHOTO_COLOR_SHOT_BULLETS)
+    if (counts[PHOTO_COLOR_GROUP_ORANGE] >= PHOTO_COLOR_SHOT_BULLETS)
     {
         scoreData->flagBits.orange = 1;
-        locals.totalScore += PHOTO_BONUS_COLOR_SHOT;
+        score += PHOTO_BONUS_COLOR_SHOT;
     }
 
-    locals.colorPresenceCount = 0;
-    for (locals.colorfulIndex = 0; locals.colorfulIndex < PHOTO_COLOR_GROUP_COUNT;
-         locals.colorfulIndex++)
+    colorPresenceCount = 0;
+    for (fullGroup = 0; fullGroup < PHOTO_COLOR_GROUP_COUNT;
+         fullGroup++)
     {
-        if (locals.colorCounts[locals.colorfulIndex] >= PHOTO_COLORFUL_GROUP_BULLETS)
-            locals.colorPresenceCount++;
+        if (counts[fullGroup] >= PHOTO_COLORFUL_GROUP_BULLETS)
+            colorPresenceCount++;
     }
-    if (locals.colorPresenceCount >= PHOTO_COLORFUL_GROUPS)
+    if (colorPresenceCount >= PHOTO_COLORFUL_GROUPS)
     {
         scoreData->flagBits.colorful = 1;
-        locals.totalScore += PHOTO_BONUS_COLORFUL_SHOT;
+        score += PHOTO_BONUS_COLORFUL_SHOT;
     }
 
-    locals.colorPresenceCount = 0;
-    for (locals.rainbowIndex = 0; locals.rainbowIndex < PHOTO_COLOR_GROUP_COUNT;
-         locals.rainbowIndex++)
+    colorPresenceCount = 0;
+    for (rainbowGroup = 0; rainbowGroup < PHOTO_COLOR_GROUP_COUNT;
+         rainbowGroup++)
     {
-        if (locals.colorCounts[locals.rainbowIndex] >= 1)
-            locals.colorPresenceCount++;
+        if (counts[rainbowGroup] >= 1)
+            colorPresenceCount++;
     }
-    if (locals.colorPresenceCount >= PHOTO_COLOR_GROUP_COUNT)
+    if (colorPresenceCount >= PHOTO_COLOR_GROUP_COUNT)
     {
         scoreData->flagBits.rainbow = 1;
-        locals.totalScore += PHOTO_BONUS_RAINBOW_SHOT;
+        score += PHOTO_BONUS_RAINBOW_SHOT;
     }
 
     if ((scoreData->flagBits.enemyPhotographed != 0) &&
         (scoreData->flagBits.selfPhotographed != 0))
     {
         scoreData->flagBits.twoShot = 1;
-        locals.totalScore = (i32)(
-            (f32)locals.totalScore *
+        score = (i32)(
+            (f32)score *
             scoreData->enemyDistanceMultiplier * PHOTO_TWO_SHOT_MULTIPLIER * PHOTO_SELF_SHOT_MULTIPLIER);
     }
     else if ((scoreData->flagBits.enemyPhotographed != 0))
     {
-        locals.totalScore = (i32)((f32)locals.totalScore *
+        score = (i32)((f32)score *
             scoreData->enemyDistanceMultiplier);
     }
     else if ((scoreData->flagBits.selfPhotographed != 0))
     {
-        locals.totalScore = (i32)((f32)locals.totalScore * PHOTO_SELF_SHOT_MULTIPLIER);
+        score = (i32)((f32)score * PHOTO_SELF_SHOT_MULTIPLIER);
     }
     if ((scoreData->flagBits.bossRateApplied != 0))
     {
-        locals.totalScore = (i32)((f32)locals.totalScore *
+        score = (i32)((f32)score *
             scoreData->bossRateMultiplier);
     }
-    locals.totalScore =
-        (i32)((f32)locals.totalScore * g_PhotoStage->scoreMultiplier);
-    scoreData->finalScore = locals.totalScore - locals.totalScore % 10;
+    score =
+        (i32)((f32)score * g_PhotoStage->scoreMultiplier);
+    scoreData->finalScore = score - score % 10;
     return 0;
 }
 
@@ -747,13 +741,10 @@ i32 PhotoCameraState::CountPhotoTargets(f32 *closestDistance, f32 *bossRate)
 
 void PhotoCameraState::UpdateCharge()
 {
-    struct ChargeLocals
-    {
-        f32 timerValue;
-        f32 timerComparison;
-        ZunTimer *timer;
-        AnmVmIdStorage effect;
-    } locals;
+    f32 frame;
+    f32 timerComparison;
+    ZunTimer *counter;
+    AnmVmIdStorage effectId;
 
     if (this->focused == 0)
     {
@@ -771,10 +762,10 @@ void PhotoCameraState::UpdateCharge()
                         PhotoSoundPlayer()->PlaySoundByIdx(
                             SOUND_FOCUS_CHARGE, 0);
                     }
-                    locals.timer = &this->chargeTimer;
-                    locals.timer->current = 0;
-                    locals.timer->subFrame = 0.0f;
-                    locals.timer->previous = ZUN_TIMER_NO_PREVIOUS;
+                    counter = &this->chargeTimer;
+                    counter->current = 0;
+                    counter->subFrame = 0.0f;
+                    counter->previous = ZUN_TIMER_NO_PREVIOUS;
                     goto focusedCharge;
                 }
             }
@@ -796,11 +787,11 @@ void PhotoCameraState::UpdateCharge()
 
 normalCharge:
         {
-            locals.timerComparison = this->chargeTimer.subFrame;
+            timerComparison = this->chargeTimer.subFrame;
             this->charge +=
-                locals.timerComparison < 60.0f
-                    ? ((locals.timerValue = this->chargeTimer.subFrame),
-                       ((locals.timerValue * 1.0f / 800.0f) / 60.0f +
+                timerComparison < 60.0f
+                    ? ((frame = this->chargeTimer.subFrame),
+                       ((frame * 1.0f / 800.0f) / 60.0f +
                         0.000625f) * g_AnmGameSpeed)
                     : 0.001875f * g_AnmGameSpeed;
             if (this->charge > 1.0f)
@@ -820,7 +811,7 @@ normalCharge:
             PhotoTimerAdvancedOnEvenFrame(&this->cameraAgeTimer))
         {
             TH095_PHOTO_BULLET_SPAWN_WORLD(
-                g_PhotoBulletManager->bulletAnm, &locals.effect,
+                g_PhotoBulletManager->bulletAnm, &effectId,
                 BULLET_ANM_SCRIPT_FOCUS_CHARGE_PARTICLE, &g_PhotoPlayer->playerPosition);
         }
         this->focusChargeFrames++;

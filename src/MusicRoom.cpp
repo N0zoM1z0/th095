@@ -130,50 +130,47 @@ i32 FrontEndController::UpdateMusicRoom()
         this->state = MUSIC_ROOM_STATE_TRACK_LIST_REVEAL;
         FrontEndResetTimer(&this->stateTimer);
 
-        struct MusicCommentLocals
-        {
-            i32 fileSize;
-            i32 trackCount;
-            char *fileCursor;
-        } musicComment;
-        musicComment.trackCount = 0;
+        i32 fileSize;
+        i32 count;
+        char *text;
+        count = 0;
         this->musicCommentFile = (char *)FileSystem::OpenFile(
-            "sprt/musiccmt.txt", &musicComment.fileSize, FileSystem::FILE_OPEN_ARCHIVE_ENTRY);
+            "sprt/musiccmt.txt", &fileSize, FileSystem::FILE_OPEN_ARCHIVE_ENTRY);
         if (this->musicCommentFile == NULL)
             goto exit_music_room;
 
-        musicComment.fileCursor = this->musicCommentFile;
-        while (musicComment.fileSize > 0)
+        text = this->musicCommentFile;
+        while (fileSize > 0)
         {
-            if (*musicComment.fileCursor == '#')
+            if (*text == '#')
             {
-                musicComment.fileCursor = SkipMusicCommentLine(
-                    musicComment.fileCursor, &musicComment.fileSize);
+                text = SkipMusicCommentLine(
+                    text, &fileSize);
             }
-            else if (*musicComment.fileCursor == '@')
+            else if (*text == '@')
             {
-                musicComment.fileCursor = ReadMusicCommentLine(
-                    this->musicTrackPaths[musicComment.trackCount],
-                    musicComment.fileCursor + 1, &musicComment.fileSize);
-                musicComment.fileCursor = ReadMusicCommentLine(
-                    this->musicTrackTitles[musicComment.trackCount],
-                    musicComment.fileCursor, &musicComment.fileSize);
+                text = ReadMusicCommentLine(
+                    this->musicTrackPaths[count],
+                    text + 1, &fileSize);
+                text = ReadMusicCommentLine(
+                    this->musicTrackTitles[count],
+                    text, &fileSize);
                 for (i32 descriptionLine = 0; descriptionLine < 8; descriptionLine++)
                 {
-                    musicComment.fileCursor = ReadMusicCommentLine(
-                        this->musicTrackDescriptions[musicComment.trackCount][descriptionLine],
-                        musicComment.fileCursor, &musicComment.fileSize);
+                    text = ReadMusicCommentLine(
+                        this->musicTrackDescriptions[count][descriptionLine],
+                        text, &fileSize);
                 }
-                musicComment.trackCount++;
+                count++;
             }
             else
             {
-                musicComment.fileCursor = SkipMusicCommentLine(
-                    musicComment.fileCursor, &musicComment.fileSize);
+                text = SkipMusicCommentLine(
+                    text, &fileSize);
             }
         }
 
-        for (i32 trackVmIndex = 0; trackVmIndex < musicComment.trackCount; trackVmIndex++)
+        for (i32 trackVmIndex = 0; trackVmIndex < count; trackVmIndex++)
             this->musicVms.tracks[trackVmIndex] =
                 this->sceneAnm->CreateVm(
                     trackVmIndex + static_cast<i32>(MUSIC_ROOM_ANM_SCRIPT_TRACK_FIRST),
@@ -182,8 +179,8 @@ i32 FrontEndController::UpdateMusicRoom()
             this->musicVms.descriptions[descriptionVmIndex] =
                 g_Supervisor.textAnm->CreateVm(
                     descriptionVmIndex + TEXT_ANM_SCRIPT_MUSIC_DESCRIPTION_FIRST, ANM_DRAW_LAYER_FIRST_FULL_WINDOW);
-        this->musicTrackCount = musicComment.trackCount;
-        this->groupCursor.count = musicComment.trackCount;
+        this->musicTrackCount = count;
+        this->groupCursor.count = count;
         this->groupCursor.Set(0);
     }
 

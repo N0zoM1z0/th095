@@ -290,22 +290,19 @@ void PhotoEnemyTimeline::Run()
             {
                 // One fully-live record preserves the target's contiguous
                 // position/spawned/args homes without padding.
-                struct SpecialSpawnLocals
-                {
-                    Float3 position;
-                    PhotoEnemy *enemy;
-                    const PhotoEnemyTimelineExtendedSpawnArgs *args;
-                } locals;
-                locals.args = reinterpret_cast<const PhotoEnemyTimelineExtendedSpawnArgs *>(
+                Float3 spawnPosition;
+                PhotoEnemy *enemy;
+                const PhotoEnemyTimelineExtendedSpawnArgs *spawnArgs;
+                spawnArgs = reinterpret_cast<const PhotoEnemyTimelineExtendedSpawnArgs *>(
                     this->instruction + 1);
-                locals.position.x = locals.args->x;
-                locals.position.y = locals.args->y;
-                locals.position.z = 0.0f;
-                locals.enemy = g_PhotoEnemyManager->Spawn(
-                    locals.args->subroutineId, &locals.position, locals.args->life, -1,
-                    locals.args->score, mirrorMovementX);
-                locals.enemy->timelineParam0 = locals.args->timelineParam0;
-                locals.enemy->timelineParam1 = locals.args->timelineParam1;
+                spawnPosition.x = spawnArgs->x;
+                spawnPosition.y = spawnArgs->y;
+                spawnPosition.z = 0.0f;
+                enemy = g_PhotoEnemyManager->Spawn(
+                    spawnArgs->subroutineId, &spawnPosition, spawnArgs->life, -1,
+                    spawnArgs->score, mirrorMovementX);
+                enemy->timelineParam0 = spawnArgs->timelineParam0;
+                enemy->timelineParam1 = spawnArgs->timelineParam1;
                 break;
             }
 
@@ -630,19 +627,16 @@ ChainCallbackResult __fastcall PhotoEnemyManager::OnUpdate(
         if (GetPhotoEnemyAnmVmIdValue(&enemy->attachedVmId) != 0 &&
             enemy->secondaryControl.freezeAttachedVm == 0)
         {
-            struct AttachedPositions
-            {
-                Float3 attached;
-                Float3 screen;
-            } positions;
-            positions.attached =
+            Float3 worldPosition;
+            Float3 onScreen;
+            worldPosition =
                 *g_AnmManager->GetPosition(enemy->attachedVmId);
-            PhotoToScreen(&positions.screen, &enemy->position);
-            positions.attached =
-                (positions.screen - positions.attached) * 0.07f +
-                positions.attached;
+            PhotoToScreen(&onScreen, &enemy->position);
+            worldPosition =
+                (onScreen - worldPosition) * 0.07f +
+                worldPosition;
             g_AnmManager->SetPosition(
-                enemy->attachedVmId, &positions.attached);
+                enemy->attachedVmId, &worldPosition);
         }
 
         if (enemy->photoPulseTimer > 0)

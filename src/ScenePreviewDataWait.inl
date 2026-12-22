@@ -2,7 +2,7 @@
 // Ordinary and force-inline pointer-argument helpers each emit 3,170 bytes for
 // the 3,070-byte worker under pinned VC7.1. Share statements to retain the
 // original expressions/lifetimes, without extra parameters or profile bodies.
-while (AssetQueueSize(&locals.view->groupPreviewDataQueue) != 0)
+while (AssetQueueSize(&view->groupPreviewDataQueue) != 0)
 {
     Sleep(10);
 #include "SceneSelectionAssetWaitCancellation.inl"

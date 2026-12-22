@@ -33,26 +33,9 @@ enum PhotoStageCaptureFrame
     PHOTO_CAPTURE_FINISH_FRAME = 35
 };
 
-struct PhotoStageSaveLocals
-{
-    f32 entryX;
-    f32 photoX;
-    PhotoGameTask *globalState;
-    Float3 entryPosition;
-    Float3 photoPosition;
-};
 
-struct PhotoStageCaptureLocals
-{
-    ResultBestShotRecord *record;
-    i32 allocationSize;
-    u8 *destination;
-    u8 *source;
-    i32 y;
-    i32 x;
-    D3DLOCKED_RECT lockedRect;
-    IDirect3DSurface8 *surface;
-};
+
+
 
 Float3 *__fastcall PhotoToScreen(Float3 *output, const Float3 *position);
 
@@ -384,40 +367,29 @@ static __forceinline void PhotoStagePublishSlowRate(PhotoStage *state)
             (f32)(g_Supervisor.lagNumerator / g_Supervisor.lagDenominator) * 100.0f;
 }
 
-struct PhotoStageAlphaPhaseLocals
+
+static __forceinline void SetPhotoStageDisplayAlpha(AnmVm *vm, u8 finalAlpha)
 {
-    i32 interpolationMode;
+    i32 easing;
     i32 initialAlpha;
     ZunTimer *endTimer;
     ZunTimer *currentTimer;
-};
-typedef char PhotoStageAlphaPhaseLocalsSizeIs10[
-    (sizeof(PhotoStageAlphaPhaseLocals) == 0x10) ? 1 : -1];
-static __forceinline void SetPhotoStageDisplayAlpha(AnmVm *vm, u8 finalAlpha)
-{
-    PhotoStageAlphaPhaseLocals locals;
-    locals.initialAlpha = vm->color1.a;
-    locals.interpolationMode = ANM_INTERP_LINEAR;
-    locals.currentTimer = &vm->interpCurrentTimers[ANM_INTERP_ALPHA1];
-    locals.currentTimer->current = 0;
-    locals.currentTimer->subFrame = 0.0f;
-    locals.currentTimer->previous = ZUN_TIMER_NO_PREVIOUS;
-    locals.endTimer = &vm->interpEndTimers[ANM_INTERP_ALPHA1];
-    locals.endTimer->current = 16;
-    locals.endTimer->subFrame = 16.0f;
-    locals.endTimer->previous = ZUN_TIMER_NO_PREVIOUS;
-    vm->interpModes[ANM_INTERP_ALPHA1] = (u8)locals.interpolationMode;
-    vm->color1Initial.a = (u8)locals.initialAlpha;
+    initialAlpha = vm->color1.a;
+    easing = ANM_INTERP_LINEAR;
+    currentTimer = &vm->interpCurrentTimers[ANM_INTERP_ALPHA1];
+    currentTimer->current = 0;
+    currentTimer->subFrame = 0.0f;
+    currentTimer->previous = ZUN_TIMER_NO_PREVIOUS;
+    endTimer = &vm->interpEndTimers[ANM_INTERP_ALPHA1];
+    endTimer->current = 16;
+    endTimer->subFrame = 16.0f;
+    endTimer->previous = ZUN_TIMER_NO_PREVIOUS;
+    vm->interpModes[ANM_INTERP_ALPHA1] = (u8)easing;
+    vm->color1Initial.a = (u8)initialAlpha;
     vm->color1Final.a = finalAlpha;
 }
 
-struct PhotoStageTextureClearLocalsOracle
-{
-    u8 *row;
-    i32 y;
-    D3DLOCKED_RECT lockedRect;
-    IDirect3DSurface8 *surface;
-};
+
 
 static __forceinline f32 PhotoStageEntryXValue(i32 index)
 {
@@ -457,7 +429,10 @@ ChainCallbackResult PhotoStage::Update()
     i32 entryIdx;
     AnmVm *completedVm;
     i32 closingEntryIndex;
-    PhotoStageTextureClearLocalsOracle photoTexture;
+    u8 *pixels;
+    i32 pixelLine;
+    D3DLOCKED_RECT lockedRect;
+    IDirect3DSurface8 *target;
     i32 sourceLeft;
     i32 right;
     Float3 captureScreenPosition;
@@ -549,58 +524,58 @@ ChainCallbackResult PhotoStage::Update()
                 this->blankCapture = 1;
             }
 
-            photoTexture.surface = NULL;
+            target = NULL;
             this->anm->textures
                 [this->capture.slot]
-                .texture->GetSurfaceLevel(0, &photoTexture.surface);
-            photoTexture.surface->LockRect(&photoTexture.lockedRect, NULL, 0);
+                .texture->GetSurfaceLevel(0, &target);
+            target->LockRect(&lockedRect, NULL, 0);
 
-            for (photoTexture.y = 0; photoTexture.y < this->capture.height; photoTexture.y++)
+            for (pixelLine = 0; pixelLine < this->capture.height; pixelLine++)
             {
-                photoTexture.row = reinterpret_cast<u8 *>(photoTexture.lockedRect.pBits) +
-                    photoTexture.y * photoTexture.lockedRect.Pitch;
+                pixels = reinterpret_cast<u8 *>(lockedRect.pBits) +
+                    pixelLine * lockedRect.Pitch;
                 memset(
-                    photoTexture.row,
+                    pixels,
                     0,
                     this->capture.width *
                         this->anm->textures[this->capture.slot]
                             .bytesPerPixel);
             }
-            for (photoTexture.y = 0; photoTexture.y < 3; photoTexture.y++)
+            for (pixelLine = 0; pixelLine < 3; pixelLine++)
             {
-                photoTexture.row = reinterpret_cast<u8 *>(photoTexture.lockedRect.pBits) +
-                    photoTexture.y * photoTexture.lockedRect.Pitch;
+                pixels = reinterpret_cast<u8 *>(lockedRect.pBits) +
+                    pixelLine * lockedRect.Pitch;
                 memset(
-                    photoTexture.row,
+                    pixels,
                     0xff,
                     this->capture.width *
                         this->anm->textures[this->capture.slot]
                             .bytesPerPixel);
             }
-            for (photoTexture.y = this->capture.height - 3;
-                 photoTexture.y < this->capture.height;
-                 photoTexture.y++)
+            for (pixelLine = this->capture.height - 3;
+                 pixelLine < this->capture.height;
+                 pixelLine++)
             {
-                photoTexture.row = reinterpret_cast<u8 *>(photoTexture.lockedRect.pBits) +
-                    photoTexture.y * photoTexture.lockedRect.Pitch;
+                pixels = reinterpret_cast<u8 *>(lockedRect.pBits) +
+                    pixelLine * lockedRect.Pitch;
                 memset(
-                    photoTexture.row,
+                    pixels,
                     0xff,
                     this->capture.width *
                         this->anm->textures[this->capture.slot]
                             .bytesPerPixel);
             }
-            for (photoTexture.y = 3; photoTexture.y < this->capture.height - 3; photoTexture.y++)
+            for (pixelLine = 3; pixelLine < this->capture.height - 3; pixelLine++)
             {
-                photoTexture.row = reinterpret_cast<u8 *>(photoTexture.lockedRect.pBits) +
-                    photoTexture.y * photoTexture.lockedRect.Pitch;
+                pixels = reinterpret_cast<u8 *>(lockedRect.pBits) +
+                    pixelLine * lockedRect.Pitch;
                 memset(
-                    photoTexture.row, 0xff,
+                    pixels, 0xff,
                     this->anm->textures[this->capture.slot]
                             .bytesPerPixel *
                         3);
                 memset(
-                    photoTexture.row + (this->capture.width - 3) *
+                    pixels + (this->capture.width - 3) *
                         this->anm->textures[this->capture.slot]
                             .bytesPerPixel,
                     0xff,
@@ -609,8 +584,8 @@ ChainCallbackResult PhotoStage::Update()
                         3);
             }
 
-            photoTexture.surface->UnlockRect();
-            photoTexture.surface->Release();
+            target->UnlockRect();
+            target->Release();
 
             if (ReadStoredPhotoVmId(&this->capturedPhotoVms[this->capture.slot]) != 0)
             {
@@ -882,7 +857,11 @@ i32 PhotoStage::SavePhoto(
     i32 slotIndex, const Float3 *position, i32 width, i32 height,
     i32 score, const PhotoScoreBreakdown *scoreData)
 {
-    PhotoStageSaveLocals locals;
+    f32 entryX;
+    f32 startX;
+    PhotoGameTask *game;
+    Float3 targetPosition;
+    Float3 photoPosition;
 
     if (this->capturing != 0)
     {
@@ -890,8 +869,8 @@ i32 PhotoStage::SavePhoto(
     }
 
     this->capturing = 1;
-    locals.globalState = g_ActivePhotoGameTask;
-    locals.globalState->captureActive = 1;
+    game = g_ActivePhotoGameTask;
+    game->captureActive = 1;
     this->captureFrame = PHOTO_CAPTURE_BEGIN_FRAME;
     this->capture.position = *position;
     this->capture.width = width;
@@ -901,42 +880,49 @@ i32 PhotoStage::SavePhoto(
     if (g_PhotoPlayer->playerPosition.y < 224.0f &&
         g_PhotoPlayer->playerPosition.x < 0.0f)
     {
-        locals.photoX = 352.0f;
+        startX = 352.0f;
     }
     else
     {
-        locals.photoX = 160.0f;
+        startX = 160.0f;
     }
-    locals.photoPosition.x = locals.photoX;
-    locals.photoPosition.y = 80.0f;
-    locals.photoPosition.z = 0.0f;
+    photoPosition.x = startX;
+    photoPosition.y = 80.0f;
+    photoPosition.z = 0.0f;
 
     if (slotIndex >= 5)
     {
-        locals.entryX = 576.0f;
+        entryX = 576.0f;
     }
     else
     {
-        locals.entryX = 64.0f;
+        entryX = 64.0f;
     }
-    locals.entryPosition.x = locals.entryX;
-    locals.entryPosition.y =
+    targetPosition.x = entryX;
+    targetPosition.y =
         440.0f - (f32)(slotIndex % 5) * 80.0f;
-    locals.entryPosition.z = 0.0f;
+    targetPosition.z = 0.0f;
 
     this->slots[slotIndex].Build(
-        score, &locals.photoPosition,
-        slotIndex == PHOTO_STAGE_UNNUMBERED_CAPTURE_SLOT ? NULL : &locals.entryPosition,
+        score, &photoPosition,
+        slotIndex == PHOTO_STAGE_UNNUMBERED_CAPTURE_SLOT ? NULL : &targetPosition,
         scoreData);
     return 0;
 }
 
 i32 PhotoStage::CapturePhotoPixels(i32 photoIndex)
 {
-    PhotoStageCaptureLocals locals;
+    ResultBestShotRecord *bestShot;
+    i32 bufferSize;
+    u8 *destination;
+    u8 *input;
+    i32 line;
+    i32 column;
+    D3DLOCKED_RECT lockRect;
+    IDirect3DSurface8 *surface;
 
-    locals.surface = NULL;
-    locals.allocationSize =
+    surface = NULL;
+    bufferSize =
         GetPhotoStagePixelCount(
             (u32)g_ResultSaveData
                 ->bestShotRecords[g_ActivePhotoGameTask->bestShotIndex]
@@ -947,76 +933,76 @@ i32 PhotoStage::CapturePhotoPixels(i32 photoIndex)
         (u32)g_ResultSaveData
             ->bestShotRecords[g_ActivePhotoGameTask->bestShotIndex]
             .bytesPerPixel;
-    locals.record = &g_ResultSaveData
+    bestShot = &g_ResultSaveData
         ->bestShotRecords[g_ActivePhotoGameTask->bestShotIndex];
-    locals.record->pixelData =
-        reinterpret_cast<u8 *>(malloc(locals.allocationSize));
+    bestShot->pixelData =
+        reinterpret_cast<u8 *>(malloc(bufferSize));
 
     this->anm->textures
         [photoIndex]
-            .texture->GetSurfaceLevel(0, &locals.surface);
-    locals.surface->LockRect(&locals.lockedRect, NULL, 0);
+            .texture->GetSurfaceLevel(0, &surface);
+    surface->LockRect(&lockRect, NULL, 0);
 
-    locals.destination = g_ResultSaveData
+    destination = g_ResultSaveData
         ->bestShotRecords[g_ActivePhotoGameTask->bestShotIndex]
         .pixelData;
     if (g_ResultSaveData
             ->bestShotRecords[g_ActivePhotoGameTask->bestShotIndex]
             .bytesPerPixel == RESULT_BEST_SHOT_BGR24_BYTES)
     {
-        for (locals.y = 0;
-             locals.y <
+        for (line = 0;
+             line <
                  (i32)g_ResultSaveData
                      ->bestShotRecords[g_ActivePhotoGameTask->bestShotIndex]
                      .height;
-             locals.y++)
+             line++)
         {
-            locals.source =
-                reinterpret_cast<u8 *>(locals.lockedRect.pBits) +
-                locals.y * locals.lockedRect.Pitch;
-            for (locals.x = 0;
-                 locals.x <
+            input =
+                reinterpret_cast<u8 *>(lockRect.pBits) +
+                line * lockRect.Pitch;
+            for (column = 0;
+                 column <
                      (i32)g_ResultSaveData
                          ->bestShotRecords[g_ActivePhotoGameTask->bestShotIndex]
                          .width;
-                 locals.x++, locals.source += 4,
-                 locals.destination += RESULT_BEST_SHOT_BGR24_BYTES)
+                 column++, input += 4,
+                 destination += RESULT_BEST_SHOT_BGR24_BYTES)
             {
-                locals.destination[0] = locals.source[0];
-                locals.destination[1] = locals.source[1];
-                locals.destination[2] = locals.source[2];
+                destination[0] = input[0];
+                destination[1] = input[1];
+                destination[2] = input[2];
             }
         }
     }
     else
     {
-        for (locals.y = 0;
-             locals.y <
+        for (line = 0;
+             line <
                  (i32)g_ResultSaveData
                      ->bestShotRecords[g_ActivePhotoGameTask->bestShotIndex]
                      .height;
-             locals.y++)
+             line++)
         {
-            locals.source =
-                reinterpret_cast<u8 *>(locals.lockedRect.pBits) +
-                locals.y * locals.lockedRect.Pitch;
-            for (locals.x = 0;
-                 locals.x <
+            input =
+                reinterpret_cast<u8 *>(lockRect.pBits) +
+                line * lockRect.Pitch;
+            for (column = 0;
+                 column <
                      (i32)g_ResultSaveData
                          ->bestShotRecords[g_ActivePhotoGameTask->bestShotIndex]
                          .width;
-                 locals.x++, locals.source += RESULT_BEST_SHOT_A4R4G4B4_BYTES,
-                 locals.destination += RESULT_BEST_SHOT_A4R4G4B4_BYTES)
+                 column++, input += RESULT_BEST_SHOT_A4R4G4B4_BYTES,
+                 destination += RESULT_BEST_SHOT_A4R4G4B4_BYTES)
             {
-                locals.destination[0] = locals.source[0];
+                destination[0] = input[0];
                 // Keep the color nibbles and save packed 4444 with opaque alpha.
-                locals.destination[1] = (locals.source[1] & 0x0f) | 0xf0;
+                destination[1] = (input[1] & 0x0f) | 0xf0;
             }
         }
     }
 
-    locals.surface->UnlockRect();
-    locals.surface->Release();
+    surface->UnlockRect();
+    surface->Release();
     return 0;
 }
 

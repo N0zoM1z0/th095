@@ -3,24 +3,21 @@
 // not members beyond the constructor-proven Supervisor boundary.
 void Supervisor::CalculateFps()
 {
-    struct CalculateFpsLocals
-    {
-        f64 elapsed;
-        f64 currentTime;
-    } locals;
+    f64 duration;
+    f64 currentTime;
 
-    locals.currentTime = g_GameWindow.GetTimestamp();
-    if (g_LastFpsTimestamp > locals.currentTime)
+    currentTime = g_GameWindow.GetTimestamp();
+    if (g_LastFpsTimestamp > currentTime)
     {
-        g_LastFpsTimestamp = locals.currentTime;
+        g_LastFpsTimestamp = currentTime;
     }
 
-    if (locals.currentTime - g_LastFpsTimestamp >= 0.5)
+    if (currentTime - g_LastFpsTimestamp >= 0.5)
     {
-        locals.elapsed = locals.currentTime - g_LastFpsTimestamp;
-        g_LastFpsTimestamp += locals.elapsed;
+        duration = currentTime - g_LastFpsTimestamp;
+        g_LastFpsTimestamp += duration;
         this->currentFps =
-            static_cast<f64>(this->fpsFrameCount) / locals.elapsed;
+            static_cast<f64>(this->fpsFrameCount) / duration;
 
         if (this->currentFps > 65.0f)
         {

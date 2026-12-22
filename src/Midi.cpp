@@ -268,23 +268,20 @@ MidiResult MidiOutput::ParseFile(int fileIdx)
     // var_order under stock VC7.1. parseFileData is intentionally store-only:
     // TH08 source contains the snapshot and the TH095 target independently
     // preserves its EBP-0x10 store. It is provenance evidence, not padding.
-    struct MidiParseLocals
-    {
-        LPBYTE parseEndOfHeader;
-        u32 parseTrackLength;
-        u8 parseHdrRaw[8];
-        u32 parseHdrLength;
-        LPBYTE parseFileData;
-        LPBYTE parseCurrentTrack;
-        LPBYTE parseCursor;
-        i32 parseTrackIndex;
-    } locals;
+    LPBYTE afterHeader;
+    u32 chunkLength;
+    u8 chunk[8];
+    u32 chunkBytes;
+    LPBYTE fileData;
+    LPBYTE parseCurrentTrack;
+    LPBYTE position;
+    i32 trackCounter;
 
 
     ClearTracks();
-    locals.parseCursor = this->fileData[fileIdx];
-    locals.parseFileData = locals.parseCursor;
-    if (locals.parseCursor == NULL)
+    position = this->fileData[fileIdx];
+    fileData = position;
+    if (position == NULL)
     {
         utils::DebugPrint(
             "\x65\x72\x72\x6f\x72\x20\x3a\x20\x82\xdc\x82\xbe\x4d\x49\x44\x49"
@@ -294,34 +291,34 @@ MidiResult MidiOutput::ParseFile(int fileIdx)
         return ZUN_ERROR;
     }
 
-    memcpy(&locals.parseHdrRaw, locals.parseCursor, 8);
-    locals.parseCursor += sizeof(locals.parseHdrRaw);
-    locals.parseHdrLength = ParseMidiNtohl(*(u32 *)(&locals.parseHdrRaw[4]));
+    memcpy(&chunk, position, 8);
+    position += sizeof(chunk);
+    chunkBytes = ParseMidiNtohl(*(u32 *)(&chunk[4]));
 
-    locals.parseEndOfHeader = locals.parseCursor;
-    locals.parseCursor += locals.parseHdrLength;
+    afterHeader = position;
+    position += chunkBytes;
 
-    this->fileFormat = MidiOutput::Ntohs(*(u16 *)locals.parseEndOfHeader);
+    this->fileFormat = MidiOutput::Ntohs(*(u16 *)afterHeader);
     this->ticksPerQuarterNote =
-        MidiOutput::Ntohs(*(u16 *)(locals.parseEndOfHeader + 4));
+        MidiOutput::Ntohs(*(u16 *)(afterHeader + 4));
     this->numTracks =
-        MidiOutput::Ntohs(*(u16 *)(locals.parseEndOfHeader + 2));
+        MidiOutput::Ntohs(*(u16 *)(afterHeader + 2));
 
     this->tracks = (MidiTrack *)ZunMemory::Alloc(
         sizeof(MidiTrack) * this->numTracks);
     memset(this->tracks, 0, sizeof(MidiTrack) * this->numTracks);
-    for (locals.parseTrackIndex = 0; locals.parseTrackIndex < this->numTracks; locals.parseTrackIndex += 1)
+    for (trackCounter = 0; trackCounter < this->numTracks; trackCounter += 1)
     {
-        locals.parseCurrentTrack = locals.parseCursor;
-        locals.parseCursor += 8;
+        parseCurrentTrack = position;
+        position += 8;
 
-        locals.parseTrackLength = ParseMidiNtohl(*(u32 *)&locals.parseCurrentTrack[4]);
-        this->tracks[locals.parseTrackIndex].dataSize = locals.parseTrackLength;
-        this->tracks[locals.parseTrackIndex].data =
-            (LPBYTE)ZunMemory::Alloc(locals.parseTrackLength);
-        this->tracks[locals.parseTrackIndex].trackPlaying = TRUE;
-        memcpy(this->tracks[locals.parseTrackIndex].data, locals.parseCursor, locals.parseTrackLength);
-        locals.parseCursor += locals.parseTrackLength;
+        chunkLength = ParseMidiNtohl(*(u32 *)&parseCurrentTrack[4]);
+        this->tracks[trackCounter].dataSize = chunkLength;
+        this->tracks[trackCounter].data =
+            (LPBYTE)ZunMemory::Alloc(chunkLength);
+        this->tracks[trackCounter].trackPlaying = TRUE;
+        memcpy(this->tracks[trackCounter].data, position, chunkLength);
+        position += chunkLength;
     }
     this->microsecondsPerQuarterNote = 1000000;
     this->activeFileIndex = fileIdx;
@@ -718,41 +715,38 @@ void MidiOutput::ProcessMsg(MidiTrack *track)
 // FUNCTION: TH095 0x00423310; TH08 Midi.cpp provides fade-loop ancestry.
 void MidiOutput::FadeOutSetVolume(i32 volumeOffset)
 {
-    struct MidiFadeLocals
-    {
-        i32 fadeVolumeClamped;
-        u32 fadeStatusByte;
-        u32 fadeVolumeByte;
-        i32 fadeChannelIndex;
-        i32 fadeControllerNumber;
-    } locals;
+    i32 clamped;
+    u32 status;
+    u32 fadeVolumeByte;
+    i32 channel;
+    i32 controlNumber;
 
 
     if (this->volumeUpdatesSuppressed != 0)
     {
         return;
     }
-    locals.fadeControllerNumber = MIDI_CONTROLLER_CHANNEL_VOLUME;
-    for (locals.fadeChannelIndex = 0;
-         locals.fadeChannelIndex < ARRAY_SIZE_SIGNED(this->channels);
-         locals.fadeChannelIndex += 1)
+    controlNumber = MIDI_CONTROLLER_CHANNEL_VOLUME;
+    for (channel = 0;
+         channel < ARRAY_SIZE_SIGNED(this->channels);
+         channel += 1)
     {
-        locals.fadeStatusByte = (u8)(locals.fadeChannelIndex + MIDI_OPCODE_CONTROL_CHANGE);
-        locals.fadeVolumeClamped =
-            (i32)(this->channels[locals.fadeChannelIndex].channelVolume *
+        status = (u8)(channel + MIDI_OPCODE_CONTROL_CHANGE);
+        clamped =
+            (i32)(this->channels[channel].channelVolume *
                   this->fadeOutVolumeMultiplier) +
             volumeOffset;
-        if (locals.fadeVolumeClamped < 0)
+        if (clamped < 0)
         {
-            locals.fadeVolumeClamped = 0;
+            clamped = 0;
         }
-        else if (locals.fadeVolumeClamped > 127)
+        else if (clamped > 127)
         {
-            locals.fadeVolumeClamped = 127;
+            clamped = 127;
         }
-        locals.fadeVolumeByte = (u8)locals.fadeVolumeClamped;
+        fadeVolumeByte = (u8)clamped;
         this->outputDevice.SendShortMsg(
-            locals.fadeStatusByte, locals.fadeControllerNumber, locals.fadeVolumeByte);
+            status, controlNumber, fadeVolumeByte);
     }
     return;
 }

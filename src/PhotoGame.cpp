@@ -167,39 +167,36 @@ i32 ReleasePhotoPlayerAnm()
 
 PhotoPlayer *PhotoPlayer::Create()
 {
-    struct
-    {
-        PhotoPlayer *player;
-        ChainElem *elem;
-    } locals;
+    PhotoPlayer *player;
+    ChainElem *element;
 
-    locals.player = new PhotoPlayer();
-    if (locals.player->Initialize() != ZUN_SUCCESS)
+    player = new PhotoPlayer();
+    if (player->Initialize() != ZUN_SUCCESS)
     {
         goto failure;
     }
 
-    locals.elem = g_Chain.CreateElem(PhotoPlayer::OnUpdate);
-    locals.elem->arg = locals.player;
-    g_Chain.AddToCalcChain(locals.elem, CHAIN_CALC_PLAYER);
-    locals.player->calcChain = locals.elem;
+    element = g_Chain.CreateElem(PhotoPlayer::OnUpdate);
+    element->arg = player;
+    g_Chain.AddToCalcChain(element, CHAIN_CALC_PLAYER);
+    player->calcChain = element;
 
-    locals.elem = g_Chain.CreateElem(PhotoPlayer::OnDrawPlayer);
-    locals.elem->arg = locals.player;
-    g_Chain.AddToDrawChain(locals.elem, CHAIN_DRAW_PLAYER);
-    locals.player->drawPlayerChain = locals.elem;
+    element = g_Chain.CreateElem(PhotoPlayer::OnDrawPlayer);
+    element->arg = player;
+    g_Chain.AddToDrawChain(element, CHAIN_DRAW_PLAYER);
+    player->drawPlayerChain = element;
 
-    locals.elem = g_Chain.CreateElem(PhotoPlayer::OnDrawCamera);
-    locals.elem->arg = locals.player;
-    g_Chain.AddToDrawChain(locals.elem, CHAIN_DRAW_CAMERA);
-    locals.player->drawCameraChain = locals.elem;
-    return locals.player;
+    element = g_Chain.CreateElem(PhotoPlayer::OnDrawCamera);
+    element->arg = player;
+    g_Chain.AddToDrawChain(element, CHAIN_DRAW_CAMERA);
+    player->drawCameraChain = element;
+    return player;
 
 failure:
-    if (locals.player != NULL)
+    if (player != NULL)
     {
-        delete locals.player;
-        locals.player = NULL;
+        delete player;
+        player = NULL;
     }
     return NULL;
 }
@@ -216,13 +213,10 @@ void PhotoPlayer::Destroy()
 
 ZunResult PhotoPlayer::LoadSht(char *path)
 {
-    struct
-    {
-        f32 focusedDiagonalFactor;
-        f32 normalDiagonalFactor;
-        const u8 *descriptorCursor;
-        i32 powerLevelIndex;
-    } locals;
+    f32 focusedDiagonalFactor;
+    f32 normalDiagonalFactor;
+    const u8 *cursor;
+    i32 level;
 
     this->shotFile = reinterpret_cast<PhotoShtFile *>(
         FileSystem::OpenFile(path, NULL, FileSystem::FILE_OPEN_ARCHIVE_ENTRY));
@@ -231,25 +225,25 @@ ZunResult PhotoPlayer::LoadSht(char *path)
         return ZUN_ERROR;
     }
 
-    locals.normalDiagonalFactor = static_cast<f32>(sin(0.7853982f));
+    normalDiagonalFactor = static_cast<f32>(sin(0.7853982f));
     this->shotFile->normalDiagonalSpeed =
-        locals.normalDiagonalFactor * this->shotFile->normalAxisSpeed;
-    locals.focusedDiagonalFactor = static_cast<f32>(sin(0.7853982f));
+        normalDiagonalFactor * this->shotFile->normalAxisSpeed;
+    focusedDiagonalFactor = static_cast<f32>(sin(0.7853982f));
     this->shotFile->focusedDiagonalSpeed =
-        locals.focusedDiagonalFactor * this->shotFile->focusedAxisSpeed;
+        focusedDiagonalFactor * this->shotFile->focusedAxisSpeed;
 
-    for (locals.powerLevelIndex = 0;
-         locals.powerLevelIndex < this->shotFile->shotPowerLevelCount;
-         ++locals.powerLevelIndex)
+    for (level = 0;
+         level < this->shotFile->shotPowerLevelCount;
+         ++level)
     {
-        this->shotFile->shotPowerLevels[locals.powerLevelIndex].descriptorLocation +=
+        this->shotFile->shotPowerLevels[level].descriptorLocation +=
             reinterpret_cast<u32>(this->shotFile);
-        locals.descriptorCursor = reinterpret_cast<const u8 *>(
-            this->shotFile->shotPowerLevels[locals.powerLevelIndex].descriptorLocation);
+        cursor = reinterpret_cast<const u8 *>(
+            this->shotFile->shotPowerLevels[level].descriptorLocation);
         while (reinterpret_cast<const PhotoShtDescriptorPrefix *>(
-                   locals.descriptorCursor)->intervalOrTerminator >= 0)
+                   cursor)->intervalOrTerminator >= 0)
         {
-            locals.descriptorCursor += PHOTO_SHT_DESCRIPTOR_STRIDE;
+            cursor += PHOTO_SHT_DESCRIPTOR_STRIDE;
         }
     }
     return ZUN_SUCCESS;
@@ -341,19 +335,16 @@ ChainCallbackResult __fastcall PhotoPlayer::OnDrawCamera(void *argument)
 
 i32 PhotoPlayer::UpdateMainState()
 {
-    struct
-    {
-        i32 historyIndex;
-        Float3 screenPosition;
-        f32 horizontalSpeed;
-        f32 verticalSpeed;
-        i32 oldDirection;
-    } locals;
+    i32 trailIndex;
+    Float3 screenPosition;
+    f32 horizontalSpeed;
+    f32 ySpeed;
+    i32 oldDirection;
 
 
-    locals.horizontalSpeed = 0.0f;
-    locals.verticalSpeed = 0.0f;
-    locals.oldDirection = this->movementState;
+    horizontalSpeed = 0.0f;
+    ySpeed = 0.0f;
+    oldDirection = this->movementState;
 
     if (this->camera.mode != PHOTO_CAMERA_CHARGING)
     {
@@ -413,32 +404,32 @@ i32 PhotoPlayer::UpdateMainState()
         switch (this->movementState)
         {
         case PHOTO_PLAYER_DIRECTION_RIGHT:
-            locals.horizontalSpeed = this->shotFile->focusedAxisSpeed;
+            horizontalSpeed = this->shotFile->focusedAxisSpeed;
             break;
         case PHOTO_PLAYER_DIRECTION_LEFT:
-            locals.horizontalSpeed = -this->shotFile->focusedAxisSpeed;
+            horizontalSpeed = -this->shotFile->focusedAxisSpeed;
             break;
         case PHOTO_PLAYER_DIRECTION_UP:
-            locals.verticalSpeed = -this->shotFile->focusedAxisSpeed;
+            ySpeed = -this->shotFile->focusedAxisSpeed;
             break;
         case PHOTO_PLAYER_DIRECTION_DOWN:
-            locals.verticalSpeed = this->shotFile->focusedAxisSpeed;
+            ySpeed = this->shotFile->focusedAxisSpeed;
             break;
         case PHOTO_PLAYER_DIRECTION_UP_LEFT:
-            locals.horizontalSpeed = -this->shotFile->focusedDiagonalSpeed;
-            locals.verticalSpeed = locals.horizontalSpeed;
+            horizontalSpeed = -this->shotFile->focusedDiagonalSpeed;
+            ySpeed = horizontalSpeed;
             break;
         case PHOTO_PLAYER_DIRECTION_DOWN_LEFT:
-            locals.verticalSpeed = this->shotFile->focusedDiagonalSpeed;
-            locals.horizontalSpeed = -locals.verticalSpeed;
+            ySpeed = this->shotFile->focusedDiagonalSpeed;
+            horizontalSpeed = -ySpeed;
             break;
         case PHOTO_PLAYER_DIRECTION_UP_RIGHT:
-            locals.horizontalSpeed = this->shotFile->focusedDiagonalSpeed;
-            locals.verticalSpeed = -locals.horizontalSpeed;
+            horizontalSpeed = this->shotFile->focusedDiagonalSpeed;
+            ySpeed = -horizontalSpeed;
             break;
         case PHOTO_PLAYER_DIRECTION_DOWN_RIGHT:
-            locals.horizontalSpeed = this->shotFile->focusedDiagonalSpeed;
-            locals.verticalSpeed = locals.horizontalSpeed;
+            horizontalSpeed = this->shotFile->focusedDiagonalSpeed;
+            ySpeed = horizontalSpeed;
             break;
         default:
             break;
@@ -446,8 +437,8 @@ i32 PhotoPlayer::UpdateMainState()
 
         if (PhotoGameInputMask(g_ControllerInputSlots[0].replayHistory.current, TH_BUTTON_PHOTO) != 0)
         {
-            locals.verticalSpeed *= 0.22f;
-            locals.horizontalSpeed *= 0.22f;
+            ySpeed *= 0.22f;
+            horizontalSpeed *= 0.22f;
             this->cameraTrackingMode = PHOTO_PLAYER_CAMERA_TRACKING_TARGET_SLOW;
         }
     }
@@ -462,59 +453,59 @@ i32 PhotoPlayer::UpdateMainState()
         switch (this->movementState)
         {
         case PHOTO_PLAYER_DIRECTION_RIGHT:
-            locals.horizontalSpeed = this->shotFile->normalAxisSpeed;
+            horizontalSpeed = this->shotFile->normalAxisSpeed;
             break;
         case PHOTO_PLAYER_DIRECTION_LEFT:
-            locals.horizontalSpeed = -this->shotFile->normalAxisSpeed;
+            horizontalSpeed = -this->shotFile->normalAxisSpeed;
             break;
         case PHOTO_PLAYER_DIRECTION_UP:
-            locals.verticalSpeed = -this->shotFile->normalAxisSpeed;
+            ySpeed = -this->shotFile->normalAxisSpeed;
             break;
         case PHOTO_PLAYER_DIRECTION_DOWN:
-            locals.verticalSpeed = this->shotFile->normalAxisSpeed;
+            ySpeed = this->shotFile->normalAxisSpeed;
             break;
         case PHOTO_PLAYER_DIRECTION_UP_LEFT:
-            locals.horizontalSpeed = -this->shotFile->normalDiagonalSpeed;
-            locals.verticalSpeed = locals.horizontalSpeed;
+            horizontalSpeed = -this->shotFile->normalDiagonalSpeed;
+            ySpeed = horizontalSpeed;
             break;
         case PHOTO_PLAYER_DIRECTION_DOWN_LEFT:
-            locals.verticalSpeed = this->shotFile->normalDiagonalSpeed;
-            locals.horizontalSpeed = -locals.verticalSpeed;
+            ySpeed = this->shotFile->normalDiagonalSpeed;
+            horizontalSpeed = -ySpeed;
             break;
         case PHOTO_PLAYER_DIRECTION_UP_RIGHT:
-            locals.horizontalSpeed = this->shotFile->normalDiagonalSpeed;
-            locals.verticalSpeed = -locals.horizontalSpeed;
+            horizontalSpeed = this->shotFile->normalDiagonalSpeed;
+            ySpeed = -horizontalSpeed;
             break;
         case PHOTO_PLAYER_DIRECTION_DOWN_RIGHT:
-            locals.horizontalSpeed = this->shotFile->normalDiagonalSpeed;
-            locals.verticalSpeed = locals.horizontalSpeed;
+            horizontalSpeed = this->shotFile->normalDiagonalSpeed;
+            ySpeed = horizontalSpeed;
             break;
         default:
             break;
         }
     }
 
-    locals.horizontalSpeed *= this->movementScale;
-    locals.verticalSpeed *= this->movementScale;
+    horizontalSpeed *= this->movementScale;
+    ySpeed *= this->movementScale;
 
 #define SET_PHOTO_PLAYER_SCRIPT(idx)                                            \
     this->effectAnm->SetAndExecuteScriptIdx(&this->effectVm, (idx))
 
-    if (locals.horizontalSpeed < 0.0f && this->currentHorizontalSpeed >= 0.0f)
+    if (horizontalSpeed < 0.0f && this->currentHorizontalSpeed >= 0.0f)
         SET_PHOTO_PLAYER_SCRIPT(PHOTO_PLAYER_SCRIPT_MOVE_LEFT);
-    else if (locals.horizontalSpeed == 0.0f && this->currentHorizontalSpeed < 0.0f)
+    else if (horizontalSpeed == 0.0f && this->currentHorizontalSpeed < 0.0f)
         SET_PHOTO_PLAYER_SCRIPT(PHOTO_PLAYER_SCRIPT_RETURN_FROM_LEFT);
-    if (locals.horizontalSpeed > 0.0f && this->currentHorizontalSpeed <= 0.0f)
+    if (horizontalSpeed > 0.0f && this->currentHorizontalSpeed <= 0.0f)
         SET_PHOTO_PLAYER_SCRIPT(PHOTO_PLAYER_SCRIPT_MOVE_RIGHT);
-    else if (locals.horizontalSpeed == 0.0f && this->currentHorizontalSpeed > 0.0f)
+    else if (horizontalSpeed == 0.0f && this->currentHorizontalSpeed > 0.0f)
         SET_PHOTO_PLAYER_SCRIPT(PHOTO_PLAYER_SCRIPT_RETURN_FROM_RIGHT);
 
 #undef SET_PHOTO_PLAYER_SCRIPT
 
-    this->currentHorizontalSpeed = locals.horizontalSpeed;
-    this->currentVerticalSpeed = locals.verticalSpeed;
-    this->velocity.x = locals.horizontalSpeed * g_AnmGameSpeed;
-    this->velocity.y = locals.verticalSpeed * g_AnmGameSpeed;
+    this->currentHorizontalSpeed = horizontalSpeed;
+    this->currentVerticalSpeed = ySpeed;
+    this->velocity.x = horizontalSpeed * g_AnmGameSpeed;
+    this->velocity.y = ySpeed * g_AnmGameSpeed;
     this->playerPosition.operator f32 *()[0] += this->velocity.x;
     this->playerPosition.operator f32 *()[1] += this->velocity.y;
 
@@ -543,15 +534,15 @@ i32 PhotoPlayer::UpdateMainState()
 
     if (ReadStoredPhotoVmId(&this->focusVm) != 0)
     {
-        PhotoToScreen(&locals.screenPosition, &this->playerPosition);
-        g_AnmManager->SetPosition(this->focusVm, &locals.screenPosition);
+        PhotoToScreen(&screenPosition, &this->playerPosition);
+        g_AnmManager->SetPosition(this->focusVm, &screenPosition);
     }
 
-    if (locals.verticalSpeed != 0.0f || locals.horizontalSpeed != 0.0f)
+    if (ySpeed != 0.0f || horizontalSpeed != 0.0f)
     {
-        for (locals.historyIndex = 15; locals.historyIndex > 0; --locals.historyIndex)
-            this->positionHistory[locals.historyIndex] =
-                this->positionHistory[locals.historyIndex - 1];
+        for (trailIndex = 15; trailIndex > 0; --trailIndex)
+            this->positionHistory[trailIndex] =
+                this->positionHistory[trailIndex - 1];
         this->positionHistory[0] = this->playerPosition;
     }
 

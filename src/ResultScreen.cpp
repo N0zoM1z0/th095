@@ -116,17 +116,8 @@ inline void ResultScreen::FadeOutMenu()
     }
 }
 
-struct ResultScreenInitializeLocals
-{
-    i32 lineIndex;
-    u8 *next;
-    char line[64];
-    long currentLevel;
-    size_t fileSize;
-};
 
-typedef char ResultScreenInitializeLocalsSizeIs50[
-    (sizeof(ResultScreenInitializeLocals) == 0x50) ? 1 : -1];
+
 
 static __forceinline void FreeResultHelpText(ResultScreen *resultScreen)
 {
@@ -169,8 +160,12 @@ ResultScreen::~ResultScreen()
 // FUNCTION: TH095 0x00426630.
 ZunResult ResultScreen::Initialize()
 {
+    u8 *levelText;
+    i32 index;
     u8 *cursor;
-    ResultScreenInitializeLocals locals;
+    char line[64];
+    long sceneLevel;
+    size_t length;
 
     this->anm = g_AnmManager->PreloadAnm(ANM_RESOURCE_SLOT_PAUSE_AND_RESULTS, "pause.anm");
     if (this->anm == NULL)
@@ -188,7 +183,7 @@ ZunResult ResultScreen::Initialize()
 
     this->helpTextBuffer =
         FileSystem::OpenFile(
-            "sprt/help.txt", (i32 *)&locals.fileSize, FileSystem::FILE_OPEN_ARCHIVE_ENTRY);
+            "sprt/help.txt", (i32 *)&length, FileSystem::FILE_OPEN_ARCHIVE_ENTRY);
     if (this->helpTextBuffer == NULL)
     {
         g_GameErrorContext.Log(
@@ -202,44 +197,44 @@ ZunResult ResultScreen::Initialize()
         return ZUN_ERROR;
     }
 
-    cursor = this->helpTextBuffer;
-    locals.currentLevel = -1;
-    locals.lineIndex = 0;
-    while ((i32)locals.fileSize > 0)
+    levelText = this->helpTextBuffer;
+    sceneLevel = -1;
+    index = 0;
+    while ((i32)length > 0)
     {
-        locals.next = ReadResultHelpLine(
-            locals.line, cursor, sizeof(locals.line));
-        locals.fileSize -= locals.next - cursor;
-        cursor = locals.next;
+        cursor = ReadResultHelpLine(
+            line, levelText, sizeof(line));
+        length -= cursor - levelText;
+        levelText = cursor;
 
-        if (locals.line[0] == '#' || locals.line[0] == '\0')
+        if (line[0] == '#' || line[0] == '\0')
         {
             continue;
         }
-        if (locals.line[0] == '\0')
+        if (line[0] == '\0')
         {
             continue;
         }
-        if (strncmp(locals.line, "end", 3) == 0)
+        if (strncmp(line, "end", 3) == 0)
         {
             break;
         }
-        if (strncmp(locals.line, "level:", 6) == 0)
+        if (strncmp(line, "level:", 6) == 0)
         {
-            locals.currentLevel = atol(locals.line + 6);
-            this->sceneCounts[locals.currentLevel]++;
-            locals.lineIndex = 0;
+            sceneLevel = atol(line + 6);
+            this->sceneCounts[sceneLevel]++;
+            index = 0;
             continue;
         }
-        if (locals.currentLevel >= 0)
+        if (sceneLevel >= 0)
         {
             strcpy(
                 reinterpret_cast<char *>(
-                    &this->sceneLabels[locals.currentLevel]
-                         [this->sceneCounts[locals.currentLevel] - 1]) +
-                    locals.lineIndex * 0x2c,
-                locals.line);
-            locals.lineIndex++;
+                    &this->sceneLabels[sceneLevel]
+                         [this->sceneCounts[sceneLevel] - 1]) +
+                    index * 0x2c,
+                line);
+            index++;
         }
     }
     this->selectedGroup = g_ResultGroupMap[g_SelectedScene->group];

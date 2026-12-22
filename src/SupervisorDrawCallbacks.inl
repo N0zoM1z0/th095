@@ -22,13 +22,10 @@ static __forceinline void GetSupervisorAnmSurface(
 // FUNCTION: TH095 0x004235D0.
 ChainCallbackResult __fastcall Supervisor::OnDraw2(void *argument)
 {
-    struct OnDraw2Locals
-    {
-        IDirect3DSurface8 *surface;
-        i32 color2;
-        i32 color1;
-        Float3 position;
-    } locals;
+    IDirect3DSurface8 *screen;
+    i32 bottomColor;
+    i32 color1;
+    Float3 position;
 
     static_cast<Supervisor *>(argument)->ConfigureBackgroundViewport(SUPERVISOR_VIEWPORT_FULL_WINDOW);
     if (g_Supervisor.backbufferClearColor != 0)
@@ -42,22 +39,22 @@ ChainCallbackResult __fastcall Supervisor::OnDraw2(void *argument)
         static_cast<Supervisor *>(argument)->loadingScreenState++;
         if (static_cast<Supervisor *>(argument)->loadingScreenState >= SUPERVISOR_LOADING_SCREEN_PROMPT_START)
         {
-            locals.position.x = 288.0f;
-            locals.position.y = 454.0f;
-            locals.position.z = 0.0f;
+            position.x = 288.0f;
+            position.y = 454.0f;
+            position.z = 0.0f;
             g_AsciiManager.scaleX = 0.5f;
             g_AsciiManager.scaleY = 0.5f;
             if (static_cast<Supervisor *>(argument)->loadingScreenState < SUPERVISOR_LOADING_SCREEN_PROMPT_PULSE_TURN)
             {
-                locals.color1 = 255 - (((static_cast<Supervisor *>(argument)->loadingScreenState - SUPERVISOR_LOADING_SCREEN_PROMPT_START) << 7) / 30);
-                g_AsciiManager.color.a = locals.color1;
+                color1 = 255 - (((static_cast<Supervisor *>(argument)->loadingScreenState - SUPERVISOR_LOADING_SCREEN_PROMPT_START) << 7) / 30);
+                g_AsciiManager.color.a = color1;
             }
             else
             {
-                locals.color2 = 255 - (((SUPERVISOR_LOADING_SCREEN_PROMPT_CYCLE_END - static_cast<Supervisor *>(argument)->loadingScreenState) << 7) / 30);
-                g_AsciiManager.color.a = locals.color2;
+                bottomColor = 255 - (((SUPERVISOR_LOADING_SCREEN_PROMPT_CYCLE_END - static_cast<Supervisor *>(argument)->loadingScreenState) << 7) / 30);
+                g_AsciiManager.color.a = bottomColor;
             }
-            g_AsciiManager.AddFormatText(&locals.position, "Press Shot Button");
+            g_AsciiManager.AddFormatText(&position, "Press Shot Button");
             g_AsciiManager.scaleX = 1.0f;
             g_AsciiManager.scaleY = 1.0f;
             g_AsciiManager.DrawStrings();
@@ -77,8 +74,8 @@ ChainCallbackResult __fastcall Supervisor::OnDraw2(void *argument)
     }
     else
     {
-        GetSupervisorAnmSurface(&locals.surface, g_AnmManager, SUPERVISOR_STARTUP_BACKGROUND_SURFACE);
-        if (locals.surface != NULL)
+        GetSupervisorAnmSurface(&screen, g_AnmManager, SUPERVISOR_STARTUP_BACKGROUND_SURFACE);
+        if (screen != NULL)
         {
             g_AnmManager->ReleaseSurface(SUPERVISOR_STARTUP_BACKGROUND_SURFACE);
         }
@@ -89,30 +86,27 @@ ChainCallbackResult __fastcall Supervisor::OnDraw2(void *argument)
 // FUNCTION: TH095 0x00423790.
 ChainCallbackResult __fastcall Supervisor::DrawFpsCounter(void *)
 {
-    struct DrawFpsCounterLocals
-    {
-        D3DCOLOR color;
-        Float3 position;
-        f32 currentFps;
-    } locals;
+    D3DCOLOR textColor;
+    Float3 place;
+    f32 frameRate;
 
     g_Supervisor.CalculateFps();
-    locals.currentFps = g_Supervisor.currentFps;
-    if (locals.currentFps < 30.0f)
+    frameRate = g_Supervisor.currentFps;
+    if (frameRate < 30.0f)
     {
-        locals.color = 0xff5050ff;
+        textColor = 0xff5050ff;
     }
     else
     {
-        locals.color = locals.currentFps < 40.0f ? 0xffa0a0ff : 0xffffffff;
+        textColor = frameRate < 40.0f ? 0xffa0a0ff : 0xffffffff;
     }
 
-    g_AsciiManager.color.color = locals.color;
-    locals.position.x = 288.0f;
-    locals.position.y = 0.0f;
-    locals.position.z = 0.0f;
+    g_AsciiManager.color.color = textColor;
+    place.x = 288.0f;
+    place.y = 0.0f;
+    place.z = 0.0f;
     g_AsciiManager.AddFormatText(
-        &locals.position, "%2.1ffps", locals.currentFps);
+        &place, "%2.1ffps", frameRate);
     g_AsciiManager.color.color = 0xffffffff;
     return CHAIN_CALLBACK_RESULT_CONTINUE;
 }

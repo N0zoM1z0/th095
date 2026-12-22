@@ -55,34 +55,31 @@ ZunResult PhotoItemManager::Initialize()
 
 PhotoItemManager *PhotoItemManager::Create()
 {
-    struct
-    {
-        PhotoItemManager *manager;
-        ChainElem *elem;
-    } locals;
+    PhotoItemManager *manager;
+    ChainElem *elem;
 
-    locals.manager = new PhotoItemManager();
-    if (locals.manager->Initialize() != ZUN_SUCCESS)
+    manager = new PhotoItemManager();
+    if (manager->Initialize() != ZUN_SUCCESS)
     {
         goto failure;
     }
 
-    locals.elem = g_Chain.CreateElem(PhotoItemManager::OnUpdate);
-    locals.elem->arg = locals.manager;
-    g_Chain.AddToCalcChain(locals.elem, CHAIN_CALC_ITEM);
-    locals.manager->calcChain = locals.elem;
+    elem = g_Chain.CreateElem(PhotoItemManager::OnUpdate);
+    elem->arg = manager;
+    g_Chain.AddToCalcChain(elem, CHAIN_CALC_ITEM);
+    manager->calcChain = elem;
 
-    locals.elem = g_Chain.CreateElem(PhotoItemManager::OnDraw);
-    locals.elem->arg = locals.manager;
-    g_Chain.AddToDrawChain(locals.elem, CHAIN_DRAW_ITEM);
-    locals.manager->drawChain = locals.elem;
-    return locals.manager;
+    elem = g_Chain.CreateElem(PhotoItemManager::OnDraw);
+    elem->arg = manager;
+    g_Chain.AddToDrawChain(elem, CHAIN_DRAW_ITEM);
+    manager->drawChain = elem;
+    return manager;
 
 failure:
-    if (locals.manager != NULL)
+    if (manager != NULL)
     {
-        delete locals.manager;
-        locals.manager = NULL;
+        delete manager;
+        manager = NULL;
     }
     return NULL;
 }
@@ -128,58 +125,55 @@ static __forceinline void AddFixedItemCameraCharge(PhotoPlayer *game)
 
 ChainCallbackResult PhotoItemManager::Update()
 {
-    struct UpdateLocals
+    Float3 boundsMin;
+    Float3 boundsMax;
+    i32 index;
+    PhotoChargeItem *charge;
+    Float3 toPlayer;
+    charge = &this->items[0];
+    for (index = 0; index < 150; index++, charge++)
     {
-        Float3 boundsMin;
-        Float3 boundsMax;
-        i32 index;
-        PhotoChargeItem *item;
-        Float3 direction;
-    } locals;
-    locals.item = &this->items[0];
-    for (locals.index = 0; locals.index < 150; locals.index++, locals.item++)
-    {
-        if (locals.item->active == 0)
+        if (charge->active == 0)
         {
             continue;
         }
-        if (locals.item->timer < PHOTO_ITEM_LAUNCH_DELAY_FRAMES)
+        if (charge->timer < PHOTO_ITEM_LAUNCH_DELAY_FRAMES)
         {
             goto tick;
         }
 
-        if (locals.item->timer < PHOTO_ITEM_HOMING_START_FRAME)
+        if (charge->timer < PHOTO_ITEM_HOMING_START_FRAME)
         {
-            locals.item->position +=
+            charge->position +=
                 ScaleItemVector(
                     static_cast<f32>(PHOTO_ITEM_HOMING_START_FRAME) -
-                        static_cast<f32>(locals.item->timer),
-                    locals.item->velocity) /
+                        static_cast<f32>(charge->timer),
+                    charge->velocity) /
                 static_cast<f32>(PHOTO_ITEM_HOMING_START_FRAME);
         }
         else
         {
-            locals.direction = g_PhotoPlayer->playerPosition - locals.item->position;
+            toPlayer = g_PhotoPlayer->playerPosition - charge->position;
             NormalizeAndScaleItemVelocity(
-                locals.direction, &locals.item->velocity,
-                locals.item->homingSpeed);
-            locals.item->position += locals.item->velocity;
-            if (locals.item->homingSpeed < 8.0f)
+                toPlayer, &charge->velocity,
+                charge->homingSpeed);
+            charge->position += charge->velocity;
+            if (charge->homingSpeed < 8.0f)
             {
-                locals.item->homingSpeed += 0.1f;
+                charge->homingSpeed += 0.1f;
             }
         }
 
-        locals.boundsMin.x = locals.item->position.x - 0.0f;
-        locals.boundsMin.y = locals.item->position.y - 0.0f;
-        locals.boundsMax.x = locals.item->position.x + 0.0f;
-        locals.boundsMax.y = locals.item->position.y + 0.0f;
-        if (!(g_PhotoPlayer->photoTargetBoundsMin.x > locals.boundsMax.x ||
-              g_PhotoPlayer->photoTargetBoundsMin.y > locals.boundsMax.y ||
-              g_PhotoPlayer->photoTargetBoundsMax.x < locals.boundsMin.x ||
-              g_PhotoPlayer->photoTargetBoundsMax.y < locals.boundsMin.y))
+        boundsMin.x = charge->position.x - 0.0f;
+        boundsMin.y = charge->position.y - 0.0f;
+        boundsMax.x = charge->position.x + 0.0f;
+        boundsMax.y = charge->position.y + 0.0f;
+        if (!(g_PhotoPlayer->photoTargetBoundsMin.x > boundsMax.x ||
+              g_PhotoPlayer->photoTargetBoundsMin.y > boundsMax.y ||
+              g_PhotoPlayer->photoTargetBoundsMax.x < boundsMin.x ||
+              g_PhotoPlayer->photoTargetBoundsMax.y < boundsMin.y))
         {
-            locals.item->active = 0;
+            charge->active = 0;
             if (g_PhotoPlayer->camera.scoringTargetPhotographed != 0)
             {
                 AddIndexedItemCameraCharge(
@@ -192,14 +186,14 @@ ChainCallbackResult PhotoItemManager::Update()
             if (g_ActivePhotoGameTask->photoSoundSuppressed == 0)
             {
                 g_SoundPlayer.PlaySoundPositionedByIdx(
-                    SOUND_ITEM, locals.item->position.x);
+                    SOUND_ITEM, charge->position.x);
             }
             continue;
         }
 
-        AnmManager::ExecuteScript(&locals.item->vm);
+        AnmManager::ExecuteScript(&charge->vm);
 tick:
-        locals.item->timer.Tick();
+        charge->timer.Tick();
     }
     return CHAIN_CALLBACK_RESULT_CONTINUE;
 }
@@ -249,36 +243,33 @@ ChainCallbackResult __fastcall PhotoItemManager::OnDraw(void *argument)
 
 i32 PhotoItemManager::Spawn(i32 /*unused*/, Float3 *position, u32 color)
 {
-    struct
-    {
-        i32 index;
-        PhotoChargeItem *item;
-    } locals;
-    locals.item = &this->items[0];
-    locals.index = 0;
+    i32 index;
+    PhotoChargeItem *current;
+    current = &this->items[0];
+    index = 0;
 
     goto checkSlot;
 nextSlot:
-    locals.index++;
-    locals.item++;
+    index++;
+    current++;
 checkSlot:
-    if (locals.index < 150)
+    if (index < 150)
     {
-        if (locals.item->active != 0)
+        if (current->active != 0)
         {
             goto nextSlot;
         }
 
-        locals.item->active = 1;
-        locals.item->position = *position;
-        locals.item->velocity.x = g_Rng.GetRandomF32Signed() * 1.0f;
-        locals.item->velocity.y = g_Rng.GetRandomF32() * 2.0f + 2.0f;
-        locals.item->velocity.z = 0.0f;
-        locals.item->timer = 0;
-        locals.item->homingSpeed = 0.0f;
+        current->active = 1;
+        current->position = *position;
+        current->velocity.x = g_Rng.GetRandomF32Signed() * 1.0f;
+        current->velocity.y = g_Rng.GetRandomF32() * 2.0f + 2.0f;
+        current->velocity.z = 0.0f;
+        current->timer = 0;
+        current->homingSpeed = 0.0f;
         g_PhotoBulletManager->bulletAnm->InitializeVm(
-            &locals.item->vm, BULLET_ANM_SCRIPT_CHARGE_ITEM);
-        locals.item->vm.color1.color = color;
+            &current->vm, BULLET_ANM_SCRIPT_CHARGE_ITEM);
+        current->vm.color1.color = color;
     }
 finished:
     return 0;

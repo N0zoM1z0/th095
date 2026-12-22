@@ -73,32 +73,29 @@ void __fastcall SpawnDeathPhotoVms(
 void __fastcall UpdatePlayerProximityAndMarker(
     PhotoEnemy *enemy, EclRawInstruction *instruction)
 {
-    struct ProximityLocals
-    {
-        Float3 *playerPosition;
-        Float3 *enemyPosition;
-        AnmVm *vm;
-        f32 distanceSquared;
-    } locals;
+    Float3 *playerPos;
+    Float3 *enemyPosition;
+    AnmVm *vm;
+    f32 distSq;
 
-    locals.enemyPosition = &enemy->position;
-    locals.playerPosition =
+    enemyPosition = &enemy->position;
+    playerPos =
         &g_PhotoPlayer->playerPosition;
-    locals.distanceSquared =
-        (locals.playerPosition->y - locals.enemyPosition->y) *
-            (locals.playerPosition->y - locals.enemyPosition->y) +
-        (locals.playerPosition->x - locals.enemyPosition->x) *
-            (locals.playerPosition->x - locals.enemyPosition->x);
-    if (locals.distanceSquared < 1024.0f)
+    distSq =
+        (playerPos->y - enemyPosition->y) *
+            (playerPos->y - enemyPosition->y) +
+        (playerPos->x - enemyPosition->x) *
+            (playerPos->x - enemyPosition->x);
+    if (distSq < 1024.0f)
         g_PhotoPlayer->movementScale = 0.25f;
-    else if (locals.distanceSquared < 4096.0f)
+    else if (distSq < 4096.0f)
         g_PhotoPlayer->movementScale =
-            (locals.distanceSquared - 1024.0f) / 3072.0f * 0.75f + 0.25f;
+            (distSq - 1024.0f) / 3072.0f * 0.75f + 0.25f;
 
-    locals.vm = g_AnmManager->GetVm(
+    vm = g_AnmManager->GetVm(
         enemy->anmHandles[0]);
-    if (locals.vm != NULL)
-        ::th095::PhotoToScreen(&locals.vm->positionOffset, &enemy->position);
+    if (vm != NULL)
+        ::th095::PhotoToScreen(&vm->positionOffset, &enemy->position);
 }
 
 // ECL extended callback table entry 9 @ 0x00413DA0.
@@ -234,40 +231,37 @@ void __fastcall ResetOwnedBulletMotion(
 void __fastcall FadeOwnedCapturedBullets(
     PhotoEnemy *enemy, EclRawInstruction *instruction)
 {
-    struct FadeLocals
-    {
-        AnmVm *vm;
-        i32 interpolationMode;
-        ZunTimer *endTimer;
-        ZunTimer *currentTimer;
-        i32 i;
-        PhotoBullet *bullet;
-    } locals;
+    AnmVm *vm;
+    i32 interpolationMode;
+    ZunTimer *endTimer;
+    ZunTimer *currentTimer;
+    i32 i;
+    PhotoBullet *current;
 
-    locals.bullet = g_PhotoBulletManager->bullets;
-    for (locals.i = 0; locals.i < PHOTO_BULLET_POOL_CAPACITY; ++locals.i, ++locals.bullet)
+    current = g_PhotoBulletManager->bullets;
+    for (i = 0; i < PHOTO_BULLET_POOL_CAPACITY; ++i, ++current)
     {
-        if (locals.bullet->state == PHOTO_BULLET_STATE_INACTIVE)
+        if (current->state == PHOTO_BULLET_STATE_INACTIVE)
             continue;
-        if (locals.bullet->ownerTag ==
+        if (current->ownerTag ==
             enemy->activeEclContext->scriptState.extraIntVariables[2])
         {
-            if (locals.bullet->control.captureDisabled != 0)
+            if (current->control.captureDisabled != 0)
             {
-                locals.interpolationMode = ANM_INTERP_LINEAR;
-                locals.vm = &locals.bullet->vm;
-                locals.currentTimer = &locals.vm->interpCurrentTimers[ANM_INTERP_ALPHA1];
-                locals.currentTimer->current = 0;
-                locals.currentTimer->subFrame = 0.0f;
-                locals.currentTimer->previous = ZUN_TIMER_NO_PREVIOUS;
-                locals.endTimer = &locals.vm->interpEndTimers[ANM_INTERP_ALPHA1];
-                locals.endTimer->current = 30;
-                locals.endTimer->subFrame = 30.0f;
-                locals.endTimer->previous = ZUN_TIMER_NO_PREVIOUS;
-                locals.vm->interpModes[ANM_INTERP_ALPHA1] =
-                    static_cast<u8>(locals.interpolationMode);
-                locals.vm->color1Initial.a = 0x40;
-                locals.vm->color1Final.a = 0xff;
+                interpolationMode = ANM_INTERP_LINEAR;
+                vm = &current->vm;
+                currentTimer = &vm->interpCurrentTimers[ANM_INTERP_ALPHA1];
+                currentTimer->current = 0;
+                currentTimer->subFrame = 0.0f;
+                currentTimer->previous = ZUN_TIMER_NO_PREVIOUS;
+                endTimer = &vm->interpEndTimers[ANM_INTERP_ALPHA1];
+                endTimer->current = 30;
+                endTimer->subFrame = 30.0f;
+                endTimer->previous = ZUN_TIMER_NO_PREVIOUS;
+                vm->interpModes[ANM_INTERP_ALPHA1] =
+                    static_cast<u8>(interpolationMode);
+                vm->color1Initial.a = 0x40;
+                vm->color1Final.a = 0xff;
             }
         }
     }
@@ -323,23 +317,20 @@ static __forceinline i32 ExtendedCameraIsCharging(
 void __fastcall RunPhotoTransition(
     PhotoEnemy *enemy, EclRawInstruction *instruction)
 {
-    struct TransitionLocals
-    {
-        ZunTimer *movementTimer;
-        Float3 *worldPosition;
-        f32 deltaX;
-        f32 deltaY;
-        f32 deltaZ;
-        AnmVm *secondStartVm;
-        AnmVm *firstStartVm;
-        AnmVm *secondEndVm;
-        AnmVm *firstEndVm;
-        Float3 zeroVelocity;
-        Float3 movementDelta;
-        f32 targetX;
-        f32 targetY;
-        f32 zeroZ;
-    } locals;
+    ZunTimer *movementTimer;
+    Float3 *screenPosition;
+    f32 xOffset;
+    f32 stepY;
+    f32 zOffset;
+    AnmVm *secondIntroVm;
+    AnmVm *firstIntroVm;
+    AnmVm *secondOutroVm;
+    AnmVm *outerEndVm;
+    Float3 zeroVelocity;
+    Float3 offset;
+    f32 goalX;
+    f32 targetY;
+    f32 targetZ;
 
     if (enemy->activeEclContext->scriptState.extraIntVariables[2] != 0)
     {
@@ -347,14 +338,14 @@ void __fastcall RunPhotoTransition(
         if (enemy->activeEclContext->scriptState.extraIntVariables[2] == 60)
         {
             g_ActivePhotoGameTask->photoTransitionActive = 0;
-            locals.firstEndVm = g_AnmManager->GetVm(
+            outerEndVm = g_AnmManager->GetVm(
                 g_Background->spellBackgroundBaseVmId);
-            locals.firstEndVm->pendingInterrupt = SPELL_BACKGROUND_ANM_INTERRUPT_RESTORE_APPEARANCE;
-            AnmManager::ExecuteScript(locals.firstEndVm);
-            locals.secondEndVm = g_AnmManager->GetVm(
+            outerEndVm->pendingInterrupt = SPELL_BACKGROUND_ANM_INTERRUPT_RESTORE_APPEARANCE;
+            AnmManager::ExecuteScript(outerEndVm);
+            secondOutroVm = g_AnmManager->GetVm(
                 g_Background->spellBackgroundOverlayVmId);
-            locals.secondEndVm->pendingInterrupt = SPELL_BACKGROUND_ANM_INTERRUPT_RESTORE_APPEARANCE;
-            AnmManager::ExecuteScript(locals.secondEndVm);
+            secondOutroVm->pendingInterrupt = SPELL_BACKGROUND_ANM_INTERRUPT_RESTORE_APPEARANCE;
+            AnmManager::ExecuteScript(secondOutroVm);
             ::th095::g_SoundPlayer.PlaySoundByIdx(SOUND_PHOTO_CAPTURE_TRANSITION, 0);
         }
     }
@@ -366,63 +357,63 @@ void __fastcall RunPhotoTransition(
         g_PhotoPlayer->camera.CountPhotoTargets(NULL, NULL) != 0)
     {
         g_ActivePhotoGameTask->photoTransitionActive = 1;
-        locals.firstStartVm = g_AnmManager->GetVm(
+        firstIntroVm = g_AnmManager->GetVm(
             g_Background->spellBackgroundBaseVmId);
-        locals.firstStartVm->pendingInterrupt = SPELL_BACKGROUND_ANM_INTERRUPT_ALTER_APPEARANCE;
-        AnmManager::ExecuteScript(locals.firstStartVm);
-        locals.secondStartVm = g_AnmManager->GetVm(
+        firstIntroVm->pendingInterrupt = SPELL_BACKGROUND_ANM_INTERRUPT_ALTER_APPEARANCE;
+        AnmManager::ExecuteScript(firstIntroVm);
+        secondIntroVm = g_AnmManager->GetVm(
             g_Background->spellBackgroundOverlayVmId);
-        locals.secondStartVm->pendingInterrupt = SPELL_BACKGROUND_ANM_INTERRUPT_ALTER_APPEARANCE;
-        AnmManager::ExecuteScript(locals.secondStartVm);
+        secondIntroVm->pendingInterrupt = SPELL_BACKGROUND_ANM_INTERRUPT_ALTER_APPEARANCE;
+        AnmManager::ExecuteScript(secondIntroVm);
         ::th095::g_SoundPlayer.PlaySoundByIdx(SOUND_PHOTO_TRANSITION_START, 0);
         g_AnmGameSpeed = 1.0f;
         enemy->activeEclContext->scriptState.extraIntVariables[2] = 120;
 
         if (g_PhotoPlayer->camera.viewfinderPosition.x < 0.0f)
-            locals.targetX =
+            goalX =
                 g_PhotoPlayer->camera.viewfinderSize.x *
                     0.60000002f +
                 g_PhotoPlayer->camera.viewfinderPosition.x;
         else
-            locals.targetX =
+            goalX =
                 g_PhotoPlayer->camera.viewfinderPosition.x -
                 g_PhotoPlayer->camera.viewfinderSize.x *
                     0.60000002f;
 
         if (g_PhotoPlayer->playerPosition.y <
             enemy->position.y)
-            locals.targetY =
+            targetY =
                 ::th095::g_Rng.GetRandomF32() * 64.0f + enemy->position.y;
         else
-            locals.targetY =
+            targetY =
                 enemy->position.y - ::th095::g_Rng.GetRandomF32() * 64.0f;
 
-        locals.zeroZ = 0.0f;
-        locals.worldPosition = &enemy->worldPosition;
-        locals.deltaZ = locals.zeroZ - locals.worldPosition->z;
-        locals.deltaY = locals.targetY - locals.worldPosition->y;
-        locals.deltaX = locals.targetX - locals.worldPosition->x;
-        locals.movementDelta.x = locals.deltaX;
-        locals.movementDelta.y = locals.deltaY;
-        locals.movementDelta.z = locals.deltaZ;
-        enemy->movementInterpolationDelta = locals.movementDelta;
+        targetZ = 0.0f;
+        screenPosition = &enemy->worldPosition;
+        zOffset = targetZ - screenPosition->z;
+        stepY = targetY - screenPosition->y;
+        xOffset = goalX - screenPosition->x;
+        offset.x = xOffset;
+        offset.y = stepY;
+        offset.z = zOffset;
+        enemy->movementInterpolationDelta = offset;
         enemy->movementInterpolationOrigin = enemy->position;
 
         enemy->movementDuration = 60;
-        locals.movementTimer = &enemy->movementTimer;
-        locals.movementTimer->current = 60;
-        locals.movementTimer->subFrame = 60.0f;
-        locals.movementTimer->previous = ZUN_TIMER_NO_PREVIOUS;
+        movementTimer = &enemy->movementTimer;
+        movementTimer->current = 60;
+        movementTimer->subFrame = 60.0f;
+        movementTimer->previous = ZUN_TIMER_NO_PREVIOUS;
 
         enemy->control.movementEasing =
             PHOTO_ENEMY_EASING_OUT_QUADRATIC;
         enemy->control.movementMode =
             PHOTO_ENEMY_MOVEMENT_INTERPOLATED;
 
-        locals.zeroVelocity.x = 0.0f;
-        locals.zeroVelocity.y = 0.0f;
-        locals.zeroVelocity.z = 0.0f;
-        enemy->velocity = locals.zeroVelocity;
+        zeroVelocity.x = 0.0f;
+        zeroVelocity.y = 0.0f;
+        zeroVelocity.z = 0.0f;
+        enemy->velocity = zeroVelocity;
     }
 }
 

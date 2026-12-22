@@ -14,14 +14,8 @@ namespace th095
 
 struct SceneBestShotCommentBlock { u32 words[20]; };
 
-struct SceneBestShotIoLocals
-{
-    char path[MAX_PATH];
-    u8 *input;
-};
 
-typedef char SceneBestShotIoLocalsSizeIs108[
-    (sizeof(SceneBestShotIoLocals) == 0x108) ? 1 : -1];
+
 
 // Stock VC7.1 ranks ordinary locals by identifier hash rather than source
 // declaration order.  Keep the real path/input pair contiguous so the input
@@ -29,7 +23,8 @@ typedef char SceneBestShotIoLocalsSizeIs108[
 
 ZunResult ResultSaveData::LoadBestShotForScene(i32 group, i32 scene)
 {
-    SceneBestShotIoLocals file;
+    char path[0x100];
+    u8 *data;
     i32 recordIndex;
     i32 fileSize;
     recordIndex = g_SceneGroups[group][scene].scoreEntryIndex;
@@ -43,14 +38,14 @@ ZunResult ResultSaveData::LoadBestShotForScene(i32 group, i32 scene)
 
     if (group != SCENE_EXTRA_GROUP)
     {
-        sprintf(file.path, "bestshot/bs_%.2d_%d.dat", group + 1, scene + 1);
+        sprintf(path, "bestshot/bs_%.2d_%d.dat", group + 1, scene + 1);
     }
     else
     {
-        sprintf(file.path, "bestshot/bs_ex_%d.dat", scene + 1);
+        sprintf(path, "bestshot/bs_ex_%d.dat", scene + 1);
     }
 
-    if (!FileSystem::CheckIfFileAlreadyExists(file.path))
+    if (!FileSystem::CheckIfFileAlreadyExists(path))
     {
         this->scoreEntries[recordIndex].scoreBreakdown.finalScore = 0;
         this->scoreEntries[recordIndex].captureTime = 0;
@@ -58,14 +53,14 @@ ZunResult ResultSaveData::LoadBestShotForScene(i32 group, i32 scene)
     }
 
     this->bestShotRecords[recordIndex].rawFileData =
-        FileSystem::OpenFile(file.path, &fileSize, FileSystem::FILE_OPEN_DISK_PATH);
+        FileSystem::OpenFile(path, &fileSize, FileSystem::FILE_OPEN_DISK_PATH);
     if (this->bestShotRecords[recordIndex].rawFileData == NULL)
         goto load_failed;
     {
         memcpy(&this->bestShotRecords[recordIndex],
                this->bestShotRecords[recordIndex].rawFileData,
                RESULT_BEST_SHOT_FILE_HEADER_SIZE);
-        file.input = this->bestShotRecords[recordIndex].rawFileData +
+        data = this->bestShotRecords[recordIndex].rawFileData +
                    RESULT_BEST_SHOT_FILE_HEADER_SIZE;
         this->bestShotRecords[recordIndex].pixelData =
             (u8 *)ZunMemory::Alloc(
@@ -77,7 +72,7 @@ ZunResult ResultSaveData::LoadBestShotForScene(i32 group, i32 scene)
             RESULT_BEST_SHOT_PAYLOAD_COMPRESSED_PIXELS)
         {
             DecompressData(
-                file.input, fileSize - RESULT_BEST_SHOT_FILE_HEADER_SIZE,
+                data, fileSize - RESULT_BEST_SHOT_FILE_HEADER_SIZE,
                 this->bestShotRecords[recordIndex].pixelData,
                 this->bestShotRecords[recordIndex].width *
                     this->bestShotRecords[recordIndex].height *
@@ -88,10 +83,10 @@ ZunResult ResultSaveData::LoadBestShotForScene(i32 group, i32 scene)
         else
         {
             *reinterpret_cast<SceneBestShotCommentBlock *>(this->bestShotRecords[recordIndex].comment) =
-                *reinterpret_cast<const SceneBestShotCommentBlock *>(file.input);
-            file.input += sizeof(this->bestShotRecords[recordIndex].comment);
+                *reinterpret_cast<const SceneBestShotCommentBlock *>(data);
+            data += sizeof(this->bestShotRecords[recordIndex].comment);
             DecompressData(
-                file.input, fileSize - RESULT_BEST_SHOT_FILE_HEADER_WITH_COMMENT_SIZE,
+                data, fileSize - RESULT_BEST_SHOT_FILE_HEADER_WITH_COMMENT_SIZE,
                 this->bestShotRecords[recordIndex].pixelData,
                 this->bestShotRecords[recordIndex].width *
                     this->bestShotRecords[recordIndex].height *

@@ -25,14 +25,7 @@ i32 LoadPhotoPlayerAnm();
 // resource-loader lifecycle.
 DIFFABLE_STATIC(i32, g_FrontEndLoadActive);
 
-struct FrontEndInitializeLocals
-{
-    i32 i;
-    MissionMessageEntry *entry;
-    const i32 *offset;
-    i32 count;
-    i32 missionSize;
-};
+
 
 
 // FUNCTION: TH095 0x00445440.
@@ -46,7 +39,11 @@ FrontEndController::FrontEndController()
 // FUNCTION: TH095 0x004456F0.
 ZunResult FrontEndController::Initialize()
 {
-    FrontEndInitializeLocals locals;
+    i32 entryIndex;
+    MissionMessageEntry *entry;
+    const i32 *offset;
+    i32 entryCount;
+    i32 missionSize;
 
     this->sceneAnm =
         g_AnmManager->PreloadAnm(ANM_RESOURCE_SLOT_TITLE, "title.anm");
@@ -73,7 +70,7 @@ ZunResult FrontEndController::Initialize()
     }
 
     this->ownedMissionMessageData =
-        FileSystem::OpenFile("sprt/mission.msg", &locals.missionSize, FileSystem::FILE_OPEN_ARCHIVE_ENTRY);
+        FileSystem::OpenFile("sprt/mission.msg", &missionSize, FileSystem::FILE_OPEN_ARCHIVE_ENTRY);
     if (this->ownedMissionMessageData == NULL)
     {
         g_GameErrorContext.Log(
@@ -83,34 +80,34 @@ ZunResult FrontEndController::Initialize()
         return ZUN_ERROR;
     }
 
-    locals.count = reinterpret_cast<const MissionMessageHeader *>(
+    entryCount = reinterpret_cast<const MissionMessageHeader *>(
         this->ownedMissionMessageData)->entryCount;
-    locals.offset = reinterpret_cast<const MissionMessageHeader *>(
+    offset = reinterpret_cast<const MissionMessageHeader *>(
         this->ownedMissionMessageData)->entryOffsets;
-    for (locals.i = 0; locals.i < locals.count; locals.i++)
+    for (entryIndex = 0; entryIndex < entryCount; entryIndex++)
     {
         // Keep offset-first addition for VC7.1's register order. The file
         // stores a relative offset and the base retains the full pointer width.
-        locals.entry = reinterpret_cast<MissionMessageEntry *>(
-            *locals.offset +
+        entry = reinterpret_cast<MissionMessageEntry *>(
+            *offset +
             reinterpret_cast<uintptr_t>(this->ownedMissionMessageData));
-        if (locals.entry->group < SCENE_GROUP_COUNT)
+        if (entry->group < SCENE_GROUP_COUNT)
         {
-            g_SceneGroups[locals.entry->group][locals.entry->scene]
-                .encodedTitleText = locals.entry->encodedText;
-            g_SceneGroups[locals.entry->group][locals.entry->scene]
-                .faceAssetIndex = locals.entry->faceAssetIndex;
-            g_SceneGroups[locals.entry->group][locals.entry->scene]
-                .scoreRequirement = locals.entry->scoreRequirement;
+            g_SceneGroups[entry->group][entry->scene]
+                .encodedTitleText = entry->encodedText;
+            g_SceneGroups[entry->group][entry->scene]
+                .faceAssetIndex = entry->faceAssetIndex;
+            g_SceneGroups[entry->group][entry->scene]
+                .scoreRequirement = entry->scoreRequirement;
         }
         else
         {
-            this->specialEncodedText[locals.entry->scene] =
-                locals.entry->encodedText;
-            this->specialFaceAssetIndices[locals.entry->scene] =
-                locals.entry->faceAssetIndex;
+            this->specialEncodedText[entry->scene] =
+                entry->encodedText;
+            this->specialFaceAssetIndices[entry->scene] =
+                entry->faceAssetIndex;
         }
-        locals.offset++;
+        offset++;
     }
 
     this->lastQueuedFaceAssetIndex = SCENE_FACE_NOT_QUEUED;

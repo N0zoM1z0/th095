@@ -467,67 +467,64 @@ i32 PhotoStraightLaser::CheckCollision(
             return collisionCount;
         }
 
-        struct GapScanState
+        i32 length;
+        i32 begin;
+        i32 sample;
+        sample = 0;
+        while (sample < sampleCount && hits[sample] != 0)
         {
-            i32 gapLength;
-            i32 gapStart;
-            i32 sampleIndex;
-        } gapScan;
-        gapScan.sampleIndex = 0;
-        while (gapScan.sampleIndex < sampleCount && hits[gapScan.sampleIndex] != 0)
-        {
-            gapScan.sampleIndex++;
+            sample++;
         }
 
-        if (gapScan.sampleIndex != 0)
+        if (sample != 0)
         {
             this->position +=
-                step * static_cast<f32>(gapScan.sampleIndex);
-            this->length -= static_cast<f32>(gapScan.sampleIndex) * PHOTO_LASER_SAMPLE_SPACING;
+                step * static_cast<f32>(sample);
+            this->length -= static_cast<f32>(sample) * PHOTO_LASER_SAMPLE_SPACING;
             this->spawn.maximumLength = this->length;
-            this->tailOffset = static_cast<f32>(gapScan.sampleIndex) * PHOTO_LASER_SAMPLE_SPACING;
+            this->tailOffset = static_cast<f32>(sample) * PHOTO_LASER_SAMPLE_SPACING;
         }
 
-        gapScan.gapLength = 0;
-        while (gapScan.sampleIndex < sampleCount && hits[gapScan.sampleIndex] == 0)
+        length = 0;
+        while (sample < sampleCount && hits[sample] == 0)
         {
-            gapScan.sampleIndex++;
-            gapScan.gapLength++;
+            sample++;
+            length++;
         }
 
-        if (gapScan.sampleIndex < sampleCount)
+        if (sample < sampleCount)
         {
             this->spawn.maximumLength -=
-                this->length - static_cast<f32>(gapScan.gapLength) * PHOTO_LASER_SAMPLE_SPACING;
-            this->length = static_cast<f32>(gapScan.gapLength) * PHOTO_LASER_SAMPLE_SPACING;
+                this->length - static_cast<f32>(length) * PHOTO_LASER_SAMPLE_SPACING;
+            this->length = static_cast<f32>(length) * PHOTO_LASER_SAMPLE_SPACING;
 
-            while (gapScan.sampleIndex < sampleCount)
+            while (sample < sampleCount)
             {
-                while (gapScan.sampleIndex < sampleCount &&
-                       hits[gapScan.sampleIndex] != 0)
+                while (sample < sampleCount &&
+                       hits[sample] != 0)
                 {
-                    gapScan.sampleIndex++;
+                    sample++;
                 }
-                if (gapScan.sampleIndex >= sampleCount)
+                if (sample >= sampleCount)
                 {
                     goto collisionDone;
                 }
 
-                gapScan.gapLength = 0;
-                gapScan.gapStart = gapScan.sampleIndex;
-                while (gapScan.sampleIndex < sampleCount &&
-                       hits[gapScan.sampleIndex] == 0)
+                length = 0;
+                begin = sample;
+                while (sample < sampleCount &&
+                       hits[sample] == 0)
                 {
-                    gapScan.sampleIndex++;
-                    gapScan.gapLength++;
+                    sample++;
+                    length++;
                 }
 
                 PhotoStraightLaserSpawnArgs args = this->spawn;
-                args.initialLength = static_cast<f32>(gapScan.gapLength) * PHOTO_LASER_SAMPLE_SPACING;
+                args.initialLength = static_cast<f32>(length) * PHOTO_LASER_SAMPLE_SPACING;
                 args.maximumLength = args.initialLength;
                 args.position =
                     originalBeamOrigin +
-                    CollisionScaleStep(step, static_cast<f32>(gapScan.gapStart));
+                    CollisionScaleStep(step, static_cast<f32>(begin));
                 g_PhotoEffectManager->Spawn(PHOTO_EFFECT_SPAWN_STRAIGHT_LASER, &args);
             }
         }
@@ -592,62 +589,59 @@ i32 PhotoRotatingLaser::CheckCollision(
 
     if (collisionCount != 0)
     {
-        struct GapScanState
+        i32 length;
+        i32 begin;
+        i32 sample;
+        sample = 0;
+        while (sample < sampleCount && hits[sample] != 0)
         {
-            i32 gapLength;
-            i32 gapStart;
-            i32 sampleIndex;
-        } gapScan;
-        gapScan.sampleIndex = 0;
-        while (gapScan.sampleIndex < sampleCount && hits[gapScan.sampleIndex] != 0)
-        {
-            gapScan.sampleIndex++;
+            sample++;
         }
 
-        if (gapScan.sampleIndex != 0)
+        if (sample != 0)
         {
             this->length = 0.0f;
-            gapScan.gapLength = 0;
+            length = 0;
             goto scan_more;
         }
         else
         {
-            gapScan.gapLength = 0;
-            while (gapScan.sampleIndex < sampleCount && hits[gapScan.sampleIndex] == 0)
+            length = 0;
+            while (sample < sampleCount && hits[sample] == 0)
             {
-                gapScan.sampleIndex++;
-                gapScan.gapLength++;
+                sample++;
+                length++;
             }
-            if (gapScan.sampleIndex < sampleCount)
+            if (sample < sampleCount)
             {
-                this->length = static_cast<f32>(gapScan.gapLength) * PHOTO_LASER_SAMPLE_SPACING;
+                this->length = static_cast<f32>(length) * PHOTO_LASER_SAMPLE_SPACING;
 scan_more:
-                while (gapScan.sampleIndex < sampleCount)
+                while (sample < sampleCount)
                 {
-                    while (gapScan.sampleIndex < sampleCount && hits[gapScan.sampleIndex] != 0)
+                    while (sample < sampleCount && hits[sample] != 0)
                     {
-                        gapScan.sampleIndex++;
+                        sample++;
                     }
-                    if (gapScan.sampleIndex >= sampleCount)
+                    if (sample >= sampleCount)
                     {
                         goto finish;
                     }
 
-                    gapScan.gapLength = 0;
-                    gapScan.gapStart = gapScan.sampleIndex;
-                    while (gapScan.sampleIndex < sampleCount && hits[gapScan.sampleIndex] == 0)
+                    length = 0;
+                    begin = sample;
+                    while (sample < sampleCount && hits[sample] == 0)
                     {
-                        gapScan.sampleIndex++;
-                        gapScan.gapLength++;
+                        sample++;
+                        length++;
                     }
 
                     PhotoStraightLaserSpawnArgs args;
                     memset(&args, 0, sizeof(args));
-                    args.initialLength = static_cast<f32>(gapScan.gapLength) * PHOTO_LASER_SAMPLE_SPACING;
+                    args.initialLength = static_cast<f32>(length) * PHOTO_LASER_SAMPLE_SPACING;
                     args.maximumLength = args.initialLength;
                     args.position =
                         originalBeamOrigin + CollisionScaleStep(
-                            step, static_cast<f32>(gapScan.gapStart));
+                            step, static_cast<f32>(begin));
                     args.speed = 8.0f;
                     args.angle = this->angle;
                     args.width = this->width;
@@ -655,7 +649,7 @@ scan_more:
                     args.color = this->spawn.color;
                     args.terminalDistance =
                         this->spawn.maximumLength -
-                        static_cast<f32>(gapScan.gapStart) * PHOTO_LASER_SAMPLE_SPACING;
+                        static_cast<f32>(begin) * PHOTO_LASER_SAMPLE_SPACING;
                     g_PhotoEffectManager->Spawn(PHOTO_EFFECT_SPAWN_STRAIGHT_LASER, &args);
                 }
             }
@@ -765,35 +759,32 @@ i32 PhotoEffectManager::Initialize()
 
 PhotoEffectManager *PhotoEffectManager::Create()
 {
-    struct
-    {
-        PhotoEffectManager *manager;
-        ChainElem *elem;
-    } locals;
+    PhotoEffectManager *manager;
+    ChainElem *elem;
 
 
-    locals.manager = new PhotoEffectManager();
-    if (locals.manager->Initialize() != ZUN_SUCCESS)
+    manager = new PhotoEffectManager();
+    if (manager->Initialize() != ZUN_SUCCESS)
     {
         goto failure;
     }
 
-    locals.elem = g_Chain.CreateElem(PhotoEffectManager::OnUpdate);
-    locals.elem->arg = locals.manager;
-    g_Chain.AddToCalcChain(locals.elem, CHAIN_CALC_PHOTO_EFFECT);
-    locals.manager->calcChain = locals.elem;
+    elem = g_Chain.CreateElem(PhotoEffectManager::OnUpdate);
+    elem->arg = manager;
+    g_Chain.AddToCalcChain(elem, CHAIN_CALC_PHOTO_EFFECT);
+    manager->calcChain = elem;
 
-    locals.elem = g_Chain.CreateElem(PhotoEffectManager::OnDraw);
-    locals.elem->arg = locals.manager;
-    g_Chain.AddToDrawChain(locals.elem, CHAIN_DRAW_PHOTO_EFFECT);
-    locals.manager->drawChain = locals.elem;
-    return locals.manager;
+    elem = g_Chain.CreateElem(PhotoEffectManager::OnDraw);
+    elem->arg = manager;
+    g_Chain.AddToDrawChain(elem, CHAIN_DRAW_PHOTO_EFFECT);
+    manager->drawChain = elem;
+    return manager;
 
 failure:
-    if (locals.manager != NULL)
+    if (manager != NULL)
     {
-        delete locals.manager;
-        locals.manager = NULL;
+        delete manager;
+        manager = NULL;
     }
     return NULL;
 }

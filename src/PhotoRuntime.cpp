@@ -24,74 +24,71 @@ static __forceinline Float3 DividePhotoVector(
 int PhotoEnemyManager::CountPhotoTargets(
     const Float3 *position, const Float3 *size)
 {
-    struct CountPhotoTargetLocals
-    {
-        i32 i;
-        PhotoEnemy *enemy;
-        Float3 captureMaximum;
-        Float3 enemyMaximum;
-        Float3 enemyMinimum;
-        Float3 captureMinimum;
-        i32 count;
-    } locals;
+    i32 slot;
+    PhotoEnemy *enemy;
+    Float3 captureMax;
+    Float3 enemyMaximum;
+    Float3 enemyMin;
+    Float3 captureMinimum;
+    i32 count;
 
-    locals.enemy = &this->enemyPool[0];
-    locals.count = 0;
+    enemy = &this->enemyPool[0];
+    count = 0;
 
-    locals.captureMaximum = DividePhotoVector(*size, 2.0f);
-    locals.captureMinimum = *position - locals.captureMaximum;
+    captureMax = DividePhotoVector(*size, 2.0f);
+    captureMinimum = *position - captureMax;
     // Do not fold this to +=: target VC7.1 keeps two Float3 return/copy objects.
-    locals.captureMaximum = locals.captureMaximum + *position;
+    captureMax = captureMax + *position;
 
-    for (locals.i = 0; locals.i < PHOTO_ENEMY_POOL_CAPACITY; ++locals.i, ++locals.enemy)
+    for (slot = 0; slot < PHOTO_ENEMY_POOL_CAPACITY; ++slot, ++enemy)
     {
-        if (locals.enemy->control.active == 0)
+        if (enemy->control.active == 0)
             continue;
-        if (locals.enemy->control.photoTarget != 0)
+        if (enemy->control.photoTarget != 0)
             continue;
-        if (locals.enemy->control.lifecycleState != PHOTO_ENEMY_UPDATE_RUN_LOGIC)
+        if (enemy->control.lifecycleState != PHOTO_ENEMY_UPDATE_RUN_LOGIC)
             continue;
-        if (locals.enemy->control.hiddenFromDrawGroups != 0 ||
-            locals.enemy->control.excludedFromPhotoTargetChecks != 0 ||
-            locals.enemy->secondaryControl.showPhotoMarker != 0)
-            continue;
-
-        locals.enemyMinimum =
-            locals.enemy->position -
-            DividePhotoVector(locals.enemy->collisionSize, 2.0f);
-        locals.enemyMaximum =
-            DividePhotoVector(locals.enemy->collisionSize, 2.0f) +
-            locals.enemy->position;
-
-        if (locals.enemyMaximum.x < locals.captureMinimum.x ||
-            locals.enemyMinimum.x > locals.captureMaximum.x ||
-            locals.enemyMaximum.y < locals.captureMinimum.y ||
-            locals.enemyMinimum.y > locals.captureMaximum.y)
+        if (enemy->control.hiddenFromDrawGroups != 0 ||
+            enemy->control.excludedFromPhotoTargetChecks != 0 ||
+            enemy->secondaryControl.showPhotoMarker != 0)
             continue;
 
-        if (locals.enemy->photoCaptureEclSubroutineId < 0)
+        enemyMin =
+            enemy->position -
+            DividePhotoVector(enemy->collisionSize, 2.0f);
+        enemyMaximum =
+            DividePhotoVector(enemy->collisionSize, 2.0f) +
+            enemy->position;
+
+        if (enemyMaximum.x < captureMinimum.x ||
+            enemyMin.x > captureMax.x ||
+            enemyMaximum.y < captureMinimum.y ||
+            enemyMin.y > captureMax.y)
+            continue;
+
+        if (enemy->photoCaptureEclSubroutineId < 0)
         {
-            locals.enemy->control.lifecycleState = PHOTO_ENEMY_UPDATE_ENQUEUE_ONLY;
+            enemy->control.lifecycleState = PHOTO_ENEMY_UPDATE_ENQUEUE_ONLY;
         }
         else
         {
             this->eclManager->InitializeContext(
-                &locals.enemy->mainEclContext,
-                locals.enemy->photoCaptureEclSubroutineId);
+                &enemy->mainEclContext,
+                enemy->photoCaptureEclSubroutineId);
         }
 
         g_PhotoItemManager->Spawn(
-            0, &locals.enemy->position, 0xffffffffU);
+            0, &enemy->position, 0xffffffffU);
         g_PhotoItemManager->Spawn(
-            0, &locals.enemy->position, 0xffff0000U);
+            0, &enemy->position, 0xffff0000U);
         g_PhotoItemManager->Spawn(
-            0, &locals.enemy->position, 0xff00ff00U);
+            0, &enemy->position, 0xff00ff00U);
         g_PhotoItemManager->Spawn(
-            0, &locals.enemy->position, 0xff0000ffU);
+            0, &enemy->position, 0xff0000ffU);
         g_PhotoItemManager->Spawn(
-            0, &locals.enemy->position, 0xff00ffffU);
-        ++locals.count;
+            0, &enemy->position, 0xff00ffffU);
+        ++count;
     }
-    return locals.count;
+    return count;
 }
 } // namespace th095

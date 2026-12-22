@@ -15,32 +15,29 @@ static inline i32 PhotoEnemyEitherFlag(i32 first, i32 second)
 // FUNCTION: TH095 0x004149F0.
 PhotoEnemyManager *PhotoEnemyManager::Create()
 {
-    struct
-    {
-        PhotoEnemyManager *manager;
-        ChainElem *elem;
-    } locals;
+    PhotoEnemyManager *manager;
+    ChainElem *elem;
 
-    locals.manager = new PhotoEnemyManager();
-    if (locals.manager->LoadResources() != ZUN_SUCCESS)
+    manager = new PhotoEnemyManager();
+    if (manager->LoadResources() != ZUN_SUCCESS)
         goto failure;
 
-    locals.elem = g_Chain.CreateElem(PhotoEnemyManager::OnTaskUpdate);
-    locals.elem->arg = locals.manager;
-    g_Chain.AddToCalcChain(locals.elem, CHAIN_CALC_ENEMY);
-    locals.manager->calcChain = locals.elem;
+    elem = g_Chain.CreateElem(PhotoEnemyManager::OnTaskUpdate);
+    elem->arg = manager;
+    g_Chain.AddToCalcChain(elem, CHAIN_CALC_ENEMY);
+    manager->calcChain = elem;
 
-    locals.elem = g_Chain.CreateElem(PhotoEnemyManager::OnTaskDraw);
-    locals.elem->arg = locals.manager;
-    g_Chain.AddToDrawChain(locals.elem, CHAIN_DRAW_ENEMY);
-    locals.manager->drawChain = locals.elem;
-    return locals.manager;
+    elem = g_Chain.CreateElem(PhotoEnemyManager::OnTaskDraw);
+    elem->arg = manager;
+    g_Chain.AddToDrawChain(elem, CHAIN_DRAW_ENEMY);
+    manager->drawChain = elem;
+    return manager;
 
 failure:
-    if (locals.manager != NULL)
+    if (manager != NULL)
     {
-        delete locals.manager;
-        locals.manager = NULL;
+        delete manager;
+        manager = NULL;
     }
     return NULL;
 }

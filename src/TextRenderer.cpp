@@ -209,59 +209,56 @@ void __fastcall TextRenderer::ReleaseTextBuffer()
 
 bool TextRenderBuffer::InvertAlpha(i32 rowCount, BOOL unused)
 {
-    struct
-    {
-        i32 imageWidthInBytes;
-        PixelArgb1555 *bufferCursor;
-        i32 regionByteCount;
-        i32 byteOffset;
-        u8 *bufferRegion;
-    } locals;
+    i32 rowBytes;
+    PixelArgb1555 *bufferCursor;
+    i32 regionByteCount;
+    i32 byteOffset;
+    u8 *bufferRegion;
 
     (void)unused;
-    locals.imageWidthInBytes = this->imageWidthInBytes;
-    locals.regionByteCount = locals.imageWidthInBytes * rowCount;
-    locals.bufferRegion = this->bitmapBits;
+    rowBytes = this->imageWidthInBytes;
+    regionByteCount = rowBytes * rowCount;
+    bufferRegion = this->bitmapBits;
 
     switch (this->format)
     {
     case D3DFMT_A8R8G8B8:
-        for (locals.byteOffset = 3;
-             locals.byteOffset < locals.regionByteCount;
-             locals.byteOffset += 4)
+        for (byteOffset = 3;
+             byteOffset < regionByteCount;
+             byteOffset += 4)
         {
-            locals.bufferRegion[locals.byteOffset] ^= 0xff;
+            bufferRegion[byteOffset] ^= 0xff;
         }
         break;
 
     case D3DFMT_A1R5G5B5:
     {
-        locals.bufferCursor =
-            reinterpret_cast<PixelArgb1555 *>(locals.bufferRegion);
-        for (locals.byteOffset = 0;
-             locals.byteOffset < locals.regionByteCount;
-             locals.byteOffset += 2, locals.bufferCursor++)
+        bufferCursor =
+            reinterpret_cast<PixelArgb1555 *>(bufferRegion);
+        for (byteOffset = 0;
+             byteOffset < regionByteCount;
+             byteOffset += 2, bufferCursor++)
         {
-            locals.bufferCursor->alpha ^= 1;
-            if (locals.bufferCursor->alpha != 0)
+            bufferCursor->alpha ^= 1;
+            if (bufferCursor->alpha != 0)
             {
             }
             else
             {
-                locals.bufferCursor->red = 0;
-                locals.bufferCursor->green = 0;
-                locals.bufferCursor->blue = 0;
+                bufferCursor->red = 0;
+                bufferCursor->green = 0;
+                bufferCursor->blue = 0;
             }
         }
         break;
     }
 
     case D3DFMT_A4R4G4B4:
-        for (locals.byteOffset = 1;
-             locals.byteOffset < locals.regionByteCount;
-             locals.byteOffset += 2)
+        for (byteOffset = 1;
+             byteOffset < regionByteCount;
+             byteOffset += 2)
         {
-            locals.bufferRegion[locals.byteOffset] ^= 0xf0;
+            bufferRegion[byteOffset] ^= 0xf0;
         }
         break;
 
@@ -271,199 +268,182 @@ bool TextRenderBuffer::InvertAlpha(i32 rowCount, BOOL unused)
     return true;
 }
 
-struct TextAlphaArgb8888Locals
-{
-    u32 sums[3];
-    u32 *pixel;
-    u32 neighborCount;
-    u32 x;
-    u32 y;
-};
 
-struct TextAlphaArgb4444Locals
-{
-    u32 sums[3];
-    PixelArgb4444 *pixel;
-    u32 neighborCount;
-    u32 x;
-    u32 y;
-};
-
-struct TextAlphaCaseLocals
-{
-    TextAlphaArgb4444Locals argb4444;
-    TextAlphaArgb8888Locals argb8888;
-};
-
-typedef char TextAlphaCaseLocalsSizeIs38[
-    (sizeof(TextAlphaCaseLocals) == 0x38) ? 1 : -1];
-
-// The two 0x1c pixel-format records are contiguous at EBP-0x48..EBP-0x14; the
-// scalar local names give VC7.1 their retail order around them.
+// Each pixel format has its own locals; the names give VC7.1 their retail order
+// around the scalar locals.
 bool TextRenderBuffer::ApplyAlphaBleed(i32 rowCount)
 {
-    i32 textWidth;
-    i32 bufferBytes;
-    u8 *regionCopy;
-    TextRenderBuffer *self;
-    bool bleedUnusedFlag;
+    i32 argb4444LowerPitch;
     i32 argb4444UpperPitch;
     i32 lowerPitch;
     i32 argb8888PitchAbove;
-    i32 argb4444LowerPitch;
-    TextAlphaCaseLocals cases;
+    i32 textWidth;
+    u32 argb4444Totals[3];
+    PixelArgb4444 *pixel16;
+    u32 neighbors4444;
+    u32 column16;
+    u32 argb4444Y;
+    u32 accum8888[3];
+    u32 *rgbTexel;
+    u32 neighbors8888;
+    u32 x32;
+    u32 rgbY;
+    TextRenderBuffer *renderer;
+    i32 bufferBytes;
+    bool bleedUnusedFlag;
+    u8 *regionCopy;
 
     textWidth = this->imageWidthInBytes;
     bufferBytes = textWidth * rowCount;
     regionCopy = this->bitmapBits;
-    self = this;
+    renderer = this;
     bleedUnusedFlag = false;
     (void)bufferBytes;
     (void)regionCopy;
-    (void)self;
+    (void)renderer;
     (void)bleedUnusedFlag;
 
     switch (this->format)
     {
     case D3DFMT_A8R8G8B8:
-        cases.argb8888.pixel = reinterpret_cast<u32 *>(this->bitmapBits);
-        for (cases.argb8888.y = 0;
-             cases.argb8888.y < static_cast<u32>(rowCount);
-             cases.argb8888.y++)
+        rgbTexel = reinterpret_cast<u32 *>(this->bitmapBits);
+        for (rgbY = 0;
+             rgbY < static_cast<u32>(rowCount);
+             rgbY++)
         {
-            for (cases.argb8888.x = 0;
-                 cases.argb8888.x < static_cast<u32>(this->width);
-                 cases.argb8888.x++)
+            for (x32 = 0;
+                 x32 < static_cast<u32>(this->width);
+                 x32++)
             {
-                if (reinterpret_cast<u8 *>(cases.argb8888.pixel)[3] == 0)
+                if (reinterpret_cast<u8 *>(rgbTexel)[3] == 0)
                 {
-                    cases.argb8888.sums[2] = 0;
-                    cases.argb8888.sums[1] = cases.argb8888.sums[2];
-                    cases.argb8888.sums[0] = cases.argb8888.sums[1];
-                    cases.argb8888.neighborCount = 0;
-                    if (cases.argb8888.x > 0)
+                    accum8888[2] = 0;
+                    accum8888[1] = accum8888[2];
+                    accum8888[0] = accum8888[1];
+                    neighbors8888 = 0;
+                    if (x32 > 0)
                     {
                         AccumulateArgb8888Neighbor(
-                            cases.argb8888.sums,
-                            reinterpret_cast<u8 *>(cases.argb8888.pixel - 1),
-                            &cases.argb8888.neighborCount);
+                            accum8888,
+                            reinterpret_cast<u8 *>(rgbTexel - 1),
+                            &neighbors8888);
                     }
-                    if (cases.argb8888.x <
+                    if (x32 <
                         static_cast<u32>(this->width - 1))
                     {
                         AccumulateArgb8888Neighbor(
-                            cases.argb8888.sums,
-                            reinterpret_cast<u8 *>(cases.argb8888.pixel + 1),
-                            &cases.argb8888.neighborCount);
+                            accum8888,
+                            reinterpret_cast<u8 *>(rgbTexel + 1),
+                            &neighbors8888);
                     }
-                    if (cases.argb8888.y > 0)
+                    if (rgbY > 0)
                     {
                         argb8888PitchAbove = this->imageWidthInBytes;
                         AccumulateArgb8888Neighbor(
-                            cases.argb8888.sums,
+                            accum8888,
                             reinterpret_cast<u8 *>(
-                                cases.argb8888.pixel +
+                                rgbTexel +
                                 (-argb8888PitchAbove) / 4),
-                            &cases.argb8888.neighborCount);
+                            &neighbors8888);
                     }
-                    if (cases.argb8888.y <
+                    if (rgbY <
                         static_cast<u32>(this->height - 1))
                     {
                         lowerPitch = this->imageWidthInBytes;
                         AccumulateArgb8888Neighbor(
-                            cases.argb8888.sums,
+                            accum8888,
                             reinterpret_cast<u8 *>(
-                                cases.argb8888.pixel +
+                                rgbTexel +
                                 lowerPitch / 4),
-                            &cases.argb8888.neighborCount);
+                            &neighbors8888);
                     }
-                    if (cases.argb8888.neighborCount > 1)
+                    if (neighbors8888 > 1)
                     {
-                        cases.argb8888.sums[0] /=
-                            cases.argb8888.neighborCount;
-                        cases.argb8888.sums[1] /=
-                            cases.argb8888.neighborCount;
-                        cases.argb8888.sums[2] /=
-                            cases.argb8888.neighborCount;
+                        accum8888[0] /=
+                            neighbors8888;
+                        accum8888[1] /=
+                            neighbors8888;
+                        accum8888[2] /=
+                            neighbors8888;
                     }
-                    reinterpret_cast<u8 *>(cases.argb8888.pixel)[2] =
-                        static_cast<u8>(cases.argb8888.sums[0]);
-                    reinterpret_cast<u8 *>(cases.argb8888.pixel)[1] =
-                        static_cast<u8>(cases.argb8888.sums[1]);
-                    reinterpret_cast<u8 *>(cases.argb8888.pixel)[0] =
-                        static_cast<u8>(cases.argb8888.sums[2]);
+                    reinterpret_cast<u8 *>(rgbTexel)[2] =
+                        static_cast<u8>(accum8888[0]);
+                    reinterpret_cast<u8 *>(rgbTexel)[1] =
+                        static_cast<u8>(accum8888[1]);
+                    reinterpret_cast<u8 *>(rgbTexel)[0] =
+                        static_cast<u8>(accum8888[2]);
                 }
-                cases.argb8888.pixel++;
+                rgbTexel++;
             }
         }
         break;
 
     case D3DFMT_A4R4G4B4:
-        cases.argb4444.pixel =
+        pixel16 =
             reinterpret_cast<PixelArgb4444 *>(this->bitmapBits);
-        for (cases.argb4444.y = 0;
-             cases.argb4444.y < static_cast<u32>(rowCount);
-             cases.argb4444.y++)
+        for (argb4444Y = 0;
+             argb4444Y < static_cast<u32>(rowCount);
+             argb4444Y++)
         {
-            for (cases.argb4444.x = 0;
-                 cases.argb4444.x < static_cast<u32>(this->width);
-                 cases.argb4444.x++)
+            for (column16 = 0;
+                 column16 < static_cast<u32>(this->width);
+                 column16++)
             {
-                if (cases.argb4444.pixel->alpha == 0)
+                if (pixel16->alpha == 0)
                 {
-                    cases.argb4444.sums[2] = 0;
-                    cases.argb4444.sums[1] = cases.argb4444.sums[2];
-                    cases.argb4444.sums[0] = cases.argb4444.sums[1];
-                    cases.argb4444.neighborCount = 0;
-                    if (cases.argb4444.x > 0)
+                    argb4444Totals[2] = 0;
+                    argb4444Totals[1] = argb4444Totals[2];
+                    argb4444Totals[0] = argb4444Totals[1];
+                    neighbors4444 = 0;
+                    if (column16 > 0)
                     {
                         AccumulateArgb4444Neighbor(
-                            cases.argb4444.sums, cases.argb4444.pixel - 1,
-                            &cases.argb4444.neighborCount);
+                            argb4444Totals, pixel16 - 1,
+                            &neighbors4444);
                     }
-                    if (cases.argb4444.x <
+                    if (column16 <
                         static_cast<u32>(this->width - 1))
                     {
                         AccumulateArgb4444Neighbor(
-                            cases.argb4444.sums, cases.argb4444.pixel + 1,
-                            &cases.argb4444.neighborCount);
+                            argb4444Totals, pixel16 + 1,
+                            &neighbors4444);
                     }
-                    if (cases.argb4444.y > 0)
+                    if (argb4444Y > 0)
                     {
                         argb4444UpperPitch = this->imageWidthInBytes;
                         AccumulateArgb4444Neighbor(
-                            cases.argb4444.sums,
-                            cases.argb4444.pixel +
+                            argb4444Totals,
+                            pixel16 +
                                 (-argb4444UpperPitch) / 2,
-                            &cases.argb4444.neighborCount);
+                            &neighbors4444);
                     }
-                    if (cases.argb4444.y <
+                    if (argb4444Y <
                         static_cast<u32>(this->height - 1))
                     {
                         argb4444LowerPitch = this->imageWidthInBytes;
                         AccumulateArgb4444Neighbor(
-                            cases.argb4444.sums,
-                            cases.argb4444.pixel +
+                            argb4444Totals,
+                            pixel16 +
                                 argb4444LowerPitch / 2,
-                            &cases.argb4444.neighborCount);
+                            &neighbors4444);
                     }
-                    if (cases.argb4444.neighborCount > 1)
+                    if (neighbors4444 > 1)
                     {
-                        cases.argb4444.sums[0] /=
-                            cases.argb4444.neighborCount;
-                        cases.argb4444.sums[1] /=
-                            cases.argb4444.neighborCount;
-                        cases.argb4444.sums[2] /=
-                            cases.argb4444.neighborCount;
+                        argb4444Totals[0] /=
+                            neighbors4444;
+                        argb4444Totals[1] /=
+                            neighbors4444;
+                        argb4444Totals[2] /=
+                            neighbors4444;
                     }
-                    cases.argb4444.pixel->red =
-                        static_cast<u8>(cases.argb4444.sums[0]);
-                    cases.argb4444.pixel->green =
-                        static_cast<u8>(cases.argb4444.sums[1]);
-                    cases.argb4444.pixel->blue =
-                        static_cast<u8>(cases.argb4444.sums[2]);
+                    pixel16->red =
+                        static_cast<u8>(argb4444Totals[0]);
+                    pixel16->green =
+                        static_cast<u8>(argb4444Totals[1]);
+                    pixel16->blue =
+                        static_cast<u8>(argb4444Totals[2]);
                 }
-                cases.argb4444.pixel++;
+                pixel16++;
             }
         }
         break;
@@ -471,91 +451,76 @@ bool TextRenderBuffer::ApplyAlphaBleed(i32 rowCount)
     return true;
 }
 
-struct TextBoldUploadLocals
-{
-    u8 *sourceBits;
-    D3DFORMAT sourceFormat;
-    i32 sourcePitch;
-    IDirect3DSurface8 *destinationSurface;
-    RECT destination;
-    RECT source;
-};
-
-struct TextBoldGdiLocals
-{
-    HGDIOBJ previousFont;
-    HFONT font;
-    HDC hdc;
-    i32 textLength;
-};
-
-struct TextBoldLocals
-{
-    TextBoldUploadLocals upload;
-    TextBoldGdiLocals gdi;
-};
-
-typedef char TextBoldUploadLocalsSizeIs30[(sizeof(TextBoldUploadLocals) == 0x30) ? 1 : -1];
-typedef char TextBoldGdiLocalsSizeIs10[(sizeof(TextBoldGdiLocals) == 0x10) ? 1 : -1];
-typedef char TextBoldLocalsSizeIs40[(sizeof(TextBoldLocals) == 0x40) ? 1 : -1];
 
 void __fastcall TextRenderer::RenderTextToTextureBold(
     i32 x, i32 y, i32 width, i32 height, i32 glyphWidth,
     i32 glyphHeight, COLORREF textColor, COLORREF shadowColor,
     const char *text, IDirect3DTexture8 *texture)
 {
-    TextBoldLocals locals;
+    HGDIOBJ oldFont;
+    HFONT font;
+    HDC dc;
+    i32 length;
 
-    locals.gdi.font = glyphWidth <= 17 ? g_TextFontWidth17OrLess
+    font = glyphWidth <= 17 ? g_TextFontWidth17OrLess
                      : glyphWidth <= 18 ? g_TextFontWidth18
                      : glyphWidth <= 19 ? g_TextFontWidth19
                                         : g_TextFontWidth20OrMore;
 
     memset(g_TextRenderBuffer.bitmapBits, 0,
            g_TextRenderBuffer.imageSizeInBytes);
-    locals.gdi.hdc = g_TextRenderBuffer.hdc;
-    locals.gdi.previousFont = SelectObject(locals.gdi.hdc, locals.gdi.font);
+    dc = g_TextRenderBuffer.hdc;
+    oldFont = SelectObject(dc, font);
     g_TextRenderBuffer.InvertAlpha(glyphWidth * 2 + 6, FALSE);
-    SetBkMode(locals.gdi.hdc, TRANSPARENT);
+    SetBkMode(dc, TRANSPARENT);
 
-    locals.gdi.textLength = strlen(text);
-    SetTextColor(locals.gdi.hdc, 0);
-    TextOutA(locals.gdi.hdc, x * 2 + 3, 3, text, locals.gdi.textLength);
-    SetTextColor(locals.gdi.hdc, textColor);
-    TextOutA(locals.gdi.hdc, x * 2, 0, text, locals.gdi.textLength);
+    length = strlen(text);
+    SetTextColor(dc, 0);
+    TextOutA(dc, x * 2 + 3, 3, text, length);
+    SetTextColor(dc, textColor);
+    TextOutA(dc, x * 2, 0, text, length);
 
-    SelectObject(locals.gdi.hdc, locals.gdi.previousFont);
+    SelectObject(dc, oldFont);
     g_TextRenderBuffer.InvertAlpha(
         glyphWidth * 2 + 6, shadowColor == 0xffffffff);
     g_TextRenderBuffer.ApplyAlphaBleed(glyphWidth * 2 + 6);
-    SelectObject(locals.gdi.hdc, locals.gdi.previousFont);
+    SelectObject(dc, oldFont);
 
-    locals.upload.destination.left = 0;
-    locals.upload.destination.top = y;
-    locals.upload.destination.right = width;
-    locals.upload.destination.bottom = y + glyphHeight;
-    locals.upload.source.left = 0;
-    locals.upload.source.top = 0;
-    locals.upload.source.right = width * 2;
-    locals.upload.source.bottom = glyphWidth * 2;
-    if (locals.upload.source.right > 1024)
     {
-        locals.upload.source.right = 1024;
-    }
+        u8 *sourceBits;
+        D3DFORMAT format;
+        i32 sourcePitch;
+        IDirect3DSurface8 *surface;
+        RECT destRect;
+        RECT textArea;
 
-    texture->GetSurfaceLevel(0, &locals.upload.destinationSurface);
-    locals.upload.sourcePitch = g_TextRenderBuffer.imageWidthInBytes;
-    locals.upload.sourceFormat = g_TextRenderBuffer.format;
-    locals.upload.sourceBits = g_TextRenderBuffer.bitmapBits;
-    D3DXLoadSurfaceFromMemory(
-        locals.upload.destinationSurface, NULL, &locals.upload.destination,
-        locals.upload.sourceBits, locals.upload.sourceFormat,
-        locals.upload.sourcePitch, NULL, &locals.upload.source,
-        D3DX_FILTER_TRIANGLE, 0);
-    if (locals.upload.destinationSurface != NULL)
-    {
-        locals.upload.destinationSurface->Release();
-        locals.upload.destinationSurface = NULL;
+        destRect.left = 0;
+        destRect.top = y;
+        destRect.right = width;
+        destRect.bottom = y + glyphHeight;
+        textArea.left = 0;
+        textArea.top = 0;
+        textArea.right = width * 2;
+        textArea.bottom = glyphWidth * 2;
+        if (textArea.right > 1024)
+        {
+            textArea.right = 1024;
+        }
+
+        texture->GetSurfaceLevel(0, &surface);
+        sourcePitch = g_TextRenderBuffer.imageWidthInBytes;
+        format = g_TextRenderBuffer.format;
+        sourceBits = g_TextRenderBuffer.bitmapBits;
+        D3DXLoadSurfaceFromMemory(
+            surface, NULL, &destRect,
+            sourceBits, format,
+            sourcePitch, NULL, &textArea,
+            D3DX_FILTER_TRIANGLE, 0);
+        if (surface != NULL)
+        {
+            surface->Release();
+            surface = NULL;
+        }
     }
 }
 

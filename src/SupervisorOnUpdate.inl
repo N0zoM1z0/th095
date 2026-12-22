@@ -9,17 +9,14 @@ static __forceinline void ResetAnmFrameCounters(AnmManager *manager)
 // FUNCTION: TH095 0x00423440.
 ChainCallbackResult __fastcall Supervisor::OnUpdate(void *arg)
 {
-    struct OnUpdateLocals
-    {
-        i32 replayScanActive;
-        ChainCallbackResult result;
-    } locals;
+    i32 scanActive;
+    ChainCallbackResult status;
 
 #define SUPERVISOR_ARGUMENT reinterpret_cast<Supervisor *>(arg)
     if (SUPERVISOR_ARGUMENT->flags.receivedCloseMsg)
     {
-        ReadWorkerSignal(locals.replayScanActive, SUPERVISOR_ARGUMENT->replayScanWorker.active);
-        if (locals.replayScanActive == 0)
+        ReadWorkerSignal(scanActive, SUPERVISOR_ARGUMENT->replayScanWorker.active);
+        if (scanActive == 0)
             return CHAIN_CALLBACK_RESULT_EXIT_GAME_SUCCESS;
     }
 
@@ -48,9 +45,9 @@ ChainCallbackResult __fastcall Supervisor::OnUpdate(void *arg)
         return CHAIN_CALLBACK_RESULT_CONTINUE;
     }
 
-    locals.result = SUPERVISOR_ARGUMENT->UpdateSceneState();
-    if (locals.result != CHAIN_CALLBACK_RESULT_CONTINUE)
-        return locals.result;
+    status = SUPERVISOR_ARGUMENT->UpdateSceneState();
+    if (status != CHAIN_CALLBACK_RESULT_CONTINUE)
+        return status;
     return CHAIN_CALLBACK_RESULT_CONTINUE;
 #undef SUPERVISOR_ARGUMENT
 }

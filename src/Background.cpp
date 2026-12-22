@@ -458,58 +458,55 @@ ChainCallbackResult Background::DrawLowPrio()
     // All five real draw-rectangle locals occupy one gapless 0x20 target lane.
     // Keeping them as a semantic aggregate restores the VC7.1 physical order
     // without padding or inactive storage.
-    struct DrawLowPrioLocals
-    {
-        i32 left;
-        i32 top;
-        D3DRECT clearRect;
-        i32 right;
-        i32 bottom;
-    } locals;
+    i32 clearLeft;
+    i32 top;
+    D3DRECT clearRect;
+    i32 right;
+    i32 bottom;
 
     if (this->photoAreaActive != 0)
     {
         g_AnmManager
             ->SetMixColorDefault();
 
-        locals.left = (i32)(this
+        clearLeft = (i32)(this
                          ->photoAreaPosition.x -
                      this->photoAreaSize.x /
                          2.0f +
                      128.0f + 192.0f);
-        locals.top = (i32)(this
+        top = (i32)(this
                         ->photoAreaPosition.y -
                     this->photoAreaSize.y /
                         2.0f +
                     16.0f);
-        locals.right = (i32)(this->photoAreaSize.x /
+        right = (i32)(this->photoAreaSize.x /
                           2.0f +
                       this
                           ->photoAreaPosition.x +
                       128.0f + 192.0f);
-        locals.bottom = (i32)(this->photoAreaSize.y /
+        bottom = (i32)(this->photoAreaSize.y /
                            2.0f +
                        this
                            ->photoAreaPosition.y +
                        16.0f);
 
-        if (locals.left < PLAYFIELD_SCREEN_LEFT)
-            locals.left = 128;
-        if (locals.right > PLAYFIELD_SCREEN_RIGHT)
-            locals.right = 512;
-        if (locals.top < PLAYFIELD_SCREEN_TOP)
-            locals.top = 16;
-        if (locals.bottom > PLAYFIELD_SCREEN_BOTTOM)
-            locals.bottom = 464;
+        if (clearLeft < PLAYFIELD_SCREEN_LEFT)
+            clearLeft = 128;
+        if (right > PLAYFIELD_SCREEN_RIGHT)
+            right = 512;
+        if (top < PLAYFIELD_SCREEN_TOP)
+            top = 16;
+        if (bottom > PLAYFIELD_SCREEN_BOTTOM)
+            bottom = 464;
 
         g_Supervisor.d3dDevice->Clear(
             0, NULL, D3DCLEAR_ZBUFFER, 0, 1.0f, 0);
-        locals.clearRect.x1 = locals.left;
-        locals.clearRect.y1 = locals.top;
-        locals.clearRect.x2 = locals.right;
-        locals.clearRect.y2 = locals.bottom;
+        clearRect.x1 = clearLeft;
+        clearRect.y1 = top;
+        clearRect.x2 = right;
+        clearRect.y2 = bottom;
         g_Supervisor.d3dDevice->Clear(
-            1, &locals.clearRect, D3DCLEAR_ZBUFFER, 0, 0.0f, 0);
+            1, &clearRect, D3DCLEAR_ZBUFFER, 0, 0.0f, 0);
         g_Supervisor.SetRenderState(
             D3DRS_ZWRITEENABLE, TRUE);
         g_Supervisor.SetRenderState(
