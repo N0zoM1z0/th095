@@ -50,6 +50,25 @@ TitleAttractState g_TitleAttractState;
 static const i32 TITLE_ATTRACT_IDLE_FRAMES = 1800;
 static const i32 TITLE_ATTRACT_DEMO_COUNT = 3;
 
+enum
+{
+    // Frames the main menu animates in before it accepts input, and frames a
+    // gameplay transition runs before the title assets are dismissed.
+    TITLE_MENU_OPEN_FRAMES = 30,
+    FRONT_END_GAMEPLAY_FADE_FRAMES = 40,
+    TITLE_STREAK_SPAWN_INTERVAL = 5,
+    // The part of the scene texture cleared to opaque black after loading.
+    TITLE_SCENE_CLEAR_WIDTH = 256,
+    TITLE_SCENE_CLEAR_HEIGHT = 192,
+    ARGB8888_ALPHA_OPAQUE = 0xff,
+    ARGB4444_ALPHA_OPAQUE_HIGH_BYTE = 0xf0,
+};
+
+// Backgrounds are split into two sprites placed side by side.
+#define TITLE_BACKGROUND_SPRITE_WIDTH 512.0f
+#define TITLE_MENU_X 64.0f
+#define TITLE_MENU_ITEM_Y(choice) (130.0f + 38.0f * (choice))
+
 static __forceinline u16 FrontEndInputAnd(u16 input, u16 mask)
 {
     return input & mask;
@@ -123,36 +142,36 @@ ChainCallbackResult FrontEndController::Update()
         level->LockRect(&lockInfo, NULL, 0);
         if (this->sceneAnm->textures[1].bytesPerPixel == 4)
         {
-            for (y32 = 0; y32 < 192;
+            for (y32 = 0; y32 < TITLE_SCENE_CLEAR_HEIGHT;
                  y32++)
             {
                 pixel32 =
                     reinterpret_cast<u8 *>(lockInfo.pBits) +
                     y32 * lockInfo.Pitch;
-                for (col32 = 0; col32 < 256;
+                for (col32 = 0; col32 < TITLE_SCENE_CLEAR_WIDTH;
                      col32++)
                 {
                     pixel32[0] = 0;
                     pixel32[1] = 0;
                     pixel32[2] = 0;
-                    pixel32[3] = 0xff;
+                    pixel32[3] = ARGB8888_ALPHA_OPAQUE;
                     pixel32 += 4;
                 }
             }
         }
         else
         {
-            for (line16 = 0; line16 < 192;
+            for (line16 = 0; line16 < TITLE_SCENE_CLEAR_HEIGHT;
                  line16++)
             {
                 pixel16 =
                     reinterpret_cast<u8 *>(lockInfo.pBits) +
                     line16 * lockInfo.Pitch;
-                for (column16 = 0; column16 < 256;
+                for (column16 = 0; column16 < TITLE_SCENE_CLEAR_WIDTH;
                      column16++)
                 {
                     pixel16[0] = 0;
-                    pixel16[1] = 0xf0;
+                    pixel16[1] = ARGB4444_ALPHA_OPAQUE_HIGH_BYTE;
                     pixel16 += 2;
                 }
             }
@@ -266,7 +285,7 @@ ChainCallbackResult FrontEndController::Update()
                 g_Supervisor.requestedSceneState = SUPERVISOR_STATE_EXIT;
             }
         }
-        if ((this->stateTimer.current < 40) != 0)
+        if ((this->stateTimer.current < FRONT_END_GAMEPLAY_FADE_FRAMES) != 0)
         {
             break;
         }
@@ -314,7 +333,7 @@ ChainCallbackResult FrontEndController::Update()
                 g_Supervisor.requestedSceneState = SUPERVISOR_STATE_EXIT;
             }
         }
-        if ((this->stateTimer.current < 40) != 0)
+        if ((this->stateTimer.current < FRONT_END_GAMEPLAY_FADE_FRAMES) != 0)
         {
             break;
         }
@@ -362,7 +381,7 @@ ChainCallbackResult FrontEndController::Update()
     if (leftTitleVm != NULL && rightCoverVm != NULL)
     {
         rightCoverVm->position = leftTitleVm->position;
-        rightCoverVm->position.x += 512.0f;
+        rightCoverVm->position.x += TITLE_BACKGROUND_SPRITE_WIDTH;
         rightCoverVm->color1.color = leftTitleVm->color1.color;
     }
 
@@ -373,11 +392,11 @@ ChainCallbackResult FrontEndController::Update()
     if (leftSubmenuVm != NULL && submenuRightVm != NULL)
     {
         submenuRightVm->position = leftSubmenuVm->position;
-        submenuRightVm->position.x += 512.0f;
+        submenuRightVm->position.x += TITLE_BACKGROUND_SPRITE_WIDTH;
         submenuRightVm->color1.color = leftSubmenuVm->color1.color;
     }
 
-    if (this->animationTimer.current % 5 == 0)
+    if (this->animationTimer.current % TITLE_STREAK_SPAWN_INTERVAL == 0)
     {
         this->sceneAnm->CreateVm(TITLE_ANM_SCRIPT_VERTICAL_STREAK, ANM_DRAW_LAYER_BEFORE_LOW_BACKGROUND);
     }
@@ -482,39 +501,57 @@ ChainCallbackResult FrontEndController::UpdateMainMenu()
 #define CREATE_MAIN_MENU_VM(index, yValue)                                    \
     {                                                                         \
         Float3 position;                                                      \
-        position.x = 64.0f;                                                   \
+        position.x = TITLE_MENU_X;                                            \
         position.y = yValue;                                                  \
         position.z = 0.0f;                                                    \
         this->vmIds[index] =                                                  \
             this->sceneAnm->CreateVmAtScreen(index, &position);               \
     }
-        CREATE_MAIN_MENU_VM(TITLE_MENU_SCRIPT_START_STREAK, 130.0f);
-        CREATE_MAIN_MENU_VM(TITLE_MENU_SCRIPT_REPLAY_STREAK, 168.0f);
-        CREATE_MAIN_MENU_VM(TITLE_MENU_SCRIPT_MUSIC_ROOM_STREAK, 206.0f);
-        CREATE_MAIN_MENU_VM(TITLE_MENU_SCRIPT_OPTIONS_STREAK, 244.0f);
-        CREATE_MAIN_MENU_VM(TITLE_MENU_SCRIPT_HELP_STREAK, 282.0f);
-        CREATE_MAIN_MENU_VM(TITLE_MENU_SCRIPT_QUIT_STREAK, 320.0f);
-        CREATE_MAIN_MENU_VM(TITLE_MENU_SCRIPT_START_DIM_TEXT, 130.0f);
-        CREATE_MAIN_MENU_VM(TITLE_MENU_SCRIPT_REPLAY_DIM_TEXT, 168.0f);
-        CREATE_MAIN_MENU_VM(TITLE_MENU_SCRIPT_MUSIC_ROOM_DIM_TEXT, 206.0f);
-        CREATE_MAIN_MENU_VM(TITLE_MENU_SCRIPT_OPTIONS_DIM_TEXT, 244.0f);
-        CREATE_MAIN_MENU_VM(TITLE_MENU_SCRIPT_HELP_DIM_TEXT, 282.0f);
-        CREATE_MAIN_MENU_VM(TITLE_MENU_SCRIPT_QUIT_DIM_TEXT, 320.0f);
-        CREATE_MAIN_MENU_VM(TITLE_MENU_SCRIPT_START_BRIGHT_TEXT, 130.0f);
-        CREATE_MAIN_MENU_VM(TITLE_MENU_SCRIPT_REPLAY_BRIGHT_TEXT, 168.0f);
-        CREATE_MAIN_MENU_VM(TITLE_MENU_SCRIPT_MUSIC_ROOM_BRIGHT_TEXT, 206.0f);
-        CREATE_MAIN_MENU_VM(TITLE_MENU_SCRIPT_OPTIONS_BRIGHT_TEXT, 244.0f);
-        CREATE_MAIN_MENU_VM(TITLE_MENU_SCRIPT_HELP_BRIGHT_TEXT, 282.0f);
-        CREATE_MAIN_MENU_VM(TITLE_MENU_SCRIPT_QUIT_BRIGHT_TEXT, 320.0f);
+        CREATE_MAIN_MENU_VM(TITLE_MENU_SCRIPT_START_STREAK,
+                            TITLE_MENU_ITEM_Y(TITLE_MENU_SCENE_SELECT));
+        CREATE_MAIN_MENU_VM(TITLE_MENU_SCRIPT_REPLAY_STREAK,
+                            TITLE_MENU_ITEM_Y(TITLE_MENU_REPLAY));
+        CREATE_MAIN_MENU_VM(TITLE_MENU_SCRIPT_MUSIC_ROOM_STREAK,
+                            TITLE_MENU_ITEM_Y(TITLE_MENU_MUSIC_ROOM));
+        CREATE_MAIN_MENU_VM(TITLE_MENU_SCRIPT_OPTIONS_STREAK,
+                            TITLE_MENU_ITEM_Y(TITLE_MENU_OPTIONS));
+        CREATE_MAIN_MENU_VM(TITLE_MENU_SCRIPT_HELP_STREAK,
+                            TITLE_MENU_ITEM_Y(TITLE_MENU_HELP));
+        CREATE_MAIN_MENU_VM(TITLE_MENU_SCRIPT_QUIT_STREAK,
+                            TITLE_MENU_ITEM_Y(TITLE_MENU_EXIT));
+        CREATE_MAIN_MENU_VM(TITLE_MENU_SCRIPT_START_DIM_TEXT,
+                            TITLE_MENU_ITEM_Y(TITLE_MENU_SCENE_SELECT));
+        CREATE_MAIN_MENU_VM(TITLE_MENU_SCRIPT_REPLAY_DIM_TEXT,
+                            TITLE_MENU_ITEM_Y(TITLE_MENU_REPLAY));
+        CREATE_MAIN_MENU_VM(TITLE_MENU_SCRIPT_MUSIC_ROOM_DIM_TEXT,
+                            TITLE_MENU_ITEM_Y(TITLE_MENU_MUSIC_ROOM));
+        CREATE_MAIN_MENU_VM(TITLE_MENU_SCRIPT_OPTIONS_DIM_TEXT,
+                            TITLE_MENU_ITEM_Y(TITLE_MENU_OPTIONS));
+        CREATE_MAIN_MENU_VM(TITLE_MENU_SCRIPT_HELP_DIM_TEXT,
+                            TITLE_MENU_ITEM_Y(TITLE_MENU_HELP));
+        CREATE_MAIN_MENU_VM(TITLE_MENU_SCRIPT_QUIT_DIM_TEXT,
+                            TITLE_MENU_ITEM_Y(TITLE_MENU_EXIT));
+        CREATE_MAIN_MENU_VM(TITLE_MENU_SCRIPT_START_BRIGHT_TEXT,
+                            TITLE_MENU_ITEM_Y(TITLE_MENU_SCENE_SELECT));
+        CREATE_MAIN_MENU_VM(TITLE_MENU_SCRIPT_REPLAY_BRIGHT_TEXT,
+                            TITLE_MENU_ITEM_Y(TITLE_MENU_REPLAY));
+        CREATE_MAIN_MENU_VM(TITLE_MENU_SCRIPT_MUSIC_ROOM_BRIGHT_TEXT,
+                            TITLE_MENU_ITEM_Y(TITLE_MENU_MUSIC_ROOM));
+        CREATE_MAIN_MENU_VM(TITLE_MENU_SCRIPT_OPTIONS_BRIGHT_TEXT,
+                            TITLE_MENU_ITEM_Y(TITLE_MENU_OPTIONS));
+        CREATE_MAIN_MENU_VM(TITLE_MENU_SCRIPT_HELP_BRIGHT_TEXT,
+                            TITLE_MENU_ITEM_Y(TITLE_MENU_HELP));
+        CREATE_MAIN_MENU_VM(TITLE_MENU_SCRIPT_QUIT_BRIGHT_TEXT,
+                            TITLE_MENU_ITEM_Y(TITLE_MENU_EXIT));
 #undef CREATE_MAIN_MENU_VM
         FrontEndResetTimer(&this->stateTimer);
     }
     case FRONT_END_MAIN_MENU_STATE_ACTIVE:
-    if ((this->stateTimer.current < 30) != 0)
+    if ((this->stateTimer.current < TITLE_MENU_OPEN_FRAMES) != 0)
     {
         return CHAIN_CALLBACK_RESULT_CONTINUE;
     }
-    if ((this->stateTimer.current == 30) != 0)
+    if ((this->stateTimer.current == TITLE_MENU_OPEN_FRAMES) != 0)
     {
         this->UpdateMainMenuSelection();
     }
