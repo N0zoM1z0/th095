@@ -15,7 +15,8 @@ DIFFABLE_STATIC_ARRAY(VertexTex1Xyzrhw, 4, g_AnmTexturedVerticesNoDiffuse);
 // The target's single animation/game-time scale lives at 0x004BDED8 and is
 // shared by animation, gameplay, replay, and photo-effect code.  It is real
 // initialized storage, not one proxy per consumer translation unit.
-DIFFABLE_STATIC_ASSIGN(f32, g_AnmGameSpeed) = 1.0f;
+// Zero until Supervisor startup selects normal speed.
+DIFFABLE_STATIC(f32, g_AnmGameSpeed);
 
 f32 AnmVm::GetFloatVar(f32 varId)
 {

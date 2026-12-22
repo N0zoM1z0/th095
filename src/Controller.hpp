@@ -11,7 +11,6 @@
 namespace th095
 {
 
-DIFFABLE_EXTERN(i32, g_ControllerInputEnabled);
 DIFFABLE_EXTERN_ARRAY(u8, 128, g_ControllerButtons);
 DIFFABLE_EXTERN_ARRAY(JOYCAPSA, 2, g_JoystickCaps);
 

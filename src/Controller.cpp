@@ -12,7 +12,6 @@ namespace th095
 
 DIFFABLE_STATIC_ARRAY(u8, 128, g_ControllerButtons);
 DIFFABLE_STATIC_ARRAY(JOYCAPSA, 2, g_JoystickCaps);
-DIFFABLE_STATIC_ASSIGN(i32, g_ControllerInputEnabled) = 1;
 DIFFABLE_STATIC_ARRAY(ControllerInputSlot, 3, g_ControllerInputSlots);
 
 ControllerInputSlot::ControllerInputSlot()
@@ -460,7 +459,7 @@ u16 __fastcall GetInput(i32 inputIndex)
 
     inputButtons = 0;
     inputStateSlot = g_ControllerInputSlots + inputIndex;
-    if (g_ControllerInputEnabled != 0)
+    if (g_GameWindow.windowIsActive != 0)
     {
         if (g_Supervisor.flags.keyboardAvailable == 0)
         {

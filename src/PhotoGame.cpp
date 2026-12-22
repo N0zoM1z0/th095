@@ -252,10 +252,10 @@ ZunResult PhotoPlayer::LoadSht(char *path)
         return ZUN_ERROR;
     }
 
-    locals.normalDiagonalFactor = static_cast<f32>(cos(0.7853982f));
+    locals.normalDiagonalFactor = static_cast<f32>(sin(0.7853982f));
     this->shotFile->normalDiagonalSpeed =
         locals.normalDiagonalFactor * this->shotFile->normalAxisSpeed;
-    locals.focusedDiagonalFactor = static_cast<f32>(cos(0.7853982f));
+    locals.focusedDiagonalFactor = static_cast<f32>(sin(0.7853982f));
     this->shotFile->focusedDiagonalSpeed =
         locals.focusedDiagonalFactor * this->shotFile->focusedAxisSpeed;
 
