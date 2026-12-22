@@ -509,42 +509,39 @@ enum
 
 void MidiOutput::ProcessMsg(MidiTrack *track)
 {
-    // VC7.1 places locals by identifier bucket; these names give the retail
-    // frame. The aggregate keeps the decoded event fields in one block.
-    struct MidiEventFields
-    {
-        LPMIDIHDR longMessageHeader;
-        i32 eventDataLength;
-        u8 eventData1;
-        u8 statusByte;
-        u8 messageType;
-        u8 channel;
-        i32 adjustedChannelVolume;
-    } currentEvent;
+    // VC7.1 places locals by identifier bucket, then declaration order; these
+    // declarations run from the deepest retail slot to the shallowest.
+    MidiTrack *resetCursor;
+    MidiTrack *checkpointTrack;
+    i32 quarterNotesPerMinute;
+    u8 metaType;
+    LPMIDIHDR hdr;
+    i32 eventDataLength;
+    u8 eventData1;
+    u8 rawStatus;
+    u8 statusNibble;
+    u8 channel;
+    i32 newVolume;
+    u8 dataByte2;
     i32 i;
     i32 nextEventDeltaTicks;
-    MidiTrack *resetTrack;
-    MidiTrack *loopCheckpointTrack;
-    u8 dataByte2;
-    u8 metaEvent;
-    i32 bpm;
 
-    currentEvent.statusByte = *track->cursor;
-    if (currentEvent.statusByte < MIDI_OPCODE_NOTE_OFF)
+    rawStatus = *track->cursor;
+    if (rawStatus < MIDI_OPCODE_NOTE_OFF)
     {
-        currentEvent.statusByte = track->runningStatus;
+        rawStatus = track->runningStatus;
     }
     else
     {
         track->cursor += 1;
     }
-    currentEvent.messageType = currentEvent.statusByte & MIDI_STATUS_TYPE_MASK;
-    currentEvent.channel = currentEvent.statusByte & MIDI_STATUS_CHANNEL_MASK;
+    statusNibble = rawStatus & MIDI_STATUS_TYPE_MASK;
+    channel = rawStatus & MIDI_STATUS_CHANNEL_MASK;
 
-    switch (currentEvent.messageType)
+    switch (statusNibble)
     {
     case MIDI_STATUS_SYSTEM_GROUP:
-        if (currentEvent.statusByte == MIDI_OPCODE_SYSTEM_EXCLUSIVE)
+        if (rawStatus == MIDI_OPCODE_SYSTEM_EXCLUSIVE)
         {
             if (this->pendingLongMessageHeaders[this->pendingLongMessageHeaderCursor] != NULL)
             {
@@ -552,60 +549,60 @@ void MidiOutput::ProcessMsg(MidiTrack *track)
             }
 
             size_t headerAllocationSize = sizeof(MIDIHDR);
-            currentEvent.longMessageHeader = this->pendingLongMessageHeaders[this->pendingLongMessageHeaderCursor] =
+            hdr = this->pendingLongMessageHeaders[this->pendingLongMessageHeaderCursor] =
                 (LPMIDIHDR)malloc(headerAllocationSize);
-            currentEvent.eventDataLength = MidiOutput::SkipVariableLength(&track->cursor);
-            memset(currentEvent.longMessageHeader, 0, sizeof(MIDIHDR));
-            currentEvent.longMessageHeader->lpData = (LPSTR)malloc(currentEvent.eventDataLength + 1);
-            currentEvent.longMessageHeader->lpData[0] = MIDI_OPCODE_SYSTEM_EXCLUSIVE;
-            currentEvent.longMessageHeader->dwFlags = 0;
-            currentEvent.longMessageHeader->dwBufferLength = currentEvent.eventDataLength + 1;
-            for (i = 0; i < currentEvent.eventDataLength; i++)
+            eventDataLength = MidiOutput::SkipVariableLength(&track->cursor);
+            memset(hdr, 0, sizeof(MIDIHDR));
+            hdr->lpData = (LPSTR)malloc(eventDataLength + 1);
+            hdr->lpData[0] = MIDI_OPCODE_SYSTEM_EXCLUSIVE;
+            hdr->dwFlags = 0;
+            hdr->dwBufferLength = eventDataLength + 1;
+            for (i = 0; i < eventDataLength; i++)
             {
-                currentEvent.longMessageHeader->lpData[i + 1] = *track->cursor;
+                hdr->lpData[i + 1] = *track->cursor;
                 track->cursor++;
             }
-            if (this->outputDevice.SendLongMsg(currentEvent.longMessageHeader))
+            if (this->outputDevice.SendLongMsg(hdr))
             {
-                void *longMessageData = currentEvent.longMessageHeader->lpData;
+                void *longMessageData = hdr->lpData;
                 free(longMessageData);
-                free(currentEvent.longMessageHeader);
+                free(hdr);
                 this->pendingLongMessageHeaders[this->pendingLongMessageHeaderCursor] = NULL;
             }
             this->pendingLongMessageHeaderCursor += 1;
             this->pendingLongMessageHeaderCursor = this->pendingLongMessageHeaderCursor % 32;
         }
-        else if (currentEvent.statusByte == MIDI_FILE_META_EVENT_PREFIX)
+        else if (rawStatus == MIDI_FILE_META_EVENT_PREFIX)
         {
             // In a standard MIDI file, 0xff introduces a meta-event.
             // It is not a system reset to send to the MIDI device.
-            metaEvent = *track->cursor;
+            metaType = *track->cursor;
             track->cursor += 1;
-            currentEvent.eventDataLength = MidiOutput::SkipVariableLength(&track->cursor);
+            eventDataLength = MidiOutput::SkipVariableLength(&track->cursor);
             // End of Track meta-event.
-            if (metaEvent == MIDI_META_END_OF_TRACK)
+            if (metaType == MIDI_META_END_OF_TRACK)
             {
                 track->trackPlaying = 0;
                 return;
             }
             // Set Tempo meta-event.
-            if (metaEvent == MIDI_META_SET_TEMPO)
+            if (metaType == MIDI_META_SET_TEMPO)
             {
                 this->elapsedTicksBeforeTempoChange +=
                     (this->elapsedMillisecondsAtCurrentTempo * this->ticksPerQuarterNote * 1000 /
                      this->microsecondsPerQuarterNote);
                 this->elapsedMillisecondsAtCurrentTempo = 0;
                 this->microsecondsPerQuarterNote = 0;
-                for (i = 0; i < currentEvent.eventDataLength; i += 1)
+                for (i = 0; i < eventDataLength; i += 1)
                 {
                     this->microsecondsPerQuarterNote +=
                         this->microsecondsPerQuarterNote * 0x100 + *track->cursor;
                     track->cursor += 1;
                 }
-                bpm = 60000000 / this->microsecondsPerQuarterNote;
+                quarterNotesPerMinute = 60000000 / this->microsecondsPerQuarterNote;
                 break;
             }
-            track->cursor = track->cursor + currentEvent.eventDataLength;
+            track->cursor = track->cursor + eventDataLength;
         }
         break;
     case MIDI_OPCODE_NOTE_OFF:
@@ -613,76 +610,76 @@ void MidiOutput::ProcessMsg(MidiTrack *track)
     case MIDI_OPCODE_POLYPHONIC_AFTERTOUCH:
     case MIDI_OPCODE_CONTROL_CHANGE:
     case MIDI_OPCODE_PITCH_BEND_CHANGE:
-        currentEvent.eventData1 = *track->cursor;
+        eventData1 = *track->cursor;
         track->cursor += 1;
         dataByte2 = *track->cursor;
         track->cursor += 1;
         break;
     case MIDI_OPCODE_PROGRAM_CHANGE:
     case MIDI_OPCODE_CHANNEL_AFTERTOUCH:
-        currentEvent.eventData1 = *track->cursor;
+        eventData1 = *track->cursor;
         track->cursor += 1;
         dataByte2 = 0;
         break;
     }
-    switch (currentEvent.messageType)
+    switch (statusNibble)
     {
     case MIDI_OPCODE_NOTE_ON:
         if (dataByte2 != 0)
         {
-            currentEvent.eventData1 += this->noteTranspose;
-            this->channels[currentEvent.channel].keyPressedFlags[currentEvent.eventData1 >> 3] |= (u8)(1 << (currentEvent.eventData1 & 7));
+            eventData1 += this->noteTranspose;
+            this->channels[channel].keyPressedFlags[eventData1 >> 3] |= (u8)(1 << (eventData1 & 7));
             break;
         }
     case MIDI_OPCODE_NOTE_OFF:
-        currentEvent.eventData1 += this->noteTranspose;
-        this->channels[currentEvent.channel].keyPressedFlags[currentEvent.eventData1 >> 3] &= (u8)(~(1 << (currentEvent.eventData1 & 7)));
+        eventData1 += this->noteTranspose;
+        this->channels[channel].keyPressedFlags[eventData1 >> 3] &= (u8)(~(1 << (eventData1 & 7)));
         break;
     case MIDI_OPCODE_PROGRAM_CHANGE:
         // Program Change
-        this->channels[currentEvent.channel].instrument = currentEvent.eventData1;
+        this->channels[channel].instrument = eventData1;
         break;
     case MIDI_OPCODE_CONTROL_CHANGE:
-        switch (currentEvent.eventData1)
+        switch (eventData1)
         {
         case MIDI_CONTROLLER_BANK_SELECT:
             // Bank Select
-            this->channels[currentEvent.channel].instrumentBank = dataByte2;
+            this->channels[channel].instrumentBank = dataByte2;
             break;
         case MIDI_CONTROLLER_CHANNEL_VOLUME:
             // Channel Volume
-            this->channels[currentEvent.channel].channelVolume = dataByte2;
-            currentEvent.adjustedChannelVolume = (f32)dataByte2 * this->fadeOutVolumeMultiplier;
-            if (currentEvent.adjustedChannelVolume < 0)
+            this->channels[channel].channelVolume = dataByte2;
+            newVolume = (f32)dataByte2 * this->fadeOutVolumeMultiplier;
+            if (newVolume < 0)
             {
-                currentEvent.adjustedChannelVolume = 0;
+                newVolume = 0;
             }
-            else if (0x7f < currentEvent.adjustedChannelVolume)
+            else if (0x7f < newVolume)
             {
-                currentEvent.adjustedChannelVolume = 0x7f;
+                newVolume = 0x7f;
             }
-            dataByte2 = this->channels[currentEvent.channel].modifiedVolume = currentEvent.adjustedChannelVolume;
+            dataByte2 = this->channels[channel].modifiedVolume = newVolume;
             break;
         case MIDI_CONTROLLER_EFFECT_ONE_DEPTH:
             // Effects 1 Depth
-            this->channels[currentEvent.channel].effectOneDepth = dataByte2;
+            this->channels[channel].effectOneDepth = dataByte2;
             break;
         case MIDI_CONTROLLER_EFFECT_THREE_DEPTH:
             // Effects 3 Depth
-            this->channels[currentEvent.channel].effectThreeDepth = dataByte2;
+            this->channels[channel].effectThreeDepth = dataByte2;
             break;
         case MIDI_CONTROLLER_PAN:
             // Pan
-            this->channels[currentEvent.channel].pan = dataByte2;
+            this->channels[channel].pan = dataByte2;
             break;
         case MIDI_CONTROLLER_LOOP_CHECKPOINT:
             // TH095 uses controller 2 to snapshot every track plus global tempo/time.
-            for (loopCheckpointTrack = &this->tracks[0], i = 0;
+            for (checkpointTrack = &this->tracks[0], i = 0;
                  i < this->numTracks;
-                 i += 1, loopCheckpointTrack += 1)
+                 i += 1, checkpointTrack += 1)
             {
-                loopCheckpointTrack->loopCursor = loopCheckpointTrack->cursor;
-                loopCheckpointTrack->loopNextEventTick = loopCheckpointTrack->nextEventTick;
+                checkpointTrack->loopCursor = checkpointTrack->cursor;
+                checkpointTrack->loopNextEventTick = checkpointTrack->nextEventTick;
             }
             this->tempoAtLoopPoint = this->microsecondsPerQuarterNote;
             this->elapsedMillisecondsAtLoopPoint = this->elapsedMillisecondsAtCurrentTempo;
@@ -690,12 +687,12 @@ void MidiOutput::ProcessMsg(MidiTrack *track)
             break;
         case MIDI_CONTROLLER_LOOP_RESTORE:
             // TH095 uses controller 4 to restore the saved loop scheduler state.
-            for (resetTrack = &this->tracks[0], i = 0;
+            for (resetCursor = &this->tracks[0], i = 0;
                  i < this->numTracks;
-                 i += 1, resetTrack += 1)
+                 i += 1, resetCursor += 1)
             {
-                resetTrack->cursor = (byte *)resetTrack->loopCursor;
-                resetTrack->nextEventTick = resetTrack->loopNextEventTick;
+                resetCursor->cursor = (byte *)resetCursor->loopCursor;
+                resetCursor->nextEventTick = resetCursor->loopNextEventTick;
             }
             this->microsecondsPerQuarterNote = this->tempoAtLoopPoint;
             this->elapsedMillisecondsAtCurrentTempo = this->elapsedMillisecondsAtLoopPoint;
@@ -703,11 +700,11 @@ void MidiOutput::ProcessMsg(MidiTrack *track)
         }
         break;
     }
-    if (currentEvent.statusByte < MIDI_STATUS_SYSTEM_GROUP)
+    if (rawStatus < MIDI_STATUS_SYSTEM_GROUP)
     {
-        this->outputDevice.SendShortMsg(currentEvent.statusByte, currentEvent.eventData1, dataByte2);
+        this->outputDevice.SendShortMsg(rawStatus, eventData1, dataByte2);
     }
-    track->runningStatus = currentEvent.statusByte;
+    track->runningStatus = rawStatus;
     nextEventDeltaTicks = MidiOutput::SkipVariableLength(&track->cursor);
     track->nextEventTick = track->nextEventTick + nextEventDeltaTicks;
 }
