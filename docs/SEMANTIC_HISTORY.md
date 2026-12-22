@@ -25613,8 +25613,9 @@ RNG seed and call count, player position, score, best-shot index, bullet count
 and a digest of every bullet's position and state. Two fields depend on wall
 time. `resetFpsSample` follows the frame-rate sampler. The stage clock waits for
 the front end, which waits for the loader thread, so its first tick moves by a
-few frames between runs of the same executable; when the loads take equal time
-the two builds agree on every field.
+few frames between runs of the same executable. In a second probe of the first
+60 frames of `demo0` the loads took equal time, and the two builds agreed on
+every field.
 
 Running the game needs a Wine prefix with DirectSound. The compiler prefix has
 no `MMDeviceEnumerator` registration, so the sound queue never drains and the
