@@ -25559,3 +25559,27 @@ frame adaptations retain their failed natural controls; writer-only and
 reader-only fields have not acquired speculative names. Evidence:
 `.analysis/th08-readability-audit/closeout*.log` and
 `.analysis/native-demo1-publication/current-compare.log`.
+
+## SEM-743 — Replace stack-layout scaffolding with ordinary source
+
+The earlier audit checked names and protocols, not the source shapes that
+steered VC7.1's frame layout. Three kinds of debt remained, and no scanner
+reported them.
+
+- **Inert storage.** `compilerStorage` arrays and padded locals aggregates
+  padded frames by hand. The holes are reservations of inline functions, so the
+  functions are now defined where the retail code needs them. Source files that
+  existed only to host out-of-line copies were removed.
+- **Renaming macros.** Several hundred `#define name borrowedIdentifier` lines
+  kept a readable spelling over a name chosen for its hash bucket. Locals now
+  use their own names, chosen so that stock VC7.1 gives the retail order. Some
+  functions have no natural name set that does; there a locals aggregate with
+  directly addressed members remains.
+- **Unnamed numbers.** Photo bonuses, color groups, slot counts, playfield
+  bounds, screenshot geometry, camera-motion periods, input repeat timing and
+  the unset-argument sentinels now have names. UI positions and one-off
+  animation timings remain literals.
+
+`report-semantic-debt.py` now lists the first two kinds and borrowed
+identifiers. The [frame rules](BUILD_MATCHING.md#stack-frames-under-vc71-name-buckets-and-inline-reservations)
+record what was learned about the compiler.

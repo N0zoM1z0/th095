@@ -7,6 +7,12 @@ is complete for the authored source. The last source checkpoints name
 and [MIDI file metadata](SEMANTIC_HISTORY.md#sem-742--separate-midi-file-metadata-from-wire-status).
 Use `scripts/report-reconstruction-status.py --summary` for live coverage.
 
+The [readability pass](SEMANTIC_HISTORY.md#sem-743--replace-stack-layout-scaffolding-with-ordinary-source)
+is on branch `readability/natural-source`. When a change moves a stack frame,
+follow the [VC7.1 frame rules](BUILD_MATCHING.md#stack-frames-under-vc71-name-buckets-and-inline-reservations)
+instead of adding storage or aliases. Open item: the remaining locals
+aggregates, which stand in for `var_order`.
+
 ## Start here
 
 - Read [AGENTS.md](../AGENTS.md), [architecture](ARCHITECTURE.md), the

@@ -149,8 +149,10 @@ UI old-front release and teardown post-shift release remain unchanged.
 Ordinary and force-inline pointer-argument wait helpers each enlarged the bounded worker
 from target 3,070 bytes to 3,170 under pinned build 3077. Statement sharing preserves
 its complete target body and all 115 relocations without adding parameters, padding,
-assembly, or profile-selected bodies. Existing compilerStorage phase locals and
-surrounding Controller/Supervisor views remain historical emission/ownership debt.
+assembly, or profile-selected bodies. The `compilerStorage` phase locals named in
+that batch have since been replaced by inline functions
+([frame rules](BUILD_MATCHING.md#stack-frames-under-vc71-name-buckets-and-inline-reservations));
+the surrounding Controller/Supervisor views remain ownership debt.
 
 SEM-334 makes the actual SupervisorFlags word available to the native wait
 fixture: close is read from its canonical bit-7 member with timer/bit-8/upper

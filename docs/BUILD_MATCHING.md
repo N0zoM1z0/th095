@@ -537,6 +537,9 @@ source placement must still achieve zero-byte replay.
 
 Two compiler rules explain every local-variable layout and every unreferenced
 frame hole recovered so far. Use them before trying any other source shape.
+Where no natural set of names can produce a retail frame (for example
+`CStreamingSound::HandleWaveStreamNotification`), a named locals aggregate
+stands in for `var_order`; address its members directly.
 
 **Locals are placed by name.** VC7.1 build 3077 has no `#pragma var_order`.
 Within one scope it hashes each identifier into one of sixteen buckets; a
@@ -582,6 +585,15 @@ The holes earlier notes called "allocation phases", with sizes such as `0x2C`,
 
 Sections below that attach a storage-only local to an operation record how the
 sizes were measured. Their proposed sources are superseded.
+
+Two further effects matter when the two rules do not explain a frame:
+
+- A local of a nested block sits before the inline reservations; a local of an
+  expanded inline function sits after the reservations made earlier in the
+  caller. `ResultSaveData::WriteBestShotData` needs its buffer size in an inline
+  allocation function for this reason.
+- A large aggregate such as `BITMAPV4HEADER` is aligned to eight bytes, so a
+  four-byte gap beside it is alignment, not a missing local.
 
 ### VC7 x87 compare source-shape trap in ECL shot dispatch
 
@@ -1039,6 +1051,11 @@ accesses.  A local buffer may appear to be a large unreferenced range when only
 its base is formed with `lea` and then passed/iterated indirectly.  Conversely,
 intervals with neither direct references nor an EBP-base `lea`/escaped pointer
 remain compiler-reservation evidence; do not synthesize storage for them.
+
+The compiler-storage rules below are kept as a record of the experiments. The
+holes they describe are reservations of real inline functions, and no source
+contains compiler-storage arrays any more; see [Stack frames under
+VC7.1](#stack-frames-under-vc71-name-buckets-and-inline-reservations).
 
 Target-attested compiler storage has one narrower positive rule. The paired
 `PhotoStraightLaser::Initialize @ 0x0041E0C0` and
