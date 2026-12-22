@@ -68,7 +68,7 @@ class SemanticProtocolGuardTests(unittest.TestCase):
         body = GUARD.function_body(
             ROOT / "src" / "Background.cpp", "i32 Background::RunStageScript()"
         )
-        self.assertIn("TH095_BACKGROUND_STAGE_OPCODE_HALT", body)
+        self.assertIn("BACKGROUND_STAGE_OPCODE_HALT", body)
         self.assertIn("interpolate:", body)
 
     def test_background_owner_guard_accepts_canonical_layout(self) -> None:
@@ -76,11 +76,7 @@ class SemanticProtocolGuardTests(unittest.TestCase):
         header = (ROOT / "src" / "Background.hpp").read_text(encoding="utf-8")
         self.assertNotIn("TH095_MATCH_EXACT", header)
         self.assertIn("sizeof(Background) == 0x201c", header)
-        emission = (ROOT / "src" / "ecl" / "BackgroundEclEmission.hpp").read_text(
-            encoding="utf-8"
-        )
-        self.assertNotIn("TH095_MATCH_EXACT", emission)
-        self.assertNotIn("DIFFBUILD", emission)
+        self.assertFalse((ROOT / "src" / "ecl" / "BackgroundEclEmission.hpp").exists())
 
     def test_photo_bullet_owner_guard_accepts_canonical_layout(self) -> None:
         GUARD.check_photo_bullet_owner()
@@ -686,9 +682,9 @@ class SemanticProtocolGuardTests(unittest.TestCase):
         source = (ROOT / "src/Background.cpp").read_text(encoding="utf-8")
         mutations = [
             source + "\nstruct BackgroundSupervisorView {};\n",
-            source.replace("#define TH095_BACKGROUND_VIEWPORT0", "#ifdef TH095_MATCH_EXACT\n#define TH095_BACKGROUND_VIEWPORT0", 1).replace("f32 __stdcall CubicHermiteInterpolate(", "#endif\nf32 __stdcall CubicHermiteInterpolate(", 1),
-            source.replace("(TH095_BACKGROUND_VIEWPORT0.cameraPositionOffset.z)", "(TH095_BACKGROUND_VIEWPORT0.cameraPositionOffset.y)", 1),
-            source.replace("g_BackgroundFieldOfView = *reinterpret_cast<f32 *>(&instruction->args[0]);", "g_BackgroundModeValue = instruction->args[0];", 1),
+            source.replace("#define PLAYFIELD_VIEWPORT", "#ifdef TH095_MATCH_EXACT\n#define PLAYFIELD_VIEWPORT", 1).replace("f32 __stdcall CubicHermiteInterpolate(", "#endif\nf32 __stdcall CubicHermiteInterpolate(", 1),
+            source.replace("this->currentViewportIndex = index;", "this->currentViewportIndex = 0;", 1),
+            source.replace("PLAYFIELD_VIEWPORT.fieldOfView = this->stageInstruction->args[0].asFloat;", "g_BackgroundModeValue = this->stageInstruction->args[0].asInt;", 1),
         ]
         for changed in mutations:
             self.assertNotEqual(source, changed)
