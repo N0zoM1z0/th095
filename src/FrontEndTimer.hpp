@@ -10,7 +10,7 @@ static __forceinline void FrontEndResetTimer(ZunTimer *timer)
 {
     timer->current = 0;
     timer->subFrame = 0.0f;
-    timer->previous = -999999;
+    timer->previous = ZUN_TIMER_NO_PREVIOUS;
 }
 
 } // namespace th095

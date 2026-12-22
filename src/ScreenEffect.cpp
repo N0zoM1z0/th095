@@ -348,7 +348,7 @@ int __fastcall ScreenEffect::InitializeTimer(void *argument)
     ZunTimer *timer = &static_cast<ScreenEffect *>(argument)->timer;
     timer->current = 0;
     timer->subFrame = 0.0f;
-    timer->previous = -999999;
+    timer->previous = ZUN_TIMER_NO_PREVIOUS;
     return 0;
 }
 

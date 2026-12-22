@@ -1,3 +1,4 @@
+#include "Playfield.hpp"
 #include "PhotoStage.hpp"
 #include "AnmDrawLayer.hpp"
 #include "AnmResourceSlot.hpp"
@@ -405,11 +406,11 @@ static __forceinline void PhotoStageSetDisplayAlphaPhase(AnmVm *vm, u8 finalAlph
     locals.currentTimer = &vm->interpCurrentTimers[ANM_INTERP_ALPHA1];
     locals.currentTimer->current = 0;
     locals.currentTimer->subFrame = 0.0f;
-    locals.currentTimer->previous = -999999;
+    locals.currentTimer->previous = ZUN_TIMER_NO_PREVIOUS;
     locals.endTimer = &vm->interpEndTimers[ANM_INTERP_ALPHA1];
     locals.endTimer->current = 16;
     locals.endTimer->subFrame = 16.0f;
-    locals.endTimer->previous = -999999;
+    locals.endTimer->previous = ZUN_TIMER_NO_PREVIOUS;
     vm->interpModes[ANM_INTERP_ALPHA1] = (u8)locals.interpolationMode;
     vm->color1Initial.a = (u8)locals.initialAlpha;
     vm->color1Final.a = finalAlpha;
@@ -510,11 +511,11 @@ ChainCallbackResult PhotoStage::Update()
                 rawLeft = sourceLeft;
                 right = sourceLeft - 6 + this->capture.width;
 
-                if ((f32)sourceLeft < 128.0f)
+                if ((f32)sourceLeft < (f32)PLAYFIELD_SCREEN_LEFT)
                 {
                     sourceLeft = 128;
                 }
-                if ((f32)right >= 512.0f)
+                if ((f32)right >= (f32)PLAYFIELD_SCREEN_RIGHT)
                 {
                     right = 511;
                 }
@@ -524,11 +525,11 @@ ChainCallbackResult PhotoStage::Update()
                 unclampedTop = topRow;
                 copyBottom = topRow - 6 + this->capture.height;
 
-                if ((f32)topRow < 16.0f)
+                if ((f32)topRow < (f32)PLAYFIELD_SCREEN_TOP)
                 {
                     topRow = 16;
                 }
-                if ((f32)copyBottom >= 464.0f)
+                if ((f32)copyBottom >= (f32)PLAYFIELD_SCREEN_BOTTOM)
                 {
                     copyBottom = 463;
                 }

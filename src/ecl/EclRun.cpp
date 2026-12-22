@@ -44,7 +44,7 @@ static __forceinline void InitializeEclTargetTimer(ZunTimer *timer)
 {
     timer->current = 0;
     timer->subFrame = 0.0f;
-    timer->previous = -999999;
+    timer->previous = ZUN_TIMER_NO_PREVIOUS;
 }
 
 // FUNCTION: TH095 0x00408E70; TH08 0x004184B0 is the adjacent source oracle.

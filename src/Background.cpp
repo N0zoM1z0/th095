@@ -1,3 +1,4 @@
+#include "Playfield.hpp"
 #include "SupervisorRuntime.hpp"
 #include "FileOpenSource.hpp"
 #include "Global.hpp"
@@ -484,13 +485,13 @@ ChainCallbackResult Background::DrawLowPrio()
                            ->photoAreaPosition.y +
                        16.0f);
 
-        if (locals.left < 128)
+        if (locals.left < PLAYFIELD_SCREEN_LEFT)
             locals.left = 128;
-        if (locals.right > 512)
+        if (locals.right > PLAYFIELD_SCREEN_RIGHT)
             locals.right = 512;
-        if (locals.top < 16)
+        if (locals.top < PLAYFIELD_SCREEN_TOP)
             locals.top = 16;
-        if (locals.bottom > 464)
+        if (locals.bottom > PLAYFIELD_SCREEN_BOTTOM)
             locals.bottom = 464;
 
         g_Supervisor.d3dDevice->Clear(
@@ -770,7 +771,7 @@ static __forceinline void BackgroundInitializeStageTimer(ZunTimer *timer)
 {
     timer->current = 0;
     timer->subFrame = 0.0f;
-    timer->previous = -999999;
+    timer->previous = ZUN_TIMER_NO_PREVIOUS;
 }
 
 static __forceinline i32 BackgroundStageTimePhase(Background *background)

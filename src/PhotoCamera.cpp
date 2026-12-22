@@ -1,3 +1,4 @@
+#include "Playfield.hpp"
 #include "PhotoCamera.hpp"
 #include "D3dxVectorView.hpp"
 #include "AnmDrawLayer.hpp"
@@ -69,10 +70,10 @@ static inline i32 PreservePhotoId(i32 value)
 
 static inline i32 PhotoEnemyIsOffscreen(const Float3 *position)
 {
-    return position->x + 8.0f <= -192.0f ||
-           position->x - 8.0f >= 192.0f ||
+    return position->x + 8.0f <= -PLAYFIELD_HALF_WIDTH ||
+           position->x - 8.0f >= PLAYFIELD_HALF_WIDTH ||
            position->y + 8.0f <= 0.0f ||
-           position->y - 8.0f >= 448.0f;
+           position->y - 8.0f >= PLAYFIELD_HEIGHT;
 }
 
 static inline i32 PhotoRectangleContains(
@@ -773,7 +774,7 @@ void PhotoCameraState::UpdateCharge()
                     locals.timer = &this->chargeTimer;
                     locals.timer->current = 0;
                     locals.timer->subFrame = 0.0f;
-                    locals.timer->previous = -999999;
+                    locals.timer->previous = ZUN_TIMER_NO_PREVIOUS;
                     goto focusedCharge;
                 }
             }
@@ -924,7 +925,7 @@ static __forceinline void PhotoCameraModeTimerResetPhase(ZunTimer *timer)
 {
     timer->current = 0;
     timer->subFrame = 0.0f;
-    timer->previous = -999999;
+    timer->previous = ZUN_TIMER_NO_PREVIOUS;
 }
 
 static __forceinline i32 PhotoCameraVmIdIsZero(const AnmVmIdStorage *vm)

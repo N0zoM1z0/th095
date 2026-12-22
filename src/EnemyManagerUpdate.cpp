@@ -1,3 +1,4 @@
+#include "Playfield.hpp"
 #include "AnmManager.hpp"
 #include "FileOpenSource.hpp"
 #include "AnmResourceSlot.hpp"
@@ -334,7 +335,7 @@ void PhotoEnemyTimeline::Run()
                     reinterpret_cast<const PhotoEnemyTimelineRandomWidthArgs *>(
                         this->instruction + 1);
                 Float3 position;
-                position.x = g_Rng.GetRandomF32() * 384.0f;
+                position.x = g_Rng.GetRandomF32() * PLAYFIELD_WIDTH;
                 position.y = args->y;
                 position.z = 0.0f;
                 g_PhotoEnemyManager->Spawn(
@@ -486,10 +487,10 @@ PhotoEnemy *PhotoEnemyManager::SpawnWithContext(
 static __forceinline i32 IsPhotoEnemyOutsidePlayfield(
     Float3 *position, f32 spriteWidth, f32 spriteHeight)
 {
-    return spriteWidth + position->x <= -192.0f ||
-        position->x - spriteWidth >= 192.0f ||
+    return spriteWidth + position->x <= -PLAYFIELD_HALF_WIDTH ||
+        position->x - spriteWidth >= PLAYFIELD_HALF_WIDTH ||
         spriteHeight + position->y <= 0.0f ||
-        position->y - spriteHeight >= 448.0f;
+        position->y - spriteHeight >= PLAYFIELD_HEIGHT;
 }
 
 // VC7.1 retains argument homes for these reads and the by-value comparison.

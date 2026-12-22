@@ -1,3 +1,4 @@
+#include "Playfield.hpp"
 #include "AnmManager.hpp"
 #include "AnmResourceSlot.hpp"
 #include "AnmVmId.hpp"
@@ -589,10 +590,10 @@ i32 PhotoBullet::BeginDespawn()
 static inline i32 PhotoBulletIsOutsidePlayfield(
     Float3 *position, f32 width, f32 height)
 {
-    return position->x + width <= -192.0f ||
-           position->x - width >= 192.0f ||
+    return position->x + width <= -PLAYFIELD_HALF_WIDTH ||
+           position->x - width >= PLAYFIELD_HALF_WIDTH ||
            position->y + height <= 0.0f ||
-           position->y - height >= 448.0f;
+           position->y - height >= PLAYFIELD_HEIGHT;
 }
 
 // FUNCTION: TH095 0x00406D80; TH08 0x00432210 is the adjacent source oracle.
@@ -806,14 +807,14 @@ void PhotoBullet::UpdateBoundaryBounce()
             g_SoundPlayer.PlaySoundByIdx(
                 static_cast<SoundIdx>(this->transformSound), 0);
 
-        if (this->position.x < -192.0f || this->position.x >= 192.0f)
+        if (this->position.x < -PLAYFIELD_HALF_WIDTH || this->position.x >= PLAYFIELD_HALF_WIDTH)
         {
             this->angle = -this->angle - 3.1415927f;
             this->angle = AddNormalizeAngle(this->angle, 0.0f);
         }
 
         if (this->position.y < 0.0f ||
-            (this->position.y >= 448.0f &&
+            (this->position.y >= PLAYFIELD_HEIGHT &&
              (this->activeTransformFlags &
               PHOTO_BULLET_TRANSFORM_BOUNCE_ALL_EDGES) != 0))
         {
@@ -839,10 +840,10 @@ void PhotoBullet::UpdateBoundaryBounce()
 // FUNCTION: TH095 0x00407620; TH08 0x004329F0 is the adjacent source oracle.
 void PhotoBullet::UpdateHorizontalWrap()
 {
-    if (this->position.x < -192.0f)
-        this->position.x += 384.0f;
-    else if (this->position.x > 192.0f)
-        this->position.x -= 384.0f;
+    if (this->position.x < -PLAYFIELD_HALF_WIDTH)
+        this->position.x += PLAYFIELD_WIDTH;
+    else if (this->position.x > PLAYFIELD_HALF_WIDTH)
+        this->position.x -= PLAYFIELD_WIDTH;
 
     if (this->transformStates[PHOTO_BULLET_SLOT_WRAP].timer <= 0)
         this->activeTransformFlags ^= PHOTO_BULLET_TRANSFORM_WRAP_X;
@@ -854,9 +855,9 @@ void PhotoBullet::UpdateHorizontalWrap()
 void PhotoBullet::UpdateVerticalWrap()
 {
     if (this->position.y < 0.0)
-        this->position.y += 448.0f;
-    else if (this->position.y > 448.0f)
-        this->position.y -= 448.0f;
+        this->position.y += PLAYFIELD_HEIGHT;
+    else if (this->position.y > PLAYFIELD_HEIGHT)
+        this->position.y -= PLAYFIELD_HEIGHT;
 
     if (this->transformStates[PHOTO_BULLET_SLOT_WRAP].timer <= 0)
         this->activeTransformFlags ^= PHOTO_BULLET_TRANSFORM_WRAP_Y;

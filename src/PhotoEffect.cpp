@@ -1,3 +1,4 @@
+#include "Playfield.hpp"
 #include "AnmManager.hpp"
 #include "AnmResourceSlot.hpp"
 #include "PhotoBulletAnmInterrupt.hpp"
@@ -41,19 +42,19 @@ enum { BULLET_ANM_SCRIPT_LASER_TAIL_BASE = 0xc2 };
 static inline i32 PhotoEffectIsOutsidePlayfield(
     Float3 *position, f32 width, f32 height)
 {
-    return width + position->x <= -192.0f ||
-           position->x - width >= 192.0f ||
+    return width + position->x <= -PLAYFIELD_HALF_WIDTH ||
+           position->x - width >= PLAYFIELD_HALF_WIDTH ||
            height + position->y <= 0.0f ||
-           position->y - height >= 448.0f;
+           position->y - height >= PLAYFIELD_HEIGHT;
 }
 
 static inline i32 PhotoEffectEndpointIsOutsidePlayfield(
     Float3 *position, f32 width, f32 height)
 {
-    return position->x + width <= -192.0f ||
-           position->x - width >= 192.0f ||
+    return position->x + width <= -PLAYFIELD_HALF_WIDTH ||
+           position->x - width >= PLAYFIELD_HALF_WIDTH ||
            position->y + height <= 0.0f ||
-           position->y - height >= 448.0f;
+           position->y - height >= PLAYFIELD_HEIGHT;
 }
 
 i32 PhotoStraightLaser::Update()

@@ -39,7 +39,7 @@ static __forceinline void ResetExtendedAlphaInterpolationTimer(ZunTimer *timer)
 {
     timer->current = 0;
     timer->subFrame = 0.0f;
-    timer->previous = -999999;
+    timer->previous = ZUN_TIMER_NO_PREVIOUS;
 }
 
 static __forceinline void FinalizeExtendedBulletAfterExecute(
@@ -259,11 +259,11 @@ void __fastcall FadeOwnedCapturedBullets(
                 locals.currentTimer = &locals.vm->interpCurrentTimers[ANM_INTERP_ALPHA1];
                 locals.currentTimer->current = 0;
                 locals.currentTimer->subFrame = 0.0f;
-                locals.currentTimer->previous = -999999;
+                locals.currentTimer->previous = ZUN_TIMER_NO_PREVIOUS;
                 locals.endTimer = &locals.vm->interpEndTimers[ANM_INTERP_ALPHA1];
                 locals.endTimer->current = 30;
                 locals.endTimer->subFrame = 30.0f;
-                locals.endTimer->previous = -999999;
+                locals.endTimer->previous = ZUN_TIMER_NO_PREVIOUS;
                 locals.vm->interpModes[ANM_INTERP_ALPHA1] =
                     static_cast<u8>(locals.interpolationMode);
                 locals.vm->color1Initial.a = 0x40;
@@ -412,7 +412,7 @@ void __fastcall RunPhotoTransition(
         locals.movementTimer = &enemy->movementTimer;
         locals.movementTimer->current = 60;
         locals.movementTimer->subFrame = 60.0f;
-        locals.movementTimer->previous = -999999;
+        locals.movementTimer->previous = ZUN_TIMER_NO_PREVIOUS;
 
         enemy->control.movementEasing =
             PHOTO_ENEMY_EASING_OUT_QUADRATIC;
