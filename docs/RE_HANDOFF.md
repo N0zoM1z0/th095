@@ -7,7 +7,7 @@ Last updated: 2026-12-23.
 - Every authored function has maintained source and a strict match. Use
   `python3 scripts/report-reconstruction-status.py --summary` for live counts.
 - Work is on branch `readability/natural-source`, not merged into `main`.
-  `origin` has it up to `c5f1ae7`; later commits are local. Do not push unless
+  On 2026-12-23 `origin` had it up to `ac074c5`. Do not push unless
   the user asks.
 - The user wants ordinary commit messages: no trailers and no model or
   assistant names.
