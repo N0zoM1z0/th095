@@ -44,6 +44,26 @@ enum PhotoBonusScore
 
 // Bullet color groups counted for the color shots, two sprite colors each
 // except green (three) and orange (one).
+// Color variant of a bullet sprite. Each score group covers the shades that
+// share a particle color in the 16-color table.
+enum PhotoBulletColor
+{
+    PHOTO_BULLET_COLOR_RED_1 = 1,
+    PHOTO_BULLET_COLOR_RED_2 = 2,
+    PHOTO_BULLET_COLOR_PURPLE_1 = 3,
+    PHOTO_BULLET_COLOR_PURPLE_2 = 4,
+    PHOTO_BULLET_COLOR_BLUE_1 = 5,
+    PHOTO_BULLET_COLOR_BLUE_2 = 6,
+    PHOTO_BULLET_COLOR_CYAN_1 = 7,
+    PHOTO_BULLET_COLOR_CYAN_2 = 8,
+    PHOTO_BULLET_COLOR_GREEN_1 = 9,
+    PHOTO_BULLET_COLOR_GREEN_2 = 10,
+    PHOTO_BULLET_COLOR_GREEN_3 = 11,
+    PHOTO_BULLET_COLOR_YELLOW_1 = 12,
+    PHOTO_BULLET_COLOR_YELLOW_2 = 13,
+    PHOTO_BULLET_COLOR_ORANGE = 14,
+};
+
 enum PhotoColorGroup
 {
     PHOTO_COLOR_GROUP_RED,
