@@ -204,8 +204,8 @@ u32 MidiOutput::SkipVariableLength(LPBYTE *curTrackDataCursor)
     {
         tmp = **curTrackDataCursor;
         *curTrackDataCursor = *curTrackDataCursor + 1;
-        length = length * 0x80 + (tmp & 0x7f);
-    } while ((tmp & 0x80) != 0);
+        length = length * MIDI_VARIABLE_LENGTH_CONTINUES + (tmp & MIDI_VARIABLE_LENGTH_BITS);
+    } while ((tmp & MIDI_VARIABLE_LENGTH_CONTINUES) != 0);
 
     return length;
 }
@@ -215,7 +215,7 @@ MidiOutput::~MidiOutput()
 {
     StopPlayback();
     ClearTracks();
-    for (i32 i = 0; i < 32; i++)
+    for (i32 i = 0; i < MIDI_FILE_SLOT_COUNT; i++)
     {
         ReleaseFileData(i);
     }
@@ -270,7 +270,7 @@ MidiResult MidiOutput::ParseFile(int fileIdx)
     // preserves its EBP-0x10 store. It is provenance evidence, not padding.
     LPBYTE afterHeader;
     u32 chunkLength;
-    u8 chunk[8];
+    u8 chunk[MIDI_CHUNK_HEADER_SIZE];
     u32 chunkBytes;
     LPBYTE fileData;
     LPBYTE parseCurrentTrack;
@@ -291,18 +291,18 @@ MidiResult MidiOutput::ParseFile(int fileIdx)
         return ZUN_ERROR;
     }
 
-    memcpy(&chunk, position, 8);
+    memcpy(&chunk, position, sizeof(chunk));
     position += sizeof(chunk);
-    chunkBytes = ParseMidiNtohl(*(u32 *)(&chunk[4]));
+    chunkBytes = ParseMidiNtohl(*(u32 *)(&chunk[MIDI_CHUNK_TAG_SIZE]));
 
     afterHeader = position;
     position += chunkBytes;
 
     this->fileFormat = MidiOutput::Ntohs(*(u16 *)afterHeader);
     this->ticksPerQuarterNote =
-        MidiOutput::Ntohs(*(u16 *)(afterHeader + 4));
+        MidiOutput::Ntohs(*(u16 *)(afterHeader + MIDI_HEADER_DIVISION_OFFSET));
     this->numTracks =
-        MidiOutput::Ntohs(*(u16 *)(afterHeader + 2));
+        MidiOutput::Ntohs(*(u16 *)(afterHeader + MIDI_HEADER_TRACK_COUNT_OFFSET));
 
     this->tracks = (MidiTrack *)ZunMemory::Alloc(
         sizeof(MidiTrack) * this->numTracks);
@@ -310,9 +310,9 @@ MidiResult MidiOutput::ParseFile(int fileIdx)
     for (trackCounter = 0; trackCounter < this->numTracks; trackCounter += 1)
     {
         parseCurrentTrack = position;
-        position += 8;
+        position += MIDI_CHUNK_HEADER_SIZE;
 
-        chunkLength = ParseMidiNtohl(*(u32 *)&parseCurrentTrack[4]);
+        chunkLength = ParseMidiNtohl(*(u32 *)&parseCurrentTrack[MIDI_CHUNK_TAG_SIZE]);
         this->tracks[trackCounter].dataSize = chunkLength;
         this->tracks[trackCounter].data =
             (LPBYTE)ZunMemory::Alloc(chunkLength);
@@ -320,7 +320,7 @@ MidiResult MidiOutput::ParseFile(int fileIdx)
         memcpy(this->tracks[trackCounter].data, position, chunkLength);
         position += chunkLength;
     }
-    this->microsecondsPerQuarterNote = 1000000;
+    this->microsecondsPerQuarterNote = MIDI_DEFAULT_MICROSECONDS_PER_QUARTER;
     this->activeFileIndex = fileIdx;
     utils::DebugPrint(" midi open %d\n", fileIdx);
     return ZUN_SUCCESS;
@@ -357,7 +357,7 @@ MidiResult MidiOutput::Play()
 
     LoadTracks();
     this->outputDevice.OpenDevice(MIDI_MAPPER);
-    StartTimerImpl(1, NULL, NULL);
+    StartTimerImpl(MIDI_PLAYBACK_TIMER_MILLISECONDS, NULL, NULL);
     utils::DebugPrint(" midi play\n");
 
     return ZUN_SUCCESS;
@@ -381,7 +381,7 @@ MidiResult MidiOutput::StopPlayback()
 
     StopTimerImpl();
     this->outputDevice.Close();
-    this->activeFileIndex = -1;
+    this->activeFileIndex = MIDI_NO_ACTIVE_FILE;
 
     return ZUN_SUCCESS;
 }
@@ -451,13 +451,13 @@ void MidiOutput::OnTimerElapsed()
             this->fadeOutVolumeMultiplier =
                 1.0f - (f32)this->fadeOutElapsedMs /
                            (f32)this->fadeOutDurationMs;
-            if ((u32)(this->fadeOutVolumeMultiplier * 128.0f) !=
+            if ((u32)(this->fadeOutVolumeMultiplier * MIDI_FADE_VOLUME_STEPS) !=
                 this->fadeOutLastSetVolume)
             {
                 FadeOutSetVolume(0);
             }
             this->fadeOutLastSetVolume =
-                this->fadeOutVolumeMultiplier * 128.0f;
+                this->fadeOutVolumeMultiplier * MIDI_FADE_VOLUME_STEPS;
             this->fadeOutElapsedMs++;
         }
         else
@@ -570,7 +570,7 @@ void MidiOutput::ProcessMsg(MidiTrack *track)
                 this->pendingLongMessageHeaders[this->pendingLongMessageHeaderCursor] = NULL;
             }
             this->pendingLongMessageHeaderCursor += 1;
-            this->pendingLongMessageHeaderCursor = this->pendingLongMessageHeaderCursor % 32;
+            this->pendingLongMessageHeaderCursor = this->pendingLongMessageHeaderCursor % MIDI_LONG_MESSAGE_SLOT_COUNT;
         }
         else if (statusValue == MIDI_FILE_META_EVENT_PREFIX)
         {
@@ -599,7 +599,7 @@ void MidiOutput::ProcessMsg(MidiTrack *track)
                         this->microsecondsPerQuarterNote * 0x100 + *track->cursor;
                     track->cursor += 1;
                 }
-                currentTempo = 60000000 / this->microsecondsPerQuarterNote;
+                currentTempo = MIDI_MICROSECONDS_PER_MINUTE / this->microsecondsPerQuarterNote;
                 break;
             }
             track->cursor = track->cursor + eventDataLength;
@@ -654,9 +654,9 @@ void MidiOutput::ProcessMsg(MidiTrack *track)
             {
                 outputVolume = 0;
             }
-            else if (0x7f < outputVolume)
+            else if (MIDI_MAXIMUM_DATA_VALUE < outputVolume)
             {
-                outputVolume = 0x7f;
+                outputVolume = MIDI_MAXIMUM_DATA_VALUE;
             }
             dataByte2 = this->channels[channel].modifiedVolume = outputVolume;
             break;
@@ -737,9 +737,9 @@ void MidiOutput::FadeOutSetVolume(i32 volumeOffset)
         {
             clamped = 0;
         }
-        else if (clamped > 127)
+        else if (clamped > MIDI_MAXIMUM_DATA_VALUE)
         {
-            clamped = 127;
+            clamped = MIDI_MAXIMUM_DATA_VALUE;
         }
         fadeVolumeByte = (u8)clamped;
         this->outputDevice.SendShortMsg(
@@ -757,7 +757,7 @@ void DummyMidiTimer::OnTimerElapsed()
 // FUNCTION: TH095 0x004233F0; TH08 Midi.cpp is the source-shape oracle.
 void MidiTimer::StartTimer()
 {
-    StartTimerImpl(16, NULL, NULL);
+    StartTimerImpl(MIDI_DEFAULT_TIMER_MILLISECONDS, NULL, NULL);
 }
 
 // FUNCTION: TH095 0x00423410; TH08 Midi.cpp is the source-shape oracle.

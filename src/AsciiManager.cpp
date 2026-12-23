@@ -7,6 +7,7 @@
 #include <stdarg.h>
 #include <stdio.h>
 #include <string.h>
+#include "ZunColor.hpp"
 
 namespace th095
 {
@@ -94,7 +95,7 @@ void AsciiManager::Reset()
     this->nextScorePopupIndex = 0;
     this->nextTimePopupIndex = 0;
     this->resetOnlyState80b4 = 0;
-    this->color.color = 0xffffffff;
+    this->color.color = COLOR_WHITE;
     this->scaleX = 1.0f;
     this->scaleY = 1.0f;
 

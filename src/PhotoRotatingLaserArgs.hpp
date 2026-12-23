@@ -8,6 +8,9 @@
 namespace th095
 {
 
+// Speed of a rotating laser unless a producer overrides it.
+#define PHOTO_LASER_DEFAULT_SPEED 8.0f
+
 // Spawn packet for PhotoEffectManager::Spawn @ 0x0041DBD0 kind 1.  The
 // manager forwards all 0x48 bytes to PhotoRotatingLaser; Initialize @
 // 0x0041F380 and Update @ 0x0041F550 independently establish the fields.

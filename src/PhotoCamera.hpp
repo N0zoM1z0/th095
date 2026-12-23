@@ -6,6 +6,9 @@
 #include "PhotoCameraMode.hpp"
 #include "PhotoScoreBreakdown.hpp"
 
+// Charge of a fresh camera, also restored when a capture is cancelled.
+#define PHOTO_CAMERA_INITIAL_CHARGE 0.5f
+
 namespace th095
 {
 

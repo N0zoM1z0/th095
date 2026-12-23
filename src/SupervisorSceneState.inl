@@ -27,7 +27,7 @@ ChainCallbackResult Supervisor::UpdateSceneState()
         this->previousActiveSceneState = this->activeSceneState;
         utils::DebugPrint(
             "scene %d -> %d\r\n", this->activeSceneState, this->requestedSceneState);
-        this->backbufferClearColor = 0xff000000;
+        this->backbufferClearColor = COLOR_BLACK;
 
         switch (this->activeSceneState)
         {

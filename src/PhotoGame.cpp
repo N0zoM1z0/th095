@@ -38,6 +38,31 @@ static __forceinline void PhotoGameClearFocusVm(AnmVmIdStorage *vm)
 
 Float3 *__fastcall PhotoToScreen(Float3 *output, const Float3 *position);
 
+// Aya enters from below the screen and stops at her start position.
+#define PHOTO_PLAYER_START_Y 400.0f
+#define PHOTO_PLAYER_ENTRY_DISTANCE 80.0f
+#define PHOTO_PLAYER_ENTRY_START_Y 480.0f
+#define PHOTO_PLAYER_BOUNDS_HALF_DEPTH 5.0f
+// Aya moves at this rate while the photo button is held.
+#define PHOTO_PLAYER_AIMING_SPEED_RATE 0.22f
+// Positions are truncated to hundredths of a unit.
+#define PHOTO_PLAYER_POSITION_STEPS 100.0f
+#define PHOTO_PLAYER_DEATH_GAME_SPEED 0.5f
+// The charge percentage is drawn as three digits and a suffix.
+#define PHOTO_CAMERA_GLYPH_ADVANCE 9.0f
+#define PHOTO_CAMERA_GLYPH_Y -12.0f
+
+enum
+{
+    PHOTO_PLAYER_ENTRY_FRAMES = 60,
+    PHOTO_PLAYER_DEATH_PARTICLE_COUNT = 32,
+    PHOTO_PLAYER_DEATH_TRANSITION_FRAMES = 30,
+    // Schedule of the transition after the last photo.
+    PHOTO_LIMIT_RESET_ENEMIES_FRAME = 4,
+    PHOTO_LIMIT_CLEAR_BULLETS_FRAME = 15,
+    PHOTO_LIMIT_FINISH_FRAME = 30,
+};
+
 static inline u16 PhotoGameInputMask(u16 input, u16 mask)
 {
     return input & mask;
@@ -52,8 +77,8 @@ void PhotoCameraState::Initialize()
         g_PhotoStage->anm->CreateVm(PHOTO_ANM_SCRIPT_TRACKING_COMPANION, ANM_DRAW_LAYER_BEFORE_LOW_BACKGROUND);
     this->viewfinderPosition = g_PhotoPlayer->playerPosition;
     this->viewfinderPosition.x = 0.0f;
-    this->viewfinderPosition.y = 400.0f;
-    this->charge = 0.5f;
+    this->viewfinderPosition.y = PHOTO_PLAYER_START_Y;
+    this->charge = PHOTO_CAMERA_INITIAL_CHARGE;
     this->photoLimit = 0;
     this->chargeUiState = PHOTO_CAMERA_CHARGE_UI_INITIAL;
     this->captureRequested = 1;
@@ -72,11 +97,15 @@ void PhotoCameraState::Initialize()
     g_PhotoStage->anm->SetSprite(&this->viewfinderVms[PHOTO_CAMERA_GLYPH_ONES], PHOTO_ANM_SPRITE_DIGIT_ZERO);
     g_PhotoStage->anm->SetSprite(&this->viewfinderVms[PHOTO_CAMERA_GLYPH_SUFFIX], PHOTO_ANM_SPRITE_CHARGE_SUFFIX);
 
-    this->viewfinderVms[PHOTO_CAMERA_GLYPH_HUNDREDS].position = Float3(-36.0f, -12.0f, 0.0f);
-    this->viewfinderVms[PHOTO_CAMERA_GLYPH_TENS].position = Float3(-27.0f, -12.0f, 0.0f);
-    this->viewfinderVms[PHOTO_CAMERA_GLYPH_ONES].position = Float3(-18.0f, -12.0f, 0.0f);
-    this->viewfinderVms[PHOTO_CAMERA_GLYPH_SUFFIX].position = Float3(-9.0f, -12.0f, 0.0f);
-    this->trackingAngle = -1.5707964f;
+    this->viewfinderVms[PHOTO_CAMERA_GLYPH_HUNDREDS].position =
+        Float3(-4.0f * PHOTO_CAMERA_GLYPH_ADVANCE, PHOTO_CAMERA_GLYPH_Y, 0.0f);
+    this->viewfinderVms[PHOTO_CAMERA_GLYPH_TENS].position =
+        Float3(-3.0f * PHOTO_CAMERA_GLYPH_ADVANCE, PHOTO_CAMERA_GLYPH_Y, 0.0f);
+    this->viewfinderVms[PHOTO_CAMERA_GLYPH_ONES].position =
+        Float3(-2.0f * PHOTO_CAMERA_GLYPH_ADVANCE, PHOTO_CAMERA_GLYPH_Y, 0.0f);
+    this->viewfinderVms[PHOTO_CAMERA_GLYPH_SUFFIX].position =
+        Float3(-PHOTO_CAMERA_GLYPH_ADVANCE, PHOTO_CAMERA_GLYPH_Y, 0.0f);
+    this->trackingAngle = -ZUN_HALF_PI;
 }
 
 PhotoPlayer::PhotoPlayer()
@@ -129,18 +158,18 @@ ZunResult PhotoPlayer::Initialize()
     this->camera.Initialize();
     this->effectAnm->InitializeVm(&this->effectVm, PHOTO_PLAYER_SCRIPT_IDLE);
     this->playerPosition.x = 0.0f;
-    this->playerPosition.y = 400.0f;
+    this->playerPosition.y = PHOTO_PLAYER_START_Y;
     this->stateTimer = -1;
     this->hurtboxHalfSize.x =
         this->hurtboxHalfSize.y = this->shotFile->hurtboxSize / 2.0f;
-    this->hurtboxHalfSize.z = 5.0f;
+    this->hurtboxHalfSize.z = PHOTO_PLAYER_BOUNDS_HALF_DEPTH;
     this->grazeHalfSize.x =
         this->grazeHalfSize.y = this->shotFile->grazeSize / 2.0f;
-    this->grazeHalfSize.z = 5.0f;
+    this->grazeHalfSize.z = PHOTO_PLAYER_BOUNDS_HALF_DEPTH;
     this->photoTargetHalfSize.x =
         this->photoTargetHalfSize.y =
             this->shotFile->photoTargetSize / 2.0f;
-    this->photoTargetHalfSize.z = 5.0f;
+    this->photoTargetHalfSize.z = PHOTO_PLAYER_BOUNDS_HALF_DEPTH;
     return ZUN_SUCCESS;
 }
 
@@ -225,10 +254,10 @@ ZunResult PhotoPlayer::LoadSht(char *path)
         return ZUN_ERROR;
     }
 
-    normalDiagonalFactor = static_cast<f32>(sin(0.7853982f));
+    normalDiagonalFactor = static_cast<f32>(sin(ZUN_QUARTER_PI));
     this->shotFile->normalDiagonalSpeed =
         normalDiagonalFactor * this->shotFile->normalAxisSpeed;
-    focusedDiagonalFactor = static_cast<f32>(sin(0.7853982f));
+    focusedDiagonalFactor = static_cast<f32>(sin(ZUN_QUARTER_PI));
     this->shotFile->focusedDiagonalSpeed =
         focusedDiagonalFactor * this->shotFile->focusedAxisSpeed;
 
@@ -261,7 +290,7 @@ void PhotoPlayer::Die()
         g_PhotoBulletManager->bulletAnm->CreateVm(
             BULLET_ANM_SCRIPT_PLAYER_DEATH_EFFECT, ANM_DRAW_LAYER_BEFORE_LOW_BACKGROUND),
         &screenPosition);
-    for (i32 i = 0; i < 32; ++i)
+    for (i32 i = 0; i < PHOTO_PLAYER_DEATH_PARTICLE_COUNT; ++i)
     {
         g_AnmManager->SetPosition(
             g_PhotoBulletManager->bulletAnm->CreateVm(
@@ -273,7 +302,7 @@ void PhotoPlayer::Die()
     {
         g_SoundPlayer.PlaySoundByIdx(SOUND_PICHUN, 0);
     }
-    g_AnmGameSpeed = 0.5f;
+    g_AnmGameSpeed = PHOTO_PLAYER_DEATH_GAME_SPEED;
 }
 
 ChainCallbackResult PhotoPlayer::DrawPlayer()
@@ -437,8 +466,8 @@ i32 PhotoPlayer::UpdateMainState()
 
         if (PhotoGameInputMask(g_ControllerInputSlots[0].replayHistory.current, TH_BUTTON_PHOTO) != 0)
         {
-            ySpeed *= 0.22f;
-            horizontalSpeed *= 0.22f;
+            ySpeed *= PHOTO_PLAYER_AIMING_SPEED_RATE;
+            horizontalSpeed *= PHOTO_PLAYER_AIMING_SPEED_RATE;
             this->cameraTrackingMode = PHOTO_PLAYER_CAMERA_TRACKING_TARGET_SLOW;
         }
     }
@@ -510,9 +539,11 @@ i32 PhotoPlayer::UpdateMainState()
     this->playerPosition.operator f32 *()[1] += this->velocity.y;
 
     this->playerPosition.x =
-        static_cast<f32>(floor(this->playerPosition.x * 100.0f) / 100.0f);
+        static_cast<f32>(floor(this->playerPosition.x * PHOTO_PLAYER_POSITION_STEPS) /
+                         PHOTO_PLAYER_POSITION_STEPS);
     this->playerPosition.y =
-        static_cast<f32>(floor(this->playerPosition.y * 100.0f) / 100.0f);
+        static_cast<f32>(floor(this->playerPosition.y * PHOTO_PLAYER_POSITION_STEPS) /
+                         PHOTO_PLAYER_POSITION_STEPS);
 
     if (this->playerPosition.x < -(f64)PLAYFIELD_MOVE_LIMIT_X)
         this->playerPosition.x = -PLAYFIELD_MOVE_LIMIT_X;
@@ -540,7 +571,8 @@ i32 PhotoPlayer::UpdateMainState()
 
     if (ySpeed != 0.0f || horizontalSpeed != 0.0f)
     {
-        for (trailIndex = 15; trailIndex > 0; --trailIndex)
+        for (trailIndex = PHOTO_PLAYER_POSITION_HISTORY_COUNT - 1; trailIndex > 0;
+             --trailIndex)
             this->positionHistory[trailIndex] =
                 this->positionHistory[trailIndex - 1];
         this->positionHistory[0] = this->playerPosition;
@@ -556,9 +588,10 @@ ChainCallbackResult PhotoPlayer::Update()
     {
     case PHOTO_PLAYER_MODE_ENTERING:
         this->playerPosition.y =
-            -80.0f * static_cast<f32>(this->completionTimer) / 60.0f +
-            480.0f;
-        if (this->completionTimer >= 60)
+            -PHOTO_PLAYER_ENTRY_DISTANCE * static_cast<f32>(this->completionTimer) /
+                (f32)PHOTO_PLAYER_ENTRY_FRAMES +
+            PHOTO_PLAYER_ENTRY_START_Y;
+        if (this->completionTimer >= PHOTO_PLAYER_ENTRY_FRAMES)
         {
             this->mode = PHOTO_PLAYER_MODE_ACTIVE;
             this->completionTimer = 0;
@@ -574,7 +607,7 @@ ChainCallbackResult PhotoPlayer::Update()
         break;
 
     case PHOTO_PLAYER_MODE_DEATH_TRANSITION:
-        if (this->completionTimer >= 30)
+        if (this->completionTimer >= PHOTO_PLAYER_DEATH_TRANSITION_FRAMES)
         {
             g_ActivePhotoGameTask->playerDeathTransitionComplete = 1;
             g_AnmGameSpeed = 1.0f;
@@ -582,17 +615,17 @@ ChainCallbackResult PhotoPlayer::Update()
         break;
 
     case PHOTO_PLAYER_MODE_PHOTO_LIMIT_TRANSITION:
-        if (this->completionTimer == 4)
+        if (this->completionTimer == PHOTO_LIMIT_RESET_ENEMIES_FRAME)
         {
             PhotoEnemyManager::ResetNonPhotoTargetsAndPhotoTargetEcls(
                 g_PhotoEnemyManager);
         }
-        else if (this->completionTimer == 15)
+        else if (this->completionTimer == PHOTO_LIMIT_CLEAR_BULLETS_FRAME)
         {
             g_PhotoBulletManager->DespawnAllBullets();
             PhotoEffectManager::DespawnAllLasers(g_PhotoEffectManager);
         }
-        else if (this->completionTimer == 30)
+        else if (this->completionTimer == PHOTO_LIMIT_FINISH_FRAME)
         {
             g_ActivePhotoGameTask->photoLimitTransitionComplete = 1;
         }

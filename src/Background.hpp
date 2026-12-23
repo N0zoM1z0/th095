@@ -14,6 +14,8 @@ namespace th095
 enum
 {
     BACKGROUND_STAGE_VM_COUNT = 8,
+    BACKGROUND_TIMER_SLOT_COUNT = 4,
+    BACKGROUND_PHOTO_AREA_VM_COUNT = 3,
     BACKGROUND_SPELL_FADE_FRAMES = 60, // The stage is hidden once the spell background is opaque.
 };
 
@@ -63,9 +65,9 @@ struct Background
     u8 *stageScript;                                     // +0x000c
     ZunTimer stageScriptTimer;                           // +0x0010
     BackgroundStageInstruction *stageInstruction;       // +0x001c
-    ZunTimer interpolationCurrentTimers[4];              // +0x0020
-    ZunTimer interpolationEndTimers[4];                  // +0x0050
-    BackgroundInterpolationMode interpolationModes[4]; // +0x0080
+    ZunTimer interpolationCurrentTimers[BACKGROUND_TIMER_SLOT_COUNT];              // +0x0020
+    ZunTimer interpolationEndTimers[BACKGROUND_TIMER_SLOT_COUNT];                  // +0x0050
+    BackgroundInterpolationMode interpolationModes[BACKGROUND_TIMER_SLOT_COUNT]; // +0x0080
     Float3 cameraLookAtFinal;                           // +0x0088
     Float3 cameraLookAtInitial;                         // +0x0094
     Float3 cameraLookAtTangentFinal;                    // +0x00a0
@@ -85,7 +87,7 @@ struct Background
     i32 photoAreaActive;                                // +0x1764
     Float3 photoAreaPosition;                           // +0x1768
     Float3 photoAreaSize;                               // +0x1774
-    AnmVm photoAreaVms[3];                              // +0x1780
+    AnmVm photoAreaVms[BACKGROUND_PHOTO_AREA_VM_COUNT];                              // +0x1780
     AnmVmIdStorage spellBackgroundBaseVmId;             // +0x1fe4
     AnmVmIdStorage spellBackgroundOverlayVmId;          // +0x1fe8
     BackgroundPhotoBlend photoBlendCurrent;             // +0x1fec

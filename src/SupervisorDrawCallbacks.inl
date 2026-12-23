@@ -19,6 +19,16 @@ static __forceinline void GetSupervisorAnmSurface(
     *output = manager->surfaces[surfaceIndex];
 }
 
+// The "Press Shot Button" prompt blinks by dropping to half alpha and back.
+#define SUPERVISOR_PROMPT_X 288.0f
+#define SUPERVISOR_PROMPT_Y 454.0f
+#define SUPERVISOR_PROMPT_SCALE 0.5f
+enum
+{
+    SUPERVISOR_PROMPT_ALPHA_SHIFT = 7,
+    SUPERVISOR_PROMPT_HALF_CYCLE_FRAMES = 30,
+};
+
 // FUNCTION: TH095 0x004235D0.
 ChainCallbackResult __fastcall Supervisor::OnDraw2(void *argument)
 {
@@ -39,19 +49,25 @@ ChainCallbackResult __fastcall Supervisor::OnDraw2(void *argument)
         static_cast<Supervisor *>(argument)->loadingScreenState++;
         if (static_cast<Supervisor *>(argument)->loadingScreenState >= SUPERVISOR_LOADING_SCREEN_PROMPT_START)
         {
-            position.x = 288.0f;
-            position.y = 454.0f;
+            position.x = SUPERVISOR_PROMPT_X;
+            position.y = SUPERVISOR_PROMPT_Y;
             position.z = 0.0f;
-            g_AsciiManager.scaleX = 0.5f;
-            g_AsciiManager.scaleY = 0.5f;
+            g_AsciiManager.scaleX = SUPERVISOR_PROMPT_SCALE;
+            g_AsciiManager.scaleY = SUPERVISOR_PROMPT_SCALE;
             if (static_cast<Supervisor *>(argument)->loadingScreenState < SUPERVISOR_LOADING_SCREEN_PROMPT_PULSE_TURN)
             {
-                color1 = 255 - (((static_cast<Supervisor *>(argument)->loadingScreenState - SUPERVISOR_LOADING_SCREEN_PROMPT_START) << 7) / 30);
+                color1 = 255 - (((static_cast<Supervisor *>(argument)->loadingScreenState -
+                                  SUPERVISOR_LOADING_SCREEN_PROMPT_START)
+                                 << SUPERVISOR_PROMPT_ALPHA_SHIFT) /
+                                SUPERVISOR_PROMPT_HALF_CYCLE_FRAMES);
                 g_AsciiManager.color.a = color1;
             }
             else
             {
-                bottomColor = 255 - (((SUPERVISOR_LOADING_SCREEN_PROMPT_CYCLE_END - static_cast<Supervisor *>(argument)->loadingScreenState) << 7) / 30);
+                bottomColor = 255 - (((SUPERVISOR_LOADING_SCREEN_PROMPT_CYCLE_END -
+                                       static_cast<Supervisor *>(argument)->loadingScreenState)
+                                      << SUPERVISOR_PROMPT_ALPHA_SHIFT) /
+                                SUPERVISOR_PROMPT_HALF_CYCLE_FRAMES);
                 g_AsciiManager.color.a = bottomColor;
             }
             g_AsciiManager.AddFormatText(&position, "Press Shot Button");
@@ -83,6 +99,12 @@ ChainCallbackResult __fastcall Supervisor::OnDraw2(void *argument)
     return CHAIN_CALLBACK_RESULT_CONTINUE;
 }
 
+#define SUPERVISOR_FPS_TEXT_X 288.0f
+#define SUPERVISOR_FPS_LOW_CUTOFF 30.0f
+#define SUPERVISOR_FPS_NORMAL_CUTOFF 40.0f
+#define SUPERVISOR_FPS_LOW_COLOR 0xff5050ff
+#define SUPERVISOR_FPS_MID_COLOR 0xffa0a0ff
+
 // FUNCTION: TH095 0x00423790.
 ChainCallbackResult __fastcall Supervisor::DrawFpsCounter(void *)
 {
@@ -92,21 +114,23 @@ ChainCallbackResult __fastcall Supervisor::DrawFpsCounter(void *)
 
     g_Supervisor.CalculateFps();
     frameRate = g_Supervisor.currentFps;
-    if (frameRate < 30.0f)
+    if (frameRate < SUPERVISOR_FPS_LOW_CUTOFF)
     {
-        textColor = 0xff5050ff;
+        textColor = SUPERVISOR_FPS_LOW_COLOR;
     }
     else
     {
-        textColor = frameRate < 40.0f ? 0xffa0a0ff : 0xffffffff;
+        textColor = frameRate < SUPERVISOR_FPS_NORMAL_CUTOFF
+                        ? SUPERVISOR_FPS_MID_COLOR
+                        : COLOR_WHITE;
     }
 
     g_AsciiManager.color.color = textColor;
-    place.x = 288.0f;
+    place.x = SUPERVISOR_FPS_TEXT_X;
     place.y = 0.0f;
     place.z = 0.0f;
     g_AsciiManager.AddFormatText(
         &place, "%2.1ffps", frameRate);
-    g_AsciiManager.color.color = 0xffffffff;
+    g_AsciiManager.color.color = COLOR_WHITE;
     return CHAIN_CALLBACK_RESULT_CONTINUE;
 }

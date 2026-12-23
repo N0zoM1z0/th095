@@ -17,6 +17,9 @@ static __forceinline void LeaveFileCriticalSection(i32 id)
     LeaveCriticalSection(&g_Supervisor.criticalSections[id]);
 }
 
+// Besides ZunResult, the writers report a short write separately.
+enum { FILE_WRITE_INCOMPLETE = -2 };
+
 // FUNCTION: TH095 0x0041AC50.
 i32 FileSystem::WriteDataToFile(const char *path, void *data, size_t size)
 {
@@ -34,14 +37,14 @@ i32 FileSystem::WriteDataToFile(const char *path, void *data, size_t size)
         FormatMessageA(
             FORMAT_MESSAGE_ALLOCATE_BUFFER | FORMAT_MESSAGE_FROM_SYSTEM |
                 FORMAT_MESSAGE_IGNORE_INSERTS,
-            NULL, GetLastError(), 0x400,
+            NULL, GetLastError(), MAKELANGID(LANG_NEUTRAL, SUBLANG_DEFAULT),
             reinterpret_cast<LPSTR>(&errorMessage), 0, NULL);
         utils::DebugPrint(
             "error : %s write error %s\r\n", path, errorMessage);
         LocalFree(errorMessage);
         LeaveFileCriticalSection(SUPERVISOR_LOCK_FILE_IO);
         g_Supervisor.criticalSectionLockCounts[SUPERVISOR_LOCK_FILE_IO]--;
-        return -1;
+        return ZUN_ERROR;
     }
 
     WriteFile(file, data, size, &written, NULL);
@@ -51,14 +54,14 @@ i32 FileSystem::WriteDataToFile(const char *path, void *data, size_t size)
         utils::DebugPrint("error : %s write error\r\n", path);
         LeaveFileCriticalSection(SUPERVISOR_LOCK_FILE_IO);
         g_Supervisor.criticalSectionLockCounts[SUPERVISOR_LOCK_FILE_IO]--;
-        return -2;
+        return FILE_WRITE_INCOMPLETE;
     }
 
     CloseHandle(file);
     utils::DebugPrint("%s write ...\r\n", path);
     LeaveFileCriticalSection(SUPERVISOR_LOCK_FILE_IO);
     g_Supervisor.criticalSectionLockCounts[SUPERVISOR_LOCK_FILE_IO]--;
-    return 0;
+    return ZUN_SUCCESS;
 }
 
 // FUNCTION: TH095 0x0041ADC0.
@@ -76,18 +79,18 @@ i32 FileSystem::OpenWriteFile(char *path)
         FormatMessageA(
             FORMAT_MESSAGE_ALLOCATE_BUFFER | FORMAT_MESSAGE_FROM_SYSTEM |
                 FORMAT_MESSAGE_IGNORE_INSERTS,
-            NULL, GetLastError(), 0x400,
+            NULL, GetLastError(), MAKELANGID(LANG_NEUTRAL, SUBLANG_DEFAULT),
             reinterpret_cast<LPSTR>(&errorMessage), 0, NULL);
         utils::DebugPrint(
             "error : %s write error %s\r\n", path, errorMessage);
         LocalFree(errorMessage);
         LeaveFileCriticalSection(SUPERVISOR_LOCK_FILE_IO);
         g_Supervisor.criticalSectionLockCounts[SUPERVISOR_LOCK_FILE_IO]--;
-        return -1;
+        return ZUN_ERROR;
     }
 
     utils::DebugPrint("%s open ...\r\n", path);
-    return 0;
+    return ZUN_SUCCESS;
 }
 
 namespace ReplayFile
@@ -107,18 +110,18 @@ i32 Open(char *path)
         FormatMessageA(
             FORMAT_MESSAGE_ALLOCATE_BUFFER | FORMAT_MESSAGE_FROM_SYSTEM |
                 FORMAT_MESSAGE_IGNORE_INSERTS,
-            NULL, GetLastError(), 0x400,
+            NULL, GetLastError(), MAKELANGID(LANG_NEUTRAL, SUBLANG_DEFAULT),
             reinterpret_cast<LPSTR>(&errorMessage), 0, NULL);
         utils::DebugPrint(
             "error : %s write error %s\r\n", path, errorMessage);
         LocalFree(errorMessage);
         LeaveFileCriticalSection(SUPERVISOR_LOCK_FILE_IO);
         g_Supervisor.criticalSectionLockCounts[SUPERVISOR_LOCK_FILE_IO]--;
-        return -1;
+        return ZUN_ERROR;
     }
 
     utils::DebugPrint("%s open ...\r\n", path);
-    return 0;
+    return ZUN_SUCCESS;
 }
 
 // FUNCTION: TH095 0x0041B020.
@@ -150,7 +153,7 @@ i32 FileSystem::WriteToOpenFile(void *data, u32 size)
     DWORD bytesWritten;
 
     if (g_SharedOpenFileHandle == INVALID_HANDLE_VALUE)
-        return -1;
+        return ZUN_ERROR;
 
     WriteFile(
         g_SharedOpenFileHandle, data, size, &bytesWritten, NULL);
@@ -160,23 +163,23 @@ i32 FileSystem::WriteToOpenFile(void *data, u32 size)
         utils::DebugPrint("error : write error\r\n");
         LeaveFileCriticalSection(SUPERVISOR_LOCK_FILE_IO);
         g_Supervisor.criticalSectionLockCounts[SUPERVISOR_LOCK_FILE_IO]--;
-        return -2;
+        return FILE_WRITE_INCOMPLETE;
     }
 
     utils::DebugPrint("write ...\r\n");
-    return 0;
+    return ZUN_SUCCESS;
 }
 
 // FUNCTION: TH095 0x0041B090.
 i32 FileSystem::CloseWriteFile()
 {
     if (g_SharedOpenFileHandle == INVALID_HANDLE_VALUE)
-        return 0;
+        return ZUN_SUCCESS;
 
     CloseHandle(g_SharedOpenFileHandle);
     utils::DebugPrint("close ...\r\n");
     LeaveFileCriticalSection(SUPERVISOR_LOCK_FILE_IO);
     g_Supervisor.criticalSectionLockCounts[SUPERVISOR_LOCK_FILE_IO]--;
-    return 0;
+    return ZUN_SUCCESS;
 }
 } // namespace th095

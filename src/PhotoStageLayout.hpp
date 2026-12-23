@@ -43,7 +43,7 @@ struct PhotoStageSlot
     f32 slowRate;
     i32 width;
     i32 height;
-    char comment[0x50];
+    char comment[PHOTO_COMMENT_SIZE];
 
     PhotoStageSlot();
     ~PhotoStageSlot();
@@ -127,10 +127,13 @@ struct PhotoStage
     i32 FindBestShot();
 };
 
+// Also the initial best score, so any capture beats it.
+enum { PHOTO_STAGE_NO_BEST_SHOT = -1 };
+
 inline i32 PhotoStage::FindBestShot()
 {
-    i32 bestShotIndex = -1;
-    i32 bestScore = -1;
+    i32 bestShotIndex = PHOTO_STAGE_NO_BEST_SHOT;
+    i32 bestScore = PHOTO_STAGE_NO_BEST_SHOT;
 
     for (i32 i = 0; i < PHOTO_STAGE_CAPTURE_SLOT_COUNT; i++)
     {

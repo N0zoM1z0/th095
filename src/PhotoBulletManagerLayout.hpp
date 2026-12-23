@@ -15,6 +15,12 @@ namespace th095
 #define PHOTO_BULLET_KEEP_ANGLE -990.0f
 #define PHOTO_BULLET_KEEP_SPEED -999.0f
 
+// Sprite widths that separate the bullet size classes.
+#define PHOTO_BULLET_WIDTH_TINY 8.0f
+#define PHOTO_BULLET_WIDTH_SMALL 16.0f
+#define PHOTO_BULLET_WIDTH_MEDIUM 32.0f
+#define PHOTO_BULLET_WIDTH_LARGE 64.0f
+
 class ChainElem;
 
 enum PhotoBulletPoolDimensions

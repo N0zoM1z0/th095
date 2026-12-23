@@ -20,6 +20,33 @@
 namespace th095
 {
 
+// Projection and starting camera of the stage script.
+#define BACKGROUND_NEAR_PLANE 30.0f
+#define BACKGROUND_FAR_PLANE 1800.0f
+#define BACKGROUND_START_CAMERA_Z -600.0f
+#define BACKGROUND_START_LOOK_AT_Y 300.0f
+#define BACKGROUND_START_LOOK_AT_Z 600.0f
+
+// Stage objects are skipped beyond the culling distance, behind the near
+// limit, or past the far limit plus half their size.
+#define BACKGROUND_CULLING_DISTANCE 2100.0f
+#define BACKGROUND_CULL_NEAR_DEPTH 80.0f
+#define BACKGROUND_CULL_FAR_DEPTH 1280.0f
+
+// The stage is darkened behind the photo frame.
+#define BACKGROUND_PHOTO_AREA_MIX_COLOR 0xff404040
+
+// Amplitudes of the looping camera motions.
+#define BACKGROUND_SWAY_DISTANCE 40.0f
+#define BACKGROUND_WIDE_SWAY_DISTANCE 70.0f
+#define BACKGROUND_ORBIT_RADIUS 30.0f
+#define BACKGROUND_SWAY_TILT 0.1f
+
+enum
+{
+    BACKGROUND_COLOR_CHANNEL_COUNT = 4,
+};
+
 enum BackgroundPhotoMaskVmSlot
 {
     BACKGROUND_PHOTO_MASK_DARK_PLATE = 0,
@@ -74,6 +101,8 @@ typedef char BackgroundStageOperandSizeIs4[
 typedef char BackgroundStageInstructionArgsAt8[
     (offsetof(BackgroundStageInstruction, args) == 8) ? 1 : -1];
 
+enum { BACKGROUND_STAGE_ANM_PATH_SIZE = 0x80 };
+
 struct BackgroundStageHeader
 {
     i16 objectCount;
@@ -81,7 +110,7 @@ struct BackgroundStageHeader
     i32 objectInstancesOffset;
     i32 scriptOffset;
     i32 unknown00c;
-    char anmPath[0x80];
+    char anmPath[BACKGROUND_STAGE_ANM_PATH_SIZE];
     // File-relative offsets on disk; the loader rebases them to Win32 addresses.
     u32 objectLocations[1];
 };
@@ -163,6 +192,8 @@ enum BackgroundInterpolationModeValue
 {
     BACKGROUND_INTERPOLATION_CURVE_MASK = 0x00ff,
     BACKGROUND_INTERPOLATION_PATH_SHIFT = 8,
+    BACKGROUND_INTERPOLATION_PATH_MASK = 0x00ff,
+    BACKGROUND_INTERPOLATION_LINEAR_PATH = 0,
     BACKGROUND_INTERPOLATION_EASE_IN_QUADRATIC = 1,
     BACKGROUND_INTERPOLATION_EASE_IN_CUBIC = 2,
     BACKGROUND_INTERPOLATION_EASE_IN_QUARTIC = 3,
@@ -246,8 +277,8 @@ void Supervisor::ApplyBackgroundViewport(
         configuration->fieldOfView,
         (f32)configuration->viewport.Width /
             (f32)configuration->viewport.Height,
-        30.0f,
-        1800.0f);
+        BACKGROUND_NEAR_PLANE,
+        BACKGROUND_FAR_PLANE);
     g_Supervisor.d3dDevice->SetTransform(
         D3DTS_VIEW, &configuration->viewMatrix);
     g_Supervisor.d3dDevice->SetTransform(
@@ -290,7 +321,7 @@ Background *Background::Create()
     ChainElem *elem;
     Background *stage = new Background;
 
-    if (stage->Initialize() != 0)
+    if (stage->Initialize() != ZUN_SUCCESS)
         goto failure;
 
     elem = g_Chain.CreateElem(Background::OnUpdate);
@@ -321,7 +352,7 @@ failure:
 // FUNCTION: TH095 0x00402250.
 i32 Background::Initialize()
 {
-    if (this->LoadStageData(g_SelectedScene->stageDataPath) != 0)
+    if (this->LoadStageData(g_SelectedScene->stageDataPath) != ZUN_SUCCESS)
     {
         g_GameErrorContext.Fatal(
             "\x83\x58\x83\x65\x81\x5b\x83\x57\x83\x66\x81\x5b"
@@ -329,15 +360,16 @@ i32 Background::Initialize()
             "\x82\xdc\x82\xb9\x82\xf1\x81\x42\x83\x66\x81\x5b"
             "\x83\x5e\x82\xaa\x89\xf3\x82\xea\x82\xc4\x82\xa2"
             "\x82\xdc\x82\xb7\r\n");
-        return -1;
+        return ZUN_ERROR;
     }
 
-    PLAYFIELD_VIEWPORT.cameraPosition = Float3(0.0f, 0.0f, -600.0f);
-    PLAYFIELD_VIEWPORT.cameraLookAtOffset = Float3(0.0f, 300.0f, 600.0f);
+    PLAYFIELD_VIEWPORT.cameraPosition = Float3(0.0f, 0.0f, BACKGROUND_START_CAMERA_Z);
+    PLAYFIELD_VIEWPORT.cameraLookAtOffset = Float3(
+        0.0f, BACKGROUND_START_LOOK_AT_Y, BACKGROUND_START_LOOK_AT_Z);
     PLAYFIELD_VIEWPORT.cameraUp = Float3(0.0f, 1.0f, 0.0f);
     this->cullingDistanceSq =
-        2100.0f * 2100.0f;
-    return 0;
+        BACKGROUND_CULLING_DISTANCE * BACKGROUND_CULLING_DISTANCE;
+    return ZUN_SUCCESS;
 }
 
 // FUNCTION: TH095 0x00402680.
@@ -443,7 +475,7 @@ ChainCallbackResult Background::DrawHighPrio()
     if (this->photoAreaActive != 0)
     {
         g_AnmManager->SetMixColor(
-            0xff404040);
+            BACKGROUND_PHOTO_AREA_MIX_COLOR);
     }
     g_Supervisor.SetRenderState(
         D3DRS_ZWRITEENABLE, FALSE);
@@ -473,31 +505,31 @@ ChainCallbackResult Background::DrawLowPrio()
                          ->photoAreaPosition.x -
                      this->photoAreaSize.x /
                          2.0f +
-                     128.0f + 192.0f);
+                     (f32)PLAYFIELD_SCREEN_LEFT + PLAYFIELD_HALF_WIDTH);
         top = (i32)(this
                         ->photoAreaPosition.y -
                     this->photoAreaSize.y /
                         2.0f +
-                    16.0f);
+                    (f32)PLAYFIELD_SCREEN_TOP);
         right = (i32)(this->photoAreaSize.x /
                           2.0f +
                       this
                           ->photoAreaPosition.x +
-                      128.0f + 192.0f);
+                      (f32)PLAYFIELD_SCREEN_LEFT + PLAYFIELD_HALF_WIDTH);
         bottom = (i32)(this->photoAreaSize.y /
                            2.0f +
                        this
                            ->photoAreaPosition.y +
-                       16.0f);
+                       (f32)PLAYFIELD_SCREEN_TOP);
 
         if (clearLeft < PLAYFIELD_SCREEN_LEFT)
-            clearLeft = 128;
+            clearLeft = PLAYFIELD_SCREEN_LEFT;
         if (right > PLAYFIELD_SCREEN_RIGHT)
-            right = 512;
+            right = PLAYFIELD_SCREEN_RIGHT;
         if (top < PLAYFIELD_SCREEN_TOP)
-            top = 16;
+            top = PLAYFIELD_SCREEN_TOP;
         if (bottom > PLAYFIELD_SCREEN_BOTTOM)
-            bottom = 464;
+            bottom = PLAYFIELD_SCREEN_BOTTOM;
 
         g_Supervisor.d3dDevice->Clear(
             0, NULL, D3DCLEAR_ZBUFFER, 0, 1.0f, 0);
@@ -545,8 +577,8 @@ inline ZunBool BackgroundStageObject::IsCulled(
         D3DXVECTOR3_PTR(&PLAYFIELD_VIEWPORT.cameraForward));
     f32 radius =
         D3DXVec3Length(D3DXVECTOR3_PTR(&this->size)) / 2.0f +
-        1280.0f;
-    if (distance > radius || distance < 80.0f)
+        BACKGROUND_CULL_FAR_DEPTH;
+    if (distance > radius || distance < BACKGROUND_CULL_NEAR_DEPTH)
         return 1;
     return 0;
 }
@@ -557,51 +589,54 @@ i32 Background::RenderObjects(i32 mode)
     Float3 quadPos; // Unused; left over from TH08's projected-quad path.
     BackgroundStageObjectInstance *instance = this->stageObjectInstances;
     g_Supervisor.ConfigureBackgroundViewport(TH095_SUPERVISOR_VIEWPORT_PLAYFIELD);
-    g_AnmManager->SetCameraMode(1);
+    g_AnmManager->SetCameraMode(ANM_CAMERA_MODE_STAGE);
     while (instance->objectId >= 0)
     {
-        BackgroundStageObject *stageObject = reinterpret_cast<BackgroundStageObject *>(
-            this->stageObjectLocations[instance->objectId]);
-        if (stageObject->mode != mode)
-            goto nextInstance;
-
-        Float3 instancePosition(instance->position.x, instance->position.y, instance->position.z);
-        if (stageObject->IsCulled(&instancePosition, this->cullingDistanceSq) != 0)
-            goto nextInstance;
-
-        stageObject->flags |= BACKGROUND_OBJECT_PASSED_DRAW_CULL;
-        BackgroundStageObjectInstruction *objectInstruction = &stageObject->firstInstruction;
-        while (objectInstruction->opcode >= 0)
+        // This scope ends before the label, so no goto jumps into an initialization.
         {
-            curQuadVm = &this->stageObjectVms[objectInstruction->vmIndex];
-            switch (objectInstruction->opcode)
+            BackgroundStageObject *stageObject = reinterpret_cast<BackgroundStageObject *>(
+                this->stageObjectLocations[instance->objectId]);
+            if (stageObject->mode != mode)
+                goto nextInstance;
+
+            Float3 instancePosition(instance->position.x, instance->position.y, instance->position.z);
+            if (stageObject->IsCulled(&instancePosition, this->cullingDistanceSq) != 0)
+                goto nextInstance;
+
+            stageObject->flags |= BACKGROUND_OBJECT_PASSED_DRAW_CULL;
+            BackgroundStageObjectInstruction *objectInstruction = &stageObject->firstInstruction;
+            while (objectInstruction->opcode >= 0)
             {
-            case BACKGROUND_OBJECT_DRAW_VM:
-                if (curQuadVm->renderModeBits >= BACKGROUND_STAGE_TRANSFORM_DRAW_MODE_MIN)
+                curQuadVm = &this->stageObjectVms[objectInstruction->vmIndex];
+                switch (objectInstruction->opcode)
                 {
-                    curQuadVm->positionOffset.x = objectInstruction->position.x + instance->position.x;
-                    curQuadVm->positionOffset.y = objectInstruction->position.y + instance->position.y;
-                    curQuadVm->positionOffset.z = objectInstruction->position.z + instance->position.z;
-                    if (objectInstruction->sizeOverride.x != 0.0f)
+                case BACKGROUND_OBJECT_DRAW_VM:
+                    if (curQuadVm->renderModeBits >= BACKGROUND_STAGE_TRANSFORM_DRAW_MODE_MIN)
                     {
-                        curQuadVm->scale.x = objectInstruction->sizeOverride.x / curQuadVm->loadedSprite->widthPx;
+                        curQuadVm->positionOffset.x = objectInstruction->position.x + instance->position.x;
+                        curQuadVm->positionOffset.y = objectInstruction->position.y + instance->position.y;
+                        curQuadVm->positionOffset.z = objectInstruction->position.z + instance->position.z;
+                        if (objectInstruction->sizeOverride.x != 0.0f)
+                        {
+                            curQuadVm->scale.x = objectInstruction->sizeOverride.x / curQuadVm->loadedSprite->widthPx;
+                        }
+                        if (objectInstruction->sizeOverride.y != 0.0f)
+                        {
+                            curQuadVm->scale.y = objectInstruction->sizeOverride.y / curQuadVm->loadedSprite->heightPx;
+                        }
                     }
-                    if (objectInstruction->sizeOverride.y != 0.0f)
-                    {
-                        curQuadVm->scale.y = objectInstruction->sizeOverride.y / curQuadVm->loadedSprite->heightPx;
-                    }
+
+                    if (curQuadVm->renderModeBits == ANM_VM_DRAW_MODE_DIRECT_3D)
+                        g_Supervisor.EnableFog();
+                    else
+                        g_Supervisor.DisableFog();
+                    g_AnmManager->Draw(curQuadVm);
+                    break;
                 }
 
-                if (curQuadVm->renderModeBits == ANM_VM_DRAW_MODE_DIRECT_3D)
-                    g_Supervisor.EnableFog();
-                else
-                    g_Supervisor.DisableFog();
-                g_AnmManager->Draw(curQuadVm);
-                break;
+                objectInstruction = reinterpret_cast<BackgroundStageObjectInstruction *>(
+                    reinterpret_cast<u8 *>(objectInstruction) + objectInstruction->size);
             }
-
-            objectInstruction = reinterpret_cast<BackgroundStageObjectInstruction *>(
-                reinterpret_cast<u8 *>(objectInstruction) + objectInstruction->size);
         }
     nextInstance:
         instance++;
@@ -683,9 +718,9 @@ ChainCallbackResult __fastcall Background::OnDrawLowPrio(void *argument)
 // FUNCTION: TH095 0x00402C50.
 i32 Background::LoadStageData(const char *path)
 {
-    if (this->LoadStageDataInner(path) != 0)
-        return -1;
-    return 0;
+    if (this->LoadStageDataInner(path) != ZUN_SUCCESS)
+        return ZUN_ERROR;
+    return ZUN_SUCCESS;
 }
 
 // FUNCTION: TH095 0x00402C80.
@@ -700,7 +735,7 @@ i32 Background::LoadStageDataInner(const char *path)
         g_OwnedBackgroundStageDataCache = FileSystem::OpenFile(
             const_cast<char *>(path), &g_BackgroundStageDataCacheSize, FileSystem::FILE_OPEN_ARCHIVE_ENTRY);
         if (g_OwnedBackgroundStageDataCache == NULL)
-            return -1;
+            return ZUN_ERROR;
     }
 
     this->stageData = reinterpret_cast<BackgroundStageHeader *>(
@@ -719,7 +754,7 @@ i32 Background::LoadStageDataInner(const char *path)
             "\x82\xdc\x82\xb9\x82\xf1\x81\x42\x83\x66\x81\x5b"
             "\x83\x5e\x82\xaa\x89\xf3\x82\xea\x82\xc4\x82\xa2"
             "\x82\xdc\x82\xb7\r\n");
-        return -1;
+        return ZUN_ERROR;
     }
 
     this->stageObjectLocations = this->stageData->objectLocations;
@@ -767,7 +802,7 @@ i32 Background::LoadStageDataInner(const char *path)
     this->stageInstruction =
         reinterpret_cast<BackgroundStageInstruction *>(
             this->stageScript);
-    return 0;
+    return ZUN_SUCCESS;
 }
 
 // FUNCTION: TH095 0x00403440. Variable-size stage-script interpreter and
@@ -957,7 +992,7 @@ read_instruction:
     this->stageScriptTimer.Tick();
 
 interpolate:
-    for (slotIndex = 0; slotIndex < 4;
+    for (slotIndex = 0; slotIndex < BACKGROUND_TIMER_SLOT_COUNT;
          slotIndex++)
     {
         if (this->interpolationEndTimers[slotIndex] > 0)
@@ -1008,7 +1043,9 @@ interpolate:
             }
 
             if (((this->interpolationModes[slotIndex] >>
-                  BACKGROUND_INTERPOLATION_PATH_SHIFT) & 0xff) == 0)
+                  BACKGROUND_INTERPOLATION_PATH_SHIFT) &
+                 BACKGROUND_INTERPOLATION_PATH_MASK) ==
+                BACKGROUND_INTERPOLATION_LINEAR_PATH)
             {
                 switch (slotIndex)
                 {
@@ -1027,7 +1064,7 @@ interpolate:
                         this->cameraLookAtInitial;
                     break;
                 case BACKGROUND_TIMER_PHOTO_BLEND:
-                    for (channelIndex = 0; channelIndex < 4; channelIndex++)
+                    for (channelIndex = 0; channelIndex < BACKGROUND_COLOR_CHANNEL_COUNT; channelIndex++)
                     {
                         reinterpret_cast<u8 *>(
                             &this->photoBlendCurrent.color)[channelIndex] =
@@ -1119,9 +1156,9 @@ interpolate:
         case BACKGROUND_CAMERA_MOTION_POSITION_X:
         {
             f32 angle = (f32)this->interpolationCurrentTimers[BACKGROUND_TIMER_CAMERA_MOTION] *
-                            3.1415927f * 2.0f / (f32)BACKGROUND_SWAY_PERIOD_FRAMES -
-                        3.1415927f;
-            PLAYFIELD_VIEWPORT.cameraPositionOffset.x = sinf(angle) * 40.0f;
+                            ZUN_PI * 2.0f / (f32)BACKGROUND_SWAY_PERIOD_FRAMES -
+                        ZUN_PI;
+            PLAYFIELD_VIEWPORT.cameraPositionOffset.x = sinf(angle) * BACKGROUND_SWAY_DISTANCE;
             this->interpolationCurrentTimers[BACKGROUND_TIMER_CAMERA_MOTION].Tick();
             if (this->interpolationCurrentTimers[BACKGROUND_TIMER_CAMERA_MOTION] >= BACKGROUND_SWAY_PERIOD_FRAMES)
                 BackgroundInitializeStageTimer(&this->interpolationCurrentTimers[BACKGROUND_TIMER_CAMERA_MOTION]);
@@ -1130,10 +1167,10 @@ interpolate:
         case BACKGROUND_CAMERA_MOTION_POSITION_X_WITH_UP_X:
         {
             f32 angle = (f32)this->interpolationCurrentTimers[BACKGROUND_TIMER_CAMERA_MOTION] *
-                            3.1415927f * 2.0f / (f32)BACKGROUND_SWAY_PERIOD_FRAMES -
-                        3.1415927f;
-            PLAYFIELD_VIEWPORT.cameraPositionOffset.x = sinf(angle) * 70.0f;
-            PLAYFIELD_VIEWPORT.cameraUp.x = -sinf(angle) * 0.1f;
+                            ZUN_PI * 2.0f / (f32)BACKGROUND_SWAY_PERIOD_FRAMES -
+                        ZUN_PI;
+            PLAYFIELD_VIEWPORT.cameraPositionOffset.x = sinf(angle) * BACKGROUND_WIDE_SWAY_DISTANCE;
+            PLAYFIELD_VIEWPORT.cameraUp.x = -sinf(angle) * BACKGROUND_SWAY_TILT;
             this->interpolationCurrentTimers[BACKGROUND_TIMER_CAMERA_MOTION].Tick();
             if (this->interpolationCurrentTimers[BACKGROUND_TIMER_CAMERA_MOTION] >= BACKGROUND_SWAY_PERIOD_FRAMES)
                 BackgroundInitializeStageTimer(&this->interpolationCurrentTimers[BACKGROUND_TIMER_CAMERA_MOTION]);
@@ -1142,11 +1179,11 @@ interpolate:
         case BACKGROUND_CAMERA_MOTION_POSITION_XZ_WITH_UP_X:
         {
             f32 angle = (f32)this->interpolationCurrentTimers[BACKGROUND_TIMER_CAMERA_MOTION] *
-                            3.1415927f * 2.0f / (f32)BACKGROUND_ORBIT_PERIOD_FRAMES -
-                        3.1415927f;
-            PLAYFIELD_VIEWPORT.cameraPositionOffset.x = sinf(angle) * 30.0f;
-            PLAYFIELD_VIEWPORT.cameraPositionOffset.z = cosf(angle) * 30.0f;
-            PLAYFIELD_VIEWPORT.cameraUp.x = -sinf(angle) * 0.1f;
+                            ZUN_PI * 2.0f / (f32)BACKGROUND_ORBIT_PERIOD_FRAMES -
+                        ZUN_PI;
+            PLAYFIELD_VIEWPORT.cameraPositionOffset.x = sinf(angle) * BACKGROUND_ORBIT_RADIUS;
+            PLAYFIELD_VIEWPORT.cameraPositionOffset.z = cosf(angle) * BACKGROUND_ORBIT_RADIUS;
+            PLAYFIELD_VIEWPORT.cameraUp.x = -sinf(angle) * BACKGROUND_SWAY_TILT;
             this->interpolationCurrentTimers[BACKGROUND_TIMER_CAMERA_MOTION].Tick();
             if (this->interpolationCurrentTimers[BACKGROUND_TIMER_CAMERA_MOTION] >= BACKGROUND_ORBIT_PERIOD_FRAMES)
                 BackgroundInitializeStageTimer(&this->interpolationCurrentTimers[BACKGROUND_TIMER_CAMERA_MOTION]);
@@ -1155,8 +1192,8 @@ interpolate:
         case BACKGROUND_CAMERA_MOTION_UP_XZ:
         {
             f32 angle = (f32)this->interpolationCurrentTimers[BACKGROUND_TIMER_CAMERA_MOTION] *
-                            3.1415927f * 2.0f / (f32)BACKGROUND_ROLL_PERIOD_FRAMES -
-                        3.1415927f;
+                            ZUN_PI * 2.0f / (f32)BACKGROUND_ROLL_PERIOD_FRAMES -
+                        ZUN_PI;
             PLAYFIELD_VIEWPORT.cameraUp.x = sinf(angle) * 1.0f;
             PLAYFIELD_VIEWPORT.cameraUp.z = cosf(angle) * 1.0f;
             this->interpolationCurrentTimers[BACKGROUND_TIMER_CAMERA_MOTION].Tick();

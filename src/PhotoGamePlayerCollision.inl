@@ -5,7 +5,7 @@ f32 PhotoPlayer::AngleFromPoint(Float3 *position)
 
     if (yDelta == 0.0f && xDelta == 0.0f)
     {
-        return 1.5707964f;
+        return ZUN_HALF_PI;
     }
     return atan2f(yDelta, xDelta);
 }

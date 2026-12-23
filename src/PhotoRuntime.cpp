@@ -77,6 +77,7 @@ int PhotoEnemyManager::CountPhotoTargets(
                 enemy->photoCaptureEclSubroutineId);
         }
 
+        // One charge item of each color.
         g_PhotoItemManager->Spawn(
             0, &enemy->position, 0xffffffffU);
         g_PhotoItemManager->Spawn(

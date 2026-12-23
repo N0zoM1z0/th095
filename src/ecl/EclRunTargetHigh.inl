@@ -1,5 +1,13 @@
 // TH095 target-order high opcode body.  This file is included lexically
 // inside PhotoEclManager::RunEcl so VC7 owns one shared frame and jump table.
+// Enemies spawned by ECL start with this life, no item and no score.
+#define ECL_SPAWNED_ENEMY_LIFE 10
+#define ECL_CONTROL_BIT_7_DRAW_GROUP 2
+// Thresholds left from a corner-origin playfield; random angles point away
+// from the nearer side.
+#define ECL_ANGLE_REGION_LEFT_X 96.0f
+#define ECL_ANGLE_REGION_RIGHT_X 288.0f
+
     case ECL_OPCODE_SHOOT_FAN_AIMED:
     case ECL_OPCODE_SHOOT_FAN:
     case ECL_OPCODE_SHOOT_CIRCLE_AIMED:
@@ -136,9 +144,9 @@ enter_registered_subroutine:
         this->InitializeContext(
             &enemy->mainEclContext,
             enemy->eclSubroutineIds[enemy->pendingEclSubroutineIndex]);
-        if (enemy->activeEclCallStackDepth < 15)
+        if (enemy->activeEclCallStackDepth < ENEMY_ECL_CALL_STACK_DEPTH - 1)
             ++enemy->activeEclCallStackDepth;
-        enemy->pendingEclSubroutineIndex = -1;
+        enemy->pendingEclSubroutineIndex = PHOTO_ENEMY_NO_SUBROUTINE;
         goto restart_context;
 
     case ECL_OPCODE_SET_ALL_LIFE_VALUES:
@@ -233,7 +241,7 @@ enter_registered_subroutine:
             g_PhotoEnemyManager->SpawnWithContext(
                 ECL_RAW_INT(0),
                 &enemy->position,
-                10, 0, 0,
+                ECL_SPAWNED_ENEMY_LIFE, 0, 0,
                 &enemy->activeEclContext->scriptState);
         }
         break;
@@ -258,7 +266,7 @@ enter_registered_subroutine:
                 position += enemy->position;
                 spawned =
                     g_PhotoEnemyManager->SpawnWithContext(
-                        packet.subroutineId, &position, 10, 0, 0,
+                        packet.subroutineId, &position, ECL_SPAWNED_ENEMY_LIFE, 0, 0,
                         &enemy->activeEclContext->scriptState);
             }
             (void)spawned;
@@ -305,7 +313,7 @@ enter_registered_subroutine:
     case ECL_OPCODE_SET_DRAW_GROUP_2_AND_CONTROL_BIT_7:
         enemy->control.unknown007 =
             instruction->operands[0].lowByte;
-        enemy->drawGroup = 2;
+        enemy->drawGroup = ECL_CONTROL_BIT_7_DRAW_GROUP;
         break;
 
     case ECL_OPCODE_CONFIGURE_ENEMY_TRAIL:
@@ -356,19 +364,19 @@ enter_registered_subroutine:
     case ECL_OPCODE_RANDOM_ANGLE_BY_HORIZONTAL_REGION:
         if (((g_PhotoPlayer->playerPosition.x <
               enemy->position.x) &&
-             (enemy->position.x > 96.0f)) ||
-            (enemy->position.x > 288.0f))
+             (enemy->position.x > ECL_ANGLE_REGION_LEFT_X)) ||
+            (enemy->position.x > ECL_ANGLE_REGION_RIGHT_X))
         {
             *ECL_WRITE_FLOAT(0) = AddNormalizeAngle(
-                g_Rng.GetRandomF32() * 1.5707963705062866f +
-                    2.3561944961547852f,
+                g_Rng.GetRandomF32() * ZUN_HALF_PI +
+                    ZUN_3_QUARTER_PI,
                 0.0f);
         }
         else
         {
             *ECL_WRITE_FLOAT(0) =
-                g_Rng.GetRandomF32() * 1.5707963705062866f -
-                0.7853981852531433f;
+                g_Rng.GetRandomF32() * ZUN_HALF_PI -
+                ZUN_QUARTER_PI;
         }
         break;
 

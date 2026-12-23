@@ -31,6 +31,9 @@
 namespace th095
 {
 
+// Child contexts are numbered from zero.
+enum { ECL_MAIN_CONTEXT = -1 };
+
 // The low/high opcode bodies are included lexically below so VC7 can reproduce
 // RunEcl's target handler order, shared labels, locals, and stack frame.
 
@@ -54,7 +57,7 @@ ZunResult PhotoEclManager::RunEcl(PhotoEnemy *enemy)
     using namespace EclRunHigh;
 
     EclRawInstruction *instruction;
-    i32 activeChildContext = -1;
+    i32 activeChildContext = ECL_MAIN_CONTEXT;
     i32 lhsInt;
 
     enemy->activeEclCallStack = enemy->eclCallStack;
@@ -129,7 +132,7 @@ low_advance_instruction:
             enemy->activeEclContext->perFrameCallback(
                 enemy, enemy->activeEclContext->perFrameInstruction);
 
-        for (i = 0; i < 8; ++i, ++entry)
+        for (i = 0; i < ENEMY_ECL_INTERPOLATION_SLOT_COUNT; ++i, ++entry)
         {
             if (entry->callback)
             {
@@ -188,7 +191,7 @@ low_advance_instruction:
         }
     }
 
-    if (activeChildContext == -1)
+    if (activeChildContext == ECL_MAIN_CONTEXT)
         enemy->mainEclCallStackDepth = enemy->activeEclCallStackDepth;
     else
         enemy->childEclBlocks[activeChildContext]->callStackDepth =
@@ -198,7 +201,7 @@ low_advance_instruction:
     enemy->activeEclContext->time.operator++(0);
 
 low_select_next_context:
-    for (i32 next = activeChildContext + 1; next < 16; ++next)
+    for (i32 next = activeChildContext + 1; next < ENEMY_ECL_CHILD_SLOT_COUNT; ++next)
     {
         if (enemy->childEclBlocks[next])
         {

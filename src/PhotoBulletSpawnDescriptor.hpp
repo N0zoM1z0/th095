@@ -9,6 +9,8 @@
 namespace th095
 {
 
+enum { PHOTO_BULLET_NO_TRANSFORM_SOUND = -1 };
+
 enum PhotoBulletTransformKind
 {
     PHOTO_BULLET_TRANSFORM_NONE = 0,
@@ -132,7 +134,7 @@ struct PhotoBulletSpawnDescriptor
     PhotoBulletSpawnDescriptor()
     {
         memset(this, 0, sizeof(*this));
-        this->transformSound = -1;
+        this->transformSound = PHOTO_BULLET_NO_TRANSFORM_SOUND;
     }
 };
 typedef char PhotoBulletTransformRecordLayout[

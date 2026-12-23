@@ -59,7 +59,7 @@ i32 AnmManager::CreateTextureFromFile(
             g_Supervisor.d3dDevice, entry->rawData, entry->sourceByteCount,
             0, 0, 0, 0,
             g_TextureFormatD3D8Mapping[format], D3DPOOL_MANAGED,
-            D3DX_FILTER_LINEAR, static_cast<DWORD>(-1), colorKey, NULL, NULL,
+            D3DX_FILTER_LINEAR, D3DX_DEFAULT, colorKey, NULL, NULL,
             &entry->texture) != D3D_OK)
     {
         return ZUN_ERROR;
@@ -164,7 +164,7 @@ AnmLoaded *AnmManager::ReadAnmEntries(
     i32 i;
 
     utils::DebugPrint("::preloadAnim : %s\n", filename);
-    if (anmIdx >= 13)
+    if (anmIdx >= ANM_RESOURCE_SLOT_COUNT)
     {
         g_GameErrorContext.Fatal(
             "\x83\x65\x83\x4e\x83\x58\x83\x60\x83\x83\x8a\x69\x94\x5b"

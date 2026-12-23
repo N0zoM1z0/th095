@@ -22,12 +22,12 @@ RenderResult GameWindow::Render()
         calcChainResult = g_Chain.RunCalcChain();
         g_SoundPlayer.ProcessQueues();
 
-        if (calcChainResult == 0)
+        if (calcChainResult == CHAIN_RUN_EXIT_REQUESTED)
         {
             g_Supervisor.StopReplayScan();
             return RENDER_RESULT_EXIT_SUCCESS;
         }
-        if (calcChainResult == -1)
+        if (calcChainResult == CHAIN_RUN_ERROR_EXIT)
         {
             g_Supervisor.StopReplayScan();
             return RENDER_RESULT_RESTART;

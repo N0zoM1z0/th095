@@ -4,6 +4,7 @@
 #include <windows.h>
 
 #include "BgmStreamRing.hpp"
+#include "Playfield.hpp"
 #include "Global.hpp"
 #include "FileOpenSource.hpp"
 #include "SoundPlayer.hpp"
@@ -21,7 +22,7 @@ DIFFABLE_STATIC(SoundPlayer, g_SoundPlayer);
 
 // One record per SoundIdx. The signed metadata field is copied to the
 // corresponding SoundPlayer slot when a sound is requested.
-SoundBufferIdxVolume g_SoundBufferIdxVol[47] = {
+SoundBufferIdxVolume g_SoundBufferIdxVol[SOUND_COUNT] = {
     {0, -1900, 0},  {0, -2100, 0},  {1, -1200, 5},  {1, -1500, 5},
     {2, -1100, 100}, {3, -700, 100}, {4, -700, 100}, {5, -1900, 50},
     {6, -2200, 50}, {7, -2400, 50}, {8, -500, 100}, {9, -400, 100},
@@ -73,6 +74,8 @@ char *g_SFXList[SOUND_BUFFER_COUNT] = {
 #define TH_ERR_NOT_A_WAV_FILE2                                                                                         \
     "\x57\x61\x76\x20\x83\x74\x83\x40\x83\x43\x83\x8B\x82\xB6\x82\xE1\x82\xC8\x82\xA2\x20\x25\x73\r\n"
 
+enum { SOUND_NO_QUEUED_METADATA = -1 };
+
 enum SoundWorkerStopRequest
 {
     SOUND_WORKERS_KEEP_ALIVE = 0,
@@ -103,15 +106,16 @@ SoundPlayerResult SoundPlayer::InitializeDSound(HWND gameWindow)
 
     for (i32 i = 0; i < NUM_SOUND_BUFFERS; i++)
     {
-        this->unconsumedMetadataBySound[i] = -1;
+        this->unconsumedMetadataBySound[i] = SOUND_NO_QUEUED_METADATA;
     }
     for (i32 i = 0; i < SFX_QUEUE_LENGTH; i++)
     {
-        this->soundQueue[i] = -1;
+        this->soundQueue[i] = NO_SOUND;
     }
 
     this->manager = new CSoundManager();
-    if (FAILED(this->manager->Initialize(gameWindow, 2, 2, BGM_WAV_SAMPLES_PER_SEC, BGM_WAV_BITS_PER_SAMPLE)))
+    if (FAILED(this->manager->Initialize(gameWindow, DSSCL_PRIORITY, BGM_WAV_NUM_CHANNELS,
+                                         BGM_WAV_SAMPLES_PER_SEC, BGM_WAV_BITS_PER_SAMPLE)))
     {
         g_GameErrorContext.Log(TH_ERR_SOUNDPLAYER_FAILED_TO_INITIALIZE_OBJECT);
         SAFE_DELETE(this->manager);
@@ -146,9 +150,9 @@ SoundPlayerResult SoundPlayer::InitializeDSound(HWND gameWindow)
     ZeroMemory(firstBlock, BGM_BUFFER_SIZE);
     this->initSoundBuffer->Unlock(firstBlock, audioBuffer1Len, secondBlock, secondBlockSize);
     this->initSoundBuffer->Play(0, 0, 1);
-    this->bgmVolume = 100;
-    this->sfxVolume = 100;
-    SetTimer(gameWindow, 0, 250, NULL);
+    this->bgmVolume = SOUNDPLAYER_VOLUME_PERCENT;
+    this->sfxVolume = SOUNDPLAYER_VOLUME_PERCENT;
+    SetTimer(gameWindow, 0, SOUNDPLAYER_TIMER_MILLISECONDS, NULL);
     this->gameWindow = gameWindow;
 
     for (i32 i = 0; i < ARRAY_SIZE_SIGNED(g_SFXList); i++)
@@ -217,13 +221,15 @@ SoundPlayerResult SoundPlayer::JoinThread()
         {
             this->workerStopRequest = SOUND_WORKERS_STOP_AFTER_LOADING;
         }
-        while (WaitForSingleObject(this->initializationThreadHandle, 100) == WAIT_TIMEOUT)
+        while (WaitForSingleObject(this->initializationThreadHandle,
+                                   SOUNDPLAYER_THREAD_WAIT_MILLISECONDS) == WAIT_TIMEOUT)
         {
             Sleep(1);
         }
         // A startup retry can arrive before the loader has a handle.
         // A failed wait ends this loop, just like any non-timeout result.
-        while (WaitForSingleObject(this->soundDataLoaderThreadHandle, 100) == WAIT_TIMEOUT)
+        while (WaitForSingleObject(this->soundDataLoaderThreadHandle,
+                                   SOUNDPLAYER_THREAD_WAIT_MILLISECONDS) == WAIT_TIMEOUT)
         {
             Sleep(1);
         }
@@ -267,23 +273,23 @@ SoundPlayerResult SoundPlayer::LoadSound(i32 idx, char *path)
     if (readCursor == NULL)
         return ZUN_ERROR;
 
-    if (strncmp((char *)readCursor, "RIFF", 4))
+    if (strncmp((char *)readCursor, "RIFF", WAV_CHUNK_ID_SIZE))
     {
         g_GameErrorContext.Log(TH_ERR_NOT_A_WAV_FILE2, path);
         ZunMemory::Free(loadedFile);
         return ZUN_ERROR;
     }
-    readCursor += 4;
+    readCursor += WAV_CHUNK_ID_SIZE;
     fileSize = *(i32 *)readCursor;
-    readCursor += 4;
-    if (strncmp((char *)readCursor, "WAVE", 4))
+    readCursor += sizeof(fileSize);
+    if (strncmp((char *)readCursor, "WAVE", WAV_CHUNK_ID_SIZE))
     {
         g_GameErrorContext.Log(TH_ERR_NOT_A_WAV_FILE, path);
         ZunMemory::Free(loadedFile);
         return ZUN_ERROR;
     }
-    readCursor += 4;
-    waveFormatData = GetWavFormatData(readCursor, "fmt ", &waveSize, fileSize - 12);
+    readCursor += WAV_CHUNK_ID_SIZE;
+    waveFormatData = GetWavFormatData(readCursor, "fmt ", &waveSize, fileSize - WAV_RIFF_HEADER_SIZE);
     if (waveFormatData == NULL)
     {
         g_GameErrorContext.Log(TH_ERR_NOT_A_WAV_FILE, path);
@@ -292,7 +298,7 @@ SoundPlayerResult SoundPlayer::LoadSound(i32 idx, char *path)
     }
     wavData = *waveFormatData;
 
-    waveFormatData = GetWavFormatData(readCursor, "data", &waveSize, fileSize - 12);
+    waveFormatData = GetWavFormatData(readCursor, "data", &waveSize, fileSize - WAV_RIFF_HEADER_SIZE);
     if (waveFormatData == NULL)
     {
         g_GameErrorContext.Log(TH_ERR_NOT_A_WAV_FILE, path);
@@ -385,7 +391,7 @@ void SoundPlayer::PlaySoundByIdx(SoundIdx idx, i32 pan)
 
         if (this->soundQueue[i] == idx)
         {
-            if (this->soundQueueRequestCounts[i] < 0x80)
+            if (this->soundQueueRequestCounts[i] < SFX_REQUESTS_PER_SOUND)
                 this->soundQueuePanData[i][this->soundQueueRequestCounts[i]++] = pan;
 
             return;
@@ -408,7 +414,7 @@ void SoundPlayer::PlaySoundPositionedByIdx(SoundIdx idx, f32 pan)
     i32 i;
 
     unconsumedMetadata = g_SoundBufferIdxVol[idx].unconsumedMetadata;
-    panAsInt = (pan * 1000) / 192;
+    panAsInt = (pan * SOUND_PAN_AT_PLAYFIELD_EDGE) / (i32)PLAYFIELD_HALF_WIDTH;
 
     for (i = 0; i < SFX_QUEUE_LENGTH; i++)
     {
@@ -417,7 +423,7 @@ void SoundPlayer::PlaySoundPositionedByIdx(SoundIdx idx, f32 pan)
 
         if (this->soundQueue[i] == idx)
         {
-            if (this->soundQueueRequestCounts[i] < 0x80)
+            if (this->soundQueueRequestCounts[i] < SFX_REQUESTS_PER_SOUND)
                 this->soundQueuePanData[i][this->soundQueueRequestCounts[i]++] = panAsInt;
 
             return;
@@ -446,7 +452,7 @@ void SoundPlayer::StopSoundByIdx(SoundIdx idx)
 
         if (this->soundQueue[i] == idx)
         {
-            this->soundQueueRequestCounts[i] = -1;
+            this->soundQueueRequestCounts[i] = SOUND_STOP_REQUEST;
             return;
         }
     }
@@ -455,7 +461,7 @@ void SoundPlayer::StopSoundByIdx(SoundIdx idx)
         return;
 
     this->soundQueue[i] = idx;
-    this->soundQueueRequestCounts[i] = -1;
+    this->soundQueueRequestCounts[i] = SOUND_STOP_REQUEST;
 }
 
 WAVEFORMATEX *SoundPlayer::GetWavFormatData(u8 *soundData, char *formatString, i32 *formatSize,
@@ -463,13 +469,13 @@ WAVEFORMATEX *SoundPlayer::GetWavFormatData(u8 *soundData, char *formatString, i
 {
     while (fileSizeExcludingFormat > 0)
     {
-        *formatSize = *(i32 *)(soundData + 4);
-        if (strncmp((char *)soundData, formatString, 4) == 0)
+        *formatSize = *(i32 *)(soundData + WAV_CHUNK_ID_SIZE);
+        if (strncmp((char *)soundData, formatString, WAV_CHUNK_ID_SIZE) == 0)
         {
-            return (WAVEFORMATEX *)(soundData + 8);
+            return (WAVEFORMATEX *)(soundData + WAV_CHUNK_HEADER_SIZE);
         }
-        fileSizeExcludingFormat -= *formatSize + 8;
-        soundData += *formatSize + 8;
+        fileSizeExcludingFormat -= *formatSize + WAV_CHUNK_HEADER_SIZE;
+        soundData += *formatSize + WAV_CHUNK_HEADER_SIZE;
     }
     return NULL;
 }
@@ -662,7 +668,7 @@ void SoundPlayer::StopBGM()
             PostThreadMessageA(this->bgmThreadId, WM_QUIT, 0, 0);
             utils::DebugPrint("stop m_dwNotifyThreadID\r\n");
 
-            while (WaitForSingleObject(this->bgmThreadHandle, 256))
+            while (WaitForSingleObject(this->bgmThreadHandle, SOUNDPLAYER_BGM_QUIT_WAIT_MILLISECONDS))
                 PostThreadMessageA(this->bgmThreadId, WM_QUIT, 0, 0);
 
             utils::DebugPrint("stop comp\r\n");
@@ -692,7 +698,7 @@ SoundPlayerResult SoundPlayer::InitSoundBuffers()
 
     for (i = 0; i < SFX_QUEUE_LENGTH; i++)
     {
-        this->soundQueue[i] = -1;
+        this->soundQueue[i] = NO_SOUND;
     }
     g_SoundPlayer.JoinThread();
     if (this->manager == NULL)
@@ -892,7 +898,7 @@ loop:
         }
         else if (currentCommand->step == BGM_RELEASE_WAIT_FOR_THREAD)
         {
-            if (WaitForSingleObject(this->bgmThreadHandle, 256))
+            if (WaitForSingleObject(this->bgmThreadHandle, SOUNDPLAYER_BGM_QUIT_WAIT_MILLISECONDS))
             {
                 utils::DebugPrint("Sound : Thread Stop Wait Stage\r\n");
                 PostThreadMessageA(this->bgmThreadId, WM_QUIT, 0, 0);
@@ -984,7 +990,7 @@ loop:
         if (this->soundQueue[queueIndex] < 0)
             break;
         sound = this->soundQueue[queueIndex];
-        this->soundQueue[queueIndex] = -1;
+        this->soundQueue[queueIndex] = NO_SOUND;
         if (this->soundQueueRequestCounts[queueIndex] < 0)
         {
             if (this->duplicateSoundBuffers[sound] != NULL)
@@ -1006,7 +1012,7 @@ loop:
         this->duplicateSoundBuffers[sound]->SetCurrentPosition(0);
         this->duplicateSoundBuffers[sound]->SetPan(combinedPan);
 
-        fadeRatio = (f32)g_SoundPlayer.sfxVolume / 100.0f;
+        fadeRatio = (f32)g_SoundPlayer.sfxVolume / (f32)SOUNDPLAYER_VOLUME_PERCENT;
 
         if (g_SoundPlayer.sfxVolume != 0)
         {
@@ -1014,11 +1020,12 @@ loop:
             fadeRatio = fadeRatio * fadeRatio * fadeRatio;
             fadeRatio = 1.0f - fadeRatio;
             this->duplicateSoundBuffers[sound]->SetVolume(
-                (i32)((g_SoundBufferIdxVol[sound].volume + 5000) * fadeRatio) - 5000);
+                (i32)((g_SoundBufferIdxVol[sound].volume - SOUNDPLAYER_MAX_VOLUME) * fadeRatio) +
+                    SOUNDPLAYER_MAX_VOLUME);
         }
         else
         {
-            this->duplicateSoundBuffers[sound]->SetVolume(-10000);
+            this->duplicateSoundBuffers[sound]->SetVolume(SOUNDPLAYER_SILENT_VOLUME);
         }
         this->duplicateSoundBuffers[sound]->Play(0, 0, 0);
     }
@@ -1160,7 +1167,7 @@ SoundPlayer::SoundPlayer()
     ZeroMemory(this, sizeof(SoundPlayer));
     for (i32 i = 0; i < NUM_SOUND_BUFFERS; i++)
     {
-        this->unconsumedMetadataBySound[i] = -1;
+        this->unconsumedMetadataBySound[i] = SOUND_NO_QUEUED_METADATA;
     }
 }
 

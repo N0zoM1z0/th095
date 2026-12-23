@@ -175,6 +175,23 @@ void PhotoBulletManager::Destroy()
     }
 }
 
+// Draw depth given to a new bullet.
+#define PHOTO_BULLET_DEPTH 0.1f
+// A spawn animation starts this many frames of travel behind the muzzle.
+#define PHOTO_BULLET_SPAWN_REWIND_FRAMES 4.0f
+// Extra speed that the deceleration transform removes over its duration.
+#define PHOTO_BULLET_DECELERATION_BOOST 5.0f
+// Below this speed per axis the previous heading is kept.
+#define PHOTO_BULLET_STILL_SPEED 0.0001f
+
+enum
+{
+    PHOTO_BULLET_DECELERATION_FRAMES = 16,
+    // Larger bullets count for more in the photo's nearby-bullet total.
+    PHOTO_NEARBY_MEDIUM_BULLET_COUNT = 4,
+    PHOTO_NEARBY_LARGE_BULLET_COUNT = 10,
+};
+
 #pragma var_order(speed, i, bullet, angle, transformFlags, this)
 // FUNCTION: TH095 0x00405A30; TH08 0x0042F5F0 is the adjacent source oracle.
 i32 PhotoBulletManager::SpawnSingleBullet(
@@ -225,15 +242,15 @@ i32 PhotoBulletManager::SpawnSingleBullet(
     case PHOTO_BULLET_AIM_CIRCLE_AIMED:
         bulletAngle += angleToPlayer;
     case PHOTO_BULLET_AIM_CIRCLE:
-        bulletAngle += (f32)index1 * 6.2831855f / (f32)descriptor->count1;
+        bulletAngle += (f32)index1 * ZUN_2PI / (f32)descriptor->count1;
         bulletAngle += (f32)index2 * descriptor->angleStep + descriptor->angle;
         break;
 
     case PHOTO_BULLET_AIM_OFFSET_CIRCLE_AIMED:
         bulletAngle += angleToPlayer;
     case PHOTO_BULLET_AIM_OFFSET_CIRCLE:
-        bulletAngle += 3.1415927f / (f32)descriptor->count1;
-        bulletAngle += (f32)index1 * 6.2831855f / (f32)descriptor->count1;
+        bulletAngle += ZUN_PI / (f32)descriptor->count1;
+        bulletAngle += (f32)index1 * ZUN_2PI / (f32)descriptor->count1;
         bulletAngle += descriptor->angle;
         break;
 
@@ -247,7 +264,7 @@ i32 PhotoBulletManager::SpawnSingleBullet(
         launchSpeed = g_Rng.GetRandomF32InRange(
                     descriptor->speed1 - descriptor->speed2) +
                 descriptor->speed2;
-        bulletAngle += (f32)index1 * 6.2831855f / (f32)descriptor->count1;
+        bulletAngle += (f32)index1 * ZUN_2PI / (f32)descriptor->count1;
         bulletAngle += (f32)index2 * descriptor->angleStep + descriptor->angle;
         break;
 
@@ -271,7 +288,7 @@ i32 PhotoBulletManager::SpawnSingleBullet(
     spawned->speed = launchSpeed;
     spawned->angle = AddNormalizeAngle(bulletAngle, 0.0f);
     spawned->position = descriptor->position;
-    spawned->position.z = 0.1f;
+    spawned->position.z = PHOTO_BULLET_DEPTH;
     spawned->velocity.FromAngleMagnitude(bulletAngle, launchSpeed);
     spawned->activeTransformFlags = descriptor->transformFlags;
     spawned->color = descriptor->color;
@@ -298,21 +315,21 @@ i32 PhotoBulletManager::SpawnSingleBullet(
     {
         spawned->vm.pendingInterrupt = PHOTO_BULLET_ANM_INTERRUPT_SPAWN_FAST;
         spawned->state = PHOTO_BULLET_STATE_SPAWN_TRANSITION;
-        spawned->position -= spawned->velocity * 4.0f;
+        spawned->position -= spawned->velocity * PHOTO_BULLET_SPAWN_REWIND_FRAMES;
     }
     else if ((descriptor->transformFlags &
               PHOTO_BULLET_TRANSFORM_SPAWN_NORMAL) != 0)
     {
         spawned->vm.pendingInterrupt = PHOTO_BULLET_ANM_INTERRUPT_SPAWN_NORMAL;
         spawned->state = PHOTO_BULLET_STATE_SPAWN_TRANSITION;
-        spawned->position -= spawned->velocity * 4.0f;
+        spawned->position -= spawned->velocity * PHOTO_BULLET_SPAWN_REWIND_FRAMES;
     }
     else if ((descriptor->transformFlags &
               PHOTO_BULLET_TRANSFORM_SPAWN_SLOW) != 0)
     {
         spawned->vm.pendingInterrupt = PHOTO_BULLET_ANM_INTERRUPT_SPAWN_SLOW;
         spawned->state = PHOTO_BULLET_STATE_SPAWN_TRANSITION;
-        spawned->position -= spawned->velocity * 4.0f;
+        spawned->position -= spawned->velocity * PHOTO_BULLET_SPAWN_REWIND_FRAMES;
     }
     else
     {
@@ -596,11 +613,13 @@ void PhotoBullet::UpdateDeceleration()
 {
     f32 magnitude;
 
-    if (this->transformStates[PHOTO_BULLET_SLOT_DECELERATION].timer <= 16)
+    if (this->transformStates[PHOTO_BULLET_SLOT_DECELERATION].timer <= PHOTO_BULLET_DECELERATION_FRAMES)
     {
         magnitude =
-            5.0f - (5.0f * (f32)this->transformStates[PHOTO_BULLET_SLOT_DECELERATION].timer) /
-            16.0f;
+            PHOTO_BULLET_DECELERATION_BOOST -
+            (PHOTO_BULLET_DECELERATION_BOOST *
+             (f32)this->transformStates[PHOTO_BULLET_SLOT_DECELERATION].timer) /
+                (f32)PHOTO_BULLET_DECELERATION_FRAMES;
         this->velocity.FromAngleMagnitude(
             this->angle, magnitude + this->speed);
     }
@@ -630,8 +649,8 @@ void PhotoBullet::UpdateVectorAcceleration()
         this->velocity +=
             this->transformStates[PHOTO_BULLET_SLOT_VECTOR_ACCELERATION].vector * g_AnmGameSpeed;
 
-        if (fabsf(this->velocity.x) > 0.0001f ||
-            fabsf(this->velocity.y) > 0.0001f)
+        if (fabsf(this->velocity.x) > PHOTO_BULLET_STILL_SPEED ||
+            fabsf(this->velocity.y) > PHOTO_BULLET_STILL_SPEED)
         {
             this->angle =
                 (f32)atan2(this->velocity.y, this->velocity.x);
@@ -803,7 +822,7 @@ void PhotoBullet::UpdateBoundaryBounce()
 
         if (this->position.x < -PLAYFIELD_HALF_WIDTH || this->position.x >= PLAYFIELD_HALF_WIDTH)
         {
-            this->angle = -this->angle - 3.1415927f;
+            this->angle = -this->angle - ZUN_PI;
             this->angle = AddNormalizeAngle(this->angle, 0.0f);
         }
 
@@ -952,10 +971,10 @@ i32 PhotoBulletManager::ClearCapturedBullets()
                 BULLET_ANM_SCRIPT_PROJECTILE_REMOVAL_PARTICLE, &target->position));
         if (target->vm.loadedSprite != NULL)
         {
-            if (target->vm.loadedSprite->widthPx <= 16.0f)
+            if (target->vm.loadedSprite->widthPx <= PHOTO_BULLET_WIDTH_SMALL)
                 effectVm->color1.color =
                     g_PhotoBulletColors16[target->color];
-            else if (target->vm.loadedSprite->widthPx <= 32.0f)
+            else if (target->vm.loadedSprite->widthPx <= PHOTO_BULLET_WIDTH_MEDIUM)
                 effectVm->color1.color =
                     g_PhotoBulletColors8[target->color];
             else
@@ -1028,14 +1047,14 @@ i32 PhotoBulletManager::CountNearbyTargets(
             }
                 if (currentBullet->vm.loadedSprite != NULL)
                 {
-                    if (currentBullet->vm.loadedSprite->widthPx <= 8.0f)
+                    if (currentBullet->vm.loadedSprite->widthPx <= PHOTO_BULLET_WIDTH_TINY)
                         score += 1;
-                    else if (currentBullet->vm.loadedSprite->widthPx <= 16.0f)
+                    else if (currentBullet->vm.loadedSprite->widthPx <= PHOTO_BULLET_WIDTH_SMALL)
                         score += 1;
-                    else if (currentBullet->vm.loadedSprite->widthPx <= 32.0f)
-                        score += 4;
-                    else if (currentBullet->vm.loadedSprite->widthPx <= 64.0f)
-                        score += 10;
+                    else if (currentBullet->vm.loadedSprite->widthPx <= PHOTO_BULLET_WIDTH_MEDIUM)
+                        score += PHOTO_NEARBY_MEDIUM_BULLET_COUNT;
+                    else if (currentBullet->vm.loadedSprite->widthPx <= PHOTO_BULLET_WIDTH_LARGE)
+                        score += PHOTO_NEARBY_LARGE_BULLET_COUNT;
                 }
                 else
                     utils::DebugPrint("Bullet Miss\n");
@@ -1065,7 +1084,7 @@ i32 PhotoBulletManager::DrawBucket(i32 bucketIndex)
         if (bullet->vm.rotateWithBulletAngle != 0)
         {
             f32 rotationZ =
-                AddNormalizeAngle(bullet->angle, 1.5707964f);
+                AddNormalizeAngle(bullet->angle, ZUN_HALF_PI);
             AnmVm *vm = &bullet->vm;
             vm->rotation.z = rotationZ;
             vm->updateRotation = 1;

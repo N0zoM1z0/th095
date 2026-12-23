@@ -11,6 +11,8 @@
 namespace th095
 {
 
+enum { PHOTO_CARD_TEXT_SIZE = 0x30 };
+
 enum PhotoCardInfoState
 {
     PHOTO_CARD_INFO_STATE_ACTIVE = 0,
@@ -28,7 +30,7 @@ struct PhotoCardInfo
     PhotoCardInfoState state;       // +0x0c
     ZunTimer timer;                 // +0x10
     u32 savedScreenFadeColor;       // +0x1c
-    char text[0x30];                // +0x20
+    char text[PHOTO_CARD_TEXT_SIZE];                // +0x20
     u8 unknown050[0x10];            // +0x50
     ChainElem *calcChain;           // +0x60
     ChainElem *drawChain;           // +0x64

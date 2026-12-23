@@ -39,6 +39,27 @@ Float3 *__fastcall PhotoToScreen(Float3 *output, const Float3 *position);
 // The tail color bank in bullet.anm is independent of the body projectile type.
 enum { BULLET_ANM_SCRIPT_LASER_TAIL_BASE = 0xc2 };
 
+// Laser hitbox: it starts a little past the origin, is half the beam width
+// for thin beams and a fixed margin narrower for wide ones.
+#define PHOTO_LASER_MINIMUM_HIT_LENGTH 16.0f
+#define PHOTO_LASER_MINIMUM_HIT_WIDTH 3.0f
+#define PHOTO_LASER_HIT_START 8.0f
+#define PHOTO_LASER_WIDE_BEAM_WIDTH 32.0f
+#define PHOTO_LASER_WIDE_HIT_MARGIN 16.0f
+#define PHOTO_LASER_HIT_LENGTH_MARGIN 16.0f
+// A hit cuts this much of the beam out around Aya.
+#define PHOTO_LASER_HIT_CLEAR_SIZE 32.0f
+// Nonzero tail travel hides the muzzle of a beam that starts in flight.
+#define PHOTO_LASER_DETACHED_OFFSET 0.01f
+#define PHOTO_LASER_STARTUP_WIDTH 2.0f
+
+enum
+{
+    PHOTO_LASER_MAXIMUM_SAMPLES = 256,
+    // Updates between a deletion request and destruction.
+    PHOTO_EFFECT_DELETION_DELAY = 2,
+};
+
 static inline i32 PhotoEffectIsOutsidePlayfield(
     Float3 *position, f32 width, f32 height)
 {
@@ -97,21 +118,23 @@ i32 PhotoStraightLaser::Update()
         }
     }
 
-    if (this->length > 16.0f && this->width > 3.0f)
+    if (this->length > PHOTO_LASER_MINIMUM_HIT_LENGTH &&
+        this->width > PHOTO_LASER_MINIMUM_HIT_WIDTH)
     {
         Float3 collisionOrigin;
-        collisionOrigin.FromAngleMagnitude(this->angle, 8.0f);
+        collisionOrigin.FromAngleMagnitude(this->angle, PHOTO_LASER_HIT_START);
         collisionOrigin += this->position;
 
         if (g_PhotoPlayer->CalcLaserHitbox(
                 &collisionOrigin,
                 this->angle,
-                this->width < 32.0f
+                this->width < PHOTO_LASER_WIDE_BEAM_WIDTH
                     ? this->width * 0.5f
-                    : this->width - 16.0f,
-                this->length - 16.0f) != 0)
+                    : this->width - PHOTO_LASER_WIDE_HIT_MARGIN,
+                this->length - PHOTO_LASER_HIT_LENGTH_MARGIN) != 0)
         {
-            Float3 collisionSize(32.0f, 32.0f, 0.0f);
+            Float3 collisionSize(
+                PHOTO_LASER_HIT_CLEAR_SIZE, PHOTO_LASER_HIT_CLEAR_SIZE, 0.0f);
             this->CheckCollision(
                 &g_PhotoPlayer->playerPosition,
                 &collisionSize,
@@ -163,7 +186,7 @@ i32 PhotoStraightLaser::Initialize(void *args)
     this->angle = this->spawn.angle;
     if (this->length > 0.0f)
     {
-        this->tailOffset = 0.01f;
+        this->tailOffset = PHOTO_LASER_DETACHED_OFFSET;
     }
     else
     {
@@ -177,7 +200,7 @@ i32 PhotoStraightLaser::Draw()
 {
     PhotoToScreen(&this->bodyVm.position, &this->position);
     this->bodyVm.rotation.z =
-        AddNormalizeAngle(this->angle, 1.5707964f);
+        AddNormalizeAngle(this->angle, ZUN_HALF_PI);
     this->bodyVm.Draw();
     if (this->tailOffset == 0.0f)
     {
@@ -263,21 +286,22 @@ i32 PhotoRotatingLaser::Update()
 
     if ((this->state == PHOTO_EFFECT_STATE_GROWING ||
          this->state == PHOTO_EFFECT_STATE_ACTIVE) &&
-        this->length > 16.0f)
+        this->length > PHOTO_LASER_MINIMUM_HIT_LENGTH)
     {
         Float3 collisionOrigin;
-        collisionOrigin.FromAngleMagnitude(this->angle, 8.0f);
+        collisionOrigin.FromAngleMagnitude(this->angle, PHOTO_LASER_HIT_START);
         collisionOrigin += this->position;
 
         if (g_PhotoPlayer->CalcLaserHitbox(
                 &collisionOrigin,
                 this->angle,
-                this->width < 32.0f
+                this->width < PHOTO_LASER_WIDE_BEAM_WIDTH
                     ? this->width * 0.5f
-                    : this->width - 16.0f,
-                this->length - 16.0f) != 0)
+                    : this->width - PHOTO_LASER_WIDE_HIT_MARGIN,
+                this->length - PHOTO_LASER_HIT_LENGTH_MARGIN) != 0)
         {
-            Float3 collisionSize(32.0f, 32.0f, 0.0f);
+            Float3 collisionSize(
+                PHOTO_LASER_HIT_CLEAR_SIZE, PHOTO_LASER_HIT_CLEAR_SIZE, 0.0f);
             this->CheckCollision(
                 &g_PhotoPlayer->playerPosition,
                 &collisionSize,
@@ -322,7 +346,7 @@ i32 PhotoRotatingLaser::Initialize(void *args)
 
     memcpy(&this->position, &this->spawn.position, sizeof(this->position));
     this->length = this->spawn.initialLength;
-    this->width = 2.0f;
+    this->width = PHOTO_LASER_STARTUP_WIDTH;
     this->speed = this->spawn.speed;
     this->angle = this->spawn.angle;
     return 0;
@@ -332,7 +356,7 @@ i32 PhotoRotatingLaser::Draw()
 {
     PhotoToScreen(&this->bodyVm.position, &this->position);
     this->bodyVm.rotation.z =
-        AddNormalizeAngle(this->angle, 1.5707964f);
+        AddNormalizeAngle(this->angle, ZUN_HALF_PI);
     this->bodyVm.Draw();
     if (this->tailOffset == 0.0f)
     {
@@ -347,6 +371,8 @@ i32 PhotoRotatingLaser::Draw()
 // Keep literal operands: VC7.1 emits a different load for a named const float.
 #define PHOTO_LASER_SAMPLE_SPACING 12.0f
 #define PHOTO_LASER_SAMPLE_HALF_SPACING 6.0f
+// A beam near the frame counts as this many nearby targets.
+enum { PHOTO_LASER_NEARBY_TARGET_COUNT = 2 };
 
 // The straight and rotating despawn paths share the same target-proven
 i32 PhotoStraightLaser::DespawnWithParticles()
@@ -421,7 +447,7 @@ i32 PhotoStraightLaser::CheckCollision(
     Float3 originalBeamOrigin =
         this->position;
     sampleDistance = PHOTO_LASER_SAMPLE_HALF_SPACING;
-    u8 hits[256];
+    u8 hits[PHOTO_LASER_MAXIMUM_SAMPLES];
     memset(hits, 0, sizeof(hits));
 
     Float3 halfSizeThenMaximum;
@@ -549,7 +575,7 @@ i32 PhotoRotatingLaser::CheckCollision(
     Float3 originalBeamOrigin =
         this->position;
     sampleDistance = PHOTO_LASER_SAMPLE_HALF_SPACING;
-    u8 hits[256];
+    u8 hits[PHOTO_LASER_MAXIMUM_SAMPLES];
     memset(hits, 0, sizeof(hits));
 
     Float3 halfSizeThenMaximum;
@@ -642,7 +668,7 @@ scan_more:
                     args.position =
                         originalBeamOrigin + CollisionScaleStep(
                             step, static_cast<f32>(begin));
-                    args.speed = 8.0f;
+                    args.speed = PHOTO_LASER_DEFAULT_SPEED;
                     args.angle = this->angle;
                     args.width = this->width;
                     args.type = this->spawn.type;
@@ -823,7 +849,7 @@ ChainCallbackResult __fastcall PhotoEffectManager::Update(PhotoEffectManager *ma
         if (effect->deletionCounter != 0)
         {
             effect->deletionCounter++;
-            if (effect->deletionCounter >= 2)
+            if (effect->deletionCounter >= PHOTO_EFFECT_DELETION_DELAY)
             {
                 effect->Cleanup();
                 manager->Remove(effect);

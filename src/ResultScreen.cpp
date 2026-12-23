@@ -27,6 +27,9 @@
 namespace th095
 {
 
+// No "level:" line has been read yet.
+enum { RESULT_HELP_NO_SCENE_LEVEL = -1 };
+
 // A choice index only has meaning in its current result menu. The cursor
 // also holds replay-slot and Best Shot indices, which are separate domains.
 enum ResultPauseChoice
@@ -231,7 +234,7 @@ ZunResult ResultScreen::Initialize()
     }
 
     levelText = this->helpTextBuffer;
-    sceneLevel = -1;
+    sceneLevel = RESULT_HELP_NO_SCENE_LEVEL;
     index = 0;
     while ((i32)length > 0)
     {
@@ -678,11 +681,11 @@ void __fastcall UpdatePhotoResultScreen(ResultScreen *resultScreen)
 i32 ResultScreen::UpdateCursor(i32 firstVm)
 {
     // The menu scripts brighten on label 2 and dim on the next label, 3.
-    if (this->stateTimer < RESULT_MENU_INPUT_DELAY_FRAMES)
+    if (this->stateTimer < static_cast<i32>(RESULT_MENU_INPUT_DELAY_FRAMES))
     {
         return 1;
     }
-    if (this->stateTimer == RESULT_MENU_INPUT_DELAY_FRAMES)
+    if (this->stateTimer == static_cast<i32>(RESULT_MENU_INPUT_DELAY_FRAMES))
     {
         for (i32 i = 0; i < this->replayCursor.GetCount(); i++)
         {
@@ -773,7 +776,7 @@ ChainCallbackResult ResultScreen::Update()
         break;
 
     case RESULT_SCREEN_GAME_RESULT_EXIT:
-        if (this->stateTimer >= RESULT_MENU_EXIT_FRAMES)
+        if (this->stateTimer >= static_cast<i32>(RESULT_MENU_EXIT_FRAMES))
         {
             g_AnmGameSpeed = this->savedGameSpeed;
             this->state = RESULT_SCREEN_INACTIVE;
@@ -832,7 +835,7 @@ ChainCallbackResult ResultScreen::Update()
         break;
 
     case RESULT_SCREEN_GAME_RESULT_NON_RECORD_EXIT:
-        if (this->stateTimer >= RESULT_MENU_EXIT_FRAMES)
+        if (this->stateTimer >= static_cast<i32>(RESULT_MENU_EXIT_FRAMES))
         {
             g_AnmGameSpeed = this->savedGameSpeed;
             this->state = RESULT_SCREEN_INACTIVE;
@@ -882,7 +885,7 @@ ChainCallbackResult ResultScreen::Update()
         break;
 
     case RESULT_SCREEN_REPLAY_RESULT_EXIT:
-        if (this->stateTimer >= RESULT_MENU_EXIT_FRAMES)
+        if (this->stateTimer >= static_cast<i32>(RESULT_MENU_EXIT_FRAMES))
         {
             g_AnmGameSpeed = 1.0f;
             this->state = RESULT_SCREEN_INACTIVE;
@@ -934,7 +937,7 @@ ChainCallbackResult ResultScreen::Update()
         break;
 
     case RESULT_SCREEN_PHOTO_RESULT_EXIT:
-        if (this->stateTimer >= RESULT_MENU_EXIT_FRAMES)
+        if (this->stateTimer >= static_cast<i32>(RESULT_MENU_EXIT_FRAMES))
         {
             g_AnmGameSpeed = 1.0f;
             this->state = RESULT_SCREEN_INACTIVE;
@@ -989,7 +992,7 @@ ChainCallbackResult ResultScreen::Update()
 
     case RESULT_SCREEN_NON_RECORD_EXIT:
     case RESULT_SCREEN_STATE_10:
-        if (this->stateTimer >= RESULT_MENU_EXIT_FRAMES)
+        if (this->stateTimer >= static_cast<i32>(RESULT_MENU_EXIT_FRAMES))
         {
             g_AnmGameSpeed = 1.0f;
             this->state = RESULT_SCREEN_INACTIVE;

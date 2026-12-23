@@ -1,3 +1,4 @@
+#include "ZunColor.hpp"
 #include "TextRenderer.hpp"
 
 #include "Global.hpp"
@@ -6,6 +7,9 @@
 
 namespace th095
 {
+
+// Marks an empty buffer and ends the format table.
+#define TEXT_FORMAT_NONE ((D3DFORMAT)-1)
 
 DIFFABLE_STATIC(HFONT, g_TextFontWidth19);
 DIFFABLE_STATIC(HFONT, g_TextFontWidth20OrMore);
@@ -27,12 +31,12 @@ DIFFABLE_STATIC_ARRAY_ASSIGN(TextRenderFormatInfo, 7,
      0x0000001f},
     {D3DFMT_A4R4G4B4, 16, 0x0000f000, 0x00000f00, 0x000000f0,
      0x0000000f},
-    {(D3DFORMAT)-1, 0, 0, 0, 0, 0},
+    {TEXT_FORMAT_NONE, 0, 0, 0, 0, 0},
 };
 
 TextRenderBuffer::TextRenderBuffer()
 {
-    this->format = (D3DFORMAT)-1;
+    this->format = TEXT_FORMAT_NONE;
     this->width = 0;
     this->height = 0;
     this->hdc = 0;
@@ -53,7 +57,7 @@ bool TextRenderBuffer::ReleaseBuffer()
         SelectObject(this->hdc, this->previousSelectedBitmap);
         DeleteDC(this->hdc);
         DeleteObject(this->ownedBitmap);
-        this->format = (D3DFORMAT)-1;
+        this->format = TEXT_FORMAT_NONE;
         this->width = 0;
         this->height = 0;
         this->hdc = 0;
@@ -153,46 +157,63 @@ TextRenderFormatInfo *TextRenderBuffer::GetFormatInfo(D3DFORMAT format)
     i32 formatIndex;
 
     for (formatIndex = 0;
-         g_TextRenderFormatInfoArray[formatIndex].format != -1 &&
+         g_TextRenderFormatInfoArray[formatIndex].format != TEXT_FORMAT_NONE &&
          g_TextRenderFormatInfoArray[formatIndex].format != format;
          formatIndex++)
     {
     }
-    if (format == -1)
+    if (format == TEXT_FORMAT_NONE)
     {
         return NULL;
     }
     return &g_TextRenderFormatInfoArray[formatIndex];
 }
 
+// Text is drawn at twice the sprite size into one shared buffer, with a black
+// shadow offset behind the glyphs.
+enum
+{
+    TEXT_BUFFER_WIDTH = 1024,
+    TEXT_BUFFER_HEIGHT = 64,
+    TEXT_SUPERSAMPLING = 2,
+    TEXT_SHADOW_OFFSET = 3,
+    // Rows touched by a line: the shadow extends it on both sides.
+    TEXT_SHADOW_ROWS = TEXT_SHADOW_OFFSET * 2,
+    // Font heights chosen by glyph width.
+    TEXT_FONT_HEIGHT_WIDTH_17_OR_LESS = 30,
+    TEXT_FONT_HEIGHT_WIDTH_18 = 34,
+    TEXT_FONT_HEIGHT_WIDTH_19 = 36,
+    TEXT_FONT_HEIGHT_WIDTH_20_OR_MORE = 38,
+};
+
 void __fastcall TextRenderer::CreateTextBuffer()
 {
     u32 index;
 
-    g_TextRenderBuffer.AllocateBufferWithFallback(1024, 64,
+    g_TextRenderBuffer.AllocateBufferWithFallback(TEXT_BUFFER_WIDTH, TEXT_BUFFER_HEIGHT,
                                                    D3DFMT_A4R4G4B4);
-    for (index = 0; index < 256; index++)
+    for (index = 0; index < sizeof(g_TextRenderBuffer.startupRandomSamples); index++)
     {
         g_TextRenderBuffer.startupRandomSamples[index] =
             static_cast<u8>((g_Rng.GetRandomU16() >> 8) / 2);
     }
     g_TextFontWidth17OrLess = CreateFontA(
-        30, 0, 0, 0, FW_NORMAL, FALSE, FALSE, FALSE, SHIFTJIS_CHARSET,
+        TEXT_FONT_HEIGHT_WIDTH_17_OR_LESS, 0, 0, 0, FW_NORMAL, FALSE, FALSE, FALSE, SHIFTJIS_CHARSET,
         OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS, ANTIALIASED_QUALITY,
         FIXED_PITCH | FF_ROMAN,
         "\x82\x6c\x82\x72\x20\x83\x53\x83\x56\x83\x62\x83\x4e");
     g_TextFontWidth18 = CreateFontA(
-        34, 0, 0, 0, FW_NORMAL, FALSE, FALSE, FALSE, SHIFTJIS_CHARSET,
+        TEXT_FONT_HEIGHT_WIDTH_18, 0, 0, 0, FW_NORMAL, FALSE, FALSE, FALSE, SHIFTJIS_CHARSET,
         OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS, ANTIALIASED_QUALITY,
         FIXED_PITCH | FF_ROMAN,
         "\x82\x6c\x82\x72\x20\x83\x53\x83\x56\x83\x62\x83\x4e");
     g_TextFontWidth19 = CreateFontA(
-        36, 0, 0, 0, FW_NORMAL, FALSE, FALSE, FALSE, SHIFTJIS_CHARSET,
+        TEXT_FONT_HEIGHT_WIDTH_19, 0, 0, 0, FW_NORMAL, FALSE, FALSE, FALSE, SHIFTJIS_CHARSET,
         OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS, ANTIALIASED_QUALITY,
         FIXED_PITCH | FF_ROMAN,
         "\x82\x6c\x82\x72\x20\x83\x53\x83\x56\x83\x62\x83\x4e");
     g_TextFontWidth20OrMore = CreateFontA(
-        38, 0, 0, 0, FW_NORMAL, FALSE, FALSE, FALSE, SHIFTJIS_CHARSET,
+        TEXT_FONT_HEIGHT_WIDTH_20_OR_MORE, 0, 0, 0, FW_NORMAL, FALSE, FALSE, FALSE, SHIFTJIS_CHARSET,
         OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS, ANTIALIASED_QUALITY,
         FIXED_PITCH | FF_ROMAN,
         "\x82\x6c\x82\x72\x20\x83\x53\x83\x56\x83\x62\x83\x4e");
@@ -471,19 +492,20 @@ void __fastcall TextRenderer::RenderTextToTextureBold(
            g_TextRenderBuffer.imageSizeInBytes);
     dc = g_TextRenderBuffer.hdc;
     oldFont = SelectObject(dc, font);
-    g_TextRenderBuffer.InvertAlpha(glyphWidth * 2 + 6, FALSE);
+    g_TextRenderBuffer.InvertAlpha(glyphWidth * TEXT_SUPERSAMPLING + TEXT_SHADOW_ROWS, FALSE);
     SetBkMode(dc, TRANSPARENT);
 
     length = strlen(text);
     SetTextColor(dc, 0);
-    TextOutA(dc, x * 2 + 3, 3, text, length);
+    TextOutA(dc, x * TEXT_SUPERSAMPLING + TEXT_SHADOW_OFFSET,
+             TEXT_SHADOW_OFFSET, text, length);
     SetTextColor(dc, textColor);
-    TextOutA(dc, x * 2, 0, text, length);
+    TextOutA(dc, x * TEXT_SUPERSAMPLING, 0, text, length);
 
     SelectObject(dc, oldFont);
     g_TextRenderBuffer.InvertAlpha(
-        glyphWidth * 2 + 6, shadowColor == 0xffffffff);
-    g_TextRenderBuffer.ApplyAlphaBleed(glyphWidth * 2 + 6);
+        glyphWidth * TEXT_SUPERSAMPLING + TEXT_SHADOW_ROWS, shadowColor == COLOR_WHITE);
+    g_TextRenderBuffer.ApplyAlphaBleed(glyphWidth * TEXT_SUPERSAMPLING + TEXT_SHADOW_ROWS);
     SelectObject(dc, oldFont);
 
     {
@@ -500,11 +522,11 @@ void __fastcall TextRenderer::RenderTextToTextureBold(
         destRect.bottom = y + glyphHeight;
         textArea.left = 0;
         textArea.top = 0;
-        textArea.right = width * 2;
-        textArea.bottom = glyphWidth * 2;
-        if (textArea.right > 1024)
+        textArea.right = width * TEXT_SUPERSAMPLING;
+        textArea.bottom = glyphWidth * TEXT_SUPERSAMPLING;
+        if (textArea.right > TEXT_BUFFER_WIDTH)
         {
-            textArea.right = 1024;
+            textArea.right = TEXT_BUFFER_WIDTH;
         }
 
         texture->GetSurfaceLevel(0, &surface);

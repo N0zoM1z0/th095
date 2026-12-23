@@ -12,6 +12,15 @@ struct EnemyEclInterpolationSlot;
 typedef void (__fastcall *EnemyEclInterpolatorCallback)(
     PhotoEnemy *enemy, EnemyEclInterpolationSlot *slot, f32 progress);
 
+enum
+{
+    ENEMY_ECL_INTERPOLATION_SLOT_COUNT = 8,
+    // Seven linear entries and the Hermite curve.
+    ENEMY_ECL_INTERPOLATOR_COUNT = 8,
+    ENEMY_ECL_CALL_STACK_DEPTH = 16,
+    ENEMY_ECL_CHILD_SLOT_COUNT = 16,
+};
+
 struct EnemyEclInterpolationSlot
 {
     EnemyEclInterpolationSlot()
@@ -46,7 +55,7 @@ struct EnemyEclContext
     EclRawInstruction *perFrameInstruction;
     EclScriptState scriptState;
     ZunTimer secondaryTime;
-    EnemyEclInterpolationSlot interpolationSlots[8];
+    EnemyEclInterpolationSlot interpolationSlots[ENEMY_ECL_INTERPOLATION_SLOT_COUNT];
     i32 unknown224;
     i32 childContextSlot;
     i16 subId;
@@ -72,7 +81,7 @@ struct EnemyChildEclBlock
     u16 unconsumedWord04;
     i16 callStackDepth;
     EnemyEclContext eclContext;
-    EnemyEclContext callStack[16];
+    EnemyEclContext callStack[ENEMY_ECL_CALL_STACK_DEPTH];
 };
 typedef char EnemyChildEclBlockSize[
     (sizeof(EnemyChildEclBlock) == 0x2538) ? 1 : -1];

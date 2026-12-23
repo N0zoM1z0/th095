@@ -140,7 +140,7 @@ void __fastcall FrontEndController::LoadResources(void *)
 {
     if (LoadPhotoBulletAnm() < 0)
         goto loadDone;
-    if (LoadPhotoAnm() < 0)
+    if (LoadPhotoAnm() < ZUN_SUCCESS)
         goto loadDone;
     if (ResultScreen::LoadAnm() < 0)
         goto loadDone;

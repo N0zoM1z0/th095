@@ -20,6 +20,9 @@ struct PhotoEnemyTimelineInstruction;
 enum PhotoEnemyPoolDimensions
 {
     PHOTO_ENEMY_POOL_CAPACITY = 128,
+    PHOTO_ENEMY_TIMELINE_COUNT = 16,
+    PHOTO_ENEMY_TIMELINE_SLOT_COUNT = 4,
+    PHOTO_ENEMY_DRAW_GROUP_COUNT = 4,
 };
 
 struct PhotoEnemyTimeline
@@ -38,11 +41,11 @@ struct PhotoEnemyTimeline
 struct PhotoEnemyManager
 {
     PhotoEnemy spawnTemplate;              // +0x000000
-    PhotoEnemyTimeline timelines[16];      // +0x004cc0
-    PhotoEnemy *drawGroupHeads[4];         // +0x004dc0
+    PhotoEnemyTimeline timelines[PHOTO_ENEMY_TIMELINE_COUNT];      // +0x004cc0
+    PhotoEnemy *drawGroupHeads[PHOTO_ENEMY_DRAW_GROUP_COUNT];         // +0x004dc0
     u8 unknown4dd0[4];
-    i32 timelineEventSlots[4];                 // +0x004dd4
-    PhotoEnemy *timelineEnemySlots[4];     // +0x004de4
+    i32 timelineEventSlots[PHOTO_ENEMY_TIMELINE_SLOT_COUNT];                 // +0x004dd4
+    PhotoEnemy *timelineEnemySlots[PHOTO_ENEMY_TIMELINE_SLOT_COUNT];     // +0x004de4
     PhotoEclManager *eclManager;      // +0x004df4
     AnmLoaded *enemyAnm;                       // +0x004df8
     AnmLoaded *unknown4dfc;                  // +0x004dfc

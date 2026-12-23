@@ -66,5 +66,5 @@ i32 TH095_PHOTO_LASER_TYPE::CountNearbyTargets(
     {
         return 0;
     }
-    return 2;
+    return PHOTO_LASER_NEARBY_TARGET_COUNT;
 }

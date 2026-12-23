@@ -16,6 +16,9 @@
 namespace th095
 {
 
+// Left, right, top and bottom frame pieces.
+enum { PHOTO_FRONT_FRAME_COUNT = 4 };
+
 enum
 {
     // The scene timer counts frames; the HUD shows seconds with two decimals.
@@ -84,7 +87,7 @@ PhotoFrontManager::~PhotoFrontManager()
 
 i32 PhotoFrontManager::Initialize()
 {
-    AnmVmIdStorage vmIds[4];
+    AnmVmIdStorage vmIds[PHOTO_FRONT_FRAME_COUNT];
 
     this->frontAnm = g_AnmManager->PreloadAnm(ANM_RESOURCE_SLOT_PHOTO_FRONT, "front.anm");
     if (this->frontAnm == NULL)

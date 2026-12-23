@@ -1,3 +1,4 @@
+#include "Playfield.hpp"
 #include "AnmManager.hpp"
 #include "FileOpenSource.hpp"
 
@@ -5,6 +6,9 @@
 
 namespace th095
 {
+
+// Power-of-two height that covers the screen.
+enum { ANM_SURFACE_TEXTURE_HEIGHT = 1024 };
 
 // FUNCTION: TH095 0x004440F0.
 i32 AnmManager::LoadSurface(i32 surfaceIndex, const char *path)
@@ -38,7 +42,7 @@ i32 AnmManager::LoadSurface(i32 surfaceIndex, const char *path)
     }
 
     if (g_Supervisor.d3dDevice->CreateImageSurface(
-            640, 1024, g_Supervisor.presentParameters.BackBufferFormat,
+            GAME_SCREEN_WIDTH, ANM_SURFACE_TEXTURE_HEIGHT, g_Supervisor.presentParameters.BackBufferFormat,
             &surface) != D3D_OK)
     {
         return ZUN_ERROR;

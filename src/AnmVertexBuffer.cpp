@@ -15,14 +15,14 @@ void AnmManager::SetupVertexBuffer()
 {
     void *lockedVertexBuffer;
 
-    this->quadVertices[2].position.x = -128.0f;
-    this->quadVertices[0].position.x = -128.0f;
-    this->quadVertices[3].position.x = 128.0f;
-    this->quadVertices[1].position.x = 128.0f;
-    this->quadVertices[1].position.y = -128.0f;
-    this->quadVertices[0].position.y = -128.0f;
-    this->quadVertices[3].position.y = 128.0f;
-    this->quadVertices[2].position.y = 128.0f;
+    this->quadVertices[2].position.x = -ANM_UNIT_QUAD_SIZE / 2.0f;
+    this->quadVertices[0].position.x = -ANM_UNIT_QUAD_SIZE / 2.0f;
+    this->quadVertices[3].position.x = ANM_UNIT_QUAD_SIZE / 2.0f;
+    this->quadVertices[1].position.x = ANM_UNIT_QUAD_SIZE / 2.0f;
+    this->quadVertices[1].position.y = -ANM_UNIT_QUAD_SIZE / 2.0f;
+    this->quadVertices[0].position.y = -ANM_UNIT_QUAD_SIZE / 2.0f;
+    this->quadVertices[3].position.y = ANM_UNIT_QUAD_SIZE / 2.0f;
+    this->quadVertices[2].position.y = ANM_UNIT_QUAD_SIZE / 2.0f;
     this->quadVertices[3].position.z = 0.0f;
     this->quadVertices[2].position.z = 0.0f;
     this->quadVertices[1].position.z = 0.0f;

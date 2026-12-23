@@ -13,14 +13,11 @@ namespace th095
 enum
 {
     DIRECTINPUT_ACQUIRE_ATTEMPTS = 400,
-    // A held button repeats after this delay, then at this interval.
-    INPUT_REPEAT_DELAY_FRAMES = 26,
-    INPUT_REPEAT_INTERVAL_FRAMES = 8,
 };
 
-DIFFABLE_STATIC_ARRAY(u8, 128, g_ControllerButtons);
-DIFFABLE_STATIC_ARRAY(JOYCAPSA, 2, g_JoystickCaps);
-DIFFABLE_STATIC_ARRAY(ControllerInputSlot, 3, g_ControllerInputSlots);
+DIFFABLE_STATIC_ARRAY(u8, CONTROLLER_BUTTON_STATE_COUNT, g_ControllerButtons);
+DIFFABLE_STATIC_ARRAY(JOYCAPSA, CONTROLLER_JOYSTICK_COUNT, g_JoystickCaps);
+DIFFABLE_STATIC_ARRAY(ControllerInputSlot, CONTROLLER_INPUT_SLOT_COUNT, g_ControllerInputSlots);
 
 ControllerInputSlot::ControllerInputSlot()
 {
@@ -28,10 +25,10 @@ ControllerInputSlot::ControllerInputSlot()
     this->joystickMapping.photoButton = 0;
     this->joystickMapping.focusButton = 9;
     this->joystickMapping.menuButton = 2;
-    this->joystickMapping.upButton = -1;
-    this->joystickMapping.downButton = -1;
-    this->joystickMapping.leftButton = -1;
-    this->joystickMapping.rightButton = -1;
+    this->joystickMapping.upButton = CONTROLLER_BUTTON_UNASSIGNED;
+    this->joystickMapping.downButton = CONTROLLER_BUTTON_UNASSIGNED;
+    this->joystickMapping.leftButton = CONTROLLER_BUTTON_UNASSIGNED;
+    this->joystickMapping.rightButton = CONTROLLER_BUTTON_UNASSIGNED;
     this->joystickMapping.skipButton = 1;
 
     // The saved defaults keep their original order. The actual keyboard
@@ -92,10 +89,10 @@ namespace
 
 static __forceinline int KeyAction(const u8 &key, u16 action)
 {
-    return (key & 0x80) ? action : 0;
+    return (key & DIRECTINPUT_KEY_DOWN) ? action : 0;
 }
 
-#define KEYBOARD_KEY_PRESSED(button, key) (((keys[(key)] & 0x80) != 0) ? (button) : 0)
+#define KEYBOARD_KEY_PRESSED(button, key) (((keys[(key)] & DIRECTINPUT_KEY_DOWN) != 0) ? (button) : 0)
 
 struct Win32KeyboardLayout
 {
@@ -363,7 +360,7 @@ u8 *__fastcall GetControllerState(i32 deviceIndex)
     u32 pressed;
     JOYINFOEX joyInfo;
 
-    memset(g_ControllerButtons, 0, 128);
+    memset(g_ControllerButtons, 0, CONTROLLER_BUTTON_STATE_COUNT);
     if (g_Supervisor.flags.controllerAvailable == 0)
     {
         memset(&joyInfo, 0, sizeof(joyInfo));
@@ -375,12 +372,12 @@ u8 *__fastcall GetControllerState(i32 deviceIndex)
         }
 
         pressed = joyInfo.dwButtons;
-        for (index = 0; index < 32;
+        for (index = 0; index < WINMM_JOYSTICK_BUTTON_COUNT;
              index++, pressed >>= 1)
         {
             if ((pressed & 1) != 0)
             {
-                g_ControllerButtons[index] = 0x80;
+                g_ControllerButtons[index] = DIRECTINPUT_KEY_DOWN;
             }
         }
         return g_ControllerButtons;
@@ -413,7 +410,7 @@ u8 *__fastcall GetControllerState(i32 deviceIndex)
     {
         return g_ControllerButtons;
     }
-    memcpy(g_ControllerButtons, joyState.rgbButtons, 128);
+    memcpy(g_ControllerButtons, joyState.rgbButtons, CONTROLLER_BUTTON_STATE_COUNT);
     return g_ControllerButtons;
 }
 
@@ -421,7 +418,7 @@ u16 __fastcall GetInput(i32 inputIndex)
 {
     // Declaration order matters inside one VC7.1 name bucket.
     u16 polledButtons;
-    u8 keyboardState[256];
+    u8 keyboardState[KEYBOARD_STATE_SIZE];
     HRESULT readResult;
     ControllerInputSlot *stateSlot;
     i32 bitIndex;
@@ -489,7 +486,7 @@ u16 __fastcall GetInput(i32 inputIndex)
     inputRepeatMask = 1;
     currentBits = polledButtons;
     stateSlot->repeat = 0;
-    for (bitIndex = 0; bitIndex < 16;
+    for (bitIndex = 0; bitIndex < INPUT_BUTTON_BIT_COUNT;
          bitIndex++, currentBits >>= 1, inputRepeatMask <<= 1)
     {
         if ((currentBits & 1) != 0)
@@ -515,12 +512,12 @@ u16 __fastcall GetInput(i32 inputIndex)
 
 void __fastcall ResetKeyboard()
 {
-    u8 keyboardState[256];
+    u8 keyboardState[KEYBOARD_STATE_SIZE];
 
     GetKeyboardState(keyboardState);
-    for (i32 index = 0; index < 256; index++)
+    for (i32 index = 0; index < KEYBOARD_STATE_SIZE; index++)
     {
-        keyboardState[index] &= 0x7f;
+        keyboardState[index] &= (u8)~DIRECTINPUT_KEY_DOWN;
     }
     SetKeyboardState(keyboardState);
 }

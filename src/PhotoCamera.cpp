@@ -65,6 +65,19 @@
 #define PHOTO_BOSS_FULL_RATE 0.8f
 #define PHOTO_BOSS_FULL_MULTIPLIER 1.5f
 #define PHOTO_BOSS_BASE_MULTIPLIER 1.2f
+#define PHOTO_NO_TARGET_DISTANCE 999.0f
+
+// The charge meter around the viewfinder center grows with the charge.
+#define PHOTO_CHARGE_METER_SCALE 2.0f
+#define PHOTO_FOCUS_RAMP_GAIN 3.0f
+// How far the tracking radius leads or trails Aya.
+#define PHOTO_TRACKING_RADIUS_LEAD 2.0f
+// Aya's aiming sprites cover eight directions.
+#define PHOTO_AIM_SECTOR_ANGLE (ZUN_PI / 4.0f)
+// The stage darkens while time is slowed, fading back as the charge drains.
+#define PHOTO_SLOWMO_MIX_COLOR 0x60404040
+#define PHOTO_SLOWMO_TINT_BASE 0x40
+#define PHOTO_SLOWMO_TINT_RANGE 64.0f
 
 enum
 {
@@ -79,6 +92,8 @@ enum
     PHOTO_VERDICT_FRAME = 20,
     PHOTO_CAPTURED_FRAMES = 60,
     PHOTO_RECOVERY_FRAMES = 20,
+    // Bullet rewards and photo scores are truncated to this step.
+    PHOTO_SCORE_STEP = 10,
 };
 #include "ZunMath.hpp"
 
@@ -344,7 +359,7 @@ void PhotoCameraState::UpdateViewfinder()
     vm = g_AnmManager->GetVm(this->vmIds[PHOTO_CAMERA_VM_CENTER]);
     if (vm != NULL)
     {
-        vm->scale.y = this->charge * 2.0f;
+        vm->scale.y = this->charge * PHOTO_CHARGE_METER_SCALE;
         vm->scale.x = vm->scale.y;
     }
     g_AnmManager->SetPosition(
@@ -441,7 +456,7 @@ void PhotoCameraState::CancelCapture()
     memset(&scoreData, 0, sizeof(scoreData));
     g_PhotoStage->SavePhoto(
         PHOTO_STAGE_UNNUMBERED_CAPTURE_SLOT, &this->viewfinderPosition, 0, 0, 0, &scoreData);
-    this->charge = 0.5f;
+    this->charge = PHOTO_CAMERA_INITIAL_CHARGE;
     g_AnmGameSpeed = 1.0f;
     this->modeTimer = 0;
     this->scoringTargetPhotographed = 0;
@@ -485,19 +500,19 @@ i32 PhotoCameraState::CalculatePhotoScore(
     {
         scoreData->capturedBulletCount++;
         if (bulletTargets->vm.loadedSprite == NULL ||
-            bulletTargets->vm.loadedSprite->widthPx <= 8.0f)
+            bulletTargets->vm.loadedSprite->widthPx <= PHOTO_BULLET_WIDTH_TINY)
         {
             reward = PHOTO_BULLET_SCORE_UP_TO_8PX;
         }
-        else if (bulletTargets->vm.loadedSprite->widthPx <= 16.0f)
+        else if (bulletTargets->vm.loadedSprite->widthPx <= PHOTO_BULLET_WIDTH_SMALL)
         {
             reward = PHOTO_BULLET_SCORE_UP_TO_16PX;
         }
-        else if (bulletTargets->vm.loadedSprite->widthPx <= 32.0f)
+        else if (bulletTargets->vm.loadedSprite->widthPx <= PHOTO_BULLET_WIDTH_MEDIUM)
         {
             reward = PHOTO_BULLET_SCORE_UP_TO_32PX;
         }
-        else if (bulletTargets->vm.loadedSprite->widthPx <= 64.0f)
+        else if (bulletTargets->vm.loadedSprite->widthPx <= PHOTO_BULLET_WIDTH_LARGE)
         {
             reward = PHOTO_BULLET_SCORE_UP_TO_64PX;
         }
@@ -512,7 +527,7 @@ i32 PhotoCameraState::CalculatePhotoScore(
                 (f32)reward * (bulletTargets->speed - PHOTO_FAST_BULLET_SPEED) *
                 PHOTO_SPEED_BONUS_GAIN / PHOTO_SPEED_BONUS_RANGE);
         }
-        reward -= reward % 10;
+        reward -= reward % PHOTO_SCORE_STEP;
         score += reward;
         bulletTargets = bulletTargets->nextCaptured;
     }
@@ -720,7 +735,7 @@ score_flag_done:
     }
     score =
         (i32)((f32)score * g_PhotoStage->scoreMultiplier);
-    scoreData->finalScore = score - score % 10;
+    scoreData->finalScore = score - score % PHOTO_SCORE_STEP;
     return 0;
 }
 
@@ -733,7 +748,7 @@ i32 PhotoCameraState::CountPhotoTargets(f32 *closestDistance, f32 *bossRate)
     f32 highestRate;
 
     count = 0;
-    nearestDistance = 999.0f * 999.0f; // No target in the viewfinder yet.
+    nearestDistance = PHOTO_NO_TARGET_DISTANCE * PHOTO_NO_TARGET_DISTANCE; // No target in the viewfinder yet.
     highestRate = 0.0f;
     for (enemyIndex = 0; enemyIndex < PHOTO_TARGET_SLOT_COUNT;
          enemyIndex++)
@@ -885,7 +900,7 @@ focusedCharge:
         {
             this->charge +=
                 this->focusChargeFrames < PHOTO_FOCUS_RAMP_FRAMES
-                    ? (((f32)this->focusChargeFrames * 3.0f / PHOTO_CHARGE_RAMP_DIVISOR) /
+                    ? (((f32)this->focusChargeFrames * PHOTO_FOCUS_RAMP_GAIN / PHOTO_CHARGE_RAMP_DIVISOR) /
                            (f32)PHOTO_FOCUS_RAMP_FRAMES +
                        PHOTO_FOCUS_BASE_RATE) * g_AnmGameSpeed
                     : PHOTO_FOCUS_CRUISE_RATE * g_AnmGameSpeed;
@@ -1032,11 +1047,11 @@ void __fastcall UpdatePhotoCamera(PhotoCameraState *camera)
                     }
                     else if (playerDistance < bossDistance)
                     {
-                        camera->trackingRadius = playerDistance + 2.0f;
+                        camera->trackingRadius = playerDistance + PHOTO_TRACKING_RADIUS_LEAD;
                     }
                     else if (playerDistance > bossDistance)
                     {
-                        camera->trackingRadius = playerDistance - 2.0f;
+                        camera->trackingRadius = playerDistance - PHOTO_TRACKING_RADIUS_LEAD;
                     }
                     if (camera->trackingRadius >= PHOTO_CAMERA_TARGET_RADIUS_LIMIT)
                     {
@@ -1178,6 +1193,7 @@ updateCharge:
                 if (camera->CountPhotoTargets(NULL, NULL) != 0)
                 {
                     AnmVm *frameVm = camera->vmIds[PHOTO_CAMERA_VM_TRACKING_FRAME].GetVm();
+                    // Red while a target is in the frame.
                     SetPhotoVmColor(frameVm, 0xff, 0x20, 0x20);
                 }
                 else
@@ -1262,10 +1278,10 @@ cameraActive:
         {
             f32 targetAngle =
                 g_PhotoPlayer->AngleToPoint(&camera->viewfinderPosition);
-            targetAngle += ZUN_PI / 8.0f;
+            targetAngle += PHOTO_AIM_SECTOR_ANGLE / 2.0f;
             if (targetAngle < 0.0f)
                 targetAngle += ZUN_2PI;
-            i32 angleSector = (i32)(targetAngle / (ZUN_PI / 4.0f));
+            i32 angleSector = (i32)(targetAngle / PHOTO_AIM_SECTOR_ANGLE);
             g_PhotoPlayer->effectAnm->SetAndExecuteScriptIdx(
                 &g_PhotoPlayer->effectVm,
                 PHOTO_PLAYER_SCRIPT_AIM_CAMERA);
@@ -1315,17 +1331,21 @@ cameraActive:
             if (camera->charge >= PHOTO_SLOWMO_CHARGE)
             {
                 g_AnmGameSpeed = PHOTO_SLOWMO_MIN_SPEED;
-                PhotoCameraSetPhotoBlendColor(0x60404040);
+                PhotoCameraSetPhotoBlendColor(PHOTO_SLOWMO_MIX_COLOR);
             }
             else
             {
                 f32 slowRate = (PHOTO_SLOWMO_CHARGE - camera->charge) / PHOTO_SLOWMO_CHARGE;
                 g_AnmGameSpeed = slowRate * (1.0f - PHOTO_SLOWMO_MIN_SPEED) + PHOTO_SLOWMO_MIN_SPEED;
                 ZunColor captureColor;
+                // Overwritten by the next line, as in the target.
                 captureColor.r = (u8)(32.0f * slowRate) + 0x60;
-                captureColor.r = (u8)(64.0f * slowRate) + 0x40;
-                captureColor.g = (u8)(64.0f * slowRate) + 0x40;
-                captureColor.b = (u8)(64.0f * slowRate) + 0x40;
+                captureColor.r =
+                    (u8)(PHOTO_SLOWMO_TINT_RANGE * slowRate) + PHOTO_SLOWMO_TINT_BASE;
+                captureColor.g =
+                    (u8)(PHOTO_SLOWMO_TINT_RANGE * slowRate) + PHOTO_SLOWMO_TINT_BASE;
+                captureColor.b =
+                    (u8)(PHOTO_SLOWMO_TINT_RANGE * slowRate) + PHOTO_SLOWMO_TINT_BASE;
                 PhotoCameraSetPhotoBlendColor(captureColor.color);
             }
         }

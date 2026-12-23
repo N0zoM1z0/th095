@@ -182,7 +182,7 @@ restartFromFirstJob:
                 goto executeAgain;
 
             case CHAIN_CALLBACK_RESULT_EXIT_GAME_SUCCESS:
-                updatedCount = 0;
+                updatedCount = CHAIN_RUN_EXIT_REQUESTED;
                 goto loopExit;
 
             case CHAIN_CALLBACK_RESULT_BREAK:
@@ -190,7 +190,7 @@ restartFromFirstJob:
                 goto loopExit;
 
             case CHAIN_CALLBACK_RESULT_EXIT_GAME_ERROR:
-                updatedCount = -1;
+                updatedCount = CHAIN_RUN_ERROR_EXIT;
                 goto loopExit;
 
             case CHAIN_CALLBACK_RESULT_RESTART_FROM_FIRST_JOB:
@@ -246,7 +246,7 @@ i32 Chain::RunDrawChain()
                 goto executeAgain;
 
             case CHAIN_CALLBACK_RESULT_EXIT_GAME_SUCCESS:
-                updatedCount = 0;
+                updatedCount = CHAIN_RUN_EXIT_REQUESTED;
                 goto loopExit;
 
             case CHAIN_CALLBACK_RESULT_BREAK:
@@ -254,7 +254,7 @@ i32 Chain::RunDrawChain()
                 goto loopExit;
 
             case CHAIN_CALLBACK_RESULT_EXIT_GAME_ERROR:
-                updatedCount = -1;
+                updatedCount = CHAIN_RUN_ERROR_EXIT;
                 goto loopExit;
 
             default:

@@ -5,6 +5,7 @@
 #include "Rng.hpp"
 #include "PhotoGameTask.hpp"
 #include "ScreenEffect.hpp"
+#include "Playfield.hpp"
 #include "ZunColor.hpp"
 #include "ZunTimer.hpp"
 
@@ -25,6 +26,10 @@ enum ScreenShakeOffsetChoice
 };
 
 static const u32 SCREEN_SHAKE_OFFSET_CHOICE_COUNT = 3;
+
+// The held fade darkens to half opacity and releases quickly.
+#define SCREEN_EFFECT_HOLD_ALPHA 128
+#define SCREEN_EFFECT_RELEASE_FRAMES 8
 
 static __forceinline int ScreenEffectEitherFlag(int first, int second)
 {
@@ -49,8 +54,8 @@ void ScreenEffect::SetViewport(unsigned int clearColor)
         g_AnmManager->FlushVertexBuffer();
     g_Supervisor.viewport.X = 0;
     g_Supervisor.viewport.Y = 0;
-    g_Supervisor.viewport.Width = 640;
-    g_Supervisor.viewport.Height = 480;
+    g_Supervisor.viewport.Width = GAME_SCREEN_WIDTH;
+    g_Supervisor.viewport.Height = GAME_SCREEN_HEIGHT;
     g_Supervisor.viewport.MinZ = 0.0f;
     g_Supervisor.viewport.MaxZ = 1.0f;
     g_Supervisor.d3dDevice->SetViewport(&g_Supervisor.viewport);
@@ -84,13 +89,16 @@ ChainCallbackResult __fastcall ScreenEffect::CalcFadeHold(void *argument)
     {
         if (SCREEN_EFFECT_ARGUMENT->duration != 0 && SCREEN_EFFECT_ARGUMENT->timer <= SCREEN_EFFECT_ARGUMENT->duration)
             SCREEN_EFFECT_ARGUMENT->overlayAlpha =
-                (int)(((float)SCREEN_EFFECT_ARGUMENT->timer * 128.0f) / SCREEN_EFFECT_ARGUMENT->duration);
+                (int)(((float)SCREEN_EFFECT_ARGUMENT->timer * (f32)SCREEN_EFFECT_HOLD_ALPHA) /
+                      SCREEN_EFFECT_ARGUMENT->duration);
     }
     else
     {
-        if (SCREEN_EFFECT_ARGUMENT->timer <= 8)
+        if (SCREEN_EFFECT_ARGUMENT->timer <= SCREEN_EFFECT_RELEASE_FRAMES)
             SCREEN_EFFECT_ARGUMENT->overlayAlpha =
-                128 - (int)(((float)SCREEN_EFFECT_ARGUMENT->timer * 128.0f) / 8.0f);
+                SCREEN_EFFECT_HOLD_ALPHA -
+                (int)(((float)SCREEN_EFFECT_ARGUMENT->timer * (f32)SCREEN_EFFECT_HOLD_ALPHA) /
+                      (f32)SCREEN_EFFECT_RELEASE_FRAMES);
         else
             return CHAIN_CALLBACK_RESULT_CONTINUE_AND_REMOVE_JOB;
     }
@@ -101,12 +109,12 @@ ChainCallbackResult __fastcall ScreenEffect::CalcFadeHold(void *argument)
 // FUNCTION: TH095 0x00437050; TH08 0x0045BB50 is the source-shape oracle.
 ChainCallbackResult __fastcall ScreenEffect::DrawFullFade(void *argument)
 {
-    ScreenEffectRect rect = {0.0f, 0.0f, 640.0f, 480.0f};
+    ScreenEffectRect rect = {0.0f, 0.0f, (f32)GAME_SCREEN_WIDTH, (f32)GAME_SCREEN_HEIGHT};
     g_AnmManager->FlushVertexBuffer();
     g_Supervisor.viewport.X = 0;
     g_Supervisor.viewport.Y = 0;
-    g_Supervisor.viewport.Width = 640;
-    g_Supervisor.viewport.Height = 480;
+    g_Supervisor.viewport.Width = GAME_SCREEN_WIDTH;
+    g_Supervisor.viewport.Height = GAME_SCREEN_HEIGHT;
     g_Supervisor.d3dDevice->SetViewport(&g_Supervisor.viewport);
     // Fade draws OR in the alpha; they do not clear the caller's top byte.
     ScreenEffect::DrawSquare(
@@ -117,7 +125,7 @@ ChainCallbackResult __fastcall ScreenEffect::DrawFullFade(void *argument)
 // FUNCTION: TH095 0x004370F0; TH08 0x0045BBF0 is the source-shape oracle.
 ChainCallbackResult __fastcall ScreenEffect::DrawPartialFade(void *argument)
 {
-    ScreenEffectRect rect = {0.0f, 0.0f, 640.0f, 480.0f};
+    ScreenEffectRect rect = {0.0f, 0.0f, (f32)GAME_SCREEN_WIDTH, (f32)GAME_SCREEN_HEIGHT};
     ScreenEffect::DrawSquare(
         &rect, (static_cast<u32>(SCREEN_EFFECT_ARGUMENT->overlayAlpha) << 24) | SCREEN_EFFECT_ARGUMENT->rawParameter0);
     return CHAIN_CALLBACK_RESULT_CONTINUE;
@@ -126,6 +134,7 @@ ChainCallbackResult __fastcall ScreenEffect::DrawPartialFade(void *argument)
 // FUNCTION: TH095 0x00437140; TH08 0x0045BC40 is the source-shape oracle.
 ChainCallbackResult __fastcall ScreenEffect::DrawArcadeFade(void *argument)
 {
+    // Still TH08's playfield rectangle.
     ScreenEffectRect rect = {32.0f, 16.0f, 416.0f, 464.0f};
     ScreenEffect::DrawSquare(
         &rect, (static_cast<u32>(SCREEN_EFFECT_ARGUMENT->overlayAlpha) << 24) | SCREEN_EFFECT_ARGUMENT->rawParameter0);
@@ -136,7 +145,8 @@ ChainCallbackResult __fastcall ScreenEffect::DrawArcadeFade(void *argument)
 ChainCallbackResult __fastcall ScreenEffect::DrawArcadePulse(void *argument)
 {
     // TH095 deliberately shifts this rectangle right relative to TH08.
-    ScreenEffectRect rect = {128.0f, 16.0f, 512.0f, 464.0f};
+    ScreenEffectRect rect = {(f32)PLAYFIELD_SCREEN_LEFT, (f32)PLAYFIELD_SCREEN_TOP,
+                             (f32)PLAYFIELD_SCREEN_RIGHT, (f32)PLAYFIELD_SCREEN_BOTTOM};
     // Unlike the fade draws, the pulse replaces the color's stored alpha.
     ScreenEffect::DrawSquare(
         &rect, COLOR_SET_ALPHA(SCREEN_EFFECT_ARGUMENT->arcadePulseColor,

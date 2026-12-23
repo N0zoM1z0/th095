@@ -94,6 +94,18 @@ void PhotoItemManager::Destroy()
     }
 }
 
+// Camera charge gained per item.  After the scoring target was photographed
+// it grows with the photo count.
+#define PHOTO_ITEM_CHARGE_PER_PHOTO 0.0002f
+#define PHOTO_ITEM_CHARGE_BASE 0.0016f
+#define PHOTO_ITEM_CHARGE_UNSCORED 0.004f
+#define PHOTO_ITEM_HOMING_ACCELERATION 0.1f
+#define PHOTO_ITEM_MAXIMUM_HOMING_SPEED 8.0f
+// Initial scatter of a spawned item.
+#define PHOTO_ITEM_LAUNCH_SPREAD_X 1.0f
+#define PHOTO_ITEM_LAUNCH_SPEED_RANGE_Y 2.0f
+#define PHOTO_ITEM_LAUNCH_SPEED_Y 2.0f
+
 static __forceinline Float3 ScaleItemVector(f32 scalar, const Float3 &value)
 {
     return Float3(scalar * value.x, scalar * value.y, scalar * value.z);
@@ -111,14 +123,15 @@ static __forceinline void NormalizeAndScaleItemVelocity(
 static __forceinline void AddIndexedItemCameraCharge(
     PhotoPlayer *game, i32 photoIndex)
 {
-    game->camera.charge += static_cast<f32>(photoIndex) * 0.0002f + 0.0016f;
+    game->camera.charge += static_cast<f32>(photoIndex) * PHOTO_ITEM_CHARGE_PER_PHOTO +
+                           PHOTO_ITEM_CHARGE_BASE;
     if (game->camera.charge > 1.0f)
         game->camera.charge = 1.0f;
 }
 
 static __forceinline void AddFixedItemCameraCharge(PhotoPlayer *game)
 {
-    game->camera.charge += 0.004f;
+    game->camera.charge += PHOTO_ITEM_CHARGE_UNSCORED;
     if (game->camera.charge > 1.0f)
         game->camera.charge = 1.0f;
 }
@@ -131,7 +144,7 @@ ChainCallbackResult PhotoItemManager::Update()
     PhotoChargeItem *charge;
     Float3 toPlayer;
     charge = &this->items[0];
-    for (index = 0; index < 150; index++, charge++)
+    for (index = 0; index < PHOTO_ITEM_CAPACITY; index++, charge++)
     {
         if (charge->active == 0)
         {
@@ -158,9 +171,9 @@ ChainCallbackResult PhotoItemManager::Update()
                 toPlayer, &charge->velocity,
                 charge->homingSpeed);
             charge->position += charge->velocity;
-            if (charge->homingSpeed < 8.0f)
+            if (charge->homingSpeed < PHOTO_ITEM_MAXIMUM_HOMING_SPEED)
             {
-                charge->homingSpeed += 0.1f;
+                charge->homingSpeed += PHOTO_ITEM_HOMING_ACCELERATION;
             }
         }
 
@@ -201,7 +214,7 @@ tick:
 ChainCallbackResult PhotoItemManager::Draw()
 {
     PhotoChargeItem *item = &this->items[0];
-    for (i32 index = 0; index < 150; index++, item++)
+    for (i32 index = 0; index < PHOTO_ITEM_CAPACITY; index++, item++)
     {
         if (item->active == 0)
         {
@@ -253,7 +266,7 @@ nextSlot:
     index++;
     current++;
 checkSlot:
-    if (index < 150)
+    if (index < PHOTO_ITEM_CAPACITY)
     {
         if (current->active != 0)
         {
@@ -262,8 +275,9 @@ checkSlot:
 
         current->active = 1;
         current->position = *position;
-        current->velocity.x = g_Rng.GetRandomF32Signed() * 1.0f;
-        current->velocity.y = g_Rng.GetRandomF32() * 2.0f + 2.0f;
+        current->velocity.x = g_Rng.GetRandomF32Signed() * PHOTO_ITEM_LAUNCH_SPREAD_X;
+        current->velocity.y = g_Rng.GetRandomF32() * PHOTO_ITEM_LAUNCH_SPEED_RANGE_Y +
+                              PHOTO_ITEM_LAUNCH_SPEED_Y;
         current->velocity.z = 0.0f;
         current->timer = 0;
         current->homingSpeed = 0.0f;

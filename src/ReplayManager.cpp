@@ -56,6 +56,16 @@ enum
     REPLAY_FPS_DISPLAY_NORMAL_CUTOFF = 50
 };
 
+enum
+{
+    REPLAY_USER_DATA_BUFFER_SIZE = 0xffff,
+    // Each user data chunk is padded to a multiple of this.
+    REPLAY_USER_DATA_ALIGNMENT = 4,
+};
+
+#define REPLAY_FPS_DISPLAY_X 485.0f
+#define REPLAY_FPS_DISPLAY_Y 452.0f
+
 static const D3DCOLOR REPLAY_FPS_DISPLAY_LOW_COLOR = 0xff5050ff;
 static const D3DCOLOR REPLAY_FPS_DISPLAY_MID_COLOR = 0xffa0a0ff;
 
@@ -263,9 +273,9 @@ ZunResult ReplayManager::WriteReplay(char *path, char *replayName)
     FileSystem::WriteToOpenFile(compressed, written);
     free(compressed);
 
-    userSize = 0xffff;
+    userSize = REPLAY_USER_DATA_BUFFER_SIZE;
     userData = (u8 *)malloc(userSize);
-    memset(userData, 0, 0xffff);
+    memset(userData, 0, REPLAY_USER_DATA_BUFFER_SIZE);
     head = (ReplayUserDataHeader *)userData;
     head->magic = REPLAY_USER_DATA_MAGIC;
     head->kind = REPLAY_USER_DATA_SUMMARY;
@@ -304,17 +314,18 @@ ZunResult ReplayManager::WriteReplay(char *path, char *replayName)
         sprintf(infoEnd, "Slow Rate %2.2f\r\n",
                 inputData->slowRate);
     infoEnd++;
-    if ((infoEnd - (char *)userData) % 4 != 0)
+    if ((infoEnd - (char *)userData) % REPLAY_USER_DATA_ALIGNMENT != 0)
     {
         infoEnd +=
-            4 - (infoEnd - (char *)userData) % 4;
+            REPLAY_USER_DATA_ALIGNMENT -
+            (infoEnd - (char *)userData) % REPLAY_USER_DATA_ALIGNMENT;
     }
     head->chunkSize =
         infoEnd - (char *)userData;
     FileSystem::WriteToOpenFile(userData,
                       infoEnd - (char *)userData);
 
-    memset(userData, 0, 0xffff);
+    memset(userData, 0, REPLAY_USER_DATA_BUFFER_SIZE);
     head = (ReplayUserDataHeader *)userData;
     head->magic = REPLAY_USER_DATA_MAGIC;
     head->kind = REPLAY_USER_DATA_COMMENT;
@@ -324,10 +335,11 @@ ZunResult ReplayManager::WriteReplay(char *path, char *replayName)
         "\x83\x52\x83\x81\x83\x93\x83\x67\x82\xf0\x8f\x91\x82\xaf"
         "\x82\xdc\x82\xb7");
     infoEnd++;
-    if ((infoEnd - (char *)userData) % 4 != 0)
+    if ((infoEnd - (char *)userData) % REPLAY_USER_DATA_ALIGNMENT != 0)
     {
         infoEnd +=
-            4 - (infoEnd - (char *)userData) % 4;
+            REPLAY_USER_DATA_ALIGNMENT -
+            (infoEnd - (char *)userData) % REPLAY_USER_DATA_ALIGNMENT;
     }
     head->chunkSize =
         infoEnd - (char *)userData;
@@ -436,8 +448,8 @@ ChainCallbackResult ReplayManager::DrawFps()
                 : ((f32)this->replayFps < REPLAY_FPS_DISPLAY_NORMAL_CUTOFF
                        ? REPLAY_FPS_DISPLAY_MID_COLOR
                        : COLOR_WHITE));
-        position.x = 485.0f;
-        position.y = 452.0f;
+        position.x = REPLAY_FPS_DISPLAY_X;
+        position.y = REPLAY_FPS_DISPLAY_Y;
         position.z = 0.0f;
         g_AsciiManager.AddFormatText(&position, "%3d", this->replayFps);
         g_AsciiManager.SetColor(COLOR_WHITE);

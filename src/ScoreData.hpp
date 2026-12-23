@@ -23,6 +23,9 @@ enum
     RESULT_BEST_SHOT_WRITER_GAME_VERSION_102A = 0x102
 };
 
+// photoIndex of a best shot taken without using a numbered photo.
+enum { RESULT_BEST_SHOT_NO_PHOTO_INDEX = -1 };
+
 static const i32 RESULT_BEST_SHOT_A4R4G4B4_BYTES = 2;
 static const i32 RESULT_BEST_SHOT_BGR24_BYTES = 3;
 
@@ -40,7 +43,7 @@ struct ResultBestShotRecord
     u16 height;
     i32 score;
     f32 slowRate;
-    char comment[0x50];
+    char comment[PHOTO_COMMENT_SIZE];
     u8 valid;
     u8 componentsLoaded;
     u8 unknown06a[2];

@@ -85,6 +85,31 @@ enum MidiController
     MIDI_CONTROLLER_EFFECT_THREE_DEPTH = 93,
 };
 
+enum
+{
+    MIDI_FILE_SLOT_COUNT = 32,
+    MIDI_NO_ACTIVE_FILE = -1,
+    MIDI_LONG_MESSAGE_SLOT_COUNT = 32,
+    MIDI_CHANNEL_COUNT = 16,
+    MIDI_NOTE_COUNT = 128,
+    // Variable-length quantities store seven bits per byte.
+    MIDI_VARIABLE_LENGTH_CONTINUES = 0x80,
+    MIDI_VARIABLE_LENGTH_BITS = 0x7f,
+    MIDI_MAXIMUM_DATA_VALUE = 0x7f,
+    // Standard MIDI file chunks: a four-byte tag and a big-endian length.
+    MIDI_CHUNK_TAG_SIZE = 4,
+    MIDI_CHUNK_HEADER_SIZE = 8,
+    MIDI_HEADER_TRACK_COUNT_OFFSET = 2,
+    MIDI_HEADER_DIVISION_OFFSET = 4,
+    MIDI_DEFAULT_MICROSECONDS_PER_QUARTER = 1000000,
+    MIDI_MICROSECONDS_PER_MINUTE = 60000000,
+    MIDI_PLAYBACK_TIMER_MILLISECONDS = 1,
+    MIDI_DEFAULT_TIMER_MILLISECONDS = 16,
+};
+
+// Fade multipliers are compared in this many volume steps.
+#define MIDI_FADE_VOLUME_STEPS 128.0f
+
 enum MidiMetaEvent
 {
     MIDI_META_END_OF_TRACK = 0x2f,
@@ -129,7 +154,7 @@ C_ASSERT(sizeof(MidiDevice) == 0x8);
 
 struct MidiChannel
 {
-    u8 keyPressedFlags[16];
+    u8 keyPressedFlags[MIDI_NOTE_COUNT / 8];
     u8 instrument;
     u8 instrumentBank;
     u8 pan;
@@ -178,9 +203,9 @@ class MidiOutput : MidiTimer
 
   private:
     i32 activeFileIndex;
-    LPMIDIHDR pendingLongMessageHeaders[32];
+    LPMIDIHDR pendingLongMessageHeaders[MIDI_LONG_MESSAGE_SLOT_COUNT];
     i32 pendingLongMessageHeaderCursor;
-    LPBYTE fileData[32];
+    LPBYTE fileData[MIDI_FILE_SLOT_COUNT];
     i32 numTracks;
     u32 fileFormat;
     i32 ticksPerQuarterNote;
@@ -189,8 +214,8 @@ class MidiOutput : MidiTimer
     ULONGLONG elapsedTicksBeforeTempoChange;
     MidiTrack *tracks;
     MidiDevice outputDevice;
-    u8 unconsumedPerChannelBytes144[16];
-    MidiChannel channels[16];
+    u8 unconsumedPerChannelBytes144[MIDI_CHANNEL_COUNT];
+    MidiChannel channels[MIDI_CHANNEL_COUNT];
     i8 noteTranspose;
     f32 fadeOutVolumeMultiplier;
     u32 fadeOutLastSetVolume;

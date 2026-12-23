@@ -7,6 +7,9 @@
 namespace th095
 {
 
+// Bytes of photo card text kept with a capture and its best shot.
+enum { PHOTO_COMMENT_SIZE = 0x50 };
+
 struct PhotoScoreFlagBits
 {
     u32 enemyPhotographed : 1;

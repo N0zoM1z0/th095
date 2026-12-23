@@ -15,7 +15,7 @@ struct PhotoRotatingLaserParameters : PhotoRotatingLaserSpawnArgs
     PhotoRotatingLaserParameters()
     {
         memset(this, 0, sizeof(*this));
-        this->speed = 8.0f;
+        this->speed = PHOTO_LASER_DEFAULT_SPEED;
     }
 };
 

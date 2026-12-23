@@ -41,6 +41,11 @@ enum PhotoPlayerCameraTrackingMode
 typedef char PhotoPlayerCameraTrackingModeSizeIs4[
     (sizeof(PhotoPlayerCameraTrackingMode) == 4) ? 1 : -1];
 
+enum
+{
+    PHOTO_PLAYER_POSITION_HISTORY_COUNT = 16,
+};
+
 // Allocation at the PlayerInf lifecycle boundary.
 struct PhotoPlayer
 {
@@ -56,7 +61,7 @@ struct PhotoPlayer
     PhotoPlayerMovementDirection movementState;
     PhotoPlayerCameraTrackingMode cameraTrackingMode;
     Float3 previousPosition;
-    Float3 positionHistory[16];
+    Float3 positionHistory[PHOTO_PLAYER_POSITION_HISTORY_COUNT];
     Float3 hurtboxBoundsMin;
     Float3 hurtboxBoundsMax;
     Float3 grazeBoundsMin;

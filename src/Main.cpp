@@ -1,3 +1,5 @@
+#include "Playfield.hpp"
+#include "ZunColor.hpp"
 #include "Main.hpp"
 #include "AnmDrawLayer.hpp"
 #include "FileOpenSource.hpp"
@@ -57,7 +59,15 @@ extern PbgArchive g_PbgArchive;
 // Target 0x004C4648 and 0x004C4654 are the three loading VM handles and the
 // loading-transition effect pointer immediately before g_Supervisor.  Main's
 // Supervisor loading methods own every read/write of these zero-filled slots.
-DIFFABLE_STATIC_ARRAY(AnmVmId, 3, g_SupervisorLoadingVms);
+// The loading screen's three animations.
+enum SupervisorLoadingVm
+{
+    SUPERVISOR_LOADING_VM_PRAYER_TEXT = 0,
+    SUPERVISOR_LOADING_VM_NOW_LOADING_TEXT = 1,
+    SUPERVISOR_LOADING_VM_FLOWER = 2,
+    SUPERVISOR_LOADING_VM_COUNT = 3,
+};
+DIFFABLE_STATIC_ARRAY(AnmVmId, SUPERVISOR_LOADING_VM_COUNT, g_SupervisorLoadingVms);
 DIFFABLE_STATIC(ScreenEffect *, g_SupervisorScreenEffect);
 
 void InitializeScoreData();
@@ -68,6 +78,19 @@ i32 ReleasePhotoAnm();
 i32 ReleasePhotoFrontAnm();
 i32 ReleasePhotoPlayerAnm();
 }
+
+// Messages drained before a restart.
+#define GAME_RESTART_MESSAGE_PUMPS 60
+#define GAME_SNAPSHOT_FILE_LIMIT 1000
+#define GAME_REFRESH_RATE_HZ 60
+// The 3D camera of window creation looks at the middle of the screen.
+#define GAME_CAMERA_NEAR_PLANE 100.0f
+#define GAME_CAMERA_FAR_PLANE 10000.0f
+// Devices with textures no wider than this log a warning.
+#define GAME_SMALL_TEXTURE_WIDTH 256
+#define GAME_ALPHA_TEST_REFERENCE 4
+#define GAME_FOG_START 1000.0f
+#define GAME_FOG_END 5000.0f
 
 #pragma var_order(d3dDeviceStatus, message, runResult, retryIndex)
 int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPTSTR pCmdLine, int nCmdShow)
@@ -94,10 +117,10 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPTSTR pCmdLine
         "\x2d\x2d\x2d\x2d\x2d\x2d\x2d\x2d\x2d\x2d\x2d\x2d\x2d\x2d\x2d\x2d\x2d\x2d\x2d"
         "\x20\r\n");
 
-    if (GameWindow::CheckForRunningGameInstance(hInstance) == -1)
+    if (GameWindow::CheckForRunningGameInstance(hInstance) == ZUN_ERROR)
         goto stop;
 
-    if (g_Supervisor.LoadConfig("th095.cfg") != 0)
+    if (g_Supervisor.LoadConfig("th095.cfg") != ZUN_SUCCESS)
         goto stop;
 
     QueryPerformanceFrequency(&g_GameWindow.performanceFrequency);
@@ -141,7 +164,7 @@ restart:
     }
 
     runResult = RENDER_RESULT_KEEP_RUNNING;
-    g_GameWindow.framesSinceRedraw = -4;
+    g_GameWindow.framesSinceRedraw = GAME_WINDOW_STARTUP_FRAME_DELAY;
 
     while (!g_GameWindow.windowIsClosing)
     {
@@ -166,7 +189,8 @@ restart:
                 if (g_Supervisor.d3dDevice->Reset(&g_Supervisor.presentParameters) != D3D_OK)
                     break;
                 GameWindow::ResetRenderState();
-                g_Supervisor.screenTransitionCountdown = 3;
+                g_Supervisor.screenTransitionCountdown =
+                    SUPERVISOR_COUNTDOWN_AFTER_DEVICE_RESET;
                 g_Supervisor.flags.d3dDeviceNeedsReset = 1;
             }
         }
@@ -221,7 +245,7 @@ stop:
         if (g_Supervisor.config.windowed == 0)
             WINNLSEnableIME(NULL, TRUE);
 
-        for (retryIndex = 0; retryIndex < 60;)
+        for (retryIndex = 0; retryIndex < GAME_RESTART_MESSAGE_PUMPS;)
         {
             if (PeekMessageA(&message, NULL, 0, 0, PM_REMOVE))
             {
@@ -270,20 +294,21 @@ void GameWindow::Present()
         g_AnmManager->ReleaseSurfaces();
         g_Supervisor.d3dDevice->Reset(&g_Supervisor.presentParameters);
         ResetRenderState();
-        g_Supervisor.screenTransitionCountdown = 2;
+        g_Supervisor.screenTransitionCountdown =
+            SUPERVISOR_COUNTDOWN_AFTER_PRESENT_FAILURE;
     }
 
     g_AnmManager->TakeScreenshots();
     if (WasPressed(TH_BUTTON_HOME) != 0)
     {
         _mkdir("snapshot");
-        for (count = 0; count < 1000; count++)
+        for (count = 0; count < GAME_SNAPSHOT_FILE_LIMIT; count++)
         {
             sprintf(snapshotPath, "snapshot/th%.3d.bmp", count);
             if (!FileSystem::CheckIfFileAlreadyExists(snapshotPath))
                 break;
         }
-        if (count < 1000)
+        if (count < GAME_SNAPSHOT_FILE_LIMIT)
             g_Supervisor.TakeScreenshot(snapshotPath);
     }
 }
@@ -359,15 +384,15 @@ i32 GameWindow::CreateGameWindow(HINSTANCE instance)
 
     if (g_Supervisor.config.windowed == 0)
     {
-        width = 640;
-        height = 480;
+        width = GAME_SCREEN_WIDTH;
+        height = GAME_SCREEN_HEIGHT;
         g_GameWindow.window = CreateWindowExA(0, "BASE", g_WindowTitle, WS_OVERLAPPEDWINDOW, 0, 0,
                                               width, height, NULL, NULL, instance, NULL);
     }
     else
     {
-        width = GetSystemMetrics(SM_CXDLGFRAME) * 2 + 640;
-        height = GetSystemMetrics(SM_CYDLGFRAME) * 2 + GetSystemMetrics(SM_CYCAPTION) + 480;
+        width = GetSystemMetrics(SM_CXDLGFRAME) * 2 + GAME_SCREEN_WIDTH;
+        height = GetSystemMetrics(SM_CYDLGFRAME) * 2 + GetSystemMetrics(SM_CYCAPTION) + GAME_SCREEN_HEIGHT;
         g_GameWindow.window = CreateWindowExA(0, "BASE", g_WindowTitle,
                                               WS_VISIBLE | WS_MINIMIZEBOX | WS_SYSMENU, CW_USEDEFAULT,
                                               CW_USEDEFAULT, width, height, NULL, NULL, instance, NULL);
@@ -462,7 +487,7 @@ i32 GameWindow::InitD3DRendering()
         }
         else
         {
-            if (g_Supervisor.config.colorMode16bit == 0xff)
+            if (g_Supervisor.config.colorMode16bit == GAME_COLOR_MODE_UNSET)
             {
                 presentationParameters.BackBufferFormat = D3DFMT_X8R8G8B8;
                 g_Supervisor.config.colorMode16bit = GAME_COLOR_MODE_32_BIT;
@@ -485,7 +510,7 @@ i32 GameWindow::InitD3DRendering()
 
         if (!g_Supervisor.disableVsync)
         {
-            presentationParameters.FullScreen_RefreshRateInHz = 60;
+            presentationParameters.FullScreen_RefreshRateInHz = GAME_REFRESH_RATE_HZ;
             presentationParameters.FullScreen_PresentationInterval = D3DPRESENT_INTERVAL_ONE;
             g_GameErrorContext.Log(
                 "\x83\x8a\x83\x74\x83\x8c\x83\x62\x83\x56\x83\x85\x83\x8c\x81\x5b\x83\x67"
@@ -513,8 +538,8 @@ i32 GameWindow::InitD3DRendering()
         presentationParameters.Windowed = TRUE;
     }
 
-    presentationParameters.BackBufferWidth = 640;
-    presentationParameters.BackBufferHeight = 480;
+    presentationParameters.BackBufferWidth = GAME_SCREEN_WIDTH;
+    presentationParameters.BackBufferHeight = GAME_SCREEN_HEIGHT;
     presentationParameters.EnableAutoDepthStencil = TRUE;
     presentationParameters.AutoDepthStencilFormat = D3DFMT_D16;
     presentationParameters.Flags = D3DPRESENTFLAG_LOCKABLE_BACKBUFFER;
@@ -614,8 +639,8 @@ i32 GameWindow::InitD3DRendering()
     }
 
     memcpy(&g_Supervisor.presentParameters, &presentationParameters, sizeof(presentationParameters));
-    viewportHalfWidth = 320.0f;
-    centerY = 240.0f;
+    viewportHalfWidth = (f32)GAME_SCREEN_WIDTH / 2.0f;
+    centerY = (f32)GAME_SCREEN_HEIGHT / 2.0f;
     screenAspect = 4.0f / 3.0f;
     viewAngle = D3DX_PI / 6.0f;
     cameraZ = centerY / (f32)tan(viewAngle / 2.0f);
@@ -626,7 +651,8 @@ i32 GameWindow::InitD3DRendering()
         &static_cast<const D3DXVECTOR3 &>(D3DXVECTOR3(viewportHalfWidth, -centerY, -cameraZ)),
         &static_cast<const D3DXVECTOR3 &>(D3DXVECTOR3(viewportHalfWidth, -centerY, 0.0f)),
         &static_cast<const D3DXVECTOR3 &>(D3DXVECTOR3(0.0f, 1.0f, 0.0f)));
-    D3DXMatrixPerspectiveFovLH(&g_Supervisor.projectionMatrix, viewAngle, screenAspect, 100.0f, 10000.0f);
+    D3DXMatrixPerspectiveFovLH(&g_Supervisor.projectionMatrix, viewAngle, screenAspect,
+                               GAME_CAMERA_NEAR_PLANE, GAME_CAMERA_FAR_PLANE);
     g_Supervisor.d3dDevice->SetTransform(D3DTS_VIEW, &g_Supervisor.viewMatrix);
     g_Supervisor.d3dDevice->SetTransform(D3DTS_PROJECTION, &g_Supervisor.projectionMatrix);
     g_Supervisor.d3dDevice->GetViewport(&g_Supervisor.viewport);
@@ -639,7 +665,7 @@ i32 GameWindow::InitD3DRendering()
             "\x81\x41\x90\x46\x89\xc1\x8e\x5a\x83\x47\x83\x7e\x83\x85\x83\x8c\x81\x5b\x83\x67"
             "\x83\x82\x81\x5b\x83\x68\x82\xc5\x93\xae\x8d\xec\x82\xb5\x82\xdc\x82\xb7\r\n");
 
-    if (g_Supervisor.d3dCaps.MaxTextureWidth <= 256)
+    if (g_Supervisor.d3dCaps.MaxTextureWidth <= GAME_SMALL_TEXTURE_WIDTH)
         g_GameErrorContext.Log(
             "\x35\x31\x32\x20\x88\xc8\x8f\xe3\x82\xcc\x83\x65\x83\x4e\x83\x58\x83\x60\x83\x83"
             "\x82\xf0\x83\x54\x83\x7c\x81\x5b\x83\x67\x82\xb5\x82\xc4\x82\xa2\x82\xdc\x82\xb9"
@@ -667,7 +693,7 @@ i32 GameWindow::InitD3DRendering()
     }
 
     ResetRenderState();
-    ScreenEffect::SetViewport(0xff000000);
+    ScreenEffect::SetViewport(COLOR_BLACK);
     g_GameWindow.windowIsClosing = FALSE;
     g_Supervisor.lastFrameTime = 0;
     return FALSE;
@@ -688,7 +714,7 @@ void GameWindow::ResetRenderState()
     g_Supervisor.d3dDevice->SetRenderState(D3DRS_DESTBLEND, D3DBLEND_INVSRCALPHA);
     g_Supervisor.d3dDevice->SetRenderState(D3DRS_ZFUNC, D3DCMP_ALWAYS);
     g_Supervisor.d3dDevice->SetRenderState(D3DRS_ALPHATESTENABLE, TRUE);
-    g_Supervisor.d3dDevice->SetRenderState(D3DRS_ALPHAREF, 4);
+    g_Supervisor.d3dDevice->SetRenderState(D3DRS_ALPHAREF, GAME_ALPHA_TEST_REFERENCE);
     g_Supervisor.d3dDevice->SetRenderState(D3DRS_ALPHAFUNC, D3DCMP_GREATEREQUAL);
 
     if (g_Supervisor.config.options.disableFog == 0)
@@ -700,11 +726,11 @@ void GameWindow::ResetRenderState()
     g_Supervisor.d3dDevice->SetRenderState(D3DRS_FOGDENSITY, *(u32 *)&fogDensity);
     g_Supervisor.d3dDevice->SetRenderState(D3DRS_FOGTABLEMODE, D3DFOG_NONE);
     g_Supervisor.d3dDevice->SetRenderState(D3DRS_FOGVERTEXMODE, D3DFOG_LINEAR);
-    g_Supervisor.d3dDevice->SetRenderState(D3DRS_FOGCOLOR, 0xffa0a0a0);
+    g_Supervisor.d3dDevice->SetRenderState(D3DRS_FOGCOLOR, COLOR_LIGHT_GREY);
 
-    fogValue = 1000.0f;
+    fogValue = GAME_FOG_START;
     g_Supervisor.d3dDevice->SetRenderState(D3DRS_FOGSTART, *(u32 *)&fogValue);
-    fogValue = 5000.0f;
+    fogValue = GAME_FOG_END;
     g_Supervisor.d3dDevice->SetRenderState(D3DRS_FOGEND, *(u32 *)&fogValue);
 
     if (g_Supervisor.d3dCaps.RasterCaps | D3DPRASTERCAPS_ANTIALIASEDGES)
@@ -748,7 +774,7 @@ i32 GameWindow::CheckForRunningGameInstance(HINSTANCE hInstance)
     {
         g_GameErrorContext.Fatal(
             "\x93\xf1\x82\xc2\x82\xcd\x8b\x4e\x93\xae\x82\xc5\x82\xab\x82\xdc\x82\xb9\x82\xf1\r\n");
-        return -1;
+        return ZUN_ERROR;
     }
 
     startInfo.cb = sizeof(startInfo);
@@ -786,8 +812,8 @@ i32 GameWindow::CheckForRunningGameInstance(HINSTANCE hInstance)
     }
 
     if (g_ExclusiveMutex == NULL)
-        return -1;
-    return 0;
+        return ZUN_ERROR;
+    return ZUN_SUCCESS;
 }
 
 #pragma var_order(resolveResult, succeeded, shellLink, persistFile, unicodePath, searchData)
@@ -873,7 +899,7 @@ i32 Supervisor::RegisterChain()
     elem->deletedCallback = Supervisor::DeletedCallback;
 
     i32 registerResult = g_Chain.AddToCalcChain(elem, CHAIN_CALC_SUPERVISOR);
-    if (registerResult != 0)
+    if (registerResult != ZUN_SUCCESS)
         return registerResult;
 
     elem = g_Chain.CreateElem(Supervisor::OnDraw2);
@@ -933,9 +959,12 @@ void Supervisor::StartInputWorker()
 // Screenshots are bottom-up 24-bit bitmaps of the whole window.
 enum
 {
-    SCREENSHOT_WIDTH = 640,
-    SCREENSHOT_HEIGHT = 480,
-    SCREENSHOT_ROW_BYTES = SCREENSHOT_WIDTH * 3,
+    SCREENSHOT_WIDTH = GAME_SCREEN_WIDTH,
+    SCREENSHOT_HEIGHT = GAME_SCREEN_HEIGHT,
+    // The locked back buffer is 32-bit; the alpha byte is dropped.
+    SCREENSHOT_SOURCE_PIXEL_BYTES = 4,
+    SCREENSHOT_OUTPUT_PIXEL_BYTES = 3,
+    SCREENSHOT_ROW_BYTES = SCREENSHOT_WIDTH * SCREENSHOT_OUTPUT_PIXEL_BYTES,
     SCREENSHOT_PIXEL_BYTES = SCREENSHOT_ROW_BYTES * SCREENSHOT_HEIGHT,
 };
 
@@ -1018,7 +1047,7 @@ i32 Supervisor::TakeScreenshot(char *path)
         }
 
         this->screenshotFileHeader.size += widthBytes * SCREENSHOT_HEIGHT;
-        this->screenshotInfoHeader->biBitCount = 24;
+        this->screenshotInfoHeader->biBitCount = SCREENSHOT_OUTPUT_PIXEL_BYTES * 8;
         this->screenshotInfoHeader->biSize = sizeof(BITMAPINFOHEADER);
         this->screenshotInfoHeader->biWidth = SCREENSHOT_WIDTH;
         this->screenshotInfoHeader->biHeight = SCREENSHOT_HEIGHT;
@@ -1035,8 +1064,8 @@ i32 Supervisor::TakeScreenshot(char *path)
             {
                 *(u16 *)dst = *(u16 *)sourcePixel;
                 dst[2] = sourcePixel[2];
-                sourcePixel += 4;
-                dst += 3;
+                sourcePixel += SCREENSHOT_SOURCE_PIXEL_BYTES;
+                dst += SCREENSHOT_OUTPUT_PIXEL_BYTES;
             }
         }
         frameBuffer->UnlockRect();
@@ -1061,13 +1090,13 @@ cleanup:
 
 void Supervisor::InitializeCriticalSections()
 {
-    for (u32 i = 0; i < 7; i++)
+    for (u32 i = 0; i < SUPERVISOR_LOCK_COUNT; i++)
         InitializeCriticalSection(&this->criticalSections[i]);
 }
 
 void Supervisor::DeleteCriticalSections()
 {
-    for (u32 i = 0; i < 7; i++)
+    for (u32 i = 0; i < SUPERVISOR_LOCK_COUNT; i++)
         DeleteCriticalSection(&this->criticalSections[i]);
 }
 
@@ -1076,8 +1105,8 @@ void GameConfiguration::Initialize()
     memset(this, 0, sizeof(GameConfiguration));
     this->colorMode16bit = GAME_COLOR_MODE_32_BIT;
     this->version = GAME_CONFIG_VERSION;
-    this->padXAxis = 600;
-    this->padYAxis = 600;
+    this->padXAxis = GAME_CONFIG_DEFAULT_PAD_AXIS;
+    this->padYAxis = GAME_CONFIG_DEFAULT_PAD_AXIS;
     this->musicMode = GAME_MUSIC_MODE_WAV;
     this->playSounds = 1;
     this->windowed = 0;
@@ -1095,8 +1124,8 @@ void GameConfiguration::Initialize()
     this->controllerMapping.bindings[GAME_CONFIG_BINDING_SECONDARY_SCAN_CODE] =
         g_ControllerInputSlots[CONTROLLER_INPUT_SLOT_SECONDARY].directInputScanCodeMapping;
     this->effectQuality = GAME_CONFIG_DEFAULT_EFFECT_QUALITY;
-    this->musicVolume = 100;
-    this->sfxVolume = 80;
+    this->musicVolume = GAME_CONFIG_DEFAULT_MUSIC_VOLUME;
+    this->sfxVolume = GAME_CONFIG_DEFAULT_SFX_VOLUME;
     this->controllerAssignments[CONTROLLER_INPUT_SLOT_PRIMARY] = GAME_CONFIG_CONTROLLER_DEVICE_0;
     this->controllerAssignments[CONTROLLER_INPUT_SLOT_SECONDARY] = GAME_CONFIG_CONTROLLER_DEVICE_1;
     this->controllerAssignments[CONTROLLER_INPUT_SLOT_COMBINED] = GAME_CONFIG_CONTROLLER_NO_DEVICE;
@@ -1125,7 +1154,7 @@ i32 Supervisor::LoadConfig(char *configFile)
                                 FILE_ATTRIBUTE_NORMAL | FILE_FLAG_SEQUENTIAL_SCAN, NULL);
         if (bgmHandle != INVALID_HANDLE_VALUE)
         {
-            ReadFile(bgmHandle, header, 16, &bytesRead, NULL);
+            ReadFile(bgmHandle, header, sizeof(header), &bytesRead, NULL);
             CloseHandle(bgmHandle);
             g_Supervisor.config.musicMode = GAME_MUSIC_MODE_WAV;
         }
@@ -1143,7 +1172,8 @@ i32 Supervisor::LoadConfig(char *configFile)
         g_Supervisor.config = *(GameConfiguration *)configFileBuffer;
         free(configFileBuffer);
         if (g_Supervisor.config.colorMode16bit >= GAME_COLOR_MODE_COUNT || g_Supervisor.config.musicMode >= GAME_MUSIC_MODE_COUNT ||
-            g_Supervisor.config.playSounds >= 2 || g_Supervisor.config.windowed >= 2 ||
+            g_Supervisor.config.playSounds >= GAME_CONFIG_TOGGLE_LIMIT ||
+            g_Supervisor.config.windowed >= GAME_CONFIG_TOGGLE_LIMIT ||
             g_Supervisor.config.frameskipConfig >= GAME_CONFIG_FRAME_SKIP_LIMIT ||
             g_Supervisor.config.effectQuality >= GAME_CONFIG_EFFECT_QUALITY_LIMIT ||
             g_Supervisor.config.version != GAME_CONFIG_VERSION || fileSize != sizeof(GameConfiguration))
@@ -1209,7 +1239,7 @@ i32 Supervisor::LoadConfig(char *configFile)
             "\x95\xb6\x8e\x9a\x95\x60\x89\xe6\x82\xcc\x8a\xc2\x8b\xab\x82\xf0\x8e\xa9"
             "\x93\xae\x8c\x9f\x8f\x6f\x82\xb5\x82\xdc\x82\xb9\x82\xf1\x0d\x0a");
 
-    if (FileSystem::WriteDataToFile(configFile, &g_Supervisor.config, sizeof(GameConfiguration)) != 0)
+    if (FileSystem::WriteDataToFile(configFile, &g_Supervisor.config, sizeof(GameConfiguration)) != ZUN_SUCCESS)
     {
         g_GameErrorContext.Fatal(
             "\x83\x74\x83\x40\x83\x43\x83\x8b\x82\xaa\x8f\x91\x82\xab\x8f\x6f\x82\xb9"
@@ -1221,9 +1251,9 @@ i32 Supervisor::LoadConfig(char *configFile)
             "\x82\xa9\x81\x41\x83\x66\x83\x42\x83\x58\x83\x4e\x82\xaa\x82\xa2\x82\xc1"
             "\x82\xcf\x82\xa2\x82\xa2\x82\xc1\x82\xcf\x82\xa2\x82\xc9\x82\xc8\x82\xc1"
             "\x82\xc4\x82\xdc\x82\xb9\x82\xf1\x82\xa9\x81\x48\x0d\x0a");
-        return -1;
+        return ZUN_ERROR;
     }
-    return 0;
+    return ZUN_SUCCESS;
 }
 
 // FUNCTION: TH095 0x004251F0.
@@ -1293,9 +1323,9 @@ i32 Supervisor::StopAudio()
     }
     else
     {
-        return -1;
+        return ZUN_ERROR;
     }
-    return 0;
+    return ZUN_SUCCESS;
 }
 
 // FUNCTION: TH095 0x00425410.
@@ -1321,9 +1351,9 @@ i32 Supervisor::FadeOutMusic(f32 durationSeconds)
     }
     else
     {
-        return -1;
+        return ZUN_ERROR;
     }
-    return 0;
+    return ZUN_SUCCESS;
 }
 
 // FUNCTION: TH095 0x004254D0.

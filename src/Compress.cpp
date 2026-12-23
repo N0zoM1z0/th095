@@ -4,6 +4,8 @@
 namespace th095
 {
 
+enum { COMPRESS_END_OF_INPUT = -1 };
+
 /**
  * \brief Advance the write head forward by one bit.
  */
@@ -14,7 +16,7 @@ namespace th095
         *writeCursor++ = currentByte;                                                                                        \
         checksum += currentByte;                                                                                           \
         currentByte = 0;                                                                                                   \
-        outputBitfield = 0x80;                                                                                             \
+        outputBitfield = LZSS_FIRST_BIT_MASK;                                                                              \
     }
 
 /**
@@ -65,7 +67,7 @@ u8 *__fastcall CompressData(u8 *in, i32 inSize, i32 *outSize)
     i32 bytesToCopy;
     i32 longestLength;
 
-    outputBitfield = 0x80;
+    outputBitfield = LZSS_FIRST_BIT_MASK;
     currentByte = 0;
     checksum = 0;
 
@@ -87,7 +89,7 @@ u8 *__fastcall CompressData(u8 *in, i32 inSize, i32 *outSize)
         if (inCursor - in >= inSize)
         {
             // Signal value to mark end of input data
-            nextByte = -1;
+            nextByte = COMPRESS_END_OF_INPUT;
         }
         else
         {
@@ -95,7 +97,7 @@ u8 *__fastcall CompressData(u8 *in, i32 inSize, i32 *outSize)
         }
 
         // If past the end of the input data
-        if (nextByte == -1)
+        if (nextByte == COMPRESS_END_OF_INPUT)
         {
             break;
         }
@@ -150,7 +152,7 @@ u8 *__fastcall CompressData(u8 *in, i32 inSize, i32 *outSize)
             if (inCursor - in >= inSize)
             {
                 // Signal value to mark end of input data
-                nextByte = -1;
+                nextByte = COMPRESS_END_OF_INPUT;
             }
             else
             {
@@ -158,7 +160,7 @@ u8 *__fastcall CompressData(u8 *in, i32 inSize, i32 *outSize)
             }
 
             // If past the end of the input data, decrement maximum match length
-            if (nextByte == -1)
+            if (nextByte == COMPRESS_END_OF_INPUT)
             {
                 longestLength--;
             }

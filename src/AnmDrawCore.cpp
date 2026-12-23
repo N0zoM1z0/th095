@@ -29,9 +29,12 @@ enum AnmDrawInnerFlags
 #define PLAYFIELD_VIEWPORT \
     (g_Supervisor.viewportConfigurations[SUPERVISOR_VIEWPORT_PLAYFIELD])
 
+// Modulation colors are fixed point: 1 << this leaves a channel unchanged.
+enum { ANM_COLOR_MODULATE_SHIFT = 7 };
+
 static __forceinline u8 MixAnmColor(u8 first, u8 second)
 {
-    u32 value = (u32)first * (u32)second >> 7;
+    u32 value = (u32)first * (u32)second >> ANM_COLOR_MODULATE_SHIFT;
     if (value >= 256)
         value = 255;
     return (u8)value;
@@ -801,14 +804,14 @@ ZunResult AnmManager::Project3DQuad(AnmVm *vm)
     {
     case ANM_ALIGNMENT_START:
         vertices[0].x = vertices[2].x = 0.0f;
-        vertices[1].x = vertices[3].x = 256.0f;
+        vertices[1].x = vertices[3].x = ANM_UNIT_QUAD_SIZE;
         break;
     case ANM_ALIGNMENT_CENTER:
-        vertices[0].x = vertices[2].x = -128.0f;
-        vertices[1].x = vertices[3].x = 128.0f;
+        vertices[0].x = vertices[2].x = -ANM_UNIT_QUAD_SIZE / 2.0f;
+        vertices[1].x = vertices[3].x = ANM_UNIT_QUAD_SIZE / 2.0f;
         break;
     case ANM_ALIGNMENT_END:
-        vertices[0].x = vertices[2].x = -256.0f;
+        vertices[0].x = vertices[2].x = -ANM_UNIT_QUAD_SIZE;
         vertices[1].x = vertices[3].x = 0.0f;
         break;
     }
@@ -817,14 +820,14 @@ ZunResult AnmManager::Project3DQuad(AnmVm *vm)
     {
     case ANM_ALIGNMENT_START:
         vertices[0].y = vertices[1].y = 0.0f;
-        vertices[2].y = vertices[3].y = 256.0f;
+        vertices[2].y = vertices[3].y = ANM_UNIT_QUAD_SIZE;
         break;
     case ANM_ALIGNMENT_CENTER:
-        vertices[0].y = vertices[1].y = -128.0f;
-        vertices[2].y = vertices[3].y = 128.0f;
+        vertices[0].y = vertices[1].y = -ANM_UNIT_QUAD_SIZE / 2.0f;
+        vertices[2].y = vertices[3].y = ANM_UNIT_QUAD_SIZE / 2.0f;
         break;
     case ANM_ALIGNMENT_END:
-        vertices[0].y = vertices[1].y = -256.0f;
+        vertices[0].y = vertices[1].y = -ANM_UNIT_QUAD_SIZE;
         vertices[2].y = vertices[3].y = 0.0f;
         break;
     }
@@ -1203,7 +1206,7 @@ ZunResult AnmManager::AddSpriteToDrawBuffer(
     this->vertexBufferEndPtr[4] = vertices[2];
     this->vertexBufferEndPtr[5] = vertices[3];
 
-    this->vertexBufferEndPtr += 6;
+    this->vertexBufferEndPtr += ANM_VERTICES_PER_SPRITE;
     this->spritesToDraw++;
     return ZUN_SUCCESS;
 }

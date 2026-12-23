@@ -8,6 +8,12 @@
 namespace th095
 {
 
+enum
+{
+    // Glyphs this narrow or narrower are not drawn.
+    ANM_TEXT_LARGEST_UNDRAWN_WIDTH = 8,
+};
+
 void AnmManager::DrawTextInner(
     IDirect3DTexture8 *texture, i32 x, i32 y, i32 width, i32 height,
     i32 glyphWidth, i32 glyphHeight, COLORREF textColor,
@@ -15,14 +21,14 @@ void AnmManager::DrawTextInner(
 {
     if (glyphWidth <= 0)
     {
-        glyphWidth = 15;
+        glyphWidth = ANM_TEXT_DEFAULT_GLYPH_SIZE;
     }
     if (glyphHeight <= 0)
     {
-        glyphHeight = 15;
+        glyphHeight = ANM_TEXT_DEFAULT_GLYPH_SIZE;
     }
 
-    if (glyphWidth > 8)
+    if (glyphWidth > ANM_TEXT_LARGEST_UNDRAWN_WIDTH)
     {
         TextRenderer::RenderTextToTextureBold(
             x, y, width, height, glyphWidth * scaleX, glyphHeight * scaleY,
@@ -72,7 +78,7 @@ void AnmManager::DrawTextRight(AnmVm *vm,
     i32 glyphWidth;
     va_list args;
 
-    glyphWidth = vm->glyphWidth <= 0 ? 15 : vm->glyphWidth;
+    glyphWidth = vm->glyphWidth <= 0 ? ANM_TEXT_DEFAULT_GLYPH_SIZE : vm->glyphWidth;
     va_start(args, format);
     vsprintf(textBuffer, format, args);
     va_end(args);
@@ -103,7 +109,7 @@ void AnmManager::DrawTextCentered(AnmVm *vm,
     i32 glyphWidth;
     va_list args;
 
-    glyphWidth = vm->glyphWidth <= 0 ? 15 : vm->glyphWidth;
+    glyphWidth = vm->glyphWidth <= 0 ? ANM_TEXT_DEFAULT_GLYPH_SIZE : vm->glyphWidth;
     va_start(args, format);
     vsprintf(textBuffer, format, args);
     va_end(args);

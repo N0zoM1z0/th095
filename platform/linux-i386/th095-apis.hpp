@@ -29,7 +29,21 @@ D3DXVECTOR4 *D3DXVec4Transform(D3DXVECTOR4 *, const D3DXVECTOR4 *, const D3DXMAT
 HRESULT D3DXLoadSurfaceFromMemory(IDirect3DSurface8 *, const PALETTEENTRY *, const RECT *,
     const void *, D3DFORMAT, UINT, const PALETTEENTRY *, const RECT *, DWORD, D3DCOLOR);
 
+#ifndef LANG_NEUTRAL
+#define LANG_NEUTRAL 0x00
+#define SUBLANG_DEFAULT 0x01
+#define MAKELANGID(primary, sublanguage) ((WORD)(((sublanguage) << 10) | (primary)))
+#endif
 #define BI_BITFIELDS 3
+#pragma pack(push, 2)
+struct BITMAPFILEHEADER
+{
+    WORD bfType;
+    DWORD bfSize;
+    WORD bfReserved1, bfReserved2;
+    DWORD bfOffBits;
+};
+#pragma pack(pop)
 struct CIEXYZ { LONG ciexyzX, ciexyzY, ciexyzZ; };
 struct CIEXYZTRIPLE { CIEXYZ ciexyzRed, ciexyzGreen, ciexyzBlue; };
 struct BITMAPV4HEADER

@@ -45,7 +45,7 @@ failure:
 // FUNCTION: TH095 0x004161F0.
 ChainCallbackResult PhotoEnemyManager::Draw()
 {
-    for (i32 groupIndex = 0; groupIndex < 4; ++groupIndex)
+    for (i32 groupIndex = 0; groupIndex < PHOTO_ENEMY_DRAW_GROUP_COUNT; ++groupIndex)
         this->DrawGroup(groupIndex);
     return CHAIN_CALLBACK_RESULT_CONTINUE;
 }

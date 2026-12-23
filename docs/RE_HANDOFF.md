@@ -15,8 +15,10 @@ Last updated: 2026-12-23.
   ([SEM-743](SEMANTIC_HISTORY.md#sem-743--replace-stack-layout-scaffolding-with-ordinary-source)),
   names UI constants
   ([SEM-745](SEMANTIC_HISTORY.md#sem-745--name-the-ui-constants-and-check-the-result-by-playing-it))
-  and names camera and photo score constants
-  ([SEM-746](SEMANTIC_HISTORY.md#sem-746--name-the-camera-charge-and-photo-score-constants)).
+  names camera and photo score constants
+  ([SEM-746](SEMANTIC_HISTORY.md#sem-746--name-the-camera-charge-and-photo-score-constants))
+  and the remaining gameplay and engine values
+  ([SEM-747](SEMANTIC_HISTORY.md#sem-747--name-the-gameplay-and-engine-values)).
 
 ## Start here
 
@@ -49,30 +51,23 @@ or `$T` names moved.
 
 ## Next work
 
-### Unnamed numbers
+### Naming new values
 
-The gameplay code still has many bare numbers. TH08 sets the bar in its
-semantic playbook: name each value domain completely (scripts, states, colors,
-modes), including numeric comparisons; a plain quantity or index may stay a
-number. On one crude count TH095 already has fewer literals per line than TH08,
-but that does not show each domain is covered.
-
-The UI files and `PhotoCamera.cpp` have been through this. `PhotoStage.cpp`,
-`BulletManager.cpp`, `PhotoGame.cpp`, `PhotoGameTask.cpp`, `PhotoEffect.cpp`,
-`Background.cpp`, `ScreenEffect.cpp` and `EclExtended.cpp` have not. Much of
-the remaining count is data tables (`SceneSelect.cpp`, `SoundPlayer.cpp`),
-buffer sizes, digit math and vertex math.
-
-Work one file at a time:
+Gameplay and engine values are named
+([SEM-747](SEMANTIC_HISTORY.md#sem-747--name-the-gameplay-and-engine-values)).
+Digit math, ECL operand indices, pixel and vertex math, data tables and fields
+without established meaning stay literal. When adding a name:
 
 1. Use `enum` for integers and `#define` for floats. A `static const f32` is
    read from memory at `/Od` and changes the code.
 2. Keep a literal when an expression would replace it: `2.0f - 1.2f` folds one
    ulp away from `0.8f`.
-3. Compare the file and every consumer of a changed header.
-4. Run `ci-full.py`. Some portable tests compile `.inl` files on their own, and
-   the protocol guard matches some exact spellings.
-5. Check that `expansions/gogai/engine.patch` still applies with
+3. Keep counts out of value enumerations; the protocol guard checks their exact
+   contents.
+4. Compare the file and every consumer of a changed header.
+5. Run `ci-full.py`. Some portable tests compile `.inl` files on their own, and
+   the guard and its mutation tests match some exact spellings.
+6. Check that `expansions/gogai/engine.patch` still applies with
    `python3 scripts/build-gogai.py --prepare-only`.
 
 ### Local names
@@ -84,13 +79,13 @@ frame and read awkwardly (`totals16` in `TextRenderer.cpp`, `pointXs` in
 
 ### Not checked since the readability changes
 
-- The [Clang Win32 build](../README.md#experimental-clang-win32-build) compiles
-  and links, but has not been run. The
-  [native Linux i386 preview](../platform/linux-i386/README.md) has not been
-  rebuilt. Replay the demos before relying on the runtime evidence below for
-  this branch.
-- Fan builds: all five built and ran the first moments of scene 1 before
-  `PhotoCamera.cpp` was renamed. No later scene was played.
+- The [Clang Win32 build](../README.md#experimental-clang-win32-build) and the
+  [native Linux i386 preview](../platform/linux-i386/README.md) build, but
+  neither has been run. Replay the demos before relying on the runtime evidence
+  below for them.
+- Fan builds: all five build from this branch. Their last play check, the first
+  moments of scene 1, predates the `PhotoCamera.cpp` rename. No later scene was
+  played.
 
 ## Retained compiler and runtime boundaries
 
@@ -107,9 +102,9 @@ destination before retiring the adapter.
 
 ## Runtime evidence
 
-- Retail and the relinked VC7.1 image at `9cde1bd` matched on all three demos,
-  frame by frame
-  ([SEM-745](SEMANTIC_HISTORY.md#sem-745--name-the-ui-constants-and-check-the-result-by-playing-it)).
+- Retail and both relinked VC7.1 images, normal and reverse-ordered, matched on
+  all three demos, frame by frame, apart from the wall-time FPS flag
+  ([SEM-747](SEMANTIC_HISTORY.md#sem-747--name-the-gameplay-and-engine-values)).
   The local tracer is `.analysis/demo-trace/demo.py`; its header lists what it
   needs. Menus and result screens are outside that check.
 - The game needs a Wine prefix with DirectSound. The compiler prefix

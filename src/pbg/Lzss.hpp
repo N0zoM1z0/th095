@@ -6,6 +6,8 @@
 #define LZSS_LENGTH_BITS 4
 #define LZSS_DICTSIZE (1 << LZSS_OFFSET_BITS)
 #define LZSS_BREAKEVEN 3
+// Both bit streams run from the most significant bit of each byte.
+#define LZSS_FIRST_BIT_MASK 0x80
 #define LZSS_LOOKAHEAD_MAX ((1 << LZSS_LENGTH_BITS) + LZSS_BREAKEVEN - 1)
 #define LZSS_DICTSIZE_MASK (LZSS_DICTSIZE - 1)
 #define LZSS_DICTPOS_MOD(pos, amount) (((pos) + (amount)) & LZSS_DICTSIZE_MASK)

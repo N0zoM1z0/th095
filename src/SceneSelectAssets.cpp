@@ -19,6 +19,9 @@ namespace th095
 
 
 
+// Queued in place of a score entry when a finished load has no preview.
+enum { SCENE_LOAD_NO_PREVIEW = -1 };
+
 static __forceinline i32 AssetQueueFront(SceneValueQueue *queue)
 {
     if (ReadSceneQueueWord32(queue->words[SCENE_QUEUE_COUNT_WORD].value) > 0)
@@ -217,7 +220,7 @@ void __fastcall LoadSceneSelectionAssets(void *threadParameter)
 
                     g_Supervisor.EnterCriticalSectionWrapper(SUPERVISOR_LOCK_FRONT_END_DATA);
                     g_Supervisor.criticalSectionLockCounts[SUPERVISOR_LOCK_FRONT_END_DATA]++;
-                    AssetQueuePush(&view->loadedSceneQueue, -1);
+                    AssetQueuePush(&view->loadedSceneQueue, SCENE_LOAD_NO_PREVIEW);
                     g_Supervisor.LeaveCriticalSectionWrapper(SUPERVISOR_LOCK_FRONT_END_DATA);
                     g_Supervisor.criticalSectionLockCounts[SUPERVISOR_LOCK_FRONT_END_DATA]--;
                 }

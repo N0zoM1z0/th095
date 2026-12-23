@@ -77,6 +77,9 @@ enum SoundIdx
     SOUND_TARGET_ACQUIRED = 0x2e,
 };
 
+// Entries in SoundIdx, not counting NO_SOUND.
+enum { SOUND_COUNT = 0x2f };
+
 struct SoundBufferIdxVolume
 {
     i32 bufferIdx;
@@ -84,7 +87,7 @@ struct SoundBufferIdxVolume
     i16 unconsumedMetadata;
 };
 C_ASSERT(sizeof(SoundBufferIdxVolume) == 0x8);
-DIFFABLE_EXTERN_ARRAY(SoundBufferIdxVolume, 47, g_SoundBufferIdxVol)
+DIFFABLE_EXTERN_ARRAY(SoundBufferIdxVolume, SOUND_COUNT, g_SoundBufferIdxVol)
 DIFFABLE_EXTERN_ARRAY(char *, SOUND_BUFFER_COUNT, g_SFXList)
 
 struct SoundPlayerCommand
@@ -115,6 +118,24 @@ enum SoundPlayerCommandOpcode
 #define NUM_BGM_SLOTS 16
 #define SFX_QUEUE_LENGTH 12
 #define BGM_QUEUE_LENGTH 31
+// Pan requests kept per queued sound; the played pan is their average.
+#define SFX_REQUESTS_PER_SOUND 128
+
+enum
+{
+    // A queued request count below zero stops the sound instead.
+    SOUND_STOP_REQUEST = -1,
+    SOUNDPLAYER_VOLUME_PERCENT = 100,
+    SOUNDPLAYER_TIMER_MILLISECONDS = 250,
+    SOUNDPLAYER_THREAD_WAIT_MILLISECONDS = 100,
+    SOUNDPLAYER_BGM_QUIT_WAIT_MILLISECONDS = 256,
+    // DirectSound pan of a sound at the side edge of the playfield.
+    SOUND_PAN_AT_PLAYFIELD_EDGE = 1000,
+    // RIFF container layout.
+    WAV_CHUNK_ID_SIZE = 4,
+    WAV_CHUNK_HEADER_SIZE = 8,
+    WAV_RIFF_HEADER_SIZE = 12,
+};
 
 class SoundPlayer
 {
@@ -206,7 +227,7 @@ class SoundPlayer
     i32 unconsumedDword61C;
     i32 soundQueue[SFX_QUEUE_LENGTH];
     i32 soundQueueRequestCounts[SFX_QUEUE_LENGTH];
-    u32 soundQueuePanData[SFX_QUEUE_LENGTH][128];
+    u32 soundQueuePanData[SFX_QUEUE_LENGTH][SFX_REQUESTS_PER_SOUND];
     ThBgmFormat *bgmPreloadFmtData[NUM_BGM_SLOTS];
     LPBYTE bgmPreloadAllocations[NUM_BGM_SLOTS];
     LPBYTE bgmPreloadData[NUM_BGM_SLOTS];

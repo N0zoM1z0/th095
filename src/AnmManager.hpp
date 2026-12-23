@@ -7,11 +7,13 @@
 #include "AnmDrawPath.hpp"
 #include "AnmBlendMode.hpp"
 #include "AnmAlignment.hpp"
+#include "AnmResourceSlot.hpp"
 #include "AnmVmId.hpp"
 #include "Rng.hpp"
 #include "ZunResult.hpp"
 #include "ZunTimer.hpp"
 #include "ZunMath.hpp"
+#include "ZunColor.hpp"
 #include <d3dx8.h>
 #include <math.h>
 #include <stdlib.h>
@@ -61,11 +63,47 @@ enum AnmVmDrawMode
 
 enum { ANM_VM_DRAW_LAYER_COUNT = 9 };
 
+enum
+{
+    ANM_FLIP_X = 1,
+    ANM_FLIP_Y = 2,
+    // Sprite batches draw each quad as two triangles.
+    ANM_VERTICES_PER_SPRITE = 6,
+};
+
+enum
+{
+    // visible, drawEnabled, updateRotation
+    ANM_VM_INITIAL_FLAGS = 7,
+    ANM_TEXT_DEFAULT_GLYPH_SIZE = 15,
+    ANM_SURFACE_SLOT_COUNT = 32,
+    ANM_SPRITE_BUFFER_VERTEX_COUNT = 0x20000,
+    // Vertex color mixing leaves colors unchanged at this value.
+    ANM_MIX_COLOR_NEUTRAL = 0x80808080,
+    ANM_COLOR_OP_CACHE_INVALIDATED = 0xff,
+    ANM_ZWRITE_CACHE_INVALIDATED = 0xff,
+    ANM_NO_ACTIVE_SPRITE = -1,
+    ANM_NO_CAPTURE = -1,
+    // A label with this number catches interrupts that have no label.
+    ANM_INTERRUPT_LABEL_FALLBACK = -1,
+};
+
+// Three-dimensional quads are built at this size and scaled by the matrix.
+#define ANM_UNIT_QUAD_SIZE 256.0f
+
+enum
+{
+    RADIAL_TRAIL_FIRST_RING_VERTEX = 1, // Vertex zero is the fan center.
+    RADIAL_TRAIL_RING_VERTEX_COUNT = 31,
+    RADIAL_TRAIL_CLOSING_VERTEX = RADIAL_TRAIL_FIRST_RING_VERTEX + RADIAL_TRAIL_RING_VERTEX_COUNT,
+    RADIAL_TRAIL_FAN_VERTEX_COUNT = RADIAL_TRAIL_CLOSING_VERTEX + 1
+};
+
 struct PulsingRadialTrailData
 {
-    AnmVertex vertices[33];
-    f32 radii[33];
-    f32 radialVelocities[33];
+    AnmVertex vertices[RADIAL_TRAIL_FAN_VERTEX_COUNT];
+    f32 radii[RADIAL_TRAIL_FAN_VERTEX_COUNT];
+    f32 radialVelocities[RADIAL_TRAIL_FAN_VERTEX_COUNT];
     Float2 uvVelocity;
     u32 unknown4ac;
 };
@@ -237,7 +275,7 @@ struct AnmVm : AnmVmBase
     AnmVm()
     {
         memset(this, 0, sizeof(AnmVm));
-        this->activeSpriteIndex = -1;
+        this->activeSpriteIndex = ANM_NO_ACTIVE_SPRITE;
     }
 
     ~AnmVm()
@@ -294,9 +332,9 @@ inline void AnmVm::Initialize()
     memset(this, 0, sizeof(AnmVm));
     this->scale.x = 1.0f;
     this->scale.y = 1.0f;
-    this->color1.color = 0xffffffff;
+    this->color1.color = COLOR_WHITE;
     D3DXMatrixIdentity(&this->matrix1);
-    this->initialFlags = 7; // visible, drawEnabled, updateRotation
+    this->initialFlags = ANM_VM_INITIAL_FLAGS;
     this->currentTimeInScript.Initialize();
 }
 
@@ -307,8 +345,8 @@ inline void AnmLoaded::InitializeVm(AnmVm *vm, i32 scriptIndex)
     vm->positionOffset = Float3(0.0f, 0.0f, 0.0f);
     vm->position = Float3(0.0f, 0.0f, 0.0f);
     vm->alternatePosition = Float3(0.0f, 0.0f, 0.0f);
-    vm->glyphHeight = 0x0f;
-    vm->glyphWidth = 0x0f;
+    vm->glyphHeight = ANM_TEXT_DEFAULT_GLYPH_SIZE;
+    vm->glyphWidth = ANM_TEXT_DEFAULT_GLYPH_SIZE;
     this->SetAndExecuteScript(vm, this->scripts[scriptIndex]);
 }
 
@@ -382,6 +420,13 @@ enum AnmScriptResult
     ANM_SCRIPT_FINISHED = 1,
 };
 
+// Written around stage drawing; no reader is known.
+enum AnmCameraMode
+{
+    ANM_CAMERA_MODE_STAGE = 1,
+    ANM_CAMERA_MODE_NONE = 0xff,
+};
+
 struct AnmManager
 {
     ZunColor color;                         // +0x0000: mix color.
@@ -394,15 +439,15 @@ struct AnmManager
     i32 flushesThisFrame;                   // +0x00001c
     Float2 screenShakeOffset; // +0x20: applied viewport shake, consumed by DrawInner.
     i32 vmsProcessedThisFrame;      // +0x28
-    AnmPreloadSlot slots[13];                // +0x00002c
+    AnmPreloadSlot slots[ANM_RESOURCE_SLOT_COUNT];                // +0x00002c
     D3DXMATRIX cachedWorldMatrix;             // +0x000ecc
     AnmVm primaryVm;                         // +0x000f0c
     u8 unknown11d8[4];
-    IDirect3DSurface8 *surfaces[32];         // +0x0011dc
-    IDirect3DSurface8 *surfaceRestoreCopies[32]; // +0x00125c
-    u8 *deferredSurfaceData[32];             // +0x0012dc
-    i32 deferredSurfaceDataSizes[32];        // +0x00135c
-    D3DXIMAGE_INFO surfaceInfo[32];           // +0x0013dc
+    IDirect3DSurface8 *surfaces[ANM_SURFACE_SLOT_COUNT];         // +0x0011dc
+    IDirect3DSurface8 *surfaceRestoreCopies[ANM_SURFACE_SLOT_COUNT]; // +0x00125c
+    u8 *deferredSurfaceData[ANM_SURFACE_SLOT_COUNT];             // +0x0012dc
+    i32 deferredSurfaceDataSizes[ANM_SURFACE_SLOT_COUNT];        // +0x00135c
+    D3DXIMAGE_INFO surfaceInfo[ANM_SURFACE_SLOT_COUNT];           // +0x0013dc
     u32 currentTextureFactor;                // +0x00175c
     IDirect3DTexture8 *currentTexture;       // +0x001760
     u8 cachedBlendMode;                     // +0x001764
@@ -415,7 +460,7 @@ struct AnmManager
     IDirect3DVertexBuffer8 *quadVertexBuffer;// +0x001770
     AnmQuadVertex quadVertices[4];// +0x001774
     i32 spritesToDraw;                       // +0x0017c4
-    AnmVertex vertexBuffer[0x20000]; // +0x0017c8
+    AnmVertex vertexBuffer[ANM_SPRITE_BUFFER_VERTEX_COUNT]; // +0x0017c8
     AnmVertex *vertexBufferEndPtr;   // +0x3817c8
     AnmVertex *vertexBufferStartPtr; // +0x3817cc
     i32 captureSourceX;
@@ -558,7 +603,7 @@ struct AnmManager
     void SetMixColorDefault()
     {
         this->useMixColor = 0;
-        this->color.color = 0x80808080;
+        this->color.color = ANM_MIX_COLOR_NEUTRAL;
     }
     void SetMixColor(u32 color)
     {
@@ -567,13 +612,13 @@ struct AnmManager
     }
 
     void InvalidateBlendMode() { this->cachedBlendMode = ANM_BLEND_CACHE_INVALIDATED; }
-    void ClearColorOp() { this->currentColorOp = 0xff; }
+    void ClearColorOp() { this->currentColorOp = ANM_COLOR_OP_CACHE_INVALIDATED; }
     void InvalidateDrawPath() { this->cachedDrawPath = ANM_DRAW_PATH_INVALIDATED; }
     void ClearTexture() { this->currentTexture = NULL; }
     void InvalidateSpriteTextureTransform() { this->cachedTextureMatrixSprite = NULL; }
-    void ClearZWrite() { this->disableZWrite = 0xff; }
+    void ClearZWrite() { this->disableZWrite = ANM_ZWRITE_CACHE_INVALIDATED; }
     void SetCameraMode(i32 mode) { this->cameraMode = (u8)mode; }
-    void ClearCameraSettings() { this->cameraMode = 0xff; }
+    void ClearCameraSettings() { this->cameraMode = ANM_CAMERA_MODE_NONE; }
 };
 
 inline void AnmVm::SetColor1Interpolation(i32 duration, u8 mode, u32 initial, u32 final)
@@ -615,7 +660,7 @@ inline void AnmManager::TakeScreenshots()
             this->captureDestinationY,
             this->captureDestinationWidth,
             this->captureDestinationHeight);
-        this->captureAnmIdx = -1;
+        this->captureAnmIdx = ANM_NO_CAPTURE;
     }
 
     if (this->captureSurfaceIdx >= 0)
@@ -629,7 +674,7 @@ inline void AnmManager::TakeScreenshots()
             this->surfaceCaptureDestinationY,
             this->surfaceCaptureDestinationWidth,
             this->surfaceCaptureDestinationHeight);
-        this->captureSurfaceIdx = -1;
+        this->captureSurfaceIdx = ANM_NO_CAPTURE;
     }
 }
 

@@ -26,6 +26,9 @@ namespace EclRunLow
 
 namespace
 {
+// A negative flag index makes the resolver ignore the operand flags.
+enum { ECL_OPERAND_ALWAYS_VARIABLE = -1 };
+
 enum BoundaryMoveOperand
 {
     BOUNDARY_MOVE_DURATION = 0,
@@ -82,28 +85,28 @@ void __fastcall BeginBoundaryAwareMove(
     if (g_PhotoPlayer->playerPosition.x < enemy->position.x)
     {
         angle = AddNormalizeAngle(
-            g_Rng.GetRandomF32InRange(1.5707964f) + 2.3561945f, 0.0f);
+            g_Rng.GetRandomF32InRange(ZUN_HALF_PI) + ZUN_3_QUARTER_PI, 0.0f);
     }
     else
     {
-        angle = g_Rng.GetRandomF32InRange(1.5707964f) - 0.78539819f;
+        angle = g_Rng.GetRandomF32InRange(ZUN_HALF_PI) - ZUN_QUARTER_PI;
     }
 
     if (enemy->position.x < enemy->movementBounds.lower.x + BOUNDARY_MOVE_HORIZONTAL_MARGIN)
     {
-        if (angle > 1.5707964f)
-            angle = 3.1415927f - angle;
-        else if (angle < -1.5707964f)
-            angle = -3.1415927f - angle;
+        if (angle > ZUN_HALF_PI)
+            angle = ZUN_PI - angle;
+        else if (angle < -ZUN_HALF_PI)
+            angle = -ZUN_PI - angle;
     }
 
     if (enemy->position.x > enemy->movementBounds.upper.x - BOUNDARY_MOVE_HORIZONTAL_MARGIN)
     {
         // The nonnegative branch reflects the stored heading, not the new sample.
-        if (angle < 1.5707964f && angle >= 0.0f)
-            angle = 3.1415927f - enemy->movementAngle;
-        else if (angle > -1.5707964f && angle <= 0.0f)
-            angle = -3.1415927f - angle;
+        if (angle < ZUN_HALF_PI && angle >= 0.0f)
+            angle = ZUN_PI - enemy->movementAngle;
+        else if (angle > -ZUN_HALF_PI && angle <= 0.0f)
+            angle = -ZUN_PI - angle;
     }
 
     if (enemy->position.y < enemy->movementBounds.lower.y + BOUNDARY_MOVE_VERTICAL_MARGIN &&
@@ -138,7 +141,7 @@ void __fastcall InterpolateLinear(PhotoEnemy *enemy, EnemyEclInterpolationSlot *
     f32 end;
     start = enemy->ResolveFloat(slot->parameters[0]);
     end = enemy->ResolveFloat(slot->parameters[1]);
-    *EclOperands::ResolveFloatLValue(enemy, &slot->affectedVariable, 0, -1) =
+    *EclOperands::ResolveFloatLValue(enemy, &slot->affectedVariable, 0, ECL_OPERAND_ALWAYS_VARIABLE) =
         (end - start) * t + start;
 }
 
@@ -163,7 +166,7 @@ void __fastcall InterpolateHermite(PhotoEnemy *enemy, EnemyEclInterpolationSlot 
     targetWeight = t * t * (3.0f - 2.0f * t);
     weight2 = (1.0f - t) * (1.0f - t) * t;
     hermiteWeight3 = (t - 1.0f) * t * t;
-    *EclOperands::ResolveFloatLValue(enemy, &slot->affectedVariable, 0, -1) =
+    *EclOperands::ResolveFloatLValue(enemy, &slot->affectedVariable, 0, ECL_OPERAND_ALWAYS_VARIABLE) =
         startWeight * t0 + targetWeight * hermiteParameter1 + weight2 * startTangentTime + hermiteWeight3 * hermiteParameter3;
 }
 
@@ -171,7 +174,7 @@ void __fastcall InterpolateHermite(PhotoEnemy *enemy, EnemyEclInterpolationSlot 
 // Target 0x004A4250 contains seven linear interpolation entries followed by
 // the single Hermite callback.  Bind named reconstructed functions so the
 // production linker, rather than hard-coded image addresses, owns relocation.
-EnemyEclInterpolatorCallback g_EclInterpolatorCallbacks[8] = {
+EnemyEclInterpolatorCallback g_EclInterpolatorCallbacks[ENEMY_ECL_INTERPOLATOR_COUNT] = {
     InterpolateLinear, InterpolateLinear, InterpolateLinear, InterpolateLinear,
     InterpolateLinear, InterpolateLinear, InterpolateLinear, InterpolateHermite};
 
@@ -191,7 +194,7 @@ void __fastcall InstallInterpolationSlot(PhotoEnemy *enemy, EclRawInstruction *i
     EnemyEclInterpolationSlot *slot;
     i32 i;
     slot = enemy->activeEclContext->interpolationSlots;
-    for (i = 0; i < 8; i++, slot++)
+    for (i = 0; i < ENEMY_ECL_INTERPOLATION_SLOT_COUNT; i++, slot++)
     {
         if (slot->callback != NULL &&
             slot->affectedVariable != *reinterpret_cast<f32 *>(instruction->operands))
@@ -260,7 +263,7 @@ void __fastcall CallSubOnEnemy(PhotoEnemy *enemy, EclRawInstruction *instruction
         g_PhotoEnemyManager->eclManager->callParameters;
 
     if (enemy->control.suppressEclCallStack == 0 &&
-        enemy->activeEclCallStackDepth < 15)
+        enemy->activeEclCallStackDepth < ENEMY_ECL_CALL_STACK_DEPTH - 1)
     {
         ++enemy->activeEclCallStackDepth;
     }

@@ -9,7 +9,7 @@ i32 Supervisor::SetupDInput()
 
     if (this->config.options.disableDirectInput != 0)
     {
-        return -1;
+        return ZUN_ERROR;
     }
 
     if (DirectInput8Create(instance, DIRECTINPUT_VERSION, IID_IDirectInput8A,
@@ -17,7 +17,7 @@ i32 Supervisor::SetupDInput()
     {
         this->directInput = NULL;
         g_GameErrorContext.Log("DirectInput \x82\xaa\x8e\x67\x97\x70\x82\xc5\x82\xab\x82\xdc\x82\xb9\x82\xf1\r\n");
-        return -1;
+        return ZUN_ERROR;
     }
 
     if (this->directInput->CreateDevice(GUID_SysKeyboard, &this->keyboard, NULL) < 0)
@@ -28,7 +28,7 @@ i32 Supervisor::SetupDInput()
             this->directInput = NULL;
         }
         g_GameErrorContext.Log("DirectInput \x82\xaa\x8e\x67\x97\x70\x82\xc5\x82\xab\x82\xdc\x82\xb9\x82\xf1\r\n");
-        return -1;
+        return ZUN_ERROR;
     }
 
     if (this->keyboard->SetDataFormat(&c_dfDIKeyboard) < 0)
@@ -45,7 +45,7 @@ i32 Supervisor::SetupDInput()
         }
         g_GameErrorContext.Log(
             "DirectInput SetDataFormat \x82\xaa\x8e\x67\x97\x70\x82\xc5\x82\xab\x82\xdc\x82\xb9\x82\xf1\r\n");
-        return -1;
+        return ZUN_ERROR;
     }
 
     if (this->keyboard->SetCooperativeLevel(
@@ -63,7 +63,7 @@ i32 Supervisor::SetupDInput()
         }
         g_GameErrorContext.Log(
             "DirectInput SetCooperativeLevel \x82\xaa\x8e\x67\x97\x70\x82\xc5\x82\xab\x82\xdc\x82\xb9\x82\xf1\r\n");
-        return -1;
+        return ZUN_ERROR;
     }
 
     this->keyboard->Acquire();
@@ -84,5 +84,5 @@ i32 Supervisor::SetupDInput()
             "\x97\x4c\x8c\xf8\x82\xc8\x83\x70\x83\x62\x83\x68\x82\xf0\x94\xad\x8c\xa9\x82\xb5\x82\xdc\x82\xb5\x82\xbd\r\n");
     }
 
-    return 0;
+    return ZUN_SUCCESS;
 }

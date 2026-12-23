@@ -16,7 +16,7 @@ whole production graph builds.
 | --- | --- | --- |
 | VC7.1 Windows i386 reconstruction | **Playable** | Preserve the tagged cold-build, link, exact-unit, and exercised runtime baseline. |
 | Authored exact comparisons | **Complete** | Preserve canonical matches as shared source evolves. |
-| Authored semantic reconstruction | **Owners and protocols complete** | Preserve the [audited shared source](SEMANTIC_HISTORY.md#th08-method-authored-semantic-closeout), keep evidence-bounded unknowns explicit and finish [naming gameplay numbers](RE_HANDOFF.md#unnamed-numbers). |
+| Authored semantic reconstruction | **Owners and protocols complete** | Preserve the [audited shared source](SEMANTIC_HISTORY.md#th08-method-authored-semantic-closeout), keep evidence-bounded unknowns explicit and [name new values](RE_HANDOFF.md#naming-new-values). |
 | Portable runtime foundation | **Proven on two 32-bit builds** | Maintain representative Win32 and Linux runtime checks behind explicit platform interfaces, then close the 64-bit boundary. |
 | Windows x86-64 game port | **Planned after the portable boundary** | A native 64-bit Windows build meets the playable acceptance criteria below. |
 | Native Linux i386 preview | **Experimental build available** | Validate the shared runtime at the original pointer width while developing the maintained native backend. |

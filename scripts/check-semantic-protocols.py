@@ -2022,8 +2022,11 @@ def check_background_viewport_owner(overrides: dict[str, str] | None = None) -> 
         if any(profile in body for profile in PROFILE_NAMES):
             fail(f"Background viewport restored a selected method body: {name}")
         bodies[name] = body
+    for plane, value in (("BACKGROUND_NEAR_PLANE", "30"), ("BACKGROUND_FAR_PLANE", "1800")):
+        if re.search(rf"#define\s+{plane}\s+{value}\.0f\b", source) is None:
+            fail(f"Background projection changed {plane}")
     apply = bodies["ApplyBackgroundViewport"]
-    for fact in ("configuration->fieldOfView", "30.0f", "1800.0f", "D3DXVec3Cross(", "&configuration->cameraLookAtOffset", "&configuration->cameraUp", "D3DXVec3Normalize(", "g_AnmManager->screenShakeOffset.x = configuration->screenShakeOffset.x;", "g_AnmManager->screenShakeOffset.y = configuration->screenShakeOffset.y;"):
+    for fact in ("configuration->fieldOfView", "BACKGROUND_NEAR_PLANE", "BACKGROUND_FAR_PLANE", "D3DXVec3Cross(", "&configuration->cameraLookAtOffset", "&configuration->cameraUp", "D3DXVec3Normalize(", "g_AnmManager->screenShakeOffset.x = configuration->screenShakeOffset.x;", "g_AnmManager->screenShakeOffset.y = configuration->screenShakeOffset.y;"):
         if fact not in apply:
             fail(f"Background projection lost proved source contract: {fact}")
     if apply.count("g_Supervisor.d3dDevice->SetTransform(") != 2 or "this->d3dDevice" in apply:
@@ -2456,7 +2459,7 @@ def check_front_end_version_badge_owner(owner_text: str | None = None) -> None:
     )
     table = source_without_comments((SRC / "SceneMenuVmIds.hpp").read_text(encoding="utf-8"))
     for marker in (
-        "SceneAnmVmIdArray vmIds;", "AnmVmIdStorage previewTextVmIds[3];",
+        "SceneAnmVmIdArray vmIds;", "AnmVmIdStorage previewTextVmIds[SCENE_PREVIEW_COLUMN_COUNT];",
         "AnmVmIdStorage versionBadgeVm;", "offsetof(FrontEndController, vmIds) == 0xbf4",
         "offsetof(FrontEndController, ownedMissionMessageData)",
         "offsetof(FrontEndController, previewTextVmIds) == 0xe94",
@@ -3006,12 +3009,12 @@ def check_supervisor_fps_boundary(overrides: dict[str, str] | None = None) -> No
             r"(?:\.|->)(?:fpsClockAnomalyCount|lastFpsTimestamp)\b", sampler):
         fail("FPS sampler restored a selected body or false parent member")
     for fact in ("if (g_LastFpsTimestamp > currentTime)",
-                 "if (currentTime - g_LastFpsTimestamp >= 0.5)",
-                 "if (this->currentFps > 65.0f)",
-                 "if (g_FpsClockAnomalyCount == 2)",
-                 "else if (g_FpsClockAnomalyCount == 4)",
+                 "if (currentTime - g_LastFpsTimestamp >= SUPERVISOR_FPS_SAMPLE_SECONDS)",
+                 "if (this->currentFps > SUPERVISOR_FPS_IMPLAUSIBLE_RATE)",
+                 "if (g_FpsClockAnomalyCount == SUPERVISOR_FPS_ANOMALIES_BEFORE_RESTART)",
+                 "else if (g_FpsClockAnomalyCount == SUPERVISOR_FPS_ANOMALIES_BEFORE_FALLBACK)",
                  "g_GameWindow.performanceFrequency.QuadPart = 0;",
-                 "if (this->currentFps > 57.0f)",
+                 "if (this->currentFps > SUPERVISOR_LAG_FULL_SPEED_FPS)",
                  "g_ActivePhotoGameTask->resetFpsSample = 0;",
                  "this->fpsFrameCount = 0;"):
         if fact not in sampler:
@@ -3071,8 +3074,8 @@ def check_game_window_render_boundary(header_text: str | None = None, render_tex
         (SRC / "GameWindowRender.inl").read_text(encoding="utf-8"))
     if any(name in render for name in PROFILE_NAMES) or "ThreadClose(" in render:
         fail("Render restored profile-selected or non-waiting close semantics")
-    for condition, result in (("if (calcChainResult == 0)", "RENDER_RESULT_EXIT_SUCCESS"),
-                              ("if (calcChainResult == -1)", "RENDER_RESULT_RESTART")):
+    for condition, result in (("if (calcChainResult == CHAIN_RUN_EXIT_REQUESTED)", "RENDER_RESULT_EXIT_SUCCESS"),
+                              ("if (calcChainResult == CHAIN_RUN_ERROR_EXIT)", "RENDER_RESULT_RESTART")):
         if condition not in render: fail("Render lost a terminal calc-chain edge")
         edge = braced_body_after(render, render.index(condition), condition)
         expected = "g_Supervisor.StopReplayScan();return" + result + ";"
@@ -3459,7 +3462,7 @@ def check_photo_enemy_owner() -> None:
     callback_type = (SRC / "ecl" / "EclCallback.hpp").read_text(encoding="utf-8")
     if "PhotoEnemy *enemy, EclRawInstruction *instruction" not in callback_type:
         fail("ECL extension callbacks must receive the compact enemy")
-    if "EclExtendedCallback g_EclExtendedCallbacks[22] = {" not in extended:
+    if "EclExtendedCallback g_EclExtendedCallbacks[ECL_EXTENDED_CALLBACK_COUNT] = {" not in extended:
         fail("EclExtended.cpp must define the 22-entry callback table")
     for retired in ("EXT_MOVEMENT_FLAGS", "reinterpret_cast<u8 *>(enemy) + 0x2bf4"):
         if retired in extended:
@@ -4344,7 +4347,7 @@ def check_background_anm_owner(source_text: dict[str, str] | None = None) -> Non
         for name in ("AnmManager.hpp", "Background.cpp")}
     owner = texts["AnmManager.hpp"]
     expected = {
-        "SetMixColorDefault()": "this->useMixColor = 0; this->color.color = 0x80808080;",
+        "SetMixColorDefault()": "this->useMixColor = 0; this->color.color = ANM_MIX_COLOR_NEUTRAL;",
         "SetMixColor(u32 color)": "this->useMixColor = 1; this->color.color = color;",
     }
     for signature, statements in expected.items():
@@ -4354,13 +4357,16 @@ def check_background_anm_owner(source_text: dict[str, str] | None = None) -> Non
         body = braced_body_after(owner, start, signature)
         if re.sub(r"\s+", " ", body).strip() != statements:
             fail(f"canonical ANM {signature} must preserve its ordered flag/color publication")
+    if re.search(r"ANM_MIX_COLOR_NEUTRAL\s*=\s*0x80808080\b", owner) is None:
+        fail("canonical ANM owner changed the neutral mix color")
     background = texts["Background.cpp"]
     if "BackgroundAnmManagerView" in background:
         fail("Background restored a duplicate ANM storage projection")
     for method in ("SetMixColor", "SetMixColorDefault"):
         if len(re.findall(r"\bg_AnmManager\s*->\s*" + method + r"\(", background)) != 2:
             fail(f"Background must publish {method} through the canonical ANM receiver")
-    if "g_AnmManager->SetCameraMode(1);" not in background:
+    if ("g_AnmManager->SetCameraMode(ANM_CAMERA_MODE_STAGE);" not in background or
+            re.search(r"ANM_CAMERA_MODE_STAGE\s*=\s*1\b", owner) is None):
         fail("Background's legacy-byte publication must use the canonical ANM owner")
     if ("offsetof(AnmManager, cameraMode) == 0x1768" not in owner or
             "sizeof(((AnmManager *)0)->cameraMode) == 1" not in owner):
@@ -4600,7 +4606,8 @@ def check_anm_batch_vertices(source_text: dict[str, str] | None = None) -> None:
     if '#include "AnmVertex.hpp"' not in texts[name]:
         fail("Main lost the shared ANM batch wire declaration")
     manager = texts["AnmManager.hpp"]
-    if re.search(r"AnmVertex\s+vertexBuffer\[0x20000\]", manager) is None:
+    if (re.search(r"AnmVertex\s+vertexBuffer\[ANM_SPRITE_BUFFER_VERTEX_COUNT\]", manager) is None or
+            re.search(r"ANM_SPRITE_BUFFER_VERTEX_COUNT\s*=\s*0x20000\b", manager) is None):
         fail("ANM batch lost its target vertex-buffer representation")
     draw = texts["AnmDrawCore.cpp"]
     if any(name in draw for name in ("TH095_MATCH_EXACT", "DIFFBUILD", "TH095_ANM_DRAW_INNER_")):
@@ -4614,7 +4621,8 @@ def check_anm_batch_vertices(source_text: dict[str, str] | None = None) -> None:
     for i, source in enumerate((0, 1, 2, 1, 2, 3)):
         if f"this->vertexBufferEndPtr[{i}] = vertices[{source}];" not in draw:
             fail("ANM batch lost its target quad-to-triangle expansion")
-    if "this->vertexBufferEndPtr += 6;" not in draw or "this->spritesToDraw++;" not in draw:
+    if ("this->vertexBufferEndPtr += ANM_VERTICES_PER_SPRITE;" not in draw or
+            re.search(r"ANM_VERTICES_PER_SPRITE\s*=\s*6\b", manager) is None or "this->spritesToDraw++;" not in draw):
         fail("ANM batch lost its six-vertex/one-sprite advance")
     flush = texts["AnmManager.cpp"]
     if re.search(r"SetVertexShader\(D3DFVF_XYZRHW\s*\|\s*D3DFVF_DIFFUSE\s*\|\s*D3DFVF_TEX1\)", flush) is None:

@@ -47,8 +47,8 @@ f32 AnmVm::GetFloatVar(f32 varId)
     case ANM_VAR_RANDOM_SIGNED:
         return this->useAlternateRng ? g_AnmAlternateRng.GetRandomF32Signed() : g_Rng.GetRandomF32Signed();
     case ANM_VAR_RANDOM_ANGLE:
-        return this->useAlternateRng ? g_AnmAlternateRng.GetRandomF32Signed() * 3.1415927f
-                                     : g_Rng.GetRandomF32Signed() * 3.1415927f;
+        return this->useAlternateRng ? g_AnmAlternateRng.GetRandomF32Signed() * ZUN_PI
+                                     : g_Rng.GetRandomF32Signed() * ZUN_PI;
     case ANM_VAR_POSITION_X:
         return this->position.x;
     case ANM_VAR_POSITION_Y:
@@ -160,8 +160,8 @@ ZunResult AnmLoaded::SetSprite(AnmVm *vm, i32 spriteIdx)
         spriteIdx = 0;
     }
 
-    vm->matrix1.m[0][0] = vm->spriteSize.x / 256.0f;
-    vm->matrix1.m[1][1] = vm->spriteSize.y / 256.0f;
+    vm->matrix1.m[0][0] = vm->spriteSize.x / ANM_UNIT_QUAD_SIZE;
+    vm->matrix1.m[1][1] = vm->spriteSize.y / ANM_UNIT_QUAD_SIZE;
 
     vm->matrix3.m[0][0] = (vm->spriteSize.x / vm->loadedSprite->width) * vm->loadedSprite->scaleFactor.x;
     vm->matrix3.m[1][1] = (vm->spriteSize.y / vm->loadedSprite->height) * vm->loadedSprite->scaleFactor.y;
@@ -287,12 +287,12 @@ AnmScriptResult __fastcall AnmManager::ExecuteScript(AnmVm *vm)
             }
             break;
         case ANM_OP_FLIP_X:
-            vm->flip ^= 1;
+            vm->flip ^= ANM_FLIP_X;
             vm->scale.x *= -1.0f;
             vm->updateScale = true;
             break;
         case ANM_OP_FLIP_Y:
-            vm->flip ^= 2;
+            vm->flip ^= ANM_FLIP_Y;
             vm->scale.y *= -1.0f;
             vm->updateScale = true;
             break;
@@ -364,7 +364,8 @@ AnmScriptResult __fastcall AnmManager::ExecuteScript(AnmVm *vm)
                      (vm->pendingInterrupt == currentInstr->intArgs[0])) &&
                    currentInstr->opcode != ANM_OP_END)
             {
-                if (currentInstr->opcode == ANM_OP_INTERRUPT_LABEL && currentInstr->intArgs[0] == -1)
+                if (currentInstr->opcode == ANM_OP_INTERRUPT_LABEL &&
+                    currentInstr->intArgs[0] == ANM_INTERRUPT_LABEL_FALLBACK)
                 {
                     fallbackInterrupt = currentInstr;
                 }
@@ -816,7 +817,7 @@ stop:
 
         meshVertexCount = vm->intVar0;
         angleValue = vm->rotation.z;
-        angle = 6.2831855f / (meshVertexCount - 1);
+        angle = ZUN_2PI / (meshVertexCount - 1);
         vertexPtr = (AnmVertex *)vm->ownedRenderData;
         texV = 0.0f;
         texStep = (f32)vm->intVar1 / (f32)(meshVertexCount - 1);
@@ -918,10 +919,10 @@ AnmManager::AnmManager()
     this->currentColorOp = 0;
     this->currentTextureFactor = 1;
     this->cachedDrawPath = ANM_DRAW_PATH_INITIAL;
-    this->cameraMode = 0xff;
+    this->cameraMode = ANM_CAMERA_MODE_NONE;
     this->disableZWrite = 0;
-    this->captureAnmIdx = -1;
-    this->captureSurfaceIdx = -1;
+    this->captureAnmIdx = ANM_NO_CAPTURE;
+    this->captureSurfaceIdx = ANM_NO_CAPTURE;
 
     elem = g_Chain.CreateElem(AnmManager::OnUpdate);
     elem->arg = this;

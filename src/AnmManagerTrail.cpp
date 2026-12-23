@@ -3,13 +3,12 @@
 namespace th095
 {
 
-enum
-{
-    RADIAL_TRAIL_FIRST_RING_VERTEX = 1, // Vertex zero is the fan center.
-    RADIAL_TRAIL_RING_VERTEX_COUNT = 31,
-    RADIAL_TRAIL_CLOSING_VERTEX = RADIAL_TRAIL_FIRST_RING_VERTEX + RADIAL_TRAIL_RING_VERTEX_COUNT,
-    RADIAL_TRAIL_FAN_VERTEX_COUNT = RADIAL_TRAIL_CLOSING_VERTEX + 1
-};
+// Random motion of the pulsing fan, per frame.
+#define RADIAL_TRAIL_UV_DRIFT (1.0f / 120.0f)
+#define RADIAL_TRAIL_RADIUS 80.0f
+#define RADIAL_TRAIL_RADIUS_SCATTER 8.0f
+#define RADIAL_TRAIL_VELOCITY_STEP (1.0f / 30.0f)
+#define RADIAL_TRAIL_VELOCITY_LIMIT (1.0f / 15.0f)
 
 typedef char RadialTrailFanLayout[
     (offsetof(PulsingRadialTrailData, radii) == RADIAL_TRAIL_FAN_VERTEX_COUNT * sizeof(AnmVertex) &&
@@ -48,8 +47,8 @@ ZunResult AnmVm::InitializePulsingRadialTrail()
     this->drawCallback = DrawPulsingRadialTrail;
 
     ownedData = static_cast<PulsingRadialTrailData *>(this->ownedRenderData);
-    ownedData->uvVelocity.x = g_Rng.GetRandomF32Signed() * (1.0f / 120.0f);
-    ownedData->uvVelocity.y = g_Rng.GetRandomF32Signed() * (1.0f / 120.0f);
+    ownedData->uvVelocity.x = g_Rng.GetRandomF32Signed() * RADIAL_TRAIL_UV_DRIFT;
+    ownedData->uvVelocity.y = g_Rng.GetRandomF32Signed() * RADIAL_TRAIL_UV_DRIFT;
 
     angle = -ZUN_PI;
     currentVertex = ownedData->vertices;
@@ -59,7 +58,7 @@ ZunResult AnmVm::InitializePulsingRadialTrail()
     currentVertex->uv.y = 0.5f;
     currentVertex++;
 
-    radialVelocity = g_Rng.GetRandomF32Signed() * (1.0f / 15.0f);
+    radialVelocity = g_Rng.GetRandomF32Signed() * RADIAL_TRAIL_VELOCITY_LIMIT;
     for (i = RADIAL_TRAIL_FIRST_RING_VERTEX; i < RADIAL_TRAIL_CLOSING_VERTEX; i++)
     {
         if (angle >= ZUN_PI)
@@ -71,13 +70,13 @@ ZunResult AnmVm::InitializePulsingRadialTrail()
         currentVertex->uv.y = direction.y + 0.5f;
         currentVertex->position.z = 0.0f;
 
-        ownedData->radii[i] = g_Rng.GetRandomF32Signed() * 8.0f + 80.0f;
+        ownedData->radii[i] = g_Rng.GetRandomF32Signed() * RADIAL_TRAIL_RADIUS_SCATTER + RADIAL_TRAIL_RADIUS;
         ownedData->radialVelocities[i] = radialVelocity;
-        radialVelocity += g_Rng.GetRandomF32Signed() * (1.0f / 30.0f);
-        if (radialVelocity < -(1.0f / 15.0f))
-            radialVelocity = -(1.0f / 15.0f);
-        else if (radialVelocity > (1.0f / 15.0f))
-            radialVelocity = (1.0f / 15.0f);
+        radialVelocity += g_Rng.GetRandomF32Signed() * RADIAL_TRAIL_VELOCITY_STEP;
+        if (radialVelocity < -RADIAL_TRAIL_VELOCITY_LIMIT)
+            radialVelocity = -RADIAL_TRAIL_VELOCITY_LIMIT;
+        else if (radialVelocity > RADIAL_TRAIL_VELOCITY_LIMIT)
+            radialVelocity = RADIAL_TRAIL_VELOCITY_LIMIT;
 
         currentVertex->position.FromAngleMagnitude(angle, ownedData->radii[i]);
         currentVertex->position += this->position + this->positionOffset;

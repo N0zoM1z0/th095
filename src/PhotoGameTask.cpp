@@ -4,6 +4,7 @@
 #include "AsciiManager.hpp"
 #include "Background.hpp"
 #include "ControllerInputSlot.hpp"
+#include "ZunColor.hpp"
 #include "FileSystemApi.hpp"
 #include "FrontEndController.hpp"
 #include "PhotoFront.hpp"
@@ -35,6 +36,22 @@ PhotoGameTask *g_ActivePhotoGameTask; // Retail 0x004BDEC8
 
 
 
+
+#define PHOTO_HUD_LEFT_X 128.0f
+#define PHOTO_HUD_PHOTO_X 409.0f
+#define PHOTO_HUD_SCENE_X 472.0f
+#define PHOTO_HUD_FIRST_ROW_Y 19.0f
+#define PHOTO_HUD_SECOND_ROW_Y 32.0f
+#define PHOTO_HUD_PHOTO_COUNT_COLOR 0xdfefff
+
+enum
+{
+    PHOTO_FRAMES_PER_SECOND = 60,
+    // The countdown beeps during these final seconds.
+    PHOTO_TIMEOUT_WARNING_SECONDS = 10,
+    PHOTO_TIMEOUT_URGENT_SECONDS = 5,
+    PHOTO_SOUND_QUEUE_POLL_MILLISECONDS = 16,
+};
 
 typedef char PhotoRuntimeConfigSizeIsC8[
     (sizeof(GameConfiguration) == 0xc8) ? 1 : -1];
@@ -134,17 +151,19 @@ ChainCallbackResult PhotoGameTask::Update()
     if (this->completion.timer > 0)
     {
         oldSecond =
-            static_cast<i32>(this->completion.timer) / 60;
+            static_cast<i32>(this->completion.timer) / PHOTO_FRAMES_PER_SECOND;
         this->completion.timer--;
-        if (static_cast<i32>(this->completion.timer) / 60 <= 5 &&
+        if (static_cast<i32>(this->completion.timer) / PHOTO_FRAMES_PER_SECOND <=
+                PHOTO_TIMEOUT_URGENT_SECONDS &&
             oldSecond !=
-                static_cast<i32>(this->completion.timer) / 60)
+                static_cast<i32>(this->completion.timer) / PHOTO_FRAMES_PER_SECOND)
         {
             g_SoundPlayer.PlaySoundByIdx(SOUND_TIMEOUT_URGENT, 0);
         }
-        else if (static_cast<i32>(this->completion.timer) / 60 <= 10 &&
+        else if (static_cast<i32>(this->completion.timer) / PHOTO_FRAMES_PER_SECOND <=
+                     PHOTO_TIMEOUT_WARNING_SECONDS &&
                  oldSecond !=
-                     static_cast<i32>(this->completion.timer) / 60)
+                     static_cast<i32>(this->completion.timer) / PHOTO_FRAMES_PER_SECOND)
         {
             g_SoundPlayer.PlaySoundByIdx(SOUND_TIMEOUT, 0);
         }
@@ -176,22 +195,24 @@ ChainCallbackResult PhotoGameTask::DrawHud()
     }
     if (g_PhotoStage->firstCaptureFrame == 0)
     {
-        hudOpacity = 0xff;
-        if (g_PhotoPlayer->playerPosition.y < 64.0f)
+        hudOpacity = PHOTO_HUD_OPAQUE_ALPHA;
+        if (g_PhotoPlayer->playerPosition.y < PHOTO_HUD_DIMMED_Y)
         {
-            hudOpacity = 0x40;
+            hudOpacity = PHOTO_HUD_DIMMED_ALPHA;
         }
-        else if (g_PhotoPlayer->playerPosition.y < 128.0f)
+        else if (g_PhotoPlayer->playerPosition.y < PHOTO_HUD_OPAQUE_Y)
         {
             hudOpacity =
-                ((u32)(g_PhotoPlayer->playerPosition.y - 64.0f) * 0xbf >> 6) +
-                0x40;
+                ((u32)(g_PhotoPlayer->playerPosition.y - PHOTO_HUD_DIMMED_Y) *
+                     (PHOTO_HUD_OPAQUE_ALPHA - PHOTO_HUD_DIMMED_ALPHA) >>
+                 PHOTO_HUD_FADE_SHIFT) +
+                PHOTO_HUD_DIMMED_ALPHA;
         }
 
-        g_AsciiManager.color.color = hudOpacity << 24 | 0xffffff;
+        g_AsciiManager.color.color = hudOpacity << 24 | COLOR_TEXT_WHITE;
         g_AsciiManager.AddGuiFormatText(
-            ((recordPosition.x = 128.0f),
-             (recordPosition.y = 19.0f),
+            ((recordPosition.x = PHOTO_HUD_LEFT_X),
+             (recordPosition.y = PHOTO_HUD_FIRST_ROW_Y),
              (recordPosition.z = 0.0f),
              &recordPosition),
             "HiScore %.7d",
@@ -199,21 +220,21 @@ ChainCallbackResult PhotoGameTask::DrawHud()
                     this->score
                 ? g_ResultSaveData->scoreEntries[g_ActivePhotoGameTask->bestShotIndex].score
                 : this->score);
-        scorePosition.x = 128.0f;
-        scorePosition.y = 32.0f;
+        scorePosition.x = PHOTO_HUD_LEFT_X;
+        scorePosition.y = PHOTO_HUD_SECOND_ROW_Y;
         scorePosition.z = 0.0f;
         g_AsciiManager.AddGuiFormatText(
             &scorePosition,
             "  Score %.7d",
             this->score);
 
-        g_AsciiManager.color.color = hudOpacity << 24 | 0xdfefff;
+        g_AsciiManager.color.color = hudOpacity << 24 | PHOTO_HUD_PHOTO_COUNT_COLOR;
         photoCapacity =
             g_PhotoPlayer->camera.photoLimit;
         photoIndex =
             g_PhotoPlayer->camera.photoIndex;
-        photoAt.x = 409.0f;
-        photoAt.y = 19.0f;
+        photoAt.x = PHOTO_HUD_PHOTO_X;
+        photoAt.y = PHOTO_HUD_FIRST_ROW_Y;
         photoAt.z = 0.0f;
         g_AsciiManager.AddGuiFormatText(
             &photoAt,
@@ -223,8 +244,8 @@ ChainCallbackResult PhotoGameTask::DrawHud()
 
         if (g_SelectedScene->group != SCENE_EXTRA_GROUP)
         {
-            levelPosition.x = 472.0f;
-            levelPosition.y = 32.0f;
+            levelPosition.x = PHOTO_HUD_SCENE_X;
+            levelPosition.y = PHOTO_HUD_SECOND_ROW_Y;
             levelPosition.z = 0.0f;
             g_AsciiManager.AddGuiFormatText(
                 &levelPosition,
@@ -234,15 +255,15 @@ ChainCallbackResult PhotoGameTask::DrawHud()
         }
         else
         {
-            extraScenePosition.x = 472.0f;
-            extraScenePosition.y = 32.0f;
+            extraScenePosition.x = PHOTO_HUD_SCENE_X;
+            extraScenePosition.y = PHOTO_HUD_SECOND_ROW_Y;
             extraScenePosition.z = 0.0f;
             g_AsciiManager.AddGuiFormatText(
                 &extraScenePosition,
                 "EX-%d",
                 g_SelectedScene->scene + 1);
         }
-        g_AsciiManager.color.color = 0xffffffff;
+        g_AsciiManager.color.color = COLOR_WHITE;
     }
     return CHAIN_CALLBACK_RESULT_CONTINUE;
 }
@@ -303,7 +324,7 @@ void __fastcall PhotoGameTask::Load(void *argument)
 
     while (g_SoundPlayer.commandQueue[0].opcode != SOUNDPLAYER_COMMAND_NONE)
     {
-        Sleep(16);
+        Sleep(PHOTO_SOUND_QUEUE_POLL_MILLISECONDS);
     }
 
     if (g_Supervisor.flags.resultRestartActive == 0)
@@ -471,7 +492,7 @@ PhotoGameTask::~PhotoGameTask()
     }
     else
     {
-        g_Supervisor.backbufferClearColor = 0xff000000;
+        g_Supervisor.backbufferClearColor = COLOR_BLACK;
     }
 }
 

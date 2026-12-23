@@ -14,16 +14,16 @@ i32 Supervisor::LoadDat()
         {
             g_GameErrorContext.Fatal(
                 "error : \x83\x66\x81\x5b\x83\x5e\x82\xcc\x83\x6f\x81\x5b\x83\x57\x83\x87\x83\x93\x82\xaa\x88\xe1\x82\xa2\x82\xdc\x82\xb7\r\n");
-            return -1;
+            return ZUN_ERROR;
         }
     }
     else
     {
         g_GameErrorContext.Fatal(
             "error : \x83\x66\x81\x5b\x83\x5e\x83\x74\x83\x40\x83\x43\x83\x8b\x82\xaa\x91\xb6\x8d\xdd\x82\xb5\x82\xdc\x82\xb9\x82\xf1\r\n");
-        return -1;
+        return ZUN_ERROR;
     }
-    return 0;
+    return ZUN_SUCCESS;
 }
 
 enum SupervisorRefreshCalibration
@@ -36,6 +36,10 @@ enum SupervisorRefreshCalibration
     STARTUP_REFRESH_RETRY_AT_FPS = 65,
     STARTUP_REFRESH_NO_ESTIMATE_FPS = 1000,
 };
+
+// A sampling window closes after half a second; longer ones are discarded.
+#define STARTUP_REFRESH_SAMPLE_SECONDS 0.5
+#define STARTUP_REFRESH_DISCARD_SECONDS 0.7
 
 #pragma var_order(presentCount, framesPerSample, lastTime, rateSamples, recordedSamples, sampleEnd, elapsedTime,    \
                   frameRate, averageIndex, fpsSum)
@@ -75,12 +79,12 @@ i32 Supervisor::CheckFps()
         framesPerSample++;
         elapsedTime = sampleEnd - lastTime;
         // Overlong windows are discarded before the half-second sample test.
-        if (elapsedTime >= 0.7)
+        if (elapsedTime >= STARTUP_REFRESH_DISCARD_SECONDS)
         {
             lastTime = sampleEnd;
             framesPerSample = 0;
         }
-        else if (elapsedTime >= 0.5)
+        else if (elapsedTime >= STARTUP_REFRESH_SAMPLE_SECONDS)
         {
             frameRate = (f64)framesPerSample / elapsedTime;
             if (frameRate >= STARTUP_REFRESH_MIN_SAMPLE_FPS)
@@ -123,7 +127,7 @@ i32 Supervisor::CheckFps()
             return SUPERVISOR_STARTUP_RETRY_WITHOUT_VSYNC;
         }
     }
-    return 0;
+    return ZUN_SUCCESS;
 }
 
 // FUNCTION: TH095 0x004242B0.
@@ -155,7 +159,7 @@ void __fastcall Supervisor::StartupThread(void *s)
 
     g_SoundPlayer.bgmVolume = g_Supervisor.config.musicVolume;
     g_SoundPlayer.sfxVolume = g_Supervisor.config.sfxVolume;
-    volume = (f32)g_SoundPlayer.bgmVolume / 100.0f;
+    volume = (f32)g_SoundPlayer.bgmVolume / (f32)SOUNDPLAYER_VOLUME_PERCENT;
     if (g_SoundPlayer.sfxVolume != 0)
     {
         volume = 1.0f - volume;
@@ -163,11 +167,11 @@ void __fastcall Supervisor::StartupThread(void *s)
         volume *= volume;
         volume = 1.0f - volume;
         g_SoundPlayer.unconsumedBgmAttenuation =
-            (i32)(5000.0f * volume) - 5000;
+            (i32)((f32)-SOUNDPLAYER_MAX_VOLUME * volume) + SOUNDPLAYER_MAX_VOLUME;
     }
     else
     {
-        g_SoundPlayer.unconsumedBgmAttenuation = -10000;
+        g_SoundPlayer.unconsumedBgmAttenuation = SOUNDPLAYER_SILENT_VOLUME;
     }
 
     if (g_Supervisor.flags.dummyMidiTimerEnabled)

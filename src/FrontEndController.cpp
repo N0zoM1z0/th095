@@ -49,6 +49,7 @@ TitleAttractState g_TitleAttractState;
 
 static const i32 TITLE_ATTRACT_IDLE_FRAMES = 1800;
 static const i32 TITLE_ATTRACT_DEMO_COUNT = 3;
+#define TITLE_MUSIC_FADE_SECONDS 2.0f
 
 enum
 {
@@ -272,7 +273,7 @@ ChainCallbackResult FrontEndController::Update()
     case FRONT_END_REQUESTED_STATE_START_GAME:
         if ((this->stateTimer.current == 1) != 0)
         {
-            g_Supervisor.FadeOutMusic(2.0f);
+            g_Supervisor.FadeOutMusic(TITLE_MUSIC_FADE_SECONDS);
             if (PrimaryWorkerActiveSnapshot() != 0)
             {
                 return CHAIN_CALLBACK_RESULT_CONTINUE;
@@ -319,7 +320,7 @@ ChainCallbackResult FrontEndController::Update()
         {
             if (g_ReplayUsesArchive == REPLAY_PLAYBACK_SOURCE_LOOSE_FILE)
             {
-                g_Supervisor.FadeOutMusic(2.0f);
+                g_Supervisor.FadeOutMusic(TITLE_MUSIC_FADE_SECONDS);
             }
             if (PrimaryWorkerActiveSnapshot() != 0)
             {
@@ -589,7 +590,7 @@ ChainCallbackResult FrontEndController::UpdateMainMenu()
             g_TitleAttractState.nextDemoIndex %= TITLE_ATTRACT_DEMO_COUNT;
             this->requestedState = FRONT_END_REQUESTED_STATE_START_REPLAY;
             FrontEndResetTimer(&this->stateTimer);
-            this->state = 0;
+            this->state = FRONT_END_MAIN_MENU_STATE_INITIALIZE;
             break;
         }
     }
@@ -663,7 +664,7 @@ ChainCallbackResult FrontEndController::UpdateMainMenu()
         case TITLE_MENU_EXIT:
         exitMainMenu:
             this->requestedState = FRONT_END_REQUESTED_STATE_EXIT;
-            this->state = 0;
+            this->state = FRONT_END_MAIN_MENU_STATE_INITIALIZE;
             FrontEndResetTimer(&this->stateTimer);
             return CHAIN_CALLBACK_RESULT_CONTINUE;
         }

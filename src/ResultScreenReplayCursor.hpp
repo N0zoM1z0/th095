@@ -9,7 +9,13 @@ namespace th095
 
 // Shared by ResultScreen, Scene Select and Replay Browser. These are runtime
 // selection indices and counts, never pointers or serialized file offsets.
-enum { RESULT_CURSOR_STACK_DEPTH = 16 };
+enum
+{
+    RESULT_CURSOR_STACK_DEPTH = 16,
+    RESULT_CURSOR_DISABLED_CAPACITY = 16,
+    // Each screen sets its own entry count before moving the cursor.
+    RESULT_CURSOR_DEFAULT_COUNT = 999
+};
 
 struct ResultScreenReplayCursor
 {
@@ -19,7 +25,7 @@ struct ResultScreenReplayCursor
     i32 savedCurrent[RESULT_CURSOR_STACK_DEPTH];
     i32 savedCount[RESULT_CURSOR_STACK_DEPTH];
     i32 saveDepth;
-    i32 disabledEntries[16];
+    i32 disabledEntries[RESULT_CURSOR_DISABLED_CAPACITY];
     i32 wraps;
     i32 disabledEntryCount;
 
@@ -29,7 +35,7 @@ struct ResultScreenReplayCursor
         this->current = 0;
         this->disabledEntryCount = 0;
         this->wraps = 1;
-        this->count = 999;
+        this->count = RESULT_CURSOR_DEFAULT_COUNT;
     }
 
     i32 Move(i32 amount);

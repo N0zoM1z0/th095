@@ -7,6 +7,7 @@
 #include <stddef.h>
 #include "inttypes.hpp"
 #include "SupervisorFlags.hpp"
+#include "ZunResult.hpp"
 
 namespace th095
 {

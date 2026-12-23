@@ -497,11 +497,11 @@ class SemanticProtocolGuardTests(unittest.TestCase):
     def test_background_anm_guard_rejects_projection_and_publication_regressions(self) -> None:
         mutations = [
             ("AnmManager.hpp", "this->useMixColor = 0;", "this->useMixColor = 1;"),
-            ("AnmManager.hpp", "this->color.color = 0x80808080;", "this->color.color = 0;"),
+            ("AnmManager.hpp", "this->color.color = ANM_MIX_COLOR_NEUTRAL;", "this->color.color = 0;"),
             ("AnmManager.hpp", "this->useMixColor = 1;", "this->useMixColor = 0;"),
             ("AnmManager.hpp", "offsetof(AnmManager, cameraMode) == 0x1768", "offsetof(AnmManager, cameraMode) == 0x1767"),
-            ("Background.cpp", "g_AnmManager->SetCameraMode(1);",
-             "reinterpret_cast<BackgroundAnmManagerView *>(g_AnmManager)->SetCameraMode(1);"),
+            ("Background.cpp", "g_AnmManager->SetCameraMode(ANM_CAMERA_MODE_STAGE);",
+             "reinterpret_cast<BackgroundAnmManagerView *>(g_AnmManager)->SetCameraMode(ANM_CAMERA_MODE_STAGE);"),
             ("Background.cpp", "g_AnmManager->SetMixColor(", "reinterpret_cast<BackgroundAnmManagerView *>(g_AnmManager)->SetMixColor("),
         ]
         for name, before, after in mutations:
@@ -563,11 +563,12 @@ class SemanticProtocolGuardTests(unittest.TestCase):
             ("AnmVertex.hpp", "u8 b;", "u8 blue;"),
             ("AnmVertex.hpp", "#pragma once", "#pragma once\n#ifdef TH095_MATCH_EXACT\n#endif"),
             ("Main.hpp", '#include "AnmVertex.hpp"', "struct AnmVertex { float x; };"),
-            ("AnmManager.hpp", "AnmVertex vertexBuffer[0x20000]", "AnmQuadVertex vertexBuffer[0x20000]"),
+            ("AnmManager.hpp", "AnmVertex vertexBuffer[ANM_SPRITE_BUFFER_VERTEX_COUNT]",
+             "AnmQuadVertex vertexBuffer[ANM_SPRITE_BUFFER_VERTEX_COUNT]"),
             ("AnmManager.cpp", "D3DFVF_XYZRHW | D3DFVF_DIFFUSE | D3DFVF_TEX1", "D3DFVF_XYZ | D3DFVF_TEX1"),
             ("AnmManager.cpp", "sizeof(AnmVertex));", "sizeof(AnmQuadVertex));"),
             ("AnmDrawCore.cpp", "this->vertexBufferEndPtr[3] = vertices[1];", "this->vertexBufferEndPtr[3] = vertices[0];"),
-            ("AnmDrawCore.cpp", "this->vertexBufferEndPtr += 6;", "this->vertexBufferEndPtr += 4;"),
+            ("AnmDrawCore.cpp", "this->vertexBufferEndPtr += ANM_VERTICES_PER_SPRITE;", "this->vertexBufferEndPtr += 4;"),
             ("AnmDrawCore.cpp", "ANM_DRAW_INNER_PRESERVE_VERTEX_DIFFUSE = 2", "ANM_DRAW_INNER_PRESERVE_VERTEX_DIFFUSE = 4"),
         ]
         for name, before, after in mutations:
@@ -695,8 +696,8 @@ class SemanticProtocolGuardTests(unittest.TestCase):
     def test_background_viewport_guard_rejects_projection_or_transition_drift(self) -> None:
         source = (ROOT / "src/Background.cpp").read_text(encoding="utf-8")
         for before, after in (
-            ("30.0f,", "1.0f,"),
-            ("1800.0f);", "10000.0f);"),
+            ("BACKGROUND_NEAR_PLANE 30.0f", "BACKGROUND_NEAR_PLANE 1.0f"),
+            ("BACKGROUND_FAR_PLANE 1800.0f", "BACKGROUND_FAR_PLANE 10000.0f"),
             ("g_Supervisor.d3dDevice->SetTransform(", "this->d3dDevice->SetTransform("),
             ("this->currentViewportIndex = index;", "this->currentViewportIndex = 0;"),
         ):
@@ -1083,7 +1084,7 @@ class SemanticProtocolGuardTests(unittest.TestCase):
             ("SupervisorRuntime.hpp", "void InitializeCriticalSections();", "i32 fpsClockAnomalyCount;\n    void InitializeCriticalSections();"),
             ("Main.cpp", '#include "SupervisorCalculateFps.inl"', "void Supervisor::CalculateFps() {}"),
             ("SupervisorCalculateFps.inl", "g_LastFpsTimestamp >", "g_Supervisor.lastFpsTimestamp >"),
-            ("SupervisorCalculateFps.inl", "g_FpsClockAnomalyCount == 4", "g_FpsClockAnomalyCount == 3"),
+            ("SupervisorCalculateFps.inl", "g_FpsClockAnomalyCount == SUPERVISOR_FPS_ANOMALIES_BEFORE_FALLBACK", "g_FpsClockAnomalyCount == 3"),
             ("SupervisorFinalizeFrame.inl", "g_Supervisor.config.frameskipConfig + 1", "s->config.frameskipConfig + 1"),
         ):
             source = (ROOT / "src" / name).read_text(encoding="utf-8")

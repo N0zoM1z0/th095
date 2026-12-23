@@ -11,6 +11,10 @@
 #define PLAYFIELD_MOVE_LIMIT_TOP 32.0f
 #define PLAYFIELD_MOVE_LIMIT_BOTTOM 436.0f
 
+// The game renders a fixed-size screen.
+#define GAME_SCREEN_WIDTH 640
+#define GAME_SCREEN_HEIGHT 480
+
 // Screen rectangle covered by the playfield, in pixels.
 #define PLAYFIELD_SCREEN_LEFT 128
 #define PLAYFIELD_SCREEN_TOP 16

@@ -15,7 +15,7 @@ u8 g_LzssDictionary[LZSS_DICTSIZE];
     inBitMask >>= 1;                                                                                                   \
     if (inBitMask == 0)                                                                                                \
     {                                                                                                                  \
-        inBitMask = 0x80;                                                                                              \
+        inBitMask = LZSS_FIRST_BIT_MASK;                                                                               \
     }
 
 #define DECODE_WRITE_BYTE(data)                                                                                        \
@@ -24,7 +24,7 @@ u8 g_LzssDictionary[LZSS_DICTSIZE];
     dictPosition = LZSS_DICTPOS_MOD(dictPosition, 1);
 
 #define DECODE_HANDLE_FETCH                                                                                            \
-    if (inBitMask == 0x80)                                                                                             \
+    if (inBitMask == LZSS_FIRST_BIT_MASK)                                                                              \
     {                                                                                                                  \
         currentByte = *inCursor;                                                                                          \
         if (inCursor - in >= size)                                                                                     \
@@ -73,7 +73,7 @@ u8 *__fastcall DecompressData(u8 *in, i32 inSize, u8 *out, size_t outSize)
     i32 copyOffset;
     i32 i;
 
-    inBitMask = 0x80;
+    inBitMask = LZSS_FIRST_BIT_MASK;
     currentByte = 0;
     checksum = 0;
     size = inSize;
@@ -116,7 +116,7 @@ u8 *__fastcall DecompressData(u8 *in, i32 inSize, u8 *out, size_t outSize)
 
     // The original consumes the remainder of the current input byte through
     // the same fetch/checksum path rather than merely shifting the bit mask.
-    while (inBitMask != 0x80)
+    while (inBitMask != LZSS_FIRST_BIT_MASK)
     {
         DECODE_UNPACK_BIT;
     }

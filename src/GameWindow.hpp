@@ -14,6 +14,13 @@ namespace th095
 // target scalar widths, so x64 moves the tail by sizeof(HWND) - 4 bytes.
 // Pack(4) preserves the target's QPC/double alignment; the two three-byte
 // gaps after byte fields are ordinary alignment padding, not runtime state.
+// Values of framesSinceRedraw outside the normal frameskip count.
+enum
+{
+    GAME_WINDOW_REDRAW_DUE = 99,         // Draws on the next frame.
+    GAME_WINDOW_STARTUP_FRAME_DELAY = -4, // Holds the first draws back.
+};
+
 #pragma pack(push, 4)
 struct GameWindow
 {

@@ -25633,3 +25633,50 @@ the slow-motion threshold, photo timing and the score multipliers.
 
 Two multiplier spans stay literal. `2.0f - 1.2f` and `1.5f - 1.2f` fold one ulp
 away from the `0.8f` and `0.3f` the target loads.
+
+## SEM-747 — Name the gameplay and engine values
+
+The remaining value domains and tuning numbers are named: stage background
+camera and culling, bullets, lasers, the player, camera feedback, screen
+effects, enemy and ECL slot counts, input, sound, MIDI, the loading screen, FPS
+sampling and ANM rendering. Sentinels that were bare `-1` or `0xff` now say what
+they mean.
+
+A last pass covered the sites that a literal search hides when it treats `1` as
+trivial. Result codes now use `ZUN_SUCCESS` and `ZUN_ERROR`, and the remaining
+`-1` markers in enemy setup, the sound queue, the scene load queue and ECL
+interpolation have names.
+
+What stays literal is digit math, ECL operand indices, direction steps of -1 or
+1, plain booleans, pixel formats, vertex and triangle geometry, data tables,
+ordered draw-pass indices and fields that still have no established meaning.
+
+Counts went into separate `enum` declarations. The protocol guard requires an
+enumeration such as `SoundIdx` to hold exactly its values, so a `_COUNT` entry
+inside it fails the check.
+
+Two shared declarations moved. `ChainRunResult` has its own header because the
+portable render test compiles `GameWindowRender.inl` without `Chain.hpp`. An
+unused global `union ZunColor` in `ZunColor.hpp`, which shadowed the real one in
+`AnmVertex.hpp`, is gone. The guard, four mutation tests and
+`expansions/gogai/engine.patch` follow the new spellings.
+
+### Checks
+
+VC7.1 exact replay passed for all 700 units in 85 sources. Sources edited after
+that run were replayed again. The whole image relinks, the link layout audit
+passes in both link orders, `ci-full.py` passes and all five fan variants
+build. The fan builds were not played.
+
+Retail, the relinked image and the reverse-ordered image played the three demos
+under Wine: 8,124 sampled frames with identical RNG seed and call count, player
+position, timers and bullet digest. The only difference is `resetFpsSample`,
+which follows wall time; two retail runs differ in that bit on 57 frames.
+
+The native Linux i386 preview had stopped compiling on this branch. Three of the
+four errors predated this batch: a `goto` that crossed an initialization in
+`Background::RenderObjects`, `sizeof(BITMAPFILEHEADER)` without a shim type, and
+ambiguous `ZunTimer` comparisons with enumerators in `ResultScreen.cpp`. The
+fourth was the new `MAKELANGID` spelling in `FileWrite.cpp`. All 85 units now
+compile and link, and `verify-layout.sh` accepts the image. Neither it nor the
+Clang Win32 build, which links, was run.

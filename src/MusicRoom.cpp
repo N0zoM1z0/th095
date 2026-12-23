@@ -18,7 +18,6 @@ namespace th095
 // The track list uses title.anm; the descriptions use Supervisor::textAnm.
 enum
 {
-    MUSIC_ROOM_DESCRIPTION_LINES = 8,
     MUSIC_ROOM_TEXT_COLOR = 0x00dfdfff,
     // Track titles and description lines appear one per interval.
     MUSIC_ROOM_FRAMES_PER_LINE = 2,

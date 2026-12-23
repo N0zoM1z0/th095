@@ -186,9 +186,9 @@ i32 LoadPhotoAnm()
     if (g_AnmManager->PreloadAnm(ANM_RESOURCE_SLOT_PHOTO_OVERLAY, "photo.anm") == NULL)
     {
         g_GameErrorContext.Log("\x8e\xca\x90\x5e\x83\x66\x81\x5b\x83\x5e\x82\xaa\x8c\xa9\x82\xc2\x82\xa9\x82\xe8\x82\xdc\x82\xb9\x82\xf1\x81\x42" "\x83\x66\x81\x5b\x83\x5e\x82\xaa\x89\xf3\x82\xea\x82\xc4\x82\xa2\x82\xdc\x82\xb7\r\n");
-        return -1;
+        return ZUN_ERROR;
     }
-    return 0;
+    return ZUN_SUCCESS;
 }
 
 // FUNCTION: TH095 0x0042AAD0.
