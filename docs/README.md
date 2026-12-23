@@ -29,6 +29,10 @@ compilation, semantic acceptance and runtime validation do not grant exact credi
 failed approaches. Current decisions belong in the references above; Git keeps
 superseded operating instructions.
 
+Evidence documents cite scripts, logs and images below `.analysis/` and
+`build/`. Those were local files and most are gone. Read the paths as
+provenance; rebuild from the maintained scripts when a result matters.
+
 Keep the verified target, required tools, private Ghidra project, and any
 unfinished patch or irreplaceable comparison context identified by the handoff.
 Generated products and old evidence can be removed when their useful findings

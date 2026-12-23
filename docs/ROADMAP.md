@@ -16,7 +16,7 @@ whole production graph builds.
 | --- | --- | --- |
 | VC7.1 Windows i386 reconstruction | **Playable** | Preserve the tagged cold-build, link, exact-unit, and exercised runtime baseline. |
 | Authored exact comparisons | **Complete** | Preserve canonical matches as shared source evolves. |
-| Authored semantic reconstruction | **Complete** | Preserve the [audited shared source](SEMANTIC_HISTORY.md#th08-method-authored-semantic-closeout) and keep evidence-bounded unknowns explicit. |
+| Authored semantic reconstruction | **Owners and protocols complete** | Preserve the [audited shared source](SEMANTIC_HISTORY.md#th08-method-authored-semantic-closeout), keep evidence-bounded unknowns explicit and finish [naming gameplay numbers](RE_HANDOFF.md#unnamed-numbers). |
 | Portable runtime foundation | **Proven on two 32-bit builds** | Maintain representative Win32 and Linux runtime checks behind explicit platform interfaces, then close the 64-bit boundary. |
 | Windows x86-64 game port | **Planned after the portable boundary** | A native 64-bit Windows build meets the playable acceptance criteria below. |
 | Native Linux i386 preview | **Experimental build available** | Validate the shared runtime at the original pointer width while developing the maintained native backend. |
@@ -89,7 +89,7 @@ build or exercise either full game.
 Use the TH08 port as engineering precedent, then validate behavior against
 TH095. The [i386 preview](../platform/linux-i386/README.md) builds the shared
 game against SDL2/OpenGL through a pinned TH08 backend. The
-[handoff](RE_HANDOFF.md#runtime-evidence-to-reuse) points to replay and Music
+[handoff](RE_HANDOFF.md#runtime-evidence) points to replay and Music
 Room evidence. This is a preview, not a packaged product.
 
 - [ ] Turn the preview's SDL window/input/timing bindings and OpenGL

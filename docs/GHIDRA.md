@@ -89,6 +89,8 @@ update the ledgers deliberately, and rerun tracking validation.
 
 ## GPT-web bridge
 
+This bridge is optional and is not installed in the current checkout.
+
 The `.tools/mcp_for_gptweb-ghidra` checkout uses the upstream
 `ghidra-bash` branch and exposes `run_command` plus a read-only `ghidra_call`.
 The latter supports `check`, bounded `decompile`, function metadata,

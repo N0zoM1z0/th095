@@ -30,9 +30,7 @@ and no swap. These limits are for the build or analysis process tree, not
 other workspaces. Do not overlap VC7.1, Ghidra, native runtime probes, or
 index reconciliation jobs.
 
-Use the local `bash .analysis/controller-get-input/bounded.sh <command>`
-wrapper if present. On a Linux host with a systemd user session, the
-fallback is:
+On a Linux host with a systemd user session, use:
 
 ```bash
 systemd-run --user --scope --quiet \

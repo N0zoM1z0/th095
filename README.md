@@ -84,7 +84,7 @@ included.
 | Whole-program build | **Verified with VC7.1** | The tagged production graph cold-built into a runnable Windows PE32 executable. Later changes use affected comparisons and link checks. |
 | Windows i386 runtime | **Playable** | A full manual endurance pass and separate normal death, retry, menu, save, and replay tests completed successfully. |
 | Windows i386 link-time position independence | **Verified** | Regular and reversed links pass the [relocation, storage and replay checks](docs/POSITION_INDEPENDENCE.md). |
-| Authored semantic reconstruction | **Complete** | The [semantic audit](docs/SEMANTIC_HISTORY.md#th08-method-authored-semantic-closeout) records the protocol review, retained compiler boundaries, and independent build and runtime checks. A later [readability pass](docs/SEMANTIC_HISTORY.md#sem-743--replace-stack-layout-scaffolding-with-ordinary-source) removed inert stack storage and renaming macros. |
+| Authored semantic reconstruction | **Owners and protocols complete** | The [semantic audit](docs/SEMANTIC_HISTORY.md#th08-method-authored-semantic-closeout) records the protocol review, retained compiler boundaries, and independent build and runtime checks. A later [readability pass](docs/SEMANTIC_HISTORY.md#sem-743--replace-stack-layout-scaffolding-with-ordinary-source) removed inert stack storage and renaming macros. Naming gameplay numbers is [still in progress](docs/RE_HANDOFF.md#unnamed-numbers). |
 | Native Linux i386 | **Experimental preview** | All three demos matched sampled retail gameplay in the passing runs. A [load-order window](docs/RUNTIME_ISSUES.md#replay-load-publication-can-split-a-calc-pass) can still end demo 1 early. |
 | Windows x86-64, Linux x86-64, and Web/WASM | **Planned** | Modern products remain separate from the exact VC7.1 build. |
 | Whole-executable byte identity | **Not claimed** | Exactness remains governed by the reproducible function/object match ledger. |
@@ -180,8 +180,8 @@ comparison path.
 
 ## Test-only no-death launcher
 
-For manual endurance testing of the archived 2026-09-10 reconstructed artifact
-only, copy `scripts/run-no-death-test.bat` and
+This launcher works only with the reconstructed image of 2026-09-10, which is
+not kept in the checkout. For manual endurance testing of that image, copy `scripts/run-no-death-test.bat` and
 `scripts/run-no-death-test.ps1` next to `th095-reconstructed.exe`, then
 double-click the BAT file. The launcher is pinned to that artifact and will
 reject other images. A different image must be independently validated

@@ -1,12 +1,17 @@
 # Kaze no Gogai development status
 
-Last reviewed: 2026-10-30.
+Last reviewed: 2026-12-23.
 
 **Status: work in progress, incomplete, awaiting continued design, playtesting,
 refinement and optimization.** This is a saved development checkpoint, not a
 finished extra issue or a final set of balanced spells.
 
 ## Branch and saved scope
+
+The directors on `readability/natural-source` were ported to the reconstructed
+engine's current type names. All five build choices compile there and run the
+first moments of scene 1. Merge that branch into the workbench before building
+against newer engine source; `feat/gogai-workbench` predates the port.
 
 Use feat/gogai-workbench as the continuing branch for the fan expansion. It
 starts from 49397b1, the retained Youmu v1 checkpoint, and includes the earlier

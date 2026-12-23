@@ -25621,5 +25621,15 @@ Running the game needs a Wine prefix with DirectSound. The compiler prefix has
 no `MMDeviceEnumerator` registration, so the sound queue never drains and the
 loading screen never ends. Use a separate prefix below `build/`.
 
-The fan directors now use the current type names. All five variants build, and
-`sakuya-v5` runs its first scene.
+The fan directors now use the current type names. All five variants build and
+run the first moments of scene 1 with the director spawning its pattern; later
+scenes were not played.
+
+## SEM-746 — Name the camera, charge and photo score constants
+
+`PhotoCamera.cpp` now names viewfinder movement and size, both charge rates,
+the slow-motion threshold, photo timing and the score multipliers.
+`PhotoBulletColor` names the 14 color values the score groups compare.
+
+Two multiplier spans stay literal. `2.0f - 1.2f` and `1.5f - 1.2f` fold one ulp
+away from the `0.8f` and `0.3f` the target loads.
