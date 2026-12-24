@@ -4,9 +4,9 @@
 namespace th095
 {
 
-// Canonical TH095 render-state cache at Supervisor +0x768.  The FogState
-// declaration in legacy Supervisor.hpp belongs to a distinct TH08-shaped
-// 0x364 compatibility layout at +0x350.
+// Fog render-state cache values of the TH095 Supervisor, stored in
+// Supervisor::fogState at +0x768. SupervisorRuntime.hpp declares the
+// owner.
 enum SupervisorFogCacheState
 {
     SUPERVISOR_FOG_CACHE_DISABLED = 0,

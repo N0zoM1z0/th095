@@ -137,7 +137,7 @@ static __forceinline void FrontEndDrawSceneSummary(
 }
 
 
-// The replay renderer reuses one scene, user-id, and level buffer across both
+// The replay browser reuses its user-id, scene and level buffers across rows.
 ChainCallbackResult FrontEndController::Draw()
 {
     switch (this->requestedState)

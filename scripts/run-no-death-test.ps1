@@ -120,7 +120,7 @@ try {
     }
     if ([BitConverter]::ToString($Before) -ne [BitConverter]::ToString($ExpectedPrologue)) {
         throw (
-            "Unexpected bytes at PhotoPlayerRuntimeView::Die: " +
+            "Unexpected bytes at PhotoPlayer::Die: " +
             [BitConverter]::ToString($Before)
         )
     }

@@ -1,6 +1,6 @@
 // Actual setup, device selection, availability and normal axis callback bodies.
 // Native pointers, COM operations, object records and logging use explicit
-// fixtures, not SDK/parent ABI. The exact wrapper's unused copy is separate debt.
+// fixtures, not SDK/parent ABI. The callback keeps retail's unused context copy.
 #include <cstdio>
 #include <cstdlib>
 #include <cstdint>

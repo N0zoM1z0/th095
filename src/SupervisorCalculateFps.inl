@@ -11,7 +11,7 @@ enum
 #define SUPERVISOR_LAG_TARGET_FPS 60.0
 #define SUPERVISOR_LAG_FULL_SPEED_FPS 57.0f
 
-// Shared FPS sampler, emitted by both existing Main paths inside th095.
+// Shared FPS sampler, included inside th095 by Main.cpp and the portable test.
 // The sample timestamp and anomaly count are independent Main-owned globals,
 // not members beyond the constructor-proven Supervisor boundary.
 void Supervisor::CalculateFps()

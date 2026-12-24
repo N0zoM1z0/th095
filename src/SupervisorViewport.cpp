@@ -96,8 +96,7 @@ void Supervisor::ApplyGameplayViewport(
     // Target 0x00425A72..0x00425A93 publishes x and y separately, reloading
     // the ANM owner for each store. VC7.1 emits those exact DWORD moves for
     // these typed scalar assignments; aggregate Float2 copying emits 387
-    // instead of 396 bytes and one fewer owner relocation. Keep one shared
-    // source in both profiles without the old integer alias casts.
+    // instead of 396 bytes and one fewer owner relocation.
     if (g_AnmManager != NULL)
     {
         g_AnmManager->screenShakeOffset.x = configuration->screenShakeOffset.x;

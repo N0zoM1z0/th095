@@ -1,4 +1,4 @@
-// Included inside namespace th095 at both existing Main emission sites.
+// Included inside namespace th095 by Main.cpp and the portable render fixture.
 // Target 0x00420770, 420 bytes. Both terminal calc-chain paths call 0x00425640,
 // the primary worker Stop wrapper; 0x00425150 is the separate non-waiting close.
 // Stop's actual wait/failure policy is retained: returning is not an

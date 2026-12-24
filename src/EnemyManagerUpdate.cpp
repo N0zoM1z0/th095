@@ -304,8 +304,8 @@ void PhotoEnemyTimeline::Run()
                 mirrorMovementX = 1;
             case TIMELINE_SPAWN_WITH_PARAMETERS:
             {
-                // One fully-live record preserves the target's contiguous
-                // position/spawned/args homes without padding.
+                // These names and this order give stock VC7.1 the retail stack
+                // homes for the position, enemy and argument locals.
                 Float3 spawnPosition;
                 PhotoEnemy *enemy;
                 const PhotoEnemyTimelineExtendedSpawnArgs *spawnArgs;

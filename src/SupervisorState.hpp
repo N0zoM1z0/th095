@@ -3,9 +3,9 @@
 namespace th095
 {
 
-// Scene-routing domain for the canonical TH095 0x7BC Supervisor owner. The
-// enum with the same type name in legacy Supervisor.hpp belongs to a distinct
-// TH08-shaped compatibility state machine and has incompatible values.
+// Scene-routing values of the TH095 Supervisor (0x7BC, declared in
+// SupervisorRuntime.hpp). This is TH095's own state machine; do not substitute
+// TH08's numbering.
 enum SupervisorState
 {
     SUPERVISOR_STATE_EXIT = 1,

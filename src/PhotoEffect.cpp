@@ -374,7 +374,7 @@ i32 PhotoRotatingLaser::Draw()
 // A beam near the frame counts as this many nearby targets.
 enum { PHOTO_LASER_NEARBY_TARGET_COUNT = 2 };
 
-// The straight and rotating despawn paths share the same target-proven
+// The straight and rotating despawn paths walk the same segment centers.
 i32 PhotoStraightLaser::DespawnWithParticles()
 {
     i32 count = 0;

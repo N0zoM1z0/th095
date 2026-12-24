@@ -27,8 +27,8 @@ struct SerializedControllerMapping
     ControllerButtonMapping bindings[6];
 };
 
-// TH095's persistent 0xC8 configuration image. The 0x3C GameConfiguration in
-// legacy Supervisor.hpp is a different source-family compatibility layout.
+// TH095's persistent 0xC8 configuration image. The offsets below are within
+// that image; Supervisor::config (+0x11c) holds it at runtime.
 struct GameConfiguration
 {
     SerializedControllerMapping controllerMapping;  // +0x00

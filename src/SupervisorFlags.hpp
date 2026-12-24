@@ -5,9 +5,9 @@
 namespace th095
 {
 
-// Flags for the canonical TH095 0x7BC Supervisor owner at +0x444. The
-// TH08-shaped 0x364 compatibility owner in Supervisor.hpp has a distinct,
-// intentionally incomplete declaration.
+// Flags word of the TH095 Supervisor at +0x444 (Supervisor::flags).
+// SupervisorRuntime.hpp declares the owner. Bit positions follow the target,
+// so keep the field order.
 struct SupervisorFlags
 {
     u32 usingHardwareTL : 1;

@@ -13,17 +13,6 @@ enum AnmDrawInnerFlags
     ANM_DRAW_INNER_PRESERVE_VERTEX_DIFFUSE = 2,
 };
 
-
-
-
-
-// Fully live camera-facing locals in target memory order. Grouping the values
-// that remain adjacent in the recovered source lifetime keeps stock VC7.1 from
-// hashing each scalar/array into an unrelated home.
-
-
-
-
 // Both projection consumers use the active viewport published in
 // g_Supervisor; the photo-blend distance always uses the playfield camera.
 #define PLAYFIELD_VIEWPORT \

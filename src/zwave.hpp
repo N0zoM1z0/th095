@@ -209,7 +209,6 @@ class CStreamingSound : public CSound
 class CWaveFile
 {
   public:
-    // WAVEFORMATEX *m_pwfx; // Pointer to WAVEFORMATEX structure
     HMMIO m_hmmio;     // MM I/O handle for the WAVE
     MMCKINFO m_ck;     // Multimedia RIFF chunk
     MMCKINFO m_ckRiff; // Use in opening a WAVE file

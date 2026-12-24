@@ -56,8 +56,8 @@ static __forceinline void OptionsCreateInitialVm(
 
 static __forceinline AnmVm *FindOptionsVm(FrontEndController *menu, i32 index)
 {
-    // The Scene Select call boundary keeps the POD handle for VC7.1.
-    // GetVm still returns the real AnmVm; the menu does not own its storage.
+    // Pass the stored handle by value through this inline boundary for VC7.1.
+    // GetVm returns the manager's VM; the menu does not own its storage.
     return g_AnmManager->GetVm(menu->vmIds[index]);
 }
 

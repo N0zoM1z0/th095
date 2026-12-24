@@ -19,12 +19,12 @@ namespace th095
 
 typedef ZunResult SoundPlayerResult;
 
-// These IDs index g_SoundBufferIdxVol, not the wave list. Wave-based names
-// identify entries whose gameplay role is not established. Entries sharing a
-// wave can select different attenuation and metadata.
 // Wave files loaded into sound buffers.
 enum { SOUND_BUFFER_COUNT = 37 };
 
+// These IDs index g_SoundBufferIdxVol, not the wave list. Wave-based names
+// identify entries whose gameplay role is not established. Entries sharing a
+// wave can select different attenuation and metadata.
 enum SoundIdx
 {
     NO_SOUND = -1,

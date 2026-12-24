@@ -1,4 +1,4 @@
-// Included inside namespace th095 by both worker emission sites.
+// Included inside namespace th095 by ReplayScanWorker.cpp and portable tests.
 ReplayScanWorker::ReplayScanWorker()
 {
     // The target constructor initializes only these four observed fields.

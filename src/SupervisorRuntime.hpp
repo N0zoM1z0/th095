@@ -37,10 +37,6 @@ class MidiOutput;
 struct FrontEndController;
 struct PhotoGameTask;
 
-// Canonical declaration for the target Win32 0x7BC Supervisor used by Main,
-// MainExact, runtime clients and the lifecycle definition. The fieldless config
-// construction policy preserves its target member phase without a second
-// Supervisor layout. Fixed target assertions do not claim a native 64-bit ABI.
 #pragma pack(push, 4)
 // Values stored in screenTransitionCountdown; no reader is known.
 enum
@@ -49,6 +45,10 @@ enum
     SUPERVISOR_COUNTDOWN_AFTER_DEVICE_RESET = 3,
 };
 
+// The one declaration of the 0x7BC Win32 Supervisor, used by Main.cpp, other
+// game units and the lifecycle definition. The fieldless config adapter keeps
+// the target's member construction phase without a second layout. Fixed target
+// assertions do not claim a native 64-bit ABI.
 struct Supervisor
 {
     HINSTANCE instance;                              // +0x000

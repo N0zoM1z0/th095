@@ -62,10 +62,6 @@ struct PhotoEnemyTrailConfig
     i16 sampleStride;
 };
 
-// Canonical normal-source owner of the compact TH095 enemy element.  The
-// manager contains one template followed by 128 inline elements at stride
-// 0x4CC0.  Fields without independent producer/consumer evidence remain
-// explicitly unknown.
 // Subroutine slots the game itself starts on photo targets.
 enum
 {
@@ -74,6 +70,10 @@ enum
     PHOTO_ENEMY_SUBROUTINE_SLOT_COUNT = 32,
 };
 
+// Canonical normal-source owner of the compact TH095 enemy element.  The
+// manager contains one template followed by 128 inline elements at stride
+// 0x4CC0.  Fields without independent producer/consumer evidence remain
+// explicitly unknown.
 struct PhotoEnemy
 {
     enum { TRAIL_SAMPLE_COUNT = 96 };

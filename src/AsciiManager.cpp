@@ -244,7 +244,7 @@ int AsciiManager::AddGuiFormatText(Float3 *position, const char *fmt, ...)
     return strlen(buffer);
 }
 
-// TH08's direct ancestor retains one unused Float3 in this renderer.  TH095
+// TH08's direct ancestor keeps this unused Float3 too; TH095 needs its home.
 // FUNCTION: TH095 0x00401700.
 void AsciiManager::DrawStrings()
 {
