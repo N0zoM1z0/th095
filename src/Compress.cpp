@@ -194,4 +194,3 @@ u8 *__fastcall CompressData(u8 *in, i32 inSize, i32 *outSize)
 
 
 } // namespace th095
-

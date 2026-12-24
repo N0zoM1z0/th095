@@ -6,12 +6,11 @@ Last updated: 2026-12-24.
 
 - Every authored function has maintained source and a strict match. Use
   `python3 scripts/report-reconstruction-status.py --summary` for live counts.
-- Work is on branch `readability/natural-source`, not merged into `main`.
-  On 2026-12-24 `origin` had it up to `ac487b6`. Do not push unless
-  the user asks.
+- The readability work from `readability/natural-source` is merged into
+  `main`. Do not push unless the user asks.
 - The user wants ordinary commit messages: no trailers and no model or
   assistant names.
-- The branch replaces the stack-layout scaffolding with ordinary source
+- That work replaces the stack-layout scaffolding with ordinary source
   ([SEM-743](SEMANTIC_HISTORY.md#sem-743--replace-stack-layout-scaffolding-with-ordinary-source)),
   names UI constants
   ([SEM-745](SEMANTIC_HISTORY.md#sem-745--name-the-ui-constants-and-check-the-result-by-playing-it)),
