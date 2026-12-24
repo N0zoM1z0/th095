@@ -219,7 +219,7 @@ struct AnmVmBase
             u32 zWriteDisabled : 1;
             u32 stopped : 1;
             u32 flag13 : 1;
-            u32 unknownFlag14 : 1;
+            u32 skipMatrixRebuild : 1;
             u32 useSecondaryColor : 1;
             u32 unknownFlag16 : 1;
             u32 scriptDisabled : 1;

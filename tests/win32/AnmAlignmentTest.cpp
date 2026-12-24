@@ -113,7 +113,7 @@ static void SeedVm(AnmVm &vm, AnmLoadedSprite &sprite)
     vm.loadedSprite = &sprite; vm.blendMode = ANM_BLEND_ALPHA;
     vm.spriteSize.x = 13.5f; vm.spriteSize.y = 11.25f;
     vm.positionOffset = Float3(3.125f,-2.25f,0.125f);
-    vm.unknownFlag14 = true; vm.updateRotation = vm.updateScale = false;
+    vm.skipMatrixRebuild = true; vm.updateRotation = vm.updateScale = false;
 }
 
 static void SeedManager(AnmManager *manager, AnmLoadedSprite &sprite)

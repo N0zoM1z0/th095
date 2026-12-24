@@ -1,24 +1,26 @@
 # TH095 reconstruction handoff
 
-Last updated: 2026-12-23.
+Last updated: 2026-12-24.
 
 ## State
 
 - Every authored function has maintained source and a strict match. Use
   `python3 scripts/report-reconstruction-status.py --summary` for live counts.
 - Work is on branch `readability/natural-source`, not merged into `main`.
-  On 2026-12-23 `origin` had it up to `ac074c5`. Do not push unless
+  On 2026-12-24 `origin` had it up to `ac487b6`. Do not push unless
   the user asks.
 - The user wants ordinary commit messages: no trailers and no model or
   assistant names.
 - The branch replaces the stack-layout scaffolding with ordinary source
   ([SEM-743](SEMANTIC_HISTORY.md#sem-743--replace-stack-layout-scaffolding-with-ordinary-source)),
   names UI constants
-  ([SEM-745](SEMANTIC_HISTORY.md#sem-745--name-the-ui-constants-and-check-the-result-by-playing-it))
+  ([SEM-745](SEMANTIC_HISTORY.md#sem-745--name-the-ui-constants-and-check-the-result-by-playing-it)),
   names camera and photo score constants
-  ([SEM-746](SEMANTIC_HISTORY.md#sem-746--name-the-camera-charge-and-photo-score-constants))
-  and the remaining gameplay and engine values
-  ([SEM-747](SEMANTIC_HISTORY.md#sem-747--name-the-gameplay-and-engine-values)).
+  ([SEM-746](SEMANTIC_HISTORY.md#sem-746--name-the-camera-charge-and-photo-score-constants)),
+  names the remaining gameplay and engine values
+  ([SEM-747](SEMANTIC_HISTORY.md#sem-747--name-the-gameplay-and-engine-values))
+  and names the alternate enemy ANM pointer and matrix rebuild gate
+  ([SEM-748](SEMANTIC_HISTORY.md#sem-748--name-the-alternate-enemy-anm-pointer-and-the-matrix-rebuild-gate)).
 
 ## Start here
 
@@ -35,7 +37,7 @@ Run heavy jobs one at a time under the
 [resource limits](RE_WORKFLOW.md#host-resource-limits). Other projects on this
 host run their own builds; leave their processes alone.
 
-No build output is retained. Each command recreates what it needs:
+Output under `build/` is disposable. Each command recreates what it needs:
 
 | Need | Command |
 | --- | --- |
@@ -79,13 +81,9 @@ frame and read awkwardly (`totals16` in `TextRenderer.cpp`, `pointXs` in
 
 ### Not checked since the readability changes
 
-- The [Clang Win32 build](../README.md#experimental-clang-win32-build) and the
-  [native Linux i386 preview](../platform/linux-i386/README.md) build, but
-  neither has been run. Replay the demos before relying on the runtime evidence
-  below for them.
-- Fan builds: all five build from this branch. Their last play check, the first
-  moments of scene 1, predates the `PhotoCamera.cpp` rename. No later scene was
-  played.
+Fan builds: all five built from this branch before SEM-748, and the fan source
+preparation still passes after it. Their last play check, the first moments of
+scene 1, predates the `PhotoCamera.cpp` rename. No later scene was played.
 
 ## Retained compiler and runtime boundaries
 
@@ -107,10 +105,18 @@ destination before retiring the adapter.
   ([SEM-747](SEMANTIC_HISTORY.md#sem-747--name-the-gameplay-and-engine-values)).
   The local tracer is `.analysis/demo-trace/demo.py`; its header lists what it
   needs. Menus and result screens are outside that check.
+- The Clang Win32 build and the native Linux i386 preview matched retail on the
+  same three demos
+  ([SEM-748](SEMANTIC_HISTORY.md#sem-748--name-the-alternate-enemy-anm-pointer-and-the-matrix-rebuild-gate)).
+  Their tracers are `demo_clang.py` and `native.py` beside `demo.py`, and
+  `compare.py` compares two traces.
+- The Wine tracers cannot reach playback under the build resource limits. They
+  need a full CPU and about 400 MiB. The user approved `MemoryHigh=768M`,
+  `MemoryMax=1G` and `CPUQuota=100%` for the SEM-748 Clang run only; ask before
+  doing it again.
 - The game needs a Wine prefix with DirectSound. The compiler prefix
   (`.tools/wine`) has none and stops on the loading screen.
-- Earlier Clang Win32 and native Linux i386 runs matched retail samples; see
-  [Clang](SEMANTIC_HISTORY.md#clang-win32-full-attract-mode-rotation),
+- Earlier port runs covered more than the demos; see
   [Linux](SEMANTIC_HISTORY.md#reproducible-native-linux-i386-preview) and
   [Music Room](SEMANTIC_HISTORY.md#native-music-room-track-changes). Native
   MIDI, 64-bit ports and packaging are open.

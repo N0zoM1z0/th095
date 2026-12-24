@@ -763,7 +763,7 @@ ZunResult AnmManager::Project3DQuad(AnmVm *vm)
     D3DXMATRIX axisRotation;
     D3DXMATRIX worldTransform;
 
-    if (!vm->unknownFlag14 && (vm->updateScale || vm->updateRotation))
+    if (!vm->skipMatrixRebuild && (vm->updateScale || vm->updateRotation))
     {
         vm->matrix2 = vm->matrix1;
         vm->matrix2._11 *= vm->scale.x;
@@ -978,7 +978,7 @@ ZunResult AnmManager::Draw3D(AnmVm *vm)
     if (this->spritesToDraw != 0)
         this->FlushVertexBuffer();
 
-    if (!vm->unknownFlag14 && (vm->updateScale || vm->updateRotation))
+    if (!vm->skipMatrixRebuild && (vm->updateScale || vm->updateRotation))
     {
         vm->matrix2 = vm->matrix1;
         vm->matrix2._11 *= vm->scale.x;

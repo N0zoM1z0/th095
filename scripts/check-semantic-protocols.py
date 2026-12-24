@@ -3348,7 +3348,7 @@ def check_photo_enemy_owner() -> None:
         "PhotoEnemyManagerEclManagerAt4DF4",
         "offsetof(PhotoEnemyManager, eclManager) == 0x4df4",
         "offsetof(PhotoEnemyManager, enemyAnm) == 0x4df8",
-        "offsetof(PhotoEnemyManager, unknown4dfc) == 0x4dfc",
+        "offsetof(PhotoEnemyManager, alternateEnemyAnm) == 0x4dfc",
         "offsetof(PhotoEnemyManager, enemyPool) == 0x4e00",
         "PhotoEnemyManagerPhotoTargetsAt26AE00",
         "offsetof(PhotoEnemyManager, photoTargets) == 0x26ae00",
@@ -3366,10 +3366,8 @@ def check_photo_enemy_owner() -> None:
         fail("EnemyInf must embed the canonical 128-element pool directly")
     if "PhotoEnemySlotStorage" in manager or "PhotoEnemySlotStorage" in element:
         fail("retired raw PhotoEnemySlotStorage must not be restored")
-    if "AnmLoaded *unknown4dfc" not in manager:
-        fail("EnemyInf +0x4DFC must preserve the observed ANM receiver without assuming a producer")
-    if "alternateEnemyAnm" in manager or "secondaryEnemyAnm" in manager:
-        fail("EnemyInf +0x4DFC was named without producer/lifetime proof")
+    if "AnmLoaded *alternateEnemyAnm" not in manager:
+        fail("EnemyInf +0x4DFC must remain the ANM receiver selected by alternateAnmBank")
 
     direct_consumers = (
         SRC / "EnemyManagerUpdate.cpp",

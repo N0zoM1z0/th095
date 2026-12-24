@@ -25680,3 +25680,44 @@ ambiguous `ZunTimer` comparisons with enumerators in `ResultScreen.cpp`. The
 fourth was the new `MAKELANGID` spelling in `FileWrite.cpp`. All 85 units now
 compile and link, and `verify-layout.sh` accepts the image. Neither it nor the
 Clang Win32 build, which links, was run.
+
+## SEM-748 — Name the alternate enemy ANM pointer and the matrix rebuild gate
+
+Two members that readers meet in gameplay and draw code now say what their
+consumers do with them:
+
+- `PhotoEnemyManager::alternateEnemyAnm` (`+0x4DFC`, was `unknown4dfc`) is the
+  ANM file used instead of `enemyAnm` when `alternateAnmBank` is set.
+- `AnmVm::skipMatrixRebuild` (flag bit 14, was `unknownFlag14`) stops
+  `Project3DQuad` and `Draw3D` from rebuilding the scale and rotation matrix.
+
+This supersedes the earlier holds in SEM-086 and SEM-428, which waited for a
+producer. None has been found: only the constructor's clear is known to write
+the pointer, and no writer of bit 14 has been observed. The names describe the
+effect at the consumers and nothing about who sets them or why. The protocol
+guard and its test follow the new pointer name.
+
+### Checks
+
+VC7.1 exact replay passed for the 57 affected sources (509 units) with no
+private-label changes. The relinked image's `.text`, `.rdata`, `.data` and
+`.data1` sections are byte-identical to the image before the rename, so the
+SEM-747 runtime results still describe it. The link layout audit, `ci-full.py`
+and the fan source preparation pass. The two Win32 tests that spell the flag
+were syntax-checked with Clang, not run.
+
+This batch also closes the gap SEM-747 left for the two experimental ports.
+The Clang Win32 build and the native Linux i386 preview each played all three
+demos. Across 8,124 sampled frames they matched retail's RNG seed and call
+count, player position, task timers, bullet count and bullet digest.
+`resetFpsSample` differed on some frames, as it follows wall time. The stage
+clock matched retail throughout under Clang; on the native build it settled two
+ticks ahead at frame 27 of demo 0 and matched in the other two demos.
+
+The Wine tracer does not reach playback under the
+[build resource limits](RE_WORKFLOW.md#host-resource-limits): neither the Clang
+image nor the VC7.1 control produced a frame at 20% CPU and `memory.high` of
+256 MiB, where the process stayed over the memory limit. With one full CPU,
+768 MiB high and 1 GiB max, used for this run with the user's approval, the
+Clang demos finished in eight minutes. The native container ran within the
+documented limits and took 73 minutes.

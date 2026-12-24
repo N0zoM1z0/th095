@@ -119,8 +119,7 @@ class SemanticProtocolGuardTests(unittest.TestCase):
         self.assertNotIn("TH095_MATCH_EXACT", header)
         self.assertNotIn("DIFFBUILD", header)
         self.assertIn("sizeof(PhotoEnemyManager) == 0x26ae30", header)
-        self.assertIn("AnmLoaded *unknown4dfc", header)
-        self.assertNotIn("alternateEnemyAnm", header)
+        self.assertIn("AnmLoaded *alternateEnemyAnm", header)
         extended = (ROOT / "src" / "EclExtended.cpp").read_text(
             encoding="utf-8"
         )

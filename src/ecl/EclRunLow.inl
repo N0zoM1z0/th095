@@ -409,7 +409,7 @@ EclRawInstruction *__fastcall CompareOperands(
         enemy->control.alternateAnmBank = 0;
         break;
     case ECL_OPCODE_PLAY_ALTERNATE_ANM:
-        g_PhotoEnemyManager->unknown4dfc->SetAndExecuteScriptIdx(
+        g_PhotoEnemyManager->alternateEnemyAnm->SetAndExecuteScriptIdx(
             &enemy->vm, ReadInt(enemy, instruction, 0));
         enemy->control.alternateAnmBank = 1;
         break;
@@ -439,7 +439,7 @@ EclRawInstruction *__fastcall CompareOperands(
         }
         else
         {
-            g_PhotoEnemyManager->unknown4dfc
+            g_PhotoEnemyManager->alternateEnemyAnm
                 ->SetAndExecuteScriptIdx(
                 &enemy->vm,
                 enemy->anmScripts.special);

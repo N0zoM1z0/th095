@@ -53,7 +53,7 @@ void PhotoEnemy::UpdateShotAndAnm()
             if (this->anmDirection != direction)
             {
                 anm = this->control.alternateAnmBank
-                    ? g_PhotoEnemyManager->unknown4dfc
+                    ? g_PhotoEnemyManager->alternateEnemyAnm
                     : g_PhotoEnemyManager->enemyAnm;
 
                 switch (direction)
