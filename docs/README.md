@@ -1,7 +1,7 @@
 # Documentation guide
 
-Start with [RE_HANDOFF.md](RE_HANDOFF.md) for the accepted source revision,
-current validation, next bounded task, and retained local inputs. Follow the
+Start with [RE_HANDOFF.md](RE_HANDOFF.md) for the current state, next work,
+runtime evidence, and the local files to keep. Follow the
 [workflow preflight](RE_WORKFLOW.md#session-preflight) before changing
 reconstruction state. The tagged playable Windows i386 baseline and later
 source checkpoints have separate validation.

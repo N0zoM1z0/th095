@@ -17,9 +17,9 @@ projections and the duplicate ScreenEffectFloat3 are retired.
 | Emission/product | The isolated ScreenEffectDraw.cpp compiles in both exact and normal profiles. Its canonical cache-clear methods preserve the target's six live this homes. No emission adapter, selected declaration, added padding or assembly is needed. |
 
 Equal stride does not imply equal format. The inherited ANM prebuilt quad uses
-20 bytes with D3DFVF_XYZ plus D3DFVF_TEX1; its last two words are UV, despite
-legacy VertexDiffuseXyzrhw names and casts. That distinct storage/copy family
-is not merged with this RHW/diffuse packet. Its cleanup remains separate work.
+20 bytes with D3DFVF_XYZ plus D3DFVF_TEX1; its last two words are UV. That
+distinct storage/copy family is not merged with this RHW/diffuse packet; it is
+described in [ANM_QUAD_VERTICES.md](ANM_QUAD_VERTICES.md).
 
 ## Observed sequence
 

@@ -8,10 +8,10 @@ finished extra issue or a final set of balanced spells.
 
 ## Branch and saved scope
 
-The directors on `readability/natural-source` were ported to the reconstructed
-engine's current type names. All five build choices compile there and run the
-first moments of scene 1. Merge that branch into the workbench before building
-against newer engine source; `feat/gogai-workbench` predates the port.
+The directors were ported to the reconstructed engine's current type names on
+`readability/natural-source`, now merged into `main`. All five build choices
+compiled and ran the first moments of scene 1 then. `feat/gogai-workbench`
+predates the port; merge `main` into it before building there.
 
 Use feat/gogai-workbench as the continuing branch for the fan expansion. It
 starts from 49397b1, the retained Youmu v1 checkpoint, and includes the earlier
@@ -96,7 +96,6 @@ relevant design notes as decisions change, and keep this status explicit.
 
 This is fan-content status only. Reconstruction policy and accepted engine
 state remain governed by the [reconstruction handoff](../../docs/RE_HANDOFF.md)
-and the canonical ledgers.
-The saved SEM-357 draft is not applied by this branch organization. Fan
+and the canonical ledgers. Fan
 playability, a successful build and source preservation do not imply new
 semantic or byte-exact acceptance.

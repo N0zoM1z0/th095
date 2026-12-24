@@ -109,13 +109,13 @@ are deliberately independent facts.
 The pinned compiler is Microsoft Visual C++ .NET 2003 `13.10.3077`, matching
 the target's PE/Rich-header evidence. Exact compiler profiles remain recorded
 per source in `config/match-units.toml`; a successful aggregate compile does not
-promote one assumed profile to executable-wide truth. See the current handoff
-for the latest source-revision build receipt and next bounded lane; the tagged
-runtime checkpoint is recorded in `docs/WHOLE_BUILD_TODO.md`.
+promote one assumed profile to executable-wide truth. See the
+[current handoff](docs/RE_HANDOFF.md) for the latest checks and next work; the
+tagged runtime checkpoint is recorded in `docs/WHOLE_BUILD_TODO.md`.
 
 For handoff, read the [current checkpoint and pending work](docs/RE_HANDOFF.md)
-first, then follow the [workflow](docs/RE_WORKFLOW.md). The handoff distinguishes
-accepted source from uncommitted experiments and records retained artifacts.
+first, then follow the [workflow](docs/RE_WORKFLOW.md). The handoff records the
+next work and the local files to keep.
 Apply the workflow's [host resource limits](docs/RE_WORKFLOW.md#host-resource-limits)
 to builds, headless analysis and other heavy jobs; run them serially.
 The [artifact retention rules](docs/RE_WORKFLOW.md#handoff-and-artifact-retention)

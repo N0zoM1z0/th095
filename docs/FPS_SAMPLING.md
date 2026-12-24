@@ -26,10 +26,9 @@ recover the original C++ identifiers or distinguish historical ordinary globals
 from class-static declarations solely from the machine addresses.
 
 SupervisorFpsState.hpp owns both declarations and their scalar-width checks.
-Main.cpp owns production definitions. Both Main source routes emit one
-SupervisorCalculateFps.inl and one SupervisorFinalizeFrame.inl. Main retains TU
-emission; no alternate FPS type, build selector or native parent layout is added.
-The enclosing Supervisor declarations and lifecycle adapters remain debt.
+Main.cpp owns production definitions. `Main.cpp`, shared by both builds,
+includes SupervisorCalculateFps.inl and SupervisorFinalizeFrame.inl once each;
+no alternate FPS type, build selector or native parent layout is added.
 
 ## Target transitions
 
@@ -77,8 +76,8 @@ probe independently isolates the count/time base-and-addend consequence.
 
 Independent normal Main comparison covers every emitted named function and its
 recursively referenced code/data/EH graph. Exact replay alone is not transferred
-to a different normal body. The original/normal routes now select the shared FPS
-bodies, while their remaining surrounding declarations still differ.
+to a different normal body. Both builds now compile the same FPS bodies and
+Supervisor declaration.
 
 The twelfth native x86-64/UBSan program, SupervisorFpsTest.cpp, executes the
 shared bodies in 1,357 scenarios: sample boundaries, backwards time, all 256

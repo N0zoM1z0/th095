@@ -58,6 +58,5 @@ successful preload service. The older normal body invalidated before
 service as well. The state fixture verifies the cache at service entry
 and on success and failure in both links. See
 [SEM-470](SEMANTIC_HISTORY.md#sem-470--share-the-supervisor-frame-update).
-The legacy ECL declaration still shares the cache vocabulary.
 
 Current acceptance and the next task belong in [RE_HANDOFF.md](RE_HANDOFF.md); this document records the bounded protocol and its retained limits.

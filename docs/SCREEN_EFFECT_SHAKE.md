@@ -17,10 +17,9 @@ comparison, component runtime and a future game port remain distinct evidence.
 
 The old standalone shake identities, two padded Supervisor projections and
 ScreenEffect's partial parent, method-only ANM declaration and photo-task
-projection are retired. The task gate reads the full `PhotoGameTaskView`
-through its standalone `g_RuntimeGlobalStateOwner` publication at `0x004BDEC8`.
-Main.cpp owns that pointer's normal storage; task creation/destruction publish
-and clear it. Supervisor's `photoGameTask @ +0x784` is a distinct publication.
+projection are retired. The task gate reads the full `PhotoGameTask` through
+`g_ActivePhotoGameTask` at `0x004BDEC8`. `PhotoGameTask.cpp` defines, publishes
+and clears that pointer. Supervisor's `photoGameTask @ +0x784` is a distinct publication.
 
 `ScreenEffect.hpp` has one `0x34` declaration in both profiles. Existing tagged
 parameter aliases share the four words at `+0x14..+0x20`; `ZunTimer` occupies
@@ -84,8 +83,7 @@ execution, not just field offsets:
   imply that every subsequent applied offset stays zero.
 
 No synchronization, actual device/driver behavior or full Render execution is
-established by the component program. The opaque cancel gate, remaining ANM
-lifecycle views and separate ANM XYZ/UV carriers remain work.
+established by the component program. The opaque cancel gate remains open.
 
 ## Validation and reproducibility
 

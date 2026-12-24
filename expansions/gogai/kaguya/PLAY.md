@@ -1,7 +1,8 @@
 # Kaguya: Eight Impossible Nights / Hard v1
 
-Open PREVIEW.html for actual gameplay captures and an orbiting-emitter sequence.
-The gallery runs without starting the game.
+If your copy includes the locally captured PREVIEW.html (the build does not
+generate it), open it for actual gameplay captures and an
+orbiting-emitter sequence. The gallery runs without starting the game.
 
 Double-click launch-gogai.bat. Choose Game Start, then press Left once from
 LEVEL 1 to select Extra Issue 1 (group 12). All eight scenes are available.

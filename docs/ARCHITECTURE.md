@@ -91,7 +91,7 @@ The exact Render unit proves these shared edges and field offsets:
 
 | Target | Recovered role | Exact evidence |
 | --- | --- | --- |
-| `0x00401B70` | `BackgroundSupervisorView::ConfigureBackgroundViewport` | Canonical VC7.1 body and `ApplyBackgroundViewport` REL32 |
+| `0x00401B70` | `Supervisor::ConfigureBackgroundViewport` | Canonical VC7.1 body and `ApplyBackgroundViewport` REL32 |
 | `0x00401D30` / `0x00402010` | `AsciiManager` constructor/destructor | Canonical VC7.1 member construction/destruction and twelve relocations |
 | `0x00401EB0` / `0x00401F10` | `AnmVm` / `AnmVmBase` constructors | Canonical derived and implicit-COMDAT base bodies |
 | `0x00404B10` | `Supervisor::ConfigureGameplayViewport` | Render REL32 |
@@ -111,11 +111,11 @@ and branches so reconstruction work is not biased toward isolated leaves.
 
 | Address | Size | Connectivity | Current classification | Lane value |
 | --- | ---: | ---: | --- | --- |
-| `0x00408E70` | 27,091 | 3 callers / 50 internal callees | exact `EclManager::RunEcl` | Largest script VM; establishes enemy/scene semantics |
+| `0x00408E70` | 27,091 | 3 callers / 50 internal callees | exact `PhotoEclManager::RunEcl` | Largest script VM; establishes enemy/scene semantics |
 | `0x00411150..0x004121FF` | 4,133 exact authored bytes | low-ECL movement/interpolation/branch/call dependencies | ten exact ECL helper units | Target-local movement flags, interpolation slots, compare table, sub-call/return ownership |
-| `0x00413030` | 837 exact authored bytes | enemy update dependency / shot dispatcher / ANM script setup | exact `Enemy::UpdateShotAndAnm` | TH095 shot cadence, movement-direction ANM switching, and dual runtime ANM banks |
-| `0x004149F0..0x004162F0` | 591 exact authored bytes | manager factory / four draw groups / calc and draw gates | five exact EnemyManager task-shell functions | Canonical `PhotoEnemyManager.hpp` 0x26AE30 owner at global `0x004BDDC0`, Chain priorities 12/10, draw-group heads `+0x4DC0`, primary enemy ANM `+0x4DF8`, opaque `+0x4DFC`, 128 compact slots `+0x4E00` |
-| `0x004168D0` | 1,274 exact authored bytes | 128-enemy photograph target scan | exact `PhotoRuntimeView::CountPhotoTargets` | Shared `0x004BDDC0` enemy/runtime owner, `+0x4E00` inline enemy pool, ECL restart and five charge-item emissions |
+| `0x00413030` | 837 exact authored bytes | enemy update dependency / shot dispatcher / ANM script setup | exact `PhotoEnemy::UpdateShotAndAnm` | TH095 shot cadence, movement-direction ANM switching, and dual runtime ANM banks |
+| `0x004149F0..0x004162F0` | 591 exact authored bytes | manager factory / four draw groups / calc and draw gates | five exact EnemyManager task-shell functions | Canonical `PhotoEnemyManager.hpp` 0x26AE30 owner at global `0x004BDDC0`, Chain priorities 12/10, draw-group heads `+0x4DC0`, primary enemy ANM `+0x4DF8`, alternate enemy ANM `+0x4DFC`, 128 compact slots `+0x4E00` |
+| `0x004168D0` | 1,274 exact authored bytes | 128-enemy photograph target scan | exact `PhotoEnemyManager::CountPhotoTargets` | Shared `0x004BDDC0` enemy/runtime owner, `+0x4E00` inline enemy pool, ECL restart and five charge-item emissions |
 | `0x00413380..0x004149E6` | 2,972 exact authored bytes | 22-entry TH095 extended-ECL callback table | twenty-two exact callbacks | Photography flags, Background VM transitions, player marker scale, marker/fade VMs, transition coordinator, owned-bullet reset |
 | `0x00421E00..0x00423422` | 3,256 exact authored bytes | WinMM MIDI parser/timer/playback support | twenty-eight exact MIDI functions | Device I/O, SMF header/track parse, timer event scheduling, file/track ownership, play/stop, SysEx cleanup, fade setup |
 | `0x0041AC50..0x0041B407` | 1,902 exact authored bytes | shared file-write / replay-read / error-log core | eight exact file and logger primitives | Critical-section-held file handle aliases, buffered variadic logging, fatal-message publication |
@@ -126,13 +126,13 @@ and branches so reconstruction work is not biased toward isolated leaves.
 | `0x0041B410..0x0041B891` | 652 exact authored bytes | shared RNG / angle / timer runtime | eight exact utility functions | RNG state, float normalization, single/additive bounded angle wrapping, TH095 single-evaluation vector rotation, game-speed-aware timer accumulation |
 | `0x00436760..0x0043778F` | 3,998 exact authored bytes | complete ScreenEffect runtime | sixteen exact ScreenEffect functions | D3D clear/viewport/quad draw, fade-in/out/hold, pulse repeats, photography-gated linear/envelope shake, Chain factory/lifecycle |
 | `0x00435500..0x004356C7` | 338 exact authored bytes | persistent score profile/global lifetime | three exact ScoreData lifecycle leaves | `0x458` randomized profile init plus `0x69A0` global allocation/release ownership |
-| `0x004356D0` | 568 exact authored bytes | persistent score-file load/parse | exact `ResultSaveDataView::ParseScoreFile` | `TH95` v2 / `0x102`, `AC/35/0x10` decrypt, LZSS decode, `SC`/`ST` checksum/copy/reset policy |
+| `0x004356D0` | 568 exact authored bytes | persistent score-file load/parse | exact `ResultSaveData::ParseScoreFile` | `TH95` v2 / `0x102`, `AC/35/0x10` decrypt, LZSS decode, `SC`/`ST` checksum/copy/reset policy |
 | `0x00456220` | 852 exact authored bytes | shared best-shot/replay/PBG LZSS decoder | exact `DecompressData` | MSB-first token stream, discarded input checksum, 8 KiB ring, exact trailing-bit fetch path |
 | `0x00456580..0x0045698E` | 983 exact authored bytes | LZSS encoder-tree support | seven exact tree helpers | Shared 8 KiB dictionary, 8,193-node search tree, longest-match insertion, deletion/contraction/replacement walks |
 | `0x00452E50; 0x00454E50..0x00455DD3` | 2,808 exact authored bytes | PBG archive/file core | twenty-two exact archive and Win32 file helpers | Entry construction, THA1 header parse, filename-profile decrypt/read/decompress, lifecycle/load/reopen, whole-file and handle I/O, lookup/name ownership, path expansion |
 | `0x0041BA30` | 71 exact authored bytes | PBG filename checksum | exact `CalculateByteChecksum` | Byte-additive filename hash selecting one of eight 0x0C decrypt profiles |
 | `0x0043A600` | 17,018 | 22 callers / 20 internal callees | exact `AnmManager::ExecuteScript` | Widely shared animation VM and type/layout root |
-| `0x00447D00` | 16,066 exact authored bytes | 1 caller / 27 internal callees | exact `SceneSelectControllerView::UpdateSceneSelect` | 12-group scene UI; reconstructed view name remains descriptive |
+| `0x00447D00` | 16,066 exact authored bytes | 1 caller / 27 internal callees | exact `FrontEndController::UpdateSceneSelect` | 12-group scene UI |
 | `0x00430AB0` | 7,271 exact authored bytes | five-state camera hub / 29 target callees | exact `UpdatePhotoCamera` | Canonical body and adjacent 20-byte switch table replay all 1,565 authored mnemonics and all 219 relocations; the former frame residual was closed by the target-proven eight-byte value-producer phase |
 | `0x00433140` | 2,219 exact authored bytes | photograph scoring core | exact `PhotoCameraState::CalculatePhotoScore` | Bullet/photo-scale points, target/self/two-shot flags, seven unrolled color bonuses, distance/boss/stage multipliers, final ten-point rounding, native bitfield assignment source shape |
 | `0x0042C5C0` | 8,560 exact authored bytes | 1 caller / 4 internal callees | exact photo-stage display builder | Repeated TH095 photograph HUD/glyph builder and VM initialization |
@@ -155,7 +155,7 @@ The first large-function lane, `AnmManager::ExecuteScript`, is exact for its
 17,426-byte COFF extent, including three compiler-owned switch tables and all
 333 relocations. This establishes the ANM VM layout, 89-opcode dispatch, update
 tail, and VC7.1 `/Ob1` source-shape profile. The second large-function lane,
-`EclManager::RunEcl`, is exact for its 27,091-byte authored body and complete
+`PhotoEclManager::RunEcl`, is exact for its 27,091-byte authored body and complete
 27,747-byte COFF extent, including the 158-entry opcode table, six-entry
 easing table, and all 647 relocations. Its adjacent low-ECL dependency lane at
 `0x00411150..0x004121FF` is now canonical exact for ten functions and 4,133
@@ -238,8 +238,9 @@ live semantic aggregates or real-local identifier hash buckets.
 Above that boundary, TH095 is structurally different from a traditional
 Touhou stage shooter. Target strings and state machines expose scene
 selection, photography/camera behavior, best-shot and total-score displays,
-and replay registration. Those types are intentionally left with descriptive
-lane labels until target-local callers and layouts prove class names.
+and replay registration. Source declares them with behavior-based names such as
+`PhotoCameraState`, `FrontEndController` and `ReplayManager`; these are not
+recovered original identifiers.
 
 The live-play object at `0x004C4E70` is identified independently by the
 target's `initialize PlayerInf` and `shutdown PlayerInf` strings. Its exact

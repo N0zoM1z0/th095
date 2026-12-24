@@ -19,7 +19,7 @@ Status meanings:
 
 | ID | Status | User-visible symptom | Established cause / disposition |
 | --- | --- | --- | --- |
-| RT-001 | closed | Startup could exit before reaching a usable title screen. | The production front-end callback ran before asynchronous title loading cleared `FrontEndLifecycleView+0x6120` bit 0, now named `titleLoadIncomplete`. Production waits for that target-backed completion barrier; exact compilation retains the target wrapper. |
+| RT-001 | closed | Startup could exit before reaching a usable title screen. | The production front-end callback ran before asynchronous title loading cleared bit 0 at `FrontEndController+0x6120` (`titleLoadIncomplete`). `FrontEndController::Update` now breaks the calc chain while the loader thread is active, and the loader clears that bit before publishing itself inactive. Both builds share this path; the production-only guard was removed in [SEM-698](SEMANTIC_HISTORY.md#sem-698--share-the-retail-title-load-dispatch). |
 | RT-002 | closed | Mission Select could not enumerate/start the real scenes. | Production lacked backing storage for the 93 scene records, group tables, and unlock/capture tables. The canonical target data is reconstructed. |
 | RT-003 | closed | Entering gameplay faulted. | Background/ANM read a null duplicate of target `0x004C4A34`; both now use `g_Supervisor.currentBackgroundViewport @ +0x3C4`. |
 | RT-004 | closed | Retry/result transitions could exit. | The runnable link did not consistently publish the live task through `g_Supervisor.photoGameTask @ 0x004C4DF4`, and one attempted repair incorrectly collapsed it with standalone slot `0x004BDEC8`. Production now preserves both target slots and their distinct lifetimes. |
@@ -118,7 +118,7 @@ mutating the wrong texture atlas.
 
 ## Switch-table comparison blind spot
 
-`FrontEndControllerView::UpdateMainMenu @ 0x00446A50` demonstrates that a
+`FrontEndController::UpdateMainMenu @ 0x00446A50` demonstrates that a
 relocation-normalized object comparison is not sufficient when two private
 labels have the same relocation type but different semantic destinations. The
 target emits the state-7 block before state 8, but routes menu row 2 to state 8
@@ -152,8 +152,9 @@ Paired original/reconstruction runtime scenarios passed as follows:
 
 The test-only `run-no-death-test.bat` launcher provides wider manual scene
 coverage without producing another executable. Its PowerShell helper is pinned
-to the current reconstructed SHA-256 and map-derived `Die` RVA, verifies both
-the disk hash and live prologue, writes one in-process `RET` byte, restores the
+to the 2026-09-10 reconstructed build (SHA-256 `8e009628…`) and that build's
+`Die` RVA, so it rejects later builds. It verifies both the disk hash and live
+prologue, writes one in-process `RET` byte, restores the
 original page protection, and reads the byte back. A real Windows launch passed
 all of those checks on 2026-09-10; the smoke-test process was then deliberately
 terminated. This tool does not patch the canonical target, does not modify the

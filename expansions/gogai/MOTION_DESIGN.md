@@ -1,7 +1,7 @@
 # Sakuya motion revision
 
 Historical design record. The current eight-scene sampler is described in
-[GEOMETRY_LAB.md](GEOMETRY_LAB.md).
+[GRAND_GEOMETRY.md](GRAND_GEOMETRY.md).
 
 This pass addresses three playtest observations: abrupt motion, an idle-only
 subject, and rigid knife volleys. The first spell must also stay at varied
@@ -57,7 +57,7 @@ path changes speed and heading on every tick. Those observations motivate
 spatially staged emissions and continuous turns; no TH06 source body, original
 ECL or image is copied into this expansion.
 
-TH095's canonical Enemy::UpdateShotAndAnm selects directional animations from
+TH095's canonical PhotoEnemy::UpdateShotAndAnm selects directional animations from
 velocity. The previous director intentionally zeroed integration velocity and
 never selected an alternate animation, leaving the subject idle. This fan
 revision explicitly selects native animation scripts while retaining zero

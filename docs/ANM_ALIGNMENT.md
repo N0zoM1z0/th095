@@ -50,8 +50,7 @@ uninitialized for the unhandled axis.
 ## Evidence
 
 `AnmAlignment.hpp` supplies the selector values used by the VM, interpreter,
-renderers and writers. The legacy ECL emission declaration uses the same
-field names. The normal Win32 alignment client exercises actual VM reset,
+renderers and writers. The normal Win32 alignment client exercises actual VM reset,
 opcode 65, ASCII publication, the two nonrotated paths, `Draw2D` and
 `Draw3D`. The viewport client covers the projected paths. See the
 [batch record](SEMANTIC_HISTORY.md#sem-357--anm-axis-alignment) for the exact
