@@ -61,7 +61,7 @@ does not force a flush or device call. No corrective behavior is introduced.
 
 The VM stores the selector in a two-bit field and the manager stores the
 cache in a byte. Both Main builds invalidate the cache through the
-canonical AnmManager. The legacy ECL declarations share the vocabulary.
+canonical AnmManager.
 
 AnmManager.cpp emits initialization and script production. The shared
 header emits the additive helper in PhotoEffect's producers.

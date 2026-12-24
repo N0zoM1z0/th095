@@ -8,8 +8,9 @@ spell designs. This revision adds charged mass salvos, full-size knives, speed
 layers, multi-stage turning, native ricochets and several rotating geometry
 families. Earlier standalone issues remain separate.
 
-Open PREVIEW.html in this standalone folder for actual screenshots and a rotary
-sequence. It shows attack phases without starting the game.
+If your copy includes the locally captured PREVIEW.html (the build does not
+generate it), open it for actual screenshots and a rotary
+sequence that show attack phases without starting the game.
 
 Run launch-gogai.bat, choose Game Start, then press Left once from LEVEL 1 to
 select Extra Issue 1 (group 12). All eight scenes are immediately available.

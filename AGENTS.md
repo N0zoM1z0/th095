@@ -164,8 +164,8 @@ repository ledgers. Read back database writes before relying on them.
 - Do not use copied target bytes, inert locals, fake returns, ABI lies, or
   arbitrary padding to force a comparison. Assembly is likewise forbidden
   except for the user-authorized, TH08-proven x87 source-family sequences in
-  `AnmManager::DrawInner`, `AnmManager::Draw2D`, and
-  `AnmManager::ProjectCameraFacingQuad`. Every such site must explain the
+  `Float3::FromAngleMagnitude`, `AnmManager::DrawInner`, `AnmManager::Draw2D`,
+  and `AnmManager::ProjectCameraFacingQuad`. Every such site must explain the
   target instruction evidence, failed clean-frontend alternative, TH08
   provenance, and narrow scope in a detailed source comment. Do not extend
   this exception to another function or instruction family without explicit

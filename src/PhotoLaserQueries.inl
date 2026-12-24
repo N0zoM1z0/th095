@@ -1,6 +1,6 @@
 // FUNCTION: TH095 0x0041E750.
 // The shallow-local rank mirrors the exact CheckCollision prefix. The inner
-// half-size vector is deliberately reused as the maximum bound after minimum
+// half-size vector is deliberately reused as the maximum bound afterwards.
 i32 TH095_PHOTO_LASER_TYPE::CountPhotoTargets(
     Float3 *position, Float3 *size, i32 capture)
 {

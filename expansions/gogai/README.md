@@ -1,9 +1,8 @@
 # Kaze no Gogai
 
 **Work in progress: playable design samplers, incomplete and awaiting further
-refinement and optimization.** Continue work on the dedicated
-feat/gogai-workbench branch. Progress is saved through ordinary commits and
-pushes on this branch; new tags are not required.
+refinement and optimization.** Start new work from `main` on a feature branch
+and merge it through a pull request; new tags are not required.
 
 This original fan expansion uses the reconstructed TH095 Windows i386 engine.
 The current collection contains three separate eight-scene samplers, with 24

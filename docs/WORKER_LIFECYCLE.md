@@ -98,10 +98,10 @@ remain open; these tests do not prove a one-item bound.
 `ReplayScanWorker.cpp` includes the common constructor, destructor, exit
 request, Start and Stop bodies once through `ReplayScanWorkerBehavior.inl`. WorkerCallback is the one
 void/fastcall callback contract; the class layout remains profile-independent.
-Supervisor's input/startup callbacks now take void* in all three TH095 parent
-declarations and both bodies, with their unused parameter homes and target
+Supervisor's input/startup callbacks now take void* in the shared Supervisor
+declaration and bodies, with their unused parameter homes and target
 instructions preserved. The two registration-side function-pointer casts are
-removed. The separate 0x364 legacy Supervisor declaration is not promoted.
+removed.
 
 The file-top selector changes only the Win32 launch binding. The exact
 binding in `ReplayScanWorkerWin32Emission.hpp` retains the target conversion.
@@ -160,7 +160,7 @@ minimal 21-byte RequestExit probe and complete caller comparisons prove the
 method-owner migration. Caller data relocations now address Supervisor's base
 0x004C4670 with COFF addend +0x648, preserving effective target 0x004C4CB8.
 Aggregate, normal-product, and native receipts are recorded in SEM-331..337
-history. The public driver scripts/check-portable-front-end.py now runs nine component executables;
+history. The public driver scripts/check-portable-front-end.py now runs thirteen component executables;
 this is not a maintained modern game product or a playable 64-bit port.
 
 SEM-335 freshly attests 33 direct global-word reference rows and complete

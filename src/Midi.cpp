@@ -264,10 +264,10 @@ void MidiOutput::ClearTracks()
 // FUNCTION: TH095 0x00422300; TH08 Midi.cpp provides the source/var-order ancestry.
 MidiResult MidiOutput::ParseFile(int fileIdx)
 {
-    // The complete 0x24 source-order record reproduces TH08's documented
-    // var_order under stock VC7.1. parseFileData is intentionally store-only:
-    // TH08 source contains the snapshot and the TH095 target independently
-    // preserves its EBP-0x10 store. It is provenance evidence, not padding.
+    // These names give stock VC7.1 the frame order that TH08 records with
+    // var_order. fileData is intentionally store-only: TH08 source contains the
+    // snapshot and the TH095 target independently preserves its EBP-0x10 store.
+    // It is provenance evidence, not padding.
     LPBYTE afterHeader;
     u32 chunkLength;
     u8 chunk[MIDI_CHUNK_HEADER_SIZE];

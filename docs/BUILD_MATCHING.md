@@ -71,10 +71,10 @@ production-linked translation units, one target-address family at a time, and
 replaying every affected exact unit. Do not use duplicate shims, fake globals,
 `/FORCE:UNRESOLVED`, or arbitrary linker aliases to manufacture an executable.
 As with the earliest TH08 i386 validation, the reusable principle is a complete
-compile, complete link, and machine-format attestation. TH095 deliberately uses
-the original VC7.1/PE toolchain rather than creating a Linux port.
-The closed family-by-family procedure is maintained in
-`docs/WHOLE_BUILD_TODO.md`; the later global-owner/Chain review is in
+compile, complete link, and machine-format attestation. This audit uses the
+original VC7.1/PE toolchain; the native Linux i386 preview is a separate
+product (`scripts/build-native-i386.sh`). `docs/WHOLE_BUILD_TODO.md` records
+how the first link closed; the later global-owner/Chain review is in
 `docs/OWNER_AUDIT.md`.
 
 ## Canonical unit requirements
@@ -592,8 +592,10 @@ The holes earlier notes called "allocation phases", with sizes such as `0x2C`,
 | the seed copy in replay initialization | `Rng::SetSeed` |
 | 8 and 12 in `PhotoEffectManager::Spawn` | laser constructors and `IncrementEffectCount` |
 
-Sections below that attach a storage-only local to an operation record how the
-sizes were measured. Their proposed sources are superseded.
+Sections below that group locals in a struct, hide a name behind a macro or
+attach a storage-only local to an operation record how order and size were
+measured. Their proposed sources and `...View` type names are superseded; read
+the current source and `config/match-units.toml`.
 
 Two further effects matter when the two rules do not explain a frame:
 
@@ -678,19 +680,18 @@ Second, logically equivalent cleanup control flow is codegen-visible under the
 pinned `/Od /Ob1` profile. `PhotoStage::Create @ 0x0042ABC0` needs
 `if (Initialize() != 0) goto create_error;`: VC7.1 then keeps the target
 conditional jump followed by the two-byte jump to shared cleanup. A structured
-success-only `if` is two bytes short. The factory's `{manager, chain}` aggregate
-and `Destroy`'s real safe-delete pointer are fully live semantic storage; they
-reproduce the target delete-expression homes without dummy locals.
+success-only `if` is two bytes short. The factory's `manager` and `element`
+locals and `Destroy`'s safe-delete pointer reproduce the target
+delete-expression homes without dummy locals.
 
-Third, small live aggregates can use natural ABI alignment to recover a target
-local order. `ReplayInputSource::Update @ 0x004353B0` uses
-`{u16 currentBits; i32 bitIndex}`: the compiler-required alignment places the
-fields at `EBP-0x08/-0x04` and closes all fourteen displacement differences.
-Do not replace that alignment with explicit padding. Likewise, the exact result
+Third, natural ABI alignment can account for a local's position.
+`ControllerInputSlot::UpdateReplayHistory @ 0x004353B0` is a header inline with
+ordinary `u16 currentBits` and `i32 bitIndex` locals; it needs neither an
+aggregate nor explicit padding. Likewise, the exact result
 help parser must keep CR/LF tests as signed `i8` comparisons and Shift-JIS
 lead-byte range tests as unsigned `u8` comparisons.
 
-`PhotoStage::Draw @ 0x0042C220` is now a positive no-hoist oracle. The target keeps six scalar locals and repeatedly materializes the full slot/VM indexed address independently in each color branch and once more for `Draw()`. Hoisting an `AnmVm*` creates a seventh local and shrinks the exact 434-byte target shape to 370 bytes. Keep the repeated indexed expressions. `PhotoRuntimeView::CountPhotoTargets @ 0x004168D0` is now the positive vector-lifetime companion: a gapless 0x3C aggregate owns `{i, enemy, captureMaximum, enemyMaximum, enemyMinimum, captureMinimum, count}` from deep to shallow; the TH08 `Float3::operator/` body is force-inlined at all three half-size sites; and the final capture maximum must be written as `captureMaximum = captureMaximum + *position`, not `+=`. The non-compound form preserves two anonymous 12-byte Float3 return/copy objects, expanding the all-live frame from 0xEC to the target 0x104 without padding.
+`PhotoStage::Draw @ 0x0042C220` is now a positive no-hoist oracle. The target keeps six scalar locals and repeatedly materializes the full slot/VM indexed address independently in each color branch and once more for `Draw()`. Hoisting an `AnmVm*` creates a seventh local and shrinks the exact 434-byte target shape to 370 bytes. Keep the repeated indexed expressions. `PhotoEnemyManager::CountPhotoTargets @ 0x004168D0` uses ordinary locals. In it the TH08 `Float3::operator/` body is force-inlined at all three half-size sites; and the final capture maximum must be written as `captureMaximum = captureMaximum + *position`, not `+=`. The non-compound form preserves two anonymous 12-byte Float3 return/copy objects, expanding the all-live frame from 0xEC to the target 0x104 without padding.
 
 ### Options initial-VM temporary chronology
 
@@ -1081,14 +1082,9 @@ contains a real semantic operation, and full byte/relocation replay stays
 unchanged. Do not move the storage to arbitrary function scope or infer a size
 from frame arithmetic alone.
 
-Legacy units that happen to match by isolated unused declarations are still not
-new-source oracles. The current exact `SetAndExecuteScript` source has two unused
-manager pointer declarations: removing one shrinks its 0x14 frame to 0x10, and
-removing both shrinks it to 0x0C; TH08 source has neither declaration. The
-legacy PhotoStage display helper similarly contains an explicit unknown stack
-array, but has no independent paired-target phase evidence. Keep those shapes as
-historical compatibility debt; the laser rule above is deliberately narrower
-and does not permit general inert locals or frame filler.
+Do not size a frame with unused declarations. `SetAndExecuteScript` and the
+PhotoStage display code once matched that way and no longer need to. The laser
+rule above does not permit inert locals or frame filler.
 
 Two smaller exact units sharpen the same rule. `AsciiManager::Reset @ 0x004010F0`
 contains two real, repeated `InitializeAndSetSprite` expansions. A shared
@@ -1826,8 +1822,8 @@ family, three later timer-assignment receiver temporaries, and outer `this`.
 All 95 shallow EBP references were already exact.
 
 The closing source puts the compiler phase on the real timeline constructor
-frontend, not in the manager body. `EnemyTimelineConstructorEmission.inl`
-contains the existing VC7.1 phase and is now included in both builds.
+frontend, not in the manager body. The source at the time did so through an
+emission adapter, since removed.
 `PhotoEnemyTimeline` contains its real
 `ZunTimer` member, and stock VC7.1 shares one `compilerStorage[0x28]` allocation
 phase while generating the sixteen-member construction loop.  This moves only
@@ -1843,7 +1839,9 @@ Four natural forms give the same result: the synthesized timeline
 constructor, `timer()`, `timer(ZunTimer())`, and value-initializing the
 `timelines` array with an empty element constructor. They preserve the
 1,196-byte extent but reserve `0x48` rather than the target's `0x70` bytes
-after EH setup and match only 1,163 bytes. The emission adapter remains.
+after EH setup and match only 1,163 bytes. The hole is now understood as the
+implicit `PhotoEnemyTimeline` constructor's reservation; see
+[Stack frames](#stack-frames-under-vc71-name-buckets-and-inline-reservations).
 See `.analysis/enemy-timeline-emission/{natural-constructor,value-init-trial}.log`.
 
 A cold rebuild of `EnemyManagerUpdate.obj` replays all 22 configured units
@@ -2961,10 +2959,11 @@ source family supplies the missing source provenance: its `DrawInner` spells the
 four-value `FRNDINT` stack sequence in `__asm`, and its `sincos` macro expands to `FLD`,
 `FSINCOS`, and two `FSTP` instructions.
 
-The reconstruction therefore uses assembly only at those four source sites:
+The ANM draw paths therefore use assembly at four source sites:
 one four-value `FRNDINT` block in `DrawInner`, one `FSINCOS` block in `Draw2D`,
 and two intentionally repeated `FSINCOS` blocks in
-`ProjectCameraFacingQuad`. Each site has a detailed inline decision comment
+`ProjectCameraFacingQuad`. The only other authorized block is the `FSINCOS`
+sequence in `Float3::FromAngleMagnitude`. Each site has a detailed inline decision comment
 covering target addresses, failed clean-front-end alternatives, TH08
 provenance, portable fallback, and exception scope. Fully live aggregates close
 the projection core's local allocation without dead storage or padding.

@@ -1,9 +1,9 @@
 {
   "schema": 1,
   "development_status": "work_in_progress",
-  "maintenance_branch": "feat/gogai-workbench",
+  "maintenance_branch": "main",
   "status_note": "Playable design samplers; incomplete and awaiting further design, playtesting, refinement and optimization. Save future progress with branch commits and pushes.",
-  "policy": "Stable spell IDs retain revision history. Ongoing work is preserved by commits on maintenance_branch. Existing source_tag entries refer to historical snapshots; future versions can record source_commit without creating tags. Authored sources and build/save folders remain separate.",
+  "policy": "Stable spell IDs retain revision history. Ongoing work is made on feature branches and merged into maintenance_branch through pull requests. Existing source_tag entries refer to historical snapshots; future versions can record source_commit without creating tags. Authored sources and build/save folders remain separate.",
   "historical_tags": [
     "gogai/issue1-prototype",
     "gogai/sakuya-v2",

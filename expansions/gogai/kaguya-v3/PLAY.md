@@ -1,6 +1,8 @@
 # Kaguya: Eight Different Wonders / Hard v3
 
-Open PREVIEW.html to compare all eight mechanisms and their formation samples.
+If your copy includes the locally captured PREVIEW.html (the build does not
+generate it), open it to compare all eight
+mechanisms and their formation samples.
 
 Double-click launch-gogai.bat. Choose Game Start, then press Left once from
 LEVEL 1 to reach Extra Issue 1 (group 12). All eight scenes are available.

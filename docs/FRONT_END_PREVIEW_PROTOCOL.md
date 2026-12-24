@@ -59,9 +59,7 @@ exit read. An empty queue executes none of those wait predicates. Each break
 enters publication; it does not return from the callback or suppress its
 already-loaded result. Both workers now consume their declared Scene Select
 controller instead of a third local asset projection. Supervisor close reads
-use the shared flags field, without a normal-runtime fixed +0x444 cast. The older nine-bit compatibility
-flags keep their layout under the distinct LegacySupervisorFlags name, avoiding
-a collision when both families enter an include graph.
+use the shared flags field, without a normal-runtime fixed +0x444 cast.
 
 `UpdateSceneSelect @ 0x00447D00` uses loadedGroupQueue as its result gate. A
 nonnegative result uploads primary and secondary data when its count is one;
@@ -99,8 +97,8 @@ arguments without freeing synthetic metadata.
 ## Shared representation and portability boundary
 
 Seven selector/length channels retain `SceneValueQueue` and four-byte words.
-The two address channels use `ScenePreviewDataQueue` in five outer declarations;
-the asset worker consumes the selected controller header directly.
+The two address channels use `ScenePreviewDataQueue` for the two queues
+declared in `FrontEndController.hpp`; the asset worker consumes the selected controller header directly.
 Its eighteen real `uintptr_t` words preserve actual buffer addresses and the
 observed metadata transfer without aliasing live pointer objects. A word can
 contain an address or copied count metadata, so Pop returns raw uintptr_t;
@@ -115,8 +113,7 @@ include the same pointer and null publication fragments. UI data locals are
 u8 pointers; lengths, selectors, and non-address queues remain i32. The asset
 worker still publishes under its original lock and waits using its original
 conditions. The front-end allocation owns storage; worker/update/coordinator/
-lifecycle retain their observed transition responsibilities. Enclosing views
-and surrounding exact/normal bodies remain separate reconstruction debt.
+lifecycle retain their observed transition responsibilities.
 
 The native x86-64/UBSan oracle executes the actual publication and Pop code,
 requires actual allocated buffers above 4 GB, compares all eighteen words to an
@@ -151,8 +148,7 @@ from target 3,070 bytes to 3,170 under pinned build 3077. Statement sharing pres
 its complete target body and all 115 relocations without adding parameters, padding,
 assembly, or profile-selected bodies. The `compilerStorage` phase locals named in
 that batch have since been replaced by inline functions
-([frame rules](BUILD_MATCHING.md#stack-frames-under-vc71-name-buckets-and-inline-reservations));
-the surrounding Controller/Supervisor views remain ownership debt.
+([frame rules](BUILD_MATCHING.md#stack-frames-under-vc71-name-buckets-and-inline-reservations)).
 
 SEM-334 makes the actual SupervisorFlags word available to the native wait
 fixture: close is read from its canonical bit-7 member with timer/bit-8/upper

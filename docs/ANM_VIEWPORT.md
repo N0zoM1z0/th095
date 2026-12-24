@@ -3,8 +3,9 @@
 AnmDrawCore.cpp reads the canonical SupervisorRuntime.hpp owner and
 SupervisorViewportConfiguration.hpp elements in both exact and normal builds.
 AnmBackgroundViewportView, the reinterpret-cast getter and two profile
-conditions are retired. The existing camera and active-pointer names are
-storage-free lvalue macros; they introduce no globals or static initialization.
+conditions are retired. `PLAYFIELD_VIEWPORT` names the canonical PLAYFIELD
+element, and the active element is read from
+`g_Supervisor.currentViewportConfiguration`; no alias globals exist.
 
 | Ownership axis | Boundary |
 | --- | --- |
@@ -70,7 +71,7 @@ three functions. No assembly exception is extended.
 
 Run scripts/check-supervisor-lifecycle.py --viewport under the process-tree
 limits in [RE_WORKFLOW.md](RE_WORKFLOW.md#host-resource-limits). It cold-builds
-the normal product and links both client programs with all 88 real normal
+the normal product and links both client programs with all real normal
 objects and /OPT:NOREF.
 
 SupervisorViewportTest.cpp retains its 96 viewport cases and five actual
@@ -101,8 +102,7 @@ thirteen native component programs remain separate.
 
 SEM-349 and MAIN-059 record the projection checks. SEM-517 binds both
 ASCII queues to `Supervisor::ConfigureBackgroundViewport`. ANM lifecycle
-and ScreenEffect have separate shake consumers, and legacy declarations
-and game ports remain open.
+and ScreenEffect have separate shake consumers, and game ports remain open.
 
 SEM-352 separately exercises four actual DrawMode7 photograph-color cases,
 including both color sources and the manager stream's U-as-W input. Its

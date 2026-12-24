@@ -9,7 +9,8 @@ The canonical owner keeps Win32 pack(4), the 0x7BC extent and all 29 distinct
 prior target assertions. The configuration member uses the existing fieldless
 GameConfigurationConstructionAdapter, now shared through
 SupervisorMemberConstruction.hpp. GameConfiguration.hpp still owns its 0xC8
-storage; raw file images and PhotoGameTask snapshots acquire no constructor.
+storage. `PhotoGameTask::runtimeConfig` uses the same adapter; raw file images
+stay plain `GameConfiguration`.
 
 ## Storage, lifetime and emission
 
@@ -99,15 +100,14 @@ aliases; [BACKGROUND_VIEWPORT.md](BACKGROUND_VIEWPORT.md) records their separate
 projection and normal-body acceptance. AnmDrawCore also consumes the canonical
 active element and fixed camera without a derived view or cast getter;
 [ANM_VIEWPORT.md](ANM_VIEWPORT.md) records its independent normal/runtime
-evidence. Other projections remain separate; this does not close every
-Supervisor declaration.
+evidence.
 
 ## Remaining declaration debt
 
 The lifecycle partial parent and SupervisorViewportLifecycle are retired. The
 shared fieldless configuration construction policy remains necessary under the
 pinned compiler. SEM-523 retires the unused 0x364 declaration. The remaining
-work includes bounded emission projections and the native parent layout.
+work is the native parent layout.
 Both builds now share all of Main, including the DirectInput axis callback
 ([SEM-720](SEMANTIC_HISTORY.md#sem-720--share-the-directinput-axis-callback)).
 

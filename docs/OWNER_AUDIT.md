@@ -35,9 +35,9 @@ python3 scripts/audit-owner-relocations.py --all
 ```
 
 The command verifies the target hash before inventorying both complete writable
-data sections. Its default output shows all 41 multi-name address classes and
-the four exact-facing symbols that solve to multiple target addresses. The JSON
-form also separates the `.data` zero-fill subset:
+data sections. It now reports no address with more than one name and no symbol
+with more than one target address. The JSON form also separates the `.data`
+zero-fill subset:
 
 ```bash
 python3 scripts/audit-owner-relocations.py --json
@@ -52,9 +52,8 @@ RT-008/RT-009 later demonstrated both blind spots.
 
 ## Canonical owner map
 
-Different exact translation units often give one target slot different partial
-view names. Production must route all such views through the single owner in
-this table while exact builds retain their target-facing symbol spellings.
+Exact translation units once gave one target slot different partial view
+names. Source now uses one name per slot in both builds, as listed here.
 
 | Target slot | Canonical runtime meaning | Production owner | Status |
 | --- | --- | --- | --- |
@@ -62,22 +61,22 @@ this table while exact builds retain their target-facing symbol spellings.
 | `0x004A5830` | Per-group scene-count/result-limit table | `g_SceneGroupCounts` | shared initialized table |
 | `0x004A9F80` | ASCII/text manager | real `g_AsciiManager` object | shared initialized object |
 | `0x004BDD90` | Background manager | real `g_Background` pointer | shared |
-| `0x004BDD98` | Bullet manager | `g_RuntimeBulletManagerOwner` | shared |
+| `0x004BDD98` | Bullet manager | `g_PhotoBulletManager` | shared |
 | `0x004BDD9C` | Photo card information | real `g_PhotoCardInfo` pointer | shared |
-| `0x004BDDC0` | Enemy/runtime manager | `g_RuntimeEnemyManagerOwner` | shared |
-| `0x004BDDC4` | Front/background-front manager | `g_RuntimeBackgroundManagerOwner` (historical production name) | shared |
-| `0x004BDEC8` | Gameplay/global-state pointer published by `PhotoGameTaskView::Create` | `g_RuntimeGlobalStateOwner` | distinct standalone slot |
-| `0x004C45DC` | Item manager | `g_RuntimeItemManagerOwner` | shared |
-| `0x004C45E0` | Effect manager | `g_RuntimeEffectManagerOwner` | shared |
+| `0x004BDDC0` | Enemy/runtime manager | `g_PhotoEnemyManager` | shared |
+| `0x004BDDC4` | Front/background-front manager | `g_PhotoFrontManager` | shared |
+| `0x004BDEC8` | Photo game task published by `PhotoGameTask::Create` | `g_ActivePhotoGameTask` | distinct standalone slot |
+| `0x004C45DC` | Item manager | `g_PhotoItemManager` | shared |
+| `0x004C45E0` | Effect manager | `g_PhotoEffectManager` | shared |
 | `0x004C4670` | Supervisor object | real `g_Supervisor` | embedded fields shared |
-| `0x004C4A34` | Active background viewport, Supervisor `+0x3C4` | `g_Supervisor.currentBackgroundViewport` | embedded field |
+| `0x004C4A34` | Active background viewport, Supervisor `+0x3C4` | `g_Supervisor.currentViewportConfiguration` | embedded field |
 | `0x004C4AAC` | Shared writable UI text ANM, Supervisor `+0x43C` | `g_Supervisor.textAnm` | embedded pointer; SceneSelect, MusicRoom, ResultScreen, and PhotoCard share it |
 | `0x004C4CB8` | Replay-scan worker, Supervisor `+0x648` | `g_Supervisor.replayScanWorker` | embedded object |
-| `0x004C4CC0` | Worker stop/completion word, worker `+0x08` | `replayScanWorker.stopRequested` | shared field |
+| `0x004C4CC0` | Worker exit signal, worker `+0x08` | `replayScanWorker.exitSignal` | shared field |
 | `0x004C4CC4` | Worker active word, worker `+0x0C` | `replayScanWorker.active` | shared field |
 | `0x004C4DF4` | Front-end task publication, Supervisor `+0x784` | `g_Supervisor.photoGameTask` | distinct embedded slot |
-| `0x004C4E6C` | Photo stage state | `g_PhotoStageState` | shared typed pointer |
-| `0x004C4E70` | PlayerInf | `g_RuntimePlayerOwner` | shared typed pointer |
+| `0x004C4E6C` | Photo stage state | `g_PhotoStage` | shared typed pointer |
+| `0x004C4E70` | PlayerInf | `g_PhotoPlayer` | shared typed pointer |
 | `0x004C4E74` | Replay manager | real `g_ReplayManager` pointer | shared |
 | `0x004C4E78` | Persistent score/save data | `g_ResultSaveData` lifecycle | shared |
 | `0x004C4EE8` | Sound player object | real `g_SoundPlayer` | embedded fields shared |
@@ -95,23 +94,11 @@ archive at `0x004BE408`, Supervisor current state/text ANM/flags at
 `0x004C4A7C/0x004C4AAC/0x004C4AB4`, replay lag fields at
 `0x004C4DFC/0x004C4E04`.
 
-## Deliberate multi-address symbol cases
+## Multi-address symbol cases
 
-These exact-facing names do not mean that the target addresses are aliases:
-
-- `g_OptionsGameConfig` occurs at standalone `0x004BE270` and embedded
-  Supervisor configuration `0x004C478C`; production keeps those lifetimes
-  separate and copies between them where the target does.
-- `g_PhotoInput` occurs at `0x004BE244` and `0x004BE24A`; the use site selects
-  current-history versus pressed-history fields in the same input backing.
-- one PhotoCamera relocation historically named `g_PhotoBulletManager` solves
-  to `0x004BDD90`, while normal bullet-manager relocations solve to
-  `0x004BDD98`; the former call target is Background's photo-area method and is
-  routed to the Background owner.
-- exact-facing `g_Supervisor` bases solve to `0x004BDD50`, `0x004C4670`,
-  `0x004C4674`, `0x004C4700`, and `0x004C4702`. The latter four are the object
-  or field-address forms. The `0x004BDD50 + 0x188` EnemyMovement expression
-  lands on `g_AnmGameSpeed @ 0x004BDED8`; it is not a second Supervisor.
+The exact-facing aliases recorded by the first audit are gone.
+`0x004BDD50 + 0x188` in EnemyMovement was `g_AnmGameSpeed @ 0x004BDED8`, not a
+second Supervisor.
 
 ## Gaps closed by this audit
 
@@ -133,7 +120,7 @@ mistakenly accepted until replay-save validation exercised it.
    directly.
 3. Help, photo-load, front-end, replay-scan, and replay-exit control views had
    duplicate production storage. They now overlay the one Supervisor worker at
-   `0x004C4CB8`, including `stopRequested @ +0x08` and `active @ +0x0C`.
+   `0x004C4CB8`, including `exitSignal @ +0x08` and `active @ +0x0C`.
 4. The non-exact `GetInput` exposed a gap outside the exact relocation ledger.
    Its device-assignment reads are `0x004C483E/0x004C483F`, or
    `g_Supervisor.config +0xB2/+0xB3`; production formerly read a separate 0/0
@@ -185,7 +172,7 @@ additional self-cut or dangling-manager path was proven.
 
 ## Verification checkpoint
 
-At the current checkpoint:
+At the 2026-09-10 checkpoint:
 
 - the cold whole build compiled all 88 pinned-VC7.1 i386 COFF objects and
   linked a verified 780,288-byte PE32 GUI executable;

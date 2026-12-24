@@ -170,8 +170,6 @@ enum BackgroundCameraMotionModeValue
     BACKGROUND_CAMERA_MOTION_POSITION_XZ_WITH_UP_X = 4,
 };
 
-// Slots 0–2 publish interpolated values. Slot 3's current timer drives the
-// periodic camera motion, but the interpolation loop still visits all four.
 // Periods of the looping camera motions.
 enum
 {
@@ -180,6 +178,8 @@ enum
     BACKGROUND_ROLL_PERIOD_FRAMES = 4800,
 };
 
+// Slots 0–2 publish interpolated values. Slot 3's current timer drives the
+// periodic camera motion, but the interpolation loop still visits all four.
 enum BackgroundStageTimerSlot
 {
     BACKGROUND_TIMER_CAMERA_POSITION = 0,
@@ -294,7 +294,6 @@ void Supervisor::ApplyBackgroundViewport(
     // Target 0x00425C91..0x00425CB2 publishes each float component with its
     // own ANM-owner load. Typed scalar assignments preserve those thirteen
     // relocations and all 539 bytes; aggregate Float2 copying emits 530 bytes.
-    // Both profiles use this one body, without the old integer-alias stores.
     if (g_AnmManager != NULL)
     {
         g_AnmManager->screenShakeOffset.x = configuration->screenShakeOffset.x;
@@ -487,9 +486,9 @@ ChainCallbackResult Background::DrawHighPrio()
 // FUNCTION: TH095 0x00402990.
 ChainCallbackResult Background::DrawLowPrio()
 {
-    // All five real draw-rectangle locals occupy one gapless 0x20 target lane.
-    // Keeping them as a semantic aggregate restores the VC7.1 physical order
-    // without padding or inactive storage.
+    // Stock VC7.1 places these five draw-rectangle locals by name and
+    // declaration order; these names give the retail frame layout, so keep
+    // them when editing.
     i32 clearLeft;
     i32 top;
     D3DRECT clearRect;

@@ -1,8 +1,8 @@
 # ANM batch vertex and cursor contract
 
 AnmVertex.hpp owns one 28-byte XYZRHW/diffuse/TEX1 representation for the
-working quad, manager batch, generated geometry and enemy trail storage. Both
-Main headers and the legacy ECL declaration import it. The three historical
+working quad, manager batch, generated geometry and enemy trail storage.
+`Main.hpp` and `PhotoEnemyLayout.hpp` import it. The three historical
 VertexTex1DiffuseXyzrhw declarations are retired. Names describe target roles,
 not recovered original source spellings.
 
@@ -76,9 +76,7 @@ AnmManager.cpp owns the global quad and Clear/Flush emission. The actual
 manager owns inline storage and cursors; AnmDrawCore.cpp owns quad production,
 expansion and transitions. VM-owned generated buffers and enemy trail arrays
 share the representation without transferring their allocation lifetimes.
-Both products compile one wire/color declaration and one flags enum. The
-legacy ECL parent and its global ::ZunColor ABI remain explicit inherited
-debt; importing a complete wire does not accept that parent layout.
+Both products compile one wire/color declaration and one flags enum.
 
 Declaration-only and canonical-field controls separately test the shared header.
 Canonical comparison reviews the global storage and two method identities without

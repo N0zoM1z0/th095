@@ -41,8 +41,10 @@ cross-thread synchronization.
 
 ## Camera storage and wire representation
 
-Shared lvalue aliases now bind to actual Supervisor fields in every profile.
-They allocate no independent globals or reference initializers:
+`Background.cpp` accesses these fields directly through `PLAYFIELD_VIEWPORT`,
+its name for
+`g_Supervisor.viewportConfigurations[SUPERVISOR_VIEWPORT_PLAYFIELD]`; no alias
+globals exist. The former addresses map as follows:
 
 | Former repository alias/address | Canonical PLAYFIELD field |
 | --- | --- |
@@ -60,7 +62,7 @@ instruction operands remain wire words; the runtime field is f32. The existing
 normal aliases already avoided independent camera statics, whose separation
 previously caused black backgrounds. Sharing them with exact source preserves
 that storage relationship. This batch does not close the entire stage format,
-interpreter, remaining selected opcode vocabulary or Background's other views.
+interpreter or remaining selected opcode vocabulary.
 
 ## Compiler and profile evidence
 

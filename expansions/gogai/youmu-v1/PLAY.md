@@ -1,7 +1,9 @@
 # Youmu: Eight Sword Scenes / Hard v1
 
-Open PREVIEW.html to compare the eight sword mechanisms and their real formation
-samples. Run launch-gogai.bat for normal play. Choose Game Start, then press
+If your copy includes the locally captured PREVIEW.html (the build does not
+generate it), open it to compare the eight
+sword mechanisms and their real formation samples. Run launch-gogai.bat for
+normal play. Choose Game Start, then press
 Left once from LEVEL 1 to reach Extra Issue 1 (group 12). All eight slots feature
 Youmu. Scenes 1-5 require six photos, scenes 6-7 seven, and scene 8 eight.
 

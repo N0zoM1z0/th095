@@ -89,6 +89,6 @@ Pure C++98/UBSan tests exercise all eight cards, warned beams, speed/delay
 families, admission near the camera/player, continuous motion, actual emitter
 ornaments, casting frames and reset. Native photographic completion, replay,
 actual beam states and interrupted cleanup require separate gameplay tests.
-See VALIDATION.md for the final artifact's actual coverage when published.
+See VALIDATION.md for the recorded artifact's actual coverage.
 
 Original game data, captures and executables are never committed to Git.

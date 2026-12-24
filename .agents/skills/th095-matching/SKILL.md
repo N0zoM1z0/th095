@@ -16,7 +16,8 @@ binary or tries to encode target bytes directly.
 
 ## Canonical loop
 
-1. Bootstrap the pinned compiler, reccmp, and objdiff tools.
+1. Use the provisioned pinned tools (see `docs/SHARED_TOOLS.md`); run
+   `scripts/bootstrap-tools.sh` only in a standalone checkout.
 2. State the candidate compiler profile explicitly. Do not treat example flags
    as project truth.
 3. Compile the smallest source/object with `scripts/compile-probe.sh` or a

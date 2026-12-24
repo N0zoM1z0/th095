@@ -71,7 +71,7 @@ systemd-run --user --scope --quiet \
 ```
 
 The checker cold-builds the normal product once and runs the existing lifetime
-test plus SupervisorViewportTest.cpp, each linked with all 88 real normal
+test plus SupervisorViewportTest.cpp, each linked with all real normal
 objects and /OPT:NOREF. The viewport test executes the actual Supervisor, ANM,
 Chain, allocator and D3DX math under Wine. ViewportDeviceFixture.c binds only
 the used methods through the real SDK's typed C COM vtable. Unexpected API
@@ -94,4 +94,4 @@ oracle. The existing Clang SDK compile remains layout-only.
 
 ## Remaining boundaries
 
-BackgroundSupervisorView and BackgroundViewportConfigurationView are retired separately in SEM-348; [BACKGROUND_VIEWPORT.md](BACKGROUND_VIEWPORT.md) records their distinct camera/projection protocol. [ANM_VIEWPORT.md](ANM_VIEWPORT.md) records retirement of the ANM viewport view/getter. The separate shake projections and ASCII selection facade remain debt. The 0x364 Supervisor compatibility family and broader ODR/native-parent closure remain open.
+BackgroundSupervisorView and BackgroundViewportConfigurationView are retired separately in SEM-348; [BACKGROUND_VIEWPORT.md](BACKGROUND_VIEWPORT.md) records their distinct camera/projection protocol. [ANM_VIEWPORT.md](ANM_VIEWPORT.md) records retirement of the ANM viewport view/getter. The shake projections, ASCII selection facade and 0x364 Supervisor declaration have since been retired (SEM-350, SEM-517, SEM-523). A native parent layout remains open.

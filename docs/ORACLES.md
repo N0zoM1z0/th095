@@ -52,12 +52,13 @@ copied target bytes.
 
 When the two primary oracles disagree, preserve both observations and narrow
 the hypothesis. Do not solve the disagreement with casts, padding, inert
-locals, assembly, or copied byte arrays. The only current assembly exception is
-the user-authorized x87 source-family form in `AnmManager::DrawInner`,
-`AnmManager::Draw2D`, and `AnmManager::ProjectCameraFacingQuad`: each site is
-independently target-attested, reproduced by TH08 source, rejected by the clean
-VC7.1 frontend surface, and documented inline. It is not precedent for any
-other function or instruction family.
+locals, assembly, or copied byte arrays. The authorized assembly exception is
+the x87 source-family form in `Float3::FromAngleMagnitude`,
+`AnmManager::DrawInner`, `AnmManager::Draw2D`, and
+`AnmManager::ProjectCameraFacingQuad`: each site is independently
+target-attested, reproduced by TH08 source, rejected by the clean VC7.1
+frontend surface, and documented inline. It is not precedent for any other
+function or instruction family.
 
 ## TH08 reuse boundary
 
@@ -122,7 +123,7 @@ systemd-run --user --scope --quiet \
 ```
 
 The checker always cold-builds the normal product before linking the actual
-SupervisorLifecycleTest.cpp with all 88 normal objects and /OPT:NOREF. It uses
+SupervisorLifecycleTest.cpp with all normal objects and /OPT:NOREF. It uses
 the pinned VC7.1 toolchain and real Win32/CRT worker backend under Wine, without
 invoking WinMain. Reports, commands and compile/link/run logs are written to
 build/supervisor-lifecycle/. Preserve compact receipts before cleanup.
@@ -144,7 +145,7 @@ ownership or whole-game schedules.
 
 Add `--viewport` to scripts/check-supervisor-lifecycle.py to cold-build once
 and run both the lifetime program and SupervisorViewportTest.cpp. The latter
-links all 88 actual normal objects with /OPT:NOREF and executes real
+links all actual normal objects with /OPT:NOREF and executes real
 Supervisor/ANM/Chain owners and D3DX math. Its D3D API boundary is the real SDK's
 typed C COM binding in ViewportDeviceFixture.c, with explicit success/failure
 returns; unused methods remain null. This is not a graphics driver fixture or
@@ -182,7 +183,7 @@ not a native parent, full fade/submission or graphics-driver oracle. See
 
 `python3 scripts/check-supervisor-lifecycle.py --viewport`, under the workflow
 resource limits, includes the shake client: `tests/win32/ScreenEffectShakeTest.cpp`.
-All component programs link all 88 cold normal objects with /OPT:NOREF. The shake
+All component programs link all cold normal objects with /OPT:NOREF. The shake
 client executes the actual factory, timer/RNG, viewport application, DrawInner,
 layer-six callback and Chain traversal, with typed SDK C bindings only at the
 external device boundary. Its 171 cases cover gates and unrelated bits, all nine
@@ -217,7 +218,7 @@ parent ABI. See [the quad contract](SCREEN_EFFECT_QUAD.md).
 
 Under the workflow resource limits, scripts/check-supervisor-lifecycle.py
 --viewport includes tests/win32/AnmQuadVertexTest.cpp alongside the existing
-lifetime, viewport, shake and ScreenEffect quad clients. All link the 88 actual
+lifetime, viewport, shake and ScreenEffect quad clients. All link the actual
 normal objects with /OPT:NOREF. The new client checks sixteen Setup cases,
 four direct-draw cache/HRESULT cases and four U-as-W photo-blend cases. SDK C
 COM bindings capture create/lock/unlock/stream/draw calls. Guarded 80-byte
@@ -235,7 +236,7 @@ use for the 24-byte copy. See [ANM_QUAD_VERTICES.md](ANM_QUAD_VERTICES.md).
 ## ANM batch normal Win32 oracle
 
 The same scripts/check-supervisor-lifecycle.py --viewport invocation also
-includes tests/win32/AnmVertexBatchTest.cpp, linking all 88 actual normal
+includes tests/win32/AnmVertexBatchTest.cpp, linking all actual normal
 objects with /OPT:NOREF. Its 122 cases cover eight raw queue/flush epochs,
 four last-fitting batches, 96 color/round/UV combinations, ten cache/API
 transitions and four fully outside quads. Source-independent seven-word

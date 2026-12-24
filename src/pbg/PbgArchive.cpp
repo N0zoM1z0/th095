@@ -137,7 +137,7 @@ PbgArchive::~PbgArchive()
 }
 
 // ReadDecompressEntry extends TH08's source shape with TH095's filename
-
+// checksum-selected decrypt profile.
 // FUNCTION: TH095 0x004550F0.
 LPBYTE PbgArchive::ReadDecompressEntry(LPCSTR filename, LPBYTE outBuffer)
 {
@@ -264,7 +264,7 @@ buffer_alloc_error:
 
 // FUNCTION: TH095 0x00455360. TH095 replaces TH08's 12-byte archive header
 // with a fixed 16-byte THA1 header and stores the compressed file table at the
-// end of the archive. All 0x20 bytes in PbgParseLocals are live target state.
+// end of the archive.
 bool PbgArchive::ParseHeader(LPCSTR filename)
 {
     LPBYTE fileTableBuffer;

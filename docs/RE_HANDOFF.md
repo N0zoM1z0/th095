@@ -44,7 +44,7 @@ Output under `build/` is disposable. Each command recreates what it needs:
 | Compare everything | `python3 scripts/replay-exact-units.py` |
 | Public and portable tests | `python3 scripts/ci-full.py` |
 | Playable Windows i386 image | `python3 scripts/build-whole.py` |
-| Position independence | `python3 scripts/audit-link-layout.py` |
+| Position independence | `python3 scripts/build-whole.py`, then `python3 scripts/audit-link-layout.py` |
 | Fan builds | `python3 scripts/build-gogai.py --issue <name> --data-dir <dir>` |
 
 Add `--refresh-private-labels` to a replay when only compiler-generated `$L`
@@ -90,9 +90,8 @@ The [preload lock and replay scan-worker transport](SOURCE_MAP.md#build-selector
 are the two remaining profile seams. The normal postload lock prevents a
 reproduced duplicate upload ([RT-007](RUNTIME_ISSUES.md)); the normal replay
 worker uses the typed startup bridge. Preserve both when revisiting the seams.
-The shared timeline [constructor phase](BUILD_MATCHING.md#enemy-manager-constructor-timeline-owned-0x28-construction-phase-2026-09-06)
-and the Microsoft x86 camera return-slot adapter
-(`PhotoCameraBulletEmission.inl`) are separate from those seams. For
+The Microsoft x86 camera return-slot adapter
+(`PhotoCameraBulletEmission.inl`) is separate from those seams. For
 `UpdateCharge`, the nearest natural initializer reversed the retail stack homes
 for the VM result and ramp timer; check the entire frame and the real factory
 destination before retiring the adapter.
@@ -108,7 +107,8 @@ destination before retiring the adapter.
   same three demos
   ([SEM-748](SEMANTIC_HISTORY.md#sem-748--name-the-alternate-enemy-anm-pointer-and-the-matrix-rebuild-gate)).
   Their tracers are `demo_clang.py` and `native.py` beside `demo.py`, and
-  `compare.py` compares two traces.
+  `compare.py` compares two traces. `retail-trace.json` there is the retail
+  reference, so only the image under test needs to run.
 - The Wine tracers cannot reach playback under the build resource limits. They
   need a full CPU and about 400 MiB. The user approved `MemoryHigh=768M`,
   `MemoryMax=1G` and `CPUQuota=100%` for the SEM-748 Clang run only; ask before

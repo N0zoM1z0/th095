@@ -8,9 +8,9 @@ f32 AddNormalizeAngle(f32 a, f32 b);
 
 static __forceinline f32 MovementFrameRateMultiplier()
 {
-    // The historical exact expression spelled this as g_Supervisor + 0x188,
-    // but the resolved target is the independently owned game-speed scalar at
-    // 0x004BDED8.  Both exact and normal builds use that canonical owner.
+    // The movement multiplier is the game-speed scalar at 0x004BDED8, an
+    // independently owned global rather than a field of g_Supervisor
+    // (which an offset of 0x188 from it might suggest).
     return g_AnmGameSpeed;
 }
 

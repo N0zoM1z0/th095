@@ -18,9 +18,8 @@ struct SceneBestShotCommentBlock { u32 words[20]; };
 
 
 // Stock VC7.1 ranks ordinary locals by identifier hash rather than source
-// declaration order.  Keep the real path/input pair contiguous so the input
-// field occupies the third shallow slot, while recordIndex remains a scalar:
-
+// declaration order. path, data, recordIndex and fileSize are named so that
+// they land in the retail stack slots.
 ZunResult ResultSaveData::LoadBestShotForScene(i32 group, i32 scene)
 {
     char path[0x100];

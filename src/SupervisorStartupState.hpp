@@ -4,9 +4,9 @@
 namespace th095
 {
 
-// Canonical TH095 startup-worker protocol at Supervisor +0x660.  The
-// SupervisorStartupThreadState declaration in legacy Supervisor.hpp belongs
-// to a distinct TH08-shaped 0x364 compatibility layout at +0x294.
+// Startup-worker phases of the TH095 Supervisor, stored in
+// Supervisor::startupThreadState at +0x660. SupervisorRuntime.hpp declares
+// the owner.
 enum SupervisorStartupPhase
 {
     SUPERVISOR_STARTUP_PHASE_IDLE = 0,

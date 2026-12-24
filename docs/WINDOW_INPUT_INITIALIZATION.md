@@ -1,10 +1,10 @@
 # Window module width and DirectInput initialization
 
 This is the bounded original Japanese TH095 v1.02a SetupDInput client path.
-SupervisorSetupDInput.inl, SupervisorInitializeInput.inl and
-SupervisorEnumGameControllers.inl each serve both existing Main emission routes.
-SupervisorControllerAxisRange.inl shares the axis protocol between a clean
-normal callback and the existing exact wrapper. Real input backends, parent
+`Main.cpp` includes SupervisorSetupDInput.inl, SupervisorInitializeInput.inl
+and SupervisorEnumGameControllers.inl in both builds.
+SupervisorControllerAxisRange.inl holds the axis protocol used by the shared
+controller callback. Real input backends, parent
 layouts and the full 64-bit game remain separate work.
 
 ## Window-associated module value

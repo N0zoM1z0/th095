@@ -11,8 +11,7 @@ Names below describe observed roles, rather than recovered original spellings.
 
 The 20-byte stream is also separate from ScreenEffect's equally sized
 XYZRHW/diffuse packet. See [its contract](SCREEN_EFFECT_QUAD.md). Size alone
-does not identify a vertex format. The legacy ECL emission declaration remains
-separate debt; it is not the canonical manager or this wire owner.
+does not identify a vertex format.
 
 ## Target observations
 

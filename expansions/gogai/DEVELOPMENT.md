@@ -1,7 +1,7 @@
 # Developing Kaze no Gogai
 
-Continue on feat/gogai-workbench. The project is unfinished; save focused
-commits and push this branch as work progresses. New tags are not required.
+The project is unfinished. Start from `main` on a feature branch, save focused
+commits and merge it through a pull request. New tags are not required.
 Start with [STATUS.md](STATUS.md) and the stable IDs in
 [SPELL_LIBRARY.md](SPELL_LIBRARY.md).
 

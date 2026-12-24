@@ -8,12 +8,6 @@
 
 namespace th095
 {
-// Win32 window/frame-loop owner; Main.cpp owns g_GameWindow and its methods.
-// Offsets below describe the verified x86 target, not a serialized format.
-// HWND keeps the platform pointer width. The remaining fields keep their
-// target scalar widths, so x64 moves the tail by sizeof(HWND) - 4 bytes.
-// Pack(4) preserves the target's QPC/double alignment; the two three-byte
-// gaps after byte fields are ordinary alignment padding, not runtime state.
 // Values of framesSinceRedraw outside the normal frameskip count.
 enum
 {
@@ -21,6 +15,12 @@ enum
     GAME_WINDOW_STARTUP_FRAME_DELAY = -4, // Holds the first draws back.
 };
 
+// Win32 window/frame-loop owner; Main.cpp owns g_GameWindow and its methods.
+// Offsets below describe the verified x86 target, not a serialized format.
+// HWND keeps the platform pointer width. The remaining fields keep their
+// target scalar widths, so x64 moves the tail by sizeof(HWND) - 4 bytes.
+// Pack(4) preserves the target's QPC/double alignment; the two three-byte
+// gaps after byte fields are ordinary alignment padding, not runtime state.
 #pragma pack(push, 4)
 struct GameWindow
 {

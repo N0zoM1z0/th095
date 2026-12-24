@@ -46,7 +46,8 @@ cameraMode / ClearCameraSettings / BackgroundSetCameraModePhase spellings
 remain legacy naming debt. This audit accepts the byte's storage and observed
 publications; it does not recover a camera protocol, valid mode namespace,
 original identifier or proof excluding every possible indirect alias.
-No camera enum or semantic dispatch guard is introduced from these stores.
+`AnmCameraMode` names the two stored values (`ANM_CAMERA_MODE_STAGE`,
+`ANM_CAMERA_MODE_NONE`); no dispatch guard is introduced from them.
 
 Actual camera configuration still belongs to Supervisor viewport elements and
 the existing [background viewport path](BACKGROUND_VIEWPORT.md). Empty-scene
@@ -57,10 +58,8 @@ width, with a new owner assertion. Its unknown meaning is explicit in the header
 ## Ownership and verification boundary
 
 Storage and color semantics belong to canonical ANM. The header emits the two
-small configuration methods in Background callers; Background.cpp retains the
-legacy-byte source phase with a real AnmManager pointer. Exact and normal use
-the same source routing. Other Background facades, legacy ECL declarations and
-existing opcode-emission scaffolding remain separate debt.
+small configuration methods in Background callers. Exact and normal builds use
+the same source.
 
 The actual normal client exercises two different ANM receivers, queued/empty
 configuration round trips, DrawInner color consumption and empty-stage

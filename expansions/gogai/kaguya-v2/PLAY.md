@@ -1,7 +1,8 @@
 # Kaguya: Living Treasures / Hard v2
 
-Open PREVIEW.html to inspect how each pattern grows through actual native
-screenshots. It includes a separate formation sequence for every card.
+If your copy includes the locally captured PREVIEW.html (the build does not
+generate it), open it to inspect how each pattern grows
+through actual native screenshots, with a formation sequence for every card.
 
 Double-click launch-gogai.bat. Choose Game Start, then press Left once from
 LEVEL 1 to select Extra Issue 1 (group 12). All eight scenes are available.

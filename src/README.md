@@ -16,23 +16,17 @@ Header organization follows the TH08 reconstruction where the evidence permits:
 
 - Shared runtime types and subsystem managers live directly under `src/`.
 - PBG archive types live under `src/pbg/`.
-- `src/ecl/` contains the ECL dispatcher, operand definitions, opcode bodies,
-  and named compiler-emission adapters. Normal includes through
-  `AnmManagerEclView.hpp` route to canonical `AnmManager.hpp`; its incompatible
-  legacy declarations are exact/DIFF-only source shape, not a runtime layout.
+- `src/ecl/` contains the ECL dispatcher, operand definitions and opcode
+  bodies. The operand resolvers are the `EclOperands*.cpp` files directly under
+  `src/`.
 
 ## Production-link boundary
 
-Many exact units intentionally use narrow TU-local `*View` declarations to
-prove one target layout or call shape without pretending the complete owning
-class was known. Those views are valid function-level reconstruction evidence,
-but they are not automatically link-compatible: C++ decorated names encode
-class/struct spellings, parameter types, and local proxy owners.
-
-`scripts/build-whole.py` therefore treats aggregate compilation and linkage as
-separate gates. The complete source graph now cold-compiles and links with the
-pinned VC7.1 toolchain; that proves production closure, not target whole-image
-identity or runtime equivalence. Continue to close duplicate families through
-real shared declarations and replay every affected exact unit. Do not satisfy
-linkage with duplicate shims, fake globals, blanket symbol aliases, or forced
-unresolved output.
+Exact comparison and whole-program linkage are separate gates.
+`scripts/replay-exact-units.py` checks configured functions against the target,
+and `scripts/build-whole.py` compiles and links the complete normal source graph
+with the pinned VC7.1 toolchain. The earlier TU-local `*View` declarations have
+been replaced by shared owners. A successful link does not establish
+whole-image identity or runtime equivalence. Do not satisfy linkage with
+duplicate shims, fake globals, blanket symbol aliases, or forced unresolved
+output.
