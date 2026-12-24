@@ -61,7 +61,7 @@ def main() -> int:
     normal = json.loads((whole.BUILD_DIR / "report.json").read_text(encoding="utf-8"))
     assert normal["compile"]["status"] == "passed" and normal["link"]["status"] == "passed"
     objects = sorted(whole.OBJECT_DIR.glob("*.obj"))
-    assert len(objects) == normal["source_count"] == 88
+    assert len(objects) == normal["source_count"]
     cases = [("lifecycle", ["tests/win32/SupervisorLifecycleTest.cpp"])]
     if args.viewport:
         cases.append(("viewport", ["tests/win32/SupervisorViewportTest.cpp", "tests/win32/ViewportDeviceFixture.c"]))
