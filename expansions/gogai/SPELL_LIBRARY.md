@@ -4,8 +4,8 @@
 playtesting, refinement and optimization. They are three separate eight-scene
 samplers, not a finished extra issue. See [STATUS.md](STATUS.md).
 
-Continue development on feat/gogai-workbench using commits and pushes. New tags
-are not required. SPELL_LIBRARY.json is the machine-readable index; stable IDs
+Continue development from `main` on feature branches, merged through pull
+requests. New tags are not required. SPELL_LIBRARY.json is the machine-readable index; stable IDs
 connect later changes to each design.
 
 ## Current editable designs

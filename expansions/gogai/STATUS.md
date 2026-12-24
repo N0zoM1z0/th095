@@ -10,13 +10,12 @@ finished extra issue or a final set of balanced spells.
 
 The directors were ported to the reconstructed engine's current type names on
 `readability/natural-source`, now merged into `main`. All five build choices
-compiled and ran the first moments of scene 1 then. `feat/gogai-workbench`
-predates the port; merge `main` into it before building there.
+compiled and ran the first moments of scene 1 then.
 
-Use feat/gogai-workbench as the continuing branch for the fan expansion. It
-starts from 49397b1, the retained Youmu v1 checkpoint, and includes the earlier
-Sakuya and Kaguya work in its ancestry. Save progress with focused commits and
-pushes on this branch. New tags are not part of the workflow.
+Start new fan work from `main` on a feature branch and merge it through a pull
+request. `main` includes 49397b1, the retained Youmu v1 checkpoint, and the
+earlier Sakuya and Kaguya work. The former `feat/gogai-workbench` branch is
+behind `main`. New tags are not part of the workflow.
 
 The current [spell library](SPELL_LIBRARY.md) contains 24 stable design IDs
 across three independent eight-scene builds:
