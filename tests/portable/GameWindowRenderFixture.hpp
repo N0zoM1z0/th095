@@ -1,4 +1,5 @@
 #pragma once
+#include "ChainRunResult.hpp"
 #include "GameWindowRenderResult.hpp"
 #include "ReplayScanWorker.hpp"
 #include "SupervisorViewportSlot.hpp"

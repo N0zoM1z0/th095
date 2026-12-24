@@ -16,6 +16,17 @@ namespace th095
 
 static const i16 OPTIONS_JOYSTICK_BUTTON_COUNT = 32;
 
+enum
+{
+    // Frames the menu animates in before it accepts input.
+    OPTIONS_MENU_OPEN_FRAMES = 30,
+    OPTIONS_VOLUME_MAX = 100,
+    OPTIONS_VOLUME_STEP = 5,
+    // While the SFX volume is selected, a sample plays at this interval.
+    OPTIONS_SFX_PREVIEW_FRAMES = 40,
+    DINPUT_BUTTON_PRESSED_BIT = 0x80,
+};
+
 // Target 0x004A5894 starts at the sentinel immediately beyond the 0..31
 // joystick-button range; Update replaces it after each poll.
 i16 g_OptionsLastJoystickButton = OPTIONS_JOYSTICK_BUTTON_COUNT;
@@ -57,41 +68,32 @@ __forceinline void FrontEndController::SetOptionDigitSprite(i32 vmIndex, i32 dig
 
 __forceinline void FrontEndController::UpdateAimButtonSprites()
 {
-    struct ButtonDigitLocals
-    {
-        i32 onesSprite;
-        i32 tensSprite;
-    } digits;
-    digits.tensSprite = this->optionsButtonMapping.aimButton / 10 + static_cast<i32>(OPTIONS_ANM_SPRITE_ZERO);
-    this->sceneAnm->SetSprite(FindOptionsVm(this, OPTIONS_ANM_SCRIPT_AIM_TENS), digits.tensSprite);
-    digits.onesSprite = this->optionsButtonMapping.aimButton % 10 + static_cast<i32>(OPTIONS_ANM_SPRITE_ZERO);
-    this->sceneAnm->SetSprite(FindOptionsVm(this, OPTIONS_ANM_SCRIPT_AIM_ONES), digits.onesSprite);
+    i32 lowSprite;
+    i32 tens;
+    tens = this->optionsButtonMapping.aimButton / 10 + static_cast<i32>(OPTIONS_ANM_SPRITE_ZERO);
+    this->sceneAnm->SetSprite(FindOptionsVm(this, OPTIONS_ANM_SCRIPT_AIM_TENS), tens);
+    lowSprite = this->optionsButtonMapping.aimButton % 10 + static_cast<i32>(OPTIONS_ANM_SPRITE_ZERO);
+    this->sceneAnm->SetSprite(FindOptionsVm(this, OPTIONS_ANM_SCRIPT_AIM_ONES), lowSprite);
 }
 
 __forceinline void FrontEndController::UpdatePhotoButtonSprites()
 {
-    struct ButtonDigitLocals
-    {
-        i32 onesSprite;
-        i32 tensSprite;
-    } digits;
-    digits.tensSprite = this->optionsButtonMapping.photoButton / 10 + static_cast<i32>(OPTIONS_ANM_SPRITE_ZERO);
-    this->sceneAnm->SetSprite(FindOptionsVm(this, OPTIONS_ANM_SCRIPT_PHOTO_TENS), digits.tensSprite);
-    digits.onesSprite = this->optionsButtonMapping.photoButton % 10 + static_cast<i32>(OPTIONS_ANM_SPRITE_ZERO);
-    this->sceneAnm->SetSprite(FindOptionsVm(this, OPTIONS_ANM_SCRIPT_PHOTO_ONES), digits.onesSprite);
+    i32 lowSprite;
+    i32 tens;
+    tens = this->optionsButtonMapping.photoButton / 10 + static_cast<i32>(OPTIONS_ANM_SPRITE_ZERO);
+    this->sceneAnm->SetSprite(FindOptionsVm(this, OPTIONS_ANM_SCRIPT_PHOTO_TENS), tens);
+    lowSprite = this->optionsButtonMapping.photoButton % 10 + static_cast<i32>(OPTIONS_ANM_SPRITE_ZERO);
+    this->sceneAnm->SetSprite(FindOptionsVm(this, OPTIONS_ANM_SCRIPT_PHOTO_ONES), lowSprite);
 }
 
 __forceinline void FrontEndController::UpdateMenuButtonSprites()
 {
-    struct ButtonDigitLocals
-    {
-        i32 onesSprite;
-        i32 tensSprite;
-    } digits;
-    digits.tensSprite = this->optionsButtonMapping.menuButton / 10 + static_cast<i32>(OPTIONS_ANM_SPRITE_ZERO);
-    this->sceneAnm->SetSprite(FindOptionsVm(this, OPTIONS_ANM_SCRIPT_PAUSE_TENS), digits.tensSprite);
-    digits.onesSprite = this->optionsButtonMapping.menuButton % 10 + static_cast<i32>(OPTIONS_ANM_SPRITE_ZERO);
-    this->sceneAnm->SetSprite(FindOptionsVm(this, OPTIONS_ANM_SCRIPT_PAUSE_ONES), digits.onesSprite);
+    i32 lowSprite;
+    i32 tens;
+    tens = this->optionsButtonMapping.menuButton / 10 + static_cast<i32>(OPTIONS_ANM_SPRITE_ZERO);
+    this->sceneAnm->SetSprite(FindOptionsVm(this, OPTIONS_ANM_SCRIPT_PAUSE_TENS), tens);
+    lowSprite = this->optionsButtonMapping.menuButton % 10 + static_cast<i32>(OPTIONS_ANM_SPRITE_ZERO);
+    this->sceneAnm->SetSprite(FindOptionsVm(this, OPTIONS_ANM_SCRIPT_PAUSE_ONES), lowSprite);
 }
 
 __forceinline void FrontEndController::UpdateBgmVolumeSprites(i32 value)
@@ -229,19 +231,16 @@ __forceinline void FrontEndController::UpdateOptionsSelectionSprites()
 
 ChainCallbackResult FrontEndController::UpdateOptionsMenu()
 {
-    struct ShallowOptionLocals
-    {
-        i32 teardownIndex;
-        u8 *joystickButtons;
-        i16 joystickButton;
-        i32 rightSfxVolume;
-        i32 rightBgmVolume;
-        i32 leftSfxVolume;
-        i32 leftBgmVolume;
-        i32 initialSfxVolume;
-        i32 initialBgmVolume;
-        i32 initialIndex;
-    } shallow;
+    i32 j;
+    u8 *buttonStates;
+    i16 joystickButton;
+    i32 louderSfx;
+    i32 raisedBgm;
+    i32 leftSfxVolume;
+    i32 leftBgmVolume;
+    i32 sfx;
+    i32 bgmVolume;
+    i32 slotIndex;
 
 
     switch (this->state)
@@ -262,10 +261,10 @@ ChainCallbackResult FrontEndController::UpdateOptionsMenu()
         this->versionBadgeVm.SetInterrupt(TITLE_VERSION_ANM_DIM_IN_SUBMENU);
         this->vmIds.SetInterrupt(TITLE_ANM_SCRIPT_COPYRIGHT, TITLE_ANM_LOGO_ENTER_SUBMENU);
         OptionsCreateInitialVm(this, OPTIONS_ANM_SCRIPT_HEADING);
-        for (shallow.initialIndex = 0; shallow.initialIndex < OPTIONS_ANM_ROW_SCRIPT_COUNT;
-             shallow.initialIndex++)
+        for (slotIndex = 0; slotIndex < OPTIONS_ANM_ROW_SCRIPT_COUNT;
+             slotIndex++)
         {
-            OptionsCreateInitialVm(this, shallow.initialIndex + static_cast<i32>(OPTIONS_ANM_SCRIPT_PHOTO_LABEL));
+            OptionsCreateInitialVm(this, slotIndex + static_cast<i32>(OPTIONS_ANM_SCRIPT_PHOTO_LABEL));
         }
 
         this->optionsSavedWindowed = g_Supervisor.config.windowed;
@@ -275,18 +274,18 @@ ChainCallbackResult FrontEndController::UpdateOptionsMenu()
         this->UpdateAimButtonSprites();
         this->UpdatePhotoButtonSprites();
         this->UpdateMenuButtonSprites();
-        shallow.initialBgmVolume = g_Supervisor.config.musicVolume;
-        this->UpdateBgmVolumeSprites(shallow.initialBgmVolume);
-        shallow.initialSfxVolume = g_Supervisor.config.sfxVolume;
-        this->UpdateSfxVolumeSprites(shallow.initialSfxVolume);
+        bgmVolume = g_Supervisor.config.musicVolume;
+        this->UpdateBgmVolumeSprites(bgmVolume);
+        sfx = g_Supervisor.config.sfxVolume;
+        this->UpdateSfxVolumeSprites(sfx);
         this->flagBits.showRates = 0;
 
     case OPTIONS_MENU_STATE_ACTIVE:
-    if (this->stateTimer < 30)
+    if (this->stateTimer < OPTIONS_MENU_OPEN_FRAMES)
     {
         return CHAIN_CALLBACK_RESULT_CONTINUE;
     }
-    if (this->stateTimer == 30)
+    if (this->stateTimer == OPTIONS_MENU_OPEN_FRAMES)
     {
         this->UpdateOptionsSelectionSprites();
     }
@@ -321,27 +320,27 @@ ChainCallbackResult FrontEndController::UpdateOptionsMenu()
             case OPTIONS_MENU_ITEM_BGM_VOLUME:
                 if (g_Supervisor.config.musicVolume > 0)
                 {
-                    g_Supervisor.config.musicVolume -= 5;
+                    g_Supervisor.config.musicVolume -= OPTIONS_VOLUME_STEP;
                     if (g_Supervisor.config.musicVolume < 0)
                     {
                         g_Supervisor.config.musicVolume = 0;
                     }
                 }
-                shallow.leftBgmVolume = g_Supervisor.config.musicVolume;
-                this->UpdateBgmVolumeSprites(shallow.leftBgmVolume);
+                leftBgmVolume = g_Supervisor.config.musicVolume;
+                this->UpdateBgmVolumeSprites(leftBgmVolume);
                 break;
 
             case OPTIONS_MENU_ITEM_SFX_VOLUME:
                 if (g_Supervisor.config.sfxVolume > 0)
                 {
-                    g_Supervisor.config.sfxVolume -= 5;
+                    g_Supervisor.config.sfxVolume -= OPTIONS_VOLUME_STEP;
                     if (g_Supervisor.config.sfxVolume < 0)
                     {
                         g_Supervisor.config.sfxVolume = 0;
                     }
                 }
-                shallow.leftSfxVolume = g_Supervisor.config.sfxVolume;
-                this->UpdateSfxVolumeSprites(shallow.leftSfxVolume);
+                leftSfxVolume = g_Supervisor.config.sfxVolume;
+                this->UpdateSfxVolumeSprites(leftSfxVolume);
                 break;
             }
         }
@@ -357,105 +356,105 @@ ChainCallbackResult FrontEndController::UpdateOptionsMenu()
                 break;
 
             case OPTIONS_MENU_ITEM_BGM_VOLUME:
-                if (g_Supervisor.config.musicVolume < 100)
+                if (g_Supervisor.config.musicVolume < OPTIONS_VOLUME_MAX)
                 {
-                    g_Supervisor.config.musicVolume += 5;
-                    if (g_Supervisor.config.musicVolume > 100)
+                    g_Supervisor.config.musicVolume += OPTIONS_VOLUME_STEP;
+                    if (g_Supervisor.config.musicVolume > OPTIONS_VOLUME_MAX)
                     {
-                        g_Supervisor.config.musicVolume = 100;
+                        g_Supervisor.config.musicVolume = OPTIONS_VOLUME_MAX;
                     }
                 }
-                shallow.rightBgmVolume = g_Supervisor.config.musicVolume;
-                this->UpdateBgmVolumeSprites(shallow.rightBgmVolume);
+                raisedBgm = g_Supervisor.config.musicVolume;
+                this->UpdateBgmVolumeSprites(raisedBgm);
                 break;
 
             case OPTIONS_MENU_ITEM_SFX_VOLUME:
-                if (g_Supervisor.config.sfxVolume < 100)
+                if (g_Supervisor.config.sfxVolume < OPTIONS_VOLUME_MAX)
                 {
-                    g_Supervisor.config.sfxVolume += 5;
-                    if (g_Supervisor.config.sfxVolume > 100)
+                    g_Supervisor.config.sfxVolume += OPTIONS_VOLUME_STEP;
+                    if (g_Supervisor.config.sfxVolume > OPTIONS_VOLUME_MAX)
                     {
-                        g_Supervisor.config.sfxVolume = 100;
+                        g_Supervisor.config.sfxVolume = OPTIONS_VOLUME_MAX;
                     }
                 }
-                shallow.rightSfxVolume = g_Supervisor.config.sfxVolume;
-                this->UpdateSfxVolumeSprites(shallow.rightSfxVolume);
+                louderSfx = g_Supervisor.config.sfxVolume;
+                this->UpdateSfxVolumeSprites(louderSfx);
                 break;
             }
         }
 
         g_SoundPlayer.bgmVolume = g_Supervisor.config.musicVolume;
         g_SoundPlayer.sfxVolume = g_Supervisor.config.sfxVolume;
-        if (this->groupCursor.GetCurrent() == OPTIONS_MENU_ITEM_SFX_VOLUME && this->animationTimer.current % 40 == 0)
+        if (this->groupCursor.GetCurrent() == OPTIONS_MENU_ITEM_SFX_VOLUME && this->animationTimer.current % OPTIONS_SFX_PREVIEW_FRAMES == 0)
         {
             g_SoundPlayer.PlaySoundByIdx(SOUND_TAKE_PHOTO, 0);
         }
 
-        shallow.joystickButtons = Controller::GetControllerState(0);
-        for (shallow.joystickButton = 0;
-             shallow.joystickButton < OPTIONS_JOYSTICK_BUTTON_COUNT;
-             shallow.joystickButton++)
+        buttonStates = Controller::GetControllerState(0);
+        for (joystickButton = 0;
+             joystickButton < OPTIONS_JOYSTICK_BUTTON_COUNT;
+             joystickButton++)
         {
-            if ((shallow.joystickButtons[shallow.joystickButton] & 0x80) != 0)
+            if ((buttonStates[joystickButton] & DINPUT_BUTTON_PRESSED_BIT) != 0)
             {
                 break;
             }
         }
-        if (shallow.joystickButton < OPTIONS_JOYSTICK_BUTTON_COUNT &&
-            g_OptionsLastJoystickButton != shallow.joystickButton)
+        if (joystickButton < OPTIONS_JOYSTICK_BUTTON_COUNT &&
+            g_OptionsLastJoystickButton != joystickButton)
         {
             switch (this->groupCursor.GetCurrent())
             {
             case OPTIONS_MENU_ITEM_PHOTO_BINDING:
                 g_SoundPlayer.PlaySoundByIdx(SOUND_SELECT, 0);
-                if (this->optionsButtonMapping.menuButton == shallow.joystickButton)
+                if (this->optionsButtonMapping.menuButton == joystickButton)
                 {
                     this->optionsButtonMapping.menuButton =
                         this->optionsButtonMapping.photoButton;
                 }
-                if (this->optionsButtonMapping.aimButton == shallow.joystickButton)
+                if (this->optionsButtonMapping.aimButton == joystickButton)
                 {
                     this->optionsButtonMapping.aimButton =
                         this->optionsButtonMapping.photoButton;
                 }
-                this->optionsButtonMapping.photoButton = shallow.joystickButton;
+                this->optionsButtonMapping.photoButton = joystickButton;
                 break;
 
             case OPTIONS_MENU_ITEM_AIM_BINDING:
                 g_SoundPlayer.PlaySoundByIdx(SOUND_SELECT, 0);
-                if (this->optionsButtonMapping.menuButton == shallow.joystickButton)
+                if (this->optionsButtonMapping.menuButton == joystickButton)
                 {
                     this->optionsButtonMapping.menuButton =
                         this->optionsButtonMapping.aimButton;
                 }
-                if (this->optionsButtonMapping.photoButton == shallow.joystickButton)
+                if (this->optionsButtonMapping.photoButton == joystickButton)
                 {
                     this->optionsButtonMapping.photoButton =
                         this->optionsButtonMapping.aimButton;
                 }
-                this->optionsButtonMapping.aimButton = shallow.joystickButton;
+                this->optionsButtonMapping.aimButton = joystickButton;
                 break;
 
             case OPTIONS_MENU_ITEM_MENU_BINDING:
                 g_SoundPlayer.PlaySoundByIdx(SOUND_SELECT, 0);
-                if (this->optionsButtonMapping.aimButton == shallow.joystickButton)
+                if (this->optionsButtonMapping.aimButton == joystickButton)
                 {
                     this->optionsButtonMapping.aimButton =
                         this->optionsButtonMapping.menuButton;
                 }
-                if (this->optionsButtonMapping.photoButton == shallow.joystickButton)
+                if (this->optionsButtonMapping.photoButton == joystickButton)
                 {
                     this->optionsButtonMapping.photoButton =
                         this->optionsButtonMapping.menuButton;
                 }
-                this->optionsButtonMapping.menuButton = shallow.joystickButton;
+                this->optionsButtonMapping.menuButton = joystickButton;
                 break;
             }
             this->UpdateAimButtonSprites();
             this->UpdatePhotoButtonSprites();
             this->UpdateMenuButtonSprites();
         }
-        g_OptionsLastJoystickButton = shallow.joystickButton;
+        g_OptionsLastJoystickButton = joystickButton;
 
         if (GetOptionsPressedButtons(TH_BUTTON_MENU_CONFIRM) != 0)
         {
@@ -474,11 +473,11 @@ options_finish:
             this->vmIds.SetInterrupt(TITLE_ANM_SCRIPT_ENGLISH_SUBTITLE, TITLE_ANM_LOGO_RESTORE_MAIN_MENU);
             this->versionBadgeVm.SetInterrupt(TITLE_VERSION_ANM_RESTORE_MAIN_MENU);
             this->vmIds.SetInterrupt(TITLE_ANM_SCRIPT_COPYRIGHT, TITLE_ANM_LOGO_RESTORE_MAIN_MENU);
-            for (shallow.teardownIndex = 0;
-                 shallow.teardownIndex < OPTIONS_ANM_ROW_SCRIPT_COUNT;
-                 shallow.teardownIndex++)
+            for (j = 0;
+                 j < OPTIONS_ANM_ROW_SCRIPT_COUNT;
+                 j++)
             {
-                this->vmIds.SetInterrupt(shallow.teardownIndex + static_cast<i32>(OPTIONS_ANM_SCRIPT_PHOTO_LABEL), OPTIONS_ANM_DISMISS);
+                this->vmIds.SetInterrupt(j + static_cast<i32>(OPTIONS_ANM_SCRIPT_PHOTO_LABEL), OPTIONS_ANM_DISMISS);
             }
             this->vmIds.SetInterrupt(OPTIONS_ANM_SCRIPT_HEADING, OPTIONS_ANM_DISMISS);
             g_Supervisor.config.controllerMapping.bindings[GAME_CONFIG_BINDING_PRIMARY_JOYSTICK] =

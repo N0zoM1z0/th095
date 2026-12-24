@@ -9,17 +9,14 @@ static __forceinline void ResetAnmFrameCounters(AnmManager *manager)
 // FUNCTION: TH095 0x00423440.
 ChainCallbackResult __fastcall Supervisor::OnUpdate(void *arg)
 {
-    struct OnUpdateLocals
-    {
-        i32 replayScanActive;
-        ChainCallbackResult result;
-    } locals;
+    i32 scanActive;
+    ChainCallbackResult status;
 
-#define supervisor reinterpret_cast<Supervisor *>(arg)
-    if (supervisor->flags.receivedCloseMsg)
+#define SUPERVISOR_ARGUMENT reinterpret_cast<Supervisor *>(arg)
+    if (SUPERVISOR_ARGUMENT->flags.receivedCloseMsg)
     {
-        ReadWorkerSignal(locals.replayScanActive, supervisor->replayScanWorker.active);
-        if (locals.replayScanActive == 0)
+        ReadWorkerSignal(scanActive, SUPERVISOR_ARGUMENT->replayScanWorker.active);
+        if (scanActive == 0)
             return CHAIN_CALLBACK_RESULT_EXIT_GAME_SUCCESS;
     }
 
@@ -41,16 +38,16 @@ ChainCallbackResult __fastcall Supervisor::OnUpdate(void *arg)
         return CHAIN_CALLBACK_RESULT_EXIT_GAME_SUCCESS;
 
     g_AnmManager->InvalidateDrawPath();
-    if (supervisor->startupThreadState != SUPERVISOR_STARTUP_PHASE_IDLE)
+    if (SUPERVISOR_ARGUMENT->startupThreadState != SUPERVISOR_STARTUP_PHASE_IDLE)
     {
-        if (supervisor->startupThreadState == SUPERVISOR_STARTUP_PHASE_FAILED)
+        if (SUPERVISOR_ARGUMENT->startupThreadState == SUPERVISOR_STARTUP_PHASE_FAILED)
             return CHAIN_CALLBACK_RESULT_EXIT_GAME_SUCCESS;
         return CHAIN_CALLBACK_RESULT_CONTINUE;
     }
 
-    locals.result = supervisor->UpdateSceneState();
-    if (locals.result != CHAIN_CALLBACK_RESULT_CONTINUE)
-        return locals.result;
+    status = SUPERVISOR_ARGUMENT->UpdateSceneState();
+    if (status != CHAIN_CALLBACK_RESULT_CONTINUE)
+        return status;
     return CHAIN_CALLBACK_RESULT_CONTINUE;
-#undef supervisor
+#undef SUPERVISOR_ARGUMENT
 }

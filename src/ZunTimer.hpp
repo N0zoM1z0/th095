@@ -2,6 +2,9 @@
 
 #include "inttypes.hpp"
 
+// ZunTimer::previous value meaning that no tick has run yet.
+#define ZUN_TIMER_NO_PREVIOUS (-999999)
+
 namespace th095
 {
 
@@ -14,14 +17,14 @@ struct ZunTimer
     ZunTimer()
     {
         this->current = 0;
-        this->previous = -999999;
+        this->previous = ZUN_TIMER_NO_PREVIOUS;
         this->subFrame = 0.0f;
     }
 
     void Initialize()
     {
         this->current = 0;
-        this->previous = -999999;
+        this->previous = ZUN_TIMER_NO_PREVIOUS;
         this->subFrame = 0.0f;
     }
 
@@ -29,7 +32,7 @@ struct ZunTimer
     {
         this->current = value;
         this->subFrame = (f32)value;
-        this->previous = -999999;
+        this->previous = ZUN_TIMER_NO_PREVIOUS;
     }
 
     i32 GetCurrent()

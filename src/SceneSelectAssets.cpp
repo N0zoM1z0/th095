@@ -7,32 +7,20 @@
 
 #include <stdio.h>
 
+enum
+{
+    // mission%.3d.anm numbers the scene preview this far above the group one.
+    SCENE_PREVIEW_ARCHIVE_INDEX_OFFSET = 100,
+};
+
 namespace th095
 {
 
-struct SceneSelectionAssetLoadLocals
-{
-    i32 secondarySize;
-    u8 *secondaryData;
-    char missionPath[MAX_PATH];
-    i32 primarySize;
-    u8 *primaryData;
-    i32 i;
-    char facePath[256];
-    FrontEndController *view;
-    i32 queueValue;
-};
 
-typedef char SceneSelectionAssetLoadLocalsSize[
-    (sizeof(SceneSelectionAssetLoadLocals) == 0x220) ? 1 : -1];
-typedef char SceneSelectionAssetLoadQueueValueAt21C[
-    (offsetof(SceneSelectionAssetLoadLocals, queueValue) == 0x21c) ? 1 : -1];
-typedef char SceneSelectionAssetLoadViewAt218[
-    (offsetof(SceneSelectionAssetLoadLocals, view) == 0x218) ? 1 : -1];
-typedef char SceneSelectionAssetLoadFacePathAt118[
-    (offsetof(SceneSelectionAssetLoadLocals, facePath) == 0x118) ? 1 : -1];
-typedef char SceneSelectionAssetLoadMissionPathAt8[
-    (offsetof(SceneSelectionAssetLoadLocals, missionPath) == 8) ? 1 : -1];
+
+
+// Queued in place of a score entry when a finished load has no preview.
+enum { SCENE_LOAD_NO_PREVIEW = -1 };
 
 static __forceinline i32 AssetQueueFront(SceneValueQueue *queue)
 {
@@ -110,24 +98,18 @@ static __forceinline i32 SceneSelectionAssetsExitRequested()
     return value;
 }
 
-static __forceinline i32 SceneSelectionGroupPreviewSizePhase(
-    SceneValueQueue *queue)
-{
-    u8 compilerStorage[4];
-    return queue->Size();
-}
-
-static __forceinline void SceneSelectionFinishPhase()
-{
-    u8 compilerStorage[8];
-    WriteWorkerSignal(g_Supervisor.replayScanWorker.active, 0);
-    WriteWorkerSignal(g_Supervisor.replayScanWorker.exitSignal, 1);
-}
-
 void __fastcall LoadSceneSelectionAssets(void *threadParameter)
 {
-    SceneSelectionAssetLoadLocals locals;
-    locals.view = g_ActiveMenuController;
+    i32 overlaySize;
+    u8 *overlayImage;
+    char path[0x100];
+    i32 frontSize;
+    u8 *primaryData;
+    i32 slot;
+    char facePath[256];
+    FrontEndController *view;
+    i32 queueValue;
+    view = g_ActiveMenuController;
 
     while (true)
     {
@@ -135,7 +117,7 @@ void __fastcall LoadSceneSelectionAssets(void *threadParameter)
         {
             break;
         }
-        if (locals.view->flagBits.assetLoadStopRequested != 0)
+        if (view->flagBits.assetLoadStopRequested != 0)
         {
             break;
         }
@@ -146,9 +128,9 @@ void __fastcall LoadSceneSelectionAssets(void *threadParameter)
 
         g_Supervisor.EnterCriticalSectionWrapper(SUPERVISOR_LOCK_FRONT_END_DATA);
         g_Supervisor.criticalSectionLockCounts[SUPERVISOR_LOCK_FRONT_END_DATA]++;
-        if (AssetQueueSize(&locals.view->selectionQueue) == 0 &&
-            AssetQueueSize(&locals.view->groupPreviewQueue) == 0 &&
-            locals.view->faceAssetQueue.count == 0)
+        if (AssetQueueSize(&view->selectionQueue) == 0 &&
+            AssetQueueSize(&view->groupPreviewQueue) == 0 &&
+            view->faceAssetQueue.count == 0)
         {
             g_Supervisor.LeaveCriticalSectionWrapper(SUPERVISOR_LOCK_FRONT_END_DATA);
             g_Supervisor.criticalSectionLockCounts[SUPERVISOR_LOCK_FRONT_END_DATA]--;
@@ -159,154 +141,154 @@ void __fastcall LoadSceneSelectionAssets(void *threadParameter)
         g_Supervisor.criticalSectionLockCounts[SUPERVISOR_LOCK_FRONT_END_DATA]--;
 
         /* Face/status pages take priority over mission thumbnails. */
-        if (locals.view->faceAssetQueue.count > 0)
+        if (view->faceAssetQueue.count > 0)
         {
-            locals.queueValue = locals.view->faceAssetQueue.indices[0];
-            sprintf(locals.facePath, "fc%.2d.anm", locals.queueValue);
-            locals.view->pendingTextures.primaryData
-                [locals.view->pendingTextures.count] = FileSystem::OpenFile(
-                    locals.facePath,
-                    &locals.view
+            queueValue = view->faceAssetQueue.indices[0];
+            sprintf(facePath, "fc%.2d.anm", queueValue);
+            view->pendingTextures.primaryData
+                [view->pendingTextures.count] = FileSystem::OpenFile(
+                    facePath,
+                    &view
                          ->pendingTextures.primarySize
-                              [locals.view->pendingTextures.count],
+                              [view->pendingTextures.count],
                     FileSystem::FILE_OPEN_ARCHIVE_ENTRY);
-            if (locals.view
+            if (view
                     ->pendingTextures.primaryData
-                         [locals.view->pendingTextures.count] != 0)
+                         [view->pendingTextures.count] != 0)
             {
-                sprintf(locals.facePath, "fc%.2db.anm", locals.queueValue);
-                locals.view
+                sprintf(facePath, "fc%.2db.anm", queueValue);
+                view
                     ->pendingTextures.secondaryData
-                         [locals.view->pendingTextures.count] = FileSystem::OpenFile(
-                        locals.facePath,
-                        &locals.view->pendingTextures.secondarySize
-                             [locals.view->pendingTextures.count],
+                         [view->pendingTextures.count] = FileSystem::OpenFile(
+                        facePath,
+                        &view->pendingTextures.secondarySize
+                             [view->pendingTextures.count],
                         FileSystem::FILE_OPEN_ARCHIVE_ENTRY);
                 g_Supervisor.EnterCriticalSectionWrapper(SUPERVISOR_LOCK_FRONT_END_DATA);
                 g_Supervisor.criticalSectionLockCounts[SUPERVISOR_LOCK_FRONT_END_DATA]++;
-                locals.view->pendingTextures.count++;
+                view->pendingTextures.count++;
                 g_Supervisor.LeaveCriticalSectionWrapper(SUPERVISOR_LOCK_FRONT_END_DATA);
                 g_Supervisor.criticalSectionLockCounts[SUPERVISOR_LOCK_FRONT_END_DATA]--;
             }
 
             g_Supervisor.EnterCriticalSectionWrapper(SUPERVISOR_LOCK_FRONT_END_DATA);
             g_Supervisor.criticalSectionLockCounts[SUPERVISOR_LOCK_FRONT_END_DATA]++;
-            for (locals.i = 0; locals.i < 2; locals.i++)
+            for (slot = 0; slot < 2; slot++)
             {
-                locals.view->faceAssetQueue.indices[locals.i] =
-                    locals.view->faceAssetQueue.indices[locals.i + 1];
+                view->faceAssetQueue.indices[slot] =
+                    view->faceAssetQueue.indices[slot + 1];
             }
-            locals.view->faceAssetQueue.count--;
-            locals.view->faceAssetQueue.indices[2] = 0;
+            view->faceAssetQueue.count--;
+            view->faceAssetQueue.indices[2] = 0;
             g_Supervisor.LeaveCriticalSectionWrapper(SUPERVISOR_LOCK_FRONT_END_DATA);
             g_Supervisor.criticalSectionLockCounts[SUPERVISOR_LOCK_FRONT_END_DATA]--;
         }
         else
         {
-            if (AssetQueueSize(&locals.view->selectionQueue) != 0)
+            if (AssetQueueSize(&view->selectionQueue) != 0)
             {
-                AssetQueueRead(&locals.view->selectionQueue,
-                               &locals.queueValue);
+                AssetQueueRead(&view->selectionQueue,
+                               &queueValue);
 
                 if (g_ResultSaveData->LoadBestShotForScene(
-                        locals.queueValue >> 8,
-                        locals.queueValue & 0xff) == ZUN_SUCCESS)
+                        queueValue >> SCENE_SELECTION_GROUP_SHIFT,
+                        queueValue & SCENE_SELECTION_SCENE_MASK) == ZUN_SUCCESS)
                 {
-                    while (AssetQueueSize(&locals.view->loadedSceneQueue) != 0)
+                    while (AssetQueueSize(&view->loadedSceneQueue) != 0)
                     {
-                        Sleep(10);
+                        Sleep(SCENE_ASSET_POLL_MILLISECONDS);
 #include "SceneSelectionAssetWaitCancellation.inl"
                     }
 
                     g_Supervisor.EnterCriticalSectionWrapper(SUPERVISOR_LOCK_FRONT_END_DATA);
                     g_Supervisor.criticalSectionLockCounts[SUPERVISOR_LOCK_FRONT_END_DATA]++;
                     AssetQueuePush(
-                        &locals.view->loadedSceneQueue,
-                        g_SceneGroups[locals.queueValue >> 8]
-                                     [locals.queueValue & 0xff]
+                        &view->loadedSceneQueue,
+                        g_SceneGroups[queueValue >> SCENE_SELECTION_GROUP_SHIFT]
+                                     [queueValue & SCENE_SELECTION_SCENE_MASK]
                             .scoreEntryIndex);
                     g_Supervisor.LeaveCriticalSectionWrapper(SUPERVISOR_LOCK_FRONT_END_DATA);
                     g_Supervisor.criticalSectionLockCounts[SUPERVISOR_LOCK_FRONT_END_DATA]--;
                 }
                 else
                 {
-                    while (AssetQueueSize(&locals.view->loadedSceneQueue) != 0)
+                    while (AssetQueueSize(&view->loadedSceneQueue) != 0)
                     {
-                        Sleep(10);
+                        Sleep(SCENE_ASSET_POLL_MILLISECONDS);
 #include "SceneSelectionAssetWaitCancellation.inl"
                     }
 
                     g_Supervisor.EnterCriticalSectionWrapper(SUPERVISOR_LOCK_FRONT_END_DATA);
                     g_Supervisor.criticalSectionLockCounts[SUPERVISOR_LOCK_FRONT_END_DATA]++;
-                    AssetQueuePush(&locals.view->loadedSceneQueue, -1);
+                    AssetQueuePush(&view->loadedSceneQueue, SCENE_LOAD_NO_PREVIEW);
                     g_Supervisor.LeaveCriticalSectionWrapper(SUPERVISOR_LOCK_FRONT_END_DATA);
                     g_Supervisor.criticalSectionLockCounts[SUPERVISOR_LOCK_FRONT_END_DATA]--;
                 }
                 g_Supervisor.EnterCriticalSectionWrapper(SUPERVISOR_LOCK_FRONT_END_DATA);
                 g_Supervisor.criticalSectionLockCounts[SUPERVISOR_LOCK_FRONT_END_DATA]++;
-                locals.view->selectionQueue.Pop();
+                view->selectionQueue.Pop();
                 g_Supervisor.LeaveCriticalSectionWrapper(SUPERVISOR_LOCK_FRONT_END_DATA);
                 g_Supervisor.criticalSectionLockCounts[SUPERVISOR_LOCK_FRONT_END_DATA]--;
             }
-            else if (SceneSelectionGroupPreviewSizePhase(&locals.view->groupPreviewQueue) != 0)
+            else if (view->groupPreviewQueue.Size() != 0)
             {
-                AssetQueueRead(&locals.view->groupPreviewQueue,
-                               &locals.queueValue);
-                if (locals.queueValue >= 0)
+                AssetQueueRead(&view->groupPreviewQueue,
+                               &queueValue);
+                if (queueValue >= 0)
                 {
-                    sprintf(locals.missionPath, "mission%.3d.anm",
-                            locals.queueValue);
-                    locals.primaryData = FileSystem::OpenFile(
-                        locals.missionPath, &locals.primarySize, FileSystem::FILE_OPEN_ARCHIVE_ENTRY);
-                    if (locals.primaryData != NULL)
+                    sprintf(path, "mission%.3d.anm",
+                            queueValue);
+                    primaryData = FileSystem::OpenFile(
+                        path, &frontSize, FileSystem::FILE_OPEN_ARCHIVE_ENTRY);
+                    if (primaryData != NULL)
                     {
-                        sprintf(locals.missionPath, "mission%.3d.anm",
+                        sprintf(path, "mission%.3d.anm",
                                 AssetQueueFront(
-                                    &locals.view->scenePreviewQueue) +
-                                    100);
-                        locals.secondaryData = FileSystem::OpenFile(
-                            locals.missionPath, &locals.secondarySize, FileSystem::FILE_OPEN_ARCHIVE_ENTRY);
+                                    &view->scenePreviewQueue) +
+                                    SCENE_PREVIEW_ARCHIVE_INDEX_OFFSET);
+                        overlayImage = FileSystem::OpenFile(
+                            path, &overlaySize, FileSystem::FILE_OPEN_ARCHIVE_ENTRY);
 #include "ScenePreviewDataWait.inl"
 
                         g_Supervisor.EnterCriticalSectionWrapper(SUPERVISOR_LOCK_FRONT_END_DATA);
                         g_Supervisor.criticalSectionLockCounts[SUPERVISOR_LOCK_FRONT_END_DATA]++;
                         AssetQueuePushPointer(
-                            &locals.view->groupPreviewDataQueue,
-                            &locals.primaryData);
-                        AssetQueuePush(&locals.view->groupPreviewSizeQueue,
-                                       locals.primarySize);
+                            &view->groupPreviewDataQueue,
+                            &primaryData);
+                        AssetQueuePush(&view->groupPreviewSizeQueue,
+                                       frontSize);
                         AssetQueuePushPointer(
-                            &locals.view->scenePreviewDataQueue,
-                            &locals.secondaryData);
-                        AssetQueuePush(&locals.view->scenePreviewSizeQueue,
-                                       locals.secondarySize);
-                        AssetQueuePushValue(&locals.view->loadedGroupQueue,
-                                            &locals.queueValue);
+                            &view->scenePreviewDataQueue,
+                            &overlayImage);
+                        AssetQueuePush(&view->scenePreviewSizeQueue,
+                                       overlaySize);
+                        AssetQueuePushValue(&view->loadedGroupQueue,
+                                            &queueValue);
                         g_Supervisor.LeaveCriticalSectionWrapper(SUPERVISOR_LOCK_FRONT_END_DATA);
                         g_Supervisor.criticalSectionLockCounts[SUPERVISOR_LOCK_FRONT_END_DATA]--;
                     }
                 }
                 else
                 {
-                    sprintf(locals.missionPath, "mission_%.2d.anm",
-                            -locals.queueValue);
-                    locals.primaryData = FileSystem::OpenFile(
-                        locals.missionPath, &locals.primarySize, FileSystem::FILE_OPEN_ARCHIVE_ENTRY);
-                    if (locals.primaryData != NULL)
+                    sprintf(path, "mission_%.2d.anm",
+                            -queueValue);
+                    primaryData = FileSystem::OpenFile(
+                        path, &frontSize, FileSystem::FILE_OPEN_ARCHIVE_ENTRY);
+                    if (primaryData != NULL)
                     {
 #include "ScenePreviewDataWait.inl"
 
                         g_Supervisor.EnterCriticalSectionWrapper(SUPERVISOR_LOCK_FRONT_END_DATA);
                         g_Supervisor.criticalSectionLockCounts[SUPERVISOR_LOCK_FRONT_END_DATA]++;
                         AssetQueuePushPointer(
-                            &locals.view->groupPreviewDataQueue,
-                            &locals.primaryData);
-                        AssetQueuePush(&locals.view->groupPreviewSizeQueue,
-                                       locals.primarySize);
-                        AssetQueuePushNull(&locals.view->scenePreviewDataQueue);
-                        AssetQueuePush(&locals.view->scenePreviewSizeQueue, 0);
-                        AssetQueuePushValue(&locals.view->loadedGroupQueue,
-                                            &locals.queueValue);
+                            &view->groupPreviewDataQueue,
+                            &primaryData);
+                        AssetQueuePush(&view->groupPreviewSizeQueue,
+                                       frontSize);
+                        AssetQueuePushNull(&view->scenePreviewDataQueue);
+                        AssetQueuePush(&view->scenePreviewSizeQueue, 0);
+                        AssetQueuePushValue(&view->loadedGroupQueue,
+                                            &queueValue);
                         g_Supervisor.LeaveCriticalSectionWrapper(SUPERVISOR_LOCK_FRONT_END_DATA);
                         g_Supervisor.criticalSectionLockCounts[SUPERVISOR_LOCK_FRONT_END_DATA]--;
                     }
@@ -314,15 +296,16 @@ void __fastcall LoadSceneSelectionAssets(void *threadParameter)
 
                 g_Supervisor.EnterCriticalSectionWrapper(SUPERVISOR_LOCK_FRONT_END_DATA);
                 g_Supervisor.criticalSectionLockCounts[SUPERVISOR_LOCK_FRONT_END_DATA]++;
-                locals.view->groupPreviewQueue.Pop();
-                locals.view->scenePreviewQueue.Pop();
+                view->groupPreviewQueue.Pop();
+                view->scenePreviewQueue.Pop();
                 g_Supervisor.LeaveCriticalSectionWrapper(SUPERVISOR_LOCK_FRONT_END_DATA);
                 g_Supervisor.criticalSectionLockCounts[SUPERVISOR_LOCK_FRONT_END_DATA]--;
             }
         }
     }
 
-    SceneSelectionFinishPhase();
+    WriteWorkerSignal(g_Supervisor.replayScanWorker.active, 0);
+    WriteWorkerSignal(g_Supervisor.replayScanWorker.exitSignal, 1);
 }
 
 } // namespace th095

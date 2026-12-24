@@ -1,5 +1,6 @@
 #pragma once
 
+#include "ChainRunResult.hpp"
 #include "ZunResult.hpp"
 #include "diffbuild.hpp"
 

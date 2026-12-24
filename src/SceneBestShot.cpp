@@ -14,36 +14,17 @@ namespace th095
 
 struct SceneBestShotCommentBlock { u32 words[20]; };
 
-struct SceneBestShotIoLocals
-{
-    char path[MAX_PATH];
-    u8 *input;
-};
 
-typedef char SceneBestShotIoLocalsSizeIs108[
-    (sizeof(SceneBestShotIoLocals) == 0x108) ? 1 : -1];
 
-// The target keeps the pixel-allocation size temporary and hidden receiver
-// eight bytes deeper than the four real loader locals.  This phase belongs
-// only to the inlined pixel allocator; 0-byte and aggregate-wide controls
-// preserve the wrong compiler-home class.
-static __forceinline u8 *SceneBestShotPixelAlloc(size_t size)
-{
-    u8 compilerStorage[8];
-    return reinterpret_cast<u8 *>(malloc(size));
-}
 
 // Stock VC7.1 ranks ordinary locals by identifier hash rather than source
 // declaration order.  Keep the real path/input pair contiguous so the input
 // field occupies the third shallow slot, while recordIndex remains a scalar:
-// that distinction makes VC7 preserve recordIndex * 0x78 in ESI across malloc.
-#define io iLocal11
-#define recordIndex averagedPanLocal12
-#define fileSize restartCommandProcessingLocal05
 
 ZunResult ResultSaveData::LoadBestShotForScene(i32 group, i32 scene)
 {
-    SceneBestShotIoLocals io;
+    char path[0x100];
+    u8 *data;
     i32 recordIndex;
     i32 fileSize;
     recordIndex = g_SceneGroups[group][scene].scoreEntryIndex;
@@ -57,14 +38,14 @@ ZunResult ResultSaveData::LoadBestShotForScene(i32 group, i32 scene)
 
     if (group != SCENE_EXTRA_GROUP)
     {
-        sprintf(io.path, "bestshot/bs_%.2d_%d.dat", group + 1, scene + 1);
+        sprintf(path, "bestshot/bs_%.2d_%d.dat", group + 1, scene + 1);
     }
     else
     {
-        sprintf(io.path, "bestshot/bs_ex_%d.dat", scene + 1);
+        sprintf(path, "bestshot/bs_ex_%d.dat", scene + 1);
     }
 
-    if (!FileSystem::CheckIfFileAlreadyExists(io.path))
+    if (!FileSystem::CheckIfFileAlreadyExists(path))
     {
         this->scoreEntries[recordIndex].scoreBreakdown.finalScore = 0;
         this->scoreEntries[recordIndex].captureTime = 0;
@@ -72,17 +53,17 @@ ZunResult ResultSaveData::LoadBestShotForScene(i32 group, i32 scene)
     }
 
     this->bestShotRecords[recordIndex].rawFileData =
-        FileSystem::OpenFile(io.path, &fileSize, FileSystem::FILE_OPEN_DISK_PATH);
+        FileSystem::OpenFile(path, &fileSize, FileSystem::FILE_OPEN_DISK_PATH);
     if (this->bestShotRecords[recordIndex].rawFileData == NULL)
         goto load_failed;
     {
         memcpy(&this->bestShotRecords[recordIndex],
                this->bestShotRecords[recordIndex].rawFileData,
                RESULT_BEST_SHOT_FILE_HEADER_SIZE);
-        io.input = this->bestShotRecords[recordIndex].rawFileData +
+        data = this->bestShotRecords[recordIndex].rawFileData +
                    RESULT_BEST_SHOT_FILE_HEADER_SIZE;
         this->bestShotRecords[recordIndex].pixelData =
-            SceneBestShotPixelAlloc(
+            (u8 *)ZunMemory::Alloc(
                 this->bestShotRecords[recordIndex].width *
                 this->bestShotRecords[recordIndex].height *
                 this->bestShotRecords[recordIndex].bytesPerPixel);
@@ -91,7 +72,7 @@ ZunResult ResultSaveData::LoadBestShotForScene(i32 group, i32 scene)
             RESULT_BEST_SHOT_PAYLOAD_COMPRESSED_PIXELS)
         {
             DecompressData(
-                io.input, fileSize - RESULT_BEST_SHOT_FILE_HEADER_SIZE,
+                data, fileSize - RESULT_BEST_SHOT_FILE_HEADER_SIZE,
                 this->bestShotRecords[recordIndex].pixelData,
                 this->bestShotRecords[recordIndex].width *
                     this->bestShotRecords[recordIndex].height *
@@ -102,10 +83,10 @@ ZunResult ResultSaveData::LoadBestShotForScene(i32 group, i32 scene)
         else
         {
             *reinterpret_cast<SceneBestShotCommentBlock *>(this->bestShotRecords[recordIndex].comment) =
-                *reinterpret_cast<const SceneBestShotCommentBlock *>(io.input);
-            io.input += sizeof(this->bestShotRecords[recordIndex].comment);
+                *reinterpret_cast<const SceneBestShotCommentBlock *>(data);
+            data += sizeof(this->bestShotRecords[recordIndex].comment);
             DecompressData(
-                io.input, fileSize - RESULT_BEST_SHOT_FILE_HEADER_WITH_COMMENT_SIZE,
+                data, fileSize - RESULT_BEST_SHOT_FILE_HEADER_WITH_COMMENT_SIZE,
                 this->bestShotRecords[recordIndex].pixelData,
                 this->bestShotRecords[recordIndex].width *
                     this->bestShotRecords[recordIndex].height *
@@ -137,8 +118,5 @@ load_failed:
     this->bestShotRecords[recordIndex].componentsLoaded = 0;
     return ZUN_ERROR;
 }
-#undef fileSize
-#undef recordIndex
-#undef io
 
 } // namespace th095

@@ -1,3 +1,7 @@
+// Moving rotating lasers start at full length, so these only set the field.
+#define PHOTO_ECL_MOVING_LASER_SPEED 2.0f
+#define PHOTO_ECL_FAST_EXTENSION_LASER_SPEED 5.0f
+
     case ECL_OPCODE_SPAWN_STRAIGHT_LASER:
     {
         PhotoStraightLaserSpawnArgs args;
@@ -37,7 +41,7 @@
     {
         PhotoRotatingLaserSpawnArgs args;
         memset(&args, 0, sizeof(args));
-        args.speed = 8.0f;
+        args.speed = PHOTO_LASER_DEFAULT_SPEED;
         args.position = enemy->worldPosition + enemy->shootOffset;
         args.type = (i16)ECL_READ_INT(0);
         args.color = (i16)ECL_READ_INT(1);
@@ -61,7 +65,7 @@
     {
         PhotoRotatingLaserSpawnArgs args;
         memset(&args, 0, sizeof(args));
-        args.speed = 8.0f;
+        args.speed = PHOTO_LASER_DEFAULT_SPEED;
         args.position = enemy->worldPosition + enemy->shootOffset;
         args.type = (i16)ECL_READ_INT(0);
         args.color = (i16)ECL_READ_INT(1);
@@ -86,7 +90,7 @@
     {
         PhotoRotatingLaserSpawnArgs args;
         memset(&args, 0, sizeof(args));
-        args.speed = 8.0f;
+        args.speed = PHOTO_LASER_DEFAULT_SPEED;
         args.position = enemy->worldPosition + enemy->shootOffset;
         args.type = (i16)ECL_READ_INT(0);
         args.color = (i16)ECL_READ_INT(1);
@@ -110,7 +114,7 @@
     {
         PhotoRotatingLaserSpawnArgs args;
         memset(&args, 0, sizeof(args));
-        args.speed = 8.0f;
+        args.speed = PHOTO_LASER_DEFAULT_SPEED;
         args.position = enemy->worldPosition + enemy->shootOffset;
         args.type = (i16)ECL_READ_INT(0);
         args.color = (i16)ECL_READ_INT(1);
@@ -135,7 +139,7 @@
     {
         PhotoRotatingLaserSpawnArgs args;
         memset(&args, 0, sizeof(args));
-        args.speed = 8.0f;
+        args.speed = PHOTO_LASER_DEFAULT_SPEED;
         args.position = enemy->worldPosition + enemy->shootOffset;
         args.type = (i16)ECL_READ_INT(0);
         args.color = (i16)ECL_READ_INT(1);
@@ -153,7 +157,7 @@
         args.followPhotoTarget = ECL_RAW_INT(10);
         TH095_ECL_ASSIGN_FLOAT(args.velocity.x, 11);
         TH095_ECL_ASSIGN_FLOAT(args.velocity.y, 12);
-        args.speed = 2.0f;
+        args.speed = PHOTO_ECL_MOVING_LASER_SPEED;
         g_PhotoEffectManager->Spawn(PHOTO_EFFECT_SPAWN_ROTATING_LASER, &args);
         break;
     }
@@ -162,7 +166,7 @@
     {
         PhotoRotatingLaserSpawnArgs args;
         memset(&args, 0, sizeof(args));
-        args.speed = 8.0f;
+        args.speed = PHOTO_LASER_DEFAULT_SPEED;
         args.position = enemy->worldPosition + enemy->shootOffset;
         args.type = (i16)ECL_READ_INT(0);
         args.color = (i16)ECL_READ_INT(1);
@@ -180,7 +184,7 @@
         args.followPhotoTarget = ECL_RAW_INT(10);
         TH095_ECL_ASSIGN_FLOAT(args.velocity.x, 11);
         TH095_ECL_ASSIGN_FLOAT(args.velocity.y, 12);
-        args.speed = 5.0f;
+        args.speed = PHOTO_ECL_FAST_EXTENSION_LASER_SPEED;
         g_PhotoEffectManager->Spawn(PHOTO_EFFECT_SPAWN_ROTATING_LASER, &args);
         break;
     }
@@ -189,7 +193,7 @@
     {
         PhotoRotatingLaserSpawnArgs args;
         memset(&args, 0, sizeof(args));
-        args.speed = 8.0f;
+        args.speed = PHOTO_LASER_DEFAULT_SPEED;
         args.position = enemy->worldPosition + enemy->shootOffset;
         args.type = (i16)ECL_READ_INT(0);
         args.color = (i16)ECL_READ_INT(1);
@@ -208,7 +212,7 @@
         args.followPhotoTarget = ECL_RAW_INT(10);
         TH095_ECL_ASSIGN_FLOAT(args.velocity.x, 11);
         TH095_ECL_ASSIGN_FLOAT(args.velocity.y, 12);
-        args.speed = 2.0f;
+        args.speed = PHOTO_ECL_MOVING_LASER_SPEED;
         g_PhotoEffectManager->Spawn(PHOTO_EFFECT_SPAWN_ROTATING_LASER, &args);
         break;
     }

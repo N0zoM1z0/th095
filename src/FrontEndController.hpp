@@ -16,6 +16,16 @@
 namespace th095
 {
 
+enum
+{
+    // Preview text for scenes outside the regular groups.
+    SCENE_SPECIAL_ENTRY_COUNT = 10,
+    SCENE_PREVIEW_COLUMN_COUNT = 3,
+    MUSIC_ROOM_TRACK_CAPACITY = 32,
+    MUSIC_ROOM_DESCRIPTION_LINES = 8,
+    MUSIC_ROOM_LINE_SIZE = 64,
+};
+
 struct AnmLoaded;
 struct ReplayManager;
 
@@ -24,6 +34,13 @@ enum FrontEndEntryMode
     FRONT_END_ENTRY_MAIN_MENU = 0,
     FRONT_END_ENTRY_SCENE_SELECT = 1,
     FRONT_END_ENTRY_REPLAY_BROWSER = 2,
+};
+
+// The selection queue packs a scene as (group << 8) | scene.
+enum
+{
+    SCENE_SELECTION_GROUP_SHIFT = 8,
+    SCENE_SELECTION_SCENE_MASK = 0xff,
 };
 
 struct FrontEndController
@@ -38,11 +55,11 @@ struct FrontEndController
     i32 selectedScoreEntryIndex;
     SceneAnmVmIdArray vmIds;
     u8 *ownedMissionMessageData;
-    SceneEncodedText specialEncodedText[10];
-    i8 specialFaceAssetIndices[10];
+    SceneEncodedText specialEncodedText[SCENE_SPECIAL_ENTRY_COUNT];
+    i8 specialFaceAssetIndices[SCENE_SPECIAL_ENTRY_COUNT];
     i8 lastQueuedFaceAssetIndex;
     u8 unknown0e93;
-    AnmVmIdStorage previewTextVmIds[3];
+    AnmVmIdStorage previewTextVmIds[SCENE_PREVIEW_COLUMN_COUNT];
     i32 previewTimer;
     u8 optionsSavedWindowed;
     u8 unknown0ea5[3];
@@ -50,13 +67,14 @@ struct FrontEndController
     ControllerButtonMapping optionsButtonMapping;
     u8 unknown0ffa[2];
     char *musicCommentFile;
-    char musicTrackTitles[32][64];
-    char musicTrackPaths[32][64];
-    char musicTrackDescriptions[32][8][64];
+    char musicTrackTitles[MUSIC_ROOM_TRACK_CAPACITY][MUSIC_ROOM_LINE_SIZE];
+    char musicTrackPaths[MUSIC_ROOM_TRACK_CAPACITY][MUSIC_ROOM_LINE_SIZE];
+    char musicTrackDescriptions[MUSIC_ROOM_TRACK_CAPACITY]
+                                [MUSIC_ROOM_DESCRIPTION_LINES][MUSIC_ROOM_LINE_SIZE];
     struct MusicRoomVmIds
     {
-        AnmVmIdStorage tracks[32];
-        AnmVmIdStorage descriptions[8];
+        AnmVmIdStorage tracks[MUSIC_ROOM_TRACK_CAPACITY];
+        AnmVmIdStorage descriptions[MUSIC_ROOM_DESCRIPTION_LINES];
     } musicVms;
     u8 unknown60a0[0x60];
     AnmVmIdStorage versionBadgeVm;

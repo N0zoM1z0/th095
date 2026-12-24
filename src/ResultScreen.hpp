@@ -14,10 +14,14 @@
 namespace th095
 {
 
+enum { RESULT_NOTIFICATION_FRAMES = 120 };
+
+enum { RESULT_LABEL_LINE_BYTES = 0x2c };
+
 struct ResultScreenSceneLabel
 {
-    char firstLine[0x2c];
-    char secondLine[0x2c];
+    char firstLine[RESULT_LABEL_LINE_BYTES];
+    char secondLine[RESULT_LABEL_LINE_BYTES];
 };
 
 typedef char ResultScreenSceneLabelSizeIs58[
@@ -58,6 +62,8 @@ struct ResultScreen
     static ResultScreen *Create();
     void Destroy();
     i32 UpdateCursor(i32 firstVm);
+    void InitializeMenuVm(i32 index); // Menu slots use the same script number.
+    void FadeOutMenu();
     void PrepareBestShot();
     ZunResult LoadReplays();
     ChainCallbackResult Update();

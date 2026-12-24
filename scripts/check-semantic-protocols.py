@@ -444,7 +444,7 @@ def check_background_protocol() -> None:
         list(range(15)),
     )
     body = function_body(SRC / "Background.cpp", "i32 Background::RunStageScript()")
-    switch_start = body.find("switch (instruction->opcode)")
+    switch_start = body.find("switch (this->stageInstruction->opcode)")
     if switch_start < 0:
         fail("could not find Background stage opcode switch")
     dispatch_body = braced_body_after(body, switch_start, "Background stage opcode switch")
@@ -464,7 +464,7 @@ def check_background_protocol() -> None:
     opcodes = explicit_enum(source, "BackgroundStageObjectOpcode", "BACKGROUND_OBJECT_", [0])
     render = source_without_comments(function_body(source, "i32 Background::RenderObjects("))
     cases = re.findall(r"\bcase\s+(\w+)\s*:", render)
-    if cases != opcodes or not re.search(r"\bdefault\s*:\s*goto\s+nextInstruction\s*;", render):
+    if cases != opcodes or re.search(r"\bdefault\s*:", render):
         fail("Background object rendering must draw only opcode 0 and skip other records")
     for method, cursor in (("LoadStageDataInner", "instruction"), ("UpdateStageObjectVms", "instruction"),
                            ("RenderObjects", "objectInstruction")):
@@ -1056,7 +1056,7 @@ def check_file_system_api_owner() -> None:
     )
     main_identities = {
         "?OpenFile@FileSystem@th095@@YIPAEPBDPAHH@Z": 2,
-        "?WriteDataToFile@FileSystem@th095@@YIHPBDPAXI@Z": 2,
+        "?WriteDataToFile@FileSystem@th095@@YIHPBDPAXI@Z": 3,
         "?CheckIfFileAlreadyExists@FileSystem@th095@@YIHPBD@Z": 2,
         "?OpenWriteFile@FileSystem@th095@@YIHPAD@Z": 1,
         "?WriteToOpenFile@FileSystem@th095@@YIHPAXI@Z": 3,
@@ -1646,9 +1646,9 @@ def check_screenshot_bitmap_header_owner() -> None:
 
     producer_facts = (
         'this->screenshotFileHeader.type = *(u16 *)"BM";',
-        "this->screenshotFileHeader.offBits = 0x36;",
+        "this->screenshotFileHeader.offBits = sizeof(BITMAPFILEHEADER) + sizeof(BITMAPINFOHEADER);",
         "this->screenshotFileHeader.size = this->screenshotFileHeader.offBits;",
-        "this->screenshotFileHeader.size += widthBytes * 0x1e0;",
+        "this->screenshotFileHeader.size += widthBytes * SCREENSHOT_HEIGHT;",
     )
     consumer_facts = (
         "FileSystem::WriteToOpenFile(&g_Supervisor.screenshotFileHeader,",
@@ -1904,7 +1904,7 @@ def check_anm_viewport_owner(overrides: dict[str, str] | None = None) -> None:
     for retired in ("AnmBackgroundViewportView", "AnmCurrentBackgroundViewport"):
         if retired in source:
             fail(f"ANM viewport restored retired owner/getter {retired}")
-    start = source.find("#define g_CurrentBackgroundViewport")
+    start = source.find("#define PLAYFIELD_VIEWPORT")
     end = source.find("static __forceinline u8 MixAnmColor", start)
     if start < 0 or end < 0 or any(profile in source[start:end] for profile in PROFILE_NAMES):
         fail("ANM viewport/camera aliases became profile-selected")
@@ -1922,12 +1922,8 @@ def check_anm_viewport_owner(overrides: dict[str, str] | None = None) -> None:
     if any(groups):
         fail("ANM viewport/camera aliases became profile-selected")
     block = re.sub(r"[\s\\]+", "", source[start:end])
-    for binding in (
-        "#defineg_CurrentBackgroundViewportg_Supervisor.currentViewportConfiguration",
-        "#defineg_BackgroundCameraPosition(g_Supervisor.viewportConfigurations[SUPERVISOR_VIEWPORT_PLAYFIELD].cameraPosition)",
-    ):
-        if binding not in block:
-            fail("ANM lost its active pointer or fixed PLAYFIELD camera binding")
+    if "#definePLAYFIELD_VIEWPORT(g_Supervisor.viewportConfigurations[SUPERVISOR_VIEWPORT_PLAYFIELD])" not in block:
+        fail("ANM lost its fixed PLAYFIELD camera binding")
     if re.search(r"(?:extern|DIFFABLE_STATIC)[^;]*(?:g_CurrentBackgroundViewport|g_BackgroundCameraPosition)", source):
         fail("ANM restored independent viewport/camera storage")
     for name, counts in (
@@ -1938,12 +1934,12 @@ def check_anm_viewport_owner(overrides: dict[str, str] | None = None) -> None:
         if source.count(spelling) != 1:
             fail(f"ANM lost canonical projection consumer {name}")
         body = braced_body_after(source, source.index(spelling), name)
-        if any(body.count("g_CurrentBackgroundViewport->" + field) != count for field, count in counts.items()):
+        if any(body.count("g_Supervisor.currentViewportConfiguration->" + field) != count for field, count in counts.items()):
             fail(f"ANM {name} lost active canonical viewport fields")
     for name, count in (("DrawMode6", 1), ("DrawMode7", 3)):
         spelling = f"ZunResult AnmManager::{name}("
         body = braced_body_after(source, source.index(spelling), name)
-        if body.count("g_BackgroundCameraPosition") != count or "currentViewportConfiguration->cameraPosition" in body:
+        if body.count("PLAYFIELD_VIEWPORT.cameraPosition") != count or "currentViewportConfiguration->cameraPosition" in body:
             fail(f"ANM {name} lost its fixed PLAYFIELD distance origin")
 
 
@@ -1990,7 +1986,7 @@ def check_background_viewport_owner(overrides: dict[str, str] | None = None) -> 
             fail(f"Background viewport restored retired owner/alias {retired}")
     if '#include "SupervisorRuntime.hpp"' not in source or "void ApplyBackgroundViewport(SupervisorViewportConfiguration *configuration);" not in owner:
         fail("Background viewport lost its canonical Supervisor declaration/API")
-    start = source.find("#define TH095_BACKGROUND_VIEWPORT0")
+    start = source.find("#define PLAYFIELD_VIEWPORT")
     end = source.find("f32 __stdcall CubicHermiteInterpolate", start)
     if start < 0 or end < 0 or any(profile in source[start:end] for profile in PROFILE_NAMES):
         fail("Background camera/current-pointer aliases became profile-selected")
@@ -2011,26 +2007,11 @@ def check_background_viewport_owner(overrides: dict[str, str] | None = None) -> 
             groups.pop()
     if any(groups):
         fail("Background camera/current-pointer aliases became profile-selected")
-    aliases = {
-        "g_BackgroundCameraPosition": "cameraPosition",
-        "g_BackgroundCameraLookAt": "cameraLookAtOffset",
-        "g_BackgroundCameraForward": "cameraForward",
-        "g_BackgroundCameraUp": "cameraUp",
-        "g_BackgroundCameraValue0": "cameraUp.x",
-        "g_BackgroundCameraValue1": "cameraUp.y",
-        "g_BackgroundCameraValue2": "cameraUp.z",
-        "g_BackgroundWaveX": "cameraPositionOffset.x",
-        "g_BackgroundWaveY": "cameraPositionOffset.z",
-        "g_BackgroundFieldOfView": "fieldOfView",
-    }
-    for alias, field in aliases.items():
-        if f"#define {alias} (TH095_BACKGROUND_VIEWPORT0.{field})" not in source[start:end]:
-            fail(f"Background lost canonical camera field binding: {alias}")
-    if "g_Supervisor.viewportConfigurations[SUPERVISOR_VIEWPORT_PLAYFIELD]" not in source[start:end] or "g_Supervisor.currentViewportConfiguration" not in source[start:end]:
+    if "g_Supervisor.viewportConfigurations[SUPERVISOR_VIEWPORT_PLAYFIELD]" not in source[start:end] or "g_Supervisor.currentViewportConfiguration" not in source:
         fail("Background lost its fixed camera slot or shared current pointer")
     if re.search(r"(?:DIFFABLE_STATIC|extern)[^;]*(?:g_BackgroundCamera|g_BackgroundWave|g_BackgroundFieldOfView|g_CurrentBackgroundViewport)", source):
         fail("Background restored independent camera/current-pointer storage")
-    if "g_BackgroundFieldOfView = instruction->args[0].asFloat;" not in source:
+    if "PLAYFIELD_VIEWPORT.fieldOfView = this->stageInstruction->args[0].asFloat;" not in source:
         fail("Background FOV producer lost typed serialized-float publication")
     bodies = {}
     for name in ("ApplyBackgroundViewport", "ConfigureBackgroundViewport"):
@@ -2041,8 +2022,11 @@ def check_background_viewport_owner(overrides: dict[str, str] | None = None) -> 
         if any(profile in body for profile in PROFILE_NAMES):
             fail(f"Background viewport restored a selected method body: {name}")
         bodies[name] = body
+    for plane, value in (("BACKGROUND_NEAR_PLANE", "30"), ("BACKGROUND_FAR_PLANE", "1800")):
+        if re.search(rf"#define\s+{plane}\s+{value}\.0f\b", source) is None:
+            fail(f"Background projection changed {plane}")
     apply = bodies["ApplyBackgroundViewport"]
-    for fact in ("configuration->fieldOfView", "30.0f", "1800.0f", "D3DXVec3Cross(", "&configuration->cameraLookAtOffset", "&configuration->cameraUp", "D3DXVec3Normalize(", "g_AnmManager->screenShakeOffset.x = configuration->screenShakeOffset.x;", "g_AnmManager->screenShakeOffset.y = configuration->screenShakeOffset.y;"):
+    for fact in ("configuration->fieldOfView", "BACKGROUND_NEAR_PLANE", "BACKGROUND_FAR_PLANE", "D3DXVec3Cross(", "&configuration->cameraLookAtOffset", "&configuration->cameraUp", "D3DXVec3Normalize(", "g_AnmManager->screenShakeOffset.x = configuration->screenShakeOffset.x;", "g_AnmManager->screenShakeOffset.y = configuration->screenShakeOffset.y;"):
         if fact not in apply:
             fail(f"Background projection lost proved source contract: {fact}")
     if apply.count("g_Supervisor.d3dDevice->SetTransform(") != 2 or "this->d3dDevice" in apply:
@@ -2338,7 +2322,7 @@ def check_front_end_timer_owner() -> None:
     reset_statements = (
         "timer->current = 0;",
         "timer->subFrame = 0.0f;",
-        "timer->previous = -999999;",
+        "timer->previous = ZUN_TIMER_NO_PREVIOUS;",
     )
     reset_positions = [reset_body.find(statement) for statement in reset_statements]
     if any(position < 0 for position in reset_positions):
@@ -2380,8 +2364,7 @@ def check_scene_select_front_end_prefix_owner(
     )
     if "SceneSelectUpdateView" in update:
         fail("Scene Select restored a separate update layout")
-    if (update.count("FrontEndResetTimer(&view->stateTimer);") != 1 or
-        update.count("FrontEndResetTimer(&this->stateTimer);") != 2 or
+    if (update.count("FrontEndResetTimer(&this->stateTimer);") != 3 or
         "stateTimer.Reset();" in update):
         fail("Scene Select lost its shared state-timer reset")
 
@@ -2476,7 +2459,7 @@ def check_front_end_version_badge_owner(owner_text: str | None = None) -> None:
     )
     table = source_without_comments((SRC / "SceneMenuVmIds.hpp").read_text(encoding="utf-8"))
     for marker in (
-        "SceneAnmVmIdArray vmIds;", "AnmVmIdStorage previewTextVmIds[3];",
+        "SceneAnmVmIdArray vmIds;", "AnmVmIdStorage previewTextVmIds[SCENE_PREVIEW_COLUMN_COUNT];",
         "AnmVmIdStorage versionBadgeVm;", "offsetof(FrontEndController, vmIds) == 0xbf4",
         "offsetof(FrontEndController, ownedMissionMessageData)",
         "offsetof(FrontEndController, previewTextVmIds) == 0xe94",
@@ -2582,10 +2565,10 @@ def check_front_end_requested_state_owner(
 
     dismiss = "TITLE_ANM_INTERRUPT_DISMISS_FOR_GAMEPLAY"
     publications = re.findall(
-        rf"SetInterrupt\(\s*this->vmIds\[locals\.(\w+)\],\s*{dismiss}\);", controller
+        rf"SetInterrupt\(\s*this->vmIds\[(\w+)\],\s*{dismiss}\);", controller
     )
     if (not re.search(rf"\b{dismiss}\s*=\s*1\s*[,}}]", controller) or
-            publications != ["gameInterruptIndex", "replayInterruptIndex"]):
+            publications != ["gameVm", "replayVm"]):
         fail("both gameplay handoffs must dismiss the title VM table with label 1")
 
     scene_update = source_without_comments(
@@ -2732,9 +2715,9 @@ def check_front_end_scene_queue_owner(controller_text: str | None = None) -> Non
         fail("FrontEnd restored raw controller offsets")
     sequence = (
         "this->groupPreviewDataQueue.Size()",
-        "FrontEndDrainQueueValue(&this->groupPreviewDataQueue);",
+        "this->groupPreviewDataQueue.Pop()",
         "this->scenePreviewDataQueue.Size()",
-        "FrontEndDrainQueueValue(&this->scenePreviewDataQueue);",
+        "this->scenePreviewDataQueue.Pop()",
         "WriteSceneQueueWord32(this->groupPreviewSizeQueue.words[SCENE_QUEUE_COUNT_WORD].value, 0);",
         "WriteSceneQueueWord32(this->scenePreviewSizeQueue.words[SCENE_QUEUE_COUNT_WORD].value, 0);",
         "WriteSceneQueueWord32(this->groupPreviewQueue.words[SCENE_QUEUE_COUNT_WORD].value, 0);",
@@ -2796,12 +2779,9 @@ def check_scene_value_queue_owner(
     owner = source_without_comments((SRC / "FrontEndController.hpp").read_text(encoding="utf-8"))
     if '#include "SceneValueQueue.hpp"' not in owner:
         fail("FrontEnd controller lost the canonical raw queue include")
-    source = source_without_comments((SRC / "SceneSelectController.cpp").read_text(encoding="utf-8"))
-    if source.count('#include "SceneValueQueue.inl"') != 1:
-        fail("Scene Select lost the shared Push/Pop implementation")
     body = source_without_comments(
         body_text if body_text is not None
-        else (SRC / "SceneValueQueue.inl").read_text(encoding="utf-8")
+        else (SRC / "SceneValueQueue.hpp").read_text(encoding="utf-8")
     )
     if "CopySceneQueueWord32(this->words[i], this->words[i + 1]);" not in body:
         fail("raw queue lost its real-word copy through metadata word 16")
@@ -2827,9 +2807,6 @@ def check_scene_preview_data_queue_owner(header_text: str | None = None) -> None
     for field in ("groupPreviewDataQueue", "scenePreviewDataQueue"):
         if f"ScenePreviewDataQueue {field};" not in owner:
             fail(f"FrontEnd controller lost the native address channel {field}")
-    source = (SRC / "SceneSelectController.cpp").read_text(encoding="utf-8")
-    if '#include "ScenePreviewDataQueue.inl"' not in source:
-        fail("Scene Select lost the shared address-word Pop")
     source = (SRC / "SceneSelectAssets.cpp").read_text(encoding="utf-8")
     for fragment in ("ScenePreviewDataPublish.inl", "ScenePreviewDataPublishNull.inl"):
         if f'#include "{fragment}"' not in source:
@@ -2837,7 +2814,7 @@ def check_scene_preview_data_queue_owner(header_text: str | None = None) -> None
     publish = (SRC / "ScenePreviewDataPublish.inl").read_text(encoding="utf-8")
     if "reinterpret_cast<uintptr_t>(*value)" not in publish:
         fail("preview address publication truncates its file buffer")
-    body = (SRC / "ScenePreviewDataQueue.inl").read_text(encoding="utf-8")
+    body = (SRC / "ScenePreviewDataQueue.hpp").read_text(encoding="utf-8")
     if ("static_cast<i32>(ReadSceneQueueAddressWord(this->words[SCENE_QUEUE_COUNT_WORD].bits)) > 0" not in body
         or "CopySceneQueueAddressWord(this->words[i], this->words[i + 1]);" not in body
         or "i < SCENE_QUEUE_DATA_WORD_COUNT" not in body):
@@ -2870,8 +2847,8 @@ def check_scene_queue_word_access(overrides: dict[str, str] | None = None) -> No
                      r"IncrementSceneQueueCount32|DecrementSceneQueueCount32|"
                      r"IncrementSceneQueueAddressCount|DecrementSceneQueueAddressCount|"
                      r"CopySceneQueueWord32|CopySceneQueueAddressWord)\s*\(")
-    for name in ("SceneValueQueue.hpp", "SceneValueQueue.inl", "ScenePreviewDataQueue.hpp",
-                 "ScenePreviewDataQueue.inl", "ScenePreviewDataPublish.inl", "ScenePreviewDataPublishNull.inl",
+    for name in ("SceneValueQueue.hpp", "ScenePreviewDataQueue.hpp",
+                 "ScenePreviewDataPublish.inl", "ScenePreviewDataPublishNull.inl",
                  "SceneSelectAssets.cpp", "SceneSelectController.cpp",
                  "SceneSelectUpdate.cpp", "FrontEndController.cpp"):
         text = source(name)
@@ -3031,13 +3008,13 @@ def check_supervisor_fps_boundary(overrides: dict[str, str] | None = None) -> No
     if any(name in sampler for name in PROFILE_NAMES) or re.search(
             r"(?:\.|->)(?:fpsClockAnomalyCount|lastFpsTimestamp)\b", sampler):
         fail("FPS sampler restored a selected body or false parent member")
-    for fact in ("if (g_LastFpsTimestamp > locals.currentTime)",
-                 "if (locals.currentTime - g_LastFpsTimestamp >= 0.5)",
-                 "if (this->currentFps > 65.0f)",
-                 "if (g_FpsClockAnomalyCount == 2)",
-                 "else if (g_FpsClockAnomalyCount == 4)",
+    for fact in ("if (g_LastFpsTimestamp > currentTime)",
+                 "if (currentTime - g_LastFpsTimestamp >= SUPERVISOR_FPS_SAMPLE_SECONDS)",
+                 "if (this->currentFps > SUPERVISOR_FPS_IMPLAUSIBLE_RATE)",
+                 "if (g_FpsClockAnomalyCount == SUPERVISOR_FPS_ANOMALIES_BEFORE_RESTART)",
+                 "else if (g_FpsClockAnomalyCount == SUPERVISOR_FPS_ANOMALIES_BEFORE_FALLBACK)",
                  "g_GameWindow.performanceFrequency.QuadPart = 0;",
-                 "if (this->currentFps > 57.0f)",
+                 "if (this->currentFps > SUPERVISOR_LAG_FULL_SPEED_FPS)",
                  "g_ActivePhotoGameTask->resetFpsSample = 0;",
                  "this->fpsFrameCount = 0;"):
         if fact not in sampler:
@@ -3097,8 +3074,8 @@ def check_game_window_render_boundary(header_text: str | None = None, render_tex
         (SRC / "GameWindowRender.inl").read_text(encoding="utf-8"))
     if any(name in render for name in PROFILE_NAMES) or "ThreadClose(" in render:
         fail("Render restored profile-selected or non-waiting close semantics")
-    for condition, result in (("if (calcChainResult == 0)", "RENDER_RESULT_EXIT_SUCCESS"),
-                              ("if (calcChainResult == -1)", "RENDER_RESULT_RESTART")):
+    for condition, result in (("if (calcChainResult == CHAIN_RUN_EXIT_REQUESTED)", "RENDER_RESULT_EXIT_SUCCESS"),
+                              ("if (calcChainResult == CHAIN_RUN_ERROR_EXIT)", "RENDER_RESULT_RESTART")):
         if condition not in render: fail("Render lost a terminal calc-chain edge")
         edge = braced_body_after(render, render.index(condition), condition)
         expected = "g_Supervisor.StopReplayScan();return" + result + ";"
@@ -3213,7 +3190,7 @@ def check_primary_worker_signal_bindings(overrides: dict[str, str] | None = None
         fail("front-end reads a different primary-worker signal")
     # Only this closed field family is covered. This is a regression guard,
     # not C++ alias analysis or proof that the entire game is race-free.
-    word = r"(?:\b(?:this|worker)->(?:exitSignal|active)\b|(?:g_Supervisor|supervisor->)\.?replayScanWorker\.(?:exitSignal|active)\b)"
+    word = r"(?:\b(?:this|worker)->(?:exitSignal|active)\b|(?:g_Supervisor\.|supervisor->|SUPERVISOR_ARGUMENT->)replayScanWorker\.(?:exitSignal|active)\b)"
     read = re.compile(r"ReadWorkerSignal\(\s*[\w.]+\s*,\s*" + word + r"\s*\)")
     write = re.compile(r"WriteWorkerSignal\(\s*" + word + r"\s*,\s*[01]\s*\)")
     for name in ("ReplayScanWorkerBehavior.inl", "Main.cpp", "SupervisorOnUpdate.inl",
@@ -3250,15 +3227,15 @@ def check_scene_asset_wait_protocol(cancel_text: str | None = None) -> None:
     )
     expected = """
         if (SceneSelectionAssetsSupervisorStopRequested() != 0) { break; }
-        if (locals.view->flagBits.assetLoadStopRequested != 0) { break; }
+        if (view->flagBits.assetLoadStopRequested != 0) { break; }
         if (SceneSelectionAssetsExitRequested() != 0) { break; }
     """
     if re.sub(r"\s+", "", cancel) != re.sub(r"\s+", "", expected):
         fail("asset wait lost ordered exit-only breaks into publication")
     wait = source_without_comments((SRC / "ScenePreviewDataWait.inl").read_text(encoding="utf-8"))
     expected_wait = '''
-        while (AssetQueueSize(&locals.view->groupPreviewDataQueue) != 0) {
-            Sleep(10);
+        while (AssetQueueSize(&view->groupPreviewDataQueue) != 0) {
+            Sleep(SCENE_ASSET_POLL_MILLISECONDS);
             #include "SceneSelectionAssetWaitCancellation.inl"
         }
     '''
@@ -3371,7 +3348,7 @@ def check_photo_enemy_owner() -> None:
         "PhotoEnemyManagerEclManagerAt4DF4",
         "offsetof(PhotoEnemyManager, eclManager) == 0x4df4",
         "offsetof(PhotoEnemyManager, enemyAnm) == 0x4df8",
-        "offsetof(PhotoEnemyManager, unknown4dfc) == 0x4dfc",
+        "offsetof(PhotoEnemyManager, alternateEnemyAnm) == 0x4dfc",
         "offsetof(PhotoEnemyManager, enemyPool) == 0x4e00",
         "PhotoEnemyManagerPhotoTargetsAt26AE00",
         "offsetof(PhotoEnemyManager, photoTargets) == 0x26ae00",
@@ -3389,10 +3366,8 @@ def check_photo_enemy_owner() -> None:
         fail("EnemyInf must embed the canonical 128-element pool directly")
     if "PhotoEnemySlotStorage" in manager or "PhotoEnemySlotStorage" in element:
         fail("retired raw PhotoEnemySlotStorage must not be restored")
-    if "AnmLoaded *unknown4dfc" not in manager:
-        fail("EnemyInf +0x4DFC must preserve the observed ANM receiver without assuming a producer")
-    if "alternateEnemyAnm" in manager or "secondaryEnemyAnm" in manager:
-        fail("EnemyInf +0x4DFC was named without producer/lifetime proof")
+    if "AnmLoaded *alternateEnemyAnm" not in manager:
+        fail("EnemyInf +0x4DFC must remain the ANM receiver selected by alternateAnmBank")
 
     direct_consumers = (
         SRC / "EnemyManagerUpdate.cpp",
@@ -3485,7 +3460,7 @@ def check_photo_enemy_owner() -> None:
     callback_type = (SRC / "ecl" / "EclCallback.hpp").read_text(encoding="utf-8")
     if "PhotoEnemy *enemy, EclRawInstruction *instruction" not in callback_type:
         fail("ECL extension callbacks must receive the compact enemy")
-    if "EclExtendedCallback g_EclExtendedCallbacks[22] = {" not in extended:
+    if "EclExtendedCallback g_EclExtendedCallbacks[ECL_EXTENDED_CALLBACK_COUNT] = {" not in extended:
         fail("EclExtended.cpp must define the 22-entry callback table")
     for retired in ("EXT_MOVEMENT_FLAGS", "reinterpret_cast<u8 *>(enemy) + 0x2bf4"):
         if retired in extended:
@@ -4300,10 +4275,10 @@ def check_photo_rotating_laser_packet() -> None:
         if '#include "PhotoRotatingLaser.hpp"' not in consumer:
             fail(f"{name} must consume the shared rotating-laser owner")
     for fact in (
-        "PhotoRotatingLaserSpawnArgs args;",
-        "locals.args.maximumLength",
-        "locals.args.followPhotoTarget",
-        "effect->tailVm.drawEnabled = 0;",
+        "PhotoRotatingLaserSpawnArgs laserParams;",
+        "laserParams.maximumLength",
+        "laserParams.followPhotoTarget",
+        "laser->tailVm.drawEnabled = 0;",
     ):
         if fact not in extended:
             fail(f"EclExtended lost canonical rotating packet producer/owner: {fact}")
@@ -4370,7 +4345,7 @@ def check_background_anm_owner(source_text: dict[str, str] | None = None) -> Non
         for name in ("AnmManager.hpp", "Background.cpp")}
     owner = texts["AnmManager.hpp"]
     expected = {
-        "SetMixColorDefault()": "this->useMixColor = 0; this->color.color = 0x80808080;",
+        "SetMixColorDefault()": "this->useMixColor = 0; this->color.color = ANM_MIX_COLOR_NEUTRAL;",
         "SetMixColor(u32 color)": "this->useMixColor = 1; this->color.color = color;",
     }
     for signature, statements in expected.items():
@@ -4380,13 +4355,16 @@ def check_background_anm_owner(source_text: dict[str, str] | None = None) -> Non
         body = braced_body_after(owner, start, signature)
         if re.sub(r"\s+", " ", body).strip() != statements:
             fail(f"canonical ANM {signature} must preserve its ordered flag/color publication")
+    if re.search(r"ANM_MIX_COLOR_NEUTRAL\s*=\s*0x80808080\b", owner) is None:
+        fail("canonical ANM owner changed the neutral mix color")
     background = texts["Background.cpp"]
     if "BackgroundAnmManagerView" in background:
         fail("Background restored a duplicate ANM storage projection")
     for method in ("SetMixColor", "SetMixColorDefault"):
         if len(re.findall(r"\bg_AnmManager\s*->\s*" + method + r"\(", background)) != 2:
             fail(f"Background must publish {method} through the canonical ANM receiver")
-    if re.search(r"BackgroundSetCameraModePhase\(\s*AnmManager\s*\*anmManager\s*,\s*i32 mode\)", background) is None:
+    if ("g_AnmManager->SetCameraMode(ANM_CAMERA_MODE_STAGE);" not in background or
+            re.search(r"ANM_CAMERA_MODE_STAGE\s*=\s*1\b", owner) is None):
         fail("Background's legacy-byte publication must use the canonical ANM owner")
     if ("offsetof(AnmManager, cameraMode) == 0x1768" not in owner or
             "sizeof(((AnmManager *)0)->cameraMode) == 1" not in owner):
@@ -4626,7 +4604,8 @@ def check_anm_batch_vertices(source_text: dict[str, str] | None = None) -> None:
     if '#include "AnmVertex.hpp"' not in texts[name]:
         fail("Main lost the shared ANM batch wire declaration")
     manager = texts["AnmManager.hpp"]
-    if re.search(r"AnmVertex\s+vertexBuffer\[0x20000\]", manager) is None:
+    if (re.search(r"AnmVertex\s+vertexBuffer\[ANM_SPRITE_BUFFER_VERTEX_COUNT\]", manager) is None or
+            re.search(r"ANM_SPRITE_BUFFER_VERTEX_COUNT\s*=\s*0x20000\b", manager) is None):
         fail("ANM batch lost its target vertex-buffer representation")
     draw = texts["AnmDrawCore.cpp"]
     if any(name in draw for name in ("TH095_MATCH_EXACT", "DIFFBUILD", "TH095_ANM_DRAW_INNER_")):
@@ -4640,7 +4619,8 @@ def check_anm_batch_vertices(source_text: dict[str, str] | None = None) -> None:
     for i, source in enumerate((0, 1, 2, 1, 2, 3)):
         if f"this->vertexBufferEndPtr[{i}] = vertices[{source}];" not in draw:
             fail("ANM batch lost its target quad-to-triangle expansion")
-    if "this->vertexBufferEndPtr += 6;" not in draw or "this->spritesToDraw++;" not in draw:
+    if ("this->vertexBufferEndPtr += ANM_VERTICES_PER_SPRITE;" not in draw or
+            re.search(r"ANM_VERTICES_PER_SPRITE\s*=\s*6\b", manager) is None or "this->spritesToDraw++;" not in draw):
         fail("ANM batch lost its six-vertex/one-sprite advance")
     flush = texts["AnmManager.cpp"]
     if re.search(r"SetVertexShader\(D3DFVF_XYZRHW\s*\|\s*D3DFVF_DIFFUSE\s*\|\s*D3DFVF_TEX1\)", flush) is None:
@@ -4692,7 +4672,7 @@ def check_anm_quad_vertices(source_text: dict[str, str] | None = None) -> None:
     direct = draw.split("ZunResult AnmManager::Draw3D", 1)[-1].split("#undef textureMatrix", 1)[0]
     if re.search(r"SetStreamSource\(\s*0,\s*this->quadVertexBuffer,\s*sizeof\(AnmQuadVertex\)\)", direct) is None:
         fail("ANM Draw3D lost its receiver's XYZ/UV stream")
-    if re.search(r"D3DXVec4Transform\(\s*&transformedVertices\[draw.i\],\s*D3DX_XYZU_PTR\(\s*&this->quadVertices\[draw.i\]\)", draw) is None:
+    if re.search(r"D3DXVec4Transform\(\s*&transformedVertices\[vertex\],\s*D3DX_XYZU_PTR\(\s*&this->quadVertices\[vertex\]\)", draw) is None:
         fail("ANM DrawMode7 lost its target U-as-W source read")
     view = source_without_comments(overrides.get("D3dxVectorView.hpp", (SRC / "D3dxVectorView.hpp").read_text(encoding="utf-8")))
     if re.search(r"^\s*#\s*define\s+D3DX_XYZU_PTR\((\w+)\)\s+reinterpret_cast\s*<\s*D3DXVECTOR4\s*\*\s*>\s*\(\s*\1\s*\)\s*$", view, re.MULTILINE) is None:

@@ -159,7 +159,7 @@ mistakenly accepted until replay-save validation exercised it.
    ring owner. RT-010 records the paired pre/post save-and-reload oracle.
 
 `GetInput`'s other target globals were checked at the same time: input slots at
-`0x004BE218`, the standalone enable word at `0x004C45F0`, Supervisor keyboard
+`0x004BE218`, `g_GameWindow.windowIsActive` at `0x004C45F0`, Supervisor keyboard
 at `+0x10`, Supervisor flags at `+0x444`, and its exact
 `GetControllerInput` dependency's controller device at `+0x14` all already
 converge on their real production owners.

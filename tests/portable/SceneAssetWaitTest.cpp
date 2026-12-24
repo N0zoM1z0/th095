@@ -8,10 +8,6 @@
 #include <stdlib.h>
 #include <string.h>
 #include <vector>
-
-namespace th095 {
-#include "ScenePreviewDataQueue.inl"
-}
 using namespace th095;
 static_assert(sizeof(void *) == 8, "Require native x86-64 addresses");
 
@@ -91,7 +87,7 @@ static void Publish(ScenePreviewDataQueue *queue, u8 **value) {
 #include "ScenePreviewDataPublish.inl"
 }
 static void WaitThenPublish(WaitController &controller, u8 *data) {
-    struct { WaitController *view; } locals = {&controller};
+    WaitController *view = &controller;
 #include "ScenePreviewDataWait.inl"
     fixture->events.push_back('P');
     Publish(&controller.groupPreviewDataQueue, &data);

@@ -16,6 +16,19 @@ namespace th095
 {
 
 // The track list uses title.anm; the descriptions use Supervisor::textAnm.
+enum
+{
+    MUSIC_ROOM_TEXT_COLOR = 0x00dfdfff,
+    // Track titles and description lines appear one per interval.
+    MUSIC_ROOM_FRAMES_PER_LINE = 2,
+    MUSIC_ROOM_TRACK_REVEAL_FIRST_FRAME = 2,
+    MUSIC_ROOM_TRACK_REVEAL_END_FRAME = 30,
+    MUSIC_ROOM_DESCRIPTION_REVEAL_FIRST_FRAME = 10,
+    MUSIC_ROOM_DESCRIPTION_REVEAL_END_FRAME =
+        MUSIC_ROOM_DESCRIPTION_REVEAL_FIRST_FRAME +
+        MUSIC_ROOM_DESCRIPTION_LINES * MUSIC_ROOM_FRAMES_PER_LINE,
+};
+
 enum MusicRoomAnmScript
 {
     MUSIC_ROOM_ANM_SCRIPT_HEADING = 0x17,
@@ -130,75 +143,75 @@ i32 FrontEndController::UpdateMusicRoom()
         this->state = MUSIC_ROOM_STATE_TRACK_LIST_REVEAL;
         FrontEndResetTimer(&this->stateTimer);
 
-        struct MusicCommentLocals
-        {
-            i32 fileSize;
-            i32 trackCount;
-            char *fileCursor;
-        } musicComment;
-        musicComment.trackCount = 0;
+        i32 fileSize;
+        i32 count;
+        char *text;
+        count = 0;
         this->musicCommentFile = (char *)FileSystem::OpenFile(
-            "sprt/musiccmt.txt", &musicComment.fileSize, FileSystem::FILE_OPEN_ARCHIVE_ENTRY);
+            "sprt/musiccmt.txt", &fileSize, FileSystem::FILE_OPEN_ARCHIVE_ENTRY);
         if (this->musicCommentFile == NULL)
             goto exit_music_room;
 
-        musicComment.fileCursor = this->musicCommentFile;
-        while (musicComment.fileSize > 0)
+        text = this->musicCommentFile;
+        while (fileSize > 0)
         {
-            if (*musicComment.fileCursor == '#')
+            if (*text == '#')
             {
-                musicComment.fileCursor = SkipMusicCommentLine(
-                    musicComment.fileCursor, &musicComment.fileSize);
+                text = SkipMusicCommentLine(
+                    text, &fileSize);
             }
-            else if (*musicComment.fileCursor == '@')
+            else if (*text == '@')
             {
-                musicComment.fileCursor = ReadMusicCommentLine(
-                    this->musicTrackPaths[musicComment.trackCount],
-                    musicComment.fileCursor + 1, &musicComment.fileSize);
-                musicComment.fileCursor = ReadMusicCommentLine(
-                    this->musicTrackTitles[musicComment.trackCount],
-                    musicComment.fileCursor, &musicComment.fileSize);
-                for (i32 descriptionLine = 0; descriptionLine < 8; descriptionLine++)
+                text = ReadMusicCommentLine(
+                    this->musicTrackPaths[count],
+                    text + 1, &fileSize);
+                text = ReadMusicCommentLine(
+                    this->musicTrackTitles[count],
+                    text, &fileSize);
+                for (i32 descriptionLine = 0; descriptionLine < MUSIC_ROOM_DESCRIPTION_LINES; descriptionLine++)
                 {
-                    musicComment.fileCursor = ReadMusicCommentLine(
-                        this->musicTrackDescriptions[musicComment.trackCount][descriptionLine],
-                        musicComment.fileCursor, &musicComment.fileSize);
+                    text = ReadMusicCommentLine(
+                        this->musicTrackDescriptions[count][descriptionLine],
+                        text, &fileSize);
                 }
-                musicComment.trackCount++;
+                count++;
             }
             else
             {
-                musicComment.fileCursor = SkipMusicCommentLine(
-                    musicComment.fileCursor, &musicComment.fileSize);
+                text = SkipMusicCommentLine(
+                    text, &fileSize);
             }
         }
 
-        for (i32 trackVmIndex = 0; trackVmIndex < musicComment.trackCount; trackVmIndex++)
+        for (i32 trackVmIndex = 0; trackVmIndex < count; trackVmIndex++)
             this->musicVms.tracks[trackVmIndex] =
                 this->sceneAnm->CreateVm(
                     trackVmIndex + static_cast<i32>(MUSIC_ROOM_ANM_SCRIPT_TRACK_FIRST),
                     ANM_DRAW_LAYER_FIRST_FULL_WINDOW);
-        for (i32 descriptionVmIndex = 0; descriptionVmIndex < 8; descriptionVmIndex++)
+        for (i32 descriptionVmIndex = 0; descriptionVmIndex < MUSIC_ROOM_DESCRIPTION_LINES; descriptionVmIndex++)
             this->musicVms.descriptions[descriptionVmIndex] =
                 g_Supervisor.textAnm->CreateVm(
                     descriptionVmIndex + TEXT_ANM_SCRIPT_MUSIC_DESCRIPTION_FIRST, ANM_DRAW_LAYER_FIRST_FULL_WINDOW);
-        this->musicTrackCount = musicComment.trackCount;
-        this->groupCursor.count = musicComment.trackCount;
+        this->musicTrackCount = count;
+        this->groupCursor.count = count;
         this->groupCursor.Set(0);
     }
 
     case MUSIC_ROOM_STATE_TRACK_LIST_REVEAL:
     {
-        if (MusicRoomTimerAtLeast(&this->stateTimer, 2))
+        if (MusicRoomTimerAtLeast(
+                &this->stateTimer, MUSIC_ROOM_TRACK_REVEAL_FIRST_FRAME))
         {
             if (MusicRoomTimerChangedAndEven(&this->stateTimer))
             {
-                i32 trackLine = (this->stateTimer.GetCurrent() - 2) / 2;
+                i32 trackLine = (this->stateTimer.GetCurrent() -
+                                 MUSIC_ROOM_TRACK_REVEAL_FIRST_FRAME) /
+                                MUSIC_ROOM_FRAMES_PER_LINE;
                 if (trackLine < this->musicTrackCount)
                 {
                     AnmVm *trackVm =
                         this->musicVms.tracks[trackLine].GetVm();
-                    SceneWriteText(g_AnmManager, trackVm, 0x00dfdfff, 0,
+                    SceneWriteText(g_AnmManager, trackVm, MUSIC_ROOM_TEXT_COLOR, 0,
                                    this->musicTrackTitles[trackLine]);
                     trackVm->pendingInterrupt =
                         (trackLine != this->groupCursor.GetCurrent()) +
@@ -206,7 +219,8 @@ i32 FrontEndController::UpdateMusicRoom()
                 }
             }
         }
-        if (MusicRoomTimerAtLeast(&this->stateTimer, 30))
+        if (MusicRoomTimerAtLeast(
+                &this->stateTimer, MUSIC_ROOM_TRACK_REVEAL_END_FRAME))
         {
             this->state = MUSIC_ROOM_STATE_INTERACTIVE;
             FrontEndResetTimer(&this->stateTimer);
@@ -216,18 +230,22 @@ i32 FrontEndController::UpdateMusicRoom()
 
     case MUSIC_ROOM_STATE_INTERACTIVE:
     {
-        if (this->stateTimer < 26 && MusicRoomTimerAtLeast(&this->stateTimer, 10))
+        if (this->stateTimer < MUSIC_ROOM_DESCRIPTION_REVEAL_END_FRAME &&
+            MusicRoomTimerAtLeast(
+                &this->stateTimer, MUSIC_ROOM_DESCRIPTION_REVEAL_FIRST_FRAME))
         {
             if (MusicRoomTimerChangedAndEven(&this->stateTimer))
             {
                 i32 descriptionLine =
-                    (this->stateTimer.GetCurrent() - 10) / 2;
-                if (descriptionLine < 8)
+                    (this->stateTimer.GetCurrent() -
+                     MUSIC_ROOM_DESCRIPTION_REVEAL_FIRST_FRAME) /
+                    MUSIC_ROOM_FRAMES_PER_LINE;
+                if (descriptionLine < MUSIC_ROOM_DESCRIPTION_LINES)
                 {
                     AnmVm *descriptionVm =
                         this->musicVms.descriptions[descriptionLine].GetVm();
                     SceneWriteText(
-                        g_AnmManager, descriptionVm, 0x00dfdfff, 0,
+                        g_AnmManager, descriptionVm, MUSIC_ROOM_TEXT_COLOR, 0,
                         this->musicTrackDescriptions[this->groupCursor.GetCurrent()][descriptionLine]);
                     descriptionVm->pendingInterrupt = TEXT_ANM_MUSIC_DESCRIPTION_REVEAL;
                 }
@@ -253,7 +271,7 @@ i32 FrontEndController::UpdateMusicRoom()
 
         if (GetMusicRoomPressedButtons(TH_BUTTON_MENU_CONFIRM) != 0)
         {
-            for (i32 descriptionIndex = 0; descriptionIndex < 8; descriptionIndex++)
+            for (i32 descriptionIndex = 0; descriptionIndex < MUSIC_ROOM_DESCRIPTION_LINES; descriptionIndex++)
             {
                 AnmVm *descriptionVm =
                     this->musicVms.descriptions[descriptionIndex].GetVm();
@@ -274,7 +292,7 @@ i32 FrontEndController::UpdateMusicRoom()
             this->groupCursor.Pop();
             for (i32 trackIndex = 0; trackIndex < this->musicTrackCount; trackIndex++)
                 this->musicVms.tracks[trackIndex].SetInterrupt(MUSIC_ROOM_ANM_DISMISS);
-            for (i32 descriptionIndex = 0; descriptionIndex < 8; descriptionIndex++)
+            for (i32 descriptionIndex = 0; descriptionIndex < MUSIC_ROOM_DESCRIPTION_LINES; descriptionIndex++)
                 this->musicVms.descriptions[descriptionIndex].SetInterrupt(TEXT_ANM_MUSIC_DESCRIPTION_FADE_OUT);
             g_SoundPlayer.PlaySoundByIdx(SOUND_BACK, 0);
             this->vmIds.SetInterrupt(TITLE_ANM_SCRIPT_SUBMENU_BACKGROUND_LEFT, TITLE_ANM_BACKGROUND_FADE_OUT);

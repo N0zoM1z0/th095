@@ -7,8 +7,20 @@
 #include "SupervisorMemberConstruction.hpp"
 #include "ZunTimer.hpp"
 
+// HUD text fades while Aya is near the top of the playfield.
+#define PHOTO_HUD_DIMMED_Y 64.0f
+#define PHOTO_HUD_OPAQUE_Y 128.0f
+
 namespace th095
 {
+
+enum
+{
+    PHOTO_HUD_DIMMED_ALPHA = 0x40,
+    PHOTO_HUD_OPAQUE_ALPHA = 0xff,
+    // The opacity ramp covers 1 << 6 = 64 units.
+    PHOTO_HUD_FADE_SHIFT = 6,
+};
 
 struct Background;
 struct PhotoBulletManager;

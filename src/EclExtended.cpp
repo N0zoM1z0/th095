@@ -1,4 +1,5 @@
 #include "PhotoGameTask.hpp"
+#include "Playfield.hpp"
 #include "PhotoBulletAnmScript.hpp"
 #include "ZunBool.hpp"
 #include "Background.hpp"
@@ -26,11 +27,62 @@ Float3 *__fastcall PhotoToScreen(Float3 *output, const Float3 *position);
 namespace EclExtended
 {
 
+// The callbacks take their arguments from fixed script registers.
+enum EclExtendedRegister
+{
+    ECL_EXTENDED_INT_OWNER_TAG = 2,
+    ECL_EXTENDED_INT_ANM_SCRIPT = 2,
+    ECL_EXTENDED_INT_TRANSITION_FRAMES = 2,
+    ECL_EXTENDED_FLOAT_ANGLE = 2,
+    ECL_EXTENDED_FLOAT_LENGTH = 3,
+    ECL_EXTENDED_FLOAT_SPEED = 3,
+    ECL_EXTENDED_FLOAT_GAME_SPEED = 7,
+};
+
+enum
+{
+    ECL_EXTENDED_DEATH_PARTICLE_COUNT = 32,
+    // Offset from a bullet's script base to its alternate appearance.
+    ECL_EXTENDED_BULLET_ALTERNATE_BANK = 0x10,
+    ECL_EXTENDED_BULLET_DIMMED_ALPHA = 0x40,
+    ECL_EXTENDED_BULLET_FADE_IN_FRAMES = 30,
+    // The photo transition lasts this long; the background is restored once
+    // the remaining count falls to the second value.
+    ECL_EXTENDED_TRANSITION_TOTAL_FRAMES = 120,
+    ECL_EXTENDED_TRANSITION_RESTORE_FRAMES = 60,
+    ECL_EXTENDED_TRANSITION_MOVE_FRAMES = 60,
+    // Spawned at every large bullet by the matching callback.
+    ECL_EXTENDED_BULLET_ENEMY_SUBROUTINE = 0,
+};
+
+#define ECL_EXTENDED_DEATH_GAME_SPEED 0.25f
+// Aya slows within 64 pixels and is slowest within 32.
+#define ECL_EXTENDED_SLOW_DISTANCE_SQUARED 1024.0f
+#define ECL_EXTENDED_EASE_DISTANCE_SQUARED 4096.0f
+#define ECL_EXTENDED_EASE_DISTANCE_SPAN 3072.0f
+#define ECL_EXTENDED_SLOWEST_MOVEMENT 0.25f
+#define ECL_EXTENDED_MOVEMENT_EASE_SPAN 0.75f
+#define ECL_EXTENDED_RESET_BULLET_SPEED 4.5f
+#define ECL_EXTENDED_MARKER_DISTANCE 24.0f
+// The transition moves the enemy this far past the viewfinder center, in
+// viewfinder widths, with up to this much vertical scatter.
+#define ECL_EXTENDED_TRANSITION_OFFSET_RATE 0.60000002f
+#define ECL_EXTENDED_TRANSITION_SCATTER_Y 64.0f
+
+// Script-configured rotating lasers.
+#define ECL_EXTENDED_LASER_SPEED 8.0f
+#define ECL_EXTENDED_LASER_WIDTH 16.0f
+enum
+{
+    ECL_EXTENDED_LASER_STARTUP_FRAMES = 1,
+    ECL_EXTENDED_LASER_GROWTH_FRAMES = 15,
+    ECL_EXTENDED_LASER_FADE_FRAMES = 6,
+};
+
 static __forceinline void ReinitializeExtendedBullet(
     PhotoBullet *bullet, i32 scriptBankOffset)
 {
     // Keep the existing InitializeVm frame reservation in callbacks 2-4.
-    u8 compilerStorage[0x2c];
     g_PhotoBulletManager->bulletAnm->InitializeVm(
         &bullet->vm,
         GetPhotoBulletScriptBase(bullet->bulletType) + scriptBankOffset + bullet->color);
@@ -40,7 +92,7 @@ static __forceinline void ResetExtendedAlphaInterpolationTimer(ZunTimer *timer)
 {
     timer->current = 0;
     timer->subFrame = 0.0f;
-    timer->previous = -999999;
+    timer->previous = ZUN_TIMER_NO_PREVIOUS;
 }
 
 static __forceinline void FinalizeExtendedBulletAfterExecute(
@@ -53,7 +105,7 @@ static __forceinline void FinalizeExtendedBulletAfterExecute(
     vm->interpEndTimers[ANM_INTERP_ALPHA1] = 1;
     vm->interpModes[ANM_INTERP_ALPHA1] = (u8)interpolationMode;
     vm->color1Initial.a = 0xff;
-    vm->color1Final.a = 0x40;
+    vm->color1Final.a = ECL_EXTENDED_BULLET_DIMMED_ALPHA;
 }
 
 
@@ -63,43 +115,42 @@ void __fastcall SpawnDeathPhotoVms(
 {
     g_PhotoBulletManager->bulletAnm->CreateVmAtWorld(
         BULLET_ANM_SCRIPT_ENEMY_DEATH_EFFECT, &enemy->position);
-    for (i32 i = 0; i < 32; ++i)
+    for (i32 i = 0; i < ECL_EXTENDED_DEATH_PARTICLE_COUNT; ++i)
         g_PhotoBulletManager->bulletAnm->CreateVmAtWorld(
             BULLET_ANM_SCRIPT_DEATH_PARTICLE, &enemy->position);
     ::th095::g_SoundPlayer.PlaySoundByIdx(SOUND_TOTAL_BOSS_DEATH, 0);
-    g_AnmGameSpeed = 0.25f;
+    g_AnmGameSpeed = ECL_EXTENDED_DEATH_GAME_SPEED;
 }
 
 // ECL extended callback table entry 6 @ 0x00413AA0.
 void __fastcall UpdatePlayerProximityAndMarker(
     PhotoEnemy *enemy, EclRawInstruction *instruction)
 {
-    struct ProximityLocals
-    {
-        Float3 *playerPosition;
-        Float3 *enemyPosition;
-        AnmVm *vm;
-        f32 distanceSquared;
-    } locals;
+    Float3 *playerPos;
+    Float3 *enemyPosition;
+    AnmVm *vm;
+    f32 distSq;
 
-    locals.enemyPosition = &enemy->position;
-    locals.playerPosition =
+    enemyPosition = &enemy->position;
+    playerPos =
         &g_PhotoPlayer->playerPosition;
-    locals.distanceSquared =
-        (locals.playerPosition->y - locals.enemyPosition->y) *
-            (locals.playerPosition->y - locals.enemyPosition->y) +
-        (locals.playerPosition->x - locals.enemyPosition->x) *
-            (locals.playerPosition->x - locals.enemyPosition->x);
-    if (locals.distanceSquared < 1024.0f)
-        g_PhotoPlayer->movementScale = 0.25f;
-    else if (locals.distanceSquared < 4096.0f)
+    distSq =
+        (playerPos->y - enemyPosition->y) *
+            (playerPos->y - enemyPosition->y) +
+        (playerPos->x - enemyPosition->x) *
+            (playerPos->x - enemyPosition->x);
+    if (distSq < ECL_EXTENDED_SLOW_DISTANCE_SQUARED)
+        g_PhotoPlayer->movementScale = ECL_EXTENDED_SLOWEST_MOVEMENT;
+    else if (distSq < ECL_EXTENDED_EASE_DISTANCE_SQUARED)
         g_PhotoPlayer->movementScale =
-            (locals.distanceSquared - 1024.0f) / 3072.0f * 0.75f + 0.25f;
+            (distSq - ECL_EXTENDED_SLOW_DISTANCE_SQUARED) /
+                ECL_EXTENDED_EASE_DISTANCE_SPAN * ECL_EXTENDED_MOVEMENT_EASE_SPAN +
+            ECL_EXTENDED_SLOWEST_MOVEMENT;
 
-    locals.vm = g_AnmManager->GetVm(
+    vm = g_AnmManager->GetVm(
         enemy->anmHandles[0]);
-    if (locals.vm != NULL)
-        ::th095::PhotoToScreen(&locals.vm->positionOffset, &enemy->position);
+    if (vm != NULL)
+        ::th095::PhotoToScreen(&vm->positionOffset, &enemy->position);
 }
 
 // ECL extended callback table entry 9 @ 0x00413DA0.
@@ -119,7 +170,7 @@ void __fastcall StartScreenShakeEnvelope(
 void __fastcall PublishGameSpeed(
     PhotoEnemy *enemy, EclRawInstruction *instruction)
 {
-    g_AnmGameSpeed = enemy->activeEclContext->scriptState.floatVariables[7];
+    g_AnmGameSpeed = enemy->activeEclContext->scriptState.floatVariables[ECL_EXTENDED_FLOAT_GAME_SPEED];
 }
 
 // These are ANM requests to the spell background pair, not callback indices.
@@ -220,11 +271,11 @@ void __fastcall ResetOwnedBulletMotion(
         if (bullet->state == PHOTO_BULLET_STATE_INACTIVE)
             continue;
         if (bullet->ownerTag ==
-            enemy->activeEclContext->scriptState.extraIntVariables[2])
+            enemy->activeEclContext->scriptState.extraIntVariables[ECL_EXTENDED_INT_OWNER_TAG])
         {
             bullet->transformFlags = 0;
             bullet->activeTransformFlags = 0;
-            bullet->speed = 4.5f;
+            bullet->speed = ECL_EXTENDED_RESET_BULLET_SPEED;
             bullet->velocity.FromAngleMagnitude(bullet->angle, bullet->speed);
         }
     }
@@ -235,40 +286,37 @@ void __fastcall ResetOwnedBulletMotion(
 void __fastcall FadeOwnedCapturedBullets(
     PhotoEnemy *enemy, EclRawInstruction *instruction)
 {
-    struct FadeLocals
-    {
-        AnmVm *vm;
-        i32 interpolationMode;
-        ZunTimer *endTimer;
-        ZunTimer *currentTimer;
-        i32 i;
-        PhotoBullet *bullet;
-    } locals;
+    AnmVm *vm;
+    i32 interpolationMode;
+    ZunTimer *endTimer;
+    ZunTimer *currentTimer;
+    i32 i;
+    PhotoBullet *current;
 
-    locals.bullet = g_PhotoBulletManager->bullets;
-    for (locals.i = 0; locals.i < PHOTO_BULLET_POOL_CAPACITY; ++locals.i, ++locals.bullet)
+    current = g_PhotoBulletManager->bullets;
+    for (i = 0; i < PHOTO_BULLET_POOL_CAPACITY; ++i, ++current)
     {
-        if (locals.bullet->state == PHOTO_BULLET_STATE_INACTIVE)
+        if (current->state == PHOTO_BULLET_STATE_INACTIVE)
             continue;
-        if (locals.bullet->ownerTag ==
-            enemy->activeEclContext->scriptState.extraIntVariables[2])
+        if (current->ownerTag ==
+            enemy->activeEclContext->scriptState.extraIntVariables[ECL_EXTENDED_INT_OWNER_TAG])
         {
-            if (locals.bullet->control.captureDisabled != 0)
+            if (current->control.captureDisabled != 0)
             {
-                locals.interpolationMode = ANM_INTERP_LINEAR;
-                locals.vm = &locals.bullet->vm;
-                locals.currentTimer = &locals.vm->interpCurrentTimers[ANM_INTERP_ALPHA1];
-                locals.currentTimer->current = 0;
-                locals.currentTimer->subFrame = 0.0f;
-                locals.currentTimer->previous = -999999;
-                locals.endTimer = &locals.vm->interpEndTimers[ANM_INTERP_ALPHA1];
-                locals.endTimer->current = 30;
-                locals.endTimer->subFrame = 30.0f;
-                locals.endTimer->previous = -999999;
-                locals.vm->interpModes[ANM_INTERP_ALPHA1] =
-                    static_cast<u8>(locals.interpolationMode);
-                locals.vm->color1Initial.a = 0x40;
-                locals.vm->color1Final.a = 0xff;
+                interpolationMode = ANM_INTERP_LINEAR;
+                vm = &current->vm;
+                currentTimer = &vm->interpCurrentTimers[ANM_INTERP_ALPHA1];
+                currentTimer->current = 0;
+                currentTimer->subFrame = 0.0f;
+                currentTimer->previous = ZUN_TIMER_NO_PREVIOUS;
+                endTimer = &vm->interpEndTimers[ANM_INTERP_ALPHA1];
+                endTimer->current = ECL_EXTENDED_BULLET_FADE_IN_FRAMES;
+                endTimer->subFrame = (f32)ECL_EXTENDED_BULLET_FADE_IN_FRAMES;
+                endTimer->previous = ZUN_TIMER_NO_PREVIOUS;
+                vm->interpModes[ANM_INTERP_ALPHA1] =
+                    static_cast<u8>(interpolationMode);
+                vm->color1Initial.a = ECL_EXTENDED_BULLET_DIMMED_ALPHA;
+                vm->color1Final.a = 0xff;
             }
         }
     }
@@ -286,12 +334,12 @@ void __fastcall UpdateEnemyMarkerVms(PhotoEnemy *enemy, EclRawInstruction *instr
         enemy->anmHandles[0]);
     if (firstVm != NULL)
     {
-        position.FromAngleMagnitude(enemy->movementAngle, 24.0f);
+        position.FromAngleMagnitude(enemy->movementAngle, ECL_EXTENDED_MARKER_DISTANCE);
         firstVm->positionOffset = enemy->position + position;
         ::th095::PhotoToScreen(
             &firstVm->positionOffset, &firstVm->positionOffset);
-        firstVm->positionOffset.x -= 128.0f;
-        firstVm->positionOffset.y -= 16.0f;
+        firstVm->positionOffset.x -= (f32)PLAYFIELD_SCREEN_LEFT;
+        firstVm->positionOffset.y -= (f32)PLAYFIELD_SCREEN_TOP;
         firstVm->rotation.z = enemy->movementAngle;
         position = firstVm->positionOffset;
         firstVm = g_AnmManager->GetVm(
@@ -306,7 +354,7 @@ void __fastcall SpawnEnemyMarkerVm(
     PhotoEnemy *enemy, EclRawInstruction *instruction)
 {
     AnmVmIdStorage markerHandle = g_PhotoEnemyManager->enemyAnm->CreateVmAtWorld(
-        enemy->activeEclContext->scriptState.extraIntVariables[2],
+        enemy->activeEclContext->scriptState.extraIntVariables[ECL_EXTENDED_INT_ANM_SCRIPT],
         &enemy->worldPosition);
     AnmVm *vm = markerHandle.GetVm();
     markerHandle.SetSprite(enemy->vm.activeSpriteIndex);
@@ -324,236 +372,230 @@ static __forceinline i32 ExtendedCameraIsCharging(
 void __fastcall RunPhotoTransition(
     PhotoEnemy *enemy, EclRawInstruction *instruction)
 {
-    struct TransitionLocals
-    {
-        ZunTimer *movementTimer;
-        Float3 *worldPosition;
-        f32 deltaX;
-        f32 deltaY;
-        f32 deltaZ;
-        AnmVm *secondStartVm;
-        AnmVm *firstStartVm;
-        AnmVm *secondEndVm;
-        AnmVm *firstEndVm;
-        Float3 zeroVelocity;
-        Float3 movementDelta;
-        f32 targetX;
-        f32 targetY;
-        f32 zeroZ;
-    } locals;
+    ZunTimer *movementTimer;
+    Float3 *screenPosition;
+    f32 xOffset;
+    f32 stepY;
+    f32 zOffset;
+    AnmVm *secondIntroVm;
+    AnmVm *firstIntroVm;
+    AnmVm *secondOutroVm;
+    AnmVm *outerEndVm;
+    Float3 zeroVelocity;
+    Float3 offset;
+    f32 goalX;
+    f32 targetY;
+    f32 targetZ;
 
-    if (enemy->activeEclContext->scriptState.extraIntVariables[2] != 0)
+    if (enemy->activeEclContext->scriptState.extraIntVariables[ECL_EXTENDED_INT_TRANSITION_FRAMES] != 0)
     {
-        --enemy->activeEclContext->scriptState.extraIntVariables[2];
-        if (enemy->activeEclContext->scriptState.extraIntVariables[2] == 60)
+        --enemy->activeEclContext->scriptState.extraIntVariables[ECL_EXTENDED_INT_TRANSITION_FRAMES];
+        if (enemy->activeEclContext->scriptState.extraIntVariables[ECL_EXTENDED_INT_TRANSITION_FRAMES] ==
+            ECL_EXTENDED_TRANSITION_RESTORE_FRAMES)
         {
             g_ActivePhotoGameTask->photoTransitionActive = 0;
-            locals.firstEndVm = g_AnmManager->GetVm(
+            outerEndVm = g_AnmManager->GetVm(
                 g_Background->spellBackgroundBaseVmId);
-            locals.firstEndVm->pendingInterrupt = SPELL_BACKGROUND_ANM_INTERRUPT_RESTORE_APPEARANCE;
-            AnmManager::ExecuteScript(locals.firstEndVm);
-            locals.secondEndVm = g_AnmManager->GetVm(
+            outerEndVm->pendingInterrupt = SPELL_BACKGROUND_ANM_INTERRUPT_RESTORE_APPEARANCE;
+            AnmManager::ExecuteScript(outerEndVm);
+            secondOutroVm = g_AnmManager->GetVm(
                 g_Background->spellBackgroundOverlayVmId);
-            locals.secondEndVm->pendingInterrupt = SPELL_BACKGROUND_ANM_INTERRUPT_RESTORE_APPEARANCE;
-            AnmManager::ExecuteScript(locals.secondEndVm);
+            secondOutroVm->pendingInterrupt = SPELL_BACKGROUND_ANM_INTERRUPT_RESTORE_APPEARANCE;
+            AnmManager::ExecuteScript(secondOutroVm);
             ::th095::g_SoundPlayer.PlaySoundByIdx(SOUND_PHOTO_CAPTURE_TRANSITION, 0);
         }
     }
 
     if (!g_ActivePhotoGameTask->photoTransitionActive &&
-        enemy->activeEclContext->scriptState.extraIntVariables[2] == 0 &&
+        enemy->activeEclContext->scriptState.extraIntVariables[ECL_EXTENDED_INT_TRANSITION_FRAMES] == 0 &&
         ExtendedCameraIsCharging(
             &g_PhotoPlayer->camera) &&
         g_PhotoPlayer->camera.CountPhotoTargets(NULL, NULL) != 0)
     {
         g_ActivePhotoGameTask->photoTransitionActive = 1;
-        locals.firstStartVm = g_AnmManager->GetVm(
+        firstIntroVm = g_AnmManager->GetVm(
             g_Background->spellBackgroundBaseVmId);
-        locals.firstStartVm->pendingInterrupt = SPELL_BACKGROUND_ANM_INTERRUPT_ALTER_APPEARANCE;
-        AnmManager::ExecuteScript(locals.firstStartVm);
-        locals.secondStartVm = g_AnmManager->GetVm(
+        firstIntroVm->pendingInterrupt = SPELL_BACKGROUND_ANM_INTERRUPT_ALTER_APPEARANCE;
+        AnmManager::ExecuteScript(firstIntroVm);
+        secondIntroVm = g_AnmManager->GetVm(
             g_Background->spellBackgroundOverlayVmId);
-        locals.secondStartVm->pendingInterrupt = SPELL_BACKGROUND_ANM_INTERRUPT_ALTER_APPEARANCE;
-        AnmManager::ExecuteScript(locals.secondStartVm);
+        secondIntroVm->pendingInterrupt = SPELL_BACKGROUND_ANM_INTERRUPT_ALTER_APPEARANCE;
+        AnmManager::ExecuteScript(secondIntroVm);
         ::th095::g_SoundPlayer.PlaySoundByIdx(SOUND_PHOTO_TRANSITION_START, 0);
         g_AnmGameSpeed = 1.0f;
-        enemy->activeEclContext->scriptState.extraIntVariables[2] = 120;
+        enemy->activeEclContext->scriptState.extraIntVariables[ECL_EXTENDED_INT_TRANSITION_FRAMES] =
+            ECL_EXTENDED_TRANSITION_TOTAL_FRAMES;
 
         if (g_PhotoPlayer->camera.viewfinderPosition.x < 0.0f)
-            locals.targetX =
+            goalX =
                 g_PhotoPlayer->camera.viewfinderSize.x *
-                    0.60000002f +
+                    ECL_EXTENDED_TRANSITION_OFFSET_RATE +
                 g_PhotoPlayer->camera.viewfinderPosition.x;
         else
-            locals.targetX =
+            goalX =
                 g_PhotoPlayer->camera.viewfinderPosition.x -
                 g_PhotoPlayer->camera.viewfinderSize.x *
-                    0.60000002f;
+                    ECL_EXTENDED_TRANSITION_OFFSET_RATE;
 
         if (g_PhotoPlayer->playerPosition.y <
             enemy->position.y)
-            locals.targetY =
-                ::th095::g_Rng.GetRandomF32() * 64.0f + enemy->position.y;
+            targetY =
+                ::th095::g_Rng.GetRandomF32() * ECL_EXTENDED_TRANSITION_SCATTER_Y + enemy->position.y;
         else
-            locals.targetY =
-                enemy->position.y - ::th095::g_Rng.GetRandomF32() * 64.0f;
+            targetY =
+                enemy->position.y - ::th095::g_Rng.GetRandomF32() * ECL_EXTENDED_TRANSITION_SCATTER_Y;
 
-        locals.zeroZ = 0.0f;
-        locals.worldPosition = &enemy->worldPosition;
-        locals.deltaZ = locals.zeroZ - locals.worldPosition->z;
-        locals.deltaY = locals.targetY - locals.worldPosition->y;
-        locals.deltaX = locals.targetX - locals.worldPosition->x;
-        locals.movementDelta.x = locals.deltaX;
-        locals.movementDelta.y = locals.deltaY;
-        locals.movementDelta.z = locals.deltaZ;
-        enemy->movementInterpolationDelta = locals.movementDelta;
+        targetZ = 0.0f;
+        screenPosition = &enemy->worldPosition;
+        zOffset = targetZ - screenPosition->z;
+        stepY = targetY - screenPosition->y;
+        xOffset = goalX - screenPosition->x;
+        offset.x = xOffset;
+        offset.y = stepY;
+        offset.z = zOffset;
+        enemy->movementInterpolationDelta = offset;
         enemy->movementInterpolationOrigin = enemy->position;
 
-        enemy->movementDuration = 60;
-        locals.movementTimer = &enemy->movementTimer;
-        locals.movementTimer->current = 60;
-        locals.movementTimer->subFrame = 60.0f;
-        locals.movementTimer->previous = -999999;
+        enemy->movementDuration = ECL_EXTENDED_TRANSITION_MOVE_FRAMES;
+        movementTimer = &enemy->movementTimer;
+        movementTimer->current = ECL_EXTENDED_TRANSITION_MOVE_FRAMES;
+        movementTimer->subFrame = (f32)ECL_EXTENDED_TRANSITION_MOVE_FRAMES;
+        movementTimer->previous = ZUN_TIMER_NO_PREVIOUS;
 
         enemy->control.movementEasing =
             PHOTO_ENEMY_EASING_OUT_QUADRATIC;
         enemy->control.movementMode =
             PHOTO_ENEMY_MOVEMENT_INTERPOLATED;
 
-        locals.zeroVelocity.x = 0.0f;
-        locals.zeroVelocity.y = 0.0f;
-        locals.zeroVelocity.z = 0.0f;
-        enemy->velocity = locals.zeroVelocity;
+        zeroVelocity.x = 0.0f;
+        zeroVelocity.y = 0.0f;
+        zeroVelocity.z = 0.0f;
+        enemy->velocity = zeroVelocity;
     }
 }
 
-struct ExtendedEffectCallbackLocals
+// The callbacks search the last issued ID, not the return value. At capacity,
+// Spawn returns zero without advancing that ID.
+static __forceinline PhotoRotatingLaser *FindSpawnedLaser()
 {
-    PhotoRotatingLaserSpawnArgs args;
-    PhotoRotatingLaser *effect;
-    PhotoEffectId spawnResult;
-    __forceinline void DisableTailDraw()
-    {
-        // Entries 10/14/17 independently repeat this target tail class.
-        // VC7.1 places the callback fastcall homes after this inline phase;
-        // 0x28/0x30 controls leave them one dword shallow/deep.
-        u8 compilerStorage[0x2c];
-        this->effect->tailVm.drawEnabled = 0;
-    }
-};
-typedef char ExtendedEffectCallbackLocalsSize50[(sizeof(ExtendedEffectCallbackLocals) == 0x50) ? 1 : -1];
-
-static __forceinline void FindSpawnedExtendedEffect(ExtendedEffectCallbackLocals *locals)
-{
-    // The callbacks search the last issued ID, not the return value. At
-    // capacity, Spawn returns zero without advancing that ID.
     PhotoEffect *cursor;
     cursor = g_PhotoEffectManager->listRoot.next;
     while (cursor != NULL)
     {
         if (cursor->id == g_PhotoEffectManager->lastIssuedId)
         {
-            locals->effect = static_cast<PhotoRotatingLaser *>(cursor);
-            return;
+            return static_cast<PhotoRotatingLaser *>(cursor);
         }
         cursor = cursor->next;
     }
-    locals->effect = NULL;
+    return NULL;
+}
+
+// The inlined tail write also places the callback fastcall homes.
+static __forceinline void DisableLaserTail(PhotoRotatingLaser *laser)
+{
+    laser->tailVm.drawEnabled = 0;
 }
 
 // ECL extended callback table entry 10 @ 0x00413DF0.
 void __fastcall SpawnEnemyScriptLaserSustain40(PhotoEnemy *enemy, EclRawInstruction *instruction)
 {
-    ExtendedEffectCallbackLocals locals;
+    PhotoRotatingLaserSpawnArgs laserParams;
+    PhotoRotatingLaser *effect;
+    PhotoEffectId effectId;
 
-    memset(&locals.args, 0, sizeof(locals.args));
-    locals.args.speed = 8.0f;
-    locals.args.position = enemy->worldPosition + enemy->shootOffset;
-    locals.args.type = 0;
-    locals.args.color = 0;
-    locals.args.angle = enemy->activeEclContext->scriptState.extraFloatVariables[2];
-    locals.args.maximumLength = enemy->activeEclContext->scriptState.extraFloatVariables[3];
-    locals.args.initialLength = locals.args.maximumLength;
-    locals.args.maximumWidth = 16.0f;
-    locals.args.startupDuration = 1;
-    locals.args.growthDuration = 15;
-    locals.args.sustainDuration = 40;
-    locals.args.fadeDuration = 6;
-    locals.args.angularVelocity = 0.0f;
-    locals.args.followPhotoTarget = 0;
+    memset(&laserParams, 0, sizeof(laserParams));
+    laserParams.speed = ECL_EXTENDED_LASER_SPEED;
+    laserParams.position = enemy->worldPosition + enemy->shootOffset;
+    laserParams.type = 0;
+    laserParams.color = 0;
+    laserParams.angle = enemy->activeEclContext->scriptState.extraFloatVariables[ECL_EXTENDED_FLOAT_ANGLE];
+    laserParams.maximumLength = enemy->activeEclContext->scriptState.extraFloatVariables[ECL_EXTENDED_FLOAT_LENGTH];
+    laserParams.initialLength = laserParams.maximumLength;
+    laserParams.maximumWidth = ECL_EXTENDED_LASER_WIDTH;
+    laserParams.startupDuration = ECL_EXTENDED_LASER_STARTUP_FRAMES;
+    laserParams.growthDuration = ECL_EXTENDED_LASER_GROWTH_FRAMES;
+    laserParams.sustainDuration = 40;
+    laserParams.fadeDuration = ECL_EXTENDED_LASER_FADE_FRAMES;
+    laserParams.angularVelocity = 0.0f;
+    laserParams.followPhotoTarget = 0;
 
-    locals.spawnResult = g_PhotoEffectManager->Spawn(
-        PHOTO_EFFECT_SPAWN_ROTATING_LASER, &locals.args);
-    FindSpawnedExtendedEffect(&locals);
+    effectId = g_PhotoEffectManager->Spawn(
+        PHOTO_EFFECT_SPAWN_ROTATING_LASER, &laserParams);
+    effect = FindSpawnedLaser();
 
     g_PhotoEnemyManager->enemyAnm->InitializeVm(
-        &locals.effect->bodyVm,
-        enemy->activeEclContext->scriptState.extraIntVariables[2]);
-    locals.DisableTailDraw();
+        &effect->bodyVm,
+        enemy->activeEclContext->scriptState.extraIntVariables[ECL_EXTENDED_INT_ANM_SCRIPT]);
+    DisableLaserTail(effect);
 }
 
 
 // ECL extended callback table entry 14 @ 0x00414090.
 void __fastcall SpawnEnemyScriptLaserSustain300(PhotoEnemy *enemy, EclRawInstruction *instruction)
 {
-    ExtendedEffectCallbackLocals locals;
+    PhotoRotatingLaserSpawnArgs laserParams;
+    PhotoRotatingLaser *effect;
+    PhotoEffectId effectId;
 
-    memset(&locals.args, 0, sizeof(locals.args));
-    locals.args.speed = 8.0f;
-    locals.args.position = enemy->worldPosition + enemy->shootOffset;
-    locals.args.type = 0;
-    locals.args.color = 0;
-    locals.args.angle = enemy->activeEclContext->scriptState.extraFloatVariables[2];
-    locals.args.maximumLength = enemy->activeEclContext->scriptState.extraFloatVariables[3];
-    locals.args.initialLength = locals.args.maximumLength;
-    locals.args.maximumWidth = 16.0f;
-    locals.args.startupDuration = 1;
-    locals.args.growthDuration = 15;
-    locals.args.sustainDuration = 300;
-    locals.args.fadeDuration = 6;
-    locals.args.angularVelocity = 0.0f;
-    locals.args.followPhotoTarget = 0;
+    memset(&laserParams, 0, sizeof(laserParams));
+    laserParams.speed = ECL_EXTENDED_LASER_SPEED;
+    laserParams.position = enemy->worldPosition + enemy->shootOffset;
+    laserParams.type = 0;
+    laserParams.color = 0;
+    laserParams.angle = enemy->activeEclContext->scriptState.extraFloatVariables[ECL_EXTENDED_FLOAT_ANGLE];
+    laserParams.maximumLength = enemy->activeEclContext->scriptState.extraFloatVariables[ECL_EXTENDED_FLOAT_LENGTH];
+    laserParams.initialLength = laserParams.maximumLength;
+    laserParams.maximumWidth = ECL_EXTENDED_LASER_WIDTH;
+    laserParams.startupDuration = ECL_EXTENDED_LASER_STARTUP_FRAMES;
+    laserParams.growthDuration = ECL_EXTENDED_LASER_GROWTH_FRAMES;
+    laserParams.sustainDuration = 300;
+    laserParams.fadeDuration = ECL_EXTENDED_LASER_FADE_FRAMES;
+    laserParams.angularVelocity = 0.0f;
+    laserParams.followPhotoTarget = 0;
 
-    locals.spawnResult = g_PhotoEffectManager->Spawn(
-        PHOTO_EFFECT_SPAWN_ROTATING_LASER, &locals.args);
-    FindSpawnedExtendedEffect(&locals);
+    effectId = g_PhotoEffectManager->Spawn(
+        PHOTO_EFFECT_SPAWN_ROTATING_LASER, &laserParams);
+    effect = FindSpawnedLaser();
 
     g_PhotoEnemyManager->enemyAnm->InitializeVm(
-        &locals.effect->bodyVm,
-        enemy->activeEclContext->scriptState.extraIntVariables[2]);
-    locals.DisableTailDraw();
+        &effect->bodyVm,
+        enemy->activeEclContext->scriptState.extraIntVariables[ECL_EXTENDED_INT_ANM_SCRIPT]);
+    DisableLaserTail(effect);
 }
 
 
 // ECL extended callback table entry 17 @ 0x00414290.
 void __fastcall SpawnEnemyScriptLaserSustain120(PhotoEnemy *enemy, EclRawInstruction *instruction)
 {
-    ExtendedEffectCallbackLocals locals;
+    PhotoRotatingLaserSpawnArgs laserParams;
+    PhotoRotatingLaser *effect;
+    PhotoEffectId effectId;
 
-    memset(&locals.args, 0, sizeof(locals.args));
-    locals.args.speed = 8.0f;
-    locals.args.position = enemy->worldPosition + enemy->shootOffset;
-    locals.args.type = 0;
-    locals.args.color = 0;
-    locals.args.angle = enemy->activeEclContext->scriptState.extraFloatVariables[2];
-    locals.args.maximumLength = enemy->activeEclContext->scriptState.extraFloatVariables[3];
-    locals.args.initialLength = locals.args.maximumLength;
-    locals.args.maximumWidth = 16.0f;
-    locals.args.startupDuration = 1;
-    locals.args.growthDuration = 15;
-    locals.args.sustainDuration = 120;
-    locals.args.fadeDuration = 6;
-    locals.args.angularVelocity = 0.0f;
-    locals.args.followPhotoTarget = 0;
+    memset(&laserParams, 0, sizeof(laserParams));
+    laserParams.speed = ECL_EXTENDED_LASER_SPEED;
+    laserParams.position = enemy->worldPosition + enemy->shootOffset;
+    laserParams.type = 0;
+    laserParams.color = 0;
+    laserParams.angle = enemy->activeEclContext->scriptState.extraFloatVariables[ECL_EXTENDED_FLOAT_ANGLE];
+    laserParams.maximumLength = enemy->activeEclContext->scriptState.extraFloatVariables[ECL_EXTENDED_FLOAT_LENGTH];
+    laserParams.initialLength = laserParams.maximumLength;
+    laserParams.maximumWidth = ECL_EXTENDED_LASER_WIDTH;
+    laserParams.startupDuration = ECL_EXTENDED_LASER_STARTUP_FRAMES;
+    laserParams.growthDuration = ECL_EXTENDED_LASER_GROWTH_FRAMES;
+    laserParams.sustainDuration = 120;
+    laserParams.fadeDuration = ECL_EXTENDED_LASER_FADE_FRAMES;
+    laserParams.angularVelocity = 0.0f;
+    laserParams.followPhotoTarget = 0;
 
-    locals.spawnResult = g_PhotoEffectManager->Spawn(
-        PHOTO_EFFECT_SPAWN_ROTATING_LASER, &locals.args);
-    FindSpawnedExtendedEffect(&locals);
+    effectId = g_PhotoEffectManager->Spawn(
+        PHOTO_EFFECT_SPAWN_ROTATING_LASER, &laserParams);
+    effect = FindSpawnedLaser();
 
     g_PhotoEnemyManager->enemyAnm->InitializeVm(
-        &locals.effect->bodyVm,
-        enemy->activeEclContext->scriptState.extraIntVariables[2]);
-    locals.DisableTailDraw();
+        &effect->bodyVm,
+        enemy->activeEclContext->scriptState.extraIntVariables[ECL_EXTENDED_INT_ANM_SCRIPT]);
+    DisableLaserTail(effect);
 }
 
 
@@ -599,10 +641,11 @@ void __fastcall SpawnEnemiesAtWideBullets(PhotoEnemy *enemy, EclRawInstruction *
     for (bullet = 0; bullet < PHOTO_BULLET_POOL_CAPACITY; bullet++, index++)
     {
         if (index->state == PHOTO_BULLET_STATE_INACTIVE ||
-            index->vm.loadedSprite->widthPx < 64.0f)
+            index->vm.loadedSprite->widthPx < PHOTO_BULLET_WIDTH_LARGE)
             continue;
 
-        g_PhotoEnemyManager->Spawn(0, &index->position, 1, 0, 0, 0);
+        g_PhotoEnemyManager->Spawn(
+            ECL_EXTENDED_BULLET_ENEMY_SUBROUTINE, &index->position, 1, 0, 0, 0);
     }
 }
 
@@ -618,15 +661,16 @@ void __fastcall RedirectTaggedBullets(PhotoEnemy *enemy, EclRawInstruction *inst
     {
         if (index->state == PHOTO_BULLET_STATE_INACTIVE)
             continue;
-        if (index->ownerTag == enemy->activeEclContext->scriptState.extraIntVariables[2])
+        if (index->ownerTag == enemy->activeEclContext->scriptState.extraIntVariables[ECL_EXTENDED_INT_OWNER_TAG])
         {
             memcpy(&originalRotationBits, &index->vm.rotation.z, sizeof(originalRotationBits));
-            ReinitializeExtendedBullet(index, 0x10);
+            ReinitializeExtendedBullet(index, ECL_EXTENDED_BULLET_ALTERNATE_BANK);
             index->vm.rotateWithBulletAngle = 0;
             index->vm.pendingInterrupt = PHOTO_BULLET_ANM_INTERRUPT_ACTIVATE;
             memcpy(&index->vm.rotation.z, &originalRotationBits, sizeof(originalRotationBits));
-            index->velocity.FromAngleMagnitude(enemy->activeEclContext->scriptState.extraFloatVariables[2],
-                enemy->activeEclContext->scriptState.extraFloatVariables[3]);
+            index->velocity.FromAngleMagnitude(
+                enemy->activeEclContext->scriptState.extraFloatVariables[ECL_EXTENDED_FLOAT_ANGLE],
+                enemy->activeEclContext->scriptState.extraFloatVariables[ECL_EXTENDED_FLOAT_SPEED]);
             index->control.collidable = 0;
             index->control.captureDisabled = 1;
         }
@@ -672,17 +716,19 @@ void __fastcall TurnTaggedBullets(PhotoEnemy *enemy, EclRawInstruction *instruct
     {
         if (index->state == PHOTO_BULLET_STATE_INACTIVE)
             continue;
-        if (index->ownerTag == enemy->activeEclContext->scriptState.extraIntVariables[2])
+        if (index->ownerTag == enemy->activeEclContext->scriptState.extraIntVariables[ECL_EXTENDED_INT_OWNER_TAG])
         {
             memcpy(&originalRotationBits, &index->vm.rotation.z, sizeof(originalRotationBits));
-            ReinitializeExtendedBullet(index, 0x10);
+            ReinitializeExtendedBullet(index, ECL_EXTENDED_BULLET_ALTERNATE_BANK);
             index->vm.rotateWithBulletAngle = 0;
             index->vm.pendingInterrupt = PHOTO_BULLET_ANM_INTERRUPT_ACTIVATE;
             memcpy(&index->vm.rotation.z, &originalRotationBits, sizeof(originalRotationBits));
-            index->velocity.FromAngleMagnitude(enemy->activeEclContext->scriptState.extraFloatVariables[2] +
+            index->velocity.FromAngleMagnitude(
+                enemy->activeEclContext->scriptState.extraFloatVariables[ECL_EXTENDED_FLOAT_ANGLE] +
                     index->angle,
-                enemy->activeEclContext->scriptState.extraFloatVariables[3] > -999.0f
-                    ? enemy->activeEclContext->scriptState.extraFloatVariables[3]
+                enemy->activeEclContext->scriptState.extraFloatVariables[ECL_EXTENDED_FLOAT_SPEED] >
+                    PHOTO_BULLET_KEEP_SPEED
+                    ? enemy->activeEclContext->scriptState.extraFloatVariables[ECL_EXTENDED_FLOAT_SPEED]
                     : index->speed);
             index->control.collidable = 0;
             index->control.captureDisabled = 1;
@@ -700,7 +746,7 @@ void __fastcall TurnTaggedBullets(PhotoEnemy *enemy, EclRawInstruction *instruct
 
 // Target 0x004A4270: opcode-118 extension entries 0..21.  Every pointer names
 // its reconstructed exact callback; no preferred-base address is embedded.
-EclExtendedCallback g_EclExtendedCallbacks[22] = {
+EclExtendedCallback g_EclExtendedCallbacks[ECL_EXTENDED_CALLBACK_COUNT] = {
     EclExtended::SpawnDeathPhotoVms,
     EclExtended::SpawnEnemiesAtWideBullets,
     EclExtended::RedirectTaggedBullets,

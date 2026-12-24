@@ -17,11 +17,8 @@ void Supervisor::ReleaseGameManagers()
 // FUNCTION: TH095 0x00425EF0.
 ChainCallbackResult Supervisor::UpdateSceneState()
 {
-    struct
-    {
-        ReplayManagerMode resultMode;
-        ReplayManagerMode replayMode;
-    } locals;
+    ReplayManagerMode recordMode;
+    ReplayManagerMode replayMode;
 
     if (this->activeSceneState != this->requestedSceneState)
     {
@@ -30,7 +27,7 @@ ChainCallbackResult Supervisor::UpdateSceneState()
         this->previousActiveSceneState = this->activeSceneState;
         utils::DebugPrint(
             "scene %d -> %d\r\n", this->activeSceneState, this->requestedSceneState);
-        this->backbufferClearColor = 0xff000000;
+        this->backbufferClearColor = COLOR_BLACK;
 
         switch (this->activeSceneState)
         {
@@ -79,12 +76,12 @@ ChainCallbackResult Supervisor::UpdateSceneState()
                 return CHAIN_CALLBACK_RESULT_EXIT_GAME_SUCCESS;
 
             case SUPERVISOR_STATE_FRONT_END:
-                locals.replayMode = this->photoGameTask->replayMode;
+                replayMode = this->photoGameTask->replayMode;
                 this->photoGameTask->Destroy();
                 this->photoGameTask = NULL;
                 this->frontEndController =
                     FrontEndController::Create(
-                        locals.replayMode != REPLAY_MANAGER_RECORD
+                        replayMode != REPLAY_MANAGER_RECORD
                             ? FRONT_END_ENTRY_REPLAY_BROWSER : FRONT_END_ENTRY_SCENE_SELECT);
                 if (this->frontEndController == NULL)
                 {
@@ -108,12 +105,12 @@ ChainCallbackResult Supervisor::UpdateSceneState()
                 break;
 
             case SUPERVISOR_STATE_RESTART_PHOTO_GAME:
-                locals.resultMode = g_ActivePhotoGameTask->replayMode;
+                recordMode = g_ActivePhotoGameTask->replayMode;
                 g_Supervisor.flags.resultRestartActive = 1;
                 this->photoGameTask->Destroy();
                 this->photoGameTask = NULL;
                 this->photoGameTask =
-                    PhotoGameTask::Create(locals.resultMode);
+                    PhotoGameTask::Create(recordMode);
                 if (this->photoGameTask == NULL)
                 {
                     goto failure;

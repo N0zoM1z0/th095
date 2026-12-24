@@ -18,6 +18,7 @@
 #include "GameConfiguration.hpp"
 #include "SupervisorMemberConstruction.hpp"
 #include "ReplayScanWorker.hpp"
+#include "SupervisorLockSlot.hpp"
 #include "ScreenshotBitmapFileHeader.hpp"
 #include "SupervisorFlags.hpp"
 #include "SupervisorState.hpp"
@@ -41,6 +42,13 @@ struct PhotoGameTask;
 // construction policy preserves its target member phase without a second
 // Supervisor layout. Fixed target assertions do not claim a native 64-bit ABI.
 #pragma pack(push, 4)
+// Values stored in screenTransitionCountdown; no reader is known.
+enum
+{
+    SUPERVISOR_COUNTDOWN_AFTER_PRESENT_FAILURE = 2,
+    SUPERVISOR_COUNTDOWN_AFTER_DEVICE_RESET = 3,
+};
+
 struct Supervisor
 {
     HINSTANCE instance;                              // +0x000
@@ -92,8 +100,8 @@ struct Supervisor
     char screenshotPath[MAX_PATH];                   // +0x544
     ReplayScanWorker replayScanWorker;               // +0x648
     SupervisorStartupPhase startupThreadState;      // +0x660
-    CRITICAL_SECTION criticalSections[7];            // +0x664
-    u8 criticalSectionLockCounts[7];                 // +0x70c
+    CRITICAL_SECTION criticalSections[SUPERVISOR_LOCK_COUNT];            // +0x664
+    u8 criticalSectionLockCounts[SUPERVISOR_LOCK_COUNT];                 // +0x70c
     u8 unknown713;
     // 0: inactive, 1: loading VMs active, >=2: completion/prompt frame counter.
     i32 loadingScreenState;                          // +0x714
@@ -145,7 +153,6 @@ struct Supervisor
     i32 EnableFog();
     i32 DisableFog();
     void SetRenderState(D3DRENDERSTATETYPE state, i32 value);
-    void ThreadClose();
     i32 TakeScreenshot(char *path);
     static void __fastcall ScreenshotThread(void *unused);
 
@@ -168,6 +175,24 @@ struct Supervisor
     void LeaveCriticalSectionWrapper(i32 id)
     {
         LeaveCriticalSection(&this->criticalSections[id]);
+    }
+
+    // Close the replay-scan thread handle and mark the worker idle.
+    void ThreadClose()
+    {
+        ReplayScanWorker *worker;
+
+        this->EnterCriticalSectionWrapper(SUPERVISOR_LOCK_RESOURCE_WORKER);
+        this->criticalSectionLockCounts[SUPERVISOR_LOCK_RESOURCE_WORKER]++;
+        worker = &this->replayScanWorker;
+        if (worker->threadHandle != NULL)
+        {
+            CloseHandle((HANDLE)worker->threadHandle);
+            worker->threadHandle = 0;
+            WriteWorkerSignal(worker->active, 0);
+        }
+        this->LeaveCriticalSectionWrapper(SUPERVISOR_LOCK_RESOURCE_WORKER);
+        this->criticalSectionLockCounts[SUPERVISOR_LOCK_RESOURCE_WORKER]--;
     }
 
     __forceinline bool IsWindowed() const

@@ -31,6 +31,9 @@
 namespace th095
 {
 
+// Child contexts are numbered from zero.
+enum { ECL_MAIN_CONTEXT = -1 };
+
 // The low/high opcode bodies are included lexically below so VC7 can reproduce
 // RunEcl's target handler order, shared labels, locals, and stack frame.
 
@@ -44,7 +47,7 @@ static __forceinline void InitializeEclTargetTimer(ZunTimer *timer)
 {
     timer->current = 0;
     timer->subFrame = 0.0f;
-    timer->previous = -999999;
+    timer->previous = ZUN_TIMER_NO_PREVIOUS;
 }
 
 // FUNCTION: TH095 0x00408E70; TH08 0x004184B0 is the adjacent source oracle.
@@ -54,7 +57,7 @@ ZunResult PhotoEclManager::RunEcl(PhotoEnemy *enemy)
     using namespace EclRunHigh;
 
     EclRawInstruction *instruction;
-    i32 activeChildContext = -1;
+    i32 activeChildContext = ECL_MAIN_CONTEXT;
     i32 lhsInt;
 
     enemy->activeEclCallStack = enemy->eclCallStack;
@@ -82,7 +85,7 @@ low_redispatch_instruction:
         if (enemy->activeEclContext->time == instruction->time)
         {
             {
-#define context (enemy->activeEclContext)
+#define ECL_CONTEXT (enemy->activeEclContext)
 #define TH095_ECL_RUN_LOW_BODY
 #define TH095_ECL_RUN_SHARED_SWITCH
             switch (instruction->opcode)
@@ -98,7 +101,7 @@ low_redispatch_instruction:
             }
 #undef TH095_ECL_RUN_SHARED_SWITCH
 #undef TH095_ECL_RUN_LOW_BODY
-#undef context
+#undef ECL_CONTEXT
             }
 
 low_advance_instruction:
@@ -129,7 +132,7 @@ low_advance_instruction:
             enemy->activeEclContext->perFrameCallback(
                 enemy, enemy->activeEclContext->perFrameInstruction);
 
-        for (i = 0; i < 8; ++i, ++entry)
+        for (i = 0; i < ENEMY_ECL_INTERPOLATION_SLOT_COUNT; ++i, ++entry)
         {
             if (entry->callback)
             {
@@ -188,7 +191,7 @@ low_advance_instruction:
         }
     }
 
-    if (activeChildContext == -1)
+    if (activeChildContext == ECL_MAIN_CONTEXT)
         enemy->mainEclCallStackDepth = enemy->activeEclCallStackDepth;
     else
         enemy->childEclBlocks[activeChildContext]->callStackDepth =
@@ -198,7 +201,7 @@ low_advance_instruction:
     enemy->activeEclContext->time.operator++(0);
 
 low_select_next_context:
-    for (i32 next = activeChildContext + 1; next < 16; ++next)
+    for (i32 next = activeChildContext + 1; next < ENEMY_ECL_CHILD_SLOT_COUNT; ++next)
     {
         if (enemy->childEclBlocks[next])
         {

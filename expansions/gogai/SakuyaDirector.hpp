@@ -3,11 +3,11 @@
 
 namespace th095
 {
-struct Enemy;
+ struct PhotoEnemy;
 struct EclRawInstruction;
 
-void __fastcall GogaiSakuyaTick(Enemy *enemy, EclRawInstruction *instruction);
-void __fastcall GogaiSakuyaReset(Enemy *enemy, EclRawInstruction *instruction);
+void __fastcall GogaiSakuyaTick(PhotoEnemy *enemy, EclRawInstruction *instruction);
+void __fastcall GogaiSakuyaReset(PhotoEnemy *enemy, EclRawInstruction *instruction);
 
 // Observation-only state for development probes; never a gameplay input.
 struct GogaiSakuyaTelemetry

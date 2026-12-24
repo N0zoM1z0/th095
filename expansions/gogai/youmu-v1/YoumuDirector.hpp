@@ -1,9 +1,9 @@
 #ifndef GOGAI_YOUMU_DIRECTOR_HPP
 #define GOGAI_YOUMU_DIRECTOR_HPP
 namespace th095 {
-struct Enemy;struct EclRawInstruction;
-void __fastcall GogaiYoumuTick(Enemy *,EclRawInstruction *);
-void __fastcall GogaiYoumuReset(Enemy *,EclRawInstruction *);
+ struct PhotoEnemy;struct EclRawInstruction;
+void __fastcall GogaiYoumuTick(PhotoEnemy *,EclRawInstruction *);
+void __fastcall GogaiYoumuReset(PhotoEnemy *,EclRawInstruction *);
 // Read-only development observations; never choreography inputs.
 struct GogaiYoumuTelemetry
 {

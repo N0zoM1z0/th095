@@ -19,6 +19,8 @@ namespace th095
 {
 
 // Replay Browser scripts in title.anm. Each handle is stored by script index.
+enum { REPLAY_BROWSER_OPEN_FRAMES = 30 };
+
 enum ReplayBrowserAnmScript
 {
     REPLAY_BROWSER_ANM_SCRIPT_HEADING = 0x1f,
@@ -38,23 +40,8 @@ static __forceinline void ReplayBrowserCreateVmAt(FrontEndController *view, i32 
     view->vmIds[index] = view->sceneAnm->CreateVm(index, ANM_DRAW_LAYER_FIRST_FULL_WINDOW);
 }
 
-struct ReplayBrowserLoadLocals
-{
-    i32 scanFinished1;
-    i32 i;
-    char path[MAX_PATH];
-    FrontEndController *browser;
-    WIN32_FIND_DATAA findData;
-    i32 slot;
-    HANDLE findHandle;
-};
 
-typedef char ReplayBrowserLoadLocalsSizeIs258[
-    (sizeof(ReplayBrowserLoadLocals) == 0x258) ? 1 : -1];
-typedef char ReplayBrowserLoadPathAt08[
-    (offsetof(ReplayBrowserLoadLocals, path) == 0x08) ? 1 : -1];
-typedef char ReplayBrowserLoadFindDataAt110[
-    (offsetof(ReplayBrowserLoadLocals, findData) == 0x110) ? 1 : -1];
+
 
 inline u16 GetReplayBrowserPressedButtons(u16 buttons)
 {
@@ -117,7 +104,7 @@ ChainCallbackResult FrontEndController::UpdateReplayBrowser()
         g_ReplayBrowserSelection = 0;
 
     case REPLAY_BROWSER_STATE_BROWSE:
-        if (this->stateTimer < 30)
+        if (this->stateTimer < REPLAY_BROWSER_OPEN_FRAMES)
         {
             return CHAIN_CALLBACK_RESULT_CONTINUE;
         }
@@ -224,56 +211,62 @@ ZunResult FrontEndController::LoadReplaySlot(i32 slot, char *path)
 
 void __fastcall LoadReplayBrowserEntries(void *)
 {
-    i32 scanFinished2;
-    ReplayBrowserLoadLocals locals;
+    i32 interrupted;
+    i32 ended;
+    i32 entry;
+    char replayPath[0x100];
+    FrontEndController *browser;
+    WIN32_FIND_DATAA data;
+    i32 slot;
+    HANDLE findHandle;
 
-    locals.browser = g_ActiveMenuController;
-    for (locals.i = 0; locals.i < REPLAY_NUMBERED_SLOT_COUNT; locals.i++)
+    browser = g_ActiveMenuController;
+    for (entry = 0; entry < REPLAY_NUMBERED_SLOT_COUNT; entry++)
     {
-        if (locals.browser->requestedState != FRONT_END_REQUESTED_STATE_REPLAY_BROWSER)
+        if (browser->requestedState != FRONT_END_REQUESTED_STATE_REPLAY_BROWSER)
         {
             goto finish;
         }
-        ReadWorkerSignal(locals.scanFinished1, g_Supervisor.replayScanWorker.exitSignal);
-        if (locals.scanFinished1 != 0)
+        ReadWorkerSignal(ended, g_Supervisor.replayScanWorker.exitSignal);
+        if (ended != 0)
         {
             goto finish;
         }
-        sprintf(locals.path, "th95_%.2d.rpy", locals.i + 1);
-        locals.browser->LoadReplaySlot(locals.i, locals.path);
+        sprintf(replayPath, "th95_%.2d.rpy", entry + 1);
+        browser->LoadReplaySlot(entry, replayPath);
     }
 
-    locals.slot = REPLAY_BROWSER_FIRST_USER_SLOT;
+    slot = REPLAY_BROWSER_FIRST_USER_SLOT;
     _mkdir("replay");
     _chdir("replay");
-    locals.findHandle = FindFirstFileA(
-        "th95_ud????.rpy", &locals.findData);
-    if (locals.findHandle != INVALID_HANDLE_VALUE)
+    findHandle = FindFirstFileA(
+        "th95_ud????.rpy", &data);
+    if (findHandle != INVALID_HANDLE_VALUE)
     {
-        while (locals.slot < REPLAY_BROWSER_SLOT_COUNT)
+        while (slot < REPLAY_BROWSER_SLOT_COUNT)
         {
-            if (locals.browser->requestedState != FRONT_END_REQUESTED_STATE_REPLAY_BROWSER)
+            if (browser->requestedState != FRONT_END_REQUESTED_STATE_REPLAY_BROWSER)
             {
                 break;
             }
-            ReadWorkerSignal(scanFinished2, g_Supervisor.replayScanWorker.exitSignal);
-            if (scanFinished2 != 0)
+            ReadWorkerSignal(interrupted, g_Supervisor.replayScanWorker.exitSignal);
+            if (interrupted != 0)
             {
                 break;
             }
             _chdir("../");
-            locals.browser->LoadReplaySlot(
-                locals.slot, locals.findData.cFileName);
-            locals.slot++;
+            browser->LoadReplaySlot(
+                slot, data.cFileName);
+            slot++;
             _chdir("replay");
             if (FindNextFileA(
-                    locals.findHandle, &locals.findData) == 0)
+                    findHandle, &data) == 0)
             {
                 break;
             }
         }
     }
-    FindClose(locals.findHandle);
+    FindClose(findHandle);
     _chdir("../");
 
 finish:

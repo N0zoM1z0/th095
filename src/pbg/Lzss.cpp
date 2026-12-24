@@ -33,57 +33,54 @@ void Lzss::InitEncoderState()
 // FUNCTION: TH095 0x00456650; TH08 0x00474520 is the source-shape oracle.
 i32 Lzss::AddString(i32 newNode, i32 *matchPosition)
 {
-    struct AddStringLocals
-    {
-        i32 delta;
-        i32 matchLength;
-        i32 testNode;
-        i32 *child;
-        i32 i;
-    } locals;
+    i32 delta;
+    i32 bytes;
+    i32 test;
+    i32 *child;
+    i32 i;
 
     if (newNode == 0)
         return 0;
 
-    locals.testNode = m_Tree[LZSS_DICTSIZE].right;
-    locals.matchLength = 0;
+    test = m_Tree[LZSS_DICTSIZE].right;
+    bytes = 0;
     for (;;)
     {
-        for (locals.i = 0; locals.i < LZSS_LOOKAHEAD_MAX; locals.i++)
+        for (i = 0; i < LZSS_LOOKAHEAD_MAX; i++)
         {
-            locals.delta =
-                g_LzssDictionary[LZSS_DICTPOS_MOD(newNode, locals.i)] -
-                g_LzssDictionary[LZSS_DICTPOS_MOD(locals.testNode, locals.i)];
-            if (locals.delta != 0)
+            delta =
+                g_LzssDictionary[LZSS_DICTPOS_MOD(newNode, i)] -
+                g_LzssDictionary[LZSS_DICTPOS_MOD(test, i)];
+            if (delta != 0)
                 break;
         }
 
-        if (locals.i >= locals.matchLength)
+        if (i >= bytes)
         {
-            locals.matchLength = locals.i;
-            *matchPosition = locals.testNode;
-            if (locals.matchLength >= LZSS_LOOKAHEAD_MAX)
+            bytes = i;
+            *matchPosition = test;
+            if (bytes >= LZSS_LOOKAHEAD_MAX)
             {
-                ReplaceNode(locals.testNode, newNode);
-                return locals.matchLength;
+                ReplaceNode(test, newNode);
+                return bytes;
             }
         }
 
-        if (locals.delta >= 0)
-            locals.child = &m_Tree[locals.testNode].right;
+        if (delta >= 0)
+            child = &m_Tree[test].right;
         else
-            locals.child = &m_Tree[locals.testNode].left;
+            child = &m_Tree[test].left;
 
-        if (*locals.child == 0)
+        if (*child == 0)
         {
-            *locals.child = newNode;
-            m_Tree[newNode].parent = locals.testNode;
+            *child = newNode;
+            m_Tree[newNode].parent = test;
             m_Tree[newNode].right = 0;
             m_Tree[newNode].left = 0;
-            return locals.matchLength;
+            return bytes;
         }
 
-        locals.testNode = *locals.child;
+        test = *child;
     }
 }
 

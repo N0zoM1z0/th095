@@ -5,7 +5,7 @@ if (SceneSelectionAssetsSupervisorStopRequested() != 0)
 {
     break;
 }
-if (locals.view->flagBits.assetLoadStopRequested != 0)
+if (view->flagBits.assetLoadStopRequested != 0)
 {
     break;
 }

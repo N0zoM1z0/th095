@@ -5,6 +5,8 @@
 namespace th095
 {
 
+enum { CONTROLLER_BUTTON_UNASSIGNED = -1 };
+
 // A nine-button mapping stored in input slots and the packed configuration.
 struct ControllerButtonMapping
 {

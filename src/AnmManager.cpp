@@ -15,7 +15,8 @@ DIFFABLE_STATIC_ARRAY(VertexTex1Xyzrhw, 4, g_AnmTexturedVerticesNoDiffuse);
 // The target's single animation/game-time scale lives at 0x004BDED8 and is
 // shared by animation, gameplay, replay, and photo-effect code.  It is real
 // initialized storage, not one proxy per consumer translation unit.
-DIFFABLE_STATIC_ASSIGN(f32, g_AnmGameSpeed) = 1.0f;
+// Zero until Supervisor startup selects normal speed.
+DIFFABLE_STATIC(f32, g_AnmGameSpeed);
 
 f32 AnmVm::GetFloatVar(f32 varId)
 {
@@ -46,8 +47,8 @@ f32 AnmVm::GetFloatVar(f32 varId)
     case ANM_VAR_RANDOM_SIGNED:
         return this->useAlternateRng ? g_AnmAlternateRng.GetRandomF32Signed() : g_Rng.GetRandomF32Signed();
     case ANM_VAR_RANDOM_ANGLE:
-        return this->useAlternateRng ? g_AnmAlternateRng.GetRandomF32Signed() * 3.1415927f
-                                     : g_Rng.GetRandomF32Signed() * 3.1415927f;
+        return this->useAlternateRng ? g_AnmAlternateRng.GetRandomF32Signed() * ZUN_PI
+                                     : g_Rng.GetRandomF32Signed() * ZUN_PI;
     case ANM_VAR_POSITION_X:
         return this->position.x;
     case ANM_VAR_POSITION_Y:
@@ -138,17 +139,6 @@ i32 *AnmVm::GetIntVarPtr(i32 *varPtr, u16 varMask, u32 variableNumber)
     }
 }
 
-void AnmVm::Initialize()
-{
-    memset(this, 0, sizeof(AnmVm));
-    this->scale.x = 1.0f;
-    this->scale.y = 1.0f;
-    this->color1.color = 0xffffffff;
-    D3DXMatrixIdentity(&this->matrix1);
-    this->initialFlags = 7; // visible, drawEnabled, updateRotation
-    this->currentTimeInScript.Initialize();
-}
-
 ZunResult AnmLoaded::SetSprite(AnmVm *vm, i32 spriteIdx)
 {
     if (this->rawData == NULL || this->postloadEntryNumber != 0)
@@ -170,8 +160,8 @@ ZunResult AnmLoaded::SetSprite(AnmVm *vm, i32 spriteIdx)
         spriteIdx = 0;
     }
 
-    vm->matrix1.m[0][0] = vm->spriteSize.x / 256.0f;
-    vm->matrix1.m[1][1] = vm->spriteSize.y / 256.0f;
+    vm->matrix1.m[0][0] = vm->spriteSize.x / ANM_UNIT_QUAD_SIZE;
+    vm->matrix1.m[1][1] = vm->spriteSize.y / ANM_UNIT_QUAD_SIZE;
 
     vm->matrix3.m[0][0] = (vm->spriteSize.x / vm->loadedSprite->width) * vm->loadedSprite->scaleFactor.x;
     vm->matrix3.m[1][1] = (vm->spriteSize.y / vm->loadedSprite->height) * vm->loadedSprite->scaleFactor.y;
@@ -181,19 +171,8 @@ ZunResult AnmLoaded::SetSprite(AnmVm *vm, i32 spriteIdx)
     return ZUN_SUCCESS;
 }
 
-// These scoped backing identifiers preserve the target's VC7.1 local hash
-// order while keeping the recovered source-level roles explicit.
-#define managerScratch1 restartCommandProcessingLocal05
-#define managerScratch2 averagedPanLocal12
-#define timerScratch iLocal11
-#define anmManager commandCursorLocal02
 void AnmLoaded::SetAndExecuteScript(AnmVm *vm, AnmRawInstr *beginningOfScript)
 {
-    AnmManager *managerScratch1;
-    AnmManager *managerScratch2;
-    ZunTimer *timerScratch;
-    AnmManager *anmManager;
-
     if (beginningOfScript == NULL || this->postloadEntryNumber != 0)
     {
         memset(vm, 0, sizeof(AnmVm));
@@ -206,19 +185,12 @@ void AnmLoaded::SetAndExecuteScript(AnmVm *vm, AnmRawInstr *beginningOfScript)
         vm->flip = 0;
         vm->beginningOfScript = beginningOfScript;
         vm->currentInstruction = vm->beginningOfScript;
-        timerScratch = &vm->currentTimeInScript;
-        timerScratch->SetCurrent(0);
+        vm->currentTimeInScript = 0;
         vm->visible = false;
-        anmManager = g_AnmManager;
-        anmManager->ExecuteScript(vm);
+        g_AnmManager->RunScript(vm);
         g_AnmManager->scriptsStartedThisFrame++;
     }
 }
-#undef managerScratch1
-#undef managerScratch2
-#undef timerScratch
-#undef anmManager
-
 AnmScriptResult __fastcall AnmManager::ExecuteScript(AnmVm *vm)
 {
     f32 interp;
@@ -315,12 +287,12 @@ AnmScriptResult __fastcall AnmManager::ExecuteScript(AnmVm *vm)
             }
             break;
         case ANM_OP_FLIP_X:
-            vm->flip ^= 1;
+            vm->flip ^= ANM_FLIP_X;
             vm->scale.x *= -1.0f;
             vm->updateScale = true;
             break;
         case ANM_OP_FLIP_Y:
-            vm->flip ^= 2;
+            vm->flip ^= ANM_FLIP_Y;
             vm->scale.y *= -1.0f;
             vm->updateScale = true;
             break;
@@ -392,7 +364,8 @@ AnmScriptResult __fastcall AnmManager::ExecuteScript(AnmVm *vm)
                      (vm->pendingInterrupt == currentInstr->intArgs[0])) &&
                    currentInstr->opcode != ANM_OP_END)
             {
-                if (currentInstr->opcode == ANM_OP_INTERRUPT_LABEL && currentInstr->intArgs[0] == -1)
+                if (currentInstr->opcode == ANM_OP_INTERRUPT_LABEL &&
+                    currentInstr->intArgs[0] == ANM_INTERRUPT_LABEL_FALLBACK)
                 {
                     fallbackInterrupt = currentInstr;
                 }
@@ -844,7 +817,7 @@ stop:
 
         meshVertexCount = vm->intVar0;
         angleValue = vm->rotation.z;
-        angle = 6.2831855f / (meshVertexCount - 1);
+        angle = ZUN_2PI / (meshVertexCount - 1);
         vertexPtr = (AnmVertex *)vm->ownedRenderData;
         texV = 0.0f;
         texStep = (f32)vm->intVar1 / (f32)(meshVertexCount - 1);
@@ -946,10 +919,10 @@ AnmManager::AnmManager()
     this->currentColorOp = 0;
     this->currentTextureFactor = 1;
     this->cachedDrawPath = ANM_DRAW_PATH_INITIAL;
-    this->cameraMode = 0xff;
+    this->cameraMode = ANM_CAMERA_MODE_NONE;
     this->disableZWrite = 0;
-    this->captureAnmIdx = -1;
-    this->captureSurfaceIdx = -1;
+    this->captureAnmIdx = ANM_NO_CAPTURE;
+    this->captureSurfaceIdx = ANM_NO_CAPTURE;
 
     elem = g_Chain.CreateElem(AnmManager::OnUpdate);
     elem->arg = this;

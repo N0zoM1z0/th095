@@ -8,16 +8,8 @@
 namespace th095
 {
 
-struct SceneTextureLoadLocals
-{
-    AnmFileEntryV4 *rawEntry;
-    AnmTextureHeader *header;
-    RECT sourceRect;
-    IDirect3DSurface8 *surface;
-};
 
-typedef char SceneTextureLoadLocalsSizeIs1C[
-    (sizeof(SceneTextureLoadLocals) == 0x1c) ? 1 : -1];
+
 
 void __fastcall AccumulateArgb8888Neighbor(u32 *sums, u8 *pixel,
                                            u32 *count)
@@ -72,314 +64,287 @@ i32 __fastcall GetAnmFormat(i32 format)
     return format;
 }
 
-struct SceneAlphaArgb8888Locals
-{
-    u32 sums[3];
-    u32 *pixel;
-    u32 neighborCount;
-    u32 x;
-    u32 y;
-};
-
-struct SceneAlphaArgb1555Locals
-{
-    u32 sums[3];
-    PixelArgb1555 *pixel;
-    u32 neighborCount;
-    u32 x;
-    u32 y;
-};
-
-struct SceneAlphaArgb4444Locals
-{
-    u32 sums[3];
-    PixelArgb4444 *pixel;
-    u32 neighborCount;
-    u32 x;
-    u32 y;
-};
-
-struct SceneTextureAlphaBleedLocals
-{
-    SceneAlphaArgb4444Locals argb4444;
-    SceneAlphaArgb1555Locals argb1555;
-    SceneAlphaArgb8888Locals argb8888;
-    D3DSURFACE_DESC description;
-    D3DLOCKED_RECT lockedRect;
-    IDirect3DSurface8 *surface;
-};
-
-typedef char SceneAlphaCaseSizeIs1C[
-    (sizeof(SceneAlphaArgb8888Locals) == 0x1c &&
-     sizeof(SceneAlphaArgb1555Locals) == 0x1c &&
-     sizeof(SceneAlphaArgb4444Locals) == 0x1c) ? 1 : -1];
-typedef char SceneTextureAlphaBleedLocalsSizeIs80[
-    (sizeof(SceneTextureAlphaBleedLocals) == 0x80) ? 1 : -1];
-typedef char SceneTextureAlphaBleedDescriptionAt54[
-    (offsetof(SceneTextureAlphaBleedLocals, description) == 0x54) ? 1 : -1];
-typedef char SceneTextureAlphaBleedLockedAt74[
-    (offsetof(SceneTextureAlphaBleedLocals, lockedRect) == 0x74) ? 1 : -1];
-typedef char SceneTextureAlphaBleedSurfaceAt7C[
-    (offsetof(SceneTextureAlphaBleedLocals, surface) == 0x7c) ? 1 : -1];
 
 void AnmManager::ApplyTextureAlphaBleed(
     AnmTextureEntry *entry)
 {
-    SceneTextureAlphaBleedLocals locals;
+    D3DSURFACE_DESC description;
+    D3DLOCKED_RECT locked;
+    IDirect3DSurface8 *surface;
 
-    locals.surface = NULL;
-    entry->texture->GetSurfaceLevel(0, &locals.surface);
-    locals.surface->GetDesc(&locals.description);
-    locals.surface->LockRect(&locals.lockedRect, NULL, 0);
+    surface = NULL;
+    entry->texture->GetSurfaceLevel(0, &surface);
+    surface->GetDesc(&description);
+    surface->LockRect(&locked, NULL, 0);
 
-    switch (locals.description.Format)
+    switch (description.Format)
     {
     case D3DFMT_UNKNOWN:
     case D3DFMT_A8R8G8B8:
-        for (locals.argb8888.y = 0;
-             locals.argb8888.y < locals.description.Height;
-             locals.argb8888.y++)
-        {
-            locals.argb8888.pixel = reinterpret_cast<u32 *>(
-                reinterpret_cast<u8 *>(locals.lockedRect.pBits) +
-                locals.lockedRect.Pitch * locals.argb8888.y);
-            for (locals.argb8888.x = 0;
-                 locals.argb8888.x < locals.description.Width;
-                 locals.argb8888.x++)
-            {
-                if (reinterpret_cast<u8 *>(locals.argb8888.pixel)[3] == 0)
-                {
-                    locals.argb8888.sums[2] = 0;
-                    locals.argb8888.sums[1] = locals.argb8888.sums[2];
-                    locals.argb8888.sums[0] = locals.argb8888.sums[1];
-                    locals.argb8888.neighborCount = 0;
-                    if (locals.argb8888.x > 0)
-                        AccumulateArgb8888Neighbor(
-                            locals.argb8888.sums,
-                            reinterpret_cast<u8 *>(locals.argb8888.pixel - 1),
-                            &locals.argb8888.neighborCount);
-                    if (locals.argb8888.x < locals.description.Width - 1)
-                        AccumulateArgb8888Neighbor(
-                            locals.argb8888.sums,
-                            reinterpret_cast<u8 *>(locals.argb8888.pixel + 1),
-                            &locals.argb8888.neighborCount);
-                    if (locals.argb8888.y > 0)
-                        AccumulateArgb8888Neighbor(
-                            locals.argb8888.sums,
-                            reinterpret_cast<u8 *>(
-                                locals.argb8888.pixel +
-                                (-locals.lockedRect.Pitch / 4)),
-                            &locals.argb8888.neighborCount);
-                    if (locals.argb8888.y < locals.description.Height - 1)
-                        AccumulateArgb8888Neighbor(
-                            locals.argb8888.sums,
-                            reinterpret_cast<u8 *>(
-                                locals.argb8888.pixel +
-                                locals.lockedRect.Pitch / 4),
-                            &locals.argb8888.neighborCount);
-                    if (locals.argb8888.neighborCount > 1)
-                    {
-                        locals.argb8888.sums[0] /= locals.argb8888.neighborCount;
-                        locals.argb8888.sums[1] /= locals.argb8888.neighborCount;
-                        locals.argb8888.sums[2] /= locals.argb8888.neighborCount;
-                    }
-                    reinterpret_cast<u8 *>(locals.argb8888.pixel)[2] =
-                        (u8)locals.argb8888.sums[0];
-                    reinterpret_cast<u8 *>(locals.argb8888.pixel)[1] =
-                        (u8)locals.argb8888.sums[1];
-                    reinterpret_cast<u8 *>(locals.argb8888.pixel)[0] =
-                        (u8)locals.argb8888.sums[2];
-                }
-                locals.argb8888.pixel++;
-            }
-        }
-        break;
+    {
+        u32 sums[3];
+        u32 *pixelCursor;
+        u32 neighbors;
+        u32 x;
+        u32 y;
 
-    case D3DFMT_A1R5G5B5:
-        for (locals.argb1555.y = 0;
-             locals.argb1555.y < locals.description.Height;
-             locals.argb1555.y++)
+        for (y = 0;
+             y < description.Height;
+             y++)
         {
-            locals.argb1555.pixel = reinterpret_cast<PixelArgb1555 *>(
-                reinterpret_cast<u8 *>(locals.lockedRect.pBits) +
-                locals.lockedRect.Pitch * locals.argb1555.y);
-            for (locals.argb1555.x = 0;
-                 locals.argb1555.x < locals.description.Width;
-                 locals.argb1555.x++)
+            pixelCursor = reinterpret_cast<u32 *>(
+                reinterpret_cast<u8 *>(locked.pBits) +
+                locked.Pitch * y);
+            for (x = 0;
+                 x < description.Width;
+                 x++)
             {
-                if (locals.argb1555.pixel->alpha == 0)
+                if (reinterpret_cast<u8 *>(pixelCursor)[3] == 0)
                 {
-                    locals.argb1555.sums[2] = 0;
-                    locals.argb1555.sums[1] = locals.argb1555.sums[2];
-                    locals.argb1555.sums[0] = locals.argb1555.sums[1];
-                    locals.argb1555.neighborCount = 0;
-                    if (locals.argb1555.x > 0)
-                        AccumulateArgb1555Neighbor(
-                            locals.argb1555.sums, locals.argb1555.pixel - 1,
-                            &locals.argb1555.neighborCount);
-                    if (locals.argb1555.x < locals.description.Width - 1)
-                        AccumulateArgb1555Neighbor(
-                            locals.argb1555.sums, locals.argb1555.pixel + 1,
-                            &locals.argb1555.neighborCount);
-                    if (locals.argb1555.y > 0)
-                        AccumulateArgb1555Neighbor(
-                            locals.argb1555.sums,
-                            locals.argb1555.pixel +
-                                (-locals.lockedRect.Pitch / 2),
-                            &locals.argb1555.neighborCount);
-                    if (locals.argb1555.y < locals.description.Height - 1)
-                        AccumulateArgb1555Neighbor(
-                            locals.argb1555.sums,
-                            locals.argb1555.pixel + locals.lockedRect.Pitch / 2,
-                            &locals.argb1555.neighborCount);
-                    if (locals.argb1555.neighborCount > 1)
+                    sums[2] = 0;
+                    sums[1] = sums[2];
+                    sums[0] = sums[1];
+                    neighbors = 0;
+                    if (x > 0)
+                        AccumulateArgb8888Neighbor(
+                            sums,
+                            reinterpret_cast<u8 *>(pixelCursor - 1),
+                            &neighbors);
+                    if (x < description.Width - 1)
+                        AccumulateArgb8888Neighbor(
+                            sums,
+                            reinterpret_cast<u8 *>(pixelCursor + 1),
+                            &neighbors);
+                    if (y > 0)
+                        AccumulateArgb8888Neighbor(
+                            sums,
+                            reinterpret_cast<u8 *>(
+                                pixelCursor +
+                                (-locked.Pitch / 4)),
+                            &neighbors);
+                    if (y < description.Height - 1)
+                        AccumulateArgb8888Neighbor(
+                            sums,
+                            reinterpret_cast<u8 *>(
+                                pixelCursor +
+                                locked.Pitch / 4),
+                            &neighbors);
+                    if (neighbors > 1)
                     {
-                        locals.argb1555.sums[0] /= locals.argb1555.neighborCount;
-                        locals.argb1555.sums[1] /= locals.argb1555.neighborCount;
-                        locals.argb1555.sums[2] /= locals.argb1555.neighborCount;
+                        sums[0] /= neighbors;
+                        sums[1] /= neighbors;
+                        sums[2] /= neighbors;
                     }
-                    locals.argb1555.pixel->red = (u8)locals.argb1555.sums[0];
-                    locals.argb1555.pixel->green = (u8)locals.argb1555.sums[1];
-                    locals.argb1555.pixel->blue = (u8)locals.argb1555.sums[2];
+                    reinterpret_cast<u8 *>(pixelCursor)[2] =
+                        (u8)sums[0];
+                    reinterpret_cast<u8 *>(pixelCursor)[1] =
+                        (u8)sums[1];
+                    reinterpret_cast<u8 *>(pixelCursor)[0] =
+                        (u8)sums[2];
                 }
-                locals.argb1555.pixel++;
-            }
-        }
-        break;
-
-    case D3DFMT_A4R4G4B4:
-        for (locals.argb4444.y = 0;
-             locals.argb4444.y < locals.description.Height;
-             locals.argb4444.y++)
-        {
-            locals.argb4444.pixel = reinterpret_cast<PixelArgb4444 *>(
-                reinterpret_cast<u8 *>(locals.lockedRect.pBits) +
-                locals.lockedRect.Pitch * locals.argb4444.y);
-            for (locals.argb4444.x = 0;
-                 locals.argb4444.x < locals.description.Width;
-                 locals.argb4444.x++)
-            {
-                if (locals.argb4444.pixel->alpha == 0)
-                {
-                    locals.argb4444.sums[2] = 0;
-                    locals.argb4444.sums[1] = locals.argb4444.sums[2];
-                    locals.argb4444.sums[0] = locals.argb4444.sums[1];
-                    locals.argb4444.neighborCount = 0;
-                    if (locals.argb4444.x > 0)
-                        AccumulateArgb4444Neighbor(
-                            locals.argb4444.sums, locals.argb4444.pixel - 1,
-                            &locals.argb4444.neighborCount);
-                    if (locals.argb4444.x < locals.description.Width - 1)
-                        AccumulateArgb4444Neighbor(
-                            locals.argb4444.sums, locals.argb4444.pixel + 1,
-                            &locals.argb4444.neighborCount);
-                    if (locals.argb4444.y > 0)
-                        AccumulateArgb4444Neighbor(
-                            locals.argb4444.sums,
-                            locals.argb4444.pixel +
-                                (-locals.lockedRect.Pitch / 2),
-                            &locals.argb4444.neighborCount);
-                    if (locals.argb4444.y < locals.description.Height - 1)
-                        AccumulateArgb4444Neighbor(
-                            locals.argb4444.sums,
-                            locals.argb4444.pixel + locals.lockedRect.Pitch / 2,
-                            &locals.argb4444.neighborCount);
-                    if (locals.argb4444.neighborCount > 1)
-                    {
-                        locals.argb4444.sums[0] /= locals.argb4444.neighborCount;
-                        locals.argb4444.sums[1] /= locals.argb4444.neighborCount;
-                        locals.argb4444.sums[2] /= locals.argb4444.neighborCount;
-                    }
-                    locals.argb4444.pixel->red = (u8)locals.argb4444.sums[0];
-                    locals.argb4444.pixel->green = (u8)locals.argb4444.sums[1];
-                    locals.argb4444.pixel->blue = (u8)locals.argb4444.sums[2];
-                }
-                locals.argb4444.pixel++;
+                pixelCursor++;
             }
         }
         break;
     }
 
-    locals.surface->UnlockRect();
-    locals.surface->Release();
+    case D3DFMT_A1R5G5B5:
+    {
+        u32 sums[3];
+        PixelArgb1555 *pixelCursor;
+        u32 neighbors;
+        u32 x;
+        u32 y;
+
+        for (y = 0;
+             y < description.Height;
+             y++)
+        {
+            pixelCursor = reinterpret_cast<PixelArgb1555 *>(
+                reinterpret_cast<u8 *>(locked.pBits) +
+                locked.Pitch * y);
+            for (x = 0;
+                 x < description.Width;
+                 x++)
+            {
+                if (pixelCursor->alpha == 0)
+                {
+                    sums[2] = 0;
+                    sums[1] = sums[2];
+                    sums[0] = sums[1];
+                    neighbors = 0;
+                    if (x > 0)
+                        AccumulateArgb1555Neighbor(
+                            sums, pixelCursor - 1,
+                            &neighbors);
+                    if (x < description.Width - 1)
+                        AccumulateArgb1555Neighbor(
+                            sums, pixelCursor + 1,
+                            &neighbors);
+                    if (y > 0)
+                        AccumulateArgb1555Neighbor(
+                            sums,
+                            pixelCursor +
+                                (-locked.Pitch / 2),
+                            &neighbors);
+                    if (y < description.Height - 1)
+                        AccumulateArgb1555Neighbor(
+                            sums,
+                            pixelCursor + locked.Pitch / 2,
+                            &neighbors);
+                    if (neighbors > 1)
+                    {
+                        sums[0] /= neighbors;
+                        sums[1] /= neighbors;
+                        sums[2] /= neighbors;
+                    }
+                    pixelCursor->red = (u8)sums[0];
+                    pixelCursor->green = (u8)sums[1];
+                    pixelCursor->blue = (u8)sums[2];
+                }
+                pixelCursor++;
+            }
+        }
+        break;
+    }
+
+    case D3DFMT_A4R4G4B4:
+    {
+        u32 sums[3];
+        PixelArgb4444 *pixelCursor;
+        u32 neighbors;
+        u32 x;
+        u32 y;
+
+        for (y = 0;
+             y < description.Height;
+             y++)
+        {
+            pixelCursor = reinterpret_cast<PixelArgb4444 *>(
+                reinterpret_cast<u8 *>(locked.pBits) +
+                locked.Pitch * y);
+            for (x = 0;
+                 x < description.Width;
+                 x++)
+            {
+                if (pixelCursor->alpha == 0)
+                {
+                    sums[2] = 0;
+                    sums[1] = sums[2];
+                    sums[0] = sums[1];
+                    neighbors = 0;
+                    if (x > 0)
+                        AccumulateArgb4444Neighbor(
+                            sums, pixelCursor - 1,
+                            &neighbors);
+                    if (x < description.Width - 1)
+                        AccumulateArgb4444Neighbor(
+                            sums, pixelCursor + 1,
+                            &neighbors);
+                    if (y > 0)
+                        AccumulateArgb4444Neighbor(
+                            sums,
+                            pixelCursor +
+                                (-locked.Pitch / 2),
+                            &neighbors);
+                    if (y < description.Height - 1)
+                        AccumulateArgb4444Neighbor(
+                            sums,
+                            pixelCursor + locked.Pitch / 2,
+                            &neighbors);
+                    if (neighbors > 1)
+                    {
+                        sums[0] /= neighbors;
+                        sums[1] /= neighbors;
+                        sums[2] /= neighbors;
+                    }
+                    pixelCursor->red = (u8)sums[0];
+                    pixelCursor->green = (u8)sums[1];
+                    pixelCursor->blue = (u8)sums[2];
+                }
+                pixelCursor++;
+            }
+        }
+        break;
+    }
+    }
+
+    surface->UnlockRect();
+    surface->Release();
 }
 
 i32 AnmManager::LoadTexture(AnmTextureEntry *entry, u8 *data,
                             i32 size, i32 format, i32, i32 hasData)
 {
-    SceneTextureLoadLocals locals;
+    AnmFileEntryV4 *fileEntry;
+    AnmTextureHeader *textureHeader;
+    RECT rect;
+    IDirect3DSurface8 *level;
 
     format = GetAnmFormat(format);
     entry->sourceByteCount = size;
 
-    locals.surface = NULL;
-    entry->texture->GetSurfaceLevel(0, &locals.surface);
+    level = NULL;
+    entry->texture->GetSurfaceLevel(0, &level);
     if (hasData == ANM_TEXTURE_UPLOAD_IMAGE_FILE)
     {
-        D3DXLoadSurfaceFromFileInMemory(locals.surface, NULL, NULL, data,
+        D3DXLoadSurfaceFromFileInMemory(level, NULL, NULL, data,
                                         size, NULL, D3DX_FILTER_NONE, 0, NULL);
     }
     else
     {
-        locals.rawEntry = reinterpret_cast<AnmFileEntryV4 *>(data);
-        locals.header = reinterpret_cast<AnmTextureHeader *>(
-            reinterpret_cast<u8 *>(locals.rawEntry) +
-            locals.rawEntry->textureOffset);
-        locals.sourceRect.left = 0;
-        locals.sourceRect.top = 0;
-        locals.sourceRect.right = locals.header->width;
-        locals.sourceRect.bottom = locals.header->height;
+        fileEntry = reinterpret_cast<AnmFileEntryV4 *>(data);
+        textureHeader = reinterpret_cast<AnmTextureHeader *>(
+            reinterpret_cast<u8 *>(fileEntry) +
+            fileEntry->textureOffset);
+        rect.left = 0;
+        rect.top = 0;
+        rect.right = textureHeader->width;
+        rect.bottom = textureHeader->height;
         D3DXLoadSurfaceFromMemory(
-            locals.surface, NULL, NULL,
-            reinterpret_cast<u8 *>(locals.rawEntry) +
-                locals.rawEntry->textureOffset + sizeof(AnmTextureHeader),
-            g_TextureFormatD3D8Mapping[locals.header->format],
-            g_TextureFormatBytesPerPixel[locals.header->format] *
-                locals.header->width,
-            NULL, &locals.sourceRect, D3DX_FILTER_NONE, 0);
+            level, NULL, NULL,
+            reinterpret_cast<u8 *>(fileEntry) +
+                fileEntry->textureOffset + sizeof(AnmTextureHeader),
+            g_TextureFormatD3D8Mapping[textureHeader->format],
+            g_TextureFormatBytesPerPixel[textureHeader->format] *
+                textureHeader->width,
+            NULL, &rect, D3DX_FILTER_NONE, 0);
     }
-    locals.surface->Release();
+    level->Release();
     this->ApplyTextureAlphaBleed(entry);
     entry->bytesPerPixel = g_TextureFormatBytesPerPixel[format];
     return 0;
 }
 
-#define regionSurface restartCommandProcessingLocal05
-#define regionFileDestinationRect averagedPanLocal12
-#define regionDescription iLocal11
-#define regionSourceRect commandCursorLocal02
-#define regionDataDestinationRect soundIndexLocal01
-#define regionHeader jLocal00
-#define regionRawEntry preloadBufferLocal03
-#pragma var_order(regionSurface, regionFileDestinationRect, regionDescription, \
-                  regionSourceRect, regionDataDestinationRect, regionHeader, \
+#pragma var_order(textureSurface, imageRect, desc, \
+                  bitmapRect, dataRect, regionHeader, \
                   regionRawEntry, this)
 i32 AnmManager::LoadTextureRegion(AnmTextureEntry *entry,
                                   u8 *data, i32 size, i32 format,
                                   i32, i32 hasData, i32 top)
 {
-    IDirect3DSurface8 *regionSurface;
-    RECT regionFileDestinationRect;
-    D3DSURFACE_DESC regionDescription;
-    RECT regionSourceRect;
-    RECT regionDataDestinationRect;
+    RECT imageRect;
+    IDirect3DSurface8 *textureSurface;
+    D3DSURFACE_DESC desc;
+    RECT dataRect;
+    RECT bitmapRect;
     AnmTextureHeader *regionHeader;
     AnmFileEntryV4 *regionRawEntry;
 
     format = GetAnmFormat(format);
     entry->sourceByteCount = size;
 
-    regionSurface = NULL;
-    entry->texture->GetSurfaceLevel(0, &regionSurface);
+    textureSurface = NULL;
+    entry->texture->GetSurfaceLevel(0, &textureSurface);
     if (hasData == ANM_TEXTURE_UPLOAD_IMAGE_FILE)
     {
-        regionSurface->GetDesc(&regionDescription);
-        regionFileDestinationRect.left = 0;
-        regionFileDestinationRect.top = top;
-        regionFileDestinationRect.right = regionDescription.Width;
-        regionFileDestinationRect.bottom = regionDescription.Height;
+        textureSurface->GetDesc(&desc);
+        imageRect.left = 0;
+        imageRect.top = top;
+        imageRect.right = desc.Width;
+        imageRect.bottom = desc.Height;
         D3DXLoadSurfaceFromFileInMemory(
-            regionSurface, NULL, &regionFileDestinationRect, data, size, NULL,
+            textureSurface, NULL, &imageRect, data, size, NULL,
             D3DX_FILTER_NONE, 0, NULL);
     }
     else
@@ -388,61 +353,49 @@ i32 AnmManager::LoadTextureRegion(AnmTextureEntry *entry,
         regionHeader = reinterpret_cast<AnmTextureHeader *>(
             reinterpret_cast<u8 *>(regionRawEntry) +
             regionRawEntry->textureOffset);
-        regionSourceRect.left = 0;
-        regionSourceRect.top = 0;
-        regionSourceRect.right = regionHeader->width;
-        regionSourceRect.bottom = regionHeader->height;
-        regionDataDestinationRect.left = 0;
-        regionDataDestinationRect.top = top;
-        regionDataDestinationRect.right = regionHeader->width;
-        regionDataDestinationRect.bottom = regionHeader->height + top;
+        bitmapRect.left = 0;
+        bitmapRect.top = 0;
+        bitmapRect.right = regionHeader->width;
+        bitmapRect.bottom = regionHeader->height;
+        dataRect.left = 0;
+        dataRect.top = top;
+        dataRect.right = regionHeader->width;
+        dataRect.bottom = regionHeader->height + top;
         D3DXLoadSurfaceFromMemory(
-            regionSurface, NULL, &regionDataDestinationRect,
+            textureSurface, NULL, &dataRect,
             reinterpret_cast<u8 *>(regionRawEntry) +
                 regionRawEntry->textureOffset + sizeof(AnmTextureHeader),
             g_TextureFormatD3D8Mapping[regionHeader->format],
             g_TextureFormatBytesPerPixel[regionHeader->format] *
                 regionHeader->width,
-            NULL, &regionSourceRect, D3DX_FILTER_NONE, 0);
+            NULL, &bitmapRect, D3DX_FILTER_NONE, 0);
     }
-    regionSurface->Release();
+    textureSurface->Release();
     this->ApplyTextureAlphaBleed(entry);
     entry->bytesPerPixel = g_TextureFormatBytesPerPixel[format];
     return 0;
 }
-#undef regionSurface
-#undef regionFileDestinationRect
-#undef regionDescription
-#undef regionSourceRect
-#undef regionDataDestinationRect
-#undef regionHeader
-#undef regionRawEntry
 
 
-struct SceneTextureClearLocals
-{
-    D3DSURFACE_DESC description;
-    D3DLOCKED_RECT lockedRect;
-    IDirect3DSurface8 *surface;
-};
 
-typedef char SceneTextureClearLocalsSizeIs2C[
-    (sizeof(SceneTextureClearLocals) == 0x2c) ? 1 : -1];
+
 
 void AnmTextureEntry::Clear()
 {
-    SceneTextureClearLocals locals;
+    D3DSURFACE_DESC description;
+    D3DLOCKED_RECT locked;
+    IDirect3DSurface8 *surface;
 
-    this->texture->GetSurfaceLevel(0, &locals.surface);
-    locals.surface->GetDesc(&locals.description);
-    locals.surface->LockRect(&locals.lockedRect, NULL, 0);
-    memset(locals.lockedRect.pBits, 0,
-           locals.lockedRect.Pitch * locals.description.Height);
-    locals.surface->UnlockRect();
-    if (locals.surface != NULL)
+    this->texture->GetSurfaceLevel(0, &surface);
+    surface->GetDesc(&description);
+    surface->LockRect(&locked, NULL, 0);
+    memset(locked.pBits, 0,
+           locked.Pitch * description.Height);
+    surface->UnlockRect();
+    if (surface != NULL)
     {
-        locals.surface->Release();
-        locals.surface = NULL;
+        surface->Release();
+        surface = NULL;
     }
 }
 

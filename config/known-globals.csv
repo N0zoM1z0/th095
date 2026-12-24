@@ -8,7 +8,7 @@ address,name,module,confidence,evidence
 0x004C2420,th095::g_GameErrorContext,Main,high,WinMain logging and flush lifecycle
 0x004C4420,th095::g_GameErrorContext.bufferEnd,GameErrorContext,exact,Context +0x2000; WinMain resets it and both log routines advance it
 0x004C45E8,th095::g_GameWindow,Main,exact,WinMain base and exact Render this object
-0x004C45F0,th095::g_ControllerInputEnabled,Controller,exact,GetInput tests this standalone process-lifetime enable word before keyboard polling
+0x004C45F0,th095::g_GameWindow.windowIsActive,Main,exact,CreateGameWindow and WM_ACTIVATEAPP write it; GetInput skips keyboard polling while it is clear
 0x004C4670,th095::g_Supervisor,Supervisor,exact,Exact Render DIR32 relocations with verified field addends
 0x004C4680,th095::g_Supervisor.keyboard,Supervisor,exact,GetInput DirectInput path reads the Supervisor +0x10 keyboard device field
 0x004C4684,th095::g_Supervisor.controller,Supervisor,exact,Exact GetControllerInput and GetControllerState relocations read the Supervisor +0x14 controller device field

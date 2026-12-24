@@ -50,20 +50,11 @@ PbgDecryptProfile g_PbgDecryptProfiles[THA1_ENTRY_PROFILE_COUNT] = {
     {0x99, 0x37, {0x77, 0x00}, 0x0400, 0x2000},
 };
 
-struct PbgParseLocals
-{
-    LPBYTE fileTableBuffer;
-    i32 fileTableOffset;
-    DWORD size;
-    PbgArchiveHeader header;
-    LPBYTE decompressedFileTable;
-};
-typedef char PbgParseLocalsSizeIs20[(sizeof(PbgParseLocals) == 0x20) ? 1 : -1];
 
-// Keeping the free argument inside a force-inlined ownership helper places
-// its real parameter home in the same call-site allocation phase as the TH095
-// target. A function-scope pointer instead steals the shallow delete-expression
-// home used by the compiler-generated array cleanup.
+
+// Freeing through a forced-inline helper puts the pointer where the retail
+// frame has it. A function-scope local would take the slot of the array
+// cleanup temporary.
 static __forceinline void FreeArchiveFilename(char *ownedArchiveName)
 {
     free(ownedArchiveName);
@@ -146,14 +137,6 @@ PbgArchive::~PbgArchive()
 }
 
 // ReadDecompressEntry extends TH08's source shape with TH095's filename
-// checksum-selected decrypt profile. The local aliases below use identifier
-// buckets already proven by exact VC7.1 units; every backing local is live.
-#define pbgReadEntry restartCommandProcessingLocal05
-#define pbgReadDecompressedSize averagedPanLocal12
-#define pbgReadDecompressedData iLocal11
-#define pbgReadCompressedData commandCursorLocal02
-#define pbgReadCompressedSize soundIndexLocal01
-#define pbgReadProfileIndex profileIndexLocal08
 
 // FUNCTION: TH095 0x004550F0.
 LPBYTE PbgArchive::ReadDecompressEntry(LPCSTR filename, LPBYTE outBuffer)
@@ -163,21 +146,21 @@ LPBYTE PbgArchive::ReadDecompressEntry(LPCSTR filename, LPBYTE outBuffer)
     if (m_FileAbstraction == NULL)
         return NULL;
 
-    PbgArchiveEntry *pbgReadEntry = FindEntry(filename);
-    if (pbgReadEntry == NULL)
+    PbgArchiveEntry *archiveEntry = FindEntry(filename);
+    if (archiveEntry == NULL)
         goto entry_read_error;
 
     // The shared error path may be entered before these scalars are assigned.
-    i32 pbgReadCompressedSize;
+    i32 packedSize;
     u32 pbgReadDecompressedSize;
-    pbgReadCompressedSize =
-        pbgReadEntry[1].dataOffset - pbgReadEntry->dataOffset;
-    pbgReadDecompressedSize = pbgReadEntry->decompressedSize;
+    packedSize =
+        archiveEntry[1].dataOffset - archiveEntry->dataOffset;
+    pbgReadDecompressedSize = archiveEntry->decompressedSize;
 
-    if (pbgReadCompressedSize != (i32)pbgReadDecompressedSize ||
+    if (packedSize != (i32)pbgReadDecompressedSize ||
         outBuffer == NULL)
     {
-        pbgReadCompressedData = (LPBYTE)malloc(pbgReadCompressedSize);
+        pbgReadCompressedData = (LPBYTE)malloc(packedSize);
         if (pbgReadCompressedData == NULL)
             goto entry_read_error;
     }
@@ -186,35 +169,35 @@ LPBYTE PbgArchive::ReadDecompressEntry(LPCSTR filename, LPBYTE outBuffer)
         pbgReadCompressedData = outBuffer;
     }
 
-    if (!m_FileAbstraction->Seek(pbgReadEntry->dataOffset,
+    if (!m_FileAbstraction->Seek(archiveEntry->dataOffset,
                                  g_PbgFileSeekModes[0]))
         goto entry_read_error;
     if (m_FileAbstraction->Read(pbgReadCompressedData,
-                                pbgReadCompressedSize) == 0)
+                                packedSize) == 0)
         goto entry_read_error;
 
     u8 pbgReadProfileIndex;
     pbgReadProfileIndex =
-        CalculateByteChecksum((u8 *)pbgReadEntry->filename,
-                              (i32)strlen(pbgReadEntry->filename)) % THA1_ENTRY_PROFILE_COUNT;
+        CalculateByteChecksum((u8 *)archiveEntry->filename,
+                              (i32)strlen(archiveEntry->filename)) % THA1_ENTRY_PROFILE_COUNT;
     FileSystem::Decrypt(
-        pbgReadCompressedData, pbgReadCompressedSize,
+        pbgReadCompressedData, packedSize,
         g_PbgDecryptProfiles[pbgReadProfileIndex].xorValue,
         g_PbgDecryptProfiles[pbgReadProfileIndex].xorValueIncrement,
         g_PbgDecryptProfiles[pbgReadProfileIndex].chunkSize,
         g_PbgDecryptProfiles[pbgReadProfileIndex].maxBytes);
 
-    LPBYTE pbgReadDecompressedData;
-    if (pbgReadCompressedSize != (i32)pbgReadDecompressedSize)
-        pbgReadDecompressedData = DecompressData(
-            pbgReadCompressedData, pbgReadCompressedSize, outBuffer,
+    LPBYTE decompressedData;
+    if (packedSize != (i32)pbgReadDecompressedSize)
+        decompressedData = DecompressData(
+            pbgReadCompressedData, packedSize, outBuffer,
             pbgReadDecompressedSize);
     else
-        pbgReadDecompressedData = pbgReadCompressedData;
+        decompressedData = pbgReadCompressedData;
 
     if (pbgReadCompressedData != outBuffer && pbgReadCompressedData != NULL)
         free(pbgReadCompressedData);
-    return pbgReadDecompressedData;
+    return decompressedData;
 
 entry_read_error:
     utils::DebugPrint("info : %s error\r\n", m_Filename);
@@ -223,12 +206,6 @@ entry_read_error:
     return NULL;
 }
 
-#undef pbgReadEntry
-#undef pbgReadDecompressedSize
-#undef pbgReadDecompressedData
-#undef pbgReadCompressedData
-#undef pbgReadCompressedSize
-#undef pbgReadProfileIndex
 
 // TH08 calls SeekPastString here. Keeping its filename-size scalar inside a
 // bounded inline helper moves the real scalar into the target late allocation
@@ -246,44 +223,41 @@ static __forceinline void AllocEntriesSeekPastString(const u8 **entryData)
 PbgArchiveEntry *PbgArchive::AllocEntries(
     LPVOID entryBuffer, i32 count, u32 dataOffset)
 {
-    struct AllocEntriesLocals
-    {
-        PbgArchiveEntry *buffer;
-        i32 i;
-        const u8 *entryData;
-    } locals;
+    PbgArchiveEntry *buffer;
+    i32 index;
+    const u8 *cursor;
 
-    locals.buffer = NULL;
-    locals.buffer = new PbgArchiveEntry[count + 1]();
-    if (locals.buffer == NULL)
+    buffer = NULL;
+    buffer = new PbgArchiveEntry[count + 1]();
+    if (buffer == NULL)
         goto buffer_alloc_error;
 
-    locals.entryData = static_cast<const u8 *>(entryBuffer);
-    for (locals.i = 0; locals.i < count; locals.i++)
+    cursor = static_cast<const u8 *>(entryBuffer);
+    for (index = 0; index < count; index++)
     {
-        locals.buffer[locals.i].filename =
-            CopyFileName(reinterpret_cast<const char *>(locals.entryData));
-        AllocEntriesSeekPastString(&locals.entryData);
-        locals.buffer[locals.i].dataOffset = *reinterpret_cast<const u32 *>(locals.entryData);
-        locals.entryData += sizeof(u32);
-        locals.buffer[locals.i].decompressedSize = *reinterpret_cast<const u32 *>(locals.entryData);
-        locals.entryData += sizeof(u32);
-        locals.buffer[locals.i].unconsumedMetadata = *reinterpret_cast<const u32 *>(locals.entryData);
-        locals.entryData += sizeof(u32);
+        buffer[index].filename =
+            CopyFileName(reinterpret_cast<const char *>(cursor));
+        AllocEntriesSeekPastString(&cursor);
+        buffer[index].dataOffset = *reinterpret_cast<const u32 *>(cursor);
+        cursor += sizeof(u32);
+        buffer[index].decompressedSize = *reinterpret_cast<const u32 *>(cursor);
+        cursor += sizeof(u32);
+        buffer[index].unconsumedMetadata = *reinterpret_cast<const u32 *>(cursor);
+        cursor += sizeof(u32);
     }
 
     // The final entry's stored size ends at the file table, not at EOF.
-    locals.buffer[count].dataOffset = dataOffset;
-    locals.buffer[count].decompressedSize = 0;
-    return locals.buffer;
+    buffer[count].dataOffset = dataOffset;
+    buffer[count].decompressedSize = 0;
+    return buffer;
 
 buffer_alloc_error:
     // TH08's DeleteArray macro performs all three source operations.  Keeping
     // the null guard and post-delete reset is required for target cleanup CFG.
-    if (locals.buffer != NULL)
+    if (buffer != NULL)
     {
-        delete[] locals.buffer;
-        locals.buffer = NULL;
+        delete[] buffer;
+        buffer = NULL;
     }
     return NULL;
 }
@@ -293,60 +267,64 @@ buffer_alloc_error:
 // end of the archive. All 0x20 bytes in PbgParseLocals are live target state.
 bool PbgArchive::ParseHeader(LPCSTR filename)
 {
-    PbgParseLocals locals;
-    locals.fileTableBuffer = NULL;
-    locals.decompressedFileTable = NULL;
+    LPBYTE fileTableBuffer;
+    i32 offset;
+    DWORD size;
+    PbgArchiveHeader pbgHeader;
+    LPBYTE unpacked;
+    fileTableBuffer = NULL;
+    unpacked = NULL;
 
     if (m_FileAbstraction == NULL)
         return false;
     if (!m_FileAbstraction->Open(filename, g_PbgFileOpenModes[0]))
         goto parse_error;
-    if (m_FileAbstraction->Read(&locals.header, sizeof(locals.header)) == 0)
+    if (m_FileAbstraction->Read(&pbgHeader, sizeof(pbgHeader)) == 0)
         goto parse_error;
 
-    FileSystem::Decrypt((LPBYTE)&locals.header, sizeof(locals.header),
+    FileSystem::Decrypt((LPBYTE)&pbgHeader, sizeof(pbgHeader),
                         THA1_HEADER_XOR_SEED, THA1_HEADER_XOR_STEP,
-                        sizeof(locals.header), sizeof(locals.header));
-    if (locals.header.magic != THA1_MAGIC)
+                        sizeof(pbgHeader), sizeof(pbgHeader));
+    if (pbgHeader.magic != THA1_MAGIC)
         goto parse_error;
 
-    locals.header.encodedFileTableDecompressedSize -= THA1_FILE_TABLE_DECOMPRESSED_SIZE_BIAS;
-    locals.header.encodedFileTableCompressedSize -= THA1_FILE_TABLE_COMPRESSED_SIZE_BIAS;
-    m_NumOfEntries = locals.header.encodedEntryCount - THA1_ENTRY_COUNT_BIAS;
+    pbgHeader.encodedFileTableDecompressedSize -= THA1_FILE_TABLE_DECOMPRESSED_SIZE_BIAS;
+    pbgHeader.encodedFileTableCompressedSize -= THA1_FILE_TABLE_COMPRESSED_SIZE_BIAS;
+    m_NumOfEntries = pbgHeader.encodedEntryCount - THA1_ENTRY_COUNT_BIAS;
 
-    locals.size = m_FileAbstraction->GetSize();
-    locals.fileTableOffset =
-        locals.size - locals.header.encodedFileTableCompressedSize;
-    m_FileAbstraction->Seek(locals.fileTableOffset, g_PbgFileSeekModes[0]);
-    locals.size = locals.header.encodedFileTableCompressedSize;
+    size = m_FileAbstraction->GetSize();
+    offset =
+        size - pbgHeader.encodedFileTableCompressedSize;
+    m_FileAbstraction->Seek(offset, g_PbgFileSeekModes[0]);
+    size = pbgHeader.encodedFileTableCompressedSize;
 
-    locals.fileTableBuffer = (LPBYTE)malloc(locals.size);
-    if (locals.fileTableBuffer == NULL)
+    fileTableBuffer = (LPBYTE)malloc(size);
+    if (fileTableBuffer == NULL)
         goto parse_error;
-    if (m_FileAbstraction->Read(locals.fileTableBuffer, locals.size) == 0)
+    if (m_FileAbstraction->Read(fileTableBuffer, size) == 0)
         goto parse_error;
 
-    FileSystem::Decrypt(locals.fileTableBuffer, locals.size,
+    FileSystem::Decrypt(fileTableBuffer, size,
                         THA1_FILE_TABLE_XOR_SEED, THA1_FILE_TABLE_XOR_STEP,
-                        THA1_FILE_TABLE_DECRYPT_BLOCK_SIZE, locals.size);
-    locals.decompressedFileTable =
-        DecompressData(locals.fileTableBuffer, locals.size, NULL,
-                       locals.header.encodedFileTableDecompressedSize);
-    if (locals.decompressedFileTable == NULL)
+                        THA1_FILE_TABLE_DECRYPT_BLOCK_SIZE, size);
+    unpacked =
+        DecompressData(fileTableBuffer, size, NULL,
+                       pbgHeader.encodedFileTableDecompressedSize);
+    if (unpacked == NULL)
         goto parse_error;
 
-    m_Entries = AllocEntries(locals.decompressedFileTable, m_NumOfEntries,
-                             locals.fileTableOffset);
+    m_Entries = AllocEntries(unpacked, m_NumOfEntries,
+                             offset);
     if (m_Entries == NULL)
         goto parse_error;
 
-    free(locals.fileTableBuffer);
-    free(locals.decompressedFileTable);
+    free(fileTableBuffer);
+    free(unpacked);
     return true;
 
 parse_error:
-    free(locals.fileTableBuffer);
-    free(locals.decompressedFileTable);
+    free(fileTableBuffer);
+    free(unpacked);
     delete m_FileAbstraction;
     m_FileAbstraction = NULL;
     utils::DebugPrint(

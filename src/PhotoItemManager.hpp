@@ -29,10 +29,12 @@ typedef char PhotoItemPositionAt2CC[
 typedef char PhotoItemTimerAt2E8[
     (offsetof(PhotoChargeItem, timer) == 0x2e8) ? 1 : -1];
 
+enum { PHOTO_ITEM_CAPACITY = 150 };
+
 struct PhotoItemManager
 {
     u32 unknown000000;                // +0x00000
-    PhotoChargeItem items[150];       // +0x00004
+    PhotoChargeItem items[PHOTO_ITEM_CAPACITY];       // +0x00004
     ChainElem *calcChain;             // +0x1bd54
     ChainElem *drawChain;             // +0x1bd58
 

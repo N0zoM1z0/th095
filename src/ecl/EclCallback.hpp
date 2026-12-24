@@ -9,6 +9,8 @@ struct EclRawInstruction;
 typedef void (__fastcall *EclExtendedCallback)(
     PhotoEnemy *enemy, EclRawInstruction *instruction);
 
-extern EclExtendedCallback g_EclExtendedCallbacks[22];
+enum { ECL_EXTENDED_CALLBACK_COUNT = 22 };
+
+extern EclExtendedCallback g_EclExtendedCallbacks[ECL_EXTENDED_CALLBACK_COUNT];
 
 } // namespace th095

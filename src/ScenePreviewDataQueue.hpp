@@ -20,6 +20,9 @@ struct ScenePreviewAddressWord
     uintptr_t bits;
 };
 
+// How long the scene asset worker sleeps while a consumer catches up.
+enum { SCENE_ASSET_POLL_MILLISECONDS = 10 };
+
 struct ScenePreviewDataQueue
 {
     // Keep metadata in the same real-word array: the target copies word 16
@@ -50,6 +53,22 @@ struct ScenePreviewDataQueue
     }
     uintptr_t Pop(); // Raw post-shift word; may contain count metadata.
 };
+
+// Keep the count test signed; counts are 0..16.
+inline uintptr_t ScenePreviewDataQueue::Pop()
+{
+    if (static_cast<i32>(ReadSceneQueueAddressWord(this->words[SCENE_QUEUE_COUNT_WORD].bits)) > 0)
+    {
+        AcquireSceneQueuePayload();
+        DecrementSceneQueueAddressCount(this->words[SCENE_QUEUE_COUNT_WORD].bits);
+        for (i32 i = 0; i < SCENE_QUEUE_DATA_WORD_COUNT; i++)
+        {
+            CopySceneQueueAddressWord(this->words[i], this->words[i + 1]);
+        }
+        return ReadSceneQueueAddressWord(this->words[0].bits);
+    }
+    return 0;
+}
 
 typedef char ScenePreviewAddressWordWidth[
     (sizeof(ScenePreviewAddressWord) == sizeof(u8 *) &&

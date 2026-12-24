@@ -43,15 +43,10 @@ HRESULT CSoundManager::Initialize(
     DWORD primaryFrequency,
     DWORD primaryBitRate)
 {
-    struct InitializeLocals
-    {
-        HRESULT hr;
-        LPDIRECTSOUNDBUFFER primaryBuffer;
-    } locals;
-#define hr locals.hr
-#define primaryBuffer locals.primaryBuffer
+    HRESULT hr;
+    LPDIRECTSOUNDBUFFER primary;
 
-    primaryBuffer = NULL;
+    primary = NULL;
 
     SAFE_RELEASE(m_pDS);
     if (FAILED(hr = DirectSoundCreate8(NULL, &m_pDS, NULL)))
@@ -61,8 +56,6 @@ HRESULT CSoundManager::Initialize(
 
     SetPrimaryBufferFormat(
         primaryChannels, primaryFrequency, primaryBitRate);
-#undef primaryBuffer
-#undef hr
     return S_OK;
 }
 
@@ -72,30 +65,23 @@ HRESULT CSoundManager::SetPrimaryBufferFormat(
     DWORD primaryFrequency,
     DWORD primaryBitRate)
 {
-    struct PrimaryFormatLocals
-    {
-        HRESULT hr;
-        DSBUFFERDESC bufferDescription;
-        WAVEFORMATEX format;
-        LPDIRECTSOUNDBUFFER primaryBuffer;
-    } locals;
-#define hr locals.hr
-#define bufferDescription locals.bufferDescription
-#define format locals.format
-#define primaryBuffer locals.primaryBuffer
+    HRESULT hr;
+    DSBUFFERDESC description;
+    WAVEFORMATEX format;
+    LPDIRECTSOUNDBUFFER primary;
 
-    primaryBuffer = NULL;
+    primary = NULL;
 
     if (m_pDS == NULL)
         return CO_E_NOTINITIALIZED;
 
-    ZeroMemory(&bufferDescription, sizeof(bufferDescription));
-    bufferDescription.dwSize = sizeof(bufferDescription);
-    bufferDescription.dwFlags = DSBCAPS_PRIMARYBUFFER;
-    bufferDescription.dwBufferBytes = 0;
-    bufferDescription.lpwfxFormat = NULL;
+    ZeroMemory(&description, sizeof(description));
+    description.dwSize = sizeof(description);
+    description.dwFlags = DSBCAPS_PRIMARYBUFFER;
+    description.dwBufferBytes = 0;
+    description.lpwfxFormat = NULL;
     if (FAILED(hr = m_pDS->CreateSoundBuffer(
-            &bufferDescription, &primaryBuffer, NULL)))
+            &description, &primary, NULL)))
         return hr;
 
     ZeroMemory(&format, sizeof(format));
@@ -105,14 +91,10 @@ HRESULT CSoundManager::SetPrimaryBufferFormat(
     format.wBitsPerSample = (WORD)primaryBitRate;
     format.nBlockAlign = format.wBitsPerSample / 8 * format.nChannels;
     format.nAvgBytesPerSec = format.nSamplesPerSec * format.nBlockAlign;
-    if (FAILED(hr = primaryBuffer->SetFormat(&format)))
+    if (FAILED(hr = primary->SetFormat(&format)))
         return hr;
 
-    SAFE_RELEASE(primaryBuffer);
-#undef primaryBuffer
-#undef format
-#undef bufferDescription
-#undef hr
+    SAFE_RELEASE(primary);
     return S_OK;
 }
 
@@ -127,93 +109,76 @@ HRESULT CSoundManager::CreateStreaming(
     HANDLE notifyEvent,
     ThBgmFormat *format)
 {
-    struct StreamingLocals
-    {
-        LPDIRECTSOUNDNOTIFY notify;
-        HRESULT hr;
-        DSBUFFERDESC bufferDescription;
-        LPDIRECTSOUNDBUFFER soundBuffer;
-        CWaveFile *waveFile;
-        DSBPOSITIONNOTIFY *notifications;
-        DWORD bufferSize;
-    } locals;
-#define notify locals.notify
-#define hr locals.hr
-#define bufferDescription locals.bufferDescription
-#define soundBuffer locals.soundBuffer
-#define waveFile locals.waveFile
-#define notifications locals.notifications
-#define bufferSize locals.bufferSize
+    LPDIRECTSOUNDNOTIFY notifier;
+    HRESULT hr;
+    DSBUFFERDESC description;
+    LPDIRECTSOUNDBUFFER sound;
+    CWaveFile *file;
+    DSBPOSITIONNOTIFY *positions;
+    DWORD totalSize;
 
     if (m_pDS == NULL)
         return CO_E_NOTINITIALIZED;
 
-    soundBuffer = NULL;
-    waveFile = NULL;
-    notifications = NULL;
-    notify = NULL;
+    sound = NULL;
+    file = NULL;
+    positions = NULL;
+    notifier = NULL;
 
-    waveFile = new CWaveFile();
-    if (waveFile->Open(filename, format, WAVEFILE_READ) != S_OK)
+    file = new CWaveFile();
+    if (file->Open(filename, format, WAVEFILE_READ) != S_OK)
     {
-        delete waveFile;
-        waveFile = NULL;
+        delete file;
+        file = NULL;
         return E_FAIL;
     }
 
-    bufferSize = notifySize * notifyCount;
-    ZeroMemory(&bufferDescription, sizeof(bufferDescription));
-    bufferDescription.dwSize = sizeof(bufferDescription);
-    bufferDescription.dwFlags =
+    totalSize = notifySize * notifyCount;
+    ZeroMemory(&description, sizeof(description));
+    description.dwSize = sizeof(description);
+    description.dwFlags =
         creationFlags | DSBCAPS_CTRLPOSITIONNOTIFY |
         DSBCAPS_GLOBALFOCUS | DSBCAPS_GETCURRENTPOSITION2 |
         DSBCAPS_CTRLVOLUME | DSBCAPS_LOCSOFTWARE;
-    bufferDescription.dwBufferBytes = bufferSize;
-    bufferDescription.guid3DAlgorithm = algorithm;
-    bufferDescription.lpwfxFormat = &waveFile->m_pzwf->format;
+    description.dwBufferBytes = totalSize;
+    description.guid3DAlgorithm = algorithm;
+    description.lpwfxFormat = &file->m_pzwf->format;
 
     if (FAILED(hr = m_pDS->CreateSoundBuffer(
-            &bufferDescription, &soundBuffer, NULL)))
+            &description, &sound, NULL)))
         return E_FAIL;
-    if (FAILED(hr = soundBuffer->QueryInterface(
-            IID_IDirectSoundNotify, (VOID **)&notify)))
+    if (FAILED(hr = sound->QueryInterface(
+            IID_IDirectSoundNotify, (VOID **)&notifier)))
         return E_FAIL;
 
-    notifications = new DSBPOSITIONNOTIFY[notifyCount];
-    if (notifications == NULL)
+    positions = new DSBPOSITIONNOTIFY[notifyCount];
+    if (positions == NULL)
         return E_OUTOFMEMORY;
     for (DWORD i = 0; i < notifyCount; ++i)
     {
-        notifications[i].dwOffset = notifySize * i + notifySize - 1;
-        notifications[i].hEventNotify = notifyEvent;
+        positions[i].dwOffset = notifySize * i + notifySize - 1;
+        positions[i].hEventNotify = notifyEvent;
     }
 
-    if (FAILED(hr = notify->SetNotificationPositions(
-            notifyCount, notifications)))
+    if (FAILED(hr = notifier->SetNotificationPositions(
+            notifyCount, positions)))
     {
-        SAFE_RELEASE(notify);
-        SAFE_DELETE(notifications);
+        SAFE_RELEASE(notifier);
+        SAFE_DELETE(positions);
         return E_FAIL;
     }
-    SAFE_RELEASE(notify);
-    SAFE_DELETE(notifications);
+    SAFE_RELEASE(notifier);
+    SAFE_DELETE(positions);
 
     *streamingSound =
-        new CStreamingSound(soundBuffer, bufferSize, waveFile, notifySize);
+        new CStreamingSound(sound, totalSize, file, notifySize);
     CopyMemory(
         &(*streamingSound)->m_dsbd,
-        &bufferDescription,
+        &description,
         sizeof(DSBUFFERDESC));
     (*streamingSound)->m_pSoundManager = this;
     (*streamingSound)->m_hNotifyEvent = notifyEvent;
     (*streamingSound)->m_bIsLocked = FALSE;
-#undef bufferSize
-#undef notifications
-#undef waveFile
-#undef soundBuffer
-#undef bufferDescription
-#undef hr
-#undef notify
     return S_OK;
 }
 
@@ -229,90 +194,73 @@ HRESULT CSoundManager::CreateStreamingFromMemory(
     DWORD notifySize,
     HANDLE notifyEvent)
 {
-    struct StreamingLocals
-    {
-        LPDIRECTSOUNDNOTIFY notify;
-        HRESULT hr;
-        DSBUFFERDESC bufferDescription;
-        LPDIRECTSOUNDBUFFER soundBuffer;
-        CWaveFile *waveFile;
-        DSBPOSITIONNOTIFY *notifications;
-        DWORD bufferSize;
-    } locals;
-#define notify locals.notify
-#define hr locals.hr
-#define bufferDescription locals.bufferDescription
-#define soundBuffer locals.soundBuffer
-#define waveFile locals.waveFile
-#define notifications locals.notifications
-#define bufferSize locals.bufferSize
+    LPDIRECTSOUNDNOTIFY notifier;
+    HRESULT hr;
+    DSBUFFERDESC description;
+    LPDIRECTSOUNDBUFFER sound;
+    CWaveFile *file;
+    DSBPOSITIONNOTIFY *positions;
+    DWORD totalSize;
 
     utils::DebugPrint("StreamingSound Create \r\n");
     if (m_pDS == NULL)
         return CO_E_NOTINITIALIZED;
 
-    soundBuffer = NULL;
-    waveFile = NULL;
-    notifications = NULL;
-    notify = NULL;
+    sound = NULL;
+    file = NULL;
+    positions = NULL;
+    notifier = NULL;
 
-    waveFile = new CWaveFile();
-    waveFile->OpenFromMemory(data, dataSize, format, 0);
+    file = new CWaveFile();
+    file->OpenFromMemory(data, dataSize, format, 0);
 
-    bufferSize = notifySize * notifyCount;
-    ZeroMemory(&bufferDescription, sizeof(bufferDescription));
-    bufferDescription.dwSize = sizeof(bufferDescription);
-    bufferDescription.dwFlags =
+    totalSize = notifySize * notifyCount;
+    ZeroMemory(&description, sizeof(description));
+    description.dwSize = sizeof(description);
+    description.dwFlags =
         creationFlags | DSBCAPS_CTRLPOSITIONNOTIFY |
         DSBCAPS_GLOBALFOCUS | DSBCAPS_GETCURRENTPOSITION2 |
         DSBCAPS_CTRLVOLUME | DSBCAPS_LOCSOFTWARE;
-    bufferDescription.dwBufferBytes = bufferSize;
-    bufferDescription.guid3DAlgorithm = algorithm;
-    bufferDescription.lpwfxFormat = &waveFile->m_pzwf->format;
+    description.dwBufferBytes = totalSize;
+    description.guid3DAlgorithm = algorithm;
+    description.lpwfxFormat = &file->m_pzwf->format;
 
     if (FAILED(hr = m_pDS->CreateSoundBuffer(
-            &bufferDescription, &soundBuffer, NULL)))
+            &description, &sound, NULL)))
         return E_FAIL;
-    if (FAILED(hr = soundBuffer->QueryInterface(
-            IID_IDirectSoundNotify, (VOID **)&notify)))
+    if (FAILED(hr = sound->QueryInterface(
+            IID_IDirectSoundNotify, (VOID **)&notifier)))
         return E_FAIL;
 
-    notifications = new DSBPOSITIONNOTIFY[notifyCount];
-    if (notifications == NULL)
+    positions = new DSBPOSITIONNOTIFY[notifyCount];
+    if (positions == NULL)
         return E_OUTOFMEMORY;
     for (DWORD i = 0; i < notifyCount; ++i)
     {
-        notifications[i].dwOffset = notifySize * i + notifySize - 1;
-        notifications[i].hEventNotify = notifyEvent;
+        positions[i].dwOffset = notifySize * i + notifySize - 1;
+        positions[i].hEventNotify = notifyEvent;
     }
 
-    if (FAILED(hr = notify->SetNotificationPositions(
-            notifyCount, notifications)))
+    if (FAILED(hr = notifier->SetNotificationPositions(
+            notifyCount, positions)))
     {
-        SAFE_RELEASE(notify);
-        SAFE_DELETE(notifications);
+        SAFE_RELEASE(notifier);
+        SAFE_DELETE(positions);
         return E_FAIL;
     }
-    SAFE_RELEASE(notify);
-    SAFE_DELETE(notifications);
+    SAFE_RELEASE(notifier);
+    SAFE_DELETE(positions);
 
     *streamingSound =
-        new CStreamingSound(soundBuffer, bufferSize, waveFile, notifySize);
+        new CStreamingSound(sound, totalSize, file, notifySize);
     CopyMemory(
         &(*streamingSound)->m_dsbd,
-        &bufferDescription,
+        &description,
         sizeof(DSBUFFERDESC));
     (*streamingSound)->m_pSoundManager = this;
     (*streamingSound)->m_hNotifyEvent = notifyEvent;
     (*streamingSound)->m_bIsLocked = FALSE;
     utils::DebugPrint("Success \r\n");
-#undef bufferSize
-#undef notifications
-#undef waveFile
-#undef soundBuffer
-#undef bufferDescription
-#undef hr
-#undef notify
     return S_OK;
 }
 
@@ -341,17 +289,10 @@ CSound::CSound(
 // FUNCTION: TH095 0x004537F0.
 HRESULT CStreamingSound::InitSoundBuffers()
 {
-    struct InitSoundBufferLocals
-    {
-        DWORD j;
-        LPDIRECTSOUNDNOTIFY notify;
-        DSBPOSITIONNOTIFY *notifications;
-        DWORD i;
-    } locals;
-#define j locals.j
-#define notify locals.notify
-#define notifications locals.notifications
-#define i locals.i
+    DWORD j;
+    LPDIRECTSOUNDNOTIFY notifier;
+    DSBPOSITIONNOTIFY *notifications;
+    DWORD i;
 
     m_bIsPlaying = FALSE;
 
@@ -360,7 +301,7 @@ HRESULT CStreamingSound::InitSoundBuffers()
     SAFE_DELETE(m_apDSBuffer);
 
     notifications = NULL;
-    notify = NULL;
+    notifier = NULL;
     m_apDSBuffer = new LPDIRECTSOUNDBUFFER[m_dwNumBuffers];
 
     for (i = 0; i < m_dwNumBuffers; ++i)
@@ -369,7 +310,7 @@ HRESULT CStreamingSound::InitSoundBuffers()
                 &m_dsbd, &m_apDSBuffer[i], NULL)))
             return E_FAIL;
         if (FAILED(m_apDSBuffer[i]->QueryInterface(
-                IID_IDirectSoundNotify, (VOID **)&notify)))
+                IID_IDirectSoundNotify, (VOID **)&notifier)))
             return E_FAIL;
 
         notifications = new DSBPOSITIONNOTIFY[BGM_STREAM_NOTIFICATION_COUNT];
@@ -383,19 +324,15 @@ HRESULT CStreamingSound::InitSoundBuffers()
             notifications[j].hEventNotify = m_hNotifyEvent;
         }
 
-        if (FAILED(notify->SetNotificationPositions(BGM_STREAM_NOTIFICATION_COUNT, notifications)))
+        if (FAILED(notifier->SetNotificationPositions(BGM_STREAM_NOTIFICATION_COUNT, notifications)))
         {
-            SAFE_RELEASE(notify);
+            SAFE_RELEASE(notifier);
             SAFE_DELETE(notifications);
             return E_FAIL;
         }
-        SAFE_RELEASE(notify);
+        SAFE_RELEASE(notifier);
         SAFE_DELETE(notifications);
     }
-#undef i
-#undef notifications
-#undef notify
-#undef j
     return S_OK;
 }
 
@@ -542,24 +479,18 @@ LPDIRECTSOUNDBUFFER CSound::GetBuffer(DWORD index)
 // FUNCTION: TH095 0x00453EE0.
 HRESULT CSound::Play(DWORD priority, DWORD flags)
 {
-    struct PlayLocals
-    {
-        HRESULT hr;
-        BOOL restored;
-        LPDIRECTSOUNDBUFFER soundBuffer;
-    } locals;
-#define hr locals.hr
-#define restored locals.restored
-#define soundBuffer locals.soundBuffer
+    HRESULT hr;
+    BOOL wasRestored;
+    LPDIRECTSOUNDBUFFER soundBuffer;
 
     if (m_apDSBuffer == NULL)
         return CO_E_NOTINITIALIZED;
     soundBuffer = GetFreeBuffer();
     if (soundBuffer == NULL)
         return E_FAIL;
-    if (FAILED(hr = RestoreBuffer(soundBuffer, &restored)))
+    if (FAILED(hr = RestoreBuffer(soundBuffer, &wasRestored)))
         return hr;
-    if (restored)
+    if (wasRestored)
     {
         if (FAILED(hr = FillBufferWithSound(soundBuffer, FALSE)))
             return hr;
@@ -575,9 +506,6 @@ HRESULT CSound::Play(DWORD priority, DWORD flags)
     m_dwFlags = flags;
     unconsumedDword2C = 0;
     return soundBuffer->Play(0, priority, flags);
-#undef soundBuffer
-#undef restored
-#undef hr
 }
 
 // FUNCTION: TH095 0x00453FD0.
@@ -737,184 +665,154 @@ HRESULT CStreamingSound::UpdatePartialFadeIn()
 // FUNCTION: TH095 0x004544C0.
 HRESULT CStreamingSound::HandleWaveStreamNotification(BOOL looped)
 {
-    struct StreamNotificationLocals
-    {
-        DWORD readSoFar;
-        DWORD writeCursor;
-        DWORD currentPlayPosition;
-        DWORD lockedSize;
-        HRESULT hr;
-        DWORD playDelta;
-        BOOL restored;
-        VOID *lockedBuffer2;
-        DWORD playCursor;
-        DWORD bytesWritten;
-        VOID *lockedBuffer;
-        DWORD lockedSize2;
-    } locals;
-#define readSoFar locals.readSoFar
-#define writeCursor locals.writeCursor
-#define currentPlayPosition locals.currentPlayPosition
-#define lockedSize locals.lockedSize
-#define hr locals.hr
-#define playDelta locals.playDelta
-#define restored locals.restored
-#define lockedBuffer2 locals.lockedBuffer2
-#define playCursor locals.playCursor
-#define bytesWritten locals.bytesWritten
-#define lockedBuffer locals.lockedBuffer
-#define lockedSize2 locals.lockedSize2
+    DWORD bytesRead;
+    DWORD write;
+    DWORD currentPlayPosition;
+    DWORD firstSize;
+    HRESULT result;
+    DWORD delta;
+    BOOL restored;
+    VOID *secondData;
+    DWORD play;
+    DWORD written;
+    VOID *region;
+    DWORD secondSize;
 
     if (m_apDSBuffer == NULL || m_pWaveFile == NULL)
         return CO_E_NOTINITIALIZED;
 
-    m_apDSBuffer[0]->GetCurrentPosition(&playCursor, &writeCursor);
+    m_apDSBuffer[0]->GetCurrentPosition(&play, &write);
     // The subtraction is unsigned. The target's second arm cannot reject a
     // write at the end of the ring when the DirectSound cursor wraps to zero.
-    if ((m_dwNextWriteOffset >= writeCursor - m_dwNotifySize &&
-         m_dwNextWriteOffset < writeCursor) ||
-        (writeCursor - m_dwNotifySize < 0 &&
+    if ((m_dwNextWriteOffset >= write - m_dwNotifySize &&
+         m_dwNextWriteOffset < write) ||
+        (write - m_dwNotifySize < 0 &&
          m_dwNextWriteOffset >= m_dwDSBufferSize - m_dwNotifySize))
     {
         utils::DebugPrint("Stream Skip\n");
         return BGM_REFILL_SKIPPED;
     }
 
-    if (FAILED(hr = RestoreBuffer(m_apDSBuffer[0], &restored)))
+    if (FAILED(result = RestoreBuffer(m_apDSBuffer[0], &restored)))
     {
         utils::DebugPrint(
             "error : RestoreBuffer in HandleWaveStreamNotification\r\n");
-        return hr;
+        return result;
     }
     if (restored)
     {
-        if (FAILED(hr = FillBufferWithSound(m_apDSBuffer[0], FALSE)))
+        if (FAILED(result = FillBufferWithSound(m_apDSBuffer[0], FALSE)))
         {
             utils::DebugPrint(
                 "error : FillBufferWithSound in HandleWaveStreamNotification\r\n");
-            return hr;
+            return result;
         }
         return S_OK;
     }
 
-    lockedBuffer = NULL;
-    lockedBuffer2 = NULL;
-    if (FAILED(hr = m_apDSBuffer[0]->Lock(
+    region = NULL;
+    secondData = NULL;
+    if (FAILED(result = m_apDSBuffer[0]->Lock(
             m_dwNextWriteOffset,
             m_dwNotifySize,
-            &lockedBuffer,
-            &lockedSize,
-            &lockedBuffer2,
-            &lockedSize2,
+            &region,
+            &firstSize,
+            &secondData,
+            &secondSize,
             0)))
     {
         utils::DebugPrint(
             "error : Buffer->Lock in HandleWaveStreamNotification\r\n");
-        return hr;
+        return result;
     }
-    if (lockedBuffer2 != NULL)
+    if (secondData != NULL)
         return E_UNEXPECTED;
 
     if (!m_bFillNextNotificationWithSilence)
     {
-        if (FAILED(hr = m_pWaveFile->Read(
-                (BYTE *)lockedBuffer, lockedSize, &bytesWritten)))
+        if (FAILED(result = m_pWaveFile->Read(
+                (BYTE *)region, firstSize, &written)))
         {
             utils::DebugPrint(
                 "error : m_pWaveFile->Read in HandleWaveStreamNotification\r\n");
-            return hr;
+            return result;
         }
     }
     else
     {
         FillMemory(
-            lockedBuffer,
-            lockedSize,
+            region,
+            firstSize,
             (BYTE)(m_pWaveFile->m_pzwf->format.wBitsPerSample == 8 ? PCM_8BIT_SILENCE : PCM_ZERO_SILENCE));
-        bytesWritten = lockedSize;
+        written = firstSize;
     }
 
-    if (bytesWritten < lockedSize)
+    if (written < firstSize)
     {
         if (!looped)
         {
             FillMemory(
-                (BYTE *)lockedBuffer + bytesWritten,
-                lockedSize - bytesWritten,
+                (BYTE *)region + written,
+                firstSize - written,
                 (BYTE)(m_pWaveFile->m_pzwf->format.wBitsPerSample == 8 ? PCM_8BIT_SILENCE : PCM_ZERO_SILENCE));
             m_bFillNextNotificationWithSilence = TRUE;
         }
         else
         {
-            readSoFar = bytesWritten;
-            while (readSoFar < lockedSize)
+            bytesRead = written;
+            while (bytesRead < firstSize)
             {
-                if (FAILED(hr = m_pWaveFile->ResetFile(true)))
+                if (FAILED(result = m_pWaveFile->ResetFile(true)))
                 {
                     utils::DebugPrint(
                         "error : m_pWaveFile->ResetFile in HandleWaveStreamNotification\r\n");
-                    return hr;
+                    return result;
                 }
-                if (FAILED(hr = m_pWaveFile->Read(
-                        (BYTE *)lockedBuffer + readSoFar,
-                        lockedSize - readSoFar,
-                        &bytesWritten)))
+                if (FAILED(result = m_pWaveFile->Read(
+                        (BYTE *)region + bytesRead,
+                        firstSize - bytesRead,
+                        &written)))
                 {
                     utils::DebugPrint(
                         "error : m_pWaveFile->Read(+) in HandleWaveStreamNotification\r\n");
-                    return hr;
+                    return result;
                 }
-                readSoFar += bytesWritten;
+                bytesRead += written;
             }
         }
     }
 
-    m_apDSBuffer[0]->Unlock(lockedBuffer, lockedSize, NULL, 0);
-    if (FAILED(hr = m_apDSBuffer[0]->GetCurrentPosition(
+    m_apDSBuffer[0]->Unlock(region, firstSize, NULL, 0);
+    if (FAILED(result = m_apDSBuffer[0]->GetCurrentPosition(
             &currentPlayPosition, NULL)))
     {
         utils::DebugPrint(
             "error : m_apDSBuffer[0]->GetCurrentPosition in HandleWaveStreamNotification\r\n");
-        return hr;
+        return result;
     }
 
     if (currentPlayPosition < m_dwLastPlayPos)
-        playDelta =
+        delta =
             m_dwDSBufferSize - m_dwLastPlayPos + currentPlayPosition;
     else
-        playDelta = currentPlayPosition - m_dwLastPlayPos;
-    m_dwPlayProgress += playDelta;
+        delta = currentPlayPosition - m_dwLastPlayPos;
+    m_dwPlayProgress += delta;
     m_dwLastPlayPos = currentPlayPosition;
 
     if (m_bFillNextNotificationWithSilence &&
         m_dwPlayProgress >= m_pWaveFile->GetSize())
         m_apDSBuffer[0]->Stop();
 
-    m_dwNextWriteOffset += lockedSize;
+    m_dwNextWriteOffset += firstSize;
     m_dwNextWriteOffset %= m_dwDSBufferSize;
-#undef lockedSize2
-#undef lockedBuffer
-#undef bytesWritten
-#undef playCursor
-#undef lockedBuffer2
-#undef restored
-#undef playDelta
-#undef hr
-#undef lockedSize
-#undef currentPlayPosition
-#undef writeCursor
-#undef readSoFar
     return S_OK;
 }
 
 // FUNCTION: TH095 0x004548B0.
 HRESULT CStreamingSound::Reset()
 {
-    struct ResetLocals
-    {
-        HRESULT hr;
-        BOOL restored;
-    } locals;
+    HRESULT hr;
+    BOOL wasRestored;
 
     if (m_apDSBuffer[0] == NULL || m_pWaveFile == NULL)
         return CO_E_NOTINITIALIZED;
@@ -924,12 +822,12 @@ HRESULT CStreamingSound::Reset()
     m_dwNextWriteOffset = 0;
     m_bFillNextNotificationWithSilence = FALSE;
 
-    if (FAILED(locals.hr = RestoreBuffer(m_apDSBuffer[0], &locals.restored)))
-        return locals.hr;
-    if (locals.restored)
+    if (FAILED(hr = RestoreBuffer(m_apDSBuffer[0], &wasRestored)))
+        return hr;
+    if (wasRestored)
     {
-        if (FAILED(locals.hr = FillBufferWithSound(m_apDSBuffer[0], FALSE)))
-            return locals.hr;
+        if (FAILED(hr = FillBufferWithSound(m_apDSBuffer[0], FALSE)))
+            return hr;
     }
 
     m_pWaveFile->ResetFile(false);

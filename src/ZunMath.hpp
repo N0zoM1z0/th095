@@ -5,6 +5,11 @@
 #define ZUN_MAX(x, y) ((x) > (y) ? (x) : (y))
 #define ZUN_PI ((f32)(3.14159265358979323846))
 #define ZUN_2PI ((f32)(ZUN_PI * 2.0f))
+#define ZUN_HALF_PI ((f32)(ZUN_PI / 2.0f))
+#define ZUN_QUARTER_PI ((f32)(ZUN_PI / 4.0f))
+#define ZUN_3_QUARTER_PI ((f32)(ZUN_PI * 0.75f))
+// Angle normalization gives up after this many full turns.
+#define ANGLE_NORMALIZE_MAX_WRAPS 32
 
 namespace th095
 {

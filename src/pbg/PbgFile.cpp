@@ -26,13 +26,8 @@ CPbgFile::~CPbgFile()
 }
 
 // FUNCTION: TH095 0x00455920; TH08 CPbgFile::Open is the source-shape oracle.
-// Stock VC7.1 ignores TH08's patched var_order pragma.  These aliases back
-// only the four real Open locals and reproduce the target shallow-to-deep
-// chronology: curMode, goToEnd, filePathBuffer, creationDisposition.
-#define pbgOpenCurMode restartCommandProcessingLocal05
-#define pbgOpenGoToEnd averagedPanLocal12
-#define pbgOpenFilePathBuffer iLocal11
-#define pbgOpenCreationDisposition commandCursorLocal02
+// Stock VC7.1 ignores TH08's patched var_order pragma; the local names give the
+// target shallow-to-deep order: mode, go-to-end flag, path buffer, disposition.
 bool CPbgFile::Open(const char *filename, char *mode)
 {
     DWORD pbgOpenCreationDisposition;
@@ -81,10 +76,6 @@ bool CPbgFile::Open(const char *filename, char *mode)
         SetFilePointer(m_hFile, 0, NULL, FILE_END);
     return true;
 }
-#undef pbgOpenCreationDisposition
-#undef pbgOpenFilePathBuffer
-#undef pbgOpenGoToEnd
-#undef pbgOpenCurMode
 
 // FUNCTION: TH095 0x00455A70; TH08 0x004738E0 is the source-shape oracle.
 void CPbgFile::Close()
@@ -147,36 +138,33 @@ bool CPbgFile::Seek(DWORD offset, DWORD seekFrom)
 // FUNCTION: TH095 0x00455BF0; TH08 0x00473A50 is the source-shape oracle.
 HGLOBAL CPbgFile::ReadWholeFile(DWORD maxSize)
 {
-    struct ReadWholeFileState
-    {
-        DWORD oldLocation;
-        DWORD dataLen;
-        HGLOBAL data;
-    } state;
+    DWORD oldLocation;
+    DWORD byteCount;
+    HGLOBAL data;
 
     if (m_DesiredAccess != GENERIC_READ)
         return NULL;
 
-    state.dataLen = GetSize();
-    if (state.dataLen > maxSize)
+    byteCount = GetSize();
+    if (byteCount > maxSize)
         return NULL;
 
-    state.data = (HGLOBAL)malloc(state.dataLen);
-    if (state.data == NULL)
+    data = (HGLOBAL)malloc(byteCount);
+    if (data == NULL)
         return NULL;
 
-    state.oldLocation = Tell();
-    if (Seek(state.oldLocation, g_PbgFileSeekModes[0]) == 0)
+    oldLocation = Tell();
+    if (Seek(oldLocation, g_PbgFileSeekModes[0]) == 0)
         return NULL;
 
-    if (Read(state.data, state.dataLen) == 0)
+    if (Read(data, byteCount) == 0)
     {
-        free(state.data);
+        free(data);
         return NULL;
     }
 
-    Seek(state.oldLocation, g_PbgFileSeekModes[0]);
-    return state.data;
+    Seek(oldLocation, g_PbgFileSeekModes[0]);
+    return data;
 }
 
 // FUNCTION: TH095 0x00455CC0; TH08 0x00473B40 is the source-shape oracle.

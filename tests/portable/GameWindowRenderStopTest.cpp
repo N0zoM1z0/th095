@@ -54,7 +54,6 @@ void RenderFixtureSleep(u32 delay) {
 #define Sleep RenderFixtureSleep
 #include "ReplayScanWorkerBehavior.inl"
 #undef Sleep
-#include "ScenePreviewDataQueue.inl"
 static i32 AssetQueueSize(ScenePreviewDataQueue *queue) {return queue->Size();}
 static u32 SceneSelectionAssetsSupervisorStopRequested() {return 0;}
 static i32 SceneSelectionAssetsExitRequested() {i32 value;ReadWorkerSignal(value,g_Supervisor.replayScanWorker.exitSignal);return value;}
@@ -64,7 +63,7 @@ static void Publish(ScenePreviewDataQueue *queue,u8 **value) {
 static void TH095_FASTCALL StagedAsset(void *argument) {
     RENDER_CHECK(argument==model && model->releases.load()==1);
     model->stagedBuffer=new u8[8];model->stagedBuffer[0]=0x22;
-    struct {View *view;} locals={&model->view};
+    View *view=&model->view;
 #define Sleep RenderFixtureSleep
 #include "ScenePreviewDataWait.inl"
 #undef Sleep

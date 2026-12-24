@@ -12,7 +12,6 @@
 | Locate pinned tools | [Shared Factory setup](SHARED_TOOLS.md) | Use `scripts/bootstrap-tools.sh` only for a standalone checkout |
 | Attest live analysis | `python3 scripts/ghidra.py check` | Verifies target, project identity, entry point, and six mapped-byte samples |
 | Inspect disassembly/semantics | `python3 scripts/ghidra.py query/decompile …` | Every operation re-attests; output is provisional evidence |
-| Operate from GPT web | `.tools/mcp_for_gptweb-ghidra` `run_command` and `ghidra_call` | Read-only bridge through the same fail-closed Ghidra workflow |
 | Reproduce or inspect inventory | `python3 scripts/ghidra.py inventory/architecture` | Read-only unless an explicit reviewed ledger import is requested |
 | Secondary IDA observation | Attested IDA Pro MCP | Optional corroboration only; never use an IDB for another executable |
 | Rank historical architecture hubs | `scripts/report-architecture.py` | Private read-only Ghidra-export metrics |

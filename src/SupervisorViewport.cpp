@@ -2,26 +2,35 @@
 #include "AnmManager.hpp"
 #include "SupervisorViewportConfiguration.hpp"
 #include "ZunMath.hpp"
+#include "Playfield.hpp"
 #include <math.h>
 
 namespace th095
 {
+
+// Camera distance of both default viewports, and the lens used to map the
+// window onto screen pixels.
+#define SUPERVISOR_CAMERA_DISTANCE 1000.0f
+#define SUPERVISOR_DEFAULT_FIELD_OF_VIEW (ZUN_PI / 6.0f)
+#define SUPERVISOR_SCREEN_FIELD_OF_VIEW (ZUN_PI / 10.0f)
+#define SUPERVISOR_SCREEN_NEAR_PLANE 1.0f
+#define SUPERVISOR_SCREEN_FAR_PLANE 10000.0f
 
 // FUNCTION: TH095 0x00425CC0.
 void Supervisor::InitializeViewports()
 {
 
     g_Supervisor.viewportConfigurations[SUPERVISOR_VIEWPORT_FULL_WINDOW].cameraPosition =
-        Float3(0.0f, 0.0f, 1000.0f);
+        Float3(0.0f, 0.0f, SUPERVISOR_CAMERA_DISTANCE);
     g_Supervisor.viewportConfigurations[SUPERVISOR_VIEWPORT_FULL_WINDOW].cameraLookAtOffset =
         Float3(0.0f, 0.0f, 0.0f);
     g_Supervisor.viewportConfigurations[SUPERVISOR_VIEWPORT_FULL_WINDOW].cameraUp =
         Float3(0.0f, 1.0f, 0.0f);
-    g_Supervisor.viewportConfigurations[SUPERVISOR_VIEWPORT_FULL_WINDOW].fieldOfView = ZUN_PI / 6.0f;
+    g_Supervisor.viewportConfigurations[SUPERVISOR_VIEWPORT_FULL_WINDOW].fieldOfView = SUPERVISOR_DEFAULT_FIELD_OF_VIEW;
     g_Supervisor.viewportConfigurations[SUPERVISOR_VIEWPORT_FULL_WINDOW].viewport.X = 0;
     g_Supervisor.viewportConfigurations[SUPERVISOR_VIEWPORT_FULL_WINDOW].viewport.Y = 0;
-    g_Supervisor.viewportConfigurations[SUPERVISOR_VIEWPORT_FULL_WINDOW].viewport.Width = 640;
-    g_Supervisor.viewportConfigurations[SUPERVISOR_VIEWPORT_FULL_WINDOW].viewport.Height = 480;
+    g_Supervisor.viewportConfigurations[SUPERVISOR_VIEWPORT_FULL_WINDOW].viewport.Width = GAME_SCREEN_WIDTH;
+    g_Supervisor.viewportConfigurations[SUPERVISOR_VIEWPORT_FULL_WINDOW].viewport.Height = GAME_SCREEN_HEIGHT;
     g_Supervisor.viewportConfigurations[SUPERVISOR_VIEWPORT_FULL_WINDOW].viewport.MinZ = 0.0f;
     g_Supervisor.viewportConfigurations[SUPERVISOR_VIEWPORT_FULL_WINDOW].viewport.MaxZ = 1.0f;
     g_Supervisor.viewportConfigurations[SUPERVISOR_VIEWPORT_FULL_WINDOW].unknown0e4 = 1;
@@ -29,16 +38,18 @@ void Supervisor::InitializeViewports()
         Float3(0.0f, 0.0f, 0.0f);
 
     g_Supervisor.viewportConfigurations[SUPERVISOR_VIEWPORT_PLAYFIELD].cameraPosition =
-        Float3(0.0f, 0.0f, 1000.0f);
+        Float3(0.0f, 0.0f, SUPERVISOR_CAMERA_DISTANCE);
     g_Supervisor.viewportConfigurations[SUPERVISOR_VIEWPORT_PLAYFIELD].cameraLookAtOffset =
         Float3(0.0f, 0.0f, 0.0f);
     g_Supervisor.viewportConfigurations[SUPERVISOR_VIEWPORT_PLAYFIELD].cameraUp =
         Float3(0.0f, 1.0f, 0.0f);
-    g_Supervisor.viewportConfigurations[SUPERVISOR_VIEWPORT_PLAYFIELD].fieldOfView = ZUN_PI / 6.0f;
-    g_Supervisor.viewportConfigurations[SUPERVISOR_VIEWPORT_PLAYFIELD].viewport.X = 128;
-    g_Supervisor.viewportConfigurations[SUPERVISOR_VIEWPORT_PLAYFIELD].viewport.Y = 16;
-    g_Supervisor.viewportConfigurations[SUPERVISOR_VIEWPORT_PLAYFIELD].viewport.Width = 384;
-    g_Supervisor.viewportConfigurations[SUPERVISOR_VIEWPORT_PLAYFIELD].viewport.Height = 448;
+    g_Supervisor.viewportConfigurations[SUPERVISOR_VIEWPORT_PLAYFIELD].fieldOfView = SUPERVISOR_DEFAULT_FIELD_OF_VIEW;
+    g_Supervisor.viewportConfigurations[SUPERVISOR_VIEWPORT_PLAYFIELD].viewport.X = PLAYFIELD_SCREEN_LEFT;
+    g_Supervisor.viewportConfigurations[SUPERVISOR_VIEWPORT_PLAYFIELD].viewport.Y = PLAYFIELD_SCREEN_TOP;
+    g_Supervisor.viewportConfigurations[SUPERVISOR_VIEWPORT_PLAYFIELD].viewport.Width =
+        PLAYFIELD_SCREEN_RIGHT - PLAYFIELD_SCREEN_LEFT;
+    g_Supervisor.viewportConfigurations[SUPERVISOR_VIEWPORT_PLAYFIELD].viewport.Height =
+        PLAYFIELD_SCREEN_BOTTOM - PLAYFIELD_SCREEN_TOP;
     g_Supervisor.viewportConfigurations[SUPERVISOR_VIEWPORT_PLAYFIELD].viewport.MinZ = 0.0f;
     g_Supervisor.viewportConfigurations[SUPERVISOR_VIEWPORT_PLAYFIELD].viewport.MaxZ = 1.0f;
     g_Supervisor.viewportConfigurations[SUPERVISOR_VIEWPORT_PLAYFIELD].unknown0e4 = 0;
@@ -47,40 +58,36 @@ void Supervisor::InitializeViewports()
 }
 
 // FUNCTION: TH095 0x00425910.
-#define cameraDistance soundIndexLocal01
-#define viewportMiddleHeight jLocal00
-#define viewportMiddleWidth preloadBufferLocal03
-#define aspectRatio bgmPathLocal18
-#define fov bgmFormatIndexLocal05
-#pragma var_order(cameraDistance, viewportMiddleHeight, viewportMiddleWidth, aspectRatio, fov, this)
+#pragma var_order(viewLength, halfHeight, middleWidth, viewAspect, fov, this)
 void Supervisor::ApplyGameplayViewport(
     SupervisorViewportConfiguration *configuration)
 {
     f32 fov;
-    f32 aspectRatio;
-    f32 viewportMiddleWidth;
-    f32 viewportMiddleHeight;
-    f32 cameraDistance;
+    f32 viewAspect;
+    f32 middleWidth;
+    f32 halfHeight;
+    f32 viewLength;
 
     if (g_AnmManager != NULL)
         g_AnmManager->FlushVertexBuffer();
 
-    viewportMiddleWidth = (f32)configuration->viewport.Width / 2.0f;
-    viewportMiddleHeight = (f32)configuration->viewport.Height / 2.0f;
-    aspectRatio = (f32)configuration->viewport.Width /
+    middleWidth = (f32)configuration->viewport.Width / 2.0f;
+    halfHeight = (f32)configuration->viewport.Height / 2.0f;
+    viewAspect = (f32)configuration->viewport.Width /
                   (f32)configuration->viewport.Height;
-    fov = ZUN_PI / 10.0f;
-    cameraDistance = viewportMiddleHeight / (f32)tan(fov / 2.0f);
+    fov = SUPERVISOR_SCREEN_FIELD_OF_VIEW;
+    viewLength = halfHeight / (f32)tan(fov / 2.0f);
 
     D3DXMatrixLookAtLH(
         &configuration->viewMatrix,
         &static_cast<const D3DXVECTOR3 &>(
-            D3DXVECTOR3(viewportMiddleWidth, viewportMiddleHeight, cameraDistance)),
+            D3DXVECTOR3(middleWidth, halfHeight, viewLength)),
         &static_cast<const D3DXVECTOR3 &>(
-            D3DXVECTOR3(viewportMiddleWidth, viewportMiddleHeight, 0.0f)),
+            D3DXVECTOR3(middleWidth, halfHeight, 0.0f)),
         &static_cast<const D3DXVECTOR3 &>(D3DXVECTOR3(0.0f, -1.0f, 0.0f)));
     D3DXMatrixPerspectiveFovLH(
-        &configuration->projectionMatrix, fov, aspectRatio, 1.0f, 10000.0f);
+        &configuration->projectionMatrix, fov, viewAspect,
+        SUPERVISOR_SCREEN_NEAR_PLANE, SUPERVISOR_SCREEN_FAR_PLANE);
     g_Supervisor.d3dDevice->SetTransform(
         D3DTS_VIEW, &configuration->viewMatrix);
     g_Supervisor.d3dDevice->SetTransform(
@@ -97,11 +104,6 @@ void Supervisor::ApplyGameplayViewport(
         g_AnmManager->screenShakeOffset.y = configuration->screenShakeOffset.y;
     }
 }
-#undef cameraDistance
-#undef viewportMiddleHeight
-#undef viewportMiddleWidth
-#undef aspectRatio
-#undef fov
 
 // FUNCTION: TH095 0x00404B10.
 void Supervisor::ConfigureGameplayViewport(i32 index)

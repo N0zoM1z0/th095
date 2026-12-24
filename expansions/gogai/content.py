@@ -145,7 +145,7 @@ def write_content(source_dir: Path, run_dir: Path, scenes=SCENES):
         lines += [f'    static const u8 text{i}[] = {{{values}}};',
                   f'    g_SceneGroups[11][{i}].encodedTitleText = text{i};',
                   f'    g_SceneGroups[11][{i}].scoreRequirement = 0;',
-                  f'    g_SceneGroups[11][{i}].displayState = 0;']
+                  f'    g_SceneGroups[11][{i}].faceAssetIndex = 0;']
         (run_dir / f'gogai{i + 1:02}.ecl').write_bytes(assemble_scene(i, scenes))
     write_hint_textures(run_dir, scenes)
     lines += ['}', '']

@@ -1,35 +1,30 @@
-// Stock VC7.1 hashes local identifiers when assigning /Od stack homes. Keep
-// the semantic fileSize spelling while using the target-proven shallow bucket.
-#define fileSize averagedPanLocal12
-
 // FUNCTION: TH095 0x00423FB0.
 i32 Supervisor::LoadDat()
 {
-    i32 fileSize;
+    i32 versionSize;
     char versionFileName[128];
 
     if (g_PbgArchive.Load("th095.dat"))
     {
         sprintf(versionFileName, "th095_%.4x%c.ver", 0x102, 'a');
         g_Supervisor.versionData =
-            FileSystem::OpenFile(versionFileName, &fileSize, FileSystem::FILE_OPEN_ARCHIVE_ENTRY);
-        g_Supervisor.versionDataSize = fileSize;
+            FileSystem::OpenFile(versionFileName, &versionSize, FileSystem::FILE_OPEN_ARCHIVE_ENTRY);
+        g_Supervisor.versionDataSize = versionSize;
         if (g_Supervisor.versionData == NULL)
         {
             g_GameErrorContext.Fatal(
                 "error : \x83\x66\x81\x5b\x83\x5e\x82\xcc\x83\x6f\x81\x5b\x83\x57\x83\x87\x83\x93\x82\xaa\x88\xe1\x82\xa2\x82\xdc\x82\xb7\r\n");
-            return -1;
+            return ZUN_ERROR;
         }
     }
     else
     {
         g_GameErrorContext.Fatal(
             "error : \x83\x66\x81\x5b\x83\x5e\x83\x74\x83\x40\x83\x43\x83\x8b\x82\xaa\x91\xb6\x8d\xdd\x82\xb5\x82\xdc\x82\xb9\x82\xf1\r\n");
-        return -1;
+        return ZUN_ERROR;
     }
-    return 0;
+    return ZUN_SUCCESS;
 }
-#undef fileSize
 
 enum SupervisorRefreshCalibration
 {
@@ -42,41 +37,34 @@ enum SupervisorRefreshCalibration
     STARTUP_REFRESH_NO_ESTIMATE_FPS = 1000,
 };
 
-// Stock VC7.1 allocates locals through identifier hash chains. These scoped
-// backing names reproduce the target order without adding inert locals.
-#define frameIndex restartCommandProcessingLocal05
-#define framesInWindow averagedPanLocal12
-#define lastTime iLocal11
-#define samples commandCursorLocal02
-#define sampleCount soundIndexLocal01
-#define currentTime jLocal00
-#define deltaTime preloadBufferLocal03
-#define fps bgmPathLocal18
-#define averageIndex bgmFormatIndexLocal05
-#define average reopenedBufferLocal01
-#pragma var_order(frameIndex, framesInWindow, lastTime, samples, sampleCount, currentTime, deltaTime, fps,            \
-                  averageIndex, average)
+// A sampling window closes after half a second; longer ones are discarded.
+#define STARTUP_REFRESH_SAMPLE_SECONDS 0.5
+#define STARTUP_REFRESH_DISCARD_SECONDS 0.7
+
+#pragma var_order(presentCount, framesPerSample, lastTime, rateSamples, recordedSamples, sampleEnd, elapsedTime,    \
+                  frameRate, averageIndex, fpsSum)
 // FUNCTION: TH095 0x00424050.
 i32 Supervisor::CheckFps()
 {
-    i32 frameIndex;
-    i32 framesInWindow;
+    // Declaration order matters inside one VC7.1 name bucket.
     f64 lastTime;
-    f32 samples[STARTUP_REFRESH_SAMPLE_STORAGE_COUNT];
-    i32 sampleCount;
-    f64 currentTime;
-    f64 deltaTime;
-    f64 fps;
+    i32 framesPerSample;
+    i32 presentCount;
+    f64 sampleEnd;
+    i32 recordedSamples;
+    f32 rateSamples[STARTUP_REFRESH_SAMPLE_STORAGE_COUNT];
+    f64 elapsedTime;
+    f64 frameRate;
+    f32 fpsSum;
     i32 averageIndex;
-    f32 average;
 
-    frameIndex = 0;
-    framesInWindow = 0;
+    presentCount = 0;
+    framesPerSample = 0;
     lastTime = 0.0;
-    sampleCount = 0;
+    recordedSamples = 0;
     lastTime = g_GameWindow.GetTimestamp();
 
-    while (frameIndex < STARTUP_REFRESH_FRAME_LIMIT && sampleCount < STARTUP_REFRESH_SAMPLE_LIMIT)
+    while (presentCount < STARTUP_REFRESH_FRAME_LIMIT && recordedSamples < STARTUP_REFRESH_SAMPLE_LIMIT)
     {
         g_Supervisor.d3dDevice->BeginScene();
         g_AnmManager->CopySurfaceToBackbuffer(SUPERVISOR_STARTUP_BACKGROUND_SURFACE, 0, 0, 0, 0);
@@ -86,46 +74,46 @@ i32 Supervisor::CheckFps()
             g_Supervisor.d3dDevice->Reset(&g_Supervisor.presentParameters);
         }
 
-        frameIndex++;
-        currentTime = g_GameWindow.GetTimestamp();
-        framesInWindow++;
-        deltaTime = currentTime - lastTime;
+        presentCount++;
+        sampleEnd = g_GameWindow.GetTimestamp();
+        framesPerSample++;
+        elapsedTime = sampleEnd - lastTime;
         // Overlong windows are discarded before the half-second sample test.
-        if (deltaTime >= 0.7)
+        if (elapsedTime >= STARTUP_REFRESH_DISCARD_SECONDS)
         {
-            lastTime = currentTime;
-            framesInWindow = 0;
+            lastTime = sampleEnd;
+            framesPerSample = 0;
         }
-        else if (deltaTime >= 0.5)
+        else if (elapsedTime >= STARTUP_REFRESH_SAMPLE_SECONDS)
         {
-            fps = (f64)framesInWindow / deltaTime;
-            if (fps >= STARTUP_REFRESH_MIN_SAMPLE_FPS)
+            frameRate = (f64)framesPerSample / elapsedTime;
+            if (frameRate >= STARTUP_REFRESH_MIN_SAMPLE_FPS)
             {
-                samples[sampleCount] = (f32)fps;
-                sampleCount++;
+                rateSamples[recordedSamples] = (f32)frameRate;
+                recordedSamples++;
             }
-            lastTime = currentTime;
-            framesInWindow = 0;
+            lastTime = sampleEnd;
+            framesPerSample = 0;
         }
     }
 
     if (!g_Supervisor.config.options.disableVsync)
     {
-        average = 0.0f;
-        if (sampleCount >= STARTUP_REFRESH_MIN_SAMPLE_COUNT)
+        fpsSum = 0.0f;
+        if (recordedSamples >= STARTUP_REFRESH_MIN_SAMPLE_COUNT)
         {
-            for (averageIndex = 0; averageIndex < sampleCount; averageIndex++)
+            for (averageIndex = 0; averageIndex < recordedSamples; averageIndex++)
             {
-                average += samples[averageIndex];
+                fpsSum += rateSamples[averageIndex];
             }
-            average /= averageIndex;
+            fpsSum /= averageIndex;
         }
         else
         {
-            average = STARTUP_REFRESH_NO_ESTIMATE_FPS;
+            fpsSum = STARTUP_REFRESH_NO_ESTIMATE_FPS;
         }
 
-        if (average >= STARTUP_REFRESH_RETRY_AT_FPS)
+        if (fpsSum >= STARTUP_REFRESH_RETRY_AT_FPS)
         {
             g_GameErrorContext.Log(
                 "\x90\x82\x92\xbc\x93\xaf\x8a\xfa\x82\xaa\x8e\xe6\x82\xea\x82\xc4\x82\xc8"
@@ -139,18 +127,8 @@ i32 Supervisor::CheckFps()
             return SUPERVISOR_STARTUP_RETRY_WITHOUT_VSYNC;
         }
     }
-    return 0;
+    return ZUN_SUCCESS;
 }
-#undef frameIndex
-#undef framesInWindow
-#undef lastTime
-#undef samples
-#undef sampleCount
-#undef currentTime
-#undef deltaTime
-#undef fps
-#undef averageIndex
-#undef average
 
 // FUNCTION: TH095 0x004242B0.
 void __fastcall Supervisor::StartupThread(void *s)
@@ -181,7 +159,7 @@ void __fastcall Supervisor::StartupThread(void *s)
 
     g_SoundPlayer.bgmVolume = g_Supervisor.config.musicVolume;
     g_SoundPlayer.sfxVolume = g_Supervisor.config.sfxVolume;
-    volume = (f32)g_SoundPlayer.bgmVolume / 100.0f;
+    volume = (f32)g_SoundPlayer.bgmVolume / (f32)SOUNDPLAYER_VOLUME_PERCENT;
     if (g_SoundPlayer.sfxVolume != 0)
     {
         volume = 1.0f - volume;
@@ -189,16 +167,16 @@ void __fastcall Supervisor::StartupThread(void *s)
         volume *= volume;
         volume = 1.0f - volume;
         g_SoundPlayer.unconsumedBgmAttenuation =
-            (i32)(5000.0f * volume) - 5000;
+            (i32)((f32)-SOUNDPLAYER_MAX_VOLUME * volume) + SOUNDPLAYER_MAX_VOLUME;
     }
     else
     {
-        g_SoundPlayer.unconsumedBgmAttenuation = -10000;
+        g_SoundPlayer.unconsumedBgmAttenuation = SOUNDPLAYER_SILENT_VOLUME;
     }
 
     if (g_Supervisor.flags.dummyMidiTimerEnabled)
     {
-        g_Supervisor.dummyMidiTimer = new DummyMidiTimer(0);
+        g_Supervisor.dummyMidiTimer = new DummyMidiTimer();
         if (g_Supervisor.dummyMidiTimer != NULL)
         {
             g_Supervisor.dummyMidiTimer->StartTimer();

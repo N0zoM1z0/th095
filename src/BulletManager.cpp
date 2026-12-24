@@ -1,3 +1,4 @@
+#include "Playfield.hpp"
 #include "AnmManager.hpp"
 #include "AnmResourceSlot.hpp"
 #include "AnmVmId.hpp"
@@ -134,34 +135,31 @@ PhotoBulletManager::~PhotoBulletManager()
 // FUNCTION: TH095 0x00404F80.
 PhotoBulletManager *__fastcall PhotoBulletManager::Create()
 {
-    struct
-    {
-        PhotoBulletManager *manager;
-        ChainElem *elem;
-    } locals;
+    PhotoBulletManager *manager;
+    ChainElem *elem;
 
-    locals.manager = new PhotoBulletManager();
-    if (locals.manager->Initialize() != ZUN_SUCCESS)
+    manager = new PhotoBulletManager();
+    if (manager->Initialize() != ZUN_SUCCESS)
     {
         goto failure;
     }
 
-    locals.elem = g_Chain.CreateElem(PhotoBulletManager::OnUpdate);
-    locals.elem->arg = locals.manager;
-    g_Chain.AddToCalcChain(locals.elem, CHAIN_CALC_BULLET);
-    locals.manager->calcChain = locals.elem;
+    elem = g_Chain.CreateElem(PhotoBulletManager::OnUpdate);
+    elem->arg = manager;
+    g_Chain.AddToCalcChain(elem, CHAIN_CALC_BULLET);
+    manager->calcChain = elem;
 
-    locals.elem = g_Chain.CreateElem(PhotoBulletManager::OnDraw);
-    locals.elem->arg = locals.manager;
-    g_Chain.AddToDrawChain(locals.elem, CHAIN_DRAW_BULLET);
-    locals.manager->drawChain = locals.elem;
-    return locals.manager;
+    elem = g_Chain.CreateElem(PhotoBulletManager::OnDraw);
+    elem->arg = manager;
+    g_Chain.AddToDrawChain(elem, CHAIN_DRAW_BULLET);
+    manager->drawChain = elem;
+    return manager;
 
 failure:
-    if (locals.manager != NULL)
+    if (manager != NULL)
     {
-        delete locals.manager;
-        locals.manager = NULL;
+        delete manager;
+        manager = NULL;
     }
     return NULL;
 }
@@ -177,19 +175,22 @@ void PhotoBulletManager::Destroy()
     }
 }
 
-// Stock VC7.1 assigns this real late VM initialization the same 0x2C
-// allocation phase independently proven by exact PhotoItemManager::Spawn.
-// Bounded controls that also include draw-bucket and transform-sound publication
-// are byte-identical, so the phase owner is the InitializeVm frontend itself.
-static __forceinline void PhotoBulletSpawnVmSetupPhase(
-    PhotoBulletManager *manager, PhotoBullet *bullet,
-    PhotoBulletSpawnDescriptor *descriptor)
+// Draw depth given to a new bullet.
+#define PHOTO_BULLET_DEPTH 0.1f
+// A spawn animation starts this many frames of travel behind the muzzle.
+#define PHOTO_BULLET_SPAWN_REWIND_FRAMES 4.0f
+// Extra speed that the deceleration transform removes over its duration.
+#define PHOTO_BULLET_DECELERATION_BOOST 5.0f
+// Below this speed per axis the previous heading is kept.
+#define PHOTO_BULLET_STILL_SPEED 0.0001f
+
+enum
 {
-    u8 compilerStorage[0x2c];
-    manager->bulletAnm->InitializeVm(
-        &bullet->vm,
-        g_PhotoBulletScriptBases[descriptor->bulletType] + descriptor->color);
-}
+    PHOTO_BULLET_DECELERATION_FRAMES = 16,
+    // Larger bullets count for more in the photo's nearby-bullet total.
+    PHOTO_NEARBY_MEDIUM_BULLET_COUNT = 4,
+    PHOTO_NEARBY_LARGE_BULLET_COUNT = 10,
+};
 
 #pragma var_order(speed, i, bullet, angle, transformFlags, this)
 // FUNCTION: TH095 0x00405A30; TH08 0x0042F5F0 is the adjacent source oracle.
@@ -197,30 +198,27 @@ i32 PhotoBulletManager::SpawnSingleBullet(
     PhotoBulletSpawnDescriptor *descriptor, i32 index1, i32 index2,
     f32 angleToPlayer)
 {
-    struct SpawnLocals
-    {
-        u32 transformFlags;
-        f32 angle;
-        PhotoBullet *bullet;
-        i32 i;
-        f32 speed;
-    } locals;
+    u32 effectFlags;
+    f32 bulletAngle;
+    PhotoBullet *spawned;
+    i32 index;
+    f32 launchSpeed;
 
-    locals.i = 0;
-    locals.bullet = this->bulletCursor;
-    for (locals.i = 0; locals.i < PHOTO_BULLET_POOL_CAPACITY; ++locals.i)
+    index = 0;
+    spawned = this->bulletCursor;
+    for (index = 0; index < PHOTO_BULLET_POOL_CAPACITY; ++index)
     {
-        if (locals.bullet->state == PHOTO_BULLET_STATE_INACTIVE)
+        if (spawned->state == PHOTO_BULLET_STATE_INACTIVE)
             break;
-        ++locals.bullet;
-        if (locals.bullet->state == PHOTO_BULLET_STATE_CURSOR_SENTINEL)
-            locals.bullet = &this->bullets[0];
+        ++spawned;
+        if (spawned->state == PHOTO_BULLET_STATE_CURSOR_SENTINEL)
+            spawned = &this->bullets[0];
     }
-    if (locals.i >= PHOTO_BULLET_POOL_CAPACITY)
+    if (index >= PHOTO_BULLET_POOL_CAPACITY)
         return 1;
 
-    locals.angle = 0.0f;
-    locals.speed = descriptor->count2 > 1
+    bulletAngle = 0.0f;
+    launchSpeed = descriptor->count2 > 1
         ? descriptor->speed1 -
               (descriptor->speed1 - descriptor->speed2) * (f32)index2 /
                   (f32)descriptor->count2
@@ -230,51 +228,51 @@ i32 PhotoBulletManager::SpawnSingleBullet(
     {
     case PHOTO_BULLET_AIM_FAN_AIMED:
     case PHOTO_BULLET_AIM_FAN:
-        locals.angle += (descriptor->count1 & 1) != 0
+        bulletAngle += (descriptor->count1 & 1) != 0
             ? (f32)((index1 + 1) / 2) * descriptor->angleStep
             : (f32)(index1 / 2) * descriptor->angleStep +
                   descriptor->angleStep * 0.5f;
         if ((index1 & 1) != 0)
-            locals.angle *= -1.0f;
+            bulletAngle *= -1.0f;
         if (descriptor->aimMode == PHOTO_BULLET_AIM_FAN_AIMED)
-            locals.angle += angleToPlayer;
-        locals.angle += descriptor->angle;
+            bulletAngle += angleToPlayer;
+        bulletAngle += descriptor->angle;
         break;
 
     case PHOTO_BULLET_AIM_CIRCLE_AIMED:
-        locals.angle += angleToPlayer;
+        bulletAngle += angleToPlayer;
     case PHOTO_BULLET_AIM_CIRCLE:
-        locals.angle += (f32)index1 * 6.2831855f / (f32)descriptor->count1;
-        locals.angle += (f32)index2 * descriptor->angleStep + descriptor->angle;
+        bulletAngle += (f32)index1 * ZUN_2PI / (f32)descriptor->count1;
+        bulletAngle += (f32)index2 * descriptor->angleStep + descriptor->angle;
         break;
 
     case PHOTO_BULLET_AIM_OFFSET_CIRCLE_AIMED:
-        locals.angle += angleToPlayer;
+        bulletAngle += angleToPlayer;
     case PHOTO_BULLET_AIM_OFFSET_CIRCLE:
-        locals.angle += 3.1415927f / (f32)descriptor->count1;
-        locals.angle += (f32)index1 * 6.2831855f / (f32)descriptor->count1;
-        locals.angle += descriptor->angle;
+        bulletAngle += ZUN_PI / (f32)descriptor->count1;
+        bulletAngle += (f32)index1 * ZUN_2PI / (f32)descriptor->count1;
+        bulletAngle += descriptor->angle;
         break;
 
     case PHOTO_BULLET_AIM_RANDOM_ANGLE:
-        locals.angle = g_Rng.GetRandomF32InRange(
+        bulletAngle = g_Rng.GetRandomF32InRange(
                     descriptor->angle - descriptor->angleStep) +
                 descriptor->angleStep;
         break;
 
     case PHOTO_BULLET_AIM_RANDOM_SPEED:
-        locals.speed = g_Rng.GetRandomF32InRange(
+        launchSpeed = g_Rng.GetRandomF32InRange(
                     descriptor->speed1 - descriptor->speed2) +
                 descriptor->speed2;
-        locals.angle += (f32)index1 * 6.2831855f / (f32)descriptor->count1;
-        locals.angle += (f32)index2 * descriptor->angleStep + descriptor->angle;
+        bulletAngle += (f32)index1 * ZUN_2PI / (f32)descriptor->count1;
+        bulletAngle += (f32)index2 * descriptor->angleStep + descriptor->angle;
         break;
 
     case PHOTO_BULLET_AIM_RANDOM:
-        locals.angle = g_Rng.GetRandomF32InRange(
+        bulletAngle = g_Rng.GetRandomF32InRange(
                     descriptor->angle - descriptor->angleStep) +
                 descriptor->angleStep;
-        locals.speed = g_Rng.GetRandomF32InRange(
+        launchSpeed = g_Rng.GetRandomF32InRange(
                     descriptor->speed1 - descriptor->speed2) +
                 descriptor->speed2;
         break;
@@ -283,83 +281,75 @@ i32 PhotoBulletManager::SpawnSingleBullet(
         break;
     }
 
-    locals.bullet->state = PHOTO_BULLET_STATE_ACTIVE;
-    locals.bullet->control.unknownBit0 = 1;
-    locals.bullet->stateTimer = 0;
-    locals.bullet->activeTimer = 0;
-    locals.bullet->speed = locals.speed;
-    locals.bullet->angle = AddNormalizeAngle(locals.angle, 0.0f);
-    locals.bullet->position = descriptor->position;
-    locals.bullet->position.z = 0.1f;
-    locals.bullet->velocity.FromAngleMagnitude(locals.angle, locals.speed);
-    locals.bullet->activeTransformFlags = descriptor->transformFlags;
-    locals.bullet->color = descriptor->color;
-    locals.bullet->bulletType = descriptor->bulletType;
-    locals.bullet->unknown360 = 0;
-    locals.bullet->control.unknownBit3 = 0;
-    locals.bullet->control.unknownBit2 = 0;
-    locals.bullet->control.collidable = 1;
-    locals.bullet->control.captureDisabled = 0;
+    spawned->state = PHOTO_BULLET_STATE_ACTIVE;
+    spawned->control.unknownBit0 = 1;
+    spawned->stateTimer = 0;
+    spawned->activeTimer = 0;
+    spawned->speed = launchSpeed;
+    spawned->angle = AddNormalizeAngle(bulletAngle, 0.0f);
+    spawned->position = descriptor->position;
+    spawned->position.z = PHOTO_BULLET_DEPTH;
+    spawned->velocity.FromAngleMagnitude(bulletAngle, launchSpeed);
+    spawned->activeTransformFlags = descriptor->transformFlags;
+    spawned->color = descriptor->color;
+    spawned->bulletType = descriptor->bulletType;
+    spawned->unknown360 = 0;
+    spawned->control.unknownBit3 = 0;
+    spawned->control.unknownBit2 = 0;
+    spawned->control.collidable = 1;
+    spawned->control.captureDisabled = 0;
 
-    PhotoBulletSpawnVmSetupPhase(this, locals.bullet, descriptor);
-    locals.bullet->drawBucketIndex =
+    this->bulletAnm->InitializeVm(
+        &spawned->vm,
+        g_PhotoBulletScriptBases[descriptor->bulletType] + descriptor->color);
+    spawned->drawBucketIndex =
         g_PhotoBulletDrawBucketIndices[descriptor->bulletType];
-    locals.bullet->transformSound = descriptor->transformSound;
-    locals.bullet->offscreenCullDelayFrames = 0;
-    locals.bullet->collisionSize.y =
+    spawned->transformSound = descriptor->transformSound;
+    spawned->offscreenCullDelayFrames = 0;
+    spawned->collisionSize.y =
         g_PhotoBulletCollisionSizes[descriptor->bulletType];
-    locals.bullet->collisionSize.x = locals.bullet->collisionSize.y;
+    spawned->collisionSize.x = spawned->collisionSize.y;
 
-    locals.transformFlags = descriptor->transformFlags;
+    effectFlags = descriptor->transformFlags;
     if ((descriptor->transformFlags & PHOTO_BULLET_TRANSFORM_SPAWN_FAST) != 0)
     {
-        locals.bullet->vm.pendingInterrupt = PHOTO_BULLET_ANM_INTERRUPT_SPAWN_FAST;
-        locals.bullet->state = PHOTO_BULLET_STATE_SPAWN_TRANSITION;
-        locals.bullet->position -= locals.bullet->velocity * 4.0f;
+        spawned->vm.pendingInterrupt = PHOTO_BULLET_ANM_INTERRUPT_SPAWN_FAST;
+        spawned->state = PHOTO_BULLET_STATE_SPAWN_TRANSITION;
+        spawned->position -= spawned->velocity * PHOTO_BULLET_SPAWN_REWIND_FRAMES;
     }
     else if ((descriptor->transformFlags &
               PHOTO_BULLET_TRANSFORM_SPAWN_NORMAL) != 0)
     {
-        locals.bullet->vm.pendingInterrupt = PHOTO_BULLET_ANM_INTERRUPT_SPAWN_NORMAL;
-        locals.bullet->state = PHOTO_BULLET_STATE_SPAWN_TRANSITION;
-        locals.bullet->position -= locals.bullet->velocity * 4.0f;
+        spawned->vm.pendingInterrupt = PHOTO_BULLET_ANM_INTERRUPT_SPAWN_NORMAL;
+        spawned->state = PHOTO_BULLET_STATE_SPAWN_TRANSITION;
+        spawned->position -= spawned->velocity * PHOTO_BULLET_SPAWN_REWIND_FRAMES;
     }
     else if ((descriptor->transformFlags &
               PHOTO_BULLET_TRANSFORM_SPAWN_SLOW) != 0)
     {
-        locals.bullet->vm.pendingInterrupt = PHOTO_BULLET_ANM_INTERRUPT_SPAWN_SLOW;
-        locals.bullet->state = PHOTO_BULLET_STATE_SPAWN_TRANSITION;
-        locals.bullet->position -= locals.bullet->velocity * 4.0f;
+        spawned->vm.pendingInterrupt = PHOTO_BULLET_ANM_INTERRUPT_SPAWN_SLOW;
+        spawned->state = PHOTO_BULLET_STATE_SPAWN_TRANSITION;
+        spawned->position -= spawned->velocity * PHOTO_BULLET_SPAWN_REWIND_FRAMES;
     }
     else
     {
-        locals.bullet->vm.pendingInterrupt = PHOTO_BULLET_ANM_INTERRUPT_ACTIVATE;
+        spawned->vm.pendingInterrupt = PHOTO_BULLET_ANM_INTERRUPT_ACTIVATE;
     }
 
-    memcpy(locals.bullet->transforms, descriptor->transforms,
+    memcpy(spawned->transforms, descriptor->transforms,
            sizeof(descriptor->transforms));
-    locals.bullet->transformFlags = descriptor->transformFlags;
-    locals.bullet->activeTransformFlags = 0;
-    locals.bullet->transformIndex = descriptor->transformStartIndex;
-    locals.bullet->AdvanceTransformProgram();
-    AnmManager::ExecuteScript(&locals.bullet->vm);
+    spawned->transformFlags = descriptor->transformFlags;
+    spawned->activeTransformFlags = 0;
+    spawned->transformIndex = descriptor->transformStartIndex;
+    spawned->AdvanceTransformProgram();
+    AnmManager::ExecuteScript(&spawned->vm);
 
-    ++locals.bullet;
-    if (locals.bullet->state == PHOTO_BULLET_STATE_CURSOR_SENTINEL)
+    ++spawned;
+    if (spawned->state == PHOTO_BULLET_STATE_CURSOR_SENTINEL)
         this->bulletCursor = &this->bullets[0];
     else
-        this->bulletCursor = locals.bullet;
+        this->bulletCursor = spawned;
     return 0;
-}
-
-// FUNCTION: TH095 0x004062B0; TH08 0x0042FFC0 is the adjacent source oracle.
-// The target repeats the laser-initializer 0x2C shallow-to-hidden-this
-// allocation boundary here. Keep the reservation owned by the real common
-// transform-index advance; early per-case advances are a negative phase.
-static __forceinline void PhotoBulletAdvanceTransformPhase(PhotoBullet *bullet)
-{
-    u8 compilerStorage[0x2c];
-    ++bullet->transformIndex;
 }
 
 // Child-pattern record +8 packs three byte lanes, a seven-bit aim mode,
@@ -409,7 +399,7 @@ nextRecord:
         this->transformStates[PHOTO_BULLET_SLOT_VECTOR_ACCELERATION].accelerationMagnitude =
             record->payload.accelerationMagnitude;
         this->transformStates[PHOTO_BULLET_SLOT_VECTOR_ACCELERATION].accelerationAngle =
-            record->payload.accelerationAngle > -990.0f
+            record->payload.accelerationAngle > PHOTO_BULLET_KEEP_ANGLE
                 ? record->payload.accelerationAngle
                 : this->angle;
         this->transformStates[PHOTO_BULLET_SLOT_VECTOR_ACCELERATION].timer = 0;
@@ -444,7 +434,7 @@ nextRecord:
         this->transformStates[PHOTO_BULLET_SLOT_DIRECTION_CHANGE].directionChangeAngle =
             record->payload.directionChangeAngle;
         this->transformStates[PHOTO_BULLET_SLOT_DIRECTION_CHANGE].directionChangeSpeed =
-            record->payload.directionChangeSpeed > -999.0f
+            record->payload.directionChangeSpeed > PHOTO_BULLET_KEEP_SPEED
                 ? record->payload.directionChangeSpeed
                 : this->speed;
         this->transformStates[PHOTO_BULLET_SLOT_DIRECTION_CHANGE].timer = 0;
@@ -561,7 +551,7 @@ nextRecord:
         break;
     }
 
-    PhotoBulletAdvanceTransformPhase(this);
+    this->transformIndex++;
 }
 
 // FUNCTION: TH095 0x00406CC0; TH08 0x00430E10 is the adjacent source oracle.
@@ -608,29 +598,13 @@ i32 PhotoBullet::BeginDespawn()
     return 0;
 }
 
-// FUNCTION: TH095 0x00405850.
-void PhotoBullet::Deactivate()
-{
-    this->state = PHOTO_BULLET_STATE_INACTIVE;
-    this->stateTimer = 0;
-    this->activeTimer = 0;
-}
-
 static inline i32 PhotoBulletIsOutsidePlayfield(
     Float3 *position, f32 width, f32 height)
 {
-    return position->x + width <= -192.0f ||
-           position->x - width >= 192.0f ||
+    return position->x + width <= -PLAYFIELD_HALF_WIDTH ||
+           position->x - width >= PLAYFIELD_HALF_WIDTH ||
            position->y + height <= 0.0f ||
-           position->y - height >= 448.0f;
-}
-
-// Exact ClearCapturedBullets independently proves an 8-byte allocation phase
-// owned by the real PhotoBullet::Deactivate frontend.
-static __forceinline void PhotoBulletUpdateDeactivatePhase(PhotoBullet *bullet)
-{
-    u8 compilerStorage[8];
-    bullet->Deactivate();
+           position->y - height >= PLAYFIELD_HEIGHT;
 }
 
 // FUNCTION: TH095 0x00406D80; TH08 0x00432210 is the adjacent source oracle.
@@ -639,11 +613,13 @@ void PhotoBullet::UpdateDeceleration()
 {
     f32 magnitude;
 
-    if (this->transformStates[PHOTO_BULLET_SLOT_DECELERATION].timer <= 16)
+    if (this->transformStates[PHOTO_BULLET_SLOT_DECELERATION].timer <= PHOTO_BULLET_DECELERATION_FRAMES)
     {
         magnitude =
-            5.0f - (5.0f * (f32)this->transformStates[PHOTO_BULLET_SLOT_DECELERATION].timer) /
-            16.0f;
+            PHOTO_BULLET_DECELERATION_BOOST -
+            (PHOTO_BULLET_DECELERATION_BOOST *
+             (f32)this->transformStates[PHOTO_BULLET_SLOT_DECELERATION].timer) /
+                (f32)PHOTO_BULLET_DECELERATION_FRAMES;
         this->velocity.FromAngleMagnitude(
             this->angle, magnitude + this->speed);
     }
@@ -673,8 +649,8 @@ void PhotoBullet::UpdateVectorAcceleration()
         this->velocity +=
             this->transformStates[PHOTO_BULLET_SLOT_VECTOR_ACCELERATION].vector * g_AnmGameSpeed;
 
-        if (fabsf(this->velocity.x) > 0.0001f ||
-            fabsf(this->velocity.y) > 0.0001f)
+        if (fabsf(this->velocity.x) > PHOTO_BULLET_STILL_SPEED ||
+            fabsf(this->velocity.y) > PHOTO_BULLET_STILL_SPEED)
         {
             this->angle =
                 (f32)atan2(this->velocity.y, this->velocity.x);
@@ -844,14 +820,14 @@ void PhotoBullet::UpdateBoundaryBounce()
             g_SoundPlayer.PlaySoundByIdx(
                 static_cast<SoundIdx>(this->transformSound), 0);
 
-        if (this->position.x < -192.0f || this->position.x >= 192.0f)
+        if (this->position.x < -PLAYFIELD_HALF_WIDTH || this->position.x >= PLAYFIELD_HALF_WIDTH)
         {
-            this->angle = -this->angle - 3.1415927f;
+            this->angle = -this->angle - ZUN_PI;
             this->angle = AddNormalizeAngle(this->angle, 0.0f);
         }
 
         if (this->position.y < 0.0f ||
-            (this->position.y >= 448.0f &&
+            (this->position.y >= PLAYFIELD_HEIGHT &&
              (this->activeTransformFlags &
               PHOTO_BULLET_TRANSFORM_BOUNCE_ALL_EDGES) != 0))
         {
@@ -877,10 +853,10 @@ void PhotoBullet::UpdateBoundaryBounce()
 // FUNCTION: TH095 0x00407620; TH08 0x004329F0 is the adjacent source oracle.
 void PhotoBullet::UpdateHorizontalWrap()
 {
-    if (this->position.x < -192.0f)
-        this->position.x += 384.0f;
-    else if (this->position.x > 192.0f)
-        this->position.x -= 384.0f;
+    if (this->position.x < -PLAYFIELD_HALF_WIDTH)
+        this->position.x += PLAYFIELD_WIDTH;
+    else if (this->position.x > PLAYFIELD_HALF_WIDTH)
+        this->position.x -= PLAYFIELD_WIDTH;
 
     if (this->transformStates[PHOTO_BULLET_SLOT_WRAP].timer <= 0)
         this->activeTransformFlags ^= PHOTO_BULLET_TRANSFORM_WRAP_X;
@@ -892,9 +868,9 @@ void PhotoBullet::UpdateHorizontalWrap()
 void PhotoBullet::UpdateVerticalWrap()
 {
     if (this->position.y < 0.0)
-        this->position.y += 448.0f;
-    else if (this->position.y > 448.0f)
-        this->position.y -= 448.0f;
+        this->position.y += PLAYFIELD_HEIGHT;
+    else if (this->position.y > PLAYFIELD_HEIGHT)
+        this->position.y -= PLAYFIELD_HEIGHT;
 
     if (this->transformStates[PHOTO_BULLET_SLOT_WRAP].timer <= 0)
         this->activeTransformFlags ^= PHOTO_BULLET_TRANSFORM_WRAP_Y;
@@ -904,56 +880,48 @@ void PhotoBullet::UpdateVerticalWrap()
 
 // FUNCTION: TH095 0x00407820.
 #pragma var_order(index, first, previous, bullet, this)
-#define captureMinimum averagedPanLocal12
-#define captureMaximum soundIndexLocal01
-#define captureBulletMinimum iLocal11
-#define captureBulletMaximum commandCursorLocal02
-#define captureBullet jLocal00
-#define captureFirst preloadBufferLocal03
-#define capturePrevious restartCommandProcessingLocal05
-#define captureIndex readByteCountLocal02
 PhotoBullet *PhotoBulletManager::CapturePhotoTargets(
     Float3 *position, Float3 *size)
 {
     Float3 captureMinimum;
-    Float3 captureMaximum;
-    Float3 captureBulletMinimum;
+    Float3 captureMax;
+    Float3 bulletLowerBound;
     Float3 captureBulletMaximum;
-    PhotoBullet *captureBullet = &this->bullets[0];
-    PhotoBullet *captureFirst = NULL;
-    PhotoBullet *capturePrevious;
+    PhotoBullet *target = &this->bullets[0];
     i32 captureIndex;
+    PhotoBullet *previous;
+    PhotoBullet *captureFirst = NULL;
 
     this->capturePosition = *position;
     this->captureSize = *size;
 
-    captureMaximum = *size / 2.0f;
-    captureMinimum = *position - captureMaximum;
-    captureMaximum = *position + captureMaximum;
+    captureMax = *size / 2.0f;
+    captureMinimum = *position - captureMax;
+    captureMax = *position + captureMax;
 
-    for (captureIndex = 0; captureIndex < PHOTO_BULLET_POOL_CAPACITY; ++captureIndex, ++captureBullet)
+    for (captureIndex = 0; captureIndex < PHOTO_BULLET_POOL_CAPACITY; ++captureIndex, ++target)
     {
-        if (captureBullet->state == PHOTO_BULLET_STATE_INACTIVE ||
-            captureBullet->state == PHOTO_BULLET_STATE_DESPAWN_TRANSITION)
+        if (target->state == PHOTO_BULLET_STATE_INACTIVE ||
+            target->state == PHOTO_BULLET_STATE_DESPAWN_TRANSITION)
             continue;
-        if (captureBullet->control.captureDisabled != 0)
+        if (target->control.captureDisabled != 0)
             continue;
 
-        captureBulletMinimum =
-            captureBullet->position - captureBullet->collisionSize / 2.0f;
+        bulletLowerBound =
+            target->position - target->collisionSize / 2.0f;
         captureBulletMaximum =
-            captureBullet->position + captureBullet->collisionSize / 2.0f;
-        if (captureBulletMaximum.x < captureMinimum.x || captureBulletMinimum.x > captureMaximum.x ||
-            captureBulletMaximum.y < captureMinimum.y || captureBulletMinimum.y > captureMaximum.y)
+            target->position + target->collisionSize / 2.0f;
+        if (captureBulletMaximum.x < captureMinimum.x || bulletLowerBound.x > captureMax.x ||
+            captureBulletMaximum.y < captureMinimum.y || bulletLowerBound.y > captureMax.y)
         {
             continue;
         }
         if (captureFirst == NULL)
-            captureFirst = captureBullet;
+            captureFirst = target;
         else
-            capturePrevious->nextCaptured = captureBullet;
-        captureBullet->nextCaptured = NULL;
-        capturePrevious = captureBullet;
+            previous->nextCaptured = target;
+        target->nextCaptured = NULL;
+        previous = target;
     }
 
     if (g_ActivePhotoGameTask->photoSoundSuppressed == 0)
@@ -961,95 +929,64 @@ PhotoBullet *PhotoBulletManager::CapturePhotoTargets(
     return captureFirst;
 }
 
-#undef captureMinimum
-#undef captureMaximum
-#undef captureBulletMinimum
-#undef captureBulletMaximum
-#undef captureBullet
-#undef captureFirst
-#undef capturePrevious
-#undef captureIndex
-
-// The exact AnmLoaded::InitializeVm target independently repeats this
-// shallow-to-eight-byte-gap-to-hidden-this allocation boundary. Keep the
-// reservation owned by the real per-captured-bullet Deactivate operation.
-static __forceinline void PhotoBulletCapturedDeactivatePhase(PhotoBullet *bullet)
-{
-    u8 compilerStorage[8];
-    bullet->Deactivate();
-}
 
 // FUNCTION: TH095 0x00407C90.
 #pragma var_order(vmId, maximum, minimum, bulletMaximum, bulletMinimum, halfSize, vm, index, bullet, this)
-#define minimum averagedPanLocal12
-#define maximum soundIndexLocal01
-#define bulletMinimum iLocal11
-#define bulletMaximum commandCursorLocal02
-#define bullet jLocal00
-#define index readByteCountLocal02
-#define captureVm bgmFormatIndexLocal05
 i32 PhotoBulletManager::ClearCapturedBullets()
 {
-    PhotoBullet *bullet = &this->bullets[0];
-    i32 index;
-    AnmVm *captureVm;
-    Float3 minimum;
+    AnmVm *effectVm;
+    i32 slot;
+    PhotoBullet *target = &this->bullets[0];
+    Float3 lowerBound;
     Float3 maximum;
-    Float3 bulletMinimum;
+    Float3 bulletLowerBound;
     Float3 bulletMaximum;
 
     maximum = this->captureSize / 2.0f;
-    minimum = this->capturePosition - maximum;
+    lowerBound = this->capturePosition - maximum;
     maximum = this->capturePosition + maximum;
 
-    for (index = 0; index < PHOTO_BULLET_POOL_CAPACITY; ++index, ++bullet)
+    for (slot = 0; slot < PHOTO_BULLET_POOL_CAPACITY; ++slot, ++target)
     {
-        if (bullet->state == PHOTO_BULLET_STATE_INACTIVE ||
-            bullet->state == PHOTO_BULLET_STATE_DESPAWN_TRANSITION)
+        if (target->state == PHOTO_BULLET_STATE_INACTIVE ||
+            target->state == PHOTO_BULLET_STATE_DESPAWN_TRANSITION)
             continue;
-        if (bullet->control.captureDisabled != 0)
+        if (target->control.captureDisabled != 0)
             continue;
 
-        bulletMinimum =
-            bullet->position - bullet->collisionSize / 2.0f;
+        bulletLowerBound =
+            target->position - target->collisionSize / 2.0f;
         bulletMaximum =
-            bullet->position + bullet->collisionSize / 2.0f;
+            target->position + target->collisionSize / 2.0f;
 
-        if (bulletMaximum.x < minimum.x || bulletMinimum.x > maximum.x ||
-            bulletMaximum.y < minimum.y || bulletMinimum.y > maximum.y)
+        if (bulletMaximum.x < lowerBound.x || bulletLowerBound.x > maximum.x ||
+            bulletMaximum.y < lowerBound.y || bulletLowerBound.y > maximum.y)
         {
             continue;
         }
 
-        PhotoBulletCapturedDeactivatePhase(bullet);
-        captureVm = g_AnmManager->GetVm(
+        target->Deactivate();
+        effectVm = g_AnmManager->GetVm(
             this->bulletAnm->CreateVmAtWorld(
-                BULLET_ANM_SCRIPT_PROJECTILE_REMOVAL_PARTICLE, &bullet->position));
-        if (bullet->vm.loadedSprite != NULL)
+                BULLET_ANM_SCRIPT_PROJECTILE_REMOVAL_PARTICLE, &target->position));
+        if (target->vm.loadedSprite != NULL)
         {
-            if (bullet->vm.loadedSprite->widthPx <= 16.0f)
-                captureVm->color1.color =
-                    g_PhotoBulletColors16[bullet->color];
-            else if (bullet->vm.loadedSprite->widthPx <= 32.0f)
-                captureVm->color1.color =
-                    g_PhotoBulletColors8[bullet->color];
+            if (target->vm.loadedSprite->widthPx <= PHOTO_BULLET_WIDTH_SMALL)
+                effectVm->color1.color =
+                    g_PhotoBulletColors16[target->color];
+            else if (target->vm.loadedSprite->widthPx <= PHOTO_BULLET_WIDTH_MEDIUM)
+                effectVm->color1.color =
+                    g_PhotoBulletColors8[target->color];
             else
-                captureVm->color1.color =
-                    g_PhotoBulletColors4[bullet->color];
+                effectVm->color1.color =
+                    g_PhotoBulletColors4[target->color];
         }
-        bullet->nextCaptured = NULL;
-        g_PhotoItemManager->Spawn(0, &bullet->position, captureVm->color1.color);
+        target->nextCaptured = NULL;
+        g_PhotoItemManager->Spawn(0, &target->position, effectVm->color1.color);
     }
     return 0;
 }
 
-#undef minimum
-#undef maximum
-#undef bulletMinimum
-#undef bulletMaximum
-#undef bullet
-#undef index
-#undef captureVm
 
 // FUNCTION: TH095 0x004081B0.
 void PhotoBulletManager::DespawnAllBullets()
@@ -1064,13 +1001,6 @@ void PhotoBulletManager::DespawnAllBullets()
     }
 }
 
-#define nearbyScore restartCommandProcessingLocal05
-#define nearbyMinimum averagedPanLocal12
-#define nearbyMaximum iLocal11
-#define nearbyLowerInner commandCursorLocal02
-#define nearbyUpperInner soundIndexLocal01
-#define nearbyBullet jLocal00
-#define nearbyIndex preloadBufferLocal03
 // FUNCTION: TH095 0x00408220.
 #pragma var_order(lowerInner, upperInner, maximum, minimum, index, score, bullet, this)
 i32 PhotoBulletManager::CountNearbyTargets(
@@ -1078,33 +1008,33 @@ i32 PhotoBulletManager::CountNearbyTargets(
 {
     Float3 nearbyMinimum;
     Float3 nearbyMaximum;
-    Float3 nearbyUpperInner;
+    i32 nearbyCursor;
     Float3 nearbyLowerInner;
-    PhotoBullet *nearbyBullet = &this->bullets[0];
-    i32 nearbyScore = 0;
-    i32 nearbyIndex;
+    PhotoBullet *currentBullet = &this->bullets[0];
+    i32 score = 0;
+    Float3 innerMaximum;
     radius *= radius;
 
-    for (nearbyIndex = 0; nearbyIndex < PHOTO_BULLET_POOL_CAPACITY; ++nearbyIndex, ++nearbyBullet)
+    for (nearbyCursor = 0; nearbyCursor < PHOTO_BULLET_POOL_CAPACITY; ++nearbyCursor, ++currentBullet)
     {
-        if (nearbyBullet->state == PHOTO_BULLET_STATE_INACTIVE ||
-            nearbyBullet->state == PHOTO_BULLET_STATE_DESPAWN_TRANSITION)
+        if (currentBullet->state == PHOTO_BULLET_STATE_INACTIVE ||
+            currentBullet->state == PHOTO_BULLET_STATE_DESPAWN_TRANSITION)
             continue;
         {
-            nearbyUpperInner =
-                nearbyBullet->position - nearbyBullet->collisionSize / 2.0f;
-            nearbyMinimum = nearbyUpperInner;
+            innerMaximum =
+                currentBullet->position - currentBullet->collisionSize / 2.0f;
+            nearbyMinimum = innerMaximum;
             nearbyLowerInner =
-                nearbyBullet->position + nearbyBullet->collisionSize / 2.0f;
+                currentBullet->position + currentBullet->collisionSize / 2.0f;
             nearbyMaximum = nearbyLowerInner;
-            nearbyUpperInner.y += nearbyBullet->collisionSize.y;
-            nearbyLowerInner.y -= nearbyBullet->collisionSize.y;
+            innerMaximum.y += currentBullet->collisionSize.y;
+            nearbyLowerInner.y -= currentBullet->collisionSize.y;
 
             if ((position->y - nearbyMinimum.y) * (position->y - nearbyMinimum.y) +
                 (position->x - nearbyMinimum.x) * (position->x - nearbyMinimum.x) > radius)
             {
-                if ((position->y - nearbyUpperInner.y) * (position->y - nearbyUpperInner.y) +
-                (position->x - nearbyUpperInner.x) * (position->x - nearbyUpperInner.x) > radius)
+                if ((position->y - innerMaximum.y) * (position->y - innerMaximum.y) +
+                (position->x - innerMaximum.x) * (position->x - innerMaximum.x) > radius)
                 {
                     if ((position->y - nearbyMaximum.y) * (position->y - nearbyMaximum.y) +
                 (position->x - nearbyMaximum.x) * (position->x - nearbyMaximum.x) > radius)
@@ -1115,31 +1045,24 @@ i32 PhotoBulletManager::CountNearbyTargets(
                     }
                 }
             }
-                if (nearbyBullet->vm.loadedSprite != NULL)
+                if (currentBullet->vm.loadedSprite != NULL)
                 {
-                    if (nearbyBullet->vm.loadedSprite->widthPx <= 8.0f)
-                        nearbyScore += 1;
-                    else if (nearbyBullet->vm.loadedSprite->widthPx <= 16.0f)
-                        nearbyScore += 1;
-                    else if (nearbyBullet->vm.loadedSprite->widthPx <= 32.0f)
-                        nearbyScore += 4;
-                    else if (nearbyBullet->vm.loadedSprite->widthPx <= 64.0f)
-                        nearbyScore += 10;
+                    if (currentBullet->vm.loadedSprite->widthPx <= PHOTO_BULLET_WIDTH_TINY)
+                        score += 1;
+                    else if (currentBullet->vm.loadedSprite->widthPx <= PHOTO_BULLET_WIDTH_SMALL)
+                        score += 1;
+                    else if (currentBullet->vm.loadedSprite->widthPx <= PHOTO_BULLET_WIDTH_MEDIUM)
+                        score += PHOTO_NEARBY_MEDIUM_BULLET_COUNT;
+                    else if (currentBullet->vm.loadedSprite->widthPx <= PHOTO_BULLET_WIDTH_LARGE)
+                        score += PHOTO_NEARBY_LARGE_BULLET_COUNT;
                 }
                 else
                     utils::DebugPrint("Bullet Miss\n");
         }
     }
-    return nearbyScore;
+    return score;
 }
 
-#undef nearbyScore
-#undef nearbyMinimum
-#undef nearbyMaximum
-#undef nearbyLowerInner
-#undef nearbyUpperInner
-#undef nearbyBullet
-#undef nearbyIndex
 
 // FUNCTION: TH095 0x004058C0.
 ChainCallbackResult PhotoBulletManager::Draw()
@@ -1161,7 +1084,7 @@ i32 PhotoBulletManager::DrawBucket(i32 bucketIndex)
         if (bullet->vm.rotateWithBulletAngle != 0)
         {
             f32 rotationZ =
-                AddNormalizeAngle(bullet->angle, 1.5707964f);
+                AddNormalizeAngle(bullet->angle, ZUN_HALF_PI);
             AnmVm *vm = &bullet->vm;
             vm->rotation.z = rotationZ;
             vm->updateRotation = 1;
@@ -1305,14 +1228,14 @@ ChainCallbackResult PhotoBulletManager::Update()
                     bullet->vm.loadedSprite->widthPx,
                     bullet->vm.loadedSprite->heightPx))
             {
-                PhotoBulletUpdateDeactivatePhase(bullet);
+                bullet->Deactivate();
                 continue;
             }
         }
 
         if (AnmManager::ExecuteScript(&bullet->vm) != ANM_SCRIPT_INCOMPLETE)
         {
-            PhotoBulletUpdateDeactivatePhase(bullet);
+            bullet->Deactivate();
             continue;
         }
 

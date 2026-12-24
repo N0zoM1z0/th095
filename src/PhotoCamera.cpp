@@ -1,3 +1,4 @@
+#include "Playfield.hpp"
 #include "PhotoCamera.hpp"
 #include "D3dxVectorView.hpp"
 #include "AnmDrawLayer.hpp"
@@ -25,6 +26,76 @@
 #include "PhotoEffectRuntime.hpp"
 #include "SoundPlayer.hpp"
 #include "PhotoStage.hpp"
+
+// Viewfinder movement while aiming, and its size as the charge grows.
+#define PHOTO_VIEWFINDER_SPEED 3.3f
+#define PHOTO_VIEWFINDER_DIAGONAL_SPEED 2.3334749f
+#define PHOTO_VIEWFINDER_BASE_WIDTH 96.0f
+#define PHOTO_VIEWFINDER_CHARGE_GROWTH 160.0f
+#define PHOTO_VIEWFINDER_ASPECT 0.75f
+#define PHOTO_VIEWFINDER_FULL_WIDTH 256.0f
+#define PHOTO_VIEWFINDER_FULL_HEIGHT 192.0f
+#define PHOTO_TRACKING_TURN_EASE 0.04f
+#define PHOTO_TRACKING_POSITION_EASE 0.4f
+#define PHOTO_TRACKING_STILL_DISTANCE_SQUARED 0.1f
+
+// Charge gained per tick. Both charge styles ramp up, then hold a steady rate.
+#define PHOTO_CHARGE_RAMP_FRAMES 60.0f
+#define PHOTO_CHARGE_RAMP_DIVISOR 800.0f
+#define PHOTO_CHARGE_BASE_RATE 0.000625f
+#define PHOTO_CHARGE_CRUISE_RATE 0.001875f
+#define PHOTO_FOCUS_BASE_RATE 0.00125f
+#define PHOTO_FOCUS_CRUISE_RATE 0.005f
+#define PHOTO_SLOWMO_CHARGE 0.35f
+#define PHOTO_SLOWMO_MIN_SPEED 0.25f
+
+// Score inputs.
+#define PHOTO_TARGET_MARKER_SIZE 8.0f
+#define PHOTO_NEARBY_BULLET_RADIUS 22.0f
+#define PHOTO_SELF_SHOT_CORE_SIZE 16.0f
+#define PHOTO_SPEED_BONUS_GAIN 4.0f
+#define PHOTO_SPEED_BONUS_RANGE 4.0f
+#define PHOTO_ENEMY_CLOSE_DISTANCE 8.0f
+#define PHOTO_ENEMY_FAR_DISTANCE 96.0f
+#define PHOTO_ENEMY_CLOSE_MULTIPLIER 2.0f
+#define PHOTO_ENEMY_FAR_MULTIPLIER 1.2f
+// Spelled out: folding the differences above would be one ulp off.
+#define PHOTO_ENEMY_DISTANCE_BONUS_SPAN 0.8f
+#define PHOTO_BOSS_BONUS_SPAN 0.3f
+#define PHOTO_BOSS_FULL_RATE 0.8f
+#define PHOTO_BOSS_FULL_MULTIPLIER 1.5f
+#define PHOTO_BOSS_BASE_MULTIPLIER 1.2f
+#define PHOTO_NO_TARGET_DISTANCE 999.0f
+
+// The charge meter around the viewfinder center grows with the charge.
+#define PHOTO_CHARGE_METER_SCALE 2.0f
+#define PHOTO_FOCUS_RAMP_GAIN 3.0f
+// How far the tracking radius leads or trails Aya.
+#define PHOTO_TRACKING_RADIUS_LEAD 2.0f
+// Aya's aiming sprites cover eight directions.
+#define PHOTO_AIM_SECTOR_ANGLE (ZUN_PI / 4.0f)
+// The stage darkens while time is slowed, fading back as the charge drains.
+#define PHOTO_SLOWMO_MIX_COLOR 0x60404040
+#define PHOTO_SLOWMO_TINT_BASE 0x40
+#define PHOTO_SLOWMO_TINT_RANGE 64.0f
+
+enum
+{
+    PHOTO_FASTEST_BULLET_MULTIPLIER = 4,
+    PHOTO_FOCUS_DELAY_FRAMES = 5,
+    PHOTO_FOCUS_PARTICLE_FRAMES = 60,
+    PHOTO_FOCUS_RAMP_FRAMES = 70,
+    PHOTO_CAMERA_READY_FRAMES = 60,
+    PHOTO_AIM_RELEASE_FRAMES = 4,
+    PHOTO_CHARGE_DRAIN_DELAY = 4,
+    PHOTO_CHARGE_DRAIN_FRAMES = 42,
+    PHOTO_VERDICT_FRAME = 20,
+    PHOTO_CAPTURED_FRAMES = 60,
+    PHOTO_RECOVERY_FRAMES = 20,
+    // Bullet rewards and photo scores are truncated to this step.
+    PHOTO_SCORE_STEP = 10,
+};
+#include "ZunMath.hpp"
 
 namespace th095
 {
@@ -69,10 +140,10 @@ static inline i32 PreservePhotoId(i32 value)
 
 static inline i32 PhotoEnemyIsOffscreen(const Float3 *position)
 {
-    return position->x + 8.0f <= -192.0f ||
-           position->x - 8.0f >= 192.0f ||
-           position->y + 8.0f <= 0.0f ||
-           position->y - 8.0f >= 448.0f;
+    return position->x + PHOTO_TARGET_MARKER_SIZE <= -PLAYFIELD_HALF_WIDTH ||
+           position->x - PHOTO_TARGET_MARKER_SIZE >= PLAYFIELD_HALF_WIDTH ||
+           position->y + PHOTO_TARGET_MARKER_SIZE <= 0.0f ||
+           position->y - PHOTO_TARGET_MARKER_SIZE >= PLAYFIELD_HEIGHT;
 }
 
 static inline i32 PhotoRectangleContains(
@@ -96,7 +167,6 @@ static inline i32 PhotoRectangleContains(
 
 static inline f32 PhotoRatio(volatile f32 denominator, volatile f32 numerator)
 {
-    f32 unused;
     return numerator / denominator;
 }
 
@@ -117,7 +187,7 @@ f32 PhotoPlayer::AngleToPoint(const Float3 *point)
 
     if (deltaY == 0.0f && deltaX == 0.0f)
     {
-        return 1.5707964f;
+        return ZUN_PI / 2.0f;
     }
     return atan2f(deltaY, deltaX);
 }
@@ -159,144 +229,141 @@ void PhotoCameraState::BeginCapture()
 
 void PhotoCameraState::UpdateViewfinder()
 {
-    struct ViewfinderLocals
-    {
-        Float3 cornerPosition;
-        Float3 screenPosition;
-        AnmVm *centerVm;
-        PhotoViewfinderDirection direction;
-        f32 offsetX;
-        f32 offsetY;
-    } locals;
+    Float3 frameCorner;
+    Float3 screenPosition;
+    AnmVm *vm;
+    PhotoViewfinderDirection direction;
+    f32 x;
+    f32 y;
 
-    locals.offsetX = 0.0f;
-    locals.offsetY = 0.0f;
+    x = 0.0f;
+    y = 0.0f;
 
     if (PhotoInputMask(g_ControllerInputSlots[0].replayHistory.current, TH_BUTTON_UP_LEFT) == TH_BUTTON_UP_LEFT)
     {
-        locals.direction = PHOTO_DIRECTION_UP_LEFT;
+        direction = PHOTO_DIRECTION_UP_LEFT;
     }
     else if (PhotoInputMask(g_ControllerInputSlots[0].replayHistory.current, TH_BUTTON_DOWN_LEFT) == TH_BUTTON_DOWN_LEFT)
     {
-        locals.direction = PHOTO_DIRECTION_DOWN_LEFT;
+        direction = PHOTO_DIRECTION_DOWN_LEFT;
     }
     else if (PhotoInputMask(g_ControllerInputSlots[0].replayHistory.current, TH_BUTTON_UP_RIGHT) == TH_BUTTON_UP_RIGHT)
     {
-        locals.direction = PHOTO_DIRECTION_UP_RIGHT;
+        direction = PHOTO_DIRECTION_UP_RIGHT;
     }
     else if (PhotoInputMask(g_ControllerInputSlots[0].replayHistory.current, TH_BUTTON_DOWN_RIGHT) == TH_BUTTON_DOWN_RIGHT)
     {
-        locals.direction = PHOTO_DIRECTION_DOWN_RIGHT;
+        direction = PHOTO_DIRECTION_DOWN_RIGHT;
     }
     else if (PhotoInputMask(g_ControllerInputSlots[0].replayHistory.current, TH_BUTTON_DOWN) != 0)
     {
-        locals.direction = PHOTO_DIRECTION_DOWN;
+        direction = PHOTO_DIRECTION_DOWN;
     }
     else if (PhotoInputMask(g_ControllerInputSlots[0].replayHistory.current, TH_BUTTON_UP) != 0)
     {
-        locals.direction = PHOTO_DIRECTION_UP;
+        direction = PHOTO_DIRECTION_UP;
     }
     else if (PhotoInputMask(g_ControllerInputSlots[0].replayHistory.current, TH_BUTTON_LEFT) != 0)
     {
-        locals.direction = PHOTO_DIRECTION_LEFT;
+        direction = PHOTO_DIRECTION_LEFT;
     }
     else if (PhotoInputMask(g_ControllerInputSlots[0].replayHistory.current, TH_BUTTON_RIGHT) != 0)
     {
-        locals.direction = PHOTO_DIRECTION_RIGHT;
+        direction = PHOTO_DIRECTION_RIGHT;
     }
     else
     {
-        locals.direction = PHOTO_DIRECTION_NONE;
+        direction = PHOTO_DIRECTION_NONE;
     }
 
-    switch (locals.direction)
+    switch (direction)
     {
     case PHOTO_DIRECTION_RIGHT:
-        locals.offsetX = 3.3f;
+        x = PHOTO_VIEWFINDER_SPEED;
         break;
     case PHOTO_DIRECTION_LEFT:
-        locals.offsetX = -3.3f;
+        x = -PHOTO_VIEWFINDER_SPEED;
         break;
     case PHOTO_DIRECTION_UP:
-        locals.offsetY = -3.3f;
+        y = -PHOTO_VIEWFINDER_SPEED;
         break;
     case PHOTO_DIRECTION_DOWN:
-        locals.offsetY = 3.3f;
+        y = PHOTO_VIEWFINDER_SPEED;
         break;
     case PHOTO_DIRECTION_UP_LEFT:
-        locals.offsetX = -2.3334749f;
-        locals.offsetY = locals.offsetX;
+        x = -PHOTO_VIEWFINDER_DIAGONAL_SPEED;
+        y = x;
         break;
     case PHOTO_DIRECTION_DOWN_LEFT:
-        locals.offsetY = 2.3334749f;
-        locals.offsetX = -locals.offsetY;
+        y = PHOTO_VIEWFINDER_DIAGONAL_SPEED;
+        x = -y;
         break;
     case PHOTO_DIRECTION_UP_RIGHT:
-        locals.offsetX = 2.3334749f;
-        locals.offsetY = -locals.offsetX;
+        x = PHOTO_VIEWFINDER_DIAGONAL_SPEED;
+        y = -x;
         break;
     case PHOTO_DIRECTION_DOWN_RIGHT:
-        locals.offsetX = 2.3334749f;
-        locals.offsetY = locals.offsetX;
+        x = PHOTO_VIEWFINDER_DIAGONAL_SPEED;
+        y = x;
         break;
     }
 
-    this->viewfinderPosition.x += locals.offsetX;
-    this->viewfinderPosition.y += locals.offsetY;
+    this->viewfinderPosition.x += x;
+    this->viewfinderPosition.y += y;
 
-    if (this->viewfinderPosition.x < -184.0)
+    if (this->viewfinderPosition.x < -(f64)PLAYFIELD_MOVE_LIMIT_X)
     {
-        this->viewfinderPosition.x = -184.0f;
+        this->viewfinderPosition.x = -PLAYFIELD_MOVE_LIMIT_X;
     }
-    else if (this->viewfinderPosition.x > 184.0)
+    else if (this->viewfinderPosition.x > (f64)PLAYFIELD_MOVE_LIMIT_X)
     {
-        this->viewfinderPosition.x = 184.0f;
+        this->viewfinderPosition.x = PLAYFIELD_MOVE_LIMIT_X;
     }
-    if (this->viewfinderPosition.y < 32.0f)
+    if (this->viewfinderPosition.y < PLAYFIELD_MOVE_LIMIT_TOP)
     {
-        this->viewfinderPosition.y = 32.0f;
+        this->viewfinderPosition.y = PLAYFIELD_MOVE_LIMIT_TOP;
     }
-    else if (this->viewfinderPosition.y > 436.0f)
+    else if (this->viewfinderPosition.y > PLAYFIELD_MOVE_LIMIT_BOTTOM)
     {
-        this->viewfinderPosition.y = 436.0f;
+        this->viewfinderPosition.y = PLAYFIELD_MOVE_LIMIT_BOTTOM;
     }
 
-    this->viewfinderSize.x = this->charge * 160.0f + 96.0f;
+    this->viewfinderSize.x = this->charge * PHOTO_VIEWFINDER_CHARGE_GROWTH + PHOTO_VIEWFINDER_BASE_WIDTH;
     this->viewfinderSize.y =
-        (this->charge * 160.0f + 96.0f) * 0.75f;
+        (this->charge * PHOTO_VIEWFINDER_CHARGE_GROWTH + PHOTO_VIEWFINDER_BASE_WIDTH) * PHOTO_VIEWFINDER_ASPECT;
     this->viewfinderSize.z = 0.0f;
 
-    PhotoToScreen(&locals.screenPosition, &this->viewfinderPosition);
-    locals.cornerPosition.z = 0.0f;
-    locals.cornerPosition.x =
-        locals.screenPosition.x - this->viewfinderSize.x / 2.0f;
-    locals.cornerPosition.y =
-        locals.screenPosition.y + this->viewfinderSize.y / 2.0f;
-    g_AnmManager->SetPosition(this->vmIds[PHOTO_CAMERA_VM_BOTTOM_LEFT], &locals.cornerPosition);
-    locals.cornerPosition.x =
-        locals.screenPosition.x - this->viewfinderSize.x / 2.0f;
-    locals.cornerPosition.y =
-        locals.screenPosition.y - this->viewfinderSize.y / 2.0f;
-    g_AnmManager->SetPosition(this->vmIds[PHOTO_CAMERA_VM_TOP_LEFT], &locals.cornerPosition);
-    locals.cornerPosition.x =
-        locals.screenPosition.x + this->viewfinderSize.x / 2.0f;
-    locals.cornerPosition.y =
-        locals.screenPosition.y - this->viewfinderSize.y / 2.0f;
-    g_AnmManager->SetPosition(this->vmIds[PHOTO_CAMERA_VM_TOP_RIGHT], &locals.cornerPosition);
-    locals.cornerPosition.x =
-        locals.screenPosition.x + this->viewfinderSize.x / 2.0f;
-    locals.cornerPosition.y =
-        locals.screenPosition.y + this->viewfinderSize.y / 2.0f;
-    g_AnmManager->SetPosition(this->vmIds[PHOTO_CAMERA_VM_BOTTOM_RIGHT], &locals.cornerPosition);
+    PhotoToScreen(&screenPosition, &this->viewfinderPosition);
+    frameCorner.z = 0.0f;
+    frameCorner.x =
+        screenPosition.x - this->viewfinderSize.x / 2.0f;
+    frameCorner.y =
+        screenPosition.y + this->viewfinderSize.y / 2.0f;
+    g_AnmManager->SetPosition(this->vmIds[PHOTO_CAMERA_VM_BOTTOM_LEFT], &frameCorner);
+    frameCorner.x =
+        screenPosition.x - this->viewfinderSize.x / 2.0f;
+    frameCorner.y =
+        screenPosition.y - this->viewfinderSize.y / 2.0f;
+    g_AnmManager->SetPosition(this->vmIds[PHOTO_CAMERA_VM_TOP_LEFT], &frameCorner);
+    frameCorner.x =
+        screenPosition.x + this->viewfinderSize.x / 2.0f;
+    frameCorner.y =
+        screenPosition.y - this->viewfinderSize.y / 2.0f;
+    g_AnmManager->SetPosition(this->vmIds[PHOTO_CAMERA_VM_TOP_RIGHT], &frameCorner);
+    frameCorner.x =
+        screenPosition.x + this->viewfinderSize.x / 2.0f;
+    frameCorner.y =
+        screenPosition.y + this->viewfinderSize.y / 2.0f;
+    g_AnmManager->SetPosition(this->vmIds[PHOTO_CAMERA_VM_BOTTOM_RIGHT], &frameCorner);
 
-    locals.centerVm = g_AnmManager->GetVm(this->vmIds[PHOTO_CAMERA_VM_CENTER]);
-    if (locals.centerVm != NULL)
+    vm = g_AnmManager->GetVm(this->vmIds[PHOTO_CAMERA_VM_CENTER]);
+    if (vm != NULL)
     {
-        locals.centerVm->scale.y = this->charge * 2.0f;
-        locals.centerVm->scale.x = locals.centerVm->scale.y;
+        vm->scale.y = this->charge * PHOTO_CHARGE_METER_SCALE;
+        vm->scale.x = vm->scale.y;
     }
     g_AnmManager->SetPosition(
-        this->vmIds[PHOTO_CAMERA_VM_CENTER], PhotoToScreen(&locals.screenPosition, &this->viewfinderPosition));
+        this->vmIds[PHOTO_CAMERA_VM_CENTER], PhotoToScreen(&screenPosition, &this->viewfinderPosition));
 }
 #undef TH_BUTTON_DOWN_RIGHT
 #undef TH_BUTTON_UP_RIGHT
@@ -319,9 +386,9 @@ u32 PhotoCameraState::TakePhoto()
 
     scoreData.nearbyTargetCount = g_PhotoBulletManager->CountNearbyTargets(
         &g_PhotoPlayer->playerPosition,
-        22.0f);
+        PHOTO_NEARBY_BULLET_RADIUS);
     scoreData.nearbyTargetCount += g_PhotoEffectManager->CountNearbyTargets(
-        &g_PhotoPlayer->playerPosition, 22.0f);
+        &g_PhotoPlayer->playerPosition, PHOTO_NEARBY_BULLET_RADIUS);
 
     this->CalculatePhotoScore(
         g_PhotoBulletManager->CapturePhotoTargets(
@@ -389,7 +456,7 @@ void PhotoCameraState::CancelCapture()
     memset(&scoreData, 0, sizeof(scoreData));
     g_PhotoStage->SavePhoto(
         PHOTO_STAGE_UNNUMBERED_CAPTURE_SLOT, &this->viewfinderPosition, 0, 0, 0, &scoreData);
-    this->charge = 0.5f;
+    this->charge = PHOTO_CAMERA_INITIAL_CHARGE;
     g_AnmGameSpeed = 1.0f;
     this->modeTimer = 0;
     this->scoringTargetPhotographed = 0;
@@ -399,117 +466,117 @@ void PhotoCameraState::CancelCapture()
     PhotoSoundPlayer()->StopSoundByIdx(SOUND_CAMERA_FOCUS);
 }
 
+// Bullet types past this one have no color variants to count.
+enum { PHOTO_LAST_COLORED_BULLET_TYPE = 11 };
+
 i32 PhotoCameraState::CalculatePhotoScore(
     PhotoBullet *bulletTargets, PhotoScoreBreakdown *scoreData,
     i32 runtimeTargets, i32 stageTargets)
 {
-    struct PhotoScoreLocals
-    {
-        f32 viewfinderHalfWidth;
-        f32 viewfinderHalfHeight;
-        i32 rainbowIndex;
-        i32 colorfulIndex;
-        f32 bossRate;
-        f32 closestDistance;
-        i32 preservedNearbyTargets;
-        PhotoBullet *firstBullet;
-        i32 bulletScore;
-        i32 colorCounts[7];
-        i32 colorPresenceCount;
-        i32 totalScore;
-    } locals;
+    Float3 *playerCenter;
+    f32 coreBoxHalfWidth;
+    f32 coreBoxHalfHeight;
+    Float3 *frameCenter;
+    f32 viewfinderHalfWidth;
+    f32 viewfinderHalfHeight;
+    i32 rainbowGroup;
+    i32 fullGroup;
+    f32 bonusRate;
+    f32 closestDistance;
+    i32 preservedNearbyTargets;
+    PhotoBullet *bulletPool;
+    i32 reward;
+    i32 counts[PHOTO_COLOR_GROUP_COUNT];
+    i32 colorPresenceCount;
+    i32 score;
 
-    locals.preservedNearbyTargets = scoreData->nearbyTargetCount;
+    preservedNearbyTargets = scoreData->nearbyTargetCount;
     memset(scoreData, 0, sizeof(*scoreData));
-    scoreData->nearbyTargetCount = locals.preservedNearbyTargets;
-    locals.totalScore = 0;
-    locals.firstBullet = bulletTargets;
+    scoreData->nearbyTargetCount = preservedNearbyTargets;
+    score = 0;
+    bulletPool = bulletTargets;
     scoreData->capturedBulletCount = 0;
     while (bulletTargets != NULL)
     {
         scoreData->capturedBulletCount++;
         if (bulletTargets->vm.loadedSprite == NULL ||
-            bulletTargets->vm.loadedSprite->widthPx <= 8.0f)
+            bulletTargets->vm.loadedSprite->widthPx <= PHOTO_BULLET_WIDTH_TINY)
         {
-            locals.bulletScore = 10;
+            reward = PHOTO_BULLET_SCORE_UP_TO_8PX;
         }
-        else if (bulletTargets->vm.loadedSprite->widthPx <= 16.0f)
+        else if (bulletTargets->vm.loadedSprite->widthPx <= PHOTO_BULLET_WIDTH_SMALL)
         {
-            locals.bulletScore = 20;
+            reward = PHOTO_BULLET_SCORE_UP_TO_16PX;
         }
-        else if (bulletTargets->vm.loadedSprite->widthPx <= 32.0f)
+        else if (bulletTargets->vm.loadedSprite->widthPx <= PHOTO_BULLET_WIDTH_MEDIUM)
         {
-            locals.bulletScore = 40;
+            reward = PHOTO_BULLET_SCORE_UP_TO_32PX;
         }
-        else if (bulletTargets->vm.loadedSprite->widthPx <= 64.0f)
+        else if (bulletTargets->vm.loadedSprite->widthPx <= PHOTO_BULLET_WIDTH_LARGE)
         {
-            locals.bulletScore = 150;
+            reward = PHOTO_BULLET_SCORE_UP_TO_64PX;
         }
 
-        if (bulletTargets->speed >= 6.0f)
+        if (bulletTargets->speed >= PHOTO_FASTEST_BULLET_SPEED)
         {
-            locals.bulletScore *= 4;
+            reward *= PHOTO_FASTEST_BULLET_MULTIPLIER;
         }
-        else if (bulletTargets->speed >= 2.0f)
+        else if (bulletTargets->speed >= PHOTO_FAST_BULLET_SPEED)
         {
-            locals.bulletScore += (i32)(
-                (f32)locals.bulletScore * (bulletTargets->speed - 2.0f) *
-                4.0f / 4.0f);
+            reward += (i32)(
+                (f32)reward * (bulletTargets->speed - PHOTO_FAST_BULLET_SPEED) *
+                PHOTO_SPEED_BONUS_GAIN / PHOTO_SPEED_BONUS_RANGE);
         }
-        locals.bulletScore -= locals.bulletScore % 10;
-        locals.totalScore += locals.bulletScore;
+        reward -= reward % PHOTO_SCORE_STEP;
+        score += reward;
         bulletTargets = bulletTargets->nextCaptured;
     }
 
-    locals.totalScore += runtimeTargets * 170;
-    locals.totalScore += stageTargets * 10;
-    scoreData->baseScore = locals.totalScore;
+    score += runtimeTargets * PHOTO_LASER_SEGMENT_SCORE;
+    score += stageTargets * PHOTO_STAGE_TARGET_SCORE;
+    scoreData->baseScore = score;
 
     this->scoringTargetPhotographed =
-        this->CountPhotoTargets(&locals.closestDistance, &locals.bossRate) != 0;
+        this->CountPhotoTargets(&closestDistance, &bonusRate) != 0;
     scoreData->flagBits.enemyPhotographed = this->scoringTargetPhotographed;
 
     scoreData->enemyDistanceMultiplier =
-        locals.closestDistance >= 96.0f
-            ? 1.2f
-            : (locals.closestDistance <= 8.0f
-                   ? 2.0f
-                   : 2.0f -
-                         ((locals.closestDistance - 8.0f) / 88.0f) * 0.8f);
+        closestDistance >= PHOTO_ENEMY_FAR_DISTANCE
+            ? PHOTO_ENEMY_FAR_MULTIPLIER
+            : (closestDistance <= PHOTO_ENEMY_CLOSE_DISTANCE
+                   ? PHOTO_ENEMY_CLOSE_MULTIPLIER
+                   : PHOTO_ENEMY_CLOSE_MULTIPLIER -
+                         ((closestDistance - PHOTO_ENEMY_CLOSE_DISTANCE) /
+                          (PHOTO_ENEMY_FAR_DISTANCE - PHOTO_ENEMY_CLOSE_DISTANCE)) *
+                             PHOTO_ENEMY_DISTANCE_BONUS_SPAN);
 
     scoreData->flagBits.bossRateApplied =
-        locals.bossRate > 0.0f;
+        bonusRate > 0.0f;
     scoreData->bossRateMultiplier =
-        locals.bossRate >= 0.8f
-            ? 1.5f
-            : locals.bossRate * 0.3f / 0.8f + 1.2f;
+        bonusRate >= PHOTO_BOSS_FULL_RATE
+            ? PHOTO_BOSS_FULL_MULTIPLIER
+            : bonusRate * PHOTO_BOSS_BONUS_SPAN / PHOTO_BOSS_FULL_RATE +
+                  PHOTO_BOSS_BASE_MULTIPLIER;
 
-    struct PhotoScoreBoundsLocals
-    {
-        Float3 *playerPosition;
-        f32 playerHalfWidth;
-        f32 playerHalfHeight;
-        Float3 *viewfinderPosition;
-    } bounds;
-    locals.viewfinderHalfHeight = this->viewfinderSize.y;
-    locals.viewfinderHalfWidth = this->viewfinderSize.x;
-    bounds.viewfinderPosition = &this->viewfinderPosition;
-    bounds.playerHalfHeight = 16.0f;
-    bounds.playerHalfWidth = 16.0f;
-    bounds.playerPosition =
+    viewfinderHalfHeight = this->viewfinderSize.y;
+    viewfinderHalfWidth = this->viewfinderSize.x;
+    frameCenter = &this->viewfinderPosition;
+    coreBoxHalfHeight = PHOTO_SELF_SHOT_CORE_SIZE;
+    coreBoxHalfWidth = PHOTO_SELF_SHOT_CORE_SIZE;
+    playerCenter =
         &g_PhotoPlayer->playerPosition;
-    bounds.playerHalfWidth *= 0.5f;
-    bounds.playerHalfHeight *= 0.5f;
-    locals.viewfinderHalfWidth *= 0.5f;
-    locals.viewfinderHalfHeight *= 0.5f;
-    if ((bounds.playerPosition->x - bounds.playerHalfWidth >=
-            bounds.viewfinderPosition->x - locals.viewfinderHalfWidth &&
-        bounds.playerPosition->x + bounds.playerHalfWidth <=
-            bounds.viewfinderPosition->x + locals.viewfinderHalfWidth &&
-        bounds.playerPosition->y - bounds.playerHalfHeight >=
-            bounds.viewfinderPosition->y - locals.viewfinderHalfHeight &&
-        bounds.playerPosition->y + bounds.playerHalfHeight <=
-            bounds.viewfinderPosition->y + locals.viewfinderHalfHeight) ? 1 : 0)
+    coreBoxHalfWidth *= 0.5f;
+    coreBoxHalfHeight *= 0.5f;
+    viewfinderHalfWidth *= 0.5f;
+    viewfinderHalfHeight *= 0.5f;
+    if ((playerCenter->x - coreBoxHalfWidth >=
+            frameCenter->x - viewfinderHalfWidth &&
+        playerCenter->x + coreBoxHalfWidth <=
+            frameCenter->x + viewfinderHalfWidth &&
+        playerCenter->y - coreBoxHalfHeight >=
+            frameCenter->y - viewfinderHalfHeight &&
+        playerCenter->y + coreBoxHalfHeight <=
+            frameCenter->y + viewfinderHalfHeight) ? 1 : 0)
     {
         scoreData->flagBits.selfPhotographed = 1;
     }
@@ -524,7 +591,7 @@ i32 PhotoCameraState::CalculatePhotoScore(
         if (scoreData->capturedBulletCount == 0)
         {
             scoreData->flagBits.noBullets = 1;
-            locals.totalScore += 100;
+            score += PHOTO_BONUS_NO_BULLETS;
         }
     }
     else if ((scoreData->flagBits.selfPhotographed != 0))
@@ -532,7 +599,7 @@ i32 PhotoCameraState::CalculatePhotoScore(
         if (scoreData->capturedBulletCount == 0)
         {
             scoreData->flagBits.noBullets = 1;
-            locals.totalScore += 100;
+            score += PHOTO_BONUS_NO_BULLETS;
         }
     }
     else if (scoreData->capturedBulletCount == 0)
@@ -541,217 +608,213 @@ i32 PhotoCameraState::CalculatePhotoScore(
     }
 score_flag_done:
 
-    if (scoreData->nearbyTargetCount > 2)
+    if (scoreData->nearbyTargetCount > PHOTO_NEARBY_UNREWARDED_BULLETS)
     {
         scoreData->nearbyTargetBonus =
-            scoreData->nearbyTargetCount >= 20 ? 2000 : scoreData->nearbyTargetCount * 100;
+            scoreData->nearbyTargetCount >= PHOTO_NEARBY_BONUS_MAX_BULLETS
+                ? PHOTO_NEARBY_BONUS_MAX_BULLETS * PHOTO_NEARBY_BONUS_PER_BULLET
+                : scoreData->nearbyTargetCount * PHOTO_NEARBY_BONUS_PER_BULLET;
         scoreData->flagBits.nearbyBonus = 1;
     }
 
-    bulletTargets = locals.firstBullet;
-    locals.colorCounts[0] = 0;
-    locals.colorCounts[1] = 0;
-    locals.colorCounts[2] = 0;
-    locals.colorCounts[3] = 0;
-    locals.colorCounts[4] = 0;
-    locals.colorCounts[5] = 0;
-    locals.colorCounts[6] = 0;
+    bulletTargets = bulletPool;
+    counts[PHOTO_COLOR_GROUP_RED] = 0;
+    counts[PHOTO_COLOR_GROUP_PURPLE] = 0;
+    counts[PHOTO_COLOR_GROUP_BLUE] = 0;
+    counts[PHOTO_COLOR_GROUP_CYAN] = 0;
+    counts[PHOTO_COLOR_GROUP_GREEN] = 0;
+    counts[PHOTO_COLOR_GROUP_YELLOW] = 0;
+    counts[PHOTO_COLOR_GROUP_ORANGE] = 0;
     while (bulletTargets != NULL)
     {
-        if (bulletTargets->bulletType <= 11)
+        if (bulletTargets->bulletType <= PHOTO_LAST_COLORED_BULLET_TYPE)
         {
-            if (bulletTargets->color == 1 || bulletTargets->color == 2)
-                locals.colorCounts[0]++;
-            else if (bulletTargets->color == 3 || bulletTargets->color == 4)
-                locals.colorCounts[1]++;
-            else if (bulletTargets->color == 5 || bulletTargets->color == 6)
-                locals.colorCounts[2]++;
-            else if (bulletTargets->color == 7 || bulletTargets->color == 8)
-                locals.colorCounts[3]++;
-            else if (bulletTargets->color == 9 ||
-                     bulletTargets->color == 10 ||
-                     bulletTargets->color == 11)
-                locals.colorCounts[4]++;
-            else if (bulletTargets->color == 12 || bulletTargets->color == 13)
-                locals.colorCounts[5]++;
-            else if (bulletTargets->color == 14)
-                locals.colorCounts[6]++;
+            if (bulletTargets->color == PHOTO_BULLET_COLOR_RED_1 || bulletTargets->color == PHOTO_BULLET_COLOR_RED_2)
+                counts[PHOTO_COLOR_GROUP_RED]++;
+            else if (bulletTargets->color == PHOTO_BULLET_COLOR_PURPLE_1 || bulletTargets->color == PHOTO_BULLET_COLOR_PURPLE_2)
+                counts[PHOTO_COLOR_GROUP_PURPLE]++;
+            else if (bulletTargets->color == PHOTO_BULLET_COLOR_BLUE_1 || bulletTargets->color == PHOTO_BULLET_COLOR_BLUE_2)
+                counts[PHOTO_COLOR_GROUP_BLUE]++;
+            else if (bulletTargets->color == PHOTO_BULLET_COLOR_CYAN_1 || bulletTargets->color == PHOTO_BULLET_COLOR_CYAN_2)
+                counts[PHOTO_COLOR_GROUP_CYAN]++;
+            else if (bulletTargets->color == PHOTO_BULLET_COLOR_GREEN_1 ||
+                     bulletTargets->color == PHOTO_BULLET_COLOR_GREEN_2 ||
+                     bulletTargets->color == PHOTO_BULLET_COLOR_GREEN_3)
+                counts[PHOTO_COLOR_GROUP_GREEN]++;
+            else if (bulletTargets->color == PHOTO_BULLET_COLOR_YELLOW_1 || bulletTargets->color == PHOTO_BULLET_COLOR_YELLOW_2)
+                counts[PHOTO_COLOR_GROUP_YELLOW]++;
+            else if (bulletTargets->color == PHOTO_BULLET_COLOR_ORANGE)
+                counts[PHOTO_COLOR_GROUP_ORANGE]++;
         }
         bulletTargets = bulletTargets->nextCaptured;
     }
 
-    if (locals.colorCounts[0] >= 100)
+    if (counts[PHOTO_COLOR_GROUP_RED] >= PHOTO_COLOR_SHOT_BULLETS)
     {
         scoreData->flagBits.red = 1;
-        locals.totalScore += 300;
+        score += PHOTO_BONUS_COLOR_SHOT;
     }
-    if (locals.colorCounts[1] >= 100)
+    if (counts[PHOTO_COLOR_GROUP_PURPLE] >= PHOTO_COLOR_SHOT_BULLETS)
     {
         scoreData->flagBits.purple = 1;
-        locals.totalScore += 300;
+        score += PHOTO_BONUS_COLOR_SHOT;
     }
-    if (locals.colorCounts[2] >= 100)
+    if (counts[PHOTO_COLOR_GROUP_BLUE] >= PHOTO_COLOR_SHOT_BULLETS)
     {
         scoreData->flagBits.blue = 1;
-        locals.totalScore += 300;
+        score += PHOTO_BONUS_COLOR_SHOT;
     }
-    if (locals.colorCounts[3] >= 100)
+    if (counts[PHOTO_COLOR_GROUP_CYAN] >= PHOTO_COLOR_SHOT_BULLETS)
     {
         scoreData->flagBits.cyan = 1;
-        locals.totalScore += 300;
+        score += PHOTO_BONUS_COLOR_SHOT;
     }
-    if (locals.colorCounts[4] >= 100)
+    if (counts[PHOTO_COLOR_GROUP_GREEN] >= PHOTO_COLOR_SHOT_BULLETS)
     {
         scoreData->flagBits.green = 1;
-        locals.totalScore += 300;
+        score += PHOTO_BONUS_COLOR_SHOT;
     }
-    if (locals.colorCounts[5] >= 100)
+    if (counts[PHOTO_COLOR_GROUP_YELLOW] >= PHOTO_COLOR_SHOT_BULLETS)
     {
         scoreData->flagBits.yellow = 1;
-        locals.totalScore += 300;
+        score += PHOTO_BONUS_COLOR_SHOT;
     }
-    if (locals.colorCounts[6] >= 100)
+    if (counts[PHOTO_COLOR_GROUP_ORANGE] >= PHOTO_COLOR_SHOT_BULLETS)
     {
         scoreData->flagBits.orange = 1;
-        locals.totalScore += 300;
+        score += PHOTO_BONUS_COLOR_SHOT;
     }
 
-    locals.colorPresenceCount = 0;
-    for (locals.colorfulIndex = 0; locals.colorfulIndex < 7;
-         locals.colorfulIndex++)
+    colorPresenceCount = 0;
+    for (fullGroup = 0; fullGroup < PHOTO_COLOR_GROUP_COUNT;
+         fullGroup++)
     {
-        if (locals.colorCounts[locals.colorfulIndex] >= 20)
-            locals.colorPresenceCount++;
+        if (counts[fullGroup] >= PHOTO_COLORFUL_GROUP_BULLETS)
+            colorPresenceCount++;
     }
-    if (locals.colorPresenceCount >= 3)
+    if (colorPresenceCount >= PHOTO_COLORFUL_GROUPS)
     {
         scoreData->flagBits.colorful = 1;
-        locals.totalScore += 900;
+        score += PHOTO_BONUS_COLORFUL_SHOT;
     }
 
-    locals.colorPresenceCount = 0;
-    for (locals.rainbowIndex = 0; locals.rainbowIndex < 7;
-         locals.rainbowIndex++)
+    colorPresenceCount = 0;
+    for (rainbowGroup = 0; rainbowGroup < PHOTO_COLOR_GROUP_COUNT;
+         rainbowGroup++)
     {
-        if (locals.colorCounts[locals.rainbowIndex] >= 1)
-            locals.colorPresenceCount++;
+        if (counts[rainbowGroup] >= 1)
+            colorPresenceCount++;
     }
-    if (locals.colorPresenceCount >= 7)
+    if (colorPresenceCount >= PHOTO_COLOR_GROUP_COUNT)
     {
         scoreData->flagBits.rainbow = 1;
-        locals.totalScore += 2100;
+        score += PHOTO_BONUS_RAINBOW_SHOT;
     }
 
     if ((scoreData->flagBits.enemyPhotographed != 0) &&
         (scoreData->flagBits.selfPhotographed != 0))
     {
         scoreData->flagBits.twoShot = 1;
-        locals.totalScore = (i32)(
-            (f32)locals.totalScore *
-            scoreData->enemyDistanceMultiplier * 1.5f * 1.2f);
+        score = (i32)(
+            (f32)score *
+            scoreData->enemyDistanceMultiplier * PHOTO_TWO_SHOT_MULTIPLIER * PHOTO_SELF_SHOT_MULTIPLIER);
     }
     else if ((scoreData->flagBits.enemyPhotographed != 0))
     {
-        locals.totalScore = (i32)((f32)locals.totalScore *
+        score = (i32)((f32)score *
             scoreData->enemyDistanceMultiplier);
     }
     else if ((scoreData->flagBits.selfPhotographed != 0))
     {
-        locals.totalScore = (i32)((f32)locals.totalScore * 1.2f);
+        score = (i32)((f32)score * PHOTO_SELF_SHOT_MULTIPLIER);
     }
     if ((scoreData->flagBits.bossRateApplied != 0))
     {
-        locals.totalScore = (i32)((f32)locals.totalScore *
+        score = (i32)((f32)score *
             scoreData->bossRateMultiplier);
     }
-    locals.totalScore =
-        (i32)((f32)locals.totalScore * g_PhotoStage->scoreMultiplier);
-    scoreData->finalScore = locals.totalScore - locals.totalScore % 10;
+    score =
+        (i32)((f32)score * g_PhotoStage->scoreMultiplier);
+    scoreData->finalScore = score - score % PHOTO_SCORE_STEP;
     return 0;
 }
 
 i32 PhotoCameraState::CountPhotoTargets(f32 *closestDistance, f32 *bossRate)
 {
-    struct PhotoTargetLocals
-    {
-        u32 enemyIndex;
-        f32 nearestTarget;
-        i32 targetCount;
-        volatile f32 currentValue;
-        f32 highestBossRate;
-    } locals;
+    u32 enemyIndex;
+    f32 nearestDistance;
+    i32 count;
+    volatile f32 value;
+    f32 highestRate;
 
-    locals.targetCount = 0;
-    locals.nearestTarget = 998001.0f;
-    locals.highestBossRate = 0.0f;
-    for (locals.enemyIndex = 0; locals.enemyIndex < 8;
-         locals.enemyIndex++)
+    count = 0;
+    nearestDistance = PHOTO_NO_TARGET_DISTANCE * PHOTO_NO_TARGET_DISTANCE; // No target in the viewfinder yet.
+    highestRate = 0.0f;
+    for (enemyIndex = 0; enemyIndex < PHOTO_TARGET_SLOT_COUNT;
+         enemyIndex++)
     {
-        if (g_PhotoEnemyManager->photoTargets[locals.enemyIndex] == NULL)
+        if (g_PhotoEnemyManager->photoTargets[enemyIndex] == NULL)
         {
             continue;
         }
-        if (g_PhotoEnemyManager->photoTargets[locals.enemyIndex]
+        if (g_PhotoEnemyManager->photoTargets[enemyIndex]
                     ->control.hiddenFromDrawGroups != 0 ||
-            g_PhotoEnemyManager->photoTargets[locals.enemyIndex]
+            g_PhotoEnemyManager->photoTargets[enemyIndex]
                     ->control.excludedFromPhotoTargetChecks != 0 ||
-            g_PhotoEnemyManager->photoTargets[locals.enemyIndex]
+            g_PhotoEnemyManager->photoTargets[enemyIndex]
                     ->secondaryControl.showPhotoMarker != 0)
         {
             continue;
         }
 
         if (!PhotoEnemyIsOffscreen(
-                &g_PhotoEnemyManager->photoTargets[locals.enemyIndex]->position))
+                &g_PhotoEnemyManager->photoTargets[enemyIndex]->position))
         {
             if (PhotoRectangleContains(
-                    &g_PhotoEnemyManager->photoTargets[locals.enemyIndex]->position,
-                    8.0f, 8.0f, &this->viewfinderPosition,
+                    &g_PhotoEnemyManager->photoTargets[enemyIndex]->position,
+                    PHOTO_TARGET_MARKER_SIZE, PHOTO_TARGET_MARKER_SIZE, &this->viewfinderPosition,
                     this->viewfinderSize.x, this->viewfinderSize.y))
             {
-                locals.currentValue = PhotoDistance2D(
-                    &g_PhotoEnemyManager->photoTargets[locals.enemyIndex]->position,
+                value = PhotoDistance2D(
+                    &g_PhotoEnemyManager->photoTargets[enemyIndex]->position,
                     &this->viewfinderPosition);
-                if (locals.currentValue < locals.nearestTarget)
+                if (value < nearestDistance)
                 {
-                    locals.nearestTarget = locals.currentValue;
+                    nearestDistance = value;
                 }
-                if (g_PhotoEnemyManager->photoTargets[locals.enemyIndex]
+                if (g_PhotoEnemyManager->photoTargets[enemyIndex]
                             ->HasActivePhotoPulse() &&
-                    (locals.currentValue = PhotoRatio(
-                         g_PhotoEnemyManager->photoTargets[locals.enemyIndex]
+                    (value = PhotoRatio(
+                         g_PhotoEnemyManager->photoTargets[enemyIndex]
                              ->photoPulseDurationTimer.subFrame,
-                         g_PhotoEnemyManager->photoTargets[locals.enemyIndex]
+                         g_PhotoEnemyManager->photoTargets[enemyIndex]
                              ->photoPulseTimer.subFrame),
-                     locals.currentValue > locals.highestBossRate))
+                     value > highestRate))
                 {
-                    locals.highestBossRate = locals.currentValue;
+                    highestRate = value;
                 }
-                locals.targetCount++;
+                count++;
             }
         }
     }
 
     if (closestDistance != NULL)
     {
-        *closestDistance = locals.nearestTarget;
+        *closestDistance = nearestDistance;
     }
     if (bossRate != NULL)
     {
-        *bossRate = locals.highestBossRate;
+        *bossRate = highestRate;
     }
-    return locals.targetCount;
+    return count;
 }
 
 void PhotoCameraState::UpdateCharge()
 {
-    struct ChargeLocals
-    {
-        f32 timerValue;
-        f32 timerComparison;
-        ZunTimer *timer;
-        AnmVmIdStorage effect;
-    } locals;
+    f32 frame;
+    f32 timerComparison;
+    ZunTimer *counter;
+    AnmVmIdStorage effectId;
 
     if (this->focused == 0)
     {
@@ -761,7 +824,7 @@ void PhotoCameraState::UpdateCharge()
                 PhotoInputMask(g_ControllerInputSlots[0].replayHistory.current, TH_BUTTON_AIM) != 0)
             {
                 this->focusChargeFrames++;
-                if (this->focusChargeFrames >= 5)
+                if (this->focusChargeFrames >= PHOTO_FOCUS_DELAY_FRAMES)
                 {
                     this->focused = 1;
                     if (g_ActivePhotoGameTask->photoSoundSuppressed == 0)
@@ -769,10 +832,10 @@ void PhotoCameraState::UpdateCharge()
                         PhotoSoundPlayer()->PlaySoundByIdx(
                             SOUND_FOCUS_CHARGE, 0);
                     }
-                    locals.timer = &this->chargeTimer;
-                    locals.timer->current = 0;
-                    locals.timer->subFrame = 0.0f;
-                    locals.timer->previous = -999999;
+                    counter = &this->chargeTimer;
+                    counter->current = 0;
+                    counter->subFrame = 0.0f;
+                    counter->previous = ZUN_TIMER_NO_PREVIOUS;
                     goto focusedCharge;
                 }
             }
@@ -794,13 +857,13 @@ void PhotoCameraState::UpdateCharge()
 
 normalCharge:
         {
-            locals.timerComparison = this->chargeTimer.subFrame;
+            timerComparison = this->chargeTimer.subFrame;
             this->charge +=
-                locals.timerComparison < 60.0f
-                    ? ((locals.timerValue = this->chargeTimer.subFrame),
-                       ((locals.timerValue * 1.0f / 800.0f) / 60.0f +
-                        0.000625f) * g_AnmGameSpeed)
-                    : 0.001875f * g_AnmGameSpeed;
+                timerComparison < PHOTO_CHARGE_RAMP_FRAMES
+                    ? ((frame = this->chargeTimer.subFrame),
+                       ((frame * 1.0f / PHOTO_CHARGE_RAMP_DIVISOR) / PHOTO_CHARGE_RAMP_FRAMES +
+                        PHOTO_CHARGE_BASE_RATE) * g_AnmGameSpeed)
+                    : PHOTO_CHARGE_CRUISE_RATE * g_AnmGameSpeed;
             if (this->charge > 1.0f)
             {
                 this->charge = 1.0f;
@@ -814,11 +877,11 @@ normalCharge:
         {
             PhotoSoundPlayer()->StopSoundByIdx(SOUND_FOCUS_CHARGE);
         }
-        if (this->focusChargeFrames > 60 ||
+        if (this->focusChargeFrames > PHOTO_FOCUS_PARTICLE_FRAMES ||
             PhotoTimerAdvancedOnEvenFrame(&this->cameraAgeTimer))
         {
             TH095_PHOTO_BULLET_SPAWN_WORLD(
-                g_PhotoBulletManager->bulletAnm, &locals.effect,
+                g_PhotoBulletManager->bulletAnm, &effectId,
                 BULLET_ANM_SCRIPT_FOCUS_CHARGE_PARTICLE, &g_PhotoPlayer->playerPosition);
         }
         this->focusChargeFrames++;
@@ -836,10 +899,11 @@ normalCharge:
 focusedCharge:
         {
             this->charge +=
-                this->focusChargeFrames < 70
-                    ? (((f32)this->focusChargeFrames * 3.0f / 800.0f) / 70.0f +
-                       0.00125f) * g_AnmGameSpeed
-                    : 0.005f * g_AnmGameSpeed;
+                this->focusChargeFrames < PHOTO_FOCUS_RAMP_FRAMES
+                    ? (((f32)this->focusChargeFrames * PHOTO_FOCUS_RAMP_GAIN / PHOTO_CHARGE_RAMP_DIVISOR) /
+                           (f32)PHOTO_FOCUS_RAMP_FRAMES +
+                       PHOTO_FOCUS_BASE_RATE) * g_AnmGameSpeed
+                    : PHOTO_FOCUS_CRUISE_RATE * g_AnmGameSpeed;
             if (this->charge > 1.0f)
             {
                 this->charge = 1.0f;
@@ -891,7 +955,7 @@ void PhotoCameraState::Draw()
     }
 }
 
-f32 __fastcall PhotoDistance2D(const Float3 *left, const Float3 *right)
+inline f32 __fastcall PhotoDistance2D(const Float3 *left, const Float3 *right)
 {
     return sqrtf(
         (left->x - right->x) * (left->x - right->x) +
@@ -901,12 +965,6 @@ f32 __fastcall PhotoDistance2D(const Float3 *left, const Float3 *right)
 static inline i32 PhotoTimerAdvancedTo(ZunTimer *timer, i32 frame)
 {
     return timer->current != timer->previous && timer->current == frame;
-}
-
-static __forceinline Float3 PhotoCameraTrackingDifference(const Float3 &left, const Float3 &right)
-{
-    u8 compilerStorage[8];
-    return left - right;
 }
 
 static __forceinline void NormalizeAndScalePhotoOffset(
@@ -925,12 +983,11 @@ static __forceinline void PhotoCameraSetPhotoBlendColor(u32 color)
     background->photoColor.color = color;
 }
 
-static __forceinline void PhotoCameraModeTimerResetPhase(ZunTimer *timer)
+static __forceinline void ResetPhotoCameraModeTimer(ZunTimer *timer)
 {
-    u8 compilerStorage[0x2c];
     timer->current = 0;
     timer->subFrame = 0.0f;
-    timer->previous = -999999;
+    timer->previous = ZUN_TIMER_NO_PREVIOUS;
 }
 
 static __forceinline i32 PhotoCameraVmIdIsZero(const AnmVmIdStorage *vm)
@@ -990,11 +1047,11 @@ void __fastcall UpdatePhotoCamera(PhotoCameraState *camera)
                     }
                     else if (playerDistance < bossDistance)
                     {
-                        camera->trackingRadius = playerDistance + 2.0f;
+                        camera->trackingRadius = playerDistance + PHOTO_TRACKING_RADIUS_LEAD;
                     }
                     else if (playerDistance > bossDistance)
                     {
-                        camera->trackingRadius = playerDistance - 2.0f;
+                        camera->trackingRadius = playerDistance - PHOTO_TRACKING_RADIUS_LEAD;
                     }
                     if (camera->trackingRadius >= PHOTO_CAMERA_TARGET_RADIUS_LIMIT)
                     {
@@ -1014,9 +1071,9 @@ void __fastcall UpdatePhotoCamera(PhotoCameraState *camera)
                     PHOTO_PLAYER_CAMERA_TRACKING_FREE)
                 {
                     // Reuse the goal slot for the relative direction until the origin is added.
-                    camera->trackingGoal = PhotoCameraTrackingDifference(
-                        g_PhotoEnemyManager->photoTargets[0]->position,
-                        g_PhotoPlayer->playerPosition);
+                    camera->trackingGoal =
+                        g_PhotoEnemyManager->photoTargets[0]->position -
+                        g_PhotoPlayer->playerPosition;
                     NormalizeAndScalePhotoOffset(
                         camera->trackingGoal,
                         &camera->trackingGoal,
@@ -1028,7 +1085,7 @@ void __fastcall UpdatePhotoCamera(PhotoCameraState *camera)
                         g_PhotoPlayer->playerPosition -
                         camera->previousTrackingOrigin;
                     f32 targetAngle;
-                    if (playerDelta.y * playerDelta.y + playerDelta.x * playerDelta.x < 0.1f)
+                    if (playerDelta.y * playerDelta.y + playerDelta.x * playerDelta.x < PHOTO_TRACKING_STILL_DISTANCE_SQUARED)
                     {
                         targetAngle = g_PhotoPlayer->AngleToPoint(
                             &g_PhotoEnemyManager->photoTargets[0]->position);
@@ -1039,7 +1096,7 @@ void __fastcall UpdatePhotoCamera(PhotoCameraState *camera)
                     }
                     targetAngle = NormalizeAngle(
                         targetAngle - camera->trackingAngle);
-                    camera->trackingAngle += targetAngle * 0.04f;
+                    camera->trackingAngle += targetAngle * PHOTO_TRACKING_TURN_EASE;
                     camera->trackingGoal.FromAngleMagnitude(
                         camera->trackingAngle, camera->trackingRadius);
                 }
@@ -1055,7 +1112,7 @@ void __fastcall UpdatePhotoCamera(PhotoCameraState *camera)
             {
                 camera->viewfinderPosition =
                     (camera->trackingGoal - camera->viewfinderPosition) *
-                        0.4f +
+                        PHOTO_TRACKING_POSITION_EASE +
                     camera->viewfinderPosition;
                 Float3 angleDelta =
                     camera->viewfinderPosition -
@@ -1068,14 +1125,14 @@ void __fastcall UpdatePhotoCamera(PhotoCameraState *camera)
             {
                 camera->viewfinderPosition =
                     (camera->trackingGoal - camera->viewfinderPosition) *
-                        0.4f +
+                        PHOTO_TRACKING_POSITION_EASE +
                     camera->viewfinderPosition;
             }
             else
             {
                 camera->viewfinderPosition =
                     (camera->trackingGoal - camera->viewfinderPosition) *
-                        0.4f +
+                        PHOTO_TRACKING_POSITION_EASE +
                     camera->viewfinderPosition;
             }
         }
@@ -1084,7 +1141,7 @@ void __fastcall UpdatePhotoCamera(PhotoCameraState *camera)
             camera->trackingGoal =
                 g_PhotoPlayer->playerPosition;
             camera->viewfinderPosition =
-                (camera->trackingGoal - camera->viewfinderPosition) * 0.4f +
+                (camera->trackingGoal - camera->viewfinderPosition) * PHOTO_TRACKING_POSITION_EASE +
                 camera->viewfinderPosition;
         }
 
@@ -1099,7 +1156,7 @@ void __fastcall UpdatePhotoCamera(PhotoCameraState *camera)
 
 updateCharge:
         camera->UpdateCharge();
-        if (camera->cameraAgeTimer >= 60)
+        if (camera->cameraAgeTimer >= PHOTO_CAMERA_READY_FRAMES)
         {
             if (camera->charge >= 1.0f)
             {
@@ -1130,12 +1187,13 @@ updateCharge:
                     camera->viewfinderVms[PHOTO_CAMERA_GLYPH_ONES].pendingInterrupt = PHOTO_CHARGE_GLYPH_FULL;
                     camera->viewfinderVms[PHOTO_CAMERA_GLYPH_SUFFIX].pendingInterrupt = PHOTO_CHARGE_GLYPH_FULL;
                 }
-                camera->viewfinderSize.x = 256.0f;
-                camera->viewfinderSize.y = 192.0f;
+                camera->viewfinderSize.x = PHOTO_VIEWFINDER_FULL_WIDTH;
+                camera->viewfinderSize.y = PHOTO_VIEWFINDER_FULL_HEIGHT;
                 camera->viewfinderSize.z = 0.0f;
                 if (camera->CountPhotoTargets(NULL, NULL) != 0)
                 {
                     AnmVm *frameVm = camera->vmIds[PHOTO_CAMERA_VM_TRACKING_FRAME].GetVm();
+                    // Red while a target is in the frame.
                     SetPhotoVmColor(frameVm, 0xff, 0x20, 0x20);
                 }
                 else
@@ -1186,7 +1244,7 @@ updateCharge:
             PhotoInputMask(g_ControllerInputSlots[0].replayHistory.current, TH_BUTTON_PHOTO) != 0 &&
             PhotoInputMask(g_ControllerInputSlots[0].replayHistory.current, TH_BUTTON_AIM) == 0 &&
             camera->captureRequested != 0 &&
-            (camera->aimReleasedFrames > 4 ||
+            (camera->aimReleasedFrames > PHOTO_AIM_RELEASE_FRAMES ||
              PhotoInputMask(g_ControllerInputSlots[0].replayHistory.pressed, TH_BUTTON_PHOTO) != 0))
         {
             camera->BeginCapture();
@@ -1202,9 +1260,9 @@ updateCharge:
             camera->TakePhoto();
             break;
         }
-        if (camera->modeTimer >= 4)
+        if (camera->modeTimer >= PHOTO_CHARGE_DRAIN_DELAY)
         {
-            camera->charge -= 1.0f / 42.0f;
+            camera->charge -= 1.0f / PHOTO_CHARGE_DRAIN_FRAMES;
         }
         if (camera->charge <= 0.0f)
         {
@@ -1220,10 +1278,10 @@ cameraActive:
         {
             f32 targetAngle =
                 g_PhotoPlayer->AngleToPoint(&camera->viewfinderPosition);
-            targetAngle += 0.3926991f;
+            targetAngle += PHOTO_AIM_SECTOR_ANGLE / 2.0f;
             if (targetAngle < 0.0f)
-                targetAngle += 6.2831855f;
-            i32 angleSector = (i32)(targetAngle / 0.7853982f);
+                targetAngle += ZUN_2PI;
+            i32 angleSector = (i32)(targetAngle / PHOTO_AIM_SECTOR_ANGLE);
             g_PhotoPlayer->effectAnm->SetAndExecuteScriptIdx(
                 &g_PhotoPlayer->effectVm,
                 PHOTO_PLAYER_SCRIPT_AIM_CAMERA);
@@ -1270,20 +1328,24 @@ cameraActive:
 
             g_Background->SetPhotoArea(
                 &camera->viewfinderPosition, &camera->viewfinderSize);
-            if (camera->charge >= 0.35f)
+            if (camera->charge >= PHOTO_SLOWMO_CHARGE)
             {
-                g_AnmGameSpeed = 0.25f;
-                PhotoCameraSetPhotoBlendColor(0x60404040);
+                g_AnmGameSpeed = PHOTO_SLOWMO_MIN_SPEED;
+                PhotoCameraSetPhotoBlendColor(PHOTO_SLOWMO_MIX_COLOR);
             }
             else
             {
-                f32 slowRate = (0.35f - camera->charge) / 0.35f;
-                g_AnmGameSpeed = slowRate * 0.75f + 0.25f;
+                f32 slowRate = (PHOTO_SLOWMO_CHARGE - camera->charge) / PHOTO_SLOWMO_CHARGE;
+                g_AnmGameSpeed = slowRate * (1.0f - PHOTO_SLOWMO_MIN_SPEED) + PHOTO_SLOWMO_MIN_SPEED;
                 ZunColor captureColor;
+                // Overwritten by the next line, as in the target.
                 captureColor.r = (u8)(32.0f * slowRate) + 0x60;
-                captureColor.r = (u8)(64.0f * slowRate) + 0x40;
-                captureColor.g = (u8)(64.0f * slowRate) + 0x40;
-                captureColor.b = (u8)(64.0f * slowRate) + 0x40;
+                captureColor.r =
+                    (u8)(PHOTO_SLOWMO_TINT_RANGE * slowRate) + PHOTO_SLOWMO_TINT_BASE;
+                captureColor.g =
+                    (u8)(PHOTO_SLOWMO_TINT_RANGE * slowRate) + PHOTO_SLOWMO_TINT_BASE;
+                captureColor.b =
+                    (u8)(PHOTO_SLOWMO_TINT_RANGE * slowRate) + PHOTO_SLOWMO_TINT_BASE;
                 PhotoCameraSetPhotoBlendColor(captureColor.color);
             }
         }
@@ -1291,7 +1353,7 @@ cameraActive:
 
     case PHOTO_CAMERA_CAPTURED:
     {
-        if (PhotoTimerAdvancedTo(&camera->modeTimer, 20) != 0)
+        if (PhotoTimerAdvancedTo(&camera->modeTimer, PHOTO_VERDICT_FRAME) != 0)
         {
             if (g_PhotoPlayer->movementState ==
                     PHOTO_PLAYER_DIRECTION_NONE ||
@@ -1337,16 +1399,16 @@ cameraActive:
                         &g_PhotoPlayer->playerPosition));
             }
         }
-        if (camera->modeTimer >= 60)
+        if (camera->modeTimer >= PHOTO_CAPTURED_FRAMES)
         {
             camera->mode = PHOTO_CAMERA_RECOVERING;
-            PhotoCameraModeTimerResetPhase(&camera->modeTimer);
+            ResetPhotoCameraModeTimer(&camera->modeTimer);
         }
         break;
     }
 
     case PHOTO_CAMERA_RECOVERING:
-        if (camera->modeTimer >= 20)
+        if (camera->modeTimer >= PHOTO_RECOVERY_FRAMES)
         {
             camera->mode = PHOTO_CAMERA_TRACKING;
         }

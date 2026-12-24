@@ -8,6 +8,7 @@
 #include <vector>
 #include "inttypes.hpp"
 #include "SupervisorFlags.hpp"
+#include "ZunResult.hpp"
 
 #define CHECK(x) do { if (!(x)) { std::fprintf(stderr, "input check line %d: %s\n", __LINE__, #x); std::abort(); } } while (0)
 namespace th095

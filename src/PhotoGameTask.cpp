@@ -4,6 +4,7 @@
 #include "AsciiManager.hpp"
 #include "Background.hpp"
 #include "ControllerInputSlot.hpp"
+#include "ZunColor.hpp"
 #include "FileSystemApi.hpp"
 #include "FrontEndController.hpp"
 #include "PhotoFront.hpp"
@@ -30,36 +31,27 @@ namespace th095
 
 PhotoGameTask *g_ActivePhotoGameTask; // Retail 0x004BDEC8
 
-struct PhotoGameTaskDrawHudLocals
+
+
+
+
+
+
+#define PHOTO_HUD_LEFT_X 128.0f
+#define PHOTO_HUD_PHOTO_X 409.0f
+#define PHOTO_HUD_SCENE_X 472.0f
+#define PHOTO_HUD_FIRST_ROW_Y 19.0f
+#define PHOTO_HUD_SECOND_ROW_Y 32.0f
+#define PHOTO_HUD_PHOTO_COUNT_COLOR 0xdfefff
+
+enum
 {
-    i32 photoIndex;
-    i32 photoLimit;
-    Float3 extraScenePosition;
-    Float3 scenePosition;
-    Float3 photoCountPosition;
-    Float3 scorePosition;
-    Float3 highScorePosition;
-    u32 alpha;
+    PHOTO_FRAMES_PER_SECOND = 60,
+    // The countdown beeps during these final seconds.
+    PHOTO_TIMEOUT_WARNING_SECONDS = 10,
+    PHOTO_TIMEOUT_URGENT_SECONDS = 5,
+    PHOTO_SOUND_QUEUE_POLL_MILLISECONDS = 16,
 };
-
-typedef char PhotoGameTaskDrawHudLocalsSizeIs48[
-    (sizeof(PhotoGameTaskDrawHudLocals) == 0x48) ? 1 : -1];
-typedef char PhotoGameTaskDrawHudAlphaAt44[
-    (offsetof(PhotoGameTaskDrawHudLocals, alpha) == 0x44) ? 1 : -1];
-
-struct PhotoGameTaskUpdateLocals
-{
-    FrontEndController *activeFrontEnd;
-    FrontEndController *shutdownFrontEnd;
-    i32 previousSecond;
-    i32 j;
-    i32 i;
-};
-
-typedef char PhotoGameTaskUpdateLocalsSizeIs14[
-    (sizeof(PhotoGameTaskUpdateLocals) == 0x14) ? 1 : -1];
-typedef char PhotoGameTaskUpdateLoopIAt10[
-    (offsetof(PhotoGameTaskUpdateLocals, i) == 0x10) ? 1 : -1];
 
 typedef char PhotoRuntimeConfigSizeIsC8[
     (sizeof(GameConfiguration) == 0xc8) ? 1 : -1];
@@ -79,7 +71,11 @@ static __forceinline u16 ReadPhotoDemoInterrupt(
 
 ChainCallbackResult PhotoGameTask::Update()
 {
-    PhotoGameTaskUpdateLocals locals;
+    FrontEndController *frontEnd;
+    FrontEndController *closingFrontEnd;
+    i32 oldSecond;
+    i32 n;
+    i32 i;
 
     if (this->gameplayLoadFailed != 0)
     {
@@ -87,8 +83,8 @@ ChainCallbackResult PhotoGameTask::Update()
         g_Supervisor.requestedSceneState = SUPERVISOR_STATE_ERROR;
         if (g_ActiveMenuController != NULL)
         {
-            locals.shutdownFrontEnd = g_ActiveMenuController;
-            locals.shutdownFrontEnd->transitionReady = 1;
+            closingFrontEnd = g_ActiveMenuController;
+            closingFrontEnd->transitionReady = 1;
         }
         return CHAIN_CALLBACK_RESULT_CONTINUE;
     }
@@ -102,8 +98,8 @@ ChainCallbackResult PhotoGameTask::Update()
     g_Supervisor.StopReplayScan();
     if (g_ActiveMenuController != NULL)
     {
-        locals.activeFrontEnd = g_ActiveMenuController;
-        locals.activeFrontEnd->transitionReady = 1;
+        frontEnd = g_ActiveMenuController;
+        frontEnd->transitionReady = 1;
         return CHAIN_CALLBACK_RESULT_CONTINUE;
     }
 
@@ -121,13 +117,13 @@ ChainCallbackResult PhotoGameTask::Update()
         if (this->photoLimitTransitionComplete != 0)
         {
             i32 photoLimit;
-            for (locals.i = 0;
+            for (i = 0;
                  photoLimit = g_PhotoPlayer->camera.photoLimit,
-                 locals.i < photoLimit;
-                 locals.i++)
+                 i < photoLimit;
+                 i++)
             {
                 AnmManager::ExecuteScript(
-                    g_PhotoStage->capturedPhotoVms[locals.i].GetVm());
+                    g_PhotoStage->capturedPhotoVms[i].GetVm());
             }
         }
         return CHAIN_CALLBACK_RESULT_BREAK;
@@ -141,31 +137,33 @@ ChainCallbackResult PhotoGameTask::Update()
     if (this->photoLimitTransitionComplete != 0)
     {
         i32 photoLimit;
-        for (locals.j = 0;
+        for (n = 0;
              photoLimit = g_PhotoPlayer->camera.photoLimit,
-             locals.j < photoLimit;
-             locals.j++)
+             n < photoLimit;
+             n++)
         {
             AnmManager::ExecuteScript(
-                g_PhotoStage->capturedPhotoVms[locals.j].GetVm());
+                g_PhotoStage->capturedPhotoVms[n].GetVm());
         }
         return CHAIN_CALLBACK_RESULT_BREAK;
     }
 
     if (this->completion.timer > 0)
     {
-        locals.previousSecond =
-            static_cast<i32>(this->completion.timer) / 60;
+        oldSecond =
+            static_cast<i32>(this->completion.timer) / PHOTO_FRAMES_PER_SECOND;
         this->completion.timer--;
-        if (static_cast<i32>(this->completion.timer) / 60 <= 5 &&
-            locals.previousSecond !=
-                static_cast<i32>(this->completion.timer) / 60)
+        if (static_cast<i32>(this->completion.timer) / PHOTO_FRAMES_PER_SECOND <=
+                PHOTO_TIMEOUT_URGENT_SECONDS &&
+            oldSecond !=
+                static_cast<i32>(this->completion.timer) / PHOTO_FRAMES_PER_SECOND)
         {
             g_SoundPlayer.PlaySoundByIdx(SOUND_TIMEOUT_URGENT, 0);
         }
-        else if (static_cast<i32>(this->completion.timer) / 60 <= 10 &&
-                 locals.previousSecond !=
-                     static_cast<i32>(this->completion.timer) / 60)
+        else if (static_cast<i32>(this->completion.timer) / PHOTO_FRAMES_PER_SECOND <=
+                     PHOTO_TIMEOUT_WARNING_SECONDS &&
+                 oldSecond !=
+                     static_cast<i32>(this->completion.timer) / PHOTO_FRAMES_PER_SECOND)
         {
             g_SoundPlayer.PlaySoundByIdx(SOUND_TIMEOUT, 0);
         }
@@ -182,7 +180,14 @@ ChainCallbackResult PhotoGameTask::Update()
 
 ChainCallbackResult PhotoGameTask::DrawHud()
 {
-    PhotoGameTaskDrawHudLocals locals;
+    i32 photoIndex;
+    i32 photoCapacity;
+    Float3 extraScenePosition;
+    Float3 levelPosition;
+    Float3 photoAt;
+    Float3 scorePosition;
+    Float3 recordPosition;
+    u32 hudOpacity;
 
     if (this->gameplayLoadActive != 0)
     {
@@ -190,102 +195,101 @@ ChainCallbackResult PhotoGameTask::DrawHud()
     }
     if (g_PhotoStage->firstCaptureFrame == 0)
     {
-        locals.alpha = 0xff;
-        if (g_PhotoPlayer->playerPosition.y < 64.0f)
+        hudOpacity = PHOTO_HUD_OPAQUE_ALPHA;
+        if (g_PhotoPlayer->playerPosition.y < PHOTO_HUD_DIMMED_Y)
         {
-            locals.alpha = 0x40;
+            hudOpacity = PHOTO_HUD_DIMMED_ALPHA;
         }
-        else if (g_PhotoPlayer->playerPosition.y < 128.0f)
+        else if (g_PhotoPlayer->playerPosition.y < PHOTO_HUD_OPAQUE_Y)
         {
-            locals.alpha =
-                ((u32)(g_PhotoPlayer->playerPosition.y - 64.0f) * 0xbf >> 6) +
-                0x40;
+            hudOpacity =
+                ((u32)(g_PhotoPlayer->playerPosition.y - PHOTO_HUD_DIMMED_Y) *
+                     (PHOTO_HUD_OPAQUE_ALPHA - PHOTO_HUD_DIMMED_ALPHA) >>
+                 PHOTO_HUD_FADE_SHIFT) +
+                PHOTO_HUD_DIMMED_ALPHA;
         }
 
-        g_AsciiManager.color.color = locals.alpha << 24 | 0xffffff;
+        g_AsciiManager.color.color = hudOpacity << 24 | COLOR_TEXT_WHITE;
         g_AsciiManager.AddGuiFormatText(
-            ((locals.highScorePosition.x = 128.0f),
-             (locals.highScorePosition.y = 19.0f),
-             (locals.highScorePosition.z = 0.0f),
-             &locals.highScorePosition),
+            ((recordPosition.x = PHOTO_HUD_LEFT_X),
+             (recordPosition.y = PHOTO_HUD_FIRST_ROW_Y),
+             (recordPosition.z = 0.0f),
+             &recordPosition),
             "HiScore %.7d",
             g_ResultSaveData->scoreEntries[g_ActivePhotoGameTask->bestShotIndex].score >
                     this->score
                 ? g_ResultSaveData->scoreEntries[g_ActivePhotoGameTask->bestShotIndex].score
                 : this->score);
-        locals.scorePosition.x = 128.0f;
-        locals.scorePosition.y = 32.0f;
-        locals.scorePosition.z = 0.0f;
+        scorePosition.x = PHOTO_HUD_LEFT_X;
+        scorePosition.y = PHOTO_HUD_SECOND_ROW_Y;
+        scorePosition.z = 0.0f;
         g_AsciiManager.AddGuiFormatText(
-            &locals.scorePosition,
+            &scorePosition,
             "  Score %.7d",
             this->score);
 
-        g_AsciiManager.color.color = locals.alpha << 24 | 0xdfefff;
-        locals.photoLimit =
+        g_AsciiManager.color.color = hudOpacity << 24 | PHOTO_HUD_PHOTO_COUNT_COLOR;
+        photoCapacity =
             g_PhotoPlayer->camera.photoLimit;
-        locals.photoIndex =
+        photoIndex =
             g_PhotoPlayer->camera.photoIndex;
-        locals.photoCountPosition.x = 409.0f;
-        locals.photoCountPosition.y = 19.0f;
-        locals.photoCountPosition.z = 0.0f;
+        photoAt.x = PHOTO_HUD_PHOTO_X;
+        photoAt.y = PHOTO_HUD_FIRST_ROW_Y;
+        photoAt.z = 0.0f;
         g_AsciiManager.AddGuiFormatText(
-            &locals.photoCountPosition,
+            &photoAt,
             "Photo %.2d/%.2d",
-            locals.photoIndex,
-            locals.photoLimit);
+            photoIndex,
+            photoCapacity);
 
         if (g_SelectedScene->group != SCENE_EXTRA_GROUP)
         {
-            locals.scenePosition.x = 472.0f;
-            locals.scenePosition.y = 32.0f;
-            locals.scenePosition.z = 0.0f;
+            levelPosition.x = PHOTO_HUD_SCENE_X;
+            levelPosition.y = PHOTO_HUD_SECOND_ROW_Y;
+            levelPosition.z = 0.0f;
             g_AsciiManager.AddGuiFormatText(
-                &locals.scenePosition,
+                &levelPosition,
                 "%2d-%d",
                 g_SelectedScene->group + 1,
                 g_SelectedScene->scene + 1);
         }
         else
         {
-            locals.extraScenePosition.x = 472.0f;
-            locals.extraScenePosition.y = 32.0f;
-            locals.extraScenePosition.z = 0.0f;
+            extraScenePosition.x = PHOTO_HUD_SCENE_X;
+            extraScenePosition.y = PHOTO_HUD_SECOND_ROW_Y;
+            extraScenePosition.z = 0.0f;
             g_AsciiManager.AddGuiFormatText(
-                &locals.extraScenePosition,
+                &extraScenePosition,
                 "EX-%d",
                 g_SelectedScene->scene + 1);
         }
-        g_AsciiManager.color.color = 0xffffffff;
+        g_AsciiManager.color.color = COLOR_WHITE;
     }
     return CHAIN_CALLBACK_RESULT_CONTINUE;
 }
 
 PhotoGameTask *PhotoGameTask::Create(ReplayManagerMode replayMode)
 {
-    struct
-    {
-        PhotoGameTask *task;
-        ChainElem *elem;
-    } locals;
+    PhotoGameTask *task;
+    ChainElem *elem;
 
-    locals.task = new PhotoGameTask();
-    g_ActivePhotoGameTask = locals.task;
-    locals.task->replayMode = replayMode;
-    locals.task->gameplayLoadActive = 1;
+    task = new PhotoGameTask();
+    g_ActivePhotoGameTask = task;
+    task->replayMode = replayMode;
+    task->gameplayLoadActive = 1;
 
-    locals.elem = g_Chain.CreateElem(PhotoGameTask::OnUpdate);
-    locals.elem->arg = locals.task;
-    g_Chain.AddToCalcChain(locals.elem, CHAIN_CALC_PHOTO_GAME_TASK);
-    locals.task->calcChain = locals.elem;
+    elem = g_Chain.CreateElem(PhotoGameTask::OnUpdate);
+    elem->arg = task;
+    g_Chain.AddToCalcChain(elem, CHAIN_CALC_PHOTO_GAME_TASK);
+    task->calcChain = elem;
 
-    locals.elem = g_Chain.CreateElem(PhotoGameTask::OnDraw);
-    locals.elem->arg = locals.task;
-    g_Chain.AddToDrawChain(locals.elem, CHAIN_DRAW_PHOTO_GAME_TASK);
-    locals.task->drawChain = locals.elem;
+    elem = g_Chain.CreateElem(PhotoGameTask::OnDraw);
+    elem->arg = task;
+    g_Chain.AddToDrawChain(elem, CHAIN_DRAW_PHOTO_GAME_TASK);
+    task->drawChain = elem;
 
     g_Supervisor.StartReplayScan(PhotoGameTask::Load, NULL);
-    return locals.task;
+    return task;
 }
 
 void PhotoGameTask::Destroy()
@@ -320,7 +324,7 @@ void __fastcall PhotoGameTask::Load(void *argument)
 
     while (g_SoundPlayer.commandQueue[0].opcode != SOUNDPLAYER_COMMAND_NONE)
     {
-        Sleep(16);
+        Sleep(PHOTO_SOUND_QUEUE_POLL_MILLISECONDS);
     }
 
     if (g_Supervisor.flags.resultRestartActive == 0)
@@ -488,7 +492,7 @@ PhotoGameTask::~PhotoGameTask()
     }
     else
     {
-        g_Supervisor.backbufferClearColor = 0xff000000;
+        g_Supervisor.backbufferClearColor = COLOR_BLACK;
     }
 }
 

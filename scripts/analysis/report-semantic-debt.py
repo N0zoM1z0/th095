@@ -33,6 +33,9 @@ CATEGORIES = (
     "opaque-storage",
     "ownership-view",
     "profile-divergence",
+    "inert-storage",
+    "renaming-macro",
+    "backing-name",
 )
 
 RAW_MEMBER_ACCESS = re.compile(
@@ -64,6 +67,16 @@ PROFILE_DIVERGENCE = re.compile(
     r"|^\s*#\s*include\s*[<\"][^>\"]*Exact(?:\.inl|\.hpp)[>\"])",
     re.IGNORECASE,
 )
+# Locals that exist only to move a stack frame.
+INERT_STORAGE = re.compile(
+    r"\b(?:compiler\w*Storage\w*|u8\s+\w*[Rr]eservation\w*\s*\[)"
+)
+# A lowercase object-like macro standing for another variable or member path.
+RENAMING_MACRO = re.compile(
+    r"^\s*#\s*define\s+[a-z]\w*\s+\(?(?:this->)?[a-z]\w*(?:(?:\.|->)\w+)*\)?\s*$"
+)
+# Identifiers borrowed for their stack bucket instead of their meaning.
+BACKING_NAME = re.compile(r"\b[a-z]\w*(?:Local|Backing)\d+\b")
 
 
 @dataclass(frozen=True)
@@ -102,6 +115,9 @@ def line_findings(path: Path, line_number: int, line: str) -> list[Finding]:
         ("opaque-storage", OPAQUE_STORAGE),
         ("ownership-view", OWNERSHIP_VIEW),
         ("profile-divergence", PROFILE_DIVERGENCE),
+        ("inert-storage", INERT_STORAGE),
+        ("renaming-macro", RENAMING_MACRO),
+        ("backing-name", BACKING_NAME),
     )
     for category, pattern in patterns:
         for match in pattern.finditer(line):

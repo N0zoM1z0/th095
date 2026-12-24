@@ -22,60 +22,40 @@ static __forceinline void LeaveFileSystemCriticalSection(i32 id)
 namespace FileSystem
 {
 
-struct DecryptLocals
-{
-    i32 copySize;
-    i32 unused;
-    i32 numUnencrypted;
-    LPBYTE outputCursor;
-    LPBYTE temporary;
-    i32 index;
-    LPBYTE inputCursor;
-    LPBYTE outputCursorBackup;
-};
 
-struct EncryptLocals
-{
-    i32 copySize;
-    i32 unused;
-    LPBYTE inputCursorBackup;
-    i32 numUnencrypted;
-    LPBYTE outputCursor;
-    LPBYTE temporary;
-    i32 index;
-    LPBYTE inputCursor;
-};
 
-struct OpenFileLocals
-{
-    HANDLE handle;
-    LPBYTE data;
-    DWORD size;
-    const char *entryName;
-    i32 unused;
-};
+
+
+
 
 LPBYTE Decrypt(LPBYTE data, i32 size, u8 xorValue, u8 xorValueIncrement,
                i32 chunkSize, i32 maxBytes)
 {
-    DecryptLocals locals;
+    i32 copySize;
+    i32 unused;
+    i32 numUnencrypted;
+    LPBYTE outputCursor;
+    LPBYTE temp;
+    i32 step;
+    LPBYTE input;
+    LPBYTE outputCursorBackup;
 
-    locals.unused = 0;
-    locals.numUnencrypted =
+    unused = 0;
+    numUnencrypted =
         size % chunkSize < chunkSize / 4 ? size % chunkSize : 0;
-    locals.copySize = maxBytes > size ? size : maxBytes;
-    locals.outputCursor = data;
-    locals.temporary = (LPBYTE)malloc(locals.copySize);
-    locals.inputCursor = locals.temporary;
+    copySize = maxBytes > size ? size : maxBytes;
+    outputCursor = data;
+    temp = (LPBYTE)malloc(copySize);
+    input = temp;
 
-    if (locals.temporary == NULL)
+    if (temp == NULL)
     {
         return data;
     }
 
-    locals.numUnencrypted += size & 1;
-    size -= locals.numUnencrypted;
-    memcpy(locals.temporary, data, locals.copySize);
+    numUnencrypted += size & 1;
+    size -= numUnencrypted;
+    memcpy(temp, data, copySize);
 
     while (size > 0 && maxBytes > 0)
     {
@@ -84,55 +64,62 @@ LPBYTE Decrypt(LPBYTE data, i32 size, u8 xorValue, u8 xorValueIncrement,
             chunkSize = size;
         }
 
-        locals.outputCursorBackup = locals.outputCursor;
-        locals.outputCursor = &locals.outputCursor[chunkSize - 1];
-        for (locals.index = (chunkSize + 1) / 2; locals.index > 0;
-             locals.index--, locals.inputCursor++)
+        outputCursorBackup = outputCursor;
+        outputCursor = &outputCursor[chunkSize - 1];
+        for (step = (chunkSize + 1) / 2; step > 0;
+             step--, input++)
         {
-            *locals.outputCursor = *locals.inputCursor ^ xorValue;
-            locals.outputCursor -= 2;
+            *outputCursor = *input ^ xorValue;
+            outputCursor -= 2;
             xorValue += xorValueIncrement;
         }
 
-        locals.outputCursor = &locals.outputCursorBackup[chunkSize - 2];
-        for (locals.index = chunkSize / 2; locals.index > 0;
-             locals.index--, locals.inputCursor++)
+        outputCursor = &outputCursorBackup[chunkSize - 2];
+        for (step = chunkSize / 2; step > 0;
+             step--, input++)
         {
-            *locals.outputCursor = *locals.inputCursor ^ xorValue;
-            locals.outputCursor -= 2;
+            *outputCursor = *input ^ xorValue;
+            outputCursor -= 2;
             xorValue += xorValueIncrement;
         }
 
         size -= chunkSize;
-        locals.outputCursor = &locals.outputCursorBackup[chunkSize];
+        outputCursor = &outputCursorBackup[chunkSize];
         maxBytes -= chunkSize;
     }
 
-    free(locals.temporary);
+    free(temp);
     return data;
 }
 
 LPBYTE Encrypt(LPBYTE data, i32 size, u8 xorValue, u8 xorValueIncrement,
                i32 chunkSize, i32 maxBytes)
 {
-    EncryptLocals locals;
+    i32 copySize;
+    i32 unused;
+    LPBYTE inputCursorBackup;
+    i32 numUnencrypted;
+    LPBYTE outputCursor;
+    LPBYTE work;
+    i32 index;
+    LPBYTE inputCursor;
 
-    locals.unused = 0;
-    locals.numUnencrypted =
+    unused = 0;
+    numUnencrypted =
         size % chunkSize < chunkSize / 4 ? size % chunkSize : 0;
-    locals.copySize = maxBytes > size ? size : maxBytes;
-    locals.outputCursor = data;
-    locals.temporary = (LPBYTE)malloc(locals.copySize);
-    locals.inputCursor = locals.temporary;
+    copySize = maxBytes > size ? size : maxBytes;
+    outputCursor = data;
+    work = (LPBYTE)malloc(copySize);
+    inputCursor = work;
 
-    if (locals.temporary == NULL)
+    if (work == NULL)
     {
         return data;
     }
 
-    locals.numUnencrypted += size & 1;
-    size -= locals.numUnencrypted;
-    memcpy(locals.temporary, data, locals.copySize);
+    numUnencrypted += size & 1;
+    size -= numUnencrypted;
+    memcpy(work, data, copySize);
 
     while (size > 0 && maxBytes > 0)
     {
@@ -141,84 +128,88 @@ LPBYTE Encrypt(LPBYTE data, i32 size, u8 xorValue, u8 xorValueIncrement,
             chunkSize = size;
         }
 
-        locals.inputCursorBackup = locals.inputCursor;
-        locals.inputCursor = &locals.inputCursor[chunkSize - 1];
-        for (locals.index = (chunkSize + 1) / 2; locals.index > 0;
-             locals.index--, locals.outputCursor++)
+        inputCursorBackup = inputCursor;
+        inputCursor = &inputCursor[chunkSize - 1];
+        for (index = (chunkSize + 1) / 2; index > 0;
+             index--, outputCursor++)
         {
-            *locals.outputCursor = *locals.inputCursor ^ xorValue;
-            locals.inputCursor -= 2;
+            *outputCursor = *inputCursor ^ xorValue;
+            inputCursor -= 2;
             xorValue += xorValueIncrement;
         }
 
-        locals.inputCursor = &locals.inputCursorBackup[chunkSize - 2];
-        for (locals.index = chunkSize / 2; locals.index > 0;
-             locals.index--, locals.outputCursor++)
+        inputCursor = &inputCursorBackup[chunkSize - 2];
+        for (index = chunkSize / 2; index > 0;
+             index--, outputCursor++)
         {
-            *locals.outputCursor = *locals.inputCursor ^ xorValue;
-            locals.inputCursor -= 2;
+            *outputCursor = *inputCursor ^ xorValue;
+            inputCursor -= 2;
             xorValue += xorValueIncrement;
         }
 
         size -= chunkSize;
-        locals.inputCursor = &locals.inputCursorBackup[chunkSize];
+        inputCursor = &inputCursorBackup[chunkSize];
         maxBytes -= chunkSize;
     }
 
-    free(locals.temporary);
+    free(work);
     return data;
 }
 
 LPBYTE OpenFile(LPCSTR path, i32 *fileSize, BOOL loadFromDisk)
 {
-    OpenFileLocals locals;
+    HANDLE handle;
+    LPBYTE data;
+    DWORD byteCount;
+    const char *entryName;
+    i32 unused;
 
-    locals.unused = -1;
+    unused = -1;
 
     EnterFileSystemCriticalSection(SUPERVISOR_LOCK_FILE_IO);
     g_Supervisor.criticalSectionLockCounts[SUPERVISOR_LOCK_FILE_IO]++;
     if (loadFromDisk == FILE_OPEN_ARCHIVE_ENTRY)
     {
-        locals.entryName = strrchr(path, '\\');
-        if (locals.entryName == NULL)
+        entryName = strrchr(path, '\\');
+        if (entryName == NULL)
         {
-            locals.entryName = path;
+            entryName = path;
         }
         else
         {
-            locals.entryName++;
+            entryName++;
         }
         // A forward slash in this suffix selects an archive key. If
         // none is found, retail keeps the original path, not the suffix.
-        locals.entryName = strrchr(locals.entryName, '/');
-        if (locals.entryName == NULL)
+        entryName = strrchr(entryName, '/');
+        if (entryName == NULL)
         {
-            locals.entryName = path;
+            entryName = path;
         }
         else
         {
-            locals.entryName++;
+            entryName++;
         }
 
-        locals.size =
-            g_PbgArchive.GetEntryDecompressedSize(locals.entryName);
+        byteCount =
+            g_PbgArchive.GetEntryDecompressedSize(entryName);
         if (fileSize != NULL)
         {
-            *fileSize = locals.size;
+            *fileSize = byteCount;
         }
-        if (locals.size == 0)
+        if (byteCount == 0)
         {
             goto error;
         }
-        if (locals.size != 0)
+        if (byteCount != 0)
         {
-            utils::DebugPrint("%s Decode ... \r\n", locals.entryName);
-            locals.data = (LPBYTE)ZunMemory::Alloc(locals.size);
-            if (locals.data == NULL)
+            utils::DebugPrint("%s Decode ... \r\n", entryName);
+            data = (LPBYTE)ZunMemory::Alloc(byteCount);
+            if (data == NULL)
             {
                 goto error;
             }
-            g_PbgArchive.ReadDecompressEntry(locals.entryName, locals.data);
+            g_PbgArchive.ReadDecompressEntry(entryName, data);
             LeaveFileSystemCriticalSection(SUPERVISOR_LOCK_FILE_IO);
             g_Supervisor.criticalSectionLockCounts[SUPERVISOR_LOCK_FILE_IO]--;
             goto done;
@@ -226,34 +217,34 @@ LPBYTE OpenFile(LPCSTR path, i32 *fileSize, BOOL loadFromDisk)
     }
 
     utils::DebugPrint("%s Load ... \r\n", path);
-    locals.handle = CreateFileA(
+    handle = CreateFileA(
         path, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING,
         FILE_FLAG_SEQUENTIAL_SCAN | FILE_ATTRIBUTE_NORMAL, NULL);
-    if (locals.handle == INVALID_HANDLE_VALUE)
+    if (handle == INVALID_HANDLE_VALUE)
     {
         utils::DebugPrint("error : %s is not found.\r\n", path);
         goto error;
     }
 
-    locals.size = GetFileSize(locals.handle, NULL);
-    locals.data = (LPBYTE)ZunMemory::Alloc(locals.size);
-    if (locals.data == NULL)
+    byteCount = GetFileSize(handle, NULL);
+    data = (LPBYTE)ZunMemory::Alloc(byteCount);
+    if (data == NULL)
     {
         utils::DebugPrint("error : %s allocation error.\r\n", path);
-        CloseHandle(locals.handle);
+        CloseHandle(handle);
         goto error;
     }
 
-    ReadFile(locals.handle, locals.data, locals.size, &locals.size, NULL);
+    ReadFile(handle, data, byteCount, &byteCount, NULL);
     if (fileSize != NULL)
     {
-        *fileSize = locals.size;
+        *fileSize = byteCount;
     }
-    CloseHandle(locals.handle);
+    CloseHandle(handle);
     LeaveFileSystemCriticalSection(SUPERVISOR_LOCK_FILE_IO);
     g_Supervisor.criticalSectionLockCounts[SUPERVISOR_LOCK_FILE_IO]--;
 done:
-    return locals.data;
+    return data;
 
 error:
     LeaveFileSystemCriticalSection(SUPERVISOR_LOCK_FILE_IO);

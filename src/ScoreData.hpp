@@ -2,7 +2,9 @@
 #define TH095_SCORE_DATA_HPP
 
 #include "Global.hpp"
+#include "Rng.hpp"
 #include "ScoreRecords.hpp"
+#include <string.h>
 #include <time.h>
 
 namespace th095
@@ -21,6 +23,9 @@ enum
     RESULT_BEST_SHOT_WRITER_GAME_VERSION_102A = 0x102
 };
 
+// photoIndex of a best shot taken without using a numbered photo.
+enum { RESULT_BEST_SHOT_NO_PHOTO_INDEX = -1 };
+
 static const i32 RESULT_BEST_SHOT_A4R4G4B4_BYTES = 2;
 static const i32 RESULT_BEST_SHOT_BGR24_BYTES = 3;
 
@@ -38,7 +43,7 @@ struct ResultBestShotRecord
     u16 height;
     i32 score;
     f32 slowRate;
-    char comment[0x50];
+    char comment[PHOTO_COMMENT_SIZE];
     u8 valid;
     u8 componentsLoaded;
     u8 unknown06a[2];
@@ -77,6 +82,35 @@ struct ResultSaveData
     i32 CountCapturedScenesInGroup(i32 group);
     i32 GetSceneGroupAttemptCount(i32 group);
 };
+
+inline void ScoreProfileRecord::Initialize()
+{
+    this->recordHeader.magic = SCORE_PROFILE_RECORD_MAGIC;
+    this->recordHeader.version = SCORE_PROFILE_RECORD_VERSION;
+    this->recordHeader.size = sizeof(*this);
+    strcpy(this->replayName, "        ");
+    for (u32 i = 0; i < ARRAY_SIZE(this->replayLabels.randomWords); ++i)
+        this->replayLabels.randomWords[i] = g_Rng.GetRandomU16();
+}
+
+inline void ResultSaveData::ResetBestShotRecord(i32 index)
+{
+    if (this->bestShotRecords[index].rawFileData != NULL)
+    {
+        ZunMemory::Free(
+            this->bestShotRecords[index].rawFileData);
+    }
+    this->bestShotRecords[index].rawFileData = NULL;
+
+    if (this->bestShotRecords[index].pixelData != NULL)
+    {
+        ZunMemory::Free(
+            this->bestShotRecords[index].pixelData);
+    }
+    this->bestShotRecords[index].pixelData = NULL;
+    this->bestShotRecords[index].componentsLoaded = 0;
+    this->bestShotRecords[index].valid = 0;
+}
 
 typedef char ResultBestShotRecordSizeIs78[
     (sizeof(ResultBestShotRecord) == 0x78) ? 1 : -1];

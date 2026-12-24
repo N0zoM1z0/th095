@@ -14,6 +14,9 @@ enum GameColorModeValue
     GAME_COLOR_MODE_COUNT = 2,
 };
 
+// Window creation treats this as "not chosen yet" and picks 32-bit.
+enum { GAME_COLOR_MODE_UNSET = 0xff };
+
 typedef char GameColorModeSizeIs1[(sizeof(GameColorMode) == 1) ? 1 : -1];
 
 } // namespace th095

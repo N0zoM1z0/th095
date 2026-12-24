@@ -15,7 +15,7 @@ struct PhotoRotatingLaserParameters : PhotoRotatingLaserSpawnArgs
     PhotoRotatingLaserParameters()
     {
         memset(this, 0, sizeof(*this));
-        this->speed = 8.0f;
+        this->speed = PHOTO_LASER_DEFAULT_SPEED;
     }
 };
 
@@ -25,7 +25,9 @@ struct PhotoRotatingLaser : PhotoEffect
     AnmVm bodyVm;                            // +0x098
     AnmVm tailVm;                            // +0x364
 
-    PhotoRotatingLaser();
+    PhotoRotatingLaser()
+    {
+    }
     i32 Initialize(void *args);
     i32 Update();
     i32 Draw();

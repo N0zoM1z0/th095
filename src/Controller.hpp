@@ -11,9 +11,18 @@
 namespace th095
 {
 
-DIFFABLE_EXTERN(i32, g_ControllerInputEnabled);
-DIFFABLE_EXTERN_ARRAY(u8, 128, g_ControllerButtons);
-DIFFABLE_EXTERN_ARRAY(JOYCAPSA, 2, g_JoystickCaps);
+enum
+{
+    // DIJOYSTATE2 reports this many buttons; a set high bit means held.
+    CONTROLLER_BUTTON_STATE_COUNT = 128,
+    DIRECTINPUT_KEY_DOWN = 0x80,
+    CONTROLLER_JOYSTICK_COUNT = 2,
+    WINMM_JOYSTICK_BUTTON_COUNT = 32,
+    KEYBOARD_STATE_SIZE = 256,
+};
+
+DIFFABLE_EXTERN_ARRAY(u8, CONTROLLER_BUTTON_STATE_COUNT, g_ControllerButtons);
+DIFFABLE_EXTERN_ARRAY(JOYCAPSA, CONTROLLER_JOYSTICK_COUNT, g_JoystickCaps);
 
 namespace Controller
 {

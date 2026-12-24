@@ -8,43 +8,40 @@ namespace th095
 
 enum
 {
+    SCENE_PREVIEW_ALPHA_OPAQUE = 0xff,
+    SCENE_PREVIEW_ALPHA_HIGH_NIBBLE = 0xf0,
     SCENE_PREVIEW_WIDTH = 256,
     SCENE_PREVIEW_HEIGHT = 192,
 };
 
-struct ScenePreviewLocals
-{
-    u8 *clearRow;
-    i32 clearY;
-    u8 *pixel;
-    RECT sourceRect;
-    i32 x;
-    i32 y;
-    D3DLOCKED_RECT lockedRect;
-    IDirect3DSurface8 *surface;
-};
 
-typedef char ScenePreviewLocalsSizeIs30[
-    (sizeof(ScenePreviewLocals) == 0x30) ? 1 : -1];
+
 
 ZunResult ResultSaveData::LoadScenePreviewTexture(
     AnmLoaded *anm, i32 textureIndex, i32 sceneIndex)
 {
-    ScenePreviewLocals locals;
+    u8 *row;
+    i32 blankY;
+    u8 *output;
+    RECT region;
+    i32 column;
+    i32 line;
+    D3DLOCKED_RECT lockRect;
+    IDirect3DSurface8 *surface;
 
-    locals.surface = NULL;
+    surface = NULL;
     anm->textures[textureIndex].texture->GetSurfaceLevel(0,
-                                                         &locals.surface);
+                                                         &surface);
     if (this->bestShotRecords[sceneIndex].componentsLoaded != 0)
     {
-        locals.sourceRect.left = 0;
-        locals.sourceRect.top = 0;
-        locals.sourceRect.right =
+        region.left = 0;
+        region.top = 0;
+        region.right =
             this->bestShotRecords[sceneIndex].width;
-        locals.sourceRect.bottom =
+        region.bottom =
             this->bestShotRecords[sceneIndex].height;
         D3DXLoadSurfaceFromMemory(
-            locals.surface, NULL, &locals.sourceRect,
+            surface, NULL, &region,
             g_ResultSaveData->bestShotRecords[sceneIndex].pixelData,
             this->bestShotRecords[sceneIndex].bytesPerPixel ==
                     RESULT_BEST_SHOT_BGR24_BYTES
@@ -52,49 +49,49 @@ ZunResult ResultSaveData::LoadScenePreviewTexture(
                 : D3DFMT_A4R4G4B4,
             this->bestShotRecords[sceneIndex].width *
                 this->bestShotRecords[sceneIndex].bytesPerPixel,
-            NULL, &locals.sourceRect, D3DX_FILTER_POINT, 0);
+            NULL, &region, D3DX_FILTER_POINT, 0);
 
-        locals.surface->LockRect(&locals.lockedRect, NULL, 0);
-        for (locals.y = 0; locals.y < SCENE_PREVIEW_HEIGHT; locals.y++)
+        surface->LockRect(&lockRect, NULL, 0);
+        for (line = 0; line < SCENE_PREVIEW_HEIGHT; line++)
         {
-            locals.pixel =
-                reinterpret_cast<u8 *>(locals.lockedRect.pBits) +
-                locals.y * locals.lockedRect.Pitch;
+            output =
+                reinterpret_cast<u8 *>(lockRect.pBits) +
+                line * lockRect.Pitch;
             // The retail upload checks the D3D row pitch here. Both branches
             // walk four-byte pixels, including when the decoded source is 16-bit.
-            if (locals.lockedRect.Pitch == 4)
+            if (lockRect.Pitch == 4)
             {
-                for (locals.x = 0; locals.x < SCENE_PREVIEW_WIDTH; locals.x++)
+                for (column = 0; column < SCENE_PREVIEW_WIDTH; column++)
                 {
-                    locals.pixel[3] = 0xff;
-                    locals.pixel += 4;
+                    output[3] = SCENE_PREVIEW_ALPHA_OPAQUE;
+                    output += 4;
                 }
             }
             else
             {
-                for (locals.x = 0; locals.x < SCENE_PREVIEW_WIDTH; locals.x++)
+                for (column = 0; column < SCENE_PREVIEW_WIDTH; column++)
                 {
-                    locals.pixel[3] |= 0xf0;
-                    locals.pixel += 4;
+                    output[3] |= SCENE_PREVIEW_ALPHA_HIGH_NIBBLE;
+                    output += 4;
                 }
             }
         }
-        locals.surface->UnlockRect();
+        surface->UnlockRect();
     }
     else
     {
-        locals.surface->LockRect(&locals.lockedRect, NULL, 0);
-        for (locals.clearY = 0; locals.clearY < SCENE_PREVIEW_HEIGHT; locals.clearY++)
+        surface->LockRect(&lockRect, NULL, 0);
+        for (blankY = 0; blankY < SCENE_PREVIEW_HEIGHT; blankY++)
         {
-            locals.clearRow =
-                reinterpret_cast<u8 *>(locals.lockedRect.pBits) +
-                locals.clearY * locals.lockedRect.Pitch;
-            memset(locals.clearRow, 0,
+            row =
+                reinterpret_cast<u8 *>(lockRect.pBits) +
+                blankY * lockRect.Pitch;
+            memset(row, 0,
                    anm->textures[textureIndex].bytesPerPixel * SCENE_PREVIEW_WIDTH);
         }
-        locals.surface->UnlockRect();
+        surface->UnlockRect();
     }
-    locals.surface->Release();
+    surface->Release();
     return ZUN_SUCCESS;
 }
 

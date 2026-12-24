@@ -42,13 +42,13 @@ f32 AddNormalizeAngle(f32 a, f32 b)
     while (a > ZUN_PI)
     {
         a -= ZUN_2PI;
-        if (i++ > 32)
+        if (i++ > ANGLE_NORMALIZE_MAX_WRAPS)
             break;
     }
     while (a < -ZUN_PI)
     {
         a += ZUN_2PI;
-        if (i++ > 32)
+        if (i++ > ANGLE_NORMALIZE_MAX_WRAPS)
             break;
     }
     return a;

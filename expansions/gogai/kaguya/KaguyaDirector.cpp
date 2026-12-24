@@ -41,7 +41,7 @@ void ClearOrnaments()
 void RetireBeams()
 {
     if(!ownsBeams) return;
-    PhotoEffectManager *manager=TH095_RUNTIME_GLOBAL_PTR(PhotoEffectManager,g_RuntimeEffectManagerOwner);
+    PhotoEffectManager *manager=g_PhotoEffectManager;
     if(manager!=NULL)
     {
         // This isolated one-subject issue owns the laser population, including
@@ -55,7 +55,7 @@ void RetireBeams()
 
 void UpdateOrnaments(PhotoEnemy *actor)
 {
-    PhotoBulletManager *manager=TH095_RUNTIME_GLOBAL_PTR(PhotoBulletManager,g_RuntimeBulletManagerOwner);
+    PhotoBulletManager *manager=g_PhotoBulletManager;
     if(manager==NULL || manager->bulletAnm==NULL) return;
     int active=0;
     const int palette[8]={6,5,2,4,6,3,2,7};
@@ -70,7 +70,7 @@ void UpdateOrnaments(PhotoEnemy *actor)
         if(!ornaments[i].value)
         {
             Float3 position(actor->position.x,actor->position.y,0);
-            ornaments[i]=manager->bulletAnm->CreateVmAtWorld(GetPhotoBulletScriptBase(16)+palette[i],&position);
+            ornaments[i]=AnmVmId(manager->bulletAnm->CreateVmAtWorld(GetPhotoBulletScriptBase(16)+palette[i],&position));
             AnmVm *vm=g_AnmManager->GetVm(ornaments[i]);
             if(vm!=NULL)
             {
@@ -96,7 +96,7 @@ void UpdateOrnaments(PhotoEnemy *actor)
 
 void SetPose(PhotoEnemy *actor,const kg::Frame &frame,kg::Point player)
 {
-    PhotoEnemyManager *manager=TH095_RUNTIME_GLOBAL_PTR(PhotoEnemyManager,g_RuntimeEnemyManagerOwner);
+    PhotoEnemyManager *manager=g_PhotoEnemyManager;
     if(manager==NULL || manager->enemyAnm==NULL) return;
     int direction=player.x<frame.subject.x;
     if(frame.pose!=pose || direction!=facing)
@@ -151,7 +151,7 @@ u32 Flight(PhotoBulletTransformRecord *records,const kg::Batch &batch,int blade,
 
 void Spawn(const kg::Batch &batch)
 {
-    PhotoBulletManager *manager=TH095_RUNTIME_GLOBAL_PTR(PhotoBulletManager,g_RuntimeBulletManagerOwner);
+    PhotoBulletManager *manager=g_PhotoBulletManager;
     if(manager==NULL) return;
     PhotoBulletSpawnDescriptor shot;
     shot.bulletType=static_cast<i16>(batch.kind);shot.color=static_cast<i16>(batch.color);
@@ -178,7 +178,7 @@ void Spawn(const kg::Batch &batch)
 
 void SpawnBeam(const kg::Beam &beam)
 {
-    PhotoEffectManager *manager=TH095_RUNTIME_GLOBAL_PTR(PhotoEffectManager,g_RuntimeEffectManagerOwner);
+    PhotoEffectManager *manager=g_PhotoEffectManager;
     if(manager==NULL) return;
     PhotoRotatingLaserSpawnArgs args;memset(&args,0,sizeof(args));
     args.position=Float3(beam.origin.x,beam.origin.y,0);args.angle=beam.angle;
@@ -192,7 +192,7 @@ void SpawnBeam(const kg::Beam &beam)
 }
 }
 
-void __fastcall GogaiKaguyaReset(Enemy *,EclRawInstruction *)
+void __fastcall GogaiKaguyaReset(PhotoEnemy *,EclRawInstruction *)
 {
     ClearOrnaments();RetireBeams();subject=NULL;
     choreography.Reset(0,kg::Point());published=kg::Frame();
@@ -200,11 +200,11 @@ void __fastcall GogaiKaguyaReset(Enemy *,EclRawInstruction *)
     memset(&g_GogaiKaguyaTelemetry,0,sizeof(g_GogaiKaguyaTelemetry));
 }
 
-void __fastcall GogaiKaguyaTick(Enemy *opaque,EclRawInstruction *)
+void __fastcall GogaiKaguyaTick(PhotoEnemy *opaque,EclRawInstruction *)
 {
     if(g_SelectedScene==NULL || g_SelectedScene->group!=11 || g_SelectedScene->scene<0 || g_SelectedScene->scene>7) return;
     PhotoEnemy *actor=reinterpret_cast<PhotoEnemy *>(opaque);
-    PhotoPlayer *player=TH095_RUNTIME_GLOBAL_PTR(PhotoPlayer,g_PhotoPlayer);
+    PhotoPlayer *player=g_PhotoPlayer;
     if(actor==NULL || player==NULL) return;
     if(subject!=actor)
     {
@@ -217,7 +217,7 @@ void __fastcall GogaiKaguyaTick(Enemy *opaque,EclRawInstruction *)
     {
         accumulated-=1;published=choreography.Step(input);
         SetPose(actor,published,input.player);
-        actor->movementMode=0;actor->velocity=Float3(0,0,0);
+        actor->control.movementMode=0;actor->velocity=Float3(0,0,0);
         for(int i=0;i<published.batchCount;++i)
         { Spawn(published.batches[i]);g_GogaiKaguyaTelemetry.patternsSeen|=1<<published.batches[i].shape; }
         for(int i=0;i<published.beamCount;++i) SpawnBeam(published.beams[i]);
@@ -227,15 +227,15 @@ void __fastcall GogaiKaguyaTick(Enemy *opaque,EclRawInstruction *)
     }
     kg::Point sample=choreography.Sample(accumulated);
     actor->position.x=actor->worldPosition.x=sample.x;actor->position.y=actor->worldPosition.y=sample.y;
-    actor->position.z=actor->worldPosition.z=0;actor->collidable=1;
+    actor->position.z=actor->worldPosition.z=0;actor->control.collidable=1;
     lean+=(published.lean-lean)*elapsed*0.22f;
     actor->vm.rotation.z=lean;actor->vm.updateRotation=1;actor->vm.renderModeBits=ANM_VM_DRAW_MODE_2D;
     UpdateOrnaments(actor);
-    PhotoEffectManager *effects=TH095_RUNTIME_GLOBAL_PTR(PhotoEffectManager,g_RuntimeEffectManagerOwner);
+    PhotoEffectManager *effects=g_PhotoEffectManager;
     int active=0;
     if(effects!=NULL) for(PhotoEffect *p=effects->listRoot.next;p!=NULL;p=p->next)
         if(p->state!=PHOTO_EFFECT_STATE_RETIRED) ++active;
-    PhotoBulletManager *bullets=TH095_RUNTIME_GLOBAL_PTR(PhotoBulletManager,g_RuntimeBulletManagerOwner);
+    PhotoBulletManager *bullets=g_PhotoBulletManager;
     int held=0;
     if(bullets!=NULL) for(int i=0;i<0x640;++i)
     {

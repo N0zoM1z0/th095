@@ -9,6 +9,9 @@
 namespace th095
 {
 
+// Bosses register here so the camera can find and rate them.
+enum { PHOTO_TARGET_SLOT_COUNT = 8 };
+
 class ChainElem;
 struct PhotoCardInfo;
 struct PhotoEclManager;
@@ -17,6 +20,9 @@ struct PhotoEnemyTimelineInstruction;
 enum PhotoEnemyPoolDimensions
 {
     PHOTO_ENEMY_POOL_CAPACITY = 128,
+    PHOTO_ENEMY_TIMELINE_COUNT = 16,
+    PHOTO_ENEMY_TIMELINE_SLOT_COUNT = 4,
+    PHOTO_ENEMY_DRAW_GROUP_COUNT = 4,
 };
 
 struct PhotoEnemyTimeline
@@ -24,28 +30,27 @@ struct PhotoEnemyTimeline
     ZunTimer timer;
     const PhotoEnemyTimelineInstruction *instruction;
 
-    PhotoEnemyTimeline();
     void Run();
 };
 
 // Canonical TH095 EnemyInf allocation.  The factory at 0x004149F0 allocates
 // exactly 0x26AE30 bytes and publishes this receiver through target global
-// 0x004BDDC0.  The neighboring pointer-sized storage at +0x4DFC has consumers
-// but no independently proved producer or lifetime, so it deliberately stays
-// opaque rather than being named as a second ANM owner.
+// 0x004BDDC0.  +0x4DFC is the ANM file that consumers use instead of enemyAnm
+// when alternateAnmBank is set.  Only the constructor's clear is known to
+// write it, so it names no resource and owns nothing.
 struct PhotoEnemyManager
 {
     PhotoEnemy spawnTemplate;              // +0x000000
-    PhotoEnemyTimeline timelines[16];      // +0x004cc0
-    PhotoEnemy *drawGroupHeads[4];         // +0x004dc0
+    PhotoEnemyTimeline timelines[PHOTO_ENEMY_TIMELINE_COUNT];      // +0x004cc0
+    PhotoEnemy *drawGroupHeads[PHOTO_ENEMY_DRAW_GROUP_COUNT];         // +0x004dc0
     u8 unknown4dd0[4];
-    i32 timelineEventSlots[4];                 // +0x004dd4
-    PhotoEnemy *timelineEnemySlots[4];     // +0x004de4
+    i32 timelineEventSlots[PHOTO_ENEMY_TIMELINE_SLOT_COUNT];                 // +0x004dd4
+    PhotoEnemy *timelineEnemySlots[PHOTO_ENEMY_TIMELINE_SLOT_COUNT];     // +0x004de4
     PhotoEclManager *eclManager;      // +0x004df4
     AnmLoaded *enemyAnm;                       // +0x004df8
-    AnmLoaded *unknown4dfc;                  // +0x004dfc
+    AnmLoaded *alternateEnemyAnm;              // +0x004dfc
     PhotoEnemy enemyPool[PHOTO_ENEMY_POOL_CAPACITY];             // +0x004e00
-    PhotoEnemy *photoTargets[8];           // +0x26ae00
+    PhotoEnemy *photoTargets[PHOTO_TARGET_SLOT_COUNT];           // +0x26ae00
     ChainElem *calcChain;                      // +0x26ae20
     ChainElem *drawChain;                      // +0x26ae24
     PhotoCardInfo *eclPhotoCardSession;    // +0x26ae28
@@ -107,7 +112,7 @@ typedef char PhotoEnemyManagerEclManagerAt4DF4[
 typedef char PhotoEnemyManagerEnemyAnmAt4DF8[
     (offsetof(PhotoEnemyManager, enemyAnm) == 0x4df8) ? 1 : -1];
 typedef char PhotoEnemyManagerUnknown4DFCAt4DFC[
-    (offsetof(PhotoEnemyManager, unknown4dfc) == 0x4dfc) ? 1 : -1];
+    (offsetof(PhotoEnemyManager, alternateEnemyAnm) == 0x4dfc) ? 1 : -1];
 typedef char PhotoEnemyManagerEnemiesAt4E00[
     (offsetof(PhotoEnemyManager, enemyPool) == 0x4e00) ? 1 : -1];
 typedef char PhotoEnemyManagerPhotoTargetsAt26AE00[

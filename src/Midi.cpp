@@ -204,8 +204,8 @@ u32 MidiOutput::SkipVariableLength(LPBYTE *curTrackDataCursor)
     {
         tmp = **curTrackDataCursor;
         *curTrackDataCursor = *curTrackDataCursor + 1;
-        length = length * 0x80 + (tmp & 0x7f);
-    } while ((tmp & 0x80) != 0);
+        length = length * MIDI_VARIABLE_LENGTH_CONTINUES + (tmp & MIDI_VARIABLE_LENGTH_BITS);
+    } while ((tmp & MIDI_VARIABLE_LENGTH_CONTINUES) != 0);
 
     return length;
 }
@@ -215,7 +215,7 @@ MidiOutput::~MidiOutput()
 {
     StopPlayback();
     ClearTracks();
-    for (i32 i = 0; i < 32; i++)
+    for (i32 i = 0; i < MIDI_FILE_SLOT_COUNT; i++)
     {
         ReleaseFileData(i);
     }
@@ -268,30 +268,20 @@ MidiResult MidiOutput::ParseFile(int fileIdx)
     // var_order under stock VC7.1. parseFileData is intentionally store-only:
     // TH08 source contains the snapshot and the TH095 target independently
     // preserves its EBP-0x10 store. It is provenance evidence, not padding.
-    struct MidiParseLocals
-    {
-        LPBYTE parseEndOfHeader;
-        u32 parseTrackLength;
-        u8 parseHdrRaw[8];
-        u32 parseHdrLength;
-        LPBYTE parseFileData;
-        LPBYTE parseCurrentTrack;
-        LPBYTE parseCursor;
-        i32 parseTrackIndex;
-    } locals;
+    LPBYTE afterHeader;
+    u32 chunkLength;
+    u8 chunk[MIDI_CHUNK_HEADER_SIZE];
+    u32 chunkBytes;
+    LPBYTE fileData;
+    LPBYTE parseCurrentTrack;
+    LPBYTE position;
+    i32 trackCounter;
 
-#define endOfHeaderPointer locals.parseEndOfHeader
-#define trackLength locals.parseTrackLength
-#define hdrRaw locals.parseHdrRaw
-#define hdrLength locals.parseHdrLength
-#define currentCursorTrack locals.parseCurrentTrack
-#define currentCursor locals.parseCursor
-#define trackIdx locals.parseTrackIndex
 
     ClearTracks();
-    currentCursor = this->fileData[fileIdx];
-    locals.parseFileData = currentCursor;
-    if (currentCursor == NULL)
+    position = this->fileData[fileIdx];
+    fileData = position;
+    if (position == NULL)
     {
         utils::DebugPrint(
             "\x65\x72\x72\x6f\x72\x20\x3a\x20\x82\xdc\x82\xbe\x4d\x49\x44\x49"
@@ -301,45 +291,38 @@ MidiResult MidiOutput::ParseFile(int fileIdx)
         return ZUN_ERROR;
     }
 
-    memcpy(&hdrRaw, currentCursor, 8);
-    currentCursor += sizeof(hdrRaw);
-    hdrLength = ParseMidiNtohl(*(u32 *)(&hdrRaw[4]));
+    memcpy(&chunk, position, sizeof(chunk));
+    position += sizeof(chunk);
+    chunkBytes = ParseMidiNtohl(*(u32 *)(&chunk[MIDI_CHUNK_TAG_SIZE]));
 
-    endOfHeaderPointer = currentCursor;
-    currentCursor += hdrLength;
+    afterHeader = position;
+    position += chunkBytes;
 
-    this->fileFormat = MidiOutput::Ntohs(*(u16 *)endOfHeaderPointer);
+    this->fileFormat = MidiOutput::Ntohs(*(u16 *)afterHeader);
     this->ticksPerQuarterNote =
-        MidiOutput::Ntohs(*(u16 *)(endOfHeaderPointer + 4));
+        MidiOutput::Ntohs(*(u16 *)(afterHeader + MIDI_HEADER_DIVISION_OFFSET));
     this->numTracks =
-        MidiOutput::Ntohs(*(u16 *)(endOfHeaderPointer + 2));
+        MidiOutput::Ntohs(*(u16 *)(afterHeader + MIDI_HEADER_TRACK_COUNT_OFFSET));
 
     this->tracks = (MidiTrack *)ZunMemory::Alloc(
         sizeof(MidiTrack) * this->numTracks);
     memset(this->tracks, 0, sizeof(MidiTrack) * this->numTracks);
-    for (trackIdx = 0; trackIdx < this->numTracks; trackIdx += 1)
+    for (trackCounter = 0; trackCounter < this->numTracks; trackCounter += 1)
     {
-        currentCursorTrack = currentCursor;
-        currentCursor += 8;
+        parseCurrentTrack = position;
+        position += MIDI_CHUNK_HEADER_SIZE;
 
-        trackLength = ParseMidiNtohl(*(u32 *)&currentCursorTrack[4]);
-        this->tracks[trackIdx].dataSize = trackLength;
-        this->tracks[trackIdx].data =
-            (LPBYTE)ZunMemory::Alloc(trackLength);
-        this->tracks[trackIdx].trackPlaying = TRUE;
-        memcpy(this->tracks[trackIdx].data, currentCursor, trackLength);
-        currentCursor += trackLength;
+        chunkLength = ParseMidiNtohl(*(u32 *)&parseCurrentTrack[MIDI_CHUNK_TAG_SIZE]);
+        this->tracks[trackCounter].dataSize = chunkLength;
+        this->tracks[trackCounter].data =
+            (LPBYTE)ZunMemory::Alloc(chunkLength);
+        this->tracks[trackCounter].trackPlaying = TRUE;
+        memcpy(this->tracks[trackCounter].data, position, chunkLength);
+        position += chunkLength;
     }
-    this->microsecondsPerQuarterNote = 1000000;
+    this->microsecondsPerQuarterNote = MIDI_DEFAULT_MICROSECONDS_PER_QUARTER;
     this->activeFileIndex = fileIdx;
     utils::DebugPrint(" midi open %d\n", fileIdx);
-#undef trackIdx
-#undef currentCursor
-#undef currentCursorTrack
-#undef hdrLength
-#undef hdrRaw
-#undef trackLength
-#undef endOfHeaderPointer
     return ZUN_SUCCESS;
 }
 
@@ -374,7 +357,7 @@ MidiResult MidiOutput::Play()
 
     LoadTracks();
     this->outputDevice.OpenDevice(MIDI_MAPPER);
-    StartTimerImpl(1, NULL, NULL);
+    StartTimerImpl(MIDI_PLAYBACK_TIMER_MILLISECONDS, NULL, NULL);
     utils::DebugPrint(" midi play\n");
 
     return ZUN_SUCCESS;
@@ -398,7 +381,7 @@ MidiResult MidiOutput::StopPlayback()
 
     StopTimerImpl();
     this->outputDevice.Close();
-    this->activeFileIndex = -1;
+    this->activeFileIndex = MIDI_NO_ACTIVE_FILE;
 
     return ZUN_SUCCESS;
 }
@@ -454,10 +437,7 @@ MidiResult MidiOutput::SetFadeOut(u32 ms)
 // FUNCTION: TH095 0x00422800; TH08 Midi.cpp provides timer-loop ancestry.
 void MidiOutput::OnTimerElapsed()
 {
-    // Target-proven stock-VC7 identifier bucket for the real trackLoaded flag.
-    // It moves only this live BOOL to the original allocation phase; the 64-bit
-    // next-event comparison temporaries then land naturally at EBP-0x20/-0x1C.
-    BOOL bgmFormatIndexLocal05 = FALSE;
+    BOOL foundActiveTrack = FALSE;
     ULONGLONG currentPlaybackTick =
         this->elapsedTicksBeforeTempoChange +
         (this->elapsedMillisecondsAtCurrentTempo *
@@ -471,13 +451,13 @@ void MidiOutput::OnTimerElapsed()
             this->fadeOutVolumeMultiplier =
                 1.0f - (f32)this->fadeOutElapsedMs /
                            (f32)this->fadeOutDurationMs;
-            if ((u32)(this->fadeOutVolumeMultiplier * 128.0f) !=
+            if ((u32)(this->fadeOutVolumeMultiplier * MIDI_FADE_VOLUME_STEPS) !=
                 this->fadeOutLastSetVolume)
             {
                 FadeOutSetVolume(0);
             }
             this->fadeOutLastSetVolume =
-                this->fadeOutVolumeMultiplier * 128.0f;
+                this->fadeOutVolumeMultiplier * MIDI_FADE_VOLUME_STEPS;
             this->fadeOutElapsedMs++;
         }
         else
@@ -492,7 +472,7 @@ void MidiOutput::OnTimerElapsed()
     {
         if (this->tracks[trackIndex].trackPlaying)
         {
-            bgmFormatIndexLocal05 = TRUE;
+            foundActiveTrack = TRUE;
             while (this->tracks[trackIndex].trackPlaying)
             {
                 if (this->tracks[trackIndex].nextEventTick <=
@@ -511,29 +491,13 @@ void MidiOutput::OnTimerElapsed()
         }
     }
     this->elapsedMillisecondsAtCurrentTempo++;
-    if (!bgmFormatIndexLocal05)
+    if (!foundActiveTrack)
     {
         LoadTracks();
     }
 }
 
 // FUNCTION: TH095 0x00422A70; TH08 Midi.cpp provides semantic/var-order ancestry.
-// Target-proven stock-VC7 physical order is reproduced below with real-live
-// identifier buckets and one fully live middle aggregate; no var_order patch is required.
-#define nextEventDeltaTicks restartCommandProcessingLocal05
-#define index averagedPanLocal12
-#define eventData2 midiProcessMiddleData2Backing255
-#define beatsPerMinute midiProcessLoopCheckpointBacking040
-#define loopResetTrack midiProcessLoopResetBacking123
-#define loopCheckpointTrack midiProcessMiddleBpmBacking230
-#define longMessageHeader midiProcessMiddleBacking123.mLongMessageHeader
-#define eventDataLength midiProcessMiddleBacking123.mEventDataLength
-#define eventData1 midiProcessMiddleBacking123.mEventData1
-#define statusByte midiProcessMiddleBacking123.mStatusByte
-#define messageType midiProcessMiddleBacking123.mMessageType
-#define channel midiProcessMiddleBacking123.mChannel
-#define adjustedChannelVolume midiProcessMiddleBacking123.mAdjustedChannelVolume
-
 // Partition a status byte without treating every F-group value as SysEx.
 enum
 {
@@ -545,40 +509,39 @@ enum
 
 void MidiOutput::ProcessMsg(MidiTrack *track)
 {
-    struct MidiProcessMiddleState
-    {
-        LPMIDIHDR mLongMessageHeader;
-        i32 mEventDataLength;
-        u8 mEventData1;
-        u8 mStatusByte;
-        u8 mMessageType;
-        u8 mChannel;
-        i32 mAdjustedChannelVolume;
-    } midiProcessMiddleBacking123;
-    i32 nextEventDeltaTicks;
-    MidiTrack *loopResetTrack;
-    MidiTrack *loopCheckpointTrack;
-    u8 eventData2;
+    // VC7.1 places locals by identifier bucket, then declaration order; these
+    // declarations run from the deepest retail slot to the shallowest.
+    MidiTrack *resetCursor;
+    MidiTrack *checkpointTrack;
+    i32 currentTempo;
     u8 metaEventType;
-    i32 index;
-    i32 beatsPerMinute;
+    LPMIDIHDR newHeader;
+    i32 eventDataLength;
+    u8 eventData1;
+    u8 statusValue;
+    u8 eventKind;
+    u8 channel;
+    i32 outputVolume;
+    u8 dataByte2;
+    i32 i;
+    i32 nextEventDeltaTicks;
 
-    statusByte = *track->cursor;
-    if (statusByte < MIDI_OPCODE_NOTE_OFF)
+    statusValue = *track->cursor;
+    if (statusValue < MIDI_OPCODE_NOTE_OFF)
     {
-        statusByte = track->runningStatus;
+        statusValue = track->runningStatus;
     }
     else
     {
         track->cursor += 1;
     }
-    messageType = statusByte & MIDI_STATUS_TYPE_MASK;
-    channel = statusByte & MIDI_STATUS_CHANNEL_MASK;
+    eventKind = statusValue & MIDI_STATUS_TYPE_MASK;
+    channel = statusValue & MIDI_STATUS_CHANNEL_MASK;
 
-    switch (messageType)
+    switch (eventKind)
     {
     case MIDI_STATUS_SYSTEM_GROUP:
-        if (statusByte == MIDI_OPCODE_SYSTEM_EXCLUSIVE)
+        if (statusValue == MIDI_OPCODE_SYSTEM_EXCLUSIVE)
         {
             if (this->pendingLongMessageHeaders[this->pendingLongMessageHeaderCursor] != NULL)
             {
@@ -586,30 +549,30 @@ void MidiOutput::ProcessMsg(MidiTrack *track)
             }
 
             size_t headerAllocationSize = sizeof(MIDIHDR);
-            longMessageHeader = this->pendingLongMessageHeaders[this->pendingLongMessageHeaderCursor] =
+            newHeader = this->pendingLongMessageHeaders[this->pendingLongMessageHeaderCursor] =
                 (LPMIDIHDR)malloc(headerAllocationSize);
             eventDataLength = MidiOutput::SkipVariableLength(&track->cursor);
-            memset(longMessageHeader, 0, sizeof(MIDIHDR));
-            longMessageHeader->lpData = (LPSTR)malloc(eventDataLength + 1);
-            longMessageHeader->lpData[0] = MIDI_OPCODE_SYSTEM_EXCLUSIVE;
-            longMessageHeader->dwFlags = 0;
-            longMessageHeader->dwBufferLength = eventDataLength + 1;
-            for (index = 0; index < eventDataLength; index++)
+            memset(newHeader, 0, sizeof(MIDIHDR));
+            newHeader->lpData = (LPSTR)malloc(eventDataLength + 1);
+            newHeader->lpData[0] = MIDI_OPCODE_SYSTEM_EXCLUSIVE;
+            newHeader->dwFlags = 0;
+            newHeader->dwBufferLength = eventDataLength + 1;
+            for (i = 0; i < eventDataLength; i++)
             {
-                longMessageHeader->lpData[index + 1] = *track->cursor;
+                newHeader->lpData[i + 1] = *track->cursor;
                 track->cursor++;
             }
-            if (this->outputDevice.SendLongMsg(longMessageHeader))
+            if (this->outputDevice.SendLongMsg(newHeader))
             {
-                void *longMessageData = longMessageHeader->lpData;
+                void *longMessageData = newHeader->lpData;
                 free(longMessageData);
-                free(longMessageHeader);
+                free(newHeader);
                 this->pendingLongMessageHeaders[this->pendingLongMessageHeaderCursor] = NULL;
             }
             this->pendingLongMessageHeaderCursor += 1;
-            this->pendingLongMessageHeaderCursor = this->pendingLongMessageHeaderCursor % 32;
+            this->pendingLongMessageHeaderCursor = this->pendingLongMessageHeaderCursor % MIDI_LONG_MESSAGE_SLOT_COUNT;
         }
-        else if (statusByte == MIDI_FILE_META_EVENT_PREFIX)
+        else if (statusValue == MIDI_FILE_META_EVENT_PREFIX)
         {
             // In a standard MIDI file, 0xff introduces a meta-event.
             // It is not a system reset to send to the MIDI device.
@@ -630,13 +593,13 @@ void MidiOutput::ProcessMsg(MidiTrack *track)
                      this->microsecondsPerQuarterNote);
                 this->elapsedMillisecondsAtCurrentTempo = 0;
                 this->microsecondsPerQuarterNote = 0;
-                for (index = 0; index < eventDataLength; index += 1)
+                for (i = 0; i < eventDataLength; i += 1)
                 {
                     this->microsecondsPerQuarterNote +=
                         this->microsecondsPerQuarterNote * 0x100 + *track->cursor;
                     track->cursor += 1;
                 }
-                beatsPerMinute = 60000000 / this->microsecondsPerQuarterNote;
+                currentTempo = MIDI_MICROSECONDS_PER_MINUTE / this->microsecondsPerQuarterNote;
                 break;
             }
             track->cursor = track->cursor + eventDataLength;
@@ -649,20 +612,20 @@ void MidiOutput::ProcessMsg(MidiTrack *track)
     case MIDI_OPCODE_PITCH_BEND_CHANGE:
         eventData1 = *track->cursor;
         track->cursor += 1;
-        eventData2 = *track->cursor;
+        dataByte2 = *track->cursor;
         track->cursor += 1;
         break;
     case MIDI_OPCODE_PROGRAM_CHANGE:
     case MIDI_OPCODE_CHANNEL_AFTERTOUCH:
         eventData1 = *track->cursor;
         track->cursor += 1;
-        eventData2 = 0;
+        dataByte2 = 0;
         break;
     }
-    switch (messageType)
+    switch (eventKind)
     {
     case MIDI_OPCODE_NOTE_ON:
-        if (eventData2 != 0)
+        if (dataByte2 != 0)
         {
             eventData1 += this->noteTranspose;
             this->channels[channel].keyPressedFlags[eventData1 >> 3] |= (u8)(1 << (eventData1 & 7));
@@ -681,42 +644,42 @@ void MidiOutput::ProcessMsg(MidiTrack *track)
         {
         case MIDI_CONTROLLER_BANK_SELECT:
             // Bank Select
-            this->channels[channel].instrumentBank = eventData2;
+            this->channels[channel].instrumentBank = dataByte2;
             break;
         case MIDI_CONTROLLER_CHANNEL_VOLUME:
             // Channel Volume
-            this->channels[channel].channelVolume = eventData2;
-            adjustedChannelVolume = (f32)eventData2 * this->fadeOutVolumeMultiplier;
-            if (adjustedChannelVolume < 0)
+            this->channels[channel].channelVolume = dataByte2;
+            outputVolume = (f32)dataByte2 * this->fadeOutVolumeMultiplier;
+            if (outputVolume < 0)
             {
-                adjustedChannelVolume = 0;
+                outputVolume = 0;
             }
-            else if (0x7f < adjustedChannelVolume)
+            else if (MIDI_MAXIMUM_DATA_VALUE < outputVolume)
             {
-                adjustedChannelVolume = 0x7f;
+                outputVolume = MIDI_MAXIMUM_DATA_VALUE;
             }
-            eventData2 = this->channels[channel].modifiedVolume = adjustedChannelVolume;
+            dataByte2 = this->channels[channel].modifiedVolume = outputVolume;
             break;
         case MIDI_CONTROLLER_EFFECT_ONE_DEPTH:
             // Effects 1 Depth
-            this->channels[channel].effectOneDepth = eventData2;
+            this->channels[channel].effectOneDepth = dataByte2;
             break;
         case MIDI_CONTROLLER_EFFECT_THREE_DEPTH:
             // Effects 3 Depth
-            this->channels[channel].effectThreeDepth = eventData2;
+            this->channels[channel].effectThreeDepth = dataByte2;
             break;
         case MIDI_CONTROLLER_PAN:
             // Pan
-            this->channels[channel].pan = eventData2;
+            this->channels[channel].pan = dataByte2;
             break;
         case MIDI_CONTROLLER_LOOP_CHECKPOINT:
             // TH095 uses controller 2 to snapshot every track plus global tempo/time.
-            for (loopCheckpointTrack = &this->tracks[0], index = 0;
-                 index < this->numTracks;
-                 index += 1, loopCheckpointTrack += 1)
+            for (checkpointTrack = &this->tracks[0], i = 0;
+                 i < this->numTracks;
+                 i += 1, checkpointTrack += 1)
             {
-                loopCheckpointTrack->loopCursor = loopCheckpointTrack->cursor;
-                loopCheckpointTrack->loopNextEventTick = loopCheckpointTrack->nextEventTick;
+                checkpointTrack->loopCursor = checkpointTrack->cursor;
+                checkpointTrack->loopNextEventTick = checkpointTrack->nextEventTick;
             }
             this->tempoAtLoopPoint = this->microsecondsPerQuarterNote;
             this->elapsedMillisecondsAtLoopPoint = this->elapsedMillisecondsAtCurrentTempo;
@@ -724,12 +687,12 @@ void MidiOutput::ProcessMsg(MidiTrack *track)
             break;
         case MIDI_CONTROLLER_LOOP_RESTORE:
             // TH095 uses controller 4 to restore the saved loop scheduler state.
-            for (loopResetTrack = &this->tracks[0], index = 0;
-                 index < this->numTracks;
-                 index += 1, loopResetTrack += 1)
+            for (resetCursor = &this->tracks[0], i = 0;
+                 i < this->numTracks;
+                 i += 1, resetCursor += 1)
             {
-                loopResetTrack->cursor = (byte *)loopResetTrack->loopCursor;
-                loopResetTrack->nextEventTick = loopResetTrack->loopNextEventTick;
+                resetCursor->cursor = (byte *)resetCursor->loopCursor;
+                resetCursor->nextEventTick = resetCursor->loopNextEventTick;
             }
             this->microsecondsPerQuarterNote = this->tempoAtLoopPoint;
             this->elapsedMillisecondsAtCurrentTempo = this->elapsedMillisecondsAtLoopPoint;
@@ -737,78 +700,51 @@ void MidiOutput::ProcessMsg(MidiTrack *track)
         }
         break;
     }
-    if (statusByte < MIDI_STATUS_SYSTEM_GROUP)
+    if (statusValue < MIDI_STATUS_SYSTEM_GROUP)
     {
-        this->outputDevice.SendShortMsg(statusByte, eventData1, eventData2);
+        this->outputDevice.SendShortMsg(statusValue, eventData1, dataByte2);
     }
-    track->runningStatus = statusByte;
+    track->runningStatus = statusValue;
     nextEventDeltaTicks = MidiOutput::SkipVariableLength(&track->cursor);
     track->nextEventTick = track->nextEventTick + nextEventDeltaTicks;
 }
 
-#undef adjustedChannelVolume
-#undef channel
-#undef messageType
-#undef statusByte
-#undef eventData1
-#undef eventDataLength
-#undef longMessageHeader
-#undef loopCheckpointTrack
-#undef loopResetTrack
-#undef beatsPerMinute
-#undef eventData2
-#undef index
-#undef nextEventDeltaTicks
-
 // FUNCTION: TH095 0x00423310; TH08 Midi.cpp provides fade-loop ancestry.
 void MidiOutput::FadeOutSetVolume(i32 volumeOffset)
 {
-    struct MidiFadeLocals
-    {
-        i32 fadeVolumeClamped;
-        u32 fadeStatusByte;
-        u32 fadeVolumeByte;
-        i32 fadeChannelIndex;
-        i32 fadeControllerNumber;
-    } locals;
+    i32 clamped;
+    u32 status;
+    u32 fadeVolumeByte;
+    i32 channel;
+    i32 controlNumber;
 
-#define volumeClamped locals.fadeVolumeClamped
-#define statusByte locals.fadeStatusByte
-#define volumeByte locals.fadeVolumeByte
-#define channelIndex locals.fadeChannelIndex
-#define controllerNumber locals.fadeControllerNumber
 
     if (this->volumeUpdatesSuppressed != 0)
     {
         return;
     }
-    controllerNumber = MIDI_CONTROLLER_CHANNEL_VOLUME;
-    for (channelIndex = 0;
-         channelIndex < ARRAY_SIZE_SIGNED(this->channels);
-         channelIndex += 1)
+    controlNumber = MIDI_CONTROLLER_CHANNEL_VOLUME;
+    for (channel = 0;
+         channel < ARRAY_SIZE_SIGNED(this->channels);
+         channel += 1)
     {
-        statusByte = (u8)(channelIndex + MIDI_OPCODE_CONTROL_CHANGE);
-        volumeClamped =
-            (i32)(this->channels[channelIndex].channelVolume *
+        status = (u8)(channel + MIDI_OPCODE_CONTROL_CHANGE);
+        clamped =
+            (i32)(this->channels[channel].channelVolume *
                   this->fadeOutVolumeMultiplier) +
             volumeOffset;
-        if (volumeClamped < 0)
+        if (clamped < 0)
         {
-            volumeClamped = 0;
+            clamped = 0;
         }
-        else if (volumeClamped > 127)
+        else if (clamped > MIDI_MAXIMUM_DATA_VALUE)
         {
-            volumeClamped = 127;
+            clamped = MIDI_MAXIMUM_DATA_VALUE;
         }
-        volumeByte = (u8)volumeClamped;
+        fadeVolumeByte = (u8)clamped;
         this->outputDevice.SendShortMsg(
-            statusByte, controllerNumber, volumeByte);
+            status, controlNumber, fadeVolumeByte);
     }
-#undef controllerNumber
-#undef channelIndex
-#undef volumeByte
-#undef statusByte
-#undef volumeClamped
     return;
 }
 
@@ -821,7 +757,7 @@ void DummyMidiTimer::OnTimerElapsed()
 // FUNCTION: TH095 0x004233F0; TH08 Midi.cpp is the source-shape oracle.
 void MidiTimer::StartTimer()
 {
-    StartTimerImpl(16, NULL, NULL);
+    StartTimerImpl(MIDI_DEFAULT_TIMER_MILLISECONDS, NULL, NULL);
 }
 
 // FUNCTION: TH095 0x00423410; TH08 Midi.cpp is the source-shape oracle.

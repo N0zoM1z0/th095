@@ -5,6 +5,9 @@
 namespace th095
 {
 
+// Enough attempts on a group also unlock the next one.
+enum { SCENE_GROUP_UNLOCK_ATTEMPTS = 10000 };
+
 // The target stores all 93 scene definitions contiguously at
 // 0x004A4690..0x004A57FF, followed by the twelve group pointers and counts at
 // 0x004A5800/0x004A5830.  mission.msg fills scoreRequirement, encodedTitleText, and faceAssetIndex at
@@ -165,7 +168,7 @@ i32 ResultSaveData::IsSceneGroupUnlocked(i32 group)
     }
 
     return ((((totalScore < g_SceneUnlockScoreRequirements[group]) ||
-              (this->GetSceneGroupAttemptCount(group - 1) < 10000)) &&
+              (this->GetSceneGroupAttemptCount(group - 1) < SCENE_GROUP_UNLOCK_ATTEMPTS)) &&
              (this->CountCapturedScenes() <
               g_SceneUnlockCaptureRequirements[group])) &&
             (this->CountCapturedScenesInGroup(group - 1) <

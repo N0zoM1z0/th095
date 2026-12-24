@@ -16,10 +16,20 @@
 namespace th095
 {
 
+// x of a trail sample that has not been recorded yet.
+#define PHOTO_ENEMY_TRAIL_UNSET_X -999.0f
+
 enum
 {
     PHOTO_ENEMY_SCHEDULE_SLOT_COUNT = 10,
     PHOTO_ENEMY_SCHEDULE_INACTIVE = -1,
+};
+
+enum
+{
+    PHOTO_ENEMY_NO_ANM_SCRIPT = -1,
+    PHOTO_ENEMY_NO_SUBROUTINE = -1,
+    PHOTO_ENEMY_TIMELINE_SLOT_EMPTY = -1,
 };
 
 struct PhotoEnemyEclSchedule
@@ -56,6 +66,14 @@ struct PhotoEnemyTrailConfig
 // manager contains one template followed by 128 inline elements at stride
 // 0x4CC0.  Fields without independent producer/consumer evidence remain
 // explicitly unknown.
+// Subroutine slots the game itself starts on photo targets.
+enum
+{
+    PHOTO_ENEMY_SUBROUTINE_TIMEOUT = 30,
+    PHOTO_ENEMY_SUBROUTINE_PHOTO_LIMIT = 31,
+    PHOTO_ENEMY_SUBROUTINE_SLOT_COUNT = 32,
+};
+
 struct PhotoEnemy
 {
     enum { TRAIL_SAMPLE_COUNT = 96 };
@@ -77,16 +95,16 @@ struct PhotoEnemy
     AnmVm vm;                              // +0x0008
     AnmVmIdStorage anmHandles[2]; // +0x02d4
     EnemyEclContext mainEclContext; // +0x02dc
-    EnemyEclContext eclCallStack[16]; // +0x050c
+    EnemyEclContext eclCallStack[ENEMY_ECL_CALL_STACK_DEPTH]; // +0x050c
     EnemyEclContext *activeEclContext; // +0x280c
     EnemyEclContext *activeEclCallStack; // +0x2810
-    i32 eclIntVariables[8];                // +0x2814
-    f32 eclFloatVariables[8];              // +0x2834
+    i32 eclIntVariables[ECL_SCRIPT_VARIABLE_COUNT];                // +0x2814
+    f32 eclFloatVariables[ECL_SCRIPT_VARIABLE_COUNT];              // +0x2834
     i16 mainEclCallStackDepth;             // +0x2854
     i16 activeEclCallStackDepth;           // +0x2856
     u8 unknown2858[2];
     i16 photoCaptureEclSubroutineId;       // +0x285a
-    i16 eclSubroutineIds[32];              // +0x285c
+    i16 eclSubroutineIds[PHOTO_ENEMY_SUBROUTINE_SLOT_COUNT];              // +0x285c
     i16 pendingEclSubroutineIndex;         // +0x289c
     u8 unknown289e[2];
     Float3 position;                       // +0x28a0
@@ -149,7 +167,7 @@ struct PhotoEnemy
     i32 unknown2c50;                       // +0x2c50
     PhotoEnemyEclSchedule eclSchedule;     // +0x2c54
     PhotoEnemyEclTimerResetWords eclTimerResetWords; // +0x2ca4
-    EnemyChildEclBlock *childEclBlocks[16]; // +0x2cac
+    EnemyChildEclBlock *childEclBlocks[ENEMY_ECL_CHILD_SLOT_COUNT]; // +0x2cac
     TrailSample trailSamples[TRAIL_SAMPLE_COUNT]; // +0x2cec
     AnmVertex trailVertices[194]; // +0x376c
     PhotoEnemyTrailConfig trailConfig;     // +0x4ca4
@@ -162,7 +180,6 @@ struct PhotoEnemy
         return this->photoPulseTimer.current > 0;
     }
 
-    PhotoEnemy();
     ~PhotoEnemy()
     {
     }

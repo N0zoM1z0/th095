@@ -50,6 +50,9 @@ struct SceneScoreRecordFlagBits
     u32 unknownFlags : 30;
 };
 
+// Attempts stop counting here.
+enum { SCENE_ATTEMPT_COUNT_MAX = 999999 };
+
 // Complete SC record: copied between the stream and ResultSaveData's scene array.
 struct SceneScoreRecord
 {

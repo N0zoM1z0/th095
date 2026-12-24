@@ -16,14 +16,3 @@
 #define COLOR_SET_ALPHA2(color, alpha) (COLOR_RGB(color) | (((alpha) & 0xff) << 24))
 #define COLOR_SET_ALPHA3(color, alpha) (COLOR_RGB(color) | ((alpha) << 24))
 #define COLOR_COMBINE_ALPHA(color, alpha) (((alpha) & COLOR_ALPHA_MASK) | COLOR_RGB(color))
-
-union ZunColor {
-    u32 d3dColor;
-    struct
-    {
-        u8 b;
-        u8 g;
-        u8 r;
-        u8 a;
-    };
-};

@@ -5,10 +5,12 @@
 namespace th095
 {
 
+enum { ECL_SCRIPT_VARIABLE_COUNT = 8 };
+
 struct EclScriptState
 {
-    i32 intVariables[8];
-    f32 floatVariables[8];
+    i32 intVariables[ECL_SCRIPT_VARIABLE_COUNT];
+    f32 floatVariables[ECL_SCRIPT_VARIABLE_COUNT];
     i32 extraIntVariables[4];
     f32 extraFloatVariables[4];
     EclCallParameters callParameters;

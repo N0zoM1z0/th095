@@ -8,11 +8,21 @@
 #include "GameplayGlobals.hpp"
 #include "PhotoGameTask.hpp"
 #include "utils.hpp"
+#include "ZunColor.hpp"
 
 #include <string.h>
 
 namespace th095
 {
+
+enum
+{
+    // The scene data stores card names XORed with this byte.
+    PHOTO_CARD_TEXT_XOR_KEY = 0xaa,
+    // The screen stops being cleared once the intro has covered it.
+    PHOTO_CARD_INTRO_FRAMES = 60,
+    PHOTO_CARD_FINISHING_FRAMES = 40,
+};
 
 DIFFABLE_STATIC(PhotoCardInfo *, g_PhotoCardInfo);
 
@@ -49,9 +59,9 @@ PhotoCardInfo::PhotoCardInfo()
 // FUNCTION: TH095 0x00408670.
 i32 PhotoCardInfo::Initialize(char *encodedText)
 {
-    for (i32 index = 0; index < 0x30; ++index)
+    for (i32 index = 0; index < PHOTO_CARD_TEXT_SIZE; ++index)
     {
-        this->text[index] = encodedText[index] ^ 0xaa;
+        this->text[index] = encodedText[index] ^ PHOTO_CARD_TEXT_XOR_KEY;
     }
 
     CreatePhotoCardBackgroundVm(this);
@@ -59,7 +69,7 @@ i32 PhotoCardInfo::Initialize(char *encodedText)
 
     g_AnmManager->DrawTextRight(
         g_AnmManager->GetVm(this->textVmId),
-        0xffffff, 0, this->text);
+        COLOR_TEXT_WHITE, 0, this->text);
     this->savedScreenFadeColor = g_Supervisor.backbufferClearColor;
     return 0;
 }
@@ -135,14 +145,14 @@ ChainCallbackResult PhotoCardInfo::Update()
     switch (this->state)
     {
     case PHOTO_CARD_INFO_STATE_FINISHING:
-        if (this->timer > 0x28)
+        if (this->timer > PHOTO_CARD_FINISHING_FRAMES)
         {
             return CHAIN_CALLBACK_RESULT_CONTINUE_AND_REMOVE_JOB;
         }
         break;
     }
 
-    if (this->state != PHOTO_CARD_INFO_STATE_FINISHING && this->timer >= 0x3c)
+    if (this->state != PHOTO_CARD_INFO_STATE_FINISHING && this->timer >= PHOTO_CARD_INTRO_FRAMES)
     {
         if (g_Supervisor.backbufferClearColor != 0)
         {
@@ -151,7 +161,7 @@ ChainCallbackResult PhotoCardInfo::Update()
         g_Supervisor.backbufferClearColor = 0;
     }
 
-    i32 alpha = 0xff;
+    i32 alpha = PHOTO_HUD_OPAQUE_ALPHA;
     if (g_PhotoStage->firstCaptureFrame != 0)
     {
         if (g_AnmManager->GetVm(this->backgroundVmId) != NULL)
@@ -178,15 +188,17 @@ ChainCallbackResult PhotoCardInfo::Update()
                 ->drawEnabled = 1;
         }
 
-        if (g_PhotoPlayer->playerPosition.y < 64.0f)
+        if (g_PhotoPlayer->playerPosition.y < PHOTO_HUD_DIMMED_Y)
         {
-            alpha = 0x40;
+            alpha = PHOTO_HUD_DIMMED_ALPHA;
         }
-        else if (g_PhotoPlayer->playerPosition.y < 128.0f)
+        else if (g_PhotoPlayer->playerPosition.y < PHOTO_HUD_OPAQUE_Y)
         {
             alpha =
-                ((u32)(g_PhotoPlayer->playerPosition.y - 64.0f) * 0xbf >> 6) +
-                0x40;
+                ((u32)(g_PhotoPlayer->playerPosition.y - PHOTO_HUD_DIMMED_Y) *
+                     (PHOTO_HUD_OPAQUE_ALPHA - PHOTO_HUD_DIMMED_ALPHA) >>
+                 PHOTO_HUD_FADE_SHIFT) +
+                PHOTO_HUD_DIMMED_ALPHA;
         }
     }
 

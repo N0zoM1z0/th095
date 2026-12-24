@@ -2,6 +2,9 @@
 
 #include "diffbuild.hpp"
 #include "inttypes.hpp"
+#include "FileSystemApi.hpp"
+#include <string.h>
+#include <windows.h>
 
 namespace th095
 {
@@ -28,6 +31,21 @@ struct GameErrorContext
     char *bufferEnd;
     i8 showMessageBox;
 };
+
+inline void GameErrorContext::Flush()
+{
+    if (this->bufferEnd != this->buffer)
+    {
+        Log("---------------------------------------------------------- \r\n");
+
+        if (this->showMessageBox)
+        {
+            MessageBoxA(NULL, this->buffer, "log", MB_ICONSTOP);
+        }
+
+        FileSystem::WriteDataToFile("./log.txt", this->buffer, strlen(this->buffer));
+    }
+}
 
 DIFFABLE_EXTERN(GameErrorContext, g_GameErrorContext);
 

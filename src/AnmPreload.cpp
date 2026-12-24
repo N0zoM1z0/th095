@@ -59,7 +59,7 @@ i32 AnmManager::CreateTextureFromFile(
             g_Supervisor.d3dDevice, entry->rawData, entry->sourceByteCount,
             0, 0, 0, 0,
             g_TextureFormatD3D8Mapping[format], D3DPOOL_MANAGED,
-            D3DX_FILTER_LINEAR, static_cast<DWORD>(-1), colorKey, NULL, NULL,
+            D3DX_FILTER_LINEAR, D3DX_DEFAULT, colorKey, NULL, NULL,
             &entry->texture) != D3D_OK)
     {
         return ZUN_ERROR;
@@ -153,21 +153,18 @@ AnmLoaded *AnmManager::LoadAnm(i32 anmIdx, const char *filename)
 AnmLoaded *AnmManager::ReadAnmEntries(
     i32 anmIdx, const char *filename)
 {
-    struct ReadAnmState
-    {
-        i32 stopRequested;
-        AnmFileEntryV4 *currentEntry;
-        i32 totalScripts;
-        i32 result;
-        AnmFileEntryV4 *entry;
-        AnmPreloadSlot *slot;
-        i32 totalEntries;
-        i32 totalSprites;
-        i32 currentEntryNumber;
-    } state;
+    i32 stopRequested;
+    AnmFileEntryV4 *currentEntry;
+    i32 scripts;
+    i32 loadStatus;
+    AnmFileEntryV4 *rawData;
+    AnmPreloadSlot *fileSlot;
+    i32 entryCount;
+    i32 spriteCount;
+    i32 i;
 
     utils::DebugPrint("::preloadAnim : %s\n", filename);
-    if (anmIdx >= 13)
+    if (anmIdx >= ANM_RESOURCE_SLOT_COUNT)
     {
         g_GameErrorContext.Fatal(
             "\x83\x65\x83\x4e\x83\x58\x83\x60\x83\x83\x8a\x69\x94\x5b"
@@ -181,81 +178,78 @@ AnmLoaded *AnmManager::ReadAnmEntries(
         utils::DebugPrint(":: old delete\n");
         this->slots[anmIdx].releasePending = 1;
         while (this->slots[anmIdx].releasePending != 0 &&
-               ReadWorkerSignal(state.stopRequested,
+               ReadWorkerSignal(stopRequested,
                     g_Supervisor.replayScanWorker.exitSignal) == 0)
         {
             Sleep(1);
         }
     }
 
-    state.entry = reinterpret_cast<AnmFileEntryV4 *>(
+    rawData = reinterpret_cast<AnmFileEntryV4 *>(
         FileSystem::OpenFile(const_cast<char *>(filename), NULL, FileSystem::FILE_OPEN_ARCHIVE_ENTRY));
-    state.totalEntries = 0;
-    state.totalScripts = 0;
-    state.totalSprites = 0;
-    state.currentEntryNumber = 0;
-    state.slot = &this->slots[anmIdx];
-    if (state.entry == NULL)
+    entryCount = 0;
+    scripts = 0;
+    spriteCount = 0;
+    i = 0;
+    fileSlot = &this->slots[anmIdx];
+    if (rawData == NULL)
         return NULL;
 
-    state.slot->loaded.anmIdx = anmIdx;
-    state.slot->loaded.rawData = state.entry;
-    strcpy(state.slot->path, filename);
-    state.currentEntry = state.entry;
+    fileSlot->loaded.anmIdx = anmIdx;
+    fileSlot->loaded.rawData = rawData;
+    strcpy(fileSlot->path, filename);
+    currentEntry = rawData;
     while (true)
     {
-        state.totalEntries++;
-        state.totalScripts += state.currentEntry->numScripts;
-        state.totalSprites += state.currentEntry->numSprites;
-        if (state.currentEntry->nextOffset == 0)
+        entryCount++;
+        scripts += currentEntry->numScripts;
+        spriteCount += currentEntry->numSprites;
+        if (currentEntry->nextOffset == 0)
             break;
-        state.currentEntry = reinterpret_cast<AnmFileEntryV4 *>(
-            reinterpret_cast<u8 *>(state.currentEntry) +
-            state.currentEntry->nextOffset);
+        currentEntry = reinterpret_cast<AnmFileEntryV4 *>(
+            reinterpret_cast<u8 *>(currentEntry) +
+            currentEntry->nextOffset);
     }
 
-    state.slot->loaded.totalEntries = state.totalEntries;
-    state.slot->loaded.textures = reinterpret_cast<AnmTextureEntry *>(
-        malloc(state.totalEntries * sizeof(AnmTextureEntry)));
-    memset(state.slot->loaded.textures, 0,
-           state.totalEntries * sizeof(AnmTextureEntry));
-    state.slot->loaded.sprites = reinterpret_cast<AnmLoadedSprite *>(
-        AllocateAnmArray(state.totalSprites * sizeof(AnmLoadedSprite)));
-    state.slot->loaded.scripts = reinterpret_cast<AnmRawInstr **>(
-        AllocateAnmArray(state.totalScripts * sizeof(AnmRawInstr *)));
+    fileSlot->loaded.totalEntries = entryCount;
+    fileSlot->loaded.textures = reinterpret_cast<AnmTextureEntry *>(
+        malloc(entryCount * sizeof(AnmTextureEntry)));
+    memset(fileSlot->loaded.textures, 0,
+           entryCount * sizeof(AnmTextureEntry));
+    fileSlot->loaded.sprites = reinterpret_cast<AnmLoadedSprite *>(
+        AllocateAnmArray(spriteCount * sizeof(AnmLoadedSprite)));
+    fileSlot->loaded.scripts = reinterpret_cast<AnmRawInstr **>(
+        AllocateAnmArray(scripts * sizeof(AnmRawInstr *)));
 
-    state.currentEntry = state.entry;
-    state.totalEntries = 0;
-    state.totalSprites = 0;
-    state.totalScripts = 0;
+    currentEntry = rawData;
+    entryCount = 0;
+    spriteCount = 0;
+    scripts = 0;
     while (true)
     {
-        state.result = this->LoadExternalTextureData(
-            &state.slot->loaded, state.currentEntryNumber, &state.totalSprites,
-            &state.totalScripts, state.currentEntry);
-        if (state.result < ZUN_SUCCESS)
+        loadStatus = this->LoadExternalTextureData(
+            &fileSlot->loaded, i, &spriteCount,
+            &scripts, currentEntry);
+        if (loadStatus < ZUN_SUCCESS)
             return NULL;
 
-        state.currentEntryNumber++;
-        if (state.currentEntry->nextOffset == 0)
+        i++;
+        if (currentEntry->nextOffset == 0)
             break;
-        state.currentEntry = reinterpret_cast<AnmFileEntryV4 *>(
-            reinterpret_cast<u8 *>(state.currentEntry) +
-            state.currentEntry->nextOffset);
+        currentEntry = reinterpret_cast<AnmFileEntryV4 *>(
+            reinterpret_cast<u8 *>(currentEntry) +
+            currentEntry->nextOffset);
     }
-    return &state.slot->loaded;
+    return &fileSlot->loaded;
 }
 
 // FUNCTION: TH095 0x004432E0.
 AnmLoaded *AnmManager::PreloadAnm(
     i32 anmIdx, const char *filename)
 {
-    struct PreloadState
-    {
-        i32 finalStopRequested;
-        i32 loopStopRequested;
-        AnmLoaded *anm;
-    } state;
+    i32 finalStop;
+    i32 stopRequested;
+    AnmLoaded *anm;
 
     if (this->slots[anmIdx].loaded.rawData != NULL)
     {
@@ -263,20 +257,20 @@ AnmLoaded *AnmManager::PreloadAnm(
         return &this->slots[anmIdx].loaded;
     }
 
-    state.anm = this->ReadAnmEntries(anmIdx, filename);
-    if (state.anm == NULL)
+    anm = this->ReadAnmEntries(anmIdx, filename);
+    if (anm == NULL)
         return NULL;
 
-    state.anm->postloadEntryNumber = 1;
-    while (state.anm->postloadEntryNumber != 0 &&
-           ReadWorkerSignal(state.loopStopRequested,
+    anm->postloadEntryNumber = 1;
+    while (anm->postloadEntryNumber != 0 &&
+           ReadWorkerSignal(stopRequested,
                     g_Supervisor.replayScanWorker.exitSignal) == 0)
     {
         Sleep(1);
     }
     utils::DebugPrint("::preloadAnimEnd : %s\n", filename);
-    ReadWorkerSignal(state.finalStopRequested, g_Supervisor.replayScanWorker.exitSignal);
-    return state.finalStopRequested ? NULL : state.anm;
+    ReadWorkerSignal(finalStop, g_Supervisor.replayScanWorker.exitSignal);
+    return finalStop ? NULL : anm;
 }
 
 enum
@@ -301,16 +295,13 @@ i32 AnmManager::LoadExternalTextureData(
     AnmLoaded *anm, i32 entryNumber, i32 *, i32 *,
     AnmFileEntryV4 *rawEntry)
 {
-    struct ExternalTextureState
-    {
-        u8 *fileData;
-        i32 fileSize;
-        const char *path;
-        AnmFileEntryV4 *startOfEntry;
-        i32 result;
-    } state;
+    u8 *data;
+    i32 byteCount;
+    const char *entryName;
+    AnmFileEntryV4 *startOfEntry;
+    i32 ret;
 
-    state.result = 0;
+    ret = 0;
     if (rawEntry == NULL)
     {
         g_GameErrorContext.Fatal(
@@ -322,8 +313,8 @@ i32 AnmManager::LoadExternalTextureData(
         return ZUN_ERROR;
     }
 
-    state.startOfEntry = rawEntry;
-    if (state.startOfEntry->version != ANM_ENTRY_VERSION)
+    startOfEntry = rawEntry;
+    if (startOfEntry->version != ANM_ENTRY_VERSION)
     {
         g_GameErrorContext.Fatal(
             "\x83\x41\x83\x6a\x83\x81\x82\xcc\x83\x6f\x81\x5b\x83\x57"
@@ -332,16 +323,16 @@ i32 AnmManager::LoadExternalTextureData(
         return ZUN_ERROR;
     }
 
-    if (!state.startOfEntry->hasData)
+    if (!startOfEntry->hasData)
     {
-        state.path = reinterpret_cast<const char *>(
-            reinterpret_cast<u8 *>(state.startOfEntry) +
-            state.startOfEntry->nameOffset);
-        if (state.path[0] != ANM_EMPTY_TEXTURE_PREFIX)
+        entryName = reinterpret_cast<const char *>(
+            reinterpret_cast<u8 *>(startOfEntry) +
+            startOfEntry->nameOffset);
+        if (entryName[0] != ANM_EMPTY_TEXTURE_PREFIX)
         {
-            state.fileData = FileSystem::OpenFile(
-                const_cast<char *>(state.path), &state.fileSize, FileSystem::FILE_OPEN_DISK_PATH);
-            if (state.fileData == NULL)
+            data = FileSystem::OpenFile(
+                const_cast<char *>(entryName), &byteCount, FileSystem::FILE_OPEN_DISK_PATH);
+            if (data == NULL)
             {
                 g_GameErrorContext.Fatal(
                     "\x83\x65\x83\x4e\x83\x58\x83\x60\x83\x83 %s "
@@ -350,17 +341,17 @@ i32 AnmManager::LoadExternalTextureData(
                     "\x82\xaa\x8e\xb8\x82\xed\x82\xea\x82\xc4\x82\xe9"
                     "\x82\xa9\x89\xf3\x82\xea\x82\xc4\x82\xa2\x82\xdc"
                     "\x82\xb7\r\n",
-                    state.path);
+                    entryName);
                 return ZUN_ERROR;
             }
             anm->textures[entryNumber].sourceByteCount =
-                state.fileSize;
+                byteCount;
             anm->textures[entryNumber].rawData =
-                state.fileData;
+                data;
         }
     }
 
-    return state.result + 1;
+    return ret + 1;
 }
 
 // FUNCTION: TH095 0x004435A0.
@@ -368,20 +359,16 @@ i32 AnmManager::LoadTextureData(
     AnmLoaded *anm, i32 entryNumber, i32 currentSpriteNumber,
     i32 currentScriptNumber, AnmFileEntryV4 *rawEntry)
 {
-    struct LoadTextureState
-    {
-        AnmLoadedSprite loadedSprite;
-        u32 loadedSpriteAlignment;
-        const u8 *directoryCursor;
-        i32 i;
-        const AnmRawSprite *rawSprite;
-        const char *path;
-        D3DSURFACE_DESC surfaceDesc;
-        AnmFileEntryV4 *startOfEntry;
-        i32 result;
-    } state;
+    AnmLoadedSprite loadedSprite;
+    const u8 *directory;
+    i32 k;
+    const AnmRawSprite *rawSprite;
+    const char *name;
+    D3DSURFACE_DESC surfaceInfo;
+    AnmFileEntryV4 *entryStart;
+    i32 rc;
 
-    state.result = 0;
+    rc = 0;
 
     if (rawEntry == NULL)
     {
@@ -394,8 +381,8 @@ i32 AnmManager::LoadTextureData(
         return ZUN_ERROR;
     }
 
-    state.startOfEntry = rawEntry;
-    if (state.startOfEntry->version != ANM_ENTRY_VERSION)
+    entryStart = rawEntry;
+    if (entryStart->version != ANM_ENTRY_VERSION)
     {
         g_GameErrorContext.Fatal(
             "\x83\x41\x83\x6a\x83\x81\x82\xcc\x83\x6f\x81\x5b\x83\x57"
@@ -404,22 +391,22 @@ i32 AnmManager::LoadTextureData(
         return ZUN_ERROR;
     }
 
-    if (!state.startOfEntry->hasData)
+    if (!entryStart->hasData)
     {
-        state.path = reinterpret_cast<const char *>(
-            reinterpret_cast<u8 *>(state.startOfEntry) + state.startOfEntry->nameOffset);
+        name = reinterpret_cast<const char *>(
+            reinterpret_cast<u8 *>(entryStart) + entryStart->nameOffset);
 
-        if (state.path[0] == ANM_EMPTY_TEXTURE_PREFIX)
+        if (name[0] == ANM_EMPTY_TEXTURE_PREFIX)
         {
             this->CreateEmptyTexture(
                 &anm->textures[entryNumber],
-                state.startOfEntry->width, state.startOfEntry->height,
-                state.startOfEntry->format);
+                entryStart->width, entryStart->height,
+                entryStart->format);
         }
         else if (this->CreateTextureFromFile(
                      &anm->textures[entryNumber],
-                     state.startOfEntry->format,
-                     state.startOfEntry->colorKey) != ZUN_SUCCESS)
+                     entryStart->format,
+                     entryStart->colorKey) != ZUN_SUCCESS)
         {
             g_GameErrorContext.Fatal(
                 "\x83\x65\x83\x4e\x83\x58\x83\x60\x83\x83 %s \x82\xaa"
@@ -427,15 +414,15 @@ i32 AnmManager::LoadTextureData(
                 "\x81\x42\x83\x66\x81\x5b\x83\x5e\x82\xaa\x8e\xb8\x82\xed"
                 "\x82\xea\x82\xc4\x82\xe9\x82\xa9\x89\xf3\x82\xea\x82\xc4"
                 "\x82\xa2\x82\xdc\x82\xb7\r\n",
-                state.path);
+                name);
             return ZUN_ERROR;
         }
     }
     else if (this->CreateTextureFromAnm(
                  &anm->textures[entryNumber],
-                 reinterpret_cast<u8 *>(state.startOfEntry) +
-                     state.startOfEntry->textureOffset,
-                 state.startOfEntry->format) != ZUN_SUCCESS)
+                 reinterpret_cast<u8 *>(entryStart) +
+                     entryStart->textureOffset,
+                 entryStart->format) != ZUN_SUCCESS)
     {
         g_GameErrorContext.Fatal(
             "\x83\x65\x83\x4e\x83\x58\x83\x60\x83\x83\x82\xaa\x93\xc7"
@@ -447,101 +434,98 @@ i32 AnmManager::LoadTextureData(
     }
 
     anm->textures[entryNumber].texture->SetPriority(
-        state.startOfEntry->priority);
+        entryStart->priority);
     anm->textures[entryNumber].texture->PreLoad();
     anm->textures[entryNumber].texture->GetLevelDesc(
-        0, &state.surfaceDesc);
+        0, &surfaceInfo);
 
-    state.directoryCursor = reinterpret_cast<const u8 *>(state.startOfEntry) + sizeof(AnmFileEntryV4);
-    for (state.i = 0; state.i < state.startOfEntry->numSprites;
-         state.i++, state.directoryCursor += sizeof(u32))
+    directory = reinterpret_cast<const u8 *>(entryStart) + sizeof(AnmFileEntryV4);
+    for (k = 0; k < entryStart->numSprites;
+         k++, directory += sizeof(u32))
     {
-        state.rawSprite = reinterpret_cast<const AnmRawSprite *>(
-            reinterpret_cast<const u8 *>(state.startOfEntry) +
-            *reinterpret_cast<const u32 *>(state.directoryCursor));
+        rawSprite = reinterpret_cast<const AnmRawSprite *>(
+            reinterpret_cast<const u8 *>(entryStart) +
+            *reinterpret_cast<const u32 *>(directory));
 
-        state.loadedSprite.anmIdx = anm->anmIdx;
-        state.loadedSprite.texture =
+        loadedSprite.anmIdx = anm->anmIdx;
+        loadedSprite.texture =
             anm->textures[entryNumber].texture;
-        state.loadedSprite.scaleFactor.x =
-            state.surfaceDesc.Width / (f32)state.startOfEntry->width;
-        state.loadedSprite.scaleFactor.y =
-            state.surfaceDesc.Height / (f32)state.startOfEntry->height;
-        state.loadedSprite.startPixelInclusive.x =
-            state.rawSprite->x * state.loadedSprite.scaleFactor.x;
-        state.loadedSprite.startPixelInclusive.y =
-            state.rawSprite->y * state.loadedSprite.scaleFactor.y;
-        state.loadedSprite.endPixelInclusive.x =
-            (state.rawSprite->x + state.rawSprite->width) *
-            state.loadedSprite.scaleFactor.x;
-        state.loadedSprite.endPixelInclusive.y =
-            (state.rawSprite->y + state.rawSprite->height) *
-            state.loadedSprite.scaleFactor.y;
-        state.loadedSprite.width = state.surfaceDesc.Width;
-        state.loadedSprite.height = state.surfaceDesc.Height;
+        loadedSprite.scaleFactor.x =
+            surfaceInfo.Width / (f32)entryStart->width;
+        loadedSprite.scaleFactor.y =
+            surfaceInfo.Height / (f32)entryStart->height;
+        loadedSprite.startPixelInclusive.x =
+            rawSprite->x * loadedSprite.scaleFactor.x;
+        loadedSprite.startPixelInclusive.y =
+            rawSprite->y * loadedSprite.scaleFactor.y;
+        loadedSprite.endPixelInclusive.x =
+            (rawSprite->x + rawSprite->width) *
+            loadedSprite.scaleFactor.x;
+        loadedSprite.endPixelInclusive.y =
+            (rawSprite->y + rawSprite->height) *
+            loadedSprite.scaleFactor.y;
+        loadedSprite.width = surfaceInfo.Width;
+        loadedSprite.height = surfaceInfo.Height;
 
-        anm->LoadSprite(currentSpriteNumber, &state.loadedSprite);
+        anm->LoadSprite(currentSpriteNumber, &loadedSprite);
         currentSpriteNumber++;
     }
 
-    for (state.i = 0; state.i < state.startOfEntry->numScripts;
-         state.i++, state.directoryCursor += sizeof(AnmV4ScriptDirectoryEntry))
+    for (k = 0; k < entryStart->numScripts;
+         k++, directory += sizeof(AnmV4ScriptDirectoryEntry))
     {
         anm->scripts[currentScriptNumber] = reinterpret_cast<AnmRawInstr *>(
-            reinterpret_cast<u8 *>(state.startOfEntry) +
-            reinterpret_cast<const AnmV4ScriptDirectoryEntry *>(state.directoryCursor)->instructionOffset);
+            reinterpret_cast<u8 *>(entryStart) +
+            reinterpret_cast<const AnmV4ScriptDirectoryEntry *>(directory)->instructionOffset);
         currentScriptNumber++;
     }
 
-    return state.result + 1;
+    return rc + 1;
 }
 
 // FUNCTION: TH095 0x00443480.
 AnmLoaded *AnmManager::PostloadAnmEntry(AnmLoaded *anm)
 {
-    struct PostloadState
-    {
-        AnmFileEntryV4 *rawEntry;
-        i32 currentNumScripts;
-        i32 result;
-        AnmFileEntryV4 *rawData;
-        i32 entryLoadNumber;
-        i32 currentNumSprites;
-        i32 currentEntryNumber;
-    } state;
+    AnmFileEntryV4 *entry;
+    i32 numScripts;
+    i32 result;
+    AnmFileEntryV4 *data;
+    i32 entryLoadNumber;
+    i32 numSprites;
+    i32 currentEntryNumber;
 
     utils::DebugPrint("::postloadAnim : %d, %d\n", anm->anmIdx,
                       anm->postloadEntryNumber);
 
-    state.rawData = reinterpret_cast<AnmFileEntryV4 *>(anm->rawData);
-    state.entryLoadNumber = 0;
-    state.currentNumScripts = 0;
-    state.currentNumSprites = 0;
-    state.currentEntryNumber = 0;
-    anm->rawData = state.rawData;
-    state.rawEntry = state.rawData;
+    data = reinterpret_cast<AnmFileEntryV4 *>(anm->rawData);
+    entryLoadNumber = 0;
+    numScripts = 0;
+    numSprites = 0;
+    currentEntryNumber = 0;
+    anm->rawData = data;
+    entry = data;
 
     while (true)
     {
-        if (state.entryLoadNumber == anm->postloadEntryNumber - 1 &&
-            (state.result = this->LoadTextureData(
-                 anm, state.currentEntryNumber, state.currentNumSprites,
-                 state.currentNumScripts, state.rawEntry)) < 0)
+        if (entryLoadNumber == anm->postloadEntryNumber - 1 &&
+            (result = this->LoadTextureData(
+                 anm, currentEntryNumber, numSprites,
+                 numScripts, entry)) < 0)
         {
             anm->postloadEntryNumber = 0;
             return NULL;
         }
 
-        state.currentNumSprites += state.rawEntry->numSprites;
-        state.currentNumScripts += state.rawEntry->numScripts;
-        state.currentEntryNumber++;
-        if (state.rawEntry->nextOffset == 0)
+        numSprites += entry->numSprites;
+        numScripts += entry->numScripts;
+        currentEntryNumber++;
+        if (entry->nextOffset == 0)
             break;
 
-        state.rawEntry = reinterpret_cast<AnmFileEntryV4 *>(
-            reinterpret_cast<u8 *>(state.rawEntry) + state.rawEntry->nextOffset);
-        state.entryLoadNumber++;
-        if (state.entryLoadNumber == anm->postloadEntryNumber)
+        entry = reinterpret_cast<AnmFileEntryV4 *>(
+            reinterpret_cast<u8 *>(entry) + entry->nextOffset);
+        entryLoadNumber++;
+        if (entryLoadNumber == anm->postloadEntryNumber)
         {
             anm->postloadEntryNumber++;
             return anm;

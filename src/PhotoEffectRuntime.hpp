@@ -113,6 +113,7 @@ struct PhotoEffectManager
         previous->next = effect;
         this->last = effect;
     }
+    void IncrementEffectCount() { this->effectCount++; }
     i32 CountPhotoTargets(Float3 *position, Float3 *size);
     static i32 __fastcall CheckCollisionStored(
         PhotoEffectManager *manager);

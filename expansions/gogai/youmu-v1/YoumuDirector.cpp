@@ -26,7 +26,7 @@ void ClearVisual(Visual &v)
 void RetireBeams()
 {
     if(!ownsBeams)return;
-    PhotoEffectManager *m=TH095_RUNTIME_GLOBAL_PTR(PhotoEffectManager,g_RuntimeEffectManagerOwner);
+    PhotoEffectManager *m=g_PhotoEffectManager;
     if(m!=NULL)for(PhotoEffect *p=m->listRoot.next;p!=NULL;p=p->next)p->state=PHOTO_EFFECT_STATE_RETIRED;
     ownsBeams=false;
 }
@@ -46,10 +46,10 @@ void UpdateVisuals(float elapsed)
 }
 void Afterimage(PhotoEnemy *actor,ym::Point p)
 {
-    PhotoEnemyManager *m=TH095_RUNTIME_GLOBAL_PTR(PhotoEnemyManager,g_RuntimeEnemyManagerOwner);
+    PhotoEnemyManager *m=g_PhotoEnemyManager;
     if(m==NULL || m->enemyAnm==NULL)return;
     Visual &v=ghosts[nextGhost];ClearVisual(v);nextGhost=(nextGhost+1)%16;
-    Float3 world(p.x,p.y,0);v.id=m->enemyAnm->CreateVmAtWorld(2,&world);v.life=20;
+    Float3 world(p.x,p.y,0);v.id=AnmVmId(m->enemyAnm->CreateVmAtWorld(2,&world));v.life=20;
     AnmVm *vm=g_AnmManager->GetVm(v.id);if(vm==NULL)return;
     m->enemyAnm->SetSprite(vm,actor->vm.activeSpriteIndex);vm->scriptDisabled=1;
     vm->currentInstruction=vm->beginningOfScript;vm->flip=actor->vm.flip;
@@ -58,11 +58,11 @@ void Afterimage(PhotoEnemy *actor,ym::Point p)
 }
 void SwordFlash(PhotoEnemy *actor,const ym::Beam &line)
 {
-    PhotoEnemyManager *m=TH095_RUNTIME_GLOBAL_PTR(PhotoEnemyManager,g_RuntimeEnemyManagerOwner);
+    PhotoEnemyManager *m=g_PhotoEnemyManager;
     if(m==NULL || m->enemyAnm==NULL)return;
     Visual &v=flashes[nextFlash];ClearVisual(v);nextFlash=(nextFlash+1)%16;
     Float3 center(line.origin.x+cosf(line.angle)*line.length*.5f,line.origin.y+sinf(line.angle)*line.length*.5f,0);
-    v.id=m->enemyAnm->CreateVmAtWorld(13,&center);v.life=12;
+    v.id=AnmVmId(m->enemyAnm->CreateVmAtWorld(13,&center));v.life=12;
     AnmVm *vm=g_AnmManager->GetVm(v.id);if(vm==NULL)return;
     // enm13 sprite 27 is the original 16x256 blade-light strip. It is a
     // decorative ANM snapshot; native warned lasers own all line collision.
@@ -77,10 +77,10 @@ void UpdateSoul(PhotoEnemy *actor)
 {
     if(!published.satelliteCount)
     {if(soul.value && g_AnmManager!=NULL)g_AnmManager->MarkVmForDeletion(soul);soul=0;g_GogaiYoumuTelemetry.chargeVms=0;return;}
-    PhotoEnemyManager *m=TH095_RUNTIME_GLOBAL_PTR(PhotoEnemyManager,g_RuntimeEnemyManagerOwner);
+    PhotoEnemyManager *m=g_PhotoEnemyManager;
     if(m==NULL || m->enemyAnm==NULL)return;
     if(!soul.value)
-    {Float3 p(actor->position.x,actor->position.y,0);soul=m->enemyAnm->CreateVmAtWorld(2,&p);}
+    {Float3 p(actor->position.x,actor->position.y,0);soul=AnmVmId(m->enemyAnm->CreateVmAtWorld(2,&p));}
     AnmVm *vm=g_AnmManager->GetVm(soul);if(vm==NULL){soul=0;return;}
     m->enemyAnm->SetSprite(vm,28);vm->scriptDisabled=1;vm->currentInstruction=vm->beginningOfScript;
     vm->position=Float3(0,0,0);
@@ -93,7 +93,7 @@ void UpdateSoul(PhotoEnemy *actor)
 }
 void SetPose(PhotoEnemy *actor,const ym::Frame &f)
 {
-    PhotoEnemyManager *m=TH095_RUNTIME_GLOBAL_PTR(PhotoEnemyManager,g_RuntimeEnemyManagerOwner);
+    PhotoEnemyManager *m=g_PhotoEnemyManager;
     if(m==NULL || m->enemyAnm==NULL)return;
     if(pose!=f.pose || facing!=f.facing)
     {int script=f.handSprite>=14?8:(f.pose==ym::LEFT?3:(f.pose==ym::RIGHT?4:2));m->enemyAnm->SetAndExecuteScriptIdx(&actor->vm,script);pose=f.pose;facing=f.facing;}
@@ -126,7 +126,7 @@ u32 Flight(PhotoBulletTransformRecord *r,const ym::Batch &b,int blade,int tag)
 }
 void Spawn(const ym::Batch &b)
 {
-    PhotoBulletManager *m=TH095_RUNTIME_GLOBAL_PTR(PhotoBulletManager,g_RuntimeBulletManagerOwner);if(m==NULL)return;
+    PhotoBulletManager *m=g_PhotoBulletManager;if(m==NULL)return;
     PhotoBulletSpawnDescriptor shot;shot.bulletType=static_cast<i16>(b.kind);shot.color=static_cast<i16>(b.color);
     shot.count1=shot.count2=1;shot.aimMode=PHOTO_BULLET_AIM_FAN;
     unsigned cohort=(++serial)&0x7ff;
@@ -147,7 +147,7 @@ void Spawn(const ym::Batch &b)
 }
 void SpawnBeam(const ym::Beam &b)
 {
-    PhotoEffectManager *m=TH095_RUNTIME_GLOBAL_PTR(PhotoEffectManager,g_RuntimeEffectManagerOwner);if(m==NULL)return;
+    PhotoEffectManager *m=g_PhotoEffectManager;if(m==NULL)return;
     PhotoRotatingLaserSpawnArgs a;memset(&a,0,sizeof(a));a.position=Float3(b.origin.x,b.origin.y,0);
     a.angle=b.angle;a.maximumLength=b.length;a.maximumWidth=b.width;a.speed=b.growthSpeed;a.initialLength=0;
     a.startupDuration=b.startup;a.growthDuration=b.growth;a.sustainDuration=b.sustain;a.fadeDuration=b.fade;
@@ -155,25 +155,25 @@ void SpawnBeam(const ym::Beam &b)
     if(m->Spawn(PHOTO_EFFECT_SPAWN_ROTATING_LASER,&a)){ownsBeams=true;++g_GogaiYoumuTelemetry.lasersCreated;if(b.aimed)++g_GogaiYoumuTelemetry.aimedWarnings;}
 }
 }
-void __fastcall GogaiYoumuReset(Enemy *,EclRawInstruction *)
+void __fastcall GogaiYoumuReset(PhotoEnemy *,EclRawInstruction *)
 {
     for(int i=0;i<16;++i){ClearVisual(ghosts[i]);ClearVisual(flashes[i]);}
     if(soul.value && g_AnmManager!=NULL)g_AnmManager->MarkVmForDeletion(soul);soul=0;
     RetireBeams();subject=NULL;choreography.Reset(0,ym::Point());published=ym::Frame();
     accumulated=lean=0;serial=0;pose=facing=-1;nextGhost=nextFlash=0;memset(&g_GogaiYoumuTelemetry,0,sizeof(g_GogaiYoumuTelemetry));
 }
-void __fastcall GogaiYoumuTick(Enemy *opaque,EclRawInstruction *)
+void __fastcall GogaiYoumuTick(PhotoEnemy *opaque,EclRawInstruction *)
 {
     if(g_SelectedScene==NULL || g_SelectedScene->group!=11 || g_SelectedScene->scene<0 || g_SelectedScene->scene>7)return;
     PhotoEnemy *actor=reinterpret_cast<PhotoEnemy *>(opaque);
-    PhotoPlayer *player=TH095_RUNTIME_GLOBAL_PTR(PhotoPlayer,g_PhotoPlayer);if(actor==NULL || player==NULL)return;
+    PhotoPlayer *player=g_PhotoPlayer;if(actor==NULL || player==NULL)return;
     if(subject!=actor){GogaiYoumuReset(NULL,NULL);subject=actor;choreography.Reset(g_SelectedScene->scene,ym::Point(actor->position.x,actor->position.y));}
     ym::Input in;in.player=ym::Point(player->playerPosition.x,player->playerPosition.y);
     float elapsed=ym::Choreography::Clamp(g_AnmGameSpeed,0,1);accumulated+=elapsed;UpdateVisuals(elapsed);
     if(accumulated>=1)
     {
         accumulated-=1;published=choreography.Step(in);SetPose(actor,published);
-        actor->movementMode=0;actor->velocity=Float3(0,0,0);
+        actor->control.movementMode=0;actor->velocity=Float3(0,0,0);
         if(published.afterimage)Afterimage(actor,published.subject);
         if(published.slashFlash)SwordFlash(actor,published.slash);
         if(published.dashStarted)++g_GogaiYoumuTelemetry.dashes;
@@ -184,11 +184,11 @@ void __fastcall GogaiYoumuTick(Enemy *opaque,EclRawInstruction *)
         ++g_GogaiYoumuTelemetry.ticks;if(published.burst)++g_GogaiYoumuTelemetry.bursts;if(published.stream)++g_GogaiYoumuTelemetry.spinTicks;
     }
     ym::Point p=choreography.Sample(accumulated);actor->position.x=actor->worldPosition.x=p.x;actor->position.y=actor->worldPosition.y=p.y;
-    actor->position.z=actor->worldPosition.z=0;actor->collidable=1;lean+=(published.lean-lean)*elapsed*.3f;
+    actor->position.z=actor->worldPosition.z=0;actor->control.collidable=1;lean+=(published.lean-lean)*elapsed*.3f;
     actor->vm.rotation.z=lean;actor->vm.updateRotation=1;actor->vm.renderModeBits=ANM_VM_DRAW_MODE_2D;UpdateSoul(actor);
-    PhotoEffectManager *effects=TH095_RUNTIME_GLOBAL_PTR(PhotoEffectManager,g_RuntimeEffectManagerOwner);int active=0;
+    PhotoEffectManager *effects=g_PhotoEffectManager;int active=0;
     if(effects!=NULL)for(PhotoEffect *e=effects->listRoot.next;e!=NULL;e=e->next)if(e->state!=PHOTO_EFFECT_STATE_RETIRED)++active;
-    PhotoBulletManager *bullets=TH095_RUNTIME_GLOBAL_PTR(PhotoBulletManager,g_RuntimeBulletManagerOwner);int held=0;
+    PhotoBulletManager *bullets=g_PhotoBulletManager;int held=0;
     if(bullets!=NULL)for(int i=0;i<0x640;++i){PhotoBullet &b=bullets->bullets[i];if(b.state==PHOTO_BULLET_STATE_ACTIVE && (static_cast<unsigned>(b.ownerTag)>>24)==0x59 && b.speed==0)++held;}
     GogaiYoumuTelemetry &t=g_GogaiYoumuTelemetry;t.normalFrame=choreography.frame;t.cycle=choreography.cycle;t.sceneId=choreography.mode;t.phase=published.phase;
     t.x=p.x;t.y=p.y;t.targetX=choreography.target.x;t.targetY=choreography.target.y;t.chargeProgress=published.gathering?published.charge:0;t.rotaryAngle=published.orbit;

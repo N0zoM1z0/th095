@@ -146,6 +146,9 @@ def validate_match_manifest(
     if not isinstance(units, dict):
         raise ValueError("match-units.toml: [units] must be a table")
     supported_relocations = {"DIR32", "REL32"}
+    # A linked symbol has one address. Two retail destinations under one name
+    # mean at least one unit names the wrong callee or object.
+    symbol_targets: dict[str, tuple[int, str]] = {}
     for name, unit in units.items():
         if not isinstance(unit, dict):
             raise ValueError(f"match-units.toml: unit {name!r} must be a table")
@@ -214,6 +217,16 @@ def validate_match_manifest(
                 raise ValueError(
                     f"match-units.toml: unit {name!r} relocation type/symbol is invalid"
                 )
+            if not relocation_symbol.startswith("$"):
+                destination = int(relocation["target"])
+                known, owner = symbol_targets.setdefault(
+                    relocation_symbol, (destination, name)
+                )
+                if known != destination:
+                    raise ValueError(
+                        f"match-units.toml: {relocation_symbol!r} resolves to "
+                        f"{known:#010x} in {owner!r} and {destination:#010x} in {name!r}"
+                    )
             offsets.add(offset)
     return units
 

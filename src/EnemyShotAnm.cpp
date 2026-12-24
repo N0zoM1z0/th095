@@ -4,6 +4,10 @@
 
 namespace th095
 {
+
+// Horizontal speed below this keeps the idle animation.
+#define PHOTO_ENEMY_TURN_DEAD_ZONE 0.01f
+
 namespace EclRunHigh
 {
 void __fastcall DispatchShotInstruction(PhotoEnemy *enemy, EclShotInstruction *instruction);
@@ -33,23 +37,23 @@ void PhotoEnemy::UpdateShotAndAnm()
             direction = ENEMY_ANM_DIRECTION_IDLE;
             if (this->control.mirrorMovementX == 0)
             {
-                if (this->velocity.x < -0.01f)
+                if (this->velocity.x < -PHOTO_ENEMY_TURN_DEAD_ZONE)
                     direction = ENEMY_ANM_DIRECTION_LEFT;
-                else if (this->velocity.x > 0.01f)
+                else if (this->velocity.x > PHOTO_ENEMY_TURN_DEAD_ZONE)
                     direction = ENEMY_ANM_DIRECTION_RIGHT;
             }
             else
             {
-                if (this->velocity.x < -0.01f)
+                if (this->velocity.x < -PHOTO_ENEMY_TURN_DEAD_ZONE)
                     direction = ENEMY_ANM_DIRECTION_RIGHT;
-                else if (this->velocity.x > 0.01f)
+                else if (this->velocity.x > PHOTO_ENEMY_TURN_DEAD_ZONE)
                     direction = ENEMY_ANM_DIRECTION_LEFT;
             }
 
             if (this->anmDirection != direction)
             {
                 anm = this->control.alternateAnmBank
-                    ? g_PhotoEnemyManager->unknown4dfc
+                    ? g_PhotoEnemyManager->alternateEnemyAnm
                     : g_PhotoEnemyManager->enemyAnm;
 
                 switch (direction)

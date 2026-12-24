@@ -31,6 +31,8 @@ enum HelpAnmInterrupt
 };
 
 enum { HELP_PAGE_COUNT = 9 };
+// The page list and pages ignore input while they fade in.
+enum { HELP_MENU_INPUT_DELAY_FRAMES = 20 };
 
 static __forceinline void HelpMenuCreateVmAt(FrontEndController *view, i32 scriptIndex)
 {
@@ -105,7 +107,7 @@ i32 FrontEndController::UpdateHelpMenu()
         break;
 
     case HELP_MENU_PAGE_SELECT:
-        if (this->stateTimer < 20)
+        if (this->stateTimer < HELP_MENU_INPUT_DELAY_FRAMES)
         {
             break;
         }
@@ -195,7 +197,7 @@ i32 FrontEndController::UpdateHelpMenu()
     }
 
     case HELP_MENU_PAGE_VIEW:
-        if (this->stateTimer < 20)
+        if (this->stateTimer < HELP_MENU_INPUT_DELAY_FRAMES)
         {
             break;
         }

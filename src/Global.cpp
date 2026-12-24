@@ -182,7 +182,7 @@ restartFromFirstJob:
                 goto executeAgain;
 
             case CHAIN_CALLBACK_RESULT_EXIT_GAME_SUCCESS:
-                updatedCount = 0;
+                updatedCount = CHAIN_RUN_EXIT_REQUESTED;
                 goto loopExit;
 
             case CHAIN_CALLBACK_RESULT_BREAK:
@@ -190,7 +190,7 @@ restartFromFirstJob:
                 goto loopExit;
 
             case CHAIN_CALLBACK_RESULT_EXIT_GAME_ERROR:
-                updatedCount = -1;
+                updatedCount = CHAIN_RUN_ERROR_EXIT;
                 goto loopExit;
 
             case CHAIN_CALLBACK_RESULT_RESTART_FROM_FIRST_JOB:
@@ -246,7 +246,7 @@ i32 Chain::RunDrawChain()
                 goto executeAgain;
 
             case CHAIN_CALLBACK_RESULT_EXIT_GAME_SUCCESS:
-                updatedCount = 0;
+                updatedCount = CHAIN_RUN_EXIT_REQUESTED;
                 goto loopExit;
 
             case CHAIN_CALLBACK_RESULT_BREAK:
@@ -254,7 +254,7 @@ i32 Chain::RunDrawChain()
                 goto loopExit;
 
             case CHAIN_CALLBACK_RESULT_EXIT_GAME_ERROR:
-                updatedCount = -1;
+                updatedCount = CHAIN_RUN_ERROR_EXIT;
                 goto loopExit;
 
             default:
@@ -271,27 +271,25 @@ loopExit:
     return updatedCount;
 }
 
-// TH08 proves that the snapshot head and cursor are separate locals. Stock
-// VC7.1 places the real cursor in the target's shallow third pointer bucket
-// when backed by jLocal00; keeping it separate also makes EH unwind destroy the
-// ChainElem head directly instead of synthesizing an aggregate destructor.
-#define releaseSnapshotCursor jLocal00
+// TH08 shows that the snapshot head and cursor are separate locals; keeping
+// them separate also makes EH unwind destroy the ChainElem head directly instead
+// of synthesizing an aggregate destructor.
 void Chain::ReleaseSingleChain(ChainElem *root)
 {
     ChainElem releaseSnapshotHead;
     ChainElem *current;
-    ChainElem *releaseSnapshotCursor;
+    ChainElem *snapshot;
     ChainElem *nextSnapshotEntry;
 
-    releaseSnapshotCursor = new ChainElem();
-    releaseSnapshotHead.next = releaseSnapshotCursor;
+    snapshot = new ChainElem();
+    releaseSnapshotHead.next = snapshot;
 
     current = root;
     while (current != NULL)
     {
-        releaseSnapshotCursor->releaseTarget = current;
-        releaseSnapshotCursor->next = new ChainElem();
-        releaseSnapshotCursor = releaseSnapshotCursor->next;
+        snapshot->releaseTarget = current;
+        snapshot->next = new ChainElem();
+        snapshot = snapshot->next;
         current = current->next;
     }
 
@@ -302,16 +300,15 @@ void Chain::ReleaseSingleChain(ChainElem *root)
         current = current->next;
     }
 
-    releaseSnapshotCursor = releaseSnapshotHead.next;
-    while (releaseSnapshotCursor != NULL)
+    snapshot = releaseSnapshotHead.next;
+    while (snapshot != NULL)
     {
-        nextSnapshotEntry = releaseSnapshotCursor->next;
-        delete releaseSnapshotCursor;
-        releaseSnapshotCursor = NULL;
-        releaseSnapshotCursor = nextSnapshotEntry;
+        nextSnapshotEntry = snapshot->next;
+        delete snapshot;
+        snapshot = NULL;
+        snapshot = nextSnapshotEntry;
     }
 }
-#undef releaseSnapshotCursor
 
 void Chain::Release()
 {

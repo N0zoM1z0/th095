@@ -21,6 +21,8 @@ enum ControllerInputSlotIndex
     CONTROLLER_INPUT_SLOT_COMBINED = 2,
 };
 
+enum { CONTROLLER_INPUT_SLOT_COUNT = 3 };
+
 // GetInput polls only selectors 0 and 1. The combined input slot polls both
 // individual slots; it does not read its own assignment byte.
 enum GameConfigControllerAssignment
@@ -36,6 +38,10 @@ enum
     GAME_CONFIG_FRAME_SKIP_LIMIT = 3,
     GAME_CONFIG_EFFECT_QUALITY_LIMIT = 3,
     GAME_CONFIG_DEFAULT_EFFECT_QUALITY = 2,
+    GAME_CONFIG_TOGGLE_LIMIT = 2,
+    GAME_CONFIG_DEFAULT_PAD_AXIS = 600,
+    GAME_CONFIG_DEFAULT_MUSIC_VOLUME = 100,
+    GAME_CONFIG_DEFAULT_SFX_VOLUME = 80,
 };
 
 } // namespace th095

@@ -25559,3 +25559,165 @@ frame adaptations retain their failed natural controls; writer-only and
 reader-only fields have not acquired speculative names. Evidence:
 `.analysis/th08-readability-audit/closeout*.log` and
 `.analysis/native-demo1-publication/current-compare.log`.
+
+## SEM-743 — Replace stack-layout scaffolding with ordinary source
+
+The earlier audit checked names and protocols, not the source shapes that
+steered VC7.1's frame layout. Three kinds of debt remained, and no scanner
+reported them.
+
+- **Inert storage.** `compilerStorage` arrays and padded locals aggregates
+  padded frames by hand. The holes are reservations of inline functions, so the
+  functions are now defined where the retail code needs them. Source files that
+  existed only to host out-of-line copies were removed.
+- **Renaming macros.** Several hundred `#define name borrowedIdentifier` lines
+  kept a readable spelling over a name chosen for its hash bucket. Locals now
+  use their own names, chosen so that stock VC7.1 gives the retail order. Some
+  functions have no natural name set that does; there a locals aggregate with
+  directly addressed members remains.
+- **Unnamed numbers.** Photo bonuses, color groups, slot counts, playfield
+  bounds, screenshot geometry, camera-motion periods, input repeat timing and
+  the unset-argument sentinels now have names. UI positions and one-off
+  animation timings remain literals.
+
+`report-semantic-debt.py` now lists the first two kinds and borrowed
+identifiers. The [frame rules](BUILD_MATCHING.md#stack-frames-under-vc71-name-buckets-and-inline-reservations)
+record what was learned about the compiler.
+
+## SEM-744 — Declare the remaining locals directly
+
+SEM-743 left locals structs in most large functions. They are now ordinary
+locals, declared where stock VC7.1 needs them by name and order. The structs
+that remain describe data: vectors and rectangles, the MIDI short message,
+an ECL operand layout and one bit-pattern union in the bullet bounce path.
+
+Three padding members that SEM-743 missed are gone. `UpdateReplayHistory` and
+`Rng::SetSeed` are header inlines, which accounts for the homes the replay
+padding stood in for, and `ReplayInputUpdate.cpp` is folded into its caller.
+The third was alignment beside `DIJOYSTATE2`.
+
+The [frame rules](BUILD_MATCHING.md#stack-frames-under-vc71-name-buckets-and-inline-reservations)
+record the array, `u8` and path-buffer behaviour learned here.
+
+## SEM-745 — Name the UI constants and check the result by playing it
+
+Screen layout, menu timing, text colors, the name-entry keyboard, the HUD timer
+and the scene-text key are now named. Integers use `enum`, which leaves VC7.1
+output unchanged. Floats use `#define`: a `static const f32` is read from
+memory at `/Od` and changes the code. Some frame-placed locals also got clearer
+names, chosen within the buckets their frames require.
+
+Retail and the image relinked from this source played `demo0`, `demo1` and
+`demo2` under Wine, sampled at every replay frame: 8,124 frames with identical
+RNG seed and call count, player position, score, best-shot index, bullet count
+and a digest of every bullet's position and state. Two fields depend on wall
+time. `resetFpsSample` follows the frame-rate sampler. The stage clock waits for
+the front end, which waits for the loader thread, so its first tick moves by a
+few frames between runs of the same executable. In a second probe of the first
+60 frames of `demo0` the loads took equal time, and the two builds agreed on
+every field.
+
+Running the game needs a Wine prefix with DirectSound. The compiler prefix has
+no `MMDeviceEnumerator` registration, so the sound queue never drains and the
+loading screen never ends. Use a separate prefix below `build/`.
+
+The fan directors now use the current type names. All five variants build and
+run the first moments of scene 1 with the director spawning its pattern; later
+scenes were not played.
+
+## SEM-746 — Name the camera, charge and photo score constants
+
+`PhotoCamera.cpp` now names viewfinder movement and size, both charge rates,
+the slow-motion threshold, photo timing and the score multipliers.
+`PhotoBulletColor` names the 14 color values the score groups compare.
+
+Two multiplier spans stay literal. `2.0f - 1.2f` and `1.5f - 1.2f` fold one ulp
+away from the `0.8f` and `0.3f` the target loads.
+
+## SEM-747 — Name the gameplay and engine values
+
+The remaining value domains and tuning numbers are named: stage background
+camera and culling, bullets, lasers, the player, camera feedback, screen
+effects, enemy and ECL slot counts, input, sound, MIDI, the loading screen, FPS
+sampling and ANM rendering. Sentinels that were bare `-1` or `0xff` now say what
+they mean.
+
+A last pass covered the sites that a literal search hides when it treats `1` as
+trivial. Result codes now use `ZUN_SUCCESS` and `ZUN_ERROR`, and the remaining
+`-1` markers in enemy setup, the sound queue, the scene load queue and ECL
+interpolation have names.
+
+What stays literal is digit math, ECL operand indices, direction steps of -1 or
+1, plain booleans, pixel formats, vertex and triangle geometry, data tables,
+ordered draw-pass indices and fields that still have no established meaning.
+
+Counts went into separate `enum` declarations. The protocol guard requires an
+enumeration such as `SoundIdx` to hold exactly its values, so a `_COUNT` entry
+inside it fails the check.
+
+Two shared declarations moved. `ChainRunResult` has its own header because the
+portable render test compiles `GameWindowRender.inl` without `Chain.hpp`. An
+unused global `union ZunColor` in `ZunColor.hpp`, which shadowed the real one in
+`AnmVertex.hpp`, is gone. The guard, four mutation tests and
+`expansions/gogai/engine.patch` follow the new spellings.
+
+### Checks
+
+VC7.1 exact replay passed for all 700 units in 85 sources. Sources edited after
+that run were replayed again. The whole image relinks, the link layout audit
+passes in both link orders, `ci-full.py` passes and all five fan variants
+build. The fan builds were not played.
+
+Retail, the relinked image and the reverse-ordered image played the three demos
+under Wine: 8,124 sampled frames with identical RNG seed and call count, player
+position, timers and bullet digest. The only difference is `resetFpsSample`,
+which follows wall time; two retail runs differ in that bit on 57 frames.
+
+The native Linux i386 preview had stopped compiling on this branch. Three of the
+four errors predated this batch: a `goto` that crossed an initialization in
+`Background::RenderObjects`, `sizeof(BITMAPFILEHEADER)` without a shim type, and
+ambiguous `ZunTimer` comparisons with enumerators in `ResultScreen.cpp`. The
+fourth was the new `MAKELANGID` spelling in `FileWrite.cpp`. All 85 units now
+compile and link, and `verify-layout.sh` accepts the image. Neither it nor the
+Clang Win32 build, which links, was run.
+
+## SEM-748 — Name the alternate enemy ANM pointer and the matrix rebuild gate
+
+Two members that readers meet in gameplay and draw code now say what their
+consumers do with them:
+
+- `PhotoEnemyManager::alternateEnemyAnm` (`+0x4DFC`, was `unknown4dfc`) is the
+  ANM file used instead of `enemyAnm` when `alternateAnmBank` is set.
+- `AnmVm::skipMatrixRebuild` (flag bit 14, was `unknownFlag14`) stops
+  `Project3DQuad` and `Draw3D` from rebuilding the scale and rotation matrix.
+
+This supersedes the earlier holds in SEM-086 and SEM-428, which waited for a
+producer. None has been found: only the constructor's clear is known to write
+the pointer, and no writer of bit 14 has been observed. The names describe the
+effect at the consumers and nothing about who sets them or why. The protocol
+guard and its test follow the new pointer name.
+
+### Checks
+
+VC7.1 exact replay passed for the 57 affected sources (509 units) with no
+private-label changes. The relinked image's `.text`, `.rdata`, `.data` and
+`.data1` sections are byte-identical to the image before the rename, so the
+SEM-747 runtime results still describe it. The link layout audit, `ci-full.py`
+and the fan source preparation pass. The two Win32 tests that spell the flag
+were syntax-checked with Clang, not run.
+
+This batch also closes the gap SEM-747 left for the two experimental ports.
+The Clang Win32 build and the native Linux i386 preview each played all three
+demos. Across 8,124 sampled frames they matched retail's RNG seed and call
+count, player position, task timers, bullet count and bullet digest.
+`resetFpsSample` differed on some frames, as it follows wall time. The stage
+clock matched retail throughout under Clang; on the native build it settled two
+ticks ahead at frame 27 of demo 0 and matched in the other two demos.
+
+The Wine tracer does not reach playback under the
+[build resource limits](RE_WORKFLOW.md#host-resource-limits): neither the Clang
+image nor the VC7.1 control produced a frame at 20% CPU and `memory.high` of
+256 MiB, where the process stayed over the memory limit. With one full CPU,
+768 MiB high and 1 GiB max, used for this run with the user's approval, the
+Clang demos finished in eight minutes. The native container ran within the
+documented limits and took 73 minutes.

@@ -11,6 +11,16 @@
 namespace th095
 {
 
+// Transform arguments at or below these keep the bullet's current value.
+#define PHOTO_BULLET_KEEP_ANGLE -990.0f
+#define PHOTO_BULLET_KEEP_SPEED -999.0f
+
+// Sprite widths that separate the bullet size classes.
+#define PHOTO_BULLET_WIDTH_TINY 8.0f
+#define PHOTO_BULLET_WIDTH_SMALL 16.0f
+#define PHOTO_BULLET_WIDTH_MEDIUM 32.0f
+#define PHOTO_BULLET_WIDTH_LARGE 64.0f
+
 class ChainElem;
 
 enum PhotoBulletPoolDimensions
@@ -138,6 +148,13 @@ struct PhotoBullet
     void UpdateHorizontalWrap();
     void UpdateVerticalWrap();
 };
+
+inline void PhotoBullet::Deactivate()
+{
+    this->state = PHOTO_BULLET_STATE_INACTIVE;
+    this->stateTimer = 0;
+    this->activeTimer = 0;
+}
 
 typedef char PhotoBulletSizeIs65C[
     (sizeof(PhotoBullet) == 0x65c) ? 1 : -1];

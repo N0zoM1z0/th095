@@ -10,6 +10,11 @@
 namespace th095
 {
 
+// Each photo slot animates one image VM and one overlay VM per layer.
+enum { PHOTO_STAGE_SLOT_LAYER_COUNT = 6 };
+
+enum { PHOTO_STAGE_DISPLAY_VM_COUNT = 80 };
+
 // Numbered captures use 0–9. The last slot shows an unnumbered or
 // cancelled capture without creating a numbered entry VM.
 enum PhotoStageCaptureSlot
@@ -29,8 +34,8 @@ struct PhotoStageCapture
 
 struct PhotoStageSlot
 {
-    AnmVm primaryVms[6];
-    AnmVm overlayVms[6];
+    AnmVm primaryVms[PHOTO_STAGE_SLOT_LAYER_COUNT];
+    AnmVm overlayVms[PHOTO_STAGE_SLOT_LAYER_COUNT];
     PhotoScoreBreakdown scoreBreakdown;
     i32 score;
 
@@ -38,7 +43,7 @@ struct PhotoStageSlot
     f32 slowRate;
     i32 width;
     i32 height;
-    char comment[0x50];
+    char comment[PHOTO_COMMENT_SIZE];
 
     PhotoStageSlot();
     ~PhotoStageSlot();
@@ -85,7 +90,7 @@ struct PhotoStage
     PhotoStageCapture capture;
     PhotoStageSlot slots[PHOTO_STAGE_CAPTURE_SLOT_COUNT];
     AnmVmIdStorage capturedPhotoVms[PHOTO_STAGE_CAPTURE_SLOT_COUNT];
-    AnmVm displayVms[80];
+    AnmVm displayVms[PHOTO_STAGE_DISPLAY_VM_COUNT];
     Float3 displayBoundary;
     f32 scoreMultiplier;
     AnmLoaded *anm;
@@ -121,6 +126,25 @@ struct PhotoStage
     i32 CapturePhotoPixels(i32 photoIndex);
     i32 FindBestShot();
 };
+
+// Also the initial best score, so any capture beats it.
+enum { PHOTO_STAGE_NO_BEST_SHOT = -1 };
+
+inline i32 PhotoStage::FindBestShot()
+{
+    i32 bestShotIndex = PHOTO_STAGE_NO_BEST_SHOT;
+    i32 bestScore = PHOTO_STAGE_NO_BEST_SHOT;
+
+    for (i32 i = 0; i < PHOTO_STAGE_CAPTURE_SLOT_COUNT; i++)
+    {
+        if (this->slots[i].score > bestScore)
+        {
+            bestScore = this->slots[i].score;
+            bestShotIndex = i;
+        }
+    }
+    return bestShotIndex;
+}
 
 typedef char PhotoStageStateSizeIs25730[
     (sizeof(PhotoStage) == 0x25730) ? 1 : -1];

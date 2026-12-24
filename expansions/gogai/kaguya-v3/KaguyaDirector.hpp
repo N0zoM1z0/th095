@@ -1,10 +1,10 @@
 #ifndef GOGAI_KAGUYA_DIRECTOR_HPP
 #define GOGAI_KAGUYA_DIRECTOR_HPP
 namespace th095 {
-struct Enemy;
+ struct PhotoEnemy;
 struct EclRawInstruction;
-void __fastcall GogaiKaguyaTick(Enemy *,EclRawInstruction *);
-void __fastcall GogaiKaguyaReset(Enemy *,EclRawInstruction *);
+void __fastcall GogaiKaguyaTick(PhotoEnemy *,EclRawInstruction *);
+void __fastcall GogaiKaguyaReset(PhotoEnemy *,EclRawInstruction *);
 // Development observation only; no field is an input to the choreography.
 struct GogaiKaguyaTelemetry
 {

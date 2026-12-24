@@ -6,11 +6,6 @@
 #include <stdlib.h>
 #include <type_traits>
 
-namespace th095
-{
-#include "SceneValueQueue.inl"
-}
-
 using th095::SceneValueQueue;
 typedef std::array<i32, 18> TargetWords;
 

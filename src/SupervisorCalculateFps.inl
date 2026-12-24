@@ -1,31 +1,41 @@
+#define SUPERVISOR_FPS_SAMPLE_SECONDS 0.5
+// Readings above this mean the timer is unreliable: restart it after two, and
+// drop the performance counter after four.
+#define SUPERVISOR_FPS_IMPLAUSIBLE_RATE 65.0f
+enum
+{
+    SUPERVISOR_FPS_ANOMALIES_BEFORE_RESTART = 2,
+    SUPERVISOR_FPS_ANOMALIES_BEFORE_FALLBACK = 4,
+};
+// Lag statistics count nearly full speed as full speed.
+#define SUPERVISOR_LAG_TARGET_FPS 60.0
+#define SUPERVISOR_LAG_FULL_SPEED_FPS 57.0f
+
 // Shared FPS sampler, emitted by both existing Main paths inside th095.
 // The sample timestamp and anomaly count are independent Main-owned globals,
 // not members beyond the constructor-proven Supervisor boundary.
 void Supervisor::CalculateFps()
 {
-    struct CalculateFpsLocals
-    {
-        f64 elapsed;
-        f64 currentTime;
-    } locals;
+    f64 duration;
+    f64 currentTime;
 
-    locals.currentTime = g_GameWindow.GetTimestamp();
-    if (g_LastFpsTimestamp > locals.currentTime)
+    currentTime = g_GameWindow.GetTimestamp();
+    if (g_LastFpsTimestamp > currentTime)
     {
-        g_LastFpsTimestamp = locals.currentTime;
+        g_LastFpsTimestamp = currentTime;
     }
 
-    if (locals.currentTime - g_LastFpsTimestamp >= 0.5)
+    if (currentTime - g_LastFpsTimestamp >= SUPERVISOR_FPS_SAMPLE_SECONDS)
     {
-        locals.elapsed = locals.currentTime - g_LastFpsTimestamp;
-        g_LastFpsTimestamp += locals.elapsed;
+        duration = currentTime - g_LastFpsTimestamp;
+        g_LastFpsTimestamp += duration;
         this->currentFps =
-            static_cast<f64>(this->fpsFrameCount) / locals.elapsed;
+            static_cast<f64>(this->fpsFrameCount) / duration;
 
-        if (this->currentFps > 65.0f)
+        if (this->currentFps > SUPERVISOR_FPS_IMPLAUSIBLE_RATE)
         {
             g_FpsClockAnomalyCount++;
-            if (g_FpsClockAnomalyCount == 2)
+            if (g_FpsClockAnomalyCount == SUPERVISOR_FPS_ANOMALIES_BEFORE_RESTART)
             {
                 g_GameWindow.lastTimestamp =
                     g_GameWindow.currentTimestamp =
@@ -33,7 +43,7 @@ void Supervisor::CalculateFps()
                             g_GameWindow.timeOrigin =
                                 g_GameWindow.GetTimestamp();
             }
-            else if (g_FpsClockAnomalyCount == 4)
+            else if (g_FpsClockAnomalyCount == SUPERVISOR_FPS_ANOMALIES_BEFORE_FALLBACK)
             {
                 g_GameWindow.performanceFrequency.QuadPart = 0;
                 g_GameWindow.lastTimestamp =
@@ -57,10 +67,10 @@ void Supervisor::CalculateFps()
             g_ActivePhotoGameTask->photoLimitTransitionComplete == 0 &&
             g_ActivePhotoGameTask->resetFpsSample == 0)
         {
-            this->lagDenominator += 60.0;
-            if (this->currentFps > 57.0f)
+            this->lagDenominator += SUPERVISOR_LAG_TARGET_FPS;
+            if (this->currentFps > SUPERVISOR_LAG_FULL_SPEED_FPS)
             {
-                this->lagNumerator += 60.0;
+                this->lagNumerator += SUPERVISOR_LAG_TARGET_FPS;
             }
             else
             {

@@ -16,33 +16,25 @@ namespace th095
 
 u8 *__fastcall CompressData(u8 *input, i32 inputSize, i32 *outputSize);
 
-
-struct ScoreWriteLocals
+static inline u8 *AllocateScoreFileBuffer()
 {
-    i32 bufferCapacity;
-    u8 unknown004[8];
-    SceneScoreRecord *scoreEntry;
-    u8 *rawCopyStart;
-    u8 *compressedData;
-    u32 scoreIndex;
-    i32 pendingBestShotIndex;
-    char path[0x100];
-    i32 compressedPhotoSize;
-    u8 *compressedPhotoData;
-    i32 outputOffset;
-    u8 *rawBuffer;
-};
-
-typedef char ScoreWriteLocalsSizeIs130[
-    (sizeof(ScoreWriteLocals) == 0x130) ? 1 : -1];
-typedef char ScoreWriteLocalsPathAt20[
-    (offsetof(ScoreWriteLocals, path) == 0x20) ? 1 : -1];
-typedef char ScoreWriteLocalsRawBufferAt12C[
-    (offsetof(ScoreWriteLocals, rawBuffer) == 0x12c) ? 1 : -1];
+    i32 bufferCapacity = 0x200000;
+    return reinterpret_cast<u8 *>(malloc(bufferCapacity));
+}
 
 ZunResult ResultSaveData::WriteBestShotData()
 {
-    ScoreWriteLocals locals;
+    // Declaration order matters inside one VC7.1 name bucket.
+    u8 *photoData;
+    i32 fileOffset;
+    u8 *fileBuffer;
+    char bestShotPath[0x100];
+    i32 photoSize;
+    u32 sceneIndex;
+    i32 selectedIndex;
+    u8 *uncompressed;
+    u8 *compressedBody;
+    SceneScoreRecord *scoreEntry;
 
     if (this->fileHeader == NULL)
     {
@@ -53,125 +45,124 @@ ZunResult ResultSaveData::WriteBestShotData()
 
     if (g_SelectedScene != NULL)
     {
-        locals.pendingBestShotIndex = g_SelectedScene->scoreEntryIndex;
-        if (this->bestShotRecords[locals.pendingBestShotIndex].valid != 0)
+        selectedIndex = g_SelectedScene->scoreEntryIndex;
+        if (this->bestShotRecords[selectedIndex].valid != 0)
         {
-            if (this->bestShotRecords[locals.pendingBestShotIndex].photoIndex >=
+            if (this->bestShotRecords[selectedIndex].photoIndex >=
                 0)
             {
                 g_PhotoStage->CapturePhotoPixels(
-                    this->bestShotRecords[locals.pendingBestShotIndex]
+                    this->bestShotRecords[selectedIndex]
                         .photoIndex);
             }
 
-            locals.scoreEntry =
-                &this->scoreEntries[locals.pendingBestShotIndex];
-            locals.scoreEntry->recordHeader.magic = SCENE_SCORE_RECORD_MAGIC;
-            locals.scoreEntry->recordHeader.version = SCENE_SCORE_RECORD_VERSION;
-            locals.scoreEntry->recordHeader.size = sizeof(SceneScoreRecord);
-            this->scoreEntries[locals.pendingBestShotIndex]
+            scoreEntry =
+                &this->scoreEntries[selectedIndex];
+            scoreEntry->recordHeader.magic = SCENE_SCORE_RECORD_MAGIC;
+            scoreEntry->recordHeader.version = SCENE_SCORE_RECORD_VERSION;
+            scoreEntry->recordHeader.size = sizeof(SceneScoreRecord);
+            this->scoreEntries[selectedIndex]
                 .bestShotChecksum =
                 CalculateAlignedChecksum(
                     reinterpret_cast<i32 *>(
-                        &this->bestShotRecords[locals.pendingBestShotIndex]),
+                        &this->bestShotRecords[selectedIndex]),
                     RESULT_BEST_SHOT_FILE_HEADER_SIZE) +
                 CalculateAlignedChecksum(
                     reinterpret_cast<i32 *>(
-                        this->bestShotRecords[locals.pendingBestShotIndex]
+                        this->bestShotRecords[selectedIndex]
                             .comment),
                     sizeof(this->bestShotRecords[0].comment)) +
                 CalculateAlignedChecksum(
                     reinterpret_cast<i32 *>(
-                        this->bestShotRecords[locals.pendingBestShotIndex]
+                        this->bestShotRecords[selectedIndex]
                             .pixelData),
-                    this->bestShotRecords[locals.pendingBestShotIndex].width *
-                        this->bestShotRecords[locals.pendingBestShotIndex]
+                    this->bestShotRecords[selectedIndex].width *
+                        this->bestShotRecords[selectedIndex]
                             .height *
-                        this->bestShotRecords[locals.pendingBestShotIndex]
+                        this->bestShotRecords[selectedIndex]
                             .bytesPerPixel);
 
             if (g_SelectedScene->group != SCENE_EXTRA_GROUP)
             {
-                sprintf(locals.path, "bestshot/bs_%.2d_%d.dat",
+                sprintf(bestShotPath, "bestshot/bs_%.2d_%d.dat",
                         g_SelectedScene->group + 1,
                         g_SelectedScene->scene + 1);
             }
             else
             {
-                sprintf(locals.path, "bestshot/bs_ex_%d.dat",
+                sprintf(bestShotPath, "bestshot/bs_ex_%d.dat",
                         g_SelectedScene->scene + 1);
             }
 
-            FileSystem::OpenWriteFile(locals.path);
+            FileSystem::OpenWriteFile(bestShotPath);
             FileSystem::WriteToOpenFile(
-                &this->bestShotRecords[locals.pendingBestShotIndex],
+                &this->bestShotRecords[selectedIndex],
                 RESULT_BEST_SHOT_FILE_HEADER_SIZE);
             FileSystem::WriteToOpenFile(
-                this->bestShotRecords[locals.pendingBestShotIndex].comment,
+                this->bestShotRecords[selectedIndex].comment,
                 sizeof(this->bestShotRecords[0].comment));
-            locals.compressedPhotoData = CompressData(
-                this->bestShotRecords[locals.pendingBestShotIndex].pixelData,
-                this->bestShotRecords[locals.pendingBestShotIndex].width *
-                    this->bestShotRecords[locals.pendingBestShotIndex].height *
-                    this->bestShotRecords[locals.pendingBestShotIndex]
+            photoData = CompressData(
+                this->bestShotRecords[selectedIndex].pixelData,
+                this->bestShotRecords[selectedIndex].width *
+                    this->bestShotRecords[selectedIndex].height *
+                    this->bestShotRecords[selectedIndex]
                         .bytesPerPixel,
-                &locals.compressedPhotoSize);
-            FileSystem::WriteToOpenFile(locals.compressedPhotoData,
-                                        locals.compressedPhotoSize);
+                &photoSize);
+            FileSystem::WriteToOpenFile(photoData,
+                                        photoSize);
             FileSystem::CloseWriteFile();
-            this->bestShotRecords[locals.pendingBestShotIndex].valid = 0;
-            free(locals.compressedPhotoData);
-            this->ResetBestShotRecord(locals.pendingBestShotIndex);
+            this->bestShotRecords[selectedIndex].valid = 0;
+            free(photoData);
+            this->ResetBestShotRecord(selectedIndex);
         }
     }
 
-    locals.bufferCapacity = 0x200000;
-    locals.rawBuffer = reinterpret_cast<u8 *>(malloc(locals.bufferCapacity));
-    locals.outputOffset = 0;
-    *reinterpret_cast<ScoreFileHeader *>(locals.rawBuffer +
-                                         locals.outputOffset) =
+    fileBuffer = AllocateScoreFileBuffer();
+    fileOffset = 0;
+    *reinterpret_cast<ScoreFileHeader *>(fileBuffer +
+                                         fileOffset) =
         *this->fileHeader;
-    locals.outputOffset += sizeof(ScoreFileHeader);
+    fileOffset += sizeof(ScoreFileHeader);
 
-    for (locals.scoreIndex = 0;
-         locals.scoreIndex < ARRAY_SIZE(this->scoreEntries);
-         locals.scoreIndex++)
+    for (sceneIndex = 0;
+         sceneIndex < ARRAY_SIZE(this->scoreEntries);
+         sceneIndex++)
     {
-        if (this->scoreEntries[locals.scoreIndex].recordHeader.magic ==
+        if (this->scoreEntries[sceneIndex].recordHeader.magic ==
             SCENE_SCORE_RECORD_MAGIC)
         {
-            this->scoreEntries[locals.scoreIndex].index = locals.scoreIndex;
-            this->scoreEntries[locals.scoreIndex].recordHeader.checksum = 0;
-            this->scoreEntries[locals.scoreIndex].recordHeader.checksum =
+            this->scoreEntries[sceneIndex].index = sceneIndex;
+            this->scoreEntries[sceneIndex].recordHeader.checksum = 0;
+            this->scoreEntries[sceneIndex].recordHeader.checksum =
                 CalculateAlignedChecksum(
                     reinterpret_cast<i32 *>(
-                        &this->scoreEntries[locals.scoreIndex]),
+                        &this->scoreEntries[sceneIndex]),
                     sizeof(SceneScoreRecord));
-            memcpy(locals.rawBuffer + locals.outputOffset,
-                   &this->scoreEntries[locals.scoreIndex],
+            memcpy(fileBuffer + fileOffset,
+                   &this->scoreEntries[sceneIndex],
                    sizeof(SceneScoreRecord));
-            locals.outputOffset += sizeof(SceneScoreRecord);
+            fileOffset += sizeof(SceneScoreRecord);
         }
     }
 
     this->profile.recordHeader.checksum = 0;
     this->profile.recordHeader.checksum = CalculateAlignedChecksum(
         reinterpret_cast<i32 *>(&this->profile), sizeof(this->profile));
-    memcpy(locals.rawBuffer + locals.outputOffset, &this->profile,
+    memcpy(fileBuffer + fileOffset, &this->profile,
            sizeof(this->profile));
-    locals.outputOffset += sizeof(this->profile);
+    fileOffset += sizeof(this->profile);
 
-    locals.rawCopyStart = locals.rawBuffer;
+    uncompressed = fileBuffer;
     this->fileHeader->uncompressedSize =
-        locals.outputOffset - sizeof(ScoreFileHeader);
-    locals.compressedData = CompressData(
-        locals.rawCopyStart + sizeof(ScoreFileHeader),
+        fileOffset - sizeof(ScoreFileHeader);
+    compressedBody = CompressData(
+        uncompressed + sizeof(ScoreFileHeader),
         this->fileHeader->uncompressedSize,
         &this->fileHeader->compressedSize);
     this->fileHeader->fileSize =
         this->fileHeader->compressedSize + sizeof(ScoreFileHeader);
     FileSystem::Encrypt(
-        locals.compressedData, this->fileHeader->compressedSize,
+        compressedBody, this->fileHeader->compressedSize,
         SCORE_PAYLOAD_XOR_INITIAL, SCORE_PAYLOAD_XOR_STEP,
         SCORE_PAYLOAD_CHUNK_SIZE, this->fileHeader->compressedSize);
 
@@ -180,11 +171,11 @@ ZunResult ResultSaveData::WriteBestShotData()
         return ZUN_ERROR;
     }
     FileSystem::WriteToOpenFile(this->fileHeader, sizeof(ScoreFileHeader));
-    FileSystem::WriteToOpenFile(locals.compressedData,
+    FileSystem::WriteToOpenFile(compressedBody,
                                 this->fileHeader->compressedSize);
     FileSystem::CloseWriteFile();
-    free(locals.compressedData);
-    free(locals.rawBuffer);
+    free(compressedBody);
+    free(fileBuffer);
     return ZUN_SUCCESS;
 }
 

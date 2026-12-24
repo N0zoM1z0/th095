@@ -206,7 +206,7 @@ EclRawInstruction *__fastcall CompareOperands(
         return ZUN_ERROR;
 
     case ECL_OPCODE_SET_SECONDARY_TIME:
-        context->secondaryTime = ReadInt(enemy, instruction, 0);
+        ECL_CONTEXT->secondaryTime = ReadInt(enemy, instruction, 0);
         break;
 
     case ECL_OPCODE_NOP:
@@ -219,7 +219,7 @@ EclRawInstruction *__fastcall CompareOperands(
         // A positive counter takes the same raw time and byte displacement as JUMP.
 
     case ECL_OPCODE_JUMP:
-        context->time =
+        ECL_CONTEXT->time =
             reinterpret_cast<const EclJumpInstruction *>(instruction)->target.time;
         instruction = reinterpret_cast<EclRawInstruction *>(
             reinterpret_cast<u8 *>(instruction) +
@@ -409,7 +409,7 @@ EclRawInstruction *__fastcall CompareOperands(
         enemy->control.alternateAnmBank = 0;
         break;
     case ECL_OPCODE_PLAY_ALTERNATE_ANM:
-        g_PhotoEnemyManager->unknown4dfc->SetAndExecuteScriptIdx(
+        g_PhotoEnemyManager->alternateEnemyAnm->SetAndExecuteScriptIdx(
             &enemy->vm, ReadInt(enemy, instruction, 0));
         enemy->control.alternateAnmBank = 1;
         break;
@@ -439,7 +439,7 @@ EclRawInstruction *__fastcall CompareOperands(
         }
         else
         {
-            g_PhotoEnemyManager->unknown4dfc
+            g_PhotoEnemyManager->alternateEnemyAnm
                 ->SetAndExecuteScriptIdx(
                 &enemy->vm,
                 enemy->anmScripts.special);

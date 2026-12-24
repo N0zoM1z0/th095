@@ -105,7 +105,7 @@ static void SeedVm(AnmVm &vm, AnmLoadedSprite &sprite)
     vm.useSecondaryColor = false;
     vm.blendMode = ANM_BLEND_ALPHA;
     vm.updateScale = vm.updateRotation = false;
-    vm.unknownFlag14 = true;
+    vm.skipMatrixRebuild = true;
     vm.loadedSprite = &sprite;
     vm.position = Float3(0.25f, 0.125f, 0.25f);
     vm.positionOffset = Float3(0,0,0);
