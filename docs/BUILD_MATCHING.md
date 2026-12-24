@@ -2959,10 +2959,11 @@ source family supplies the missing source provenance: its `DrawInner` spells the
 four-value `FRNDINT` stack sequence in `__asm`, and its `sincos` macro expands to `FLD`,
 `FSINCOS`, and two `FSTP` instructions.
 
-The reconstruction therefore uses assembly only at those four source sites:
+The ANM draw paths therefore use assembly at four source sites:
 one four-value `FRNDINT` block in `DrawInner`, one `FSINCOS` block in `Draw2D`,
 and two intentionally repeated `FSINCOS` blocks in
-`ProjectCameraFacingQuad`. Each site has a detailed inline decision comment
+`ProjectCameraFacingQuad`. The only other authorized block is the `FSINCOS`
+sequence in `Float3::FromAngleMagnitude`. Each site has a detailed inline decision comment
 covering target addresses, failed clean-front-end alternatives, TH08
 provenance, portable fallback, and exception scope. Fully live aggregates close
 the projection core's local allocation without dead storage or padding.

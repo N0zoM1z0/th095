@@ -96,11 +96,6 @@ The Microsoft x86 camera return-slot adapter
 for the VM result and ramp timer; check the entire frame and the real factory
 destination before retiring the adapter.
 
-`Float3::FromAngleMagnitude` holds an inline `FSINCOS` block that predates the
-assembly rule in [AGENTS.md](../AGENTS.md), which lists only three draw
-functions. Whether to list it or replace it is the owner's decision; leave both
-as they are until then.
-
 ## Runtime evidence
 
 - Retail and both relinked VC7.1 images, normal and reverse-ordered, matched on

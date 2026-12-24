@@ -979,11 +979,12 @@ AnmManager::~AnmManager()
     }
 }
 
-// This pinned x86 reconstruction deliberately uses the target's single x87
-// FSINCOS sequence.  Equivalent C/C++ calls make VC7.1 emit separate CRT
-// sin/cos paths and change both intermediate precision and instruction order.
-// We therefore accepted inline x87 only for this bounded math primitive; it is
-// not a portability implementation and must remain covered by its exact unit.
+// Authorized assembly (see AGENTS.md). The target body at 0x00441DA0 computes
+// both components with a single x87 FSINCOS. Equivalent C/C++ calls make VC7.1
+// emit separate sin/cos paths and change both intermediate precision and
+// instruction order. TH08's Float3::FromAngleMagnitude (ZunMath.hpp) uses the
+// same sequence. The exception covers only this math primitive; it is not a
+// portability implementation and must remain covered by its exact unit.
 void Float3::FromAngleMagnitude(f32 angle, f32 magnitude)
 {
     __asm

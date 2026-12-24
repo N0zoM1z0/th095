@@ -41,8 +41,8 @@ whole production graph builds.
 - Require users to supply legally obtained `th095.dat` and `thbgm.dat`. No
   original executable, game archive, music, localization, or extracted asset
   belongs in source, CI, or release packages.
-- The three authorized x87 draw sequences are limited to MSVC-compatible i386
-  builds and have C++ fallbacks. The older block in
+- Of the authorized x87 sequences, the three draw sites are limited to
+  MSVC-compatible i386 builds and have C++ fallbacks.
   `Float3::FromAngleMagnitude` has no guard, so every current i386 build
   compiles it. Non-x86 products need independently tested C/C++ equivalents.
 
